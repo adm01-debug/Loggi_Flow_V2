@@ -17,6 +17,11 @@ import { textoDeFalha } from "@/lib/mensagensErro";
  * As RPCs de operação (`eventos_reenfileirar`, `eventos_reenviar_janela`,
  * `eventos_reprocessar_entrada`) têm EXECUTE só para `service_role`; por isso as
  * ações passam pela edge `eventos-admin`, que exige papel `admin`.
+ *
+ * A LEITURA passa pela mesma edge, pelo mesmo motivo: medido no snapshot de
+ * 2026-12-17, as cinco tabelas têm RLS habilitada e **zero policies**, e o único
+ * grant — tabelas e view `evento_fila_saude` — é para `service_role`. Consultar
+ * direto do navegador devolve erro de permissão em todos os painéis.
  */
 
 export interface FilaDeDestino {
@@ -70,6 +75,25 @@ export interface DestinoCadastrado {
   nomeChave: string;
 }
 
+/** Lê um painel pela edge `eventos-admin` (service_role do lado do servidor). */
+async function lerPainel<T>(
+  acao: string,
+  extra: Record<string, unknown> = {},
+): Promise<T[]> {
+  const { data, error } = await supabase.functions.invoke("eventos-admin", {
+    body: { acao, ...extra },
+  });
+  if (error) throw error;
+  const corpo = data as {
+    success?: boolean;
+    error?: string;
+    data?: { linhas?: unknown };
+  } | null;
+  if (!corpo?.success) throw new Error(corpo?.error ?? "LEITURA_FALHOU");
+  const linhas = corpo.data?.linhas;
+  return Array.isArray(linhas) ? (linhas as T[]) : [];
+}
+
 /** Status de `outbox_entregas` que pedem atenção do operador. */
 export const STATUS_TRAVADOS = [
   "pendente",
@@ -108,13 +132,16 @@ export function useFilaDeEventos() {
   return useQuery({
     queryKey: ["barramento-eventos", "fila"],
     queryFn: async (): Promise<FilaDeDestino[]> => {
-      const { data, error } = await supabase
-        .from("evento_fila_saude")
-        .select(
-          "destino, ativo, pendentes, com_erro, mortos, sem_destino, idade_minutos",
-        );
-      if (error) throw error;
-      return (data ?? []).map((l) => ({
+      const linhas = await lerPainel<{
+        destino: string | null;
+        ativo: boolean | null;
+        pendentes: number | null;
+        com_erro: number | null;
+        mortos: number | null;
+        sem_destino: number | null;
+        idade_minutos: number | null;
+      }>("fila");
+      return linhas.map((l) => ({
         destino: l.destino ?? "(sem nome)",
         ativo: l.ativo ?? false,
         pendentes: Number(l.pendentes ?? 0),
@@ -132,16 +159,17 @@ export function useEntregasDeEventos(status: string[] = [...STATUS_TRAVADOS]) {
   return useQuery({
     queryKey: ["barramento-eventos", "entregas", status.join(",")],
     queryFn: async (): Promise<EntregaDeEvento[]> => {
-      const { data, error } = await supabase
-        .from("outbox_entregas")
-        .select(
-          "evento_id, destino, status, tentativas, proxima_tentativa_em, ultimo_erro, entregue_em, outbox!outbox_entregas_evento_id_fkey(tipo, origem, ocorrido_em)",
-        )
-        .in("status", status)
-        .order("proxima_tentativa_em", { ascending: true })
-        .limit(200);
-      if (error) throw error;
-      return (data ?? []).map((l) => {
+      const linhas = await lerPainel<{
+        evento_id: string;
+        destino: string;
+        status: string;
+        tentativas: number | null;
+        proxima_tentativa_em: string;
+        ultimo_erro: string | null;
+        entregue_em: string | null;
+        outbox?: unknown;
+      }>("entregas", { status });
+      return linhas.map((l) => {
         const evento = dadosDoEvento((l as { outbox?: unknown }).outbox);
         return {
           eventoId: l.evento_id,
@@ -165,14 +193,14 @@ export function useEntradasPendentes() {
   return useQuery({
     queryKey: ["barramento-eventos", "inbox"],
     queryFn: async (): Promise<EntradaPendente[]> => {
-      const { data, error } = await supabase
-        .from("evento_inbox")
-        .select("evento_id, tipo, origem, ocorrido_em, recebido_em")
-        .is("processado_em", null)
-        .order("recebido_em", { ascending: true })
-        .limit(200);
-      if (error) throw error;
-      return (data ?? []).map((l) => ({
+      const linhas = await lerPainel<{
+        evento_id: string;
+        tipo: string;
+        origem: string | null;
+        ocorrido_em: string | null;
+        recebido_em: string;
+      }>("entradas");
+      return linhas.map((l) => ({
         eventoId: l.evento_id,
         tipo: l.tipo,
         origem: l.origem,
@@ -188,13 +216,16 @@ export function useFalhasDePublicacao() {
   return useQuery({
     queryKey: ["barramento-eventos", "falhas"],
     queryFn: async (): Promise<FalhaDePublicacao[]> => {
-      const { data, error } = await supabase
-        .from("evento_publicacao_falha")
-        .select("id, evento_id, tipo, chave_negocio, origem, motivo, criado_em")
-        .order("criado_em", { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return (data ?? []).map((l) => ({
+      const linhas = await lerPainel<{
+        id: number;
+        evento_id: string | null;
+        tipo: string;
+        chave_negocio: string | null;
+        origem: string | null;
+        motivo: string;
+        criado_em: string;
+      }>("falhas");
+      return linhas.map((l) => ({
         id: l.id,
         eventoId: l.evento_id,
         tipo: l.tipo,
@@ -212,14 +243,16 @@ export function useDestinosDeEventos() {
   return useQuery({
     queryKey: ["barramento-eventos", "destinos"],
     queryFn: async (): Promise<DestinoCadastrado[]> => {
-      const { data, error } = await supabase
-        .from("evento_destinos")
-        .select(
-          "nome, url, tipos, ativo, max_tentativas, segredo_env, nome_chave",
-        )
-        .order("nome", { ascending: true });
-      if (error) throw error;
-      return (data ?? []).map((l) => ({
+      const linhas = await lerPainel<{
+        nome: string;
+        url: string;
+        tipos: string[] | null;
+        ativo: boolean;
+        max_tentativas: number;
+        segredo_env: string;
+        nome_chave: string;
+      }>("destinos");
+      return linhas.map((l) => ({
         nome: l.nome,
         url: l.url,
         tipos: l.tipos ?? [],

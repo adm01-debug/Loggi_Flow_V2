@@ -17,7 +17,11 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireRole } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
-import { decidirChamada } from "../_shared/eventosAdmin.ts";
+import {
+  decidirChamada,
+  decidirLeitura,
+  leituraAceita,
+} from "../_shared/eventosAdmin.ts";
 
 const json = (corpo: unknown, status: number, req: Request) =>
   new Response(JSON.stringify(corpo), {
@@ -52,16 +56,50 @@ export const handler = async (req: Request): Promise<Response> => {
     return json({ success: false, error: "JSON_INVALIDO" }, 400, req);
   }
 
-  const decisao = decidirChamada(corpo);
-  if (!decisao.ok) {
-    return json({ success: false, error: decisao.erro }, 400, req);
-  }
-
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } },
   );
+
+  // Leitura dos painéis: as cinco tabelas e a view do barramento só têm grant
+  // para `service_role`, então nem a consulta mais simples passa pelo navegador.
+  const painel = leituraAceita(corpo.acao);
+  if (painel) {
+    const decisaoLeitura = decidirLeitura(corpo);
+    if (!decisaoLeitura.ok) {
+      return json({ success: false, error: decisaoLeitura.erro }, 400, req);
+    }
+    const c = decisaoLeitura.consulta;
+    let consulta = supabase.from(c.de).select(c.colunas);
+    if (c.statusEm) consulta = consulta.in("status", c.statusEm);
+    if (c.somenteNaoProcessado) {
+      consulta = consulta.is("processado_em", null);
+    }
+    if (c.ordem) {
+      consulta = consulta.order(c.ordem.coluna, {
+        ascending: c.ordem.ascendente,
+      });
+    }
+    const { data: linhas, error: erroLeitura } = await consulta.limit(c.limite);
+    if (erroLeitura) {
+      log.error("[eventos-admin] leitura falhou", {
+        painel,
+        erro: erroLeitura.message,
+      });
+      return json({ success: false, error: "LEITURA_FALHOU" }, 500, req);
+    }
+    return json(
+      { success: true, data: { painel, linhas: linhas ?? [] } },
+      200,
+      req,
+    );
+  }
+
+  const decisao = decidirChamada(corpo);
+  if (!decisao.ok) {
+    return json({ success: false, error: decisao.erro }, 400, req);
+  }
 
   const { data, error } = await supabase.rpc(
     decisao.chamada.rpc,

@@ -20,6 +20,10 @@ import { textoDeFalha } from "@/lib/mensagensErro";
  * trigger `eventos_loggi_frete_final`, que publica `frete_final.apurado` no
  * outbox para o Champions.
  *
+ * O EXECUTE da RPC é só para `service_role` (medido no mesmo snapshot), então a
+ * escrita passa pela edge `frete-final-apurar`, que exige papel `admin`. A
+ * leitura abaixo é direta: `entregas` tem policy e grant para `authenticated`.
+ *
  * Quem decide o valor é a operação, não o arquivo: o CT-e só sugere
  * (`src/components/shipping/ImportarXmlCte.tsx:15-20` registra que divergência
  * de frete não se corrige sozinha, porque reajuste é combinado com a
@@ -85,15 +89,19 @@ export function useApurarFreteFinal() {
 
   return useMutation({
     mutationFn: async (apuracao: ApuracaoDeFrete): Promise<void> => {
-      const { error } = await supabase.rpc("loggi_apurar_frete_final", {
-        p_entrega_id: apuracao.entregaId,
-        p_frete_real: apuracao.freteReal,
-        ...(apuracao.freteEstimado === null ||
-        apuracao.freteEstimado === undefined
-          ? {}
-          : { p_frete_estimado: apuracao.freteEstimado }),
-      });
+      const { data, error } = await supabase.functions.invoke(
+        "frete-final-apurar",
+        {
+          body: {
+            entrega_id: apuracao.entregaId,
+            frete_real: apuracao.freteReal,
+            frete_estimado: apuracao.freteEstimado ?? null,
+          },
+        },
+      );
       if (error) throw error;
+      const corpo = data as { success?: boolean; error?: string } | null;
+      if (!corpo?.success) throw new Error(corpo?.error ?? "RPC_FALHOU");
     },
     onSuccess: (_nada, apuracao) => {
       queryClient.invalidateQueries({

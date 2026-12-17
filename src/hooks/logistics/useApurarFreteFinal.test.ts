@@ -9,15 +9,16 @@ import {
 
 /**
  * Medido em 2026-12-17: `loggi_apurar_frete_final` existia no banco sem nenhum
- * chamador, então `entregas.valor_frete` nunca era escrito pelo app. Estes
- * testes fecham a leitura do estado da apuração, a validação do valor digitado
- * e o contrato dos argumentos da RPC — errar o nome de um argumento aqui só
- * apareceria em produção.
+ * chamador, então `entregas.valor_frete` nunca era escrito pelo app. E o EXECUTE
+ * dela é só para `service_role`, então a escrita passa pela edge
+ * `frete-final-apurar`. Estes testes fecham a leitura do estado da apuração, a
+ * validação do valor digitado e o corpo mandado para a edge — errar o nome de um
+ * campo aqui só apareceria em produção.
  */
 
 const estado = vi.hoisted(() => ({
-  rpcs: [] as { nome: string; args: Record<string, unknown> }[],
-  erroRpc: null as { message: string } | null,
+  invocacoes: [] as { nome: string; body: Record<string, unknown> }[],
+  resposta: { success: true } as { success: boolean; error?: string },
   linha: {
     valor_frete: 250.5,
     frete_estimado: 220,
@@ -43,9 +44,11 @@ vi.mock("@/integrations/supabase/client", () => {
   return {
     supabase: {
       from: () => criarChain(),
-      rpc: (nome: string, args: Record<string, unknown>) => {
-        estado.rpcs.push({ nome, args });
-        return Promise.resolve({ data: true, error: estado.erroRpc });
+      functions: {
+        invoke: (nome: string, opcoes: { body: Record<string, unknown> }) => {
+          estado.invocacoes.push({ nome, body: opcoes.body });
+          return Promise.resolve({ data: estado.resposta, error: null });
+        },
       },
     },
   };
@@ -56,8 +59,8 @@ vi.mock("sonner", () => ({
 }));
 
 beforeEach(() => {
-  estado.rpcs = [];
-  estado.erroRpc = null;
+  estado.invocacoes = [];
+  estado.resposta = { success: true };
   estado.linha = {
     valor_frete: 250.5,
     frete_estimado: 220,
@@ -103,34 +106,36 @@ describe("useFreteApurado", () => {
 });
 
 describe("useApurarFreteFinal", () => {
-  it("chama a RPC com os nomes de argumento do banco", async () => {
+  it("chama a edge frete-final-apurar com os campos que ela valida", async () => {
     const { result } = renderHookWithQuery(() => useApurarFreteFinal());
     result.current.mutate({
       entregaId: "e1",
       freteReal: 300,
       freteEstimado: 220,
     });
-    await waitFor(() => expect(estado.rpcs).toHaveLength(1));
-    expect(estado.rpcs[0]).toEqual({
-      nome: "loggi_apurar_frete_final",
-      args: { p_entrega_id: "e1", p_frete_real: 300, p_frete_estimado: 220 },
+    await waitFor(() => expect(estado.invocacoes).toHaveLength(1));
+    expect(estado.invocacoes[0]).toEqual({
+      nome: "frete-final-apurar",
+      body: { entrega_id: "e1", frete_real: 300, frete_estimado: 220 },
     });
   });
 
-  it("sem estimado, omite o argumento para o default da RPC valer", async () => {
+  it("sem estimado, manda nulo para a edge omitir o argumento", async () => {
     const { result } = renderHookWithQuery(() => useApurarFreteFinal());
     result.current.mutate({ entregaId: "e1", freteReal: 300 });
-    await waitFor(() => expect(estado.rpcs).toHaveLength(1));
-    expect(estado.rpcs[0].args).toEqual({
-      p_entrega_id: "e1",
-      p_frete_real: 300,
+    await waitFor(() => expect(estado.invocacoes).toHaveLength(1));
+    expect(estado.invocacoes[0].body).toEqual({
+      entrega_id: "e1",
+      frete_real: 300,
+      frete_estimado: null,
     });
   });
 
-  it("erro da RPC vira falha da mutation", async () => {
-    estado.erroRpc = { message: "frete_real_invalido: -1" };
+  it("recusa da edge vira falha da mutation", async () => {
+    estado.resposta = { success: false, error: "FRETE_REAL_INVALIDO" };
     const { result } = renderHookWithQuery(() => useApurarFreteFinal());
     result.current.mutate({ entregaId: "e1", freteReal: 1 });
     await waitFor(() => expect(result.current.isError).toBe(true));
+    expect((result.current.error as Error).message).toBe("FRETE_REAL_INVALIDO");
   });
 });

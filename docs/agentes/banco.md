@@ -159,6 +159,27 @@ RPC `get_health_score_history_fast` (`src/features/db-observability/hooks/useHea
 tabelas de fila aparecem só dentro de função do banco. Antes de declarar tabela órfã, procure também em
 `docs/contexto/supabase/functions/` e nas definições de view.
 
+## RLS ligada e sem policy: a tabela some para o navegador
+
+Medido em 2026-12-17 no snapshot do banco ao vivo: **159 tabelas no `public` (45 são partição), 363 policies,
+zero tabela com RLS desligada** — e **6 tabelas com RLS ligada e nenhuma policy**: `app_config`,
+`evento_destinos`, `evento_inbox`, `evento_publicacao_falha`, `outbox` e `outbox_entregas`. Nas cinco últimas,
+o único grant de tabela também é para `service_role`, e a view `evento_fila_saude` idem.
+
+RLS ligada sem policy quer dizer **nenhuma linha para ninguém**, exceto `service_role` (que passa por cima) e o
+dono da tabela. Não é bug: foi assim que o barramento de eventos nasceu, escrito só por edge function. Mas é a
+armadilha de quem for fazer tela: consulta direta do navegador devolve erro de permissão, não lista vazia, e o
+painel parece quebrado sem dizer por quê.
+
+Por isso a tela `/admin/barramento-eventos` **lê pela edge `eventos-admin`**, com `service_role` do lado do
+servidor e `requireRole(["admin"])` na entrada, em vez de consultar as tabelas. A alternativa seria abrir
+policy de SELECT para admin nas cinco — DDL em produção, decisão do dono, e mais superfície exposta ao
+navegador do que a ponte. Mesmo caso em `loggi_apurar_frete_final`, cujo EXECUTE é só de `service_role`: a
+tela chama a edge `frete-final-apurar`.
+
+Antes de ligar uma tela a uma tabela, confira as duas coisas no snapshot: `policies` (tem policy de SELECT para
+o papel que vai ler?) e `grants.tables` (`authenticated` tem SELECT?). Falta qualquer uma e a tela nasce vazia.
+
 ## RPCs expostas sem chamador
 
 Mesmo cruzamento, mesma data: **8 funções do `public` com `EXECUTE` concedido e nenhum chamador** em `src/`,

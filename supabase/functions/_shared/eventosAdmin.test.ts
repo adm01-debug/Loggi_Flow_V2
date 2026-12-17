@@ -1,5 +1,10 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { acaoAceita, decidirChamada } from "./eventosAdmin.ts";
+import {
+  acaoAceita,
+  decidirChamada,
+  decidirLeitura,
+  leituraAceita,
+} from "./eventosAdmin.ts";
 
 const EVENTO = "6d1a4f2e-9c3b-4a58-8f21-0b7e5c9d1234";
 
@@ -126,4 +131,68 @@ Deno.test("reprocessar_inbox tem limite padrao 100 e teto 500", () => {
 
 Deno.test("acao ausente nao vira chamada nenhuma", () => {
   assertEquals(decidirChamada({}), { ok: false, erro: "ACAO_DESCONHECIDA" });
+});
+
+Deno.test("decidirLeitura: painel desconhecido nao vira consulta", () => {
+  assertEquals(decidirLeitura({ acao: "tudo" }), {
+    ok: false,
+    erro: "LEITURA_DESCONHECIDA",
+  });
+  assertEquals(leituraAceita("reenfileirar"), null);
+  assertEquals(leituraAceita("falhas"), "falhas");
+});
+
+Deno.test("decidirLeitura: fila le a view, sem filtro", () => {
+  const d = decidirLeitura({ acao: "fila" });
+  if (!d.ok) throw new Error("devia aceitar");
+  assertEquals(d.consulta.de, "evento_fila_saude");
+  assertEquals(d.consulta.statusEm, null);
+  assertEquals(d.consulta.somenteNaoProcessado, false);
+});
+
+Deno.test("decidirLeitura: entregas sem status usa os quatro travados", () => {
+  const d = decidirLeitura({ acao: "entregas" });
+  if (!d.ok) throw new Error("devia aceitar");
+  assertEquals(d.consulta.de, "outbox_entregas");
+  assertEquals(d.consulta.statusEm, ["pendente", "enviando", "erro", "morto"]);
+  assertEquals(d.consulta.ordem, {
+    coluna: "proxima_tentativa_em",
+    ascendente: true,
+  });
+});
+
+Deno.test("decidirLeitura: status inventado e recusado", () => {
+  assertEquals(decidirLeitura({ acao: "entregas", status: ["apagado"] }), {
+    ok: false,
+    erro: "STATUS_INVALIDO",
+  });
+  assertEquals(decidirLeitura({ acao: "entregas", status: [] }), {
+    ok: false,
+    erro: "STATUS_INVALIDO",
+  });
+  assertEquals(decidirLeitura({ acao: "entregas", status: "erro" }), {
+    ok: false,
+    erro: "STATUS_INVALIDO",
+  });
+});
+
+Deno.test("decidirLeitura: limite fora da faixa derruba a consulta", () => {
+  assertEquals(decidirLeitura({ acao: "falhas", limite: 0 }), {
+    ok: false,
+    erro: "LIMITE_INVALIDO",
+  });
+  assertEquals(decidirLeitura({ acao: "falhas", limite: 501 }), {
+    ok: false,
+    erro: "LIMITE_INVALIDO",
+  });
+  const d = decidirLeitura({ acao: "falhas", limite: 50 });
+  if (!d.ok) throw new Error("devia aceitar");
+  assertEquals(d.consulta.limite, 50);
+});
+
+Deno.test("decidirLeitura: entradas filtra so o nao processado", () => {
+  const d = decidirLeitura({ acao: "entradas" });
+  if (!d.ok) throw new Error("devia aceitar");
+  assertEquals(d.consulta.de, "evento_inbox");
+  assertEquals(d.consulta.somenteNaoProcessado, true);
 });
