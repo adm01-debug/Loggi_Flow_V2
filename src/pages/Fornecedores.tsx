@@ -7,6 +7,21 @@ import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import {
+  fornecedorSchema,
+  validateForm,
+  mensagemDeValidacao,
+} from "@/lib/validations";
+
+/** Regras de formato reaproveitadas do `fornecedorSchema`, sem redeclarar campo. */
+const camposDeFormatoFornecedor = fornecedorSchema.pick({
+  cnpj: true,
+  cep: true,
+  estado: true,
+  contato_email: true,
+  contato_telefone: true,
+});
 import { versaoMudou } from "@/lib/conflitoVersao";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -239,6 +254,42 @@ export default function Fornecedores() {
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
+
+  // `fornecedorSchema` (src/lib/validations.ts) existia sem nenhum consumidor de
+  // producao: a tela so conferia dois campos vazios e aceitava CNPJ com digito
+  // errado, e-mail e CEP invalidos. Agora o envio passa por ele.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const [erroValidacao, setErroValidacao] = useState<{
+    message: string;
+  } | null>(null);
+
+  const comValidacao = (
+    caixaId: string,
+    schema: typeof fornecedorSchema | typeof camposDeFormatoFornecedor,
+    gravar: () => void,
+  ) => {
+    const conferido = validateForm(schema, form);
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
+      return;
+    }
+    setErroValidacao(null);
+    gravar();
+  };
+
+  // Cadastro novo passa pelo schema inteiro; a edicao confere so o formato, para
+  // fornecedor antigo com endereco curto no banco seguir editavel.
+  const salvarNovoFornecedor = () =>
+    comValidacao("form-novo-fornecedor", fornecedorSchema, () =>
+      createMut.mutate(form),
+    );
+
+  const salvarEdicaoFornecedor = () =>
+    comValidacao("form-editar-fornecedor", camposDeFormatoFornecedor, () => {
+      if (sel) updateMut.mutate({ id: sel.id, d: form });
+    });
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm) => {
@@ -748,12 +799,17 @@ export default function Fornecedores() {
         onOpenChange={(open) => (open ? setDlgCreate() : setDlgCreateFechar())}
       >
         <DialogContent
+          id="form-novo-fornecedor"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardNovo}
         >
           <DialogHeader>
             <DialogTitle>Novo Fornecedor</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de cadastrar"
+          />
           {/* Etapa 083: falha de gravação aparece no próprio diálogo. */}
           <FormErrorAlert
             error={createMut.error}
@@ -767,7 +823,7 @@ export default function Fornecedores() {
               Cancelar
             </Button>
             <Button
-              onClick={() => createMut.mutate(form)}
+              onClick={salvarNovoFornecedor}
               disabled={
                 !form.razao_social ||
                 !form.endereco_completo ||
@@ -787,12 +843,17 @@ export default function Fornecedores() {
         onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
       >
         <DialogContent
+          id="form-editar-fornecedor"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardEditar}
         >
           <DialogHeader>
             <DialogTitle>Editar Fornecedor</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
           <FormErrorAlert
             error={updateMut.error}
             title="Não foi possível salvar o fornecedor"
@@ -805,7 +866,7 @@ export default function Fornecedores() {
               Cancelar
             </Button>
             <Button
-              onClick={() => sel && updateMut.mutate({ id: sel.id, d: form })}
+              onClick={salvarEdicaoFornecedor}
               disabled={
                 !form.razao_social ||
                 !form.endereco_completo ||

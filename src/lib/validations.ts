@@ -285,3 +285,39 @@ export function isValidPhone(phone: string): boolean {
   const numbers = phone.replace(/\D/g, "");
   return numbers.length >= 10 && numbers.length <= 11;
 }
+
+/** Rotulo de cada campo dos cadastros, para a mensagem ficar legivel ao operador. */
+const rotuloDoCampo: Record<string, string> = {
+  razao_social: "Razão social",
+  nome_fantasia: "Nome fantasia",
+  cnpj: "CNPJ",
+  endereco_completo: "Endereço",
+  cidade: "Cidade",
+  estado: "UF",
+  cep: "CEP",
+  contato_nome: "Contato",
+  contato_email: "E-mail",
+  contato_telefone: "Telefone",
+  origem: "Origem",
+  destino: "Destino",
+  motorista: "Motorista",
+  quantidade_itens: "Quantidade de itens",
+  previsao_entrega: "Previsão de entrega",
+  observacoes: "Observações",
+};
+
+/**
+ * Junta os erros de `validateForm` numa frase unica para o `FormErrorAlert` do
+ * dialogo de cadastro. Os schemas acima existiam desde o inicio e nenhum
+ * formulario os chamava: as telas so conferiam se dois campos estavam vazios, e
+ * CNPJ com digito errado ou e-mail invalido entravam no banco.
+ */
+export function mensagemDeValidacao(errors: Record<string, string>): string {
+  return Object.entries(errors)
+    .map(([campo, mensagem]) =>
+      campo === "_geral"
+        ? mensagem
+        : `${rotuloDoCampo[campo] ?? campo}: ${mensagem}`,
+    )
+    .join(" · ");
+}

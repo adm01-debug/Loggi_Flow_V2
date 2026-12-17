@@ -12,6 +12,20 @@ import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
 import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import {
+  clienteSchema,
+  validateForm,
+  mensagemDeValidacao,
+} from "@/lib/validations";
+
+/** Regras de formato reaproveitadas do `clienteSchema`, sem redeclarar campo. */
+const camposDeFormatoCliente = clienteSchema.pick({
+  cnpj: true,
+  cep: true,
+  estado: true,
+  contato_email: true,
+  contato_telefone: true,
+});
 import { versaoMudou } from "@/lib/conflitoVersao";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -289,14 +303,42 @@ export default function Clientes() {
   // Etapa 160: ao tentar salvar com campo obrigatorio vazio, o formulario rola
   // ate o primeiro campo faltando e poe o foco nele.
   const focarPrimeiraFalha = useFocoPrimeiraFalha();
-  const salvarNovoCliente = () => {
-    if (!form.razao_social || !form.endereco_completo) {
-      const caixa = document.getElementById("form-novo-cliente");
+  // `clienteSchema` existe em src/lib/validations.ts desde o inicio e nenhuma
+  // tela o chamava: CNPJ com digito errado, e-mail e CEP invalidos entravam no
+  // cadastro. Agora o envio passa por ele antes de gravar.
+  const [erroValidacao, setErroValidacao] = useState<{
+    message: string;
+  } | null>(null);
+
+  const comValidacao = (
+    caixaId: string,
+    schema: typeof clienteSchema | typeof camposDeFormatoCliente,
+    gravar: () => void,
+  ) => {
+    const conferido = validateForm(schema, form);
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
       if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
       return;
     }
-    createMut.mutate(form);
+    setErroValidacao(null);
+    gravar();
   };
+
+  // Cadastro novo passa pelo schema inteiro. A edicao confere so o formato dos
+  // campos (CNPJ, CEP, UF, e-mail, telefone): cliente antigo com endereco curto
+  // no banco continua editavel, em vez de ficar preso ate alguem completar o
+  // endereco.
+  const salvarNovoCliente = () =>
+    comValidacao("form-novo-cliente", clienteSchema, () =>
+      createMut.mutate(form),
+    );
+
+  const salvarEdicaoCliente = () =>
+    comValidacao("form-editar-cliente", camposDeFormatoCliente, () => {
+      if (sel) updateMut.mutate({ id: sel.id, d: form });
+    });
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm) => {
@@ -942,6 +984,10 @@ export default function Clientes() {
           </DialogHeader>
           {/* Etapa 083: erro de gravação aparece aqui, com o formulário intacto. */}
           <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de cadastrar"
+          />
+          <FormErrorAlert
             error={createMut.error}
             title="Não foi possível cadastrar o cliente"
             onRetry={() => createMut.mutate(form)}
@@ -967,12 +1013,17 @@ export default function Clientes() {
         onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
       >
         <DialogContent
+          id="form-editar-cliente"
           className="max-w-2xl max-h-[90vh] overflow-y-auto"
           {...guardEditar}
         >
           <DialogHeader>
             <DialogTitle>Editar Cliente</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
           <FormErrorAlert
             error={updateMut.error}
             title="Não foi possível salvar o cliente"
@@ -985,7 +1036,7 @@ export default function Clientes() {
               Cancelar
             </Button>
             <Button
-              onClick={() => sel && updateMut.mutate({ id: sel.id, d: form })}
+              onClick={salvarEdicaoCliente}
               disabled={
                 !form.razao_social ||
                 !form.endereco_completo ||
