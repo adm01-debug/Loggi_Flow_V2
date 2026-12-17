@@ -4,26 +4,54 @@
  * Os corpos abaixo sao os que o handler realmente recebe: cada evento testado
  * aqui e um dos ramos do `switch` de `index.ts:180`.
  */
-import { assertEquals } from "https://deno.land/std@0.208.0/assert/mod.ts";
+import {
+  assertEquals,
+  AssertionError,
+} from "https://deno.land/std@0.208.0/assert/mod.ts";
 import { v1 } from "./contract.ts";
 
 function ok(corpo: unknown) {
   const r = v1.safeParse(corpo);
-  assertEquals(r.success, true, JSON.stringify(r.success ? {} : r.error.issues));
-  return r.success ? r.data : null;
+  if (!r.success) {
+    throw new AssertionError(
+      `deveria passar: ${JSON.stringify(r.error.issues)}`,
+    );
+  }
+  return r.data as { eventType: string; eventId?: string };
+}
+
+/** Caminhos de todos os ramos da uniao: o zod so guarda o "union" no topo. */
+function caminhosDeErro(corpo: unknown): string[] {
+  const r = v1.safeParse(corpo);
+  if (r.success) return [];
+  const saida: string[] = [];
+  for (const i of r.error.issues) {
+    if (i.code === "invalid_union") {
+      for (const lista of i.unionErrors) {
+        for (const x of lista.issues) saida.push(x.path.join("."));
+        for (const x of lista.issues) {
+          if (x.code === "invalid_union") {
+            for (const l of x.unionErrors) {
+              for (const y of l.issues) saida.push(y.path.join("."));
+            }
+          }
+        }
+      }
+    }
+    saida.push(i.path.join("."));
+  }
+  return saida;
 }
 
 function falha(corpo: unknown, caminho: string) {
   const r = v1.safeParse(corpo);
   assertEquals(r.success, false, "deveria recusar");
-  if (!r.success) {
-    const caminhos = r.error.issues.map((i) => i.path.join("."));
-    assertEquals(
-      caminhos.some((c) => c === caminho || c.endsWith(`.${caminho}`)),
-      true,
-      `esperava erro em ${caminho}, veio ${caminhos.join("|")}`,
-    );
-  }
+  const caminhos = caminhosDeErro(corpo);
+  assertEquals(
+    caminhos.some((c) => c === caminho || c.endsWith(`.${caminho}`)),
+    true,
+    `esperava erro em ${caminho}, veio ${caminhos.join("|") || "(vazio)"}`,
+  );
 }
 
 Deno.test("ORDER_STATUS_CHANGED com orderId, status e coordenada passa", () => {

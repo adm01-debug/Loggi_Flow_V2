@@ -100,6 +100,32 @@ const naoTratado = z.object({
   data: dataLivre,
 }).passthrough();
 
-export const v1 = z.union([tratados, naoTratado]);
+/**
+ * `z.union` esconde o erro dos ramos (so sobra `invalid_union` sem caminho),
+ * entao decidimos o ramo ANTES: evento conhecido vai para a discriminada, que
+ * devolve `data.orderId`/`data.status`; o resto cai no generico.
+ */export const v1 = z
+  .object({ eventType: z.unknown() })
+  .passthrough()
+  .superRefine((corpo, ctx) => {
+    if (JSON.stringify(corpo.data ?? {}).length > DATA_MAX_BYTES) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["data"],
+        message: `data passa de ${DATA_MAX_BYTES} bytes`,
+      });
+      return;
+    }
+    const conhecido = typeof corpo.eventType === "string" &&
+      (EVENTOS_TRATADOS as readonly string[]).includes(corpo.eventType);
+    const escolhido = conhecido ? tratados : naoTratado;
+    const r = escolhido.safeParse(corpo);
+    if (!r.success) {
+      for (const issue of r.error.issues) {
+        ctx.addIssue({ ...issue, path: issue.path });
+      }
+    }
+  })
+  .transform((corpo) => corpo as Input);
 
-export type Input = z.infer<typeof v1>;
+export type Input = z.infer<typeof tratados> | z.infer<typeof naoTratado>;
