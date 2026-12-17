@@ -22,7 +22,10 @@ export function useLgpdErase() {
       const { data, error } = await supabase.functions.invoke(
         "lgpd-erase-user",
         {
-          body: { userId },
+          // Etapa 072: a edge passou a exigir `confirm: true` — confirmação
+          // explícita no próprio corpo, para que um script que monte o JSON
+          // errado não apague o titular por acidente.
+          body: { userId, confirm: true },
           headers: session?.access_token
             ? { Authorization: `Bearer ${session.access_token}` }
             : undefined,

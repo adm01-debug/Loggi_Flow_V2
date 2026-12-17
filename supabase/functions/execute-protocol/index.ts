@@ -4,6 +4,46 @@ import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireRole } from "../_shared/auth.ts";
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_PROTOCOL_NAME = 64;
+const PROTOCOL_PATTERN = /^[A-Z][A-Z0-9_]{2,63}$/;
+
+type ResultadoProtocolo =
+  | { ok: true; pedido: { vehicle_id: string; protocol_name: string } }
+  | { ok: false; campo: string; codigo: string; erro: string };
+
+export function validarProtocolo(bruto: unknown): ResultadoProtocolo {
+  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
+    return { ok: false, campo: "body", codigo: "invalid_type", erro: "corpo precisa ser um objeto JSON" };
+  }
+  const corpo = bruto as Record<string, unknown>;
+
+  if (typeof corpo.vehicle_id !== "string" || !UUID_PATTERN.test(corpo.vehicle_id)) {
+    return {
+      ok: false,
+      campo: "vehicle_id",
+      codigo: "invalid_uuid",
+      erro: "vehicle_id precisa ser uuid",
+    };
+  }
+
+  // O nome do protocolo vira argumento da RPC e chave de log: maiúsculo com
+  // underscore é o formato usado (`REBOOT_OBD_GATEWAY`).
+  const nome = typeof corpo.protocol_name === "string" ? corpo.protocol_name.trim() : "";
+  if (nome.length === 0 || nome.length > MAX_PROTOCOL_NAME || !PROTOCOL_PATTERN.test(nome)) {
+    return {
+      ok: false,
+      campo: "protocol_name",
+      codigo: "invalid_format",
+      erro: `protocol_name até ${MAX_PROTOCOL_NAME} caracteres, maiúsculo com underscore`,
+    };
+  }
+
+  return {
+    ok: true,
+    pedido: { vehicle_id: corpo.vehicle_id, protocol_name: nome },
+  };
+}
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -35,17 +75,25 @@ export const handler = async (req: Request): Promise<Response> => {
     }
     const user = { id: auth.claims.sub ?? null };
 
-    const { vehicle_id, protocol_name } = await req.json();
-
-    if (!vehicle_id || !protocol_name) {
+    // Etapa 072: o corpo só era checado como "presente". `vehicle_id` é uuid
+    // (vem de `anomaly.vehicle_id`); texto livre chegava à RPC do Nexus e o
+    // erro só aparecia como "Falha ao executar protocolo".
+    const bruto: unknown = await req.json().catch(() => null);
+    const validado = validarProtocolo(bruto);
+    if (!validado.ok) {
       return new Response(
-        JSON.stringify({ error: "vehicle_id and protocol_name are required" }),
+        JSON.stringify({
+          code: "VALIDATION_FAILED",
+          message: validado.erro,
+          fields: [{ path: validado.campo, code: validado.codigo, message: validado.erro }],
+        }),
         {
-          headers: { ...headers, "Content-Type": "application/json" },
           status: 400,
+          headers: { ...headers, "Content-Type": "application/json" },
         },
       );
     }
+    const { vehicle_id, protocol_name } = validado.pedido;
 
     // Call the DB function to record and "execute"
     const { data, error } = await supabase.rpc("execute_nexus_protocol", {
