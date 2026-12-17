@@ -3,7 +3,10 @@
 - **Origem**: GOAL do dono (2026-12-17) — "100% das funcionalidades do backend/banco/Supabase possuem
   telas/ui, implementadas, testadas e validadas", com autorização explícita para mexer em schema, funções,
   permissões, `SECURITY DEFINER`, triggers, dependências e RLS.
-- **Status**: DEPENDE_DONO (2026-12-17) — código pronto e verificado; **4 migrations não aplicadas**.
+- **Status**: RESOLVIDO na parte de DDL (2026-12-17) — as 4 migrations listadas abaixo **foram aplicadas**
+  em produção e conferidas em `supabase_migrations.schema_migrations`. Continua aberto só o que é
+  decisão de negócio: quais tabelas exigem AAL2 (`exigir_aal2`), deduplicar `calculate_level` e as
+  313 lints BAIXA de performance.
 - **PR**: https://github.com/adm01-debug/Loggi_Flow_V2/pull/1184 (6 commits, aberta)
 
 ## Método da auditoria
@@ -37,7 +40,14 @@ em todos os painéis. Corrigido levando leitura e escrita para as edges `eventos
 `policies` (tem SELECT para o papel que vai ler?) e `grants.tables` (`authenticated` tem SELECT?). Falta
 qualquer uma e a tela nasce vazia, ou com erro, sem dizer por quê. Detalhe em `docs/agentes/banco.md`.
 
-## Falta: aplicar 4 migrations (DDL em produção)
+## Falta: aplicar 4 migrations (DDL em produção) — **RESOLVIDO em 2026-12-17**
+
+As quatro foram aplicadas no projeto oficial `jvfhclubfpxrtrrazrgr` nesta sessão e conferidas em
+`supabase_migrations.schema_migrations` (`20261217030000`, `20261217040000`, `20261217050000`,
+`20261217060000`), cada uma com o rollback em `supabase/rollbacks/`. Um quinto DDL foi feito na mesma
+rodada, de um lint que só apareceu depois: `20261217120000_search_path_explicito_funcoes_restantes.sql`
+(`alter function … set search_path` nas 6 funções que ainda tinham `search_path` mutável — os 6 achados
+`function_search_path_mutable` saíram do advisor de segurança: 108 → 102).
 
 Todas com rollback em `supabase/rollbacks/`:
 
@@ -84,3 +94,36 @@ gate `scripts/ci/check-definer.mjs`.
 edges novas (`esm.sh` e `deno.land` bloqueados na sessão; só tipam na CI) · comportamento em produção
 (depende de merge + deploy) · `src/integrations/supabase/types.ts` foi editado à mão a partir do snapshot,
 porque sem acesso ao banco não dá para regerar — o workflow `types-sync` reconcilia na `main`.
+## Medição do advisor do Supabase em 2026-12-17 (depois dos 5 DDLs)
+
+Fonte: `GET /v1/projects/jvfhclubfpxrtrrazrgr/advisors/{security,performance}` (Management API) — é a
+mesma lista que o painel mostra, e é mais atual que o `snapshot.json` do `contexto`.
+
+| advisor | antes | depois | leitura |
+| ------- | ----- | ------ | ------- |
+| security (total) | 108 | 102 | 6 `function_search_path_mutable` fechados pela `20261217120000` |
+| `authenticated_security_definer_function_executable` | 77 | 77 | esperado: RPCs que a UI chama como usuário logado |
+| `anon_security_definer_function_executable` | 18 | 18 | **decisão de dono** (ver abaixo) |
+| `rls_enabled_no_policy` | 6 | 6 | `app_config` + as 5 tabelas do barramento: só `service_role` deve ler — falta policy explícita para calar o lint, não para abrir acesso |
+| `auth_leaked_password_protection` | 1 | 1 | **bloqueado por plano**, não por código |
+| performance (total) | 630 | 630 | 301 `auth_rls_initplan`, 256 `unused_index`, 58 `multiple_permissive_policies`, 12 `unindexed_foreign_keys`, 2 `no_primary_key`, 1 `duplicate_index` |
+
+### Os 18 `anon` executando `SECURITY DEFINER`
+
+Sete são funções de gatilho (`eventos_loggi_coleta`, `…_coleta_toque`, `…_despacho_confirmado`,
+`…_entrega`, `…_entrega_toque`, `…_frete_final`, `…_vinculo`) e dois são helpers de gatilho
+(`loggi_estimado_da_cotacao`, `registrar_alteracao_status`): gatilho roda como owner da tabela, então
+revogar `anon` **não** os desliga — mas hoje um visitante pode chamá-los por `/rest/v1/rpc/`. Três são
+deliberadamente públicos (`get_public_tracking`, `is_public_tracking_enabled`,
+`registrar_crash_ui` — este último existe justamente para registrar crash de usuário anônimo). Os outros
+seis (`loggi_processar_inbox`, `loggi_planejar_coleta_autorizada`, `loggi_registrar_falha`,
+`loggi_reprocessar_inbox`, `loggi_vincular_nf_autorizada`, `loggi_vincular_romaneio`) foram **parcialmente**
+fechados pela `20261217050000`, que revogou `anon` das 8 `loggi_*`: os que sobraram são os que a própria
+migration decidiu manter. Revogar o resto é `REVOKE` de uma linha, mas muda contrato de RPC público —
+**não feito** aqui para não quebrar chamador desconhecido (as edges usam `service_role`, que mantém o grant).
+
+### `auth_leaked_password_protection` — bloqueado por plano, medido
+
+`PATCH /v1/projects/<ref>/config/auth {"password_hibp_enabled": true}` devolve **HTTP 402**
+`entitlement_required` / `auth.leaked_password_protection`: "available on Pro Plans and up". Não é falta de
+configuração no repo nem de acesso do agente — é plano do projeto. Nada a fazer em código.
