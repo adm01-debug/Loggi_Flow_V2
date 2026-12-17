@@ -47,12 +47,17 @@ Deno.test("toda funcao com handler exportado esta no registro", () => {
   const noRegistro = HANDLERS.map((h) => h.nome).sort();
   const faltando = noDisco.filter((n) => !noRegistro.includes(n));
   // As funcoes de eventos usam factory e ficam de fora por decisao da etapa 088.
-  const semFactory = ["eventos-despachante", "eventos-inbox"];
-  const realmenteFaltando = faltando.filter((n) => !semFactory.includes(n));
+  // Desde a etapa 104 as duas de eventos exportam `handler` e estao no registro.
+  const realmenteFaltando = faltando;
   assertEquals(realmenteFaltando, [], "handlers fora do registro");
 });
 
+// Funcoes que so leem por GET: mandar corpo nem faz sentido, e o 405 e a
+// resposta certa. Elas nao entram no caso de JSON invalido.
+const SO_LEITURA = new Set(["health", "health-check"]);
+
 for (const entrada of HANDLERS) {
+  if (SO_LEITURA.has(entrada.nome)) continue;
   Deno.test(`${entrada.nome}: JSON invalido nao vira 500`, async () => {
     const res = await invoke(entrada.handler, { body: "{nao-e-json" });
     assert(
