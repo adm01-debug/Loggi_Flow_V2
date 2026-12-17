@@ -20,7 +20,7 @@ import {
   type ModoEnvelope,
 } from './envelope.ts';
 import type { ModoAssinatura } from './assinatura.ts';
-import { json, lerPostAssinado, type LogErro, metodoNaoPermitido, motivoDoErro, registradorDe, UUID } from './http.ts';
+import { erroDeContrato, json, lerPostAssinado, type LogErro, metodoNaoPermitido, motivoDoErro, registradorDe, UUID } from './http.ts';
 import { logErroPadrao } from './log.ts';
 
 export interface Envelope {
@@ -193,13 +193,13 @@ export function criarHandlerDespachante(opts: {
 }): (req: Request) => Promise<Response> {
   return async (req) => {
     if (req.method !== 'POST') return metodoNaoPermitido();
-    if (!opts.segredoCron) return json({ erro: 'sem_segredo' }, 503);
-    if (!iguais(req.headers.get('x-cron-secret') ?? '', opts.segredoCron)) return json({ erro: 'nao_autorizado' }, 401);
+    if (!opts.segredoCron) return erroDeContrato('sem_segredo', 'SERVICE_UNAVAILABLE', 503);
+    if (!iguais(req.headers.get('x-cron-secret') ?? '', opts.segredoCron)) return erroDeContrato('nao_autorizado', 'UNAUTHORIZED', 401);
     try {
       return json({ ok: true, ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })) });
     } catch (erro) {
       registradorDe(opts.logErro)('eventos-despachante: falha', motivoDoErro(erro));
-      return json({ erro: 'falha_interna' }, 500);
+      return erroDeContrato('falha_interna', 'INTERNAL_ERROR', 500);
     }
   };
 }
@@ -272,7 +272,7 @@ export function criarHandlerRecebedor(opts: {
       return json({ ok: true, repetido: !novo });
     } catch (erro) {
       registradorDe(opts.logErro)('eventos-inbox: falha', r.envelope.tipo, r.envelope.evento_id, motivoDoErro(erro));
-      return json({ erro: 'falha_ao_receber' }, 500);
+      return erroDeContrato('falha_ao_receber', 'INTERNAL_ERROR', 500);
     }
   };
 }
