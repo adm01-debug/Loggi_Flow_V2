@@ -331,6 +331,6 @@ ${linhasPerformance || "      • sem dado de performance disponivel"}
   }
 };
 
-export const handler = handler;
+handler;
 
 if (import.meta.main) Deno.serve(handler);
