@@ -205,11 +205,35 @@ três são ferramenta externa ou de uma vez só, e duas eram buraco de verdade:
 - **`exigir_aal2`** — ajudante de MFA/AAL2 que nenhuma policy usa. Enquanto nenhuma usar, MFA não protege
   tabela nenhuma; ligar exige decidir quais tabelas passam a exigir segundo fator.
 
-Atenção de segurança no mesmo levantamento: sete funções `loggi_*` `SECURITY DEFINER` têm `EXECUTE` para
-**`anon`** (`loggi_processar_inbox`, `loggi_registrar_falha`, `loggi_vincular_nf_autorizada`,
-`loggi_vincular_romaneio`, `loggi_planejar_coleta_autorizada`, `loggi_reprocessar_inbox`,
-`loggi_entrega_total`) — grant padrão do `public`, não escolha das migrations, que não concedem nada. Revogar
-é DDL em produção, decisão do dono.
+## Lints do próprio snapshot
+
+O snapshot traz o resultado do linter do banco em `db.lints` (348 achados em 2026-12-17). Leia antes de abrir
+auditoria própria — ele já mede o que dói:
+
+| nº  | severidade | código                       | o que é                                                                                            |
+| --- | ---------- | ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| 313 | BAIXA      | `policy_auth_fn_not_wrapped` | `auth.uid()` sem `(select …)` na policy: reavalia por linha                                        |
+| 12  | BAIXA      | `fk_without_index`           | FK sem índice                                                                                      |
+| 9   | INFO       | `rpc_anon_executable`        | RPC executável por `anon`                                                                          |
+| 6   | MÉDIA      | `rls_no_policies`            | as seis da seção acima                                                                             |
+| 5   | INFO       | `realtime_replica_identity`  |                                                                                                    |
+| 2   | **ALTA**   | `secdef_mutable_search_path` | `audit_tmp.delta_load()` e `audit_tmp.delta_pull()`: `SECURITY DEFINER` sem `SET search_path`      |
+| 1   | **ALTA**   | `view_security_definer`      | `public.evento_fila_saude` sem `security_invoker`: roda como owner e ignora a RLS das tabelas base |
+
+Os três ALTA são DDL em produção, decisão do dono, e nenhum está corrigido.
+
+### `EXECUTE` para `anon` nas funções `loggi_*`
+
+Oito funções `loggi_*` `SECURITY DEFINER` têm `EXECUTE` para **`anon`** (`loggi_entrega_total`,
+`loggi_frete_estimado_da_cotacao`, `loggi_planejar_coleta_autorizada`, `loggi_processar_inbox`,
+`loggi_registrar_falha`, `loggi_reprocessar_inbox`, `loggi_vincular_nf_autorizada`,
+`loggi_vincular_romaneio`) — grant padrão do `public`, não escolha das migrations, que não concedem nada.
+Como são `SECURITY DEFINER`, visitante sem login podia disparar o processador do inbox.
+
+Revogação escrita em `supabase/migrations/20261217050000_revoga_execute_anon_nas_funcoes_loggi.sql`,
+**não aplicada** (DDL em produção). Medido antes de escrever: as duas edges que ingerem evento usam
+`SUPABASE_SERVICE_ROLE_KEY`, e `service_role` mantém o `EXECUTE`, então nada quebra. `get_public_tracking`,
+`is_public_tracking_enabled` e `registrar_crash_ui` continuam abertas para `anon` de propósito.
 
 ## Jobs agendados (pg_cron)
 
