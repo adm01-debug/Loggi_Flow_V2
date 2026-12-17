@@ -15,13 +15,73 @@ function Campo() {
     <div>
       <input aria-label="campo" />
       <Select>
-        <SelectTrigger aria-label="trig">{process.env.DBG_COMBO ? <input aria-label="combo" /> : <SelectValue placeholder="x" />}</SelectTrigger>
+        <SelectTrigger aria-label="trig">{process.env.DBG_COMBO ? <input aria-label="combo" /> : <span>trig</span>}</SelectTrigger>
         <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
       </Select>
       {process.env.DBG_TABELA && <div><input aria-label="depois" /></div>}
     </div>
   );
 }
+
+
+describe("dbg2", () => {
+  it("C: sem dialogo", async () => {
+    render(<Campo />);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    expect(await screen.findByRole("option", { name: "Opcao A" })).toBeInTheDocument();
+  });
+
+  it("D: dialogo modal=false", async () => {
+    render(<Dialog defaultOpen modal={false}><DialogContent autoFocusFirstField={false}><Campo /></DialogContent></Dialog>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    expect(await screen.findByRole("option", { name: "Opcao A" })).toBeInTheDocument();
+  });
+
+  it("E: open controlado, fora e dentro", async () => {
+    const { rerender } = render(<Campo />);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    expect(await screen.findByRole("option", { name: "Opcao A" })).toBeInTheDocument();
+    rerender(<Dialog defaultOpen><DialogContent autoFocusFirstField={false}><Campo /></DialogContent></Dialog>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    expect(await screen.findByRole("option", { name: "Opcao A" })).toBeInTheDocument();
+  });
+
+  it("F: dialogo montado fechado e aberto depois", async () => {
+    const A = ({ open }: { open: boolean }) => (<Dialog open={open}><DialogContent autoFocusFirstField={false}><Campo /></DialogContent></Dialog>);
+    const { rerender } = render(<A open={false} />);
+    rerender(<A open />);
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeTruthy());
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    expect(await screen.findByRole("option", { name: "Opcao A" })).toBeInTheDocument();
+  });
+});
+
+
+describe("dbg3", () => {
+  it("G: campo depois do select", async () => {
+    render(<Dialog defaultOpen><DialogContent autoFocusFirstField={false}>
+      <Select>
+        <SelectTrigger aria-label="trig"><span>trig</span></SelectTrigger>
+        <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+      <input aria-label="depois" />
+    </DialogContent></Dialog>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    expect(await screen.findByRole("option", { name: "Opcao A" })).toBeInTheDocument();
+  });
+
+  it("H: trigger com tabIndex=-1", async () => {
+    render(<Dialog defaultOpen><DialogContent autoFocusFirstField={false}>
+      <input aria-label="campo" />
+      <Select>
+        <SelectTrigger aria-label="trig" tabIndex={-1}><span>trig</span></SelectTrigger>
+        <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+    </DialogContent></Dialog>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    expect(await screen.findByRole("option", { name: "Opcao A" })).toBeInTheDocument();
+  });
+});
 
 describe("dbg", () => {
   it("0: debug do alvo", async () => {
