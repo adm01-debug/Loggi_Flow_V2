@@ -11,6 +11,16 @@ export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers });
   }
+  // Etapa 071: leitura pura. Sem isto, `DELETE /health` tambem respondia 200.
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return new Response(
+      JSON.stringify({ error: "METHOD_NOT_ALLOWED" }),
+      {
+        status: 405,
+        headers: { ...headers, "Content-Type": "application/json", Allow: "GET, HEAD, OPTIONS" },
+      },
+    );
+  }
 
   const startTime = Date.now();
   const checks: Record<string, any> = {};

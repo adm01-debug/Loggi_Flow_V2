@@ -6,6 +6,16 @@ import { requireUser } from "../_shared/auth.ts";
 
 export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return corsResponse(req);
+  // Etapa 071: leitura pura (o front chama com GET em useNexusHealth).
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return new Response(
+      JSON.stringify({ error: "METHOD_NOT_ALLOWED" }),
+      {
+        status: 405,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json", Allow: "GET, HEAD, OPTIONS" },
+      },
+    );
+  }
 
   // Etapa 013: health-check expõe métricas internas; exige usuário autenticado
   const auth = await requireUser(req);
