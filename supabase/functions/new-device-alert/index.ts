@@ -124,7 +124,7 @@ export function validarAlerta(bruto: unknown): ResultadoAlerta {
   };
 }
 
-const handler = async (req: Request): Promise<Response> => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {

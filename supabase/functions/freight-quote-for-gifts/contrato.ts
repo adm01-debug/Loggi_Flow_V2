@@ -9,6 +9,7 @@
  * `https://` nem `Deno.serve`): o teste roda em vitest com dependências falsas.
  */
 import { ufDoCep } from "../_shared/coberturaEstados.ts";
+import { corsResponse } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 
 const CEP = /^\d{5}-\d{3}$/;
@@ -241,6 +242,10 @@ export async function responderCotacao(
   deps: DependenciasDaCotacao,
 ): Promise<Response> {
   const { requestId } = deps;
+  // Preflight do navegador antes de saber que o metodo e POST: sem isso o
+  // chamador do front recebe "Use POST" como se fosse erro de negocio.
+  if (req.method === "OPTIONS") return corsResponse(req);
+
   if (req.method !== "POST") {
     return erroDoContrato(requestId, 400, "invalid_request", "Use POST para cotar o frete.");
   }
