@@ -219,7 +219,8 @@ export function OnboardingWizard() {
                   </h2>
                   <p className="text-muted-foreground mt-4 text-xl font-medium max-w-md mx-auto leading-relaxed">
                     Bem-vindo à nova era da logística inteligente. Vamos
-                    configurar seu workspace?
+                    configurar seu workspace? Entregas, analytics, gamificação
+                    e colaboração estão esperando por você.
                   </p>
                 </div>
 
