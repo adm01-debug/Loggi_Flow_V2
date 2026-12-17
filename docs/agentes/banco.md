@@ -142,6 +142,23 @@ abra PR dela**.
   teste já esteve "viciado" usando a anon key do projeto antigo contra a URL nova — tudo dava 401 e passava
   sem testar nada; o arquivo hoje usa o ref correto, e qualquer troca de key ali tem que ser conferida.)
 
+## Tabelas sem tela, de propósito
+
+Medido em 2026-12-17 cruzando `docs/contexto/supabase/snapshot.json` (111 tabelas base no `public`, fora
+partição) com `src/`, `supabase/functions/`, as definições de função em `docs/contexto/supabase/functions/`
+e as views: **uma** tabela não tem consumidor nenhum por decisão, e ela não deve ganhar tela.
+
+- **`app_config`** — guarda a chave de cifra das credenciais de transportadora
+  (`SELECT valor FROM app_config WHERE chave = 'credenciais_transportadora_chave'`, lida por
+  `transportadora_credenciais_chaves()`, `transportadora_credenciais_gravar()` e
+  `transportadora_credenciais_migrar_claro()`, todas `SECURITY DEFINER`). Tela de leitura ou edição aqui
+  entrega a chave ao navegador. Rotação é operação de banco, não de produto.
+
+Para o resto, "sem leitor em `src/`" não quer dizer sem consumidor: `db_health_score_history` é lida pela
+RPC `get_health_score_history_fast` (`src/features/db-observability/hooks/useHealthScoreHistory.ts:23`), e
+tabelas de fila aparecem só dentro de função do banco. Antes de declarar tabela órfã, procure também em
+`docs/contexto/supabase/functions/` e nas definições de view.
+
 ## Jobs agendados (pg_cron)
 
 **29 jobs ativos no banco oficial** (medido em 2026-12-02 por

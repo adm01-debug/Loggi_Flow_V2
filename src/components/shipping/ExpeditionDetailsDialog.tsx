@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ItensDoRegistro } from "@/components/itens/ItensDoRegistro";
 import {
   Truck,
   Package,
@@ -366,12 +367,18 @@ export function ExpeditionDetailsDialog({
             onValueChange={handleTabChange}
             className="w-full"
           >
-            <TabsList className="grid w-full grid-cols-3 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+            <TabsList className="grid w-full grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
               <TabsTrigger
                 value="detalhes"
                 className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
               >
                 Detalhes
+              </TabsTrigger>
+              <TabsTrigger
+                value="itens"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+              >
+                Itens
               </TabsTrigger>
               <TabsTrigger
                 value="historico"
@@ -602,6 +609,10 @@ export function ExpeditionDetailsDialog({
                   </Button>
                 </div>
               </div>
+            </TabsContent>
+
+            <TabsContent value="itens" className="pb-8">
+              <ItensDoRegistro tabela="entrega_itens" paiId={delivery.id} />
             </TabsContent>
 
             <TabsContent value="historico" className="pb-8">

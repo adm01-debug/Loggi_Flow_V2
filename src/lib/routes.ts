@@ -116,6 +116,8 @@ export const rotas: RotaDoApp[] = [
   { path: "/admin/adr", label: "ADR", section: "Administração", requiresAdmin: true },
   { path: "/admin/portao-qualidade", label: "Portão de Qualidade", section: "Administração", requiresAdmin: true },
   { path: "/admin/barramento-eventos", label: "Barramento de Eventos", section: "Administração", requiresAdmin: true },
+  { path: "/admin/parametros-negocio", label: "Parâmetros de Negócio", section: "Administração", requiresAdmin: true },
+  { path: "/admin/organizacoes", label: "Organizações", section: "Administração", requiresAdmin: true },
   { path: "/mapa", label: "Mapa do Site", section: "Administração" },
 
   // Fora do menu, dentro do shell autenticado

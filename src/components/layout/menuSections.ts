@@ -39,6 +39,7 @@ import {
   Route,
   Send,
   Shield,
+  SlidersHorizontal,
   Sparkles,
   Target,
   Trash2,
@@ -237,5 +238,11 @@ export const adminItems = [
     url: "/admin/barramento-eventos",
     icon: Radio,
   },
+  {
+    title: "Parâmetros de Negócio",
+    url: "/admin/parametros-negocio",
+    icon: SlidersHorizontal,
+  },
+  { title: "Organizações", url: "/admin/organizacoes", icon: Building2 },
   { title: "Mapa do Site", url: "/mapa", icon: Network },
 ];
