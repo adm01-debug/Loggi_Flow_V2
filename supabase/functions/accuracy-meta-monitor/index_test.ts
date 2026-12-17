@@ -3,6 +3,6 @@ import { handler } from "./index.ts";
 
 Deno.test("accuracy-meta-monitor responds to OPTIONS", async () => {
   const res = await handler(new Request("http://localhost", { method: "OPTIONS" }));
-  assertEquals(res.status, 200);
+  assertEquals(res.status, 204);
   await res.text();
 });

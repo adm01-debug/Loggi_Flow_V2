@@ -22,7 +22,7 @@ const meBreaker = getCircuitBreaker("melhor-envio", {
   resetTimeoutMs: 60000, // 1 minute
 });
 
-if (import.meta.main) Deno.serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
 
   if (req.method === "OPTIONS") {
@@ -434,4 +434,6 @@ if (import.meta.main) Deno.serve(async (req) => {
       },
     );
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

@@ -126,7 +126,7 @@ function classifyStatus(
   return "ok";
 }
 
-if (import.meta.main) Deno.serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return corsResponse(req);
 
   const headers = {
@@ -462,4 +462,6 @@ if (import.meta.main) Deno.serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

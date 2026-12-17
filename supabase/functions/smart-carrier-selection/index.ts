@@ -24,7 +24,7 @@ import { aplicarRegrasDePreferencia } from "../_shared/regrasPreferencia.ts";
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   // Autenticacao obrigatoria: a selecao le transportadoras e grava historico.

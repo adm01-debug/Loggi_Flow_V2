@@ -45,7 +45,7 @@ export function interpretarCorpo(
 export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar, inclusive

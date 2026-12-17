@@ -10,7 +10,7 @@ const url = "https://localhost/functions/v1/db-health-weekly-report";
 
 Deno.test("db-health-weekly-report: OPTIONS responde sem auth", async () => {
   const res = await handler(new Request(url, { method: "OPTIONS" }));
-  assertEquals(res.status, 200);
+  assertEquals(res.status, 204);
   await res.text();
 });
 

@@ -124,11 +124,11 @@ export function validarAlerta(bruto: unknown): ResultadoAlerta {
   };
 }
 
-const handler = async (req: Request): Promise<Response> => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Auth antes do rate limit: o limitador escreve em `rate_limit_logs` com o
