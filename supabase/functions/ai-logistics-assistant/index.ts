@@ -79,7 +79,7 @@ export const handler = async (req: Request) => {
     const auth = await requireUser(req);
     if (!auth.ok) {
       return new Response(
-        JSON.stringify({ success: false, message: "Não autorizado." }),
+        JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Não autorizado." }),
         {
           status: auth.status,
           headers: { ...corsHeaders, "Content-Type": "application/json" },

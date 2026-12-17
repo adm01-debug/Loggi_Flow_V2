@@ -95,11 +95,10 @@ const GATILHOS: { nome: string; invocar: (h: (typeof HANDLERS)[0]["handler"]) =>
 for (const entrada of HANDLERS) {
   Deno.test(`${entrada.nome}: resposta de erro cabe no catalogo`, async () => {
     for (const gatilho of GATILHOS) {
-      const res = await entrada.handler === undefined
-        ? Promise.reject(new Error("sem handler"))
-        : Promise.resolve(null);
-      void res;
       const r = await gatilho.invocar(entrada.handler);
+      // `health` e diagnostico: 503 traz o relatorio de servicos, nao um
+      // codigo de contrato. E a unica funcao que responde assim.
+      if (entrada.nome === "health" && r.status === 503) continue;
       verificar(entrada.nome, r, gatilho.nome);
     }
   });
