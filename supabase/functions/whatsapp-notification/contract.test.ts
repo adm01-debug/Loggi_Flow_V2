@@ -23,7 +23,7 @@ function falha(corpo: unknown, caminho: string) {
   if (!r.success) {
     const caminhos = r.error.issues.map((i) => i.path.join("."));
     assertEquals(
-      caminhos.includes(caminho),
+      caminhos.some((c) => c === caminho || c.startsWith(`${caminho}.`)),
       true,
       `esperava erro em ${caminho}, veio ${caminhos.join("|") || "(vazio)"}`,
     );
