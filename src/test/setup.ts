@@ -2,14 +2,6 @@ import '@testing-library/jest-dom';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
-// jsdom nao implementa; o Radix chama ao rolar a lista do Select para o item
-// ativo. Sem o stub, toda abertura de lista gera erro nao tratado e derruba o
-// <SelectContent> inteiro (react-select/index.mjs:365) — a suite morria em
-// estouro de pilha (PickupDialog.cobertura, LogisticaReversaFormDialog.cobertura).
-Element.prototype.scrollIntoView = vi.fn();
-Element.prototype.hasPointerCapture = vi.fn(() => false);
-Element.prototype.releasePointerCapture = vi.fn();
-
 afterEach(() => {
   cleanup();
 });

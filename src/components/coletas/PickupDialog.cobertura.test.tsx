@@ -151,6 +151,17 @@ const preencherEndereco = () =>
     target: { value: "Rua Nova, 50" },
   });
 
+/**
+ * jsdom nao implementa estes metodos, mas o Radix chama os tres ao abrir a
+ * lista de um Select. Sem eles a abertura gera erro nao tratado e o
+ * <SelectContent> e desmontado, derrubando os testes que escolhem opcao.
+ */
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  Element.prototype.releasePointerCapture = vi.fn();
+});
+
 describe("PickupDialog — listas de apoio e selects", () => {
   it("ao abrir busca fornecedores e transportadoras ativos com limite", async () => {
     render(<PickupDialog {...props()} />);
