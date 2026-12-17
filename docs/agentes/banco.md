@@ -159,6 +159,37 @@ RPC `get_health_score_history_fast` (`src/features/db-observability/hooks/useHea
 tabelas de fila aparecem só dentro de função do banco. Antes de declarar tabela órfã, procure também em
 `docs/contexto/supabase/functions/` e nas definições de view.
 
+## RPCs expostas sem chamador
+
+Mesmo cruzamento, mesma data: **8 funções do `public` com `EXECUTE` concedido e nenhum chamador** em `src/`,
+`supabase/functions/`, cron, trigger, view, policy, constraint ou outra função. Três são decisão registrada,
+três são ferramenta externa ou de uma vez só, e duas eram buraco de verdade:
+
+- **`loggi_processar_inbox` não despachava `compra.coleta_autorizada`** — buraco corrigido em
+  `supabase/migrations/20261217040000_inbox_despacha_coleta_autorizada.sql`. O cabeçalho da migration
+  `20261215170000` afirma que o despachante passou a tratar o tipo, mas a função ao vivo não tem o ramo: o
+  evento caía no `else return false` e ficava com `processado_em` nulo para sempre.
+- **`loggi_apurar_frete_final`** — ganhou chamador na tela em
+  `src/hooks/logistics/useApurarFreteFinal.ts` + `src/components/shipping/ApurarFreteFinal.tsx`, dentro do
+  diálogo da expedição. Sem ele, `entregas.valor_frete` nunca era escrito pelo app e os relatórios de custo
+  liam coluna vazia.
+- **`cleanup_old_notifications`** e **`drop_old_partitions`** — o cron que as chamava saiu em
+  `supabase/migrations/20261215210000_auditoria_guardada_para_sempre.sql`, porque nada é apagado. Ficam sem
+  chamador de propósito; não religue sem decisão do dono.
+- **`transportadora_credenciais_migrar_claro`** — ajudante de migração de uma vez só, já executado.
+- **`mcp_exec_many`** — ponto de entrada do gateway MCP externo (`service_role`), por definição sem chamador
+  no repo.
+- **`calculate_level`** — não é chamada por `add_user_xp` (medido: `grep calculate_level` no dump de
+  `add_user_xp` não devolve nada), apesar do que a doc antiga diz. Nível é calculado em outro lugar.
+- **`exigir_aal2`** — ajudante de MFA/AAL2 que nenhuma policy usa. Enquanto nenhuma usar, MFA não protege
+  tabela nenhuma; ligar exige decidir quais tabelas passam a exigir segundo fator.
+
+Atenção de segurança no mesmo levantamento: sete funções `loggi_*` `SECURITY DEFINER` têm `EXECUTE` para
+**`anon`** (`loggi_processar_inbox`, `loggi_registrar_falha`, `loggi_vincular_nf_autorizada`,
+`loggi_vincular_romaneio`, `loggi_planejar_coleta_autorizada`, `loggi_reprocessar_inbox`,
+`loggi_entrega_total`) — grant padrão do `public`, não escolha das migrations, que não concedem nada. Revogar
+é DDL em produção, decisão do dono.
+
 ## Jobs agendados (pg_cron)
 
 **29 jobs ativos no banco oficial** (medido em 2026-12-02 por

@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Truck } from "lucide-react";
 import { ExpeditionDetailsDialog } from "./ExpeditionDetailsDialog";
+import { withQuery } from "@/test/renderWithQuery";
 
 // A policy de UPDATE em `entregas` exige admin. Quando o RLS filtra, o PostgREST
 // devolve `error: null` com `count: 0`: as tres escritas do modal (link de rastreio,
@@ -71,6 +72,8 @@ const statusConfig = {
   cotacao_frete: { label: "Cotação", color: "", icon: Truck },
 };
 
+// A aba inicial passou a montar ApurarFreteFinal, que usa TanStack Query:
+// sem provider o render quebra antes de chegar no que estes testes conferem.
 function montar(onStatusUpdate = vi.fn()) {
   render(
     <ExpeditionDetailsDialog
@@ -87,6 +90,7 @@ function montar(onStatusUpdate = vi.fn()) {
       statusConfig={statusConfig}
       onStatusUpdate={onStatusUpdate}
     />,
+    { wrapper: withQuery() },
   );
   return onStatusUpdate;
 }

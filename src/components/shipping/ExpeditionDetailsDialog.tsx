@@ -40,6 +40,7 @@ import { Database } from "@/integrations/supabase/types";
 import { normalizarLinkRastreio } from "@/lib/linkRastreio";
 import { ImportarXmlNfe } from "@/components/shipping/ImportarXmlNfe";
 import { ImportarXmlCte } from "@/components/shipping/ImportarXmlCte";
+import { ApurarFreteFinal } from "@/components/shipping/ApurarFreteFinal";
 import { DespachoLimitePanel } from "@/components/shipping/DespachoLimitePanel";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
@@ -478,6 +479,11 @@ export function ExpeditionDetailsDialog({
                   peso_kg: delivery.peso_kg ?? null,
                 }}
                 onAplicado={onStatusUpdate}
+              />
+
+              <ApurarFreteFinal
+                entregaId={delivery.id}
+                onApurado={onStatusUpdate}
               />
 
               <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
