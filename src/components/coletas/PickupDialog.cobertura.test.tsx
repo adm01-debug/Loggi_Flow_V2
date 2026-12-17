@@ -116,13 +116,8 @@ const coleta: Coleta = {
 
 /** Abre o Radix Select pelo teclado e clica na opção (jsdom não tem ponteiro real). */
 async function escolher(trigger: HTMLElement, opcao: string | RegExp) {
-  console.log("DBG1 keydown");
   fireEvent.keyDown(trigger, { key: "Enter" });
-  console.log("DBG2 findByOption");
-  const o = await screen.findByRole("option", { name: opcao });
-  console.log("DBG3 achou option");
-  fireEvent.click(o);
-  console.log("DBG4 clicou");
+  fireEvent.click(await screen.findByRole("option", { name: opcao }));
 }
 
 const triggerDe = (rotulo: string) =>
@@ -155,6 +150,19 @@ const preencherEndereco = () =>
   fireEvent.change(screen.getByLabelText("Endereço de Origem"), {
     target: { value: "Rua Nova, 50" },
   });
+
+describe("DBG lista", () => {
+  it("abrir select sem dialog aberto antes", async () => {
+    render(<PickupDialog {...props()} />);
+    await waitFor(() => expect(mocks.consultasApoio).toHaveLength(2));
+    console.log("DBG aberto");
+    fireEvent.keyDown(triggerDe("Fornecedor_Target"), { key: "Enter" });
+    console.log("DBG keydown");
+    const o = await screen.findByRole("option", { name: "Fornec Um" }, { timeout: 2000 }).catch((e) => { console.log("DBG sem option"); throw e; });
+    console.log("DBG achou");
+    expect(o).toBeTruthy();
+  });
+});
 
 describe("PickupDialog — listas de apoio e selects", () => {
   it("ao abrir busca fornecedores e transportadoras ativos com limite", async () => {
