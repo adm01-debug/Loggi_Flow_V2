@@ -1,4 +1,4 @@
-import type { ZodType } from "zod";
+import type { ZodType } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { checkRateLimit } from "../rateLimiter.ts";
 import { verifyWebhookHmac } from "../webhookSignature.ts";
 import {

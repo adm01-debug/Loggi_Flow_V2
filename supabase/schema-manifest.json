@@ -3897,7 +3897,7 @@
         "f:capture_index_proposal_baseline()": "09affc9be53851e792d7ee0a32599a7f",
         "f:loggi_frete_estimado_da_cotacao()": "4fe1054d1fbc11cf05a1dd2c43bc118c",
         "f:get_remediation_suggestions_fast()": "c9ad4a1e8afa9281d12759659f41b7dc",
-        "f:set_fretes_sem_pedido_updated_at()": "37889a075975a095caab6dd959b97285",
+        "f:set_fretes_sem_pedido_updated_at()": "7b4598e4186ecba58f1ce3970e11faeb",
         "f:update_user_streak(p_user_id uuid)": "f4a31a60da13162b2671fe8b96894e19",
         "f:check_and_alert_health_regression()": "6ef5f40e5daa8bdb37c153f974efdd67",
         "f:eventos_loggi_despacho_confirmado()": "ed6e4ee5a6d8ef6dce912b6f7573d9eb",
@@ -3939,7 +3939,7 @@
         "f:reject_index_proposal(p_id uuid, p_reason text)": "93bb083b0c7da89d0266d68b7009cb12",
         "f:cleanup_old_telemetry_logs(days_to_keep integer)": "8ed0344bb759b52b6f44438c82ccac85",
         "f:purge_rte_gateway_health(retention_days integer)": "f3b6b2ad574a41fbb39f6cf74c76db12",
-        "f:fn_regra_condicao_ok(p_cond jsonb, p_dados jsonb)": "332ba95bd88a2cb47cf5722e515308f9",
+        "f:fn_regra_condicao_ok(p_cond jsonb, p_dados jsonb)": "004a0b25a048b66ca385faa30aa4ccb3",
         "f:get_capacity_forecast_fast(p_hours_ahead integer)": "6f1ac04392cb50e2c0fed0ceeecf0ece",
         "f:cleanup_old_health_snapshots(days_to_keep integer)": "462abd8ec7b09bf120c53ee3998ea52d",
         "f:loggi_planejar_coleta_autorizada(p_evento_id uuid)": "1478ec2fc2a278cb78ef18edc0ff2747",
@@ -3952,7 +3952,7 @@
         "f:rte_gateway_sustained_downtime(window_hours integer)": "2daeaea563098677ccd25909b77ca3f5",
         "f:eventos_reenfileirar(p_evento_id uuid, p_destino text)": "db75b2afc6a72df3f3643d0a3872a056",
         "f:purchase_reward(p_user_id uuid, p_reward_item_id uuid)": "3584d92c5f329b02ddf5acbf5ce3e562",
-        "f:fn_regra_condicoes_ok(p_condicoes jsonb, p_dados jsonb)": "e5d9c7e4624042a4fa759e5a6d822898",
+        "f:fn_regra_condicoes_ok(p_condicoes jsonb, p_dados jsonb)": "23b1c92a47d65c371c11868e4358f37c",
         "f:get_leaderboard(limit_count integer, period_filter text)": "031829b7913af53c8418ddd7bf47ef48",
         "f:loggi_entrega_total(p_entrega_id uuid, p_pedido_id text)": "a69e60225d5ed87904f9e7868a64886a",
         "f:execute_nexus_protocol(vehicle_id text, protocol_name text)": "9120af120d0f14192839d76280754a30",
@@ -4417,7 +4417,7 @@
         "e:public.notificacao_status|postgres|USAGE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "e:public.frete_interno_status|postgres|USAGE|grantor=postgres": "68934a3e9455fa72420237eb05902327"
     },
-    "generated_at": "2026-12-17T10:53:42Z",
+    "generated_at": "2026-12-17T11:35:48Z",
     "column_grants": {
         "r:public.profiles.full_name|authenticated|UPDATE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "r:public.profiles.avatar_url|authenticated|UPDATE|grantor=postgres": "68934a3e9455fa72420237eb05902327"

@@ -2,7 +2,15 @@
 
 - **Status**: ENCERRADO na parte do Bitrix (2026-12-15) — o Bitrix24 foi descomissionado, então o mapa de `ufCrm_*` e a credencial `BITRIX24_WEBHOOK_URL` deixaram de existir como pendência. O que sobra é a pergunta de produto que já estava aberta: qual é hoje a fonte oficial dos pedidos para alimentar `entregas`/`coletas` automaticamente (hoje entram por cadastro manual em `Envios.tsx` / `PickupDialog.tsx`). A ligação por evento com o Champions/Finance já existe e foi aplicada em produção: `champions_pedido_id`, `finance_nf_id` e `supply_pedido_compra_id` em `entregas`/`coletas`, mais `entrega_itens`/`coleta_itens` e as funções `loggi_vincular_*` (`supabase/migrations/20261215132000_eventos_vinculo_e_publicacao.sql`). Escolher a fonte é decisão do dono.
 - **Origem**: seção 5 (INTEGRAÇÕES PARCIAIS) da auditoria 2026-11-20.
-- **Estado real**: ABERTO — nenhuma edge function faz `insert`/`upsert` em `entregas` ou `coletas`: as 10
+- **Estado real**: ABERTO no ponto de produto — a ingestão de `entregas`/`coletas` era feita pelas edges
+  `bitrix24-integration` e `bitrix24-sync`, **removidas junto com o descomissionamento do Bitrix24**
+  (`20261215200000_descomissiona_bitrix24.sql` dropa `bitrix_sync_logs`/`bitrix_sync_config`; `ls
+supabase/functions` não tem mais nenhuma das duas).
+  Hoje não existe ingestão automática: a única criação de entrega é manual (`src/pages/Envios.tsx:547`
+  `from("entregas").insert`) mais o import de XML de NF-e (`src/components/shipping/ImportarXmlNfe.tsx`).
+  O retrato de 2026-12-05 abaixo descreve o código que existia antes da remoção. Abaixo, os 10 edges que a
+  origem citava **continuam existindo** (conferido por diretório). Retrato de 2026-11-20: ABERTO — nenhuma
+  edge function faz `insert`/`upsert` em `entregas` ou `coletas`: as 10
   que tocam essas tabelas (`carrier-webhook-receiver`, `lalamove-webhook`, `rodonaves-webhook`,
   `rodonaves-api`, `predict-delays`, `smart-carrier-selection`, `nexus-auto-healing`, `scheduled-reports`,
   `whatsapp-notification`, `ai-logistics-assistant`) só leem/atualizam (confirmado linha a linha: todo
@@ -182,7 +190,7 @@ o `sync_deals`), seus testes, os dois contratos de webhook, a tela `/bitrix24`
 `BitrixFieldMapping` e `bitrixFieldMapping` foram **removidos**. Consequência medida no main de hoje:
 
 - `ls supabase/functions | grep -i bitrix` → vazio; `grep -rln "sync_deals|bitrix24-integration"
-  supabase/functions src` → vazio;
+supabase/functions src` → vazio;
 - com isso **não existe mais nenhuma edge que faça `insert`/`upsert` em `entregas` ou `coletas`**
   (confirmado: os `from("entregas")`/`from("coletas")` das edges são só `select`/`update`);
 - as linhas novas de `entregas` e `coletas` passam a nascer na UI do próprio Loggi —

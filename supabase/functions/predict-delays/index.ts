@@ -484,6 +484,6 @@ export const handler = async (req: Request) => {
   }
 };
 
-export const handler = handler;
+handler;
 
 if (import.meta.main) Deno.serve(handler);

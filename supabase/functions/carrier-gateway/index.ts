@@ -357,6 +357,6 @@ export async function handler(req: Request): Promise<Response> {
   return resposta;
 }
 
-export const handler = handler;
+handler;
 
 if (import.meta.main) Deno.serve(handler);

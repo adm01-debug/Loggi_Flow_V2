@@ -603,7 +603,7 @@ async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   }
 }
 
-export const handler = handler;
+handler;
 
 if (import.meta.main) Deno.serve(handler);
 
