@@ -13,7 +13,7 @@ import { comRequestId } from "../_shared/requestId.ts";
 import { log } from "../_shared/logger.ts";
 import { erroDoContrato, responderCotacao } from "./contrato.ts";
 
-Deno.serve((req) =>
+if (import.meta.main) Deno.serve((req) =>
   comRequestId(req, async (requestId) => {
     try {
       return await responderCotacao(req, {

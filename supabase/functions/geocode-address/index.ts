@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -118,7 +117,7 @@ async function viaPhoton(address: string): Promise<GeocodeHit | null> {
   };
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
@@ -182,5 +181,6 @@ serve(async (req) => {
       error instanceof Error ? error.message : "Unknown error";
     log.error("Geocoding error:", { error: errorMessage });
     return json({ error: errorMessage }, 500);
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);

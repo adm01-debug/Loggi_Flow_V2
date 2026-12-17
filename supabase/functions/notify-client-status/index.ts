@@ -4,7 +4,6 @@
 // `clientes.contato_telefone`, confere a flag `whatsapp_notifications_enabled` e
 // delega o envio para `whatsapp-notification` (um só lugar monta o texto da
 // Evolution API). Nada sai sem telefone cadastrado e sem a flag ligada.
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -284,4 +283,6 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handler);
+export const handler = handler;
+
+if (import.meta.main) Deno.serve(handler);

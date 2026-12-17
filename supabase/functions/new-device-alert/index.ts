@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
@@ -244,4 +243,6 @@ const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handler);
+export const handler = handler;
+
+if (import.meta.main) Deno.serve(handler);

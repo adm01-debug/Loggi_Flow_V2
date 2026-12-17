@@ -6,7 +6,6 @@
 //     retorna { subject, html, report } SEM enviar email nem gravar auditoria.
 //     Usado pelo PainelSLA para permitir revisão antes do disparo real.
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -107,7 +106,7 @@ async function handlePreview(req: Request): Promise<Response> {
   );
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers });
 
@@ -257,5 +256,6 @@ serve(async (req) => {
         headers: { ...headers, "Content-Type": "application/json" },
       },
     );
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);

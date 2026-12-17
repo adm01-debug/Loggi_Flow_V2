@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { getWeather } from "../_shared/weather.ts";
@@ -35,7 +34,7 @@ async function lerCoordenadas(
   return { lat: la, lon: lo };
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
@@ -67,5 +66,6 @@ serve(async (req) => {
       headers: { ...headers, "Content-Type": "application/json" },
       status: 400,
     });
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);
