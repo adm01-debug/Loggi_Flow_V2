@@ -177,13 +177,8 @@ const DialogContent = React.forwardRef<
       onOpenAutoFocus={(event) => {
         onOpenAutoFocus?.(event);
         if (event.defaultPrevented || !autoFocusFirstField) return;
-        const conteudo = event.currentTarget as HTMLElement;
         event.preventDefault();
-        // No mesmo ciclo, o FocusScope do Radix ainda ve o foco saindo do
-        // conteudo: o `handleFocusIn` dele devolve o foco ao container e
-        // rearma o `preventScroll`, em ciclo. Adiar para depois do ciclo
-        // automatico mantem o foco no primeiro campo (etapa 081) sem travar.
-        setTimeout(() => focarPrimeiroCampo(conteudo), 0);
+        focarPrimeiroCampo(event.currentTarget as HTMLElement);
       }}
     >
       <DialogAninhadoContext.Provider value={true}>
