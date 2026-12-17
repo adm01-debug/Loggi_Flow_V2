@@ -92,18 +92,23 @@ vi.mock("@/integrations/supabase/client", () => {
             payload,
           };
           estado.updates.push(registro);
+          const resultado = {
+            data: Array.from({ length: estado.linhasAtualizadas }, () => ({
+              id: registro.id,
+            })),
+            error: estado.erroUpdate,
+          };
+          const selecao = {
+            limit: () => Promise.resolve(resultado),
+            then: (aceitar: (r: typeof resultado) => unknown) =>
+              Promise.resolve(aceitar(resultado)),
+          };
           const chain = {
             eq: (_coluna: string, id: string) => {
               registro.id = id;
               return chain;
             },
-            select: () =>
-              Promise.resolve({
-                data: Array.from({ length: estado.linhasAtualizadas }, () => ({
-                  id: registro.id,
-                })),
-                error: estado.erroUpdate,
-              }),
+            select: () => selecao,
           };
           return chain;
         },

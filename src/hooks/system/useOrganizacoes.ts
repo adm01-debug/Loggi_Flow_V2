@@ -152,7 +152,8 @@ export function useVincularPerfilAOrganizacao() {
         .from("profiles")
         .update({ organization_id: p.organizacaoId })
         .eq("id", p.perfilId)
-        .select("id");
+        .select("id")
+        .limit(1);
       if (error) throw error;
       if (!data || data.length === 0)
         throw new Error(
