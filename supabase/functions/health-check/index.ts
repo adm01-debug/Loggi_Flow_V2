@@ -1,11 +1,10 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
 import { requireUser } from "../_shared/auth.ts";
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return corsResponse(req);
 
   // Etapa 013: health-check expõe métricas internas; exige usuário autenticado
@@ -134,5 +133,6 @@ serve(async (req) => {
         status: 503,
       },
     );
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);
