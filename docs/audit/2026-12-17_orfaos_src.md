@@ -46,6 +46,41 @@ Confirmação por grep do especificador exato de cada arquivo (`node .orfaos/ver
 barril vivo `src/lib/rodonaves/index.ts` via `export *`, e nenhum dos 9 símbolos
 que eles exportam tem consumidor fora de `src/lib/rodonaves/`.
 
+## Reconferência — 2026-12-17 (fim do dia, main `dba8fee`)
+
+O relatório acima foi escrito no meio do dia e envelheceu em horas: parte das PRs que ele cita como
+abertas já foi mergeada e os 5 órfãos "religados" por elas já voltaram a ter consumidor. Reconferi os
+18 arquivos A/B/D um a um, com o especificador exato de import:
+
+| arquivo                                               | agora                        | prova                                                                                                                                                           |
+| ----------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/hooks/integrations/useExternalDbBridge.tsx`      | **vivo** (era o único **A**) | `src/pages/admin/BancoExterno.tsx:4,78` — a PR #1183 foi mergeada em 2026-12-17T09:47Z                                                                          |
+| `src/components/onboarding/WelcomeModal.tsx`          | **removido**                 | PR #1200: nada importava (só ele mesmo); o texto útil passou para a view `welcome` do `OnboardingWizard`                                                        |
+| `src/components/common/DeleteButton.tsx`              | órfão                        | só aparece em `BulkActions.test.tsx:113` como `vi.mock` — teste não conta como uso                                                                              |
+| `src/components/common/EmptyStatePresets.tsx`         | órfão                        | 0 importadores                                                                                                                                                  |
+| `src/components/common/ExportButton.tsx`              | órfão                        | 0 importadores                                                                                                                                                  |
+| `src/components/common/LoadingSpinner.tsx`            | órfão                        | 0 importadores                                                                                                                                                  |
+| `src/components/common/SearchInput.tsx`               | órfão                        | 0 importadores                                                                                                                                                  |
+| `src/components/common/StatusBadge.tsx`               | órfão                        | 0 importadores                                                                                                                                                  |
+| `src/components/common/statusHelpers.ts`              | órfão                        | 0 importadores (só existia para o `StatusBadge`)                                                                                                                |
+| `src/components/security/MFAEnroll.tsx`               | órfão                        | 0 importadores; o vivo é `TwoFactorSetup`                                                                                                                       |
+| `src/components/ui/sidebar.tsx`                       | órfão                        | único importador do shadcn é `hooks/ui/use-mobile`; a barra viva é `layout/AppSidebar.tsx`                                                                      |
+| `src/components/ui/toast.tsx`                         | órfão                        | o app usa `sonner` (`App.tsx`)                                                                                                                                  |
+| `src/components/ui/use-toast.ts`                      | órfão                        | idem                                                                                                                                                            |
+| `src/features/analytics/hooks/useAnalyticsFeature.ts` | órfão                        | mesma RPC de `hooks/analytics/useAnalytics.tsx:62`                                                                                                              |
+| `src/hooks/common/useBulkActions.ts`                  | órfão                        | o vivo é `components/common/BulkActions.tsx` (11 telas)                                                                                                         |
+| `src/hooks/common/useImportData.ts`                   | órfão                        | o vivo é `CSVImporter`/`ExcelImporter`                                                                                                                          |
+| `src/hooks/common/useSearch.ts`                       | órfão                        | o vivo é `GlobalSearch`                                                                                                                                         |
+| `src/hooks/ui/use-mobile.tsx`                         | **vivo por dentro do órfão** | só `ui/sidebar.tsx` (órfão) e o barril `hooks/index.ts` o alcançam; o teste `useMediaQuery.test.ts:208` garante que ele devolve o mesmo hook do `useMediaQuery` |
+| `src/lib/schemas/common.ts`                           | órfão                        | duplica `lib/validations.ts`                                                                                                                                    |
+
+Conclusão: **15 órfãos reais** seguem na `main`, todos da categoria B ou D (duplicata/substituído ou
+intencional), nenhum é funcionalidade perdida. O único A foi ligado pela #1183. `use-mobile` fica porque é
+a ponte testada para `useMediaQuery`; se `sidebar.tsx` sair, ele sai junto.
+
+Não removi nenhum nesta rodada: são todos "duplicata de algo vivo" e a decisão de apagar é do dono por
+regra — o registro de que estão sem consumidor é o que faltava.
+
 ## Rotas sem caminho até elas
 
 Nenhuma. São 91 rotas em `src/lib/routes.ts`; só `/perfil` e `/configuracoes` não
@@ -57,8 +92,8 @@ Nenhuma página sem rota: os 23 arquivos de `src/pages/**` ausentes de
 ## Tabela — os 69 órfãos
 
 > Desfecho de cada linha: os 30 **C** foram removidos (PR #1181); o único **A**
-> está em PR aberta e **não mergeada** (#1183), portanto ainda órfão na `main`;
-> os 38 **B**/**D** seguem como relatório.
+> foi mergeado (#1183) e hoje tem tela — ver "Reconferência" abaixo; os **B**/**D**
+> seguem como relatório, com o estado de cada um reconferido na mesma seção.
 
 | arquivo                                                     | cat | evidência                                                                                                                                                                                                                                                                          | destino                                                                                         |
 | ----------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -228,9 +263,10 @@ node .orfaos/classificar.mjs
 { B: 20, D: 18, A: 1 }
 ```
 
-Os 39 são os 69 menos os 30 C removidos. O **A** continua na conta: enquanto a
-#1183 estiver aberta, `useExternalDbBridge.tsx` segue órfão na `main`. Nenhum
-item A é dado por ligado em produção neste documento.
+Os 39 são os 69 menos os 30 C removidos. O **A** deixou de estar na conta: a
+#1183 foi mergeada e `useExternalDbBridge.tsx` hoje é chamado por
+`src/pages/admin/BancoExterno.tsx`. O estado atual de cada B/D está na seção
+"Reconferência" abaixo.
 
 ## Não verificado
 
