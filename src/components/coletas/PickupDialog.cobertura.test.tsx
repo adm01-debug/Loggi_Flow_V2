@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fireEvent,
   render as rtlRender,
@@ -116,12 +116,23 @@ const coleta: Coleta = {
 
 /** Abre o Radix Select pelo teclado e clica na opção (jsdom não tem ponteiro real). */
 async function escolher(trigger: HTMLElement, opcao: string | RegExp) {
+  console.log("DBG1 keydown");
   fireEvent.keyDown(trigger, { key: "Enter" });
-  fireEvent.click(await screen.findByRole("option", { name: opcao }));
+  console.log("DBG2 findByOption");
+  const o = await screen.findByRole("option", { name: opcao });
+  console.log("DBG3 achou option");
+  fireEvent.click(o);
+  console.log("DBG4 clicou");
 }
 
 const triggerDe = (rotulo: string) =>
   screen.getByText(rotulo).closest("div")!.querySelector("button")!;
+
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  Element.prototype.releasePointerCapture = vi.fn();
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
