@@ -1,7 +1,7 @@
 # 1.27 — docs/AUTOMACAO_LOCAL.md com contagem e lista de workflows desatualizadas
 
 - **Origem**: sweep de documentação 2026-11-29 (achado novo, fora da auditoria 2026-11-20).
-- **Estado real**: ABERTO — a lista de "workflows anteriores preservados" está incompleta e a contagem não
+- **Estado real**: RESOLVIDO — a lista de "workflows anteriores preservados" está incompleta e a contagem não
   bate nem com a própria lista nem com o diretório real.
 - **Status**: RESOLVIDO (reconciliação 2026-11-29) — corrigido nesta revisão.
 - **Evidência (2026-11-29)**: `docs/AUTOMACAO_LOCAL.md:141` diz "Workflows anteriores preservados: 14",

@@ -1,7 +1,7 @@
 # 1.25 — docs/HOOKS_COMPONENTS_API.md com caminhos de import errados
 
 - **Origem**: sweep de documentação 2026-11-29 (achado novo, fora da auditoria 2026-11-20).
-- **Estado real**: ABERTO — confirmado que 4 hooks são documentados com caminho de arquivo e `import` que
+- **Estado real**: RESOLVIDO — confirmado que 4 hooks são documentados com caminho de arquivo e `import` que
   não resolvem no repositório atual.
 - **Status**: RESOLVIDO (reconciliação 2026-11-29) — os 4 blocos já corrigidos nesta revisão.
 - **Evidência (2026-11-29)**: `docs/HOOKS_COMPONENTS_API.md:22,73` diz "Arquivo: `src/hooks/useFilters.ts`"
