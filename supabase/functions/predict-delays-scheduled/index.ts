@@ -34,7 +34,7 @@ export const handler = async (req: Request): Promise<Response> => {
       const auth = await requireUser(req);
       if (!auth.ok || auth.claims.role !== "service_role") {
         return new Response(
-          JSON.stringify({ success: false, message: "Unauthorized" }),
+          JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Unauthorized" }),
           {
             status: 401,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
