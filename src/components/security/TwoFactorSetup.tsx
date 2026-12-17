@@ -60,6 +60,10 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
   const [showDisableDialog, setShowDisableDialog] = useState(false);
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Etapa 103 do plano de UX (implementada só no `MFAEnroll`, que nunca foi montado): sair pelo
+  // "Cancelar" no meio da ativação deixava um fator TOTP **não verificado** pendurado na conta.
+  // Aqui o aviso existe na tela que está de fato em uso e a saída descarta o fator iniciado.
+  const [avisoSaida, setAvisoSaida] = useState(false);
 
   const { toast } = useToast();
   const checkMfaStatus = async () => {
@@ -173,6 +177,47 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
     }
   };
 
+  const descartarInscricaoIniciada = async () => {
+    if (!factorId) return;
+    try {
+      // Fator criado em `mfa.enroll` e nunca verificado: o Supabase deixa a linha `unverified`
+      // pendurada se o usuário abandonar a tela, então a saída limpa antes de fechar.
+      const { error } = await supabase.auth.mfa.unenroll({ factorId });
+      if (error) throw error;
+      toast({
+        title: "Configuração descartada",
+        description:
+          "O fator iniciado foi removido da conta. Você pode começar de novo quando quiser.",
+      });
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Erro desconhecido";
+      toast({
+        title: "Configuração iniciada não foi removida",
+        description: `Não foi possível descartar o fator: ${errorMessage}. Tente novamente em Segurança.`,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const cancelarDuranteAtivacao = () => {
+    if (!factorId) {
+      setIsEnabling(false);
+      return;
+    }
+    setIsEnabling(false);
+    setAvisoSaida(true);
+  };
+
+  const sairMesmoAssim = async () => {
+    setAvisoSaida(false);
+    await descartarInscricaoIniciada();
+    setFactorId(null);
+    setQrCode(null);
+    setSecret(null);
+    setVerificationCode("");
+  };
+
   const copySecret = () => {
     if (secret) {
       navigator.clipboard.writeText(secret);
@@ -256,7 +301,13 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
       </Card>
 
       {/* Enable 2FA Dialog */}
-      <Dialog open={isEnabling} onOpenChange={setIsEnabling}>
+      <Dialog
+        open={isEnabling}
+        onOpenChange={(open) => {
+          if (open) setIsEnabling(true);
+          else cancelarDuranteAtivacao();
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -321,7 +372,7 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEnabling(false)}>
+            <Button variant="outline" onClick={cancelarDuranteAtivacao}>
               Cancelar
             </Button>
             <Button
@@ -340,6 +391,36 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Saída segura durante a ativação (etapa 103) */}
+      <AlertDialog open={avisoSaida} onOpenChange={setAvisoSaida}>
+        <AlertDialogContent role="alert">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-warning" />O 2FA ainda não
+              está ativo nesta conta
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Enquanto você não digitar o código de 6 dígitos, a conta continua
+              entrando só com a senha, e o segredo mostrado não aparece de novo.
+              Se você sair agora, a configuração iniciada é descartada.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              onClick={() => {
+                setAvisoSaida(false);
+                setIsEnabling(true);
+              }}
+            >
+              Terminar de ativar
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={() => void sairMesmoAssim()}>
+              Sair mesmo assim
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Disable 2FA Confirmation */}
       <AlertDialog open={showDisableDialog} onOpenChange={setShowDisableDialog}>
