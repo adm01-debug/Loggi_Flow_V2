@@ -18,14 +18,18 @@ const ALLOWED_ACTIONS = [
   "delete",
   "rpc",
 ] as const;
-const ALLOWED_TABLES = (Deno.env.get("EXTERNAL_DB_ALLOWED_TABLES") ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
-const ALLOWED_RPCS = (Deno.env.get("EXTERNAL_DB_ALLOWED_RPCS") ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
+// Lidas na hora da chamada, nao no import: o valor do env pode chegar depois
+// (e o teste precisa poder exercitar allowlist vazia e preenchida).
+const tabelasPermitidas = (): string[] =>
+  (Deno.env.get("EXTERNAL_DB_ALLOWED_TABLES") ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+const rpcsPermitidas = (): string[] =>
+  (Deno.env.get("EXTERNAL_DB_ALLOWED_RPCS") ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 const ALLOWED_OPERATORS = new Set([
   "eq",
   "neq",
@@ -152,18 +156,17 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
+    // O corpo e conferido ANTES de olhar a configuracao: pedido fora do
+    // contrato e erro do chamador (422), nao "banco externo indisponivel".
+    // Antes, sem EXTERNAL_SUPABASE_URL, um `table` qualquer respondia 500.
+    const body = await req.json().catch(() => null);
+    if (body === null || typeof body !== "object" || Array.isArray(body)) {
+      throw new ValidationError("body", "corpo precisa ser um objeto JSON");
+    }
+    const ALLOWED_TABLES = tabelasPermitidas();
+    const ALLOWED_RPCS = rpcsPermitidas();
     const externalUrl = Deno.env.get("EXTERNAL_SUPABASE_URL");
     const externalKey = Deno.env.get("EXTERNAL_SUPABASE_SERVICE_KEY");
-
-    if (!externalUrl || !externalKey) {
-      return new Response(
-        JSON.stringify({ error: "External database not configured" }),
-        { status: 500, headers },
-      );
-    }
-
-    const externalClient = createClient(externalUrl, externalKey);
-    const body = await req.json();
 
     const {
       action,
@@ -233,6 +236,16 @@ export const handler = async (req: Request): Promise<Response> => {
         );
       }
     }
+
+    // Corpo e allowlist ja conferidos: so agora a configuracao do banco
+    // externo importa. Ausente = indisponivel (503), nao erro do chamador.
+    if (!externalUrl || !externalKey) {
+      return new Response(
+        JSON.stringify({ error: "SERVICE_UNAVAILABLE", message: "External database not configured" }),
+        { status: 503, headers },
+      );
+    }
+    const externalClient = createClient(externalUrl, externalKey);
 
     // userId vem das claims ja validadas acima; o bloco abaixo so resolve o id
     // para o caso de token de usuario (service_role nao tem sub).
