@@ -4,7 +4,7 @@ import { requireString } from "../_shared/validate.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
@@ -25,7 +25,7 @@ export const handler = async (req: Request) => {
 
   try {
     // P13: rate limit
-    const rl = await checkRateLimit(req, "rodonaves-webhook", {
+    const rl = await checkRateLimitSafe(req, "rodonaves-webhook", {
       maxRequests: 100,
     });
     if (!rl.allowed) {
@@ -37,12 +37,6 @@ export const handler = async (req: Request) => {
         },
       );
     }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
 
     const raw = await req.text();
 
@@ -63,6 +57,14 @@ export const handler = async (req: Request) => {
         });
       }
     }
+
+    // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
+    // POST sem assinatura em 500 — a recusa (401) nao depende de estado.
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
 
     const payload = JSON.parse(raw);
     log.info("Rodonaves webhook received:", { payload: redact(payload) });

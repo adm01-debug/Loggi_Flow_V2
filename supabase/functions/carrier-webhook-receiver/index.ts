@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import {
   bodyHash,
   buildEventKey,
@@ -256,12 +256,7 @@ export const handler = async (req: Request): Promise<Response> => {
   let payload: any;
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
-
-    const rl = await checkRateLimit(req, "carrier-webhook-receiver", {
+    const rl = await checkRateLimitSafe(req, "carrier-webhook-receiver", {
       maxRequests: 100,
       windowMs: 60_000,
     });
@@ -286,6 +281,13 @@ export const handler = async (req: Request): Promise<Response> => {
         headers: { ...headers, "Content-Type": "application/json" },
       });
     }
+
+    // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
+    // POST sem assinatura em 500 — a recusa (401) nao depende de estado.
+    const supabaseClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    );
 
     payload = JSON.parse(raw);
     log.info(

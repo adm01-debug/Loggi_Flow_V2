@@ -5,7 +5,7 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { requireString } from "../_shared/validate.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { bodyHash, buildEventKey } from "../_shared/idempotency.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 
@@ -41,7 +41,7 @@ export const handler = async (req: Request): Promise<Response> => {
 
   try {
     // P13: rate limit per IP (100 req/min for webhooks)
-    const rl = await checkRateLimit(req, "lalamove-webhook", {
+    const rl = await checkRateLimitSafe(req, "lalamove-webhook", {
       maxRequests: 100,
       windowMs: 60_000,
     });
@@ -62,7 +62,6 @@ export const handler = async (req: Request): Promise<Response> => {
 
     log.info("Received Lalamove webhook");
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const webhookData = JSON.parse(payload);
 
     // Etapa 009 — HMAC antes do contrato: POST sem assinatura recebe 401, não 400.
@@ -81,6 +80,10 @@ export const handler = async (req: Request): Promise<Response> => {
         });
       }
     }
+
+    // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
+    // POST sem assinatura em 500 — a recusa (401) nao depende de estado.
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Contract Validation
     const { isValid, errors } = await validateContract(
