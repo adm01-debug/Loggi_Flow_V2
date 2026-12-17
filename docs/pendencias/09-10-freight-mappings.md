@@ -54,9 +54,10 @@ motivos, todos medidos:
   `supabase/migrations/20261202180000_unique_freight_integration_mappings.sql`
   (`(transportadora_id, source_type)`, com rollback em
   `supabase/rollbacks/20261202180000_rollback_unique_freight_integration_mappings.sql`).
-  **A migration NÃO foi aplicada no banco** — DDL em produção é decisão do dono.
-  Medido por SELECT em 2026-12-02 antes de propor o UNIQUE: a tabela tem **0 linhas** e nenhuma
-  duplicata, logo o índice não quebra na criação.
+  **Aplicada em produção** (conferido no catálogo em 2026-12-17): o índice único
+  `freight_integration_mappings_transportadora_source_key` existe e a versão consta em
+  `supabase_migrations.schema_migrations`. Medido por SELECT em 2026-12-02 antes de propor o UNIQUE: a
+  tabela tem **0 linhas** e nenhuma duplicata, logo o índice não quebrou na criação.
 
 ## Revisão 2 (2026-12-02) — onde o fix anterior ainda não desligava nada
 
@@ -118,8 +119,9 @@ eventos)` no gateway que ficou sem.
   cria índice único parcial em `(source_type, upper(mapping_config->>'codigo_externo'))`
   (rollback em `supabase/rollbacks/20261202190000_rollback_codigo_externo_freight_gateway.sql`).
   Dois gateways com o mesmo código deixariam a decisão ambígua, porque o receptor só recusa
-  quando **todas** as linhas lidas estão desligadas. **Não aplicada** — DDL em produção é
-  decisão do dono.
+  quando **todas** as linhas lidas estão desligadas. **Aplicada em produção** (2026-12-17): o índice
+  `freight_integration_mappings_codigo_externo_key` existe e a versão consta em
+  `supabase_migrations.schema_migrations`.
 - **Contrato de CORS ajustado**: `tests/contracts/cors-restantes.spec.ts:15` passou para
   `{ respostas: 14, comHeaders: 8 }` (o 403 do interruptor). Era check obrigatório vermelho.
 - **Nit fechado**: a consulta a `entregas` em `resolverTransportadoraIds` passou a filtrar
