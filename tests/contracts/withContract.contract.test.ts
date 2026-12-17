@@ -1,10 +1,11 @@
 /**
- * Primeiro teste de contrato rodando sob o Vitest (etapas 034 e 035).
+ * Teste de contrato do `withContract` (etapas 034 e 035).
  *
- * Prova que um modulo de `supabase/functions/_shared/contracts/` — codigo
- * escrito para Deno, importando zod por URL — pode ser importado aqui e que
- * `withContract` cumpre os quatro casos de borda: `OPTIONS`, metodo errado,
- * `ContractFailure` do handler e excecao inesperada sem stack no corpo.
+ * Prova que o codigo de `supabase/functions/_shared/` e importavel fora do Deno
+ * (o shim de `Deno.env` cobre `cors.ts` e `logger.ts`) e que `withContract`
+ * cumpre os casos de borda: `OPTIONS`, metodo errado, versao desconhecida,
+ * `ContractFailure` do handler, 429 com `Retry-After` e excecao inesperada sem a
+ * mensagem original no corpo.
  */
 import { describe, expect, it, vi } from "vitest";
 import { withContract } from "../../../supabase/functions/_shared/contracts/withContract.ts";
@@ -15,11 +16,27 @@ function req(metodo: string, headers: Record<string, string> = {}): Request {
   return new Request("https://exemplo.test/funcao", { method: metodo, headers });
 }
 
+async function hmac(segredo: string, corpo: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(segredo),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const buf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(corpo));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 describe("withContract", () => {
   it("responde o preflight OPTIONS sem chamar o handler", async () => {
     const handler = vi.fn(async () => new Response("nao deveria"));
     const edge = withContract({ name: "teste" }, handler);
-    const resposta = await edge(req("OPTIONS", { origin: "https://loggi.gift.app.br" }));
+    const resposta = await edge(
+      req("OPTIONS", { origin: "https://loggi.gift.app.br" }),
+    );
     expect(handler).not.toHaveBeenCalled();
     expect([200, 204]).toContain(resposta.status);
   });
@@ -82,8 +99,10 @@ describe("withContract", () => {
   });
 
   it("acrescenta version e requestId ao corpo do ok()", async () => {
-    const edge = withContract({ name: "teste" }, async ({ req: r, version, requestId }) =>
-      ok({ recebido: true }, r, { version, requestId }),
+    const edge = withContract(
+      { name: "teste" },
+      async ({ req: r, version, requestId }) =>
+        ok({ recebido: true }, r, { version, requestId }),
     );
     const resposta = await edge(req("POST"));
     const corpo = (await resposta.json()) as {

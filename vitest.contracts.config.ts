@@ -3,17 +3,21 @@
  *
  * Separado do `vitest.config.ts` de proposito: aquele roda no `jsdom` com o
  * setup de React; aqui o ambiente e `node`, porque o codigo testado e o das edge
- * functions (Deno) e nao precisa de DOM.
+ * functions (Deno).
  *
- * O alias de `zod` e o ponto delicado. As edges importam
- * `https://deno.land/x/zod@v3.22.4/mod.ts` direto (o `import_map.json` do Deno
- * so vale no Deno), entao sob o Vitest o mesmo modulo precisa ser o pacote npm.
- * O `package.json` esta no zod 4, e o codigo das edges usa a API que sobreviveu
- * (`z.object`, `z.string`, `.safeParse`). Onde a API mudou, o teste falha e
- * mostra o ponto — nao ha teste silenciosamente verde por alias errado.
+ * LIMITE MEDIDO, de proposito nao mascarado: o Vitest/Vite 8 **nao resolve
+ * especificador por URL** (`https://deno.land/...`, `https://esm.sh/...`) nem
+ * aplica `resolve.alias` em arquivo importado por caminho RELATIVO — testado em
+ * 2026-12-18 com `resolveId`/`alias`, os dois caminhos falham com "Only URLs with
+ * a scheme in: file and data are supported by the default ESM loader".
+ *
+ * Por isso o teste de contrato importa o modulo alvo pelo caminho, e o stub de
+ * URL fica em `tests/contracts/_harness/stubs.ts`: os testes que exercitam um
+ * modulo de `_shared/` que importa URL passam **o stub por parametro** (ver
+ * `idempotencyState.ts`, que ja recebe `createClient` opcional). Teste que nao
+ * puder ser escrito assim nao entra aqui — melhor nao ter do que ter verde falso.
  */
 import { defineConfig } from "vitest/config";
-import path from "path";
 
 export default defineConfig({
   test: {
@@ -30,12 +34,5 @@ export default defineConfig({
     exclude: ["node_modules", "dist", "tests/e2e"],
     testTimeout: 15000,
     hookTimeout: 10000,
-  },
-  resolve: {
-    alias: [
-      { find: /^https:\/\/deno\.land\/x\/zod@v3\.22\.4\/mod\.ts$/, replacement: "zod" },
-      { find: /^zod$/, replacement: path.resolve(__dirname, "node_modules/zod") },
-      { find: /^https:\/\/deno\.land\/std@([^/]+)\//, replacement: "" },
-    ],
   },
 });
