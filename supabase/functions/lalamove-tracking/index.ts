@@ -1,6 +1,5 @@
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { resolveLalamoveAmbiente } from "../_shared/lalamoveAmbiente.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -111,7 +110,7 @@ async function lalamoveRequest(
   return response;
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
@@ -265,5 +264,6 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       },
     );
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);

@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
@@ -604,7 +603,9 @@ async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   }
 }
 
-serve(handler);
+export const handler = handler;
+
+if (import.meta.main) Deno.serve(handler);
 
 /** Destinatarios de fato utilizaveis (a coluna aceita array vazio). */
 function destinatariosValidos(valor: unknown): string[] {

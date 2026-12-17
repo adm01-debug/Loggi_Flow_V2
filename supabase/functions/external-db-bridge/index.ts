@@ -126,7 +126,7 @@ function classifyStatus(
   return "ok";
 }
 
-Deno.serve(async (req) => {
+if (import.meta.main) Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return corsResponse(req);
 
   const headers = {

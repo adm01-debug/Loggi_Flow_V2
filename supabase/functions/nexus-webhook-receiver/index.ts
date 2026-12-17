@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
@@ -142,7 +141,7 @@ function respostaGatewayInativo(headers: Record<string, string>): Response {
   });
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
@@ -424,5 +423,6 @@ serve(async (req) => {
       message: error instanceof Error ? error.message : String(error),
     });
     return internalErrorResponse(error, headers, "nexus-webhook-receiver");
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);
