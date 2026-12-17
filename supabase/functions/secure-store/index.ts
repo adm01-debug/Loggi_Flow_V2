@@ -37,7 +37,7 @@ function respostaContrato(
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
   try {
     const rl = await checkRateLimit(req, "secure-store", {
@@ -73,7 +73,10 @@ export const handler = async (req: Request): Promise<Response> => {
     // Agora tudo sai no envelope do catálogo, com `fields` dizendo qual campo.
     const body = await req.json().catch(() => ({}));
     const { action, value } = body ?? {};
-    if (typeof action !== "string" || !ACOES.includes(action)) {
+    if (
+      typeof action !== "string" ||
+      !(ACOES as readonly string[]).includes(action)
+    ) {
       return respostaContrato(
         "VALIDATION_FAILED",
         `action precisa ser uma de: ${ACOES.join(", ")}`,

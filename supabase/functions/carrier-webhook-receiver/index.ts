@@ -247,7 +247,7 @@ async function registrarFalhaEntrada(
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Etapa 288 (H-14): declarado fora do try para que o catch consiga identificar a

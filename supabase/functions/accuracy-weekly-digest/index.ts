@@ -108,7 +108,9 @@ async function handlePreview(req: Request): Promise<Response> {
 
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
-  if (req.method === "OPTIONS") return new Response(null, { headers });
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers });
+  }
 
   // Modo preview — não envia email, retorna HTML pro usuário chamador.
   if (req.method === "POST") {

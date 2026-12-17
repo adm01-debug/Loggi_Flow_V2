@@ -36,7 +36,7 @@ function supabaseAdmin() {
 export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   // Ficha 06-03: a acao `run_due` e do agendador (cron), nao de um usuario —

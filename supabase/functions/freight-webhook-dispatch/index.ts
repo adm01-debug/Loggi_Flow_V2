@@ -22,7 +22,13 @@ import {
 const json = (corpo: unknown, status: number, req: Request) =>
   new Response(JSON.stringify(corpo), {
     status,
-    headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    headers: {
+      ...getCorsHeaders(req),
+      "Content-Type": "application/json",
+      // RFC 9110: 405 precisa dizer quais metodos existem, senao o cliente
+      // (e o preflight do navegador) nao sabe o que tentar.
+      ...(status === 405 ? { Allow: "POST, OPTIONS" } : {}),
+    },
   });
 
 interface CorpoPedido {

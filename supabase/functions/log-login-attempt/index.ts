@@ -17,7 +17,7 @@ export const handler = async (req: Request) => {
   const headers = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Validacao do corpo ANTES do limitador: o endpoint e legitimamente publico

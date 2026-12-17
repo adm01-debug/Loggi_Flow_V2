@@ -16,7 +16,7 @@ export const handler = async (req: Request): Promise<Response> => {
   // resolvida por `_shared/cors.ts` a partir de ALLOWED_ORIGINS.
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   // Só o cron interno (x-internal-secret) ou Bearer service_role. Sem isto, a

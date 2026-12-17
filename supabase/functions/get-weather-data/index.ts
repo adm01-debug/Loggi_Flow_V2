@@ -37,7 +37,7 @@ async function lerCoordenadas(
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar.
