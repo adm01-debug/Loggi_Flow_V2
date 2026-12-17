@@ -151,19 +151,6 @@ const preencherEndereco = () =>
     target: { value: "Rua Nova, 50" },
   });
 
-describe("DBG lista", () => {
-  it("abrir select sem dialog aberto antes", async () => {
-    render(<PickupDialog {...props()} />);
-    await waitFor(() => expect(mocks.consultasApoio).toHaveLength(2));
-    console.log("DBG aberto");
-    fireEvent.keyDown(triggerDe("Fornecedor_Target"), { key: "Enter" });
-    console.log("DBG keydown");
-    const o = await screen.findByRole("option", { name: "Fornec Um" }, { timeout: 2000 }).catch((e) => { console.log("DBG sem option"); throw e; });
-    console.log("DBG achou");
-    expect(o).toBeTruthy();
-  });
-});
-
 describe("PickupDialog — listas de apoio e selects", () => {
   it("ao abrir busca fornecedores e transportadoras ativos com limite", async () => {
     render(<PickupDialog {...props()} />);
