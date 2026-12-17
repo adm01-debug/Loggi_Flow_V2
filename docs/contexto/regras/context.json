@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "efef37886ae9dec2cb6c74c11492cf02555a3a2e",
+  "sha": "aa4f252cbb52b86d86597d2ee5224bfa6700762b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-12-16 19:50 UTC",
-  "files_total": 2927,
-  "code_files": 2431,
-  "code_lines": 360478,
+  "generated_at": "2026-12-16 23:37 UTC",
+  "files_total": 2929,
+  "code_files": 2433,
+  "code_lines": 360671,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "5335a97edb6102a0",
+ "facts_hash": "e7b413bce3f14a5b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -315,10 +315,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".ts": 1010,
+   ".ts": 1011,
    ".tsx": 831,
    ".sql": 480,
-   ".mjs": 99,
+   ".mjs": 100,
    ".py": 8,
    ".js": 3
   },
@@ -35956,8 +35956,8 @@
   },
   {
    "module": "scripts",
-   "files": 125,
-   "lines": 39549,
+   "files": 126,
+   "lines": 39730,
    "tables": [
     "a",
     "apos_glob",
@@ -36019,6 +36019,7 @@
     "check-promo-tarefas.mjs: NOME_DO_LOCK, listarArquivos, hashDoArquivo, hashDaPasta, conferir, conferirContraManifesto",
     "check-quality-report-fresh.mjs: verificar",
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
+    "promo-tarefas-overlay.mjs: logErroPadrao",
     "seed-catalogo.ts: seedProfilesAndUsers, seedClientes, seedFornecedores, seedTransportadoras, seedColetas, seedEntregas",
     "seed-fixtures.ts: SENHA_PADRAO, NOW, DAYS_AGO, DAYS_AHEAD, estadoAleatorio, aleatorio",
     "seed-gameificacao.ts: seedAchievementsAndRewards",
@@ -36053,8 +36054,7 @@
     "indice.py: git, parse_dt, read_manifest, producer_health, entry_file, main",
     "test_generate.py: CurrentSqlSourcesTests, FixtureRepo, SqlReplayTests, ExtractionNoiseTests, CliContractTests",
     "test_indice.py: iso, IndexFixture, WorkflowContractTests, FreshnessTests, WritingTests",
-    "test_publish.py: PublishFixture, DerivedBranchTests, DirectPushTests",
-    "snapshot.py: env_int, log, valid_previous_snapshot, prepare_output_directory, record_error, jsonable"
+    "test_publish.py: PublishFixture, DerivedBranchTests, DirectPushTests"
    ],
    "docs": [
     "audit-gate.mjs: Gate de vulnerabilidades: falha em qualquer CRITICAL/HIGH fora da allowlist. Allowlist só para pacotes SEM fix disponível no npm, com justificativa e revisão a cada sprint. Remova a entrada assim que houver fix (npm audit volta a cobrar).",
@@ -36092,6 +36092,7 @@
     "path"
    ],
    "imports_modules": [
+    "(raiz)",
     "src/assets",
     "src/b",
     "src/components",
@@ -36117,6 +36118,7 @@
     "scripts/generate-quality-report.mjs",
     "scripts/graphify-local.mjs",
     "scripts/graphify-local.unit.mjs",
+    "scripts/promo-tarefas-overlay.mjs",
     "scripts/ratchet-warning-budget.mjs",
     "scripts/seed-catalogo.ts",
     "scripts/seed-database.ts",
@@ -36185,8 +36187,7 @@
     "scripts/db-audit/lote-pendente.unit.mjs",
     "scripts/db-audit/manifest-lib.mjs",
     "scripts/db-audit/manifest.sql",
-    "scripts/db-audit/psql-environment.mjs",
-    "scripts/db-audit/psql-environment.unit.mjs"
+    "scripts/db-audit/psql-environment.mjs"
    ]
   },
   {
@@ -37495,8 +37496,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 297,
-   "lines": 47815,
+   "files": 298,
+   "lines": 47827,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -106489,6 +106490,38 @@
     "PATH"
    ]
   },
+  "scripts/promo-tarefas-overlay.mjs": {
+   "path": "scripts/promo-tarefas-overlay.mjs",
+   "lines": 181,
+   "exports": [
+    "const logErroPadrao"
+   ],
+   "params": [
+    {
+     "name": "PASTA",
+     "value": "\"supabase/functions/_shared/promo-tarefas\""
+    },
+    {
+     "name": "CHAVE",
+     "value": "\"edge/_shared/promo-tarefas\""
+    },
+    {
+     "name": "CRU",
+     "value": "\"(opts.logErro ?? console.error)\""
+    }
+   ],
+   "rule_comments": [
+    "* `--check` (CI) apenas verifica se o desvio continua aplicado e se o lock bate"
+   ],
+   "doc": "!/usr/bin/env node",
+   "calc_fns": [
+    {
+     "name": "aplicar",
+     "params": "nome, texto",
+     "body": "const { importDe } = TROCAS[nome]; const problemas = []; // Ja desviado (o import existe): aplicar de novo seria no-op. E o estado normal // quando o `vendor-sync` nao mudou estes arquivos, entao nao e problema. if (ocorrencias(texto, IMPORT_LOG) === 1) return { texto, problemas }; if (ocorrencias(texto, importDe) !== 1) { problemas.push(`${nome}: o kit mudou a linha de import (${JSON.stringify(importDe)})`); } const crus = ocorrencias(texto, \"console.error\"); if (crus === 0) problemas.push(`${n …"
+    }
+   ]
+  },
   "scripts/ratchet-warning-budget.mjs": {
    "path": "scripts/ratchet-warning-budget.mjs",
    "lines": 110,
@@ -143725,7 +143758,7 @@
   },
   "supabase/functions/_shared/promo-tarefas/api.ts": {
    "path": "supabase/functions/_shared/promo-tarefas/api.ts",
-   "lines": 71,
+   "lines": 72,
    "exports": [
     "function criarHandlerApi"
    ],
@@ -144181,7 +144214,7 @@
   },
   "supabase/functions/_shared/promo-tarefas/eventos.ts": {
    "path": "supabase/functions/_shared/promo-tarefas/eventos.ts",
-   "lines": 316,
+   "lines": 317,
    "exports": [
     "interface Envelope",
     "const EnvelopeSchema",
@@ -144353,12 +144386,19 @@
   },
   "supabase/functions/_shared/promo-tarefas/inbox.ts": {
    "path": "supabase/functions/_shared/promo-tarefas/inbox.ts",
-   "lines": 49,
+   "lines": 50,
    "exports": [
     "function criarHandlerInbox"
    ],
    "rule_comments": [
     "2. `tarefas.chave_idempotencia` única (`regra:chave_de_negocio`) → dois eventos do mesmo fato, uma tarefa;"
+   ]
+  },
+  "supabase/functions/_shared/promo-tarefas/log.ts": {
+   "path": "supabase/functions/_shared/promo-tarefas/log.ts",
+   "lines": 9,
+   "exports": [
+    "const logErroPadrao"
    ]
   },
   "supabase/functions/_shared/promo-tarefas/recebedor.dialeto.test.ts": {
@@ -154739,10 +154779,26 @@
   }
  },
  "git": {
-  "sha": "efef37886ae9dec2cb6c74c11492cf02555a3a2e",
+  "sha": "aa4f252cbb52b86d86597d2ee5224bfa6700762b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "aa4f252",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(promo-tarefas): logger com redacao de PII nas edges do kit (#1174)",
+    "files": [
+     ".promo-tarefas.lock",
+     "scripts/automation.config.json",
+     "scripts/ops/set_missing_secrets.sh",
+     "scripts/promo-tarefas-overlay.mjs",
+     "supabase/functions/_shared/promo-tarefas/api.ts",
+     "supabase/functions/_shared/promo-tarefas/eventos.ts",
+     "supabase/functions/_shared/promo-tarefas/inbox.ts",
+     "supabase/functions/_shared/promo-tarefas/log.ts"
+    ]
+   },
    {
     "sha": "efef378",
     "date": "2026-12-16",
@@ -155098,17 +155154,6 @@
      "inventario/estado/edges.json",
      "inventario/estado/rotas.json"
     ]
-   },
-   {
-    "sha": "bcb53ec",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(ui): pino sem coordenada real avisa posicao aproximada e Alt+tecla nao dispara ao digitar (#1143)",
-    "files": [
-     "src/hooks/common/useKeyboardShortcuts.test.tsx",
-     "src/hooks/common/useKeyboardShortcuts.ts",
-     "src/pages/MapaRotas.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -155121,8 +155166,32 @@
     4
    ],
    [
+    ".promo-tarefas.lock",
+    3
+   ],
+   [
     "package.json",
     3
+   ],
+   [
+    "scripts/automation.config.json",
+    2
+   ],
+   [
+    "supabase/functions/_shared/promo-tarefas/api.ts",
+    2
+   ],
+   [
+    "supabase/functions/_shared/promo-tarefas/eventos.ts",
+    2
+   ],
+   [
+    "supabase/functions/_shared/promo-tarefas/inbox.ts",
+    2
+   ],
+   [
+    "supabase/functions/_shared/promo-tarefas/log.ts",
+    2
    ],
    [
     "package-lock.json",
@@ -155141,10 +155210,6 @@
     2
    ],
    [
-    ".promo-tarefas.lock",
-    2
-   ],
-   [
     "docs/integracoes/promo-tarefas.md",
     2
    ],
@@ -155157,39 +155222,19 @@
     2
    ],
    [
+    "scripts/ops/set_missing_secrets.sh",
+    1
+   ],
+   [
+    "scripts/promo-tarefas-overlay.mjs",
+    1
+   ],
+   [
     "supabase/functions/_shared/cors.test.ts",
     1
    ],
    [
     "supabase/functions/_shared/cors.ts",
-    1
-   ],
-   [
-    "supabase/functions/notify-client-status/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/sync-risk-zones/index.ts",
-    1
-   ],
-   [
-    "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
-    1
-   ],
-   [
-    "docs/agentes/deploy.md",
-    1
-   ],
-   [
-    "docs/prod-readiness.md",
-    1
-   ],
-   [
-    "docs/qa/01-INVENTARIO.md",
-    1
-   ],
-   [
-    "docs/qa/06-RELATORIO-FINAL.md",
     1
    ]
   ]

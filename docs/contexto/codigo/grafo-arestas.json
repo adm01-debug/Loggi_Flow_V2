@@ -5791,7 +5791,8 @@
   ],
   "supabase/functions/_shared/promo-tarefas/api.ts": [
    "supabase/functions/_shared/promo-tarefas/banco.ts",
-   "supabase/functions/_shared/promo-tarefas/http.ts"
+   "supabase/functions/_shared/promo-tarefas/http.ts",
+   "supabase/functions/_shared/promo-tarefas/log.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts": [
    "supabase/functions/_shared/promo-tarefas/banco.ts"
@@ -5809,7 +5810,8 @@
    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
    "supabase/functions/_shared/promo-tarefas/contrato.ts",
    "supabase/functions/_shared/promo-tarefas/envelope.ts",
-   "supabase/functions/_shared/promo-tarefas/http.ts"
+   "supabase/functions/_shared/promo-tarefas/http.ts",
+   "supabase/functions/_shared/promo-tarefas/log.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/http.ts": [
    "supabase/functions/_shared/promo-tarefas/assinatura.ts"
@@ -5818,7 +5820,11 @@
    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
    "supabase/functions/_shared/promo-tarefas/banco.ts",
    "supabase/functions/_shared/promo-tarefas/eventos.ts",
-   "supabase/functions/_shared/promo-tarefas/http.ts"
+   "supabase/functions/_shared/promo-tarefas/http.ts",
+   "supabase/functions/_shared/promo-tarefas/log.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/log.ts": [
+   "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/_shared/rateLimiter.ts": [
    "supabase/functions/_shared/logger.ts"

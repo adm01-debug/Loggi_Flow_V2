@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "efef37886ae9dec2cb6c74c11492cf02555a3a2e",
+  "commit": "aa4f252cbb52b86d86597d2ee5224bfa6700762b",
   "branch": "main",
-  "data_commit": "2026-12-16T16:47:47-03:00",
+  "data_commit": "2026-12-16T20:25:51-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "aa4f252",
+    "data": "2026-12-16",
+    "assunto": "fix(promo-tarefas): logger com redacao de PII nas edges do kit (#1174)"
+   },
    {
     "sha": "efef378",
     "data": "2026-12-16",
@@ -126,18 +131,13 @@
     "sha": "76d6ddf",
     "data": "2026-12-15",
     "assunto": "fix(seguranca): alerta de novo dispositivo nao mente quando o Resend recusa (#1152)"
-   },
-   {
-    "sha": "6b2eea3",
-    "data": "2026-12-15",
-    "assunto": "feat: alerta de SLA por push e monitor ligado no app inteiro (#1149)"
    }
   ],
-  "arquivos_mudados_7d": 1026,
+  "arquivos_mudados_7d": 1024,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 225
+    "mudancas": 229
    },
    {
     "pasta": "src/hooks/logistics",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/hooks/common",
-    "mudancas": 100
+    "mudancas": 98
    },
    {
     "pasta": "src/lib/rodonaves",
@@ -270,6 +270,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/ops/set_missing_secrets.sh",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/MapaRotas.tsx",
     "mudancas": 7
    },
@@ -282,19 +286,15 @@
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/ops/set_missing_secrets.sh",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/hooks/common/useNavigationHistory.tsx",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/lib/routes.ts",
     "mudancas": 6
    },
    {
     "arquivo": "src/lib/saudeTransportadoras.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/ConciliacaoAutomatica.tsx",
     "mudancas": 6
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2915,
-  "arquivos_codigo": 1950,
-  "linhas_codigo": 332751,
+  "arquivos_total": 2917,
+  "arquivos_codigo": 1952,
+  "linhas_codigo": 332944,
   "rotas": 1,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -330,7 +330,7 @@
   "cron_jobs": 41,
   "testes": 803,
   "workflows": 18,
-  "scripts": 81,
+  "scripts": 82,
   "docs_md": 388
  },
  "por_pasta": {
@@ -438,6 +438,10 @@
    "arquivos": 3,
    "linhas": 757
   },
+  "scripts/promo-tarefas-overlay.mjs": {
+   "arquivos": 1,
+   "linhas": 181
+  },
   "scripts/ratchet-warning-budget.mjs": {
    "arquivos": 1,
    "linhas": 110
@@ -531,8 +535,8 @@
    "linhas": 817
   },
   "supabase/functions": {
-   "arquivos": 297,
-   "linhas": 47815
+   "arquivos": 298,
+   "linhas": 47827
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -675,7 +679,7 @@
  ],
  "qualidade": {
   "any": 94,
-  "console_log": 169,
+  "console_log": 170,
   "ts_ignore": 0,
   "eslint_disable": 3,
   "todos": 3,

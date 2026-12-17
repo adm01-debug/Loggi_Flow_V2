@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1147,
- "arestas": 4576,
+ "nos": 1149,
+ "arestas": 4580,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/logger.ts",
-   "importado_por": 69
+   "importado_por": 70
   },
   {
    "arquivo": "src/components/common/ResponsiveTable.tsx",

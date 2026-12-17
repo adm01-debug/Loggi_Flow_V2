@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `efef37886ae9dec2cb6c74c11492cf02555a3a2e` (2026-12-16T16:47:47-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `aa4f252cbb52b86d86597d2ee5224bfa6700762b` (2026-12-16T20:25:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codig
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1841), SQL (480), Markdown (388), JavaScript (102), JSON (45), YAML (22), Shell (10), Python (8)
+- linguagens: TypeScript (1842), SQL (480), Markdown (388), JavaScript (103), JSON (45), YAML (22), Shell (10), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2915 |
-| arquivos_codigo | 1950 |
-| linhas_codigo | 332751 |
+| arquivos_total | 2917 |
+| arquivos_codigo | 1952 |
+| linhas_codigo | 332944 |
 | rotas | 1 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -50,7 +50,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | cron_jobs | 41 |
 | testes | 803 |
 | workflows | 18 |
-| scripts | 81 |
+| scripts | 82 |
 | docs_md | 388 |
 
 ## Onde ficam as coisas
@@ -246,8 +246,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 17490 nós · 42193 arestas · 1338 comunidades · grafo do commit `efef3788`
-- comunidades maiores: lucide-react (339), react (322), cn (314), Envios.tsx (292), ref_node_fs (274), vitest (228), ValidationError (186), date-fns (184), getCorsHeaders (180), ref_node_url (155), utils.ts (149), renderWithQuery.tsx (142)
+- 17507 nós · 42170 arestas · 1329 comunidades · grafo do commit `aa4f252c`
+- comunidades maiores: react (385), @tanstack/react-query (376), button.tsx (339), badge.tsx (277), ref_node_fs (253), vitest (232), cn (213), getCorsHeaders (197), ValidationError (185), renderWithQuery.tsx (152), usePaginacaoNaUrl (147), CotacaoMultiCanal.tsx (131)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), assertGravou() (src/lib/conflitoVersao.ts), makeQueryClient() (src/test/renderWithQuery.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), useConfirm() (src/components/common/ConfirmProvider.tsx), withFallback() (supabase/functions/rodonaves-api/fallback.ts), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-12-16 `aa4f252` fix(promo-tarefas): logger com redacao de PII nas edges do kit (#1174)
 - 2026-12-16 `efef378` chore(deps): bump lucide-react from 1.77.0 to 1.91.0 (#1171)
 - 2026-12-16 `2d54715` chore(deps): bump github/codeql-action/init from 4.39.5 to 4.39.6 (#1167)
 - 2026-12-16 `2ef9058` chore(deps): bump github/codeql-action/analyze from 4.39.5 to 4.39.6 (#1168)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `c865094` fix(banco): catalogo de tipos passa a refletir o schema real de producao (#1160)
 - 2026-12-15 `474bc2e` docs(pendencias): atualiza fichas 05-01, 05-12 e 09-10 ao estado real de produção (#1159)
 - 2026-12-15 `abee76b` feat(rastreio): timeline do MissionDetail mostra o historico real de status (#1157)
-- 2026-12-15 `1ef4934` chore(doc): contador de migrations vai para 363 (#1156)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

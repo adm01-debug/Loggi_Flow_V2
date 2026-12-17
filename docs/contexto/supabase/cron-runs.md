@@ -75,9 +75,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 22:15:00 | succeeded | 0.04 | 1 row |
 | 2026-12-16 21:15:00 | succeeded | 0.06 | 1 row |
 | 2026-12-16 20:15:01 | succeeded | 0.02 | 1 row |
-| 2026-12-16 19:15:00 | succeeded | 0.06 | 1 row |
 
 
 ## 58 · reindex-hot-indexes-weekly
@@ -154,18 +154,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-16 21:15:00 | succeeded | 0.04 | 1 row |
-| 2026-12-16 21:00:00 | succeeded | 0.07 | 1 row |
-| 2026-12-16 20:45:00 | succeeded | 0.03 | 1 row |
+| 2026-12-16 22:30:01 | succeeded | 0.13 | 1 row |
+| 2026-12-16 22:15:00 | succeeded | 0.01 | 1 row |
+| 2026-12-16 22:00:00 | succeeded | 0.07 | 1 row |
 
 
 ## 90 · db-health-snapshot-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 22:00:00 | succeeded | 0.10 | 1 row |
 | 2026-12-16 21:00:00 | succeeded | 0.06 | 1 row |
 | 2026-12-16 20:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-16 19:00:00 | succeeded | 0.05 | 1 row |
 
 
 ## 91 · db-health-weekly-report
@@ -195,9 +195,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-16 21:15:00 | succeeded | 0.03 | 1 row |
-| 2026-12-16 21:00:00 | succeeded | 0.05 | 1 row |
-| 2026-12-16 20:45:00 | succeeded | 0.03 | 1 row |
+| 2026-12-16 22:30:01 | succeeded | 0.14 | 1 row |
+| 2026-12-16 22:15:00 | succeeded | 0.04 | 1 row |
+| 2026-12-16 22:00:00 | succeeded | 0.09 | 1 row |
 
 
 ## 102 · purge-webhook-inbound-failures-daily
@@ -222,9 +222,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-16 21:17:00 | succeeded | 0.03 | 1 row |
-| 2026-12-16 21:07:00 | succeeded | 0.02 | 1 row |
-| 2026-12-16 20:57:00 | succeeded | 0.12 | 1 row |
+| 2026-12-16 22:37:01 | succeeded | 0.08 | 1 row |
+| 2026-12-16 22:27:00 | succeeded | 0.10 | 1 row |
+| 2026-12-16 22:17:00 | succeeded | 0.03 | 1 row |
 
 
 ## 106 · cleanup-rate-limit-logs-daily
@@ -240,18 +240,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-16 21:17:00 | succeeded | 0.04 | 1 row |
-| 2026-12-16 21:12:00 | succeeded | 0.10 | 1 row |
-| 2026-12-16 21:07:00 | succeeded | 0.02 | 1 row |
+| 2026-12-16 22:37:01 | succeeded | 0.08 | 1 row |
+| 2026-12-16 22:32:00 | succeeded | 0.06 | 1 row |
+| 2026-12-16 22:27:00 | succeeded | 0.09 | 1 row |
 
 
 ## 108 · db-rollback-wal-alert-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 22:23:00 | succeeded | 0.08 | 1 row |
+| 2026-12-16 21:23:00 | succeeded | 0.05 | 1 row |
 | 2026-12-16 20:23:01 | succeeded | 0.25 | 1 row |
-| 2026-12-16 19:23:00 | succeeded | 0.04 | 1 row |
-| 2026-12-16 18:23:00 | succeeded | 0.07 | 1 row |
 
 
 ## 109 · performance-metrics-weekly
@@ -274,18 +274,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-16 21:07:00 | succeeded | 0.03 | 1 row |
-| 2026-12-16 20:37:00 | succeeded | 0.07 | 1 row |
-| 2026-12-16 20:07:01 | succeeded | 0.13 | 1 row |
+| 2026-12-16 22:37:01 | succeeded | 0.07 | 1 row |
+| 2026-12-16 22:07:00 | succeeded | 0.04 | 1 row |
+| 2026-12-16 21:37:00 | succeeded | 0.06 | 1 row |
 
 
 ## 113 · predict-delays-every-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-16 21:00:00 | succeeded | 0.07 | 1 row |
-| 2026-12-16 20:30:00 | succeeded | 0.01 | 1 row |
-| 2026-12-16 20:00:00 | succeeded | 0.03 | 1 row |
+| 2026-12-16 22:30:01 | succeeded | 0.11 | 1 row |
+| 2026-12-16 22:00:00 | succeeded | 0.08 | 1 row |
+| 2026-12-16 21:30:00 | succeeded | 0.05 | 1 row |
 
 
 ## 114 · cleanup-carrier-api-calls-daily
@@ -310,18 +310,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 21:30:00 | succeeded | 0.06 | 1 row |
 | 2026-12-16 21:00:00 | succeeded | 0.06 | 1 row |
 | 2026-12-16 20:30:00 | succeeded | 0.01 | 1 row |
-| 2026-12-16 20:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 120 · rte-sync-tracking-fora-comercial
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 22:00:00 | succeeded | 0.09 | 1 row |
 | 2026-12-16 10:00:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 09:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-16 08:00:00 | succeeded | 0.01 | 1 row |
 
 
 ## 121 · rte-sync-tracking-fim-de-semana
@@ -333,6 +333,6 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-16 21:07:00 | succeeded | 0.16 | 1 row |
-| 2026-12-16 20:37:00 | succeeded | 0.13 | 1 row |
-| 2026-12-16 20:07:01 | succeeded | 0.22 | 1 row |
+| 2026-12-16 22:37:01 | succeeded | 0.13 | 1 row |
+| 2026-12-16 22:07:00 | succeeded | 0.07 | 1 row |
+| 2026-12-16 21:37:00 | succeeded | 0.18 | 1 row |
