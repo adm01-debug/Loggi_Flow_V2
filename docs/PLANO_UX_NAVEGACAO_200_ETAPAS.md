@@ -767,6 +767,13 @@ mensagem.
 
 - Listas deixaram de mostrar spinner solto e passaram a mostrar esqueleto no formato do conteúdo: Transportadoras e Fornecedores (cartões), Ocorrencias e RotasTransportadoras (tabela), Despachos (colunas da malha com cartões), Coletas (cartões altos) — todas usando os esqueletos que já existiam em `src/components/ui/skeleton.tsx`.
 - Entradas de tela cheia de Transportadoras e Coletas passam a usar `PageLoader` (com texto) em vez de spinner cru.
+- **Fechamento (2026-12-17).** Faltavam ainda `Clientes` e `Coletas` no formato do conteúdo: a lista de
+  clientes mostrava `SkeletonTable` (forma de tabela) por cima de um grid de cartões, e `Coletas` mostrava
+  spinner solto tanto na entrada de tela cheia quanto na atualização da lista. `Clientes`,
+  `Fornecedores` e `Transportadoras` passaram a usar `CardGridSkeleton`; `Coletas` usa `ListItemSkeleton`
+  dentro do cartão de coleta (linha da lista) e `Ocorrencias` também — as duas listas de linha única.
+  `Coletas.estados.test.tsx` passou a exigir o esqueleto (`after\:animate-shimmer`) e a ausência do
+  `animate-spin` no estado de carregamento; `src/pages/__tests__` 15 arquivos / 59 testes verdes.
 
 ### Executado — etapa 118 (transição de tela no lugar certo)
 

@@ -71,6 +71,7 @@ import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { cn } from "@/lib/utils";
+import { CardGridSkeleton } from "@/components/ui/skeletons";
 import { assertAtualizou, assertGravou } from "@/lib/conflitoVersao";
 import { descreverFalha } from "@/lib/mensagensErro";
 
@@ -755,11 +756,7 @@ export default function Transportadoras() {
           />
         )}
 
-        {loading && (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
-        )}
+        {loading && <CardGridSkeleton count={6} />}
 
         {!loading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
