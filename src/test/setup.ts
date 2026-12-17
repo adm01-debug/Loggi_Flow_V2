@@ -2,10 +2,6 @@ import '@testing-library/jest-dom';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
-afterEach(() => {
-  cleanup();
-});
-
 // jsdom nao implementa; o Radix chama ao rolar a lista do Select para o item
 // ativo. Sem o stub, toda abertura de lista gera erro nao tratado e derruba o
 // <SelectContent> inteiro (react-select/index.mjs:365) — a suite morria em
@@ -13,6 +9,10 @@ afterEach(() => {
 Element.prototype.scrollIntoView = vi.fn();
 Element.prototype.hasPointerCapture = vi.fn(() => false);
 Element.prototype.releasePointerCapture = vi.fn();
+
+afterEach(() => {
+  cleanup();
+});
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
