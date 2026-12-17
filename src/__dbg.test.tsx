@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogPortal, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 beforeAll(() => {
@@ -142,6 +142,98 @@ describe("dbg6", () => {
     fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
     await new Promise(r => setTimeout(r, 30));
     console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length, "estouros ate aqui ok");
+  });
+});
+
+
+describe("dbgL", () => {
+  it("L2: dialogo bruto COM portal interno de conteudo", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    render(<Radix.Root open modal={false}><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <Select>
+        <SelectTrigger aria-label="trig"><SelectValue placeholder="x" /></SelectTrigger>
+        <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 30));
+    console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length);
+  });
+
+  it("L3: dialogo bruto modal COM portal interno", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    render(<Radix.Root open><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <Select>
+        <SelectTrigger aria-label="trig"><SelectValue placeholder="x" /></SelectTrigger>
+        <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 30));
+    console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length);
+  });
+
+  it("L4: wrapper do projeto COM sobreposicao extra", async () => {
+    render(<Dialog defaultOpen><DialogContent autoFocusFirstField={false}>
+      <input aria-label="campo" />
+      <Select>
+        <SelectTrigger aria-label="trig"><SelectValue placeholder="x" /></SelectTrigger>
+        <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+    </DialogContent></Dialog>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 300));
+    console.log("DBG LOG", JSON.stringify((window as any).__dbg));
+  });
+});
+
+
+describe("dbgM", () => {
+  it("L5: dialogo bruto modal, lista sem portal", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    const RS = await import("@radix-ui/react-select");
+    render(<Radix.Root open><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <RS.Root>
+        <RS.Trigger aria-label="trig" style={{ display: "inline-flex" }}>trig</RS.Trigger>
+        <RS.Content><RS.Item value="a">Opcao A</RS.Item></RS.Content>
+      </RS.Root>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 30));
+    console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length);
+  });
+
+  it("L6: dialogo bruto modal, lista com portal position=popper", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    const RS = await import("@radix-ui/react-select");
+    render(<Radix.Root open><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <RS.Root>
+        <RS.Trigger aria-label="trig" style={{ display: "inline-flex" }}>trig</RS.Trigger>
+        <RS.Portal>
+          <RS.Content position="popper" sideOffset={4}><RS.Viewport><RS.Item value="a">Opcao A</RS.Item></RS.Viewport></RS.Content>
+        </RS.Portal>
+      </RS.Root>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 30));
+    console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length);
+  });
+
+  it("L7: dialogo do projeto aberto sem modal", async () => {
+    render(<Dialog defaultOpen modal={false}><DialogPortal><DialogContent autoFocusFirstField={false}>
+      <input aria-label="campo" />
+      <Select>
+        <SelectTrigger aria-label="trig"><SelectValue placeholder="x" /></SelectTrigger>
+        <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+    </DialogContent></DialogPortal></Dialog>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 30));
+    console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length);
   });
 });
 
