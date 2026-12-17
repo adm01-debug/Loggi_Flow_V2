@@ -138,8 +138,9 @@ export const handler = async (req: Request): Promise<Response> => {
   // origem curinga fixa e ignora a allowlist do projeto. Agora a origem e
   // resolvida por `_shared/cors.ts` a partir de ALLOWED_ORIGINS.
   const corsHeaders = getCorsHeaders(req);
-  if (req.method === "OPTIONS")
-    return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
 
   // So o cron 91 (x-internal-secret) ou Bearer service_role: a funcao manda
   // e-mail por Resend para a lista de admins. Sem checagem, a anon key publica

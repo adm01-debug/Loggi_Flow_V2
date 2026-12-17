@@ -47,7 +47,7 @@ export function validarProtocolo(bruto: unknown): ResultadoProtocolo {
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   try {
