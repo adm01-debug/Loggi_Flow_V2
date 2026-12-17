@@ -3,6 +3,7 @@
 // OpenWeather (`_shared/weather.ts`, mesma fonte de get-weather-data/predict-delays)
 // e grava/atualiza `risk_zones` com validade (`expires_at`). Sem este produtor a
 // tabela fica vazia e a camada de risco do mapa (MapaRotas/MapboxMap) nunca aparece.
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
@@ -16,10 +17,8 @@ const STATUS_ENCERRADOS = ["entregue", "finalizado"];
 /** Teto de pontos por execução: cada ponto é uma chamada ao OpenWeather. */
 const MAX_PONTOS = 20;
 
-export const handler = async (req) => {
-  const corsHeaders = getCorsHeaders(req;
-
-if (import.meta.main) Deno.serve(handler);
+serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }

@@ -152,13 +152,7 @@ export async function checkRateLimitSafe(
   req: Request,
   endpoint: string,
   config?: RateLimitConfig,
-): Promise<{
-  allowed: boolean;
-  remaining: number;
-  message?: string;
-  /** Segundos ate a liberacao; repassado ao `Retry-After` (etapa 029). */
-  retryAfter?: number;
-}> {
+): Promise<{ allowed: boolean; remaining: number; message?: string }> {
   try {
     return await checkRateLimit(req, endpoint, config);
   } catch (err) {

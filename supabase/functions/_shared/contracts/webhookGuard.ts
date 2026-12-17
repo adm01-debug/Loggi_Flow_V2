@@ -85,8 +85,6 @@ export async function guardarWebhook<T>(
     throw new ContractFailure(
       "RATE_LIMITED",
       limite.message ?? "Muitas requisicoes. Tente em instantes.",
-      [],
-      limite.retryAfter,
     );
   }
 

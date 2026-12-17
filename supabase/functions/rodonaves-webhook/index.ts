@@ -1,3 +1,4 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
@@ -17,10 +18,8 @@ import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.
 // 1 = transferencia, 6 = entrega, e a serie 80-85 = extravio/parcial.
 // Nenhum codigo de ocorrencia resulta em "entregue".
 
-export const handler = async (req: Request) => {
-  const headers = getCorsHeaders(req;
-
-if (import.meta.main) Deno.serve(handler);
+serve(async (req: Request) => {
+  const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
   }

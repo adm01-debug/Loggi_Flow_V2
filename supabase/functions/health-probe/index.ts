@@ -186,4 +186,4 @@ export const handler = async (req: Request): Promise<Response> => {
   return json({ ok: true, measured: medido, skipped, written: rows.length });
 };
 
-Deno.serve(handler);
+if (import.meta.main) Deno.serve(handler);

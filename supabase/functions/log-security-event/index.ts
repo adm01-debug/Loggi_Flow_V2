@@ -1,3 +1,4 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
 import {
@@ -21,10 +22,8 @@ interface SecurityEventRequest {
   metadata?: Record<string, unknown>;
 }
 
-export const handler = async (req: Request) => {
-  const headers = getCorsHeaders(req;
-
-if (import.meta.main) Deno.serve(handler);
+serve(async (req: Request) => {
+  const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
   }

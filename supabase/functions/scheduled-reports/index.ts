@@ -33,7 +33,7 @@ function supabaseAdmin() {
   );
 }
 
-export const _atende = async (req: Request) => {
+export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -603,8 +603,7 @@ async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   }
 }
 
-
-export const handler = _atende;
+export const handler = handler;
 
 if (import.meta.main) Deno.serve(handler);
 

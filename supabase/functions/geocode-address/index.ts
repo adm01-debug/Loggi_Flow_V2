@@ -1,3 +1,4 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -117,10 +118,8 @@ async function viaPhoton(address: string): Promise<GeocodeHit | null> {
   };
 }
 
-export const handler = async (req) => {
-  const headers = getCorsHeaders(req;
-
-if (import.meta.main) Deno.serve(handler);
+serve(async (req) => {
+  const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
   }

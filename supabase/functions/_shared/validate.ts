@@ -1,9 +1,5 @@
 /**
  * Lightweight validation helpers for edge functions (no Zod dependency in Deno).
- *
- * LEGADO (etapa 025 do PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md): sai quando as
- * fases 3-6 migrarem os ultimos importadores. Nada novo importa daqui — use
- * `_shared/contracts/`. `requireNumber` ja foi endurecido nesta etapa.
  */
 
 export class ValidationError extends Error {

@@ -1,4 +1,5 @@
 import { safeFetch } from "../_shared/safeFetch.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, LogLevel } from "../_shared/logger.ts";
@@ -25,10 +26,8 @@ const ALLOWED_INSTANCES = Array.from(
   ]),
 );
 
-export const handler = async (req) => {
-  const corsHeaders = getCorsHeaders(req;
-
-if (import.meta.main) Deno.serve(handler);
+serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

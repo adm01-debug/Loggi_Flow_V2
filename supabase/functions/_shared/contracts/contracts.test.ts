@@ -306,29 +306,3 @@ Deno.test(
     assertNotEquals(erro, null);
   },
 );
-
-Deno.test(
-  "etapa 029: RATE_LIMITED leva Retry-After com os segundos informados",
-  async () => {
-    const handler = withContract({ name: "t" }, () => {
-      throw new ContractFailure("RATE_LIMITED", "Muitas requisicoes.", [], 42);
-    });
-    const resposta = await handler(pedido("{}"));
-    assertEquals(resposta.status, 429);
-    assertEquals(resposta.headers.get("Retry-After"), "42");
-    await resposta.body?.cancel();
-  },
-);
-
-Deno.test(
-  "etapa 029: RATE_LIMITED sem tempo conhecido nao inventa Retry-After",
-  async () => {
-    const handler = withContract({ name: "t" }, () => {
-      throw new ContractFailure("RATE_LIMITED", "Muitas requisicoes.");
-    });
-    const resposta = await handler(pedido("{}"));
-    assertEquals(resposta.status, 429);
-    assertEquals(resposta.headers.get("Retry-After"), null);
-    await resposta.body?.cancel();
-  },
-);

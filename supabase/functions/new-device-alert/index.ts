@@ -18,7 +18,7 @@ interface NewDeviceAlertRequest {
   login_time: string;
 }
 
-const _atende = async (req: Request): Promise<Response> => {
+const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
@@ -243,7 +243,6 @@ const _atende = async (req: Request): Promise<Response> => {
   }
 };
 
-
-export const handler = _atende;
+export const handler = handler;
 
 if (import.meta.main) Deno.serve(handler);

@@ -12,7 +12,7 @@ import { atrasoEmDiasUteis } from "../_shared/diasUteis.ts";
 
 const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY")!;
 
-export const _atende = async (req: Request) => {
+export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -484,7 +484,6 @@ export const _atende = async (req: Request) => {
   }
 };
 
-
-export const handler = _atende;
+export const handler = handler;
 
 if (import.meta.main) Deno.serve(handler);

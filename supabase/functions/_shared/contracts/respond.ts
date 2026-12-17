@@ -66,17 +66,5 @@ export function fail(
     { version: ctx.version, requestId: ctx.requestId },
     erro.fields,
   );
-  // Etapa 029: sem `Retry-After` o 429 obriga o cliente a chutar quando voltar.
-  // O valor vem do rate limiter, nao do handler.
-  const segundos = (erro as { retryAfter?: unknown }).retryAfter;
-  const retryAfter =
-    typeof segundos === "number" && Number.isFinite(segundos) && segundos > 0
-      ? { "Retry-After": String(Math.ceil(segundos)) }
-      : {};
-  return comCorpo(
-    corpo,
-    statusForcado ?? statusDoCodigo(code),
-    req,
-    { ...ctx, headers: { ...ctx.headers, ...retryAfter } },
-  );
+  return comCorpo(corpo, statusForcado ?? statusDoCodigo(code), req, ctx);
 }

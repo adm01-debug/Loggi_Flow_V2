@@ -6,6 +6,7 @@
 //     retorna { subject, html, report } SEM enviar email nem gravar auditoria.
 //     Usado pelo PainelSLA para permitir revisão antes do disparo real.
 
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -106,10 +107,8 @@ async function handlePreview(req: Request): Promise<Response> {
   );
 }
 
-export const handler = async (req) => {
-  const headers = getCorsHeaders(req;
-
-if (import.meta.main) Deno.serve(handler);
+serve(async (req) => {
+  const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers });
 
   // Modo preview — não envia email, retorna HTML pro usuário chamador.

@@ -41,7 +41,7 @@ function bearerToken(req: Request): string {
   return h.startsWith("Bearer ") ? h.slice("Bearer ".length) : "";
 }
 
-export const _atende = async (req: Request): Promise<Response> => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
@@ -248,7 +248,6 @@ export const _atende = async (req: Request): Promise<Response> => {
   }
 };
 
-
-export const handler = _atende;
+export const handler = handler;
 
 if (import.meta.main) Deno.serve(handler);
