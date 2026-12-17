@@ -164,6 +164,12 @@ const DialogContent = React.forwardRef<
   ref,
 ) => {
   const aninhado = React.useContext(DialogAninhadoContext);
+  const conteudoRef = React.useRef<HTMLDivElement | null>(null);
+  // Etapa 081: o Radix trava o foco no painel. O foco inicial fica nos campos
+  // depois que os filhos montam (Select e lista chegam um tick depois), por
+  // isso troca-se o escopo pelo painel inteiro: assim a lista de um Select nao
+  // e tratada como "fora do modal" e o foco nao volta sozinho para o campo.
+  const acharEscopo = React.useCallback(() => conteudoRef.current, []);
   return (
   <DialogPortal>
     <DialogOverlay
@@ -171,7 +177,12 @@ const DialogContent = React.forwardRef<
       transparente={aninhado}
     />
     <DialogPrimitive.Content
-      ref={ref}
+      ref={(no) => {
+        conteudoRef.current = no;
+        if (typeof ref === "function") ref(no);
+        else if (ref) ref.current = no;
+      }}
+      {...({ referenceElement: acharEscopo } as object)}
       className={cn(dialogContentVariants({ variant, size, rounded, glow }), className)}
       {...props}
       onOpenAutoFocus={(event) => {
