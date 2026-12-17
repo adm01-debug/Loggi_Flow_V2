@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -10,14 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,16 +25,11 @@ import {
   ShieldCheck,
   ShieldOff,
   Loader2,
-  QrCode,
-  Copy,
-  CheckCircle,
   AlertTriangle,
 } from "lucide-react";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
+import { AvisoMfaIniciado } from "@/components/security/AvisoMfaIniciado";
+import { ConfigurarMfaDialog } from "@/components/security/ConfigurarMfaDialog";
+import { descartarFatorIniciadoMfa } from "@/components/security/descartarFatorIniciadoMfa";
 
 interface TwoFactorSetupProps {
   onStatusChange?: () => void;
@@ -60,6 +46,10 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
   const [showDisableDialog, setShowDisableDialog] = useState(false);
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Etapa 103 do plano de UX (implementada só no `MFAEnroll`, que nunca foi montado): sair pelo
+  // "Cancelar" no meio da ativação deixava um fator TOTP **não verificado** pendurado na conta.
+  // Aqui o aviso existe na tela que está de fato em uso e a saída descarta o fator iniciado.
+  const [avisoSaida, setAvisoSaida] = useState(false);
 
   const { toast } = useToast();
   const checkMfaStatus = async () => {
@@ -173,6 +163,38 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
     }
   };
 
+  const descartarInscricaoIniciada = async () => {
+    if (!factorId) return;
+    const erro = await descartarFatorIniciadoMfa(factorId);
+    toast(
+      erro
+        ? {
+            title: "Configuração iniciada não foi removida",
+            description: `Não foi possível descartar o fator: ${erro}. Tente novamente em Segurança.`,
+            variant: "destructive",
+          }
+        : {
+            title: "Configuração descartada",
+            description:
+              "O fator iniciado foi removido da conta. Você pode começar de novo quando quiser.",
+          },
+    );
+  };
+
+  const cancelarDuranteAtivacao = () => {
+    setIsEnabling(false);
+    if (factorId) setAvisoSaida(true);
+  };
+
+  const sairMesmoAssim = async () => {
+    setAvisoSaida(false);
+    await descartarInscricaoIniciada();
+    setFactorId(null);
+    setQrCode(null);
+    setSecret(null);
+    setVerificationCode("");
+  };
+
   const copySecret = () => {
     if (secret) {
       navigator.clipboard.writeText(secret);
@@ -256,90 +278,27 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
       </Card>
 
       {/* Enable 2FA Dialog */}
-      <Dialog open={isEnabling} onOpenChange={setIsEnabling}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <QrCode className="h-5 w-5" />
-              Configurar 2FA
-            </DialogTitle>
-            <DialogDescription>
-              Escaneie o QR code com seu aplicativo autenticador
-            </DialogDescription>
-          </DialogHeader>
+      <ConfigurarMfaDialog
+        open={isEnabling}
+        qrCode={qrCode}
+        secret={secret}
+        copied={copied}
+        codigo={verificationCode}
+        onCodigo={setVerificationCode}
+        onCopiarSegredo={copySecret}
+        onCancelar={cancelarDuranteAtivacao}
+        onVerificar={handleVerifyAndEnable}
+        verificando={isLoading}
+      />
 
-          <div className="space-y-4">
-            {qrCode && (
-              <div className="flex justify-center p-4 bg-white rounded-lg">
-                <img
-                  src={qrCode}
-                  alt="QR Code para 2FA"
-                  className="w-48 h-48"
-                />
-              </div>
-            )}
-
-            {secret && (
-              <div className="space-y-2">
-                <Label>Ou insira este código manualmente:</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    value={secret}
-                    readOnly
-                    className="font-mono text-xs"
-                  />
-                  <Button variant="outline" size="icon" onClick={copySecret}>
-                    {copied ? (
-                      <CheckCircle className="h-4 w-4 text-success" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )}
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label>Digite o código de verificação:</Label>
-              <div className="flex justify-center">
-                <InputOTP
-                  maxLength={6}
-                  value={verificationCode}
-                  onChange={setVerificationCode}
-                >
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                    <InputOTPSlot index={4} />
-                    <InputOTPSlot index={5} />
-                  </InputOTPGroup>
-                </InputOTP>
-              </div>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEnabling(false)}>
-              Cancelar
-            </Button>
-            <Button
-              onClick={handleVerifyAndEnable}
-              disabled={verificationCode.length !== 6 || isLoading}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Verificando...
-                </>
-              ) : (
-                "Verificar e Ativar"
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AvisoMfaIniciado
+        open={avisoSaida}
+        onContinuar={() => {
+          setAvisoSaida(false);
+          setIsEnabling(true);
+        }}
+        onSair={() => void sairMesmoAssim()}
+      />
 
       {/* Disable 2FA Confirmation */}
       <AlertDialog open={showDisableDialog} onOpenChange={setShowDisableDialog}>
