@@ -16,6 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ItensDoRegistro } from "@/components/itens/ItensDoRegistro";
+import { TrilhaDaColeta } from "@/components/coletas/TrilhaDaColeta";
 import { PedidoDeColeta } from "@/components/coletas/PedidoDeColeta";
 import {
   Truck,
@@ -253,17 +255,22 @@ export function PickupDetailsDialog({
 
   // Zapp Web V2 e o canal oficial: a conversa abre la dentro, com o telefone
   // operacional da transportadora e o numero da coleta como referencia.
-  const zappUrl = buildZappConversaUrl(pickup.transportadoras?.whatsapp_operacional, {
-    ref: pickup.transportadora_id,
-    texto: `Olá, gostaria de tratar sobre a coleta ${pickup.numero_coleta}.`,
-  });
+  const zappUrl = buildZappConversaUrl(
+    pickup.transportadoras?.whatsapp_operacional,
+    {
+      ref: pickup.transportadora_id,
+      texto: `Olá, gostaria de tratar sobre a coleta ${pickup.numero_coleta}.`,
+    },
+  );
 
   const contactProvider = (method: "whatsapp" | "email") => {
     playAction();
     const message = `Olá, gostaria de tratar sobre a coleta ${pickup.numero_coleta}.`;
     if (method === "whatsapp") {
       if (!zappUrl) {
-        toast.error("A transportadora não tem WhatsApp operacional cadastrado.");
+        toast.error(
+          "A transportadora não tem WhatsApp operacional cadastrado.",
+        );
         return;
       }
       window.open(zappUrl, "_blank", "noopener,noreferrer");
@@ -441,7 +448,7 @@ export function PickupDetailsDialog({
             <TabsList
               className={cn(
                 "grid w-full h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8",
-                ehRodonaves ? "grid-cols-5" : "grid-cols-4",
+                ehRodonaves ? "grid-cols-6" : "grid-cols-5",
               )}
             >
               <TabsTrigger
@@ -455,6 +462,12 @@ export function PickupDetailsDialog({
                 className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
               >
                 Conferência
+              </TabsTrigger>
+              <TabsTrigger
+                value="itens"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+              >
+                Itens
               </TabsTrigger>
               <TabsTrigger
                 value="custos"
@@ -751,6 +764,10 @@ export function PickupDetailsDialog({
                 />
               </TabsContent>
 
+              <TabsContent value="itens" className="pb-4">
+                <ItensDoRegistro tabela="coleta_itens" paiId={pickup.id} />
+              </TabsContent>
+
               <TabsContent value="custos" className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Card className="group relative overflow-hidden rounded-[2rem] bg-black/40 border-white/5 backdrop-blur-xl p-8">
@@ -868,7 +885,10 @@ export function PickupDetailsDialog({
               </TabsContent>
 
               <TabsContent value="historico" className="pb-6">
-                <div className="space-y-4">
+                <div className="space-y-8">
+                  <TrilhaDaColeta coletaId={pickup.id} />
+                </div>
+                <div className="mt-8 space-y-4">
                   {loadingTimeline && (
                     <div className="flex justify-center py-12">
                       <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />

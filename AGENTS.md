@@ -101,7 +101,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Não escrever** em `hgicfqjayrjurivtygqf` (Lovable Cloud, origem do cutover — só referência de paridade).
   `uwbpzfcysppwikfpnzok` é ref morto e **já saiu do código** (medido em 2026-12-13:
   `grep -rn uwbpzfcysppwikfpnzok index.html src/ supabase/functions/` não devolve nada) — se reaparecer, é regressão.
-- As migrations do repo (hoje **363** em 2026-12-15; confira com `ls supabase/migrations/*.sql | wc -l`) são
+- As migrations do repo (hoje **367** em 2026-12-17; confira com `ls supabase/migrations/*.sql | wc -l`) são
   histórico; o estado real é o banco ao vivo (e, quando ela existir, a fonte `supabase/` da branch
   `contexto`). RLS segue o padrão `SECURITY DEFINER` (`docs/adr/0014-security-definer-rls-pattern.md`);
   exclusão é lógica, por `deleted_at` (`docs/SOFT_DELETE_POLICY.md`).
@@ -121,7 +121,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   2026-12-13: o antigo `loggi-flow-v2` (team `tipromos-projects`) não existe mais — a conta tem um time e um
   projeto só. `ssoProtection` está ligada em `all_except_custom_domains` e não há domínio próprio, então as
   URLs `*.vercel.app` pedem login do time: confirme deploy pela API, não abrindo a URL. Nunca segredo de servidor no Vercel; `VITE_*` vai para o bundle e é público.
-- **Edge functions** — 44 em `supabase/functions/` (medido 2026-12-02: `ls -d supabase/functions/*/ | wc -l` = 45, menos `_shared`); deploy **automatico em merge para a `main`**
+- **Edge functions** — 54 em `supabase/functions/` (medido 2026-12-17: `ls -d supabase/functions/*/ | wc -l` = 55, menos `_shared`); deploy **automatico em merge para a `main`**
   quando o diff toca `supabase/functions/**` (e tambem manual por `workflow_dispatch`), pelo
   `deploy-functions.yml`. Exige o secret `SUPABASE_ACCESS_TOKEN`. Merge em edge function **e deploy em producao**:
   confirme o run e registre o horario. Nunca `supabase functions deploy` direto.

@@ -2460,6 +2460,102 @@ export type Database = {
         }
         Relationships: []
       }
+      evento_destinos: {
+        Row: {
+          ativo: boolean
+          criado_em: string
+          max_tentativas: number
+          nome: string
+          nome_chave: string
+          segredo_env: string
+          tipos: string[]
+          url: string
+        }
+        Insert: {
+          ativo?: boolean
+          criado_em?: string
+          max_tentativas?: number
+          nome: string
+          nome_chave?: string
+          segredo_env: string
+          tipos?: string[]
+          url: string
+        }
+        Update: {
+          ativo?: boolean
+          criado_em?: string
+          max_tentativas?: number
+          nome?: string
+          nome_chave?: string
+          segredo_env?: string
+          tipos?: string[]
+          url?: string
+        }
+        Relationships: []
+      }
+      evento_inbox: {
+        Row: {
+          dados: Json
+          evento_id: string
+          ids: Json
+          ocorrido_em: string | null
+          origem: string | null
+          processado_em: string | null
+          recebido_em: string
+          tipo: string
+        }
+        Insert: {
+          dados?: Json
+          evento_id: string
+          ids?: Json
+          ocorrido_em?: string | null
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tipo: string
+        }
+        Update: {
+          dados?: Json
+          evento_id?: string
+          ids?: Json
+          ocorrido_em?: string | null
+          origem?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      evento_publicacao_falha: {
+        Row: {
+          chave_negocio: string | null
+          criado_em: string
+          evento_id: string | null
+          id: number
+          motivo: string
+          origem: string | null
+          tipo: string
+        }
+        Insert: {
+          chave_negocio?: string | null
+          criado_em?: string
+          evento_id?: string | null
+          id?: number
+          motivo: string
+          origem?: string | null
+          tipo: string
+        }
+        Update: {
+          chave_negocio?: string | null
+          criado_em?: string
+          evento_id?: string | null
+          id?: number
+          motivo?: string
+          origem?: string | null
+          tipo?: string
+        }
+        Relationships: []
+      }
       eventos_rastreio: {
         Row: {
           codigo_normalizado: string | null
@@ -4535,6 +4631,87 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      outbox: {
+        Row: {
+          chave_unica: string
+          dados: Json
+          evento_id: string
+          ids: Json
+          ocorrido_em: string
+          origem: string
+          tipo: string
+          versao: number
+        }
+        Insert: {
+          chave_unica: string
+          dados?: Json
+          evento_id?: string
+          ids?: Json
+          ocorrido_em?: string
+          origem: string
+          tipo: string
+          versao?: number
+        }
+        Update: {
+          chave_unica?: string
+          dados?: Json
+          evento_id?: string
+          ids?: Json
+          ocorrido_em?: string
+          origem?: string
+          tipo?: string
+          versao?: number
+        }
+        Relationships: []
+      }
+      outbox_entregas: {
+        Row: {
+          destino: string
+          entregue_em: string | null
+          evento_id: string
+          proxima_tentativa_em: string
+          reservado_em: string | null
+          status: string
+          tentativas: number
+          ultimo_erro: string | null
+        }
+        Insert: {
+          destino: string
+          entregue_em?: string | null
+          evento_id: string
+          proxima_tentativa_em?: string
+          reservado_em?: string | null
+          status?: string
+          tentativas?: number
+          ultimo_erro?: string | null
+        }
+        Update: {
+          destino?: string
+          entregue_em?: string | null
+          evento_id?: string
+          proxima_tentativa_em?: string
+          reservado_em?: string | null
+          status?: string
+          tentativas?: number
+          ultimo_erro?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_destinos"
+            referencedColumns: ["nome"]
+          },
+          {
+            foreignKeyName: "outbox_entregas_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "outbox"
+            referencedColumns: ["evento_id"]
+          },
+        ]
       }
       password_reset_requests: {
         Row: {
@@ -7136,6 +7313,18 @@ export type Database = {
       }
     }
     Views: {
+      evento_fila_saude: {
+        Row: {
+          ativo: boolean | null
+          com_erro: number | null
+          destino: string | null
+          idade_minutos: number | null
+          mortos: number | null
+          pendentes: number | null
+          sem_destino: number | null
+        }
+        Relationships: []
+      }
       v_prediction_accuracy: {
         Row: {
           acuracia_percentual: number | null
@@ -7297,6 +7486,18 @@ export type Database = {
       ensure_monthly_partition: {
         Args: { p_month: number; p_parent: string; p_year: number }
         Returns: string
+      }
+      eventos_reenfileirar: {
+        Args: { p_destino: string; p_evento_id: string }
+        Returns: number
+      }
+      eventos_reenviar_janela: {
+        Args: { p_ate: string; p_de: string; p_destino: string }
+        Returns: number
+      }
+      eventos_reprocessar_entrada: {
+        Args: { p_evento_id: string }
+        Returns: boolean
       }
       execute_nexus_protocol: {
         Args: { protocol_name: string; vehicle_id: string }
@@ -7931,6 +8132,10 @@ export type Database = {
         Returns: boolean
       }
       loggi_processar_inbox: { Args: { p_evento_id: string }; Returns: boolean }
+      loggi_reprocessar_inbox: {
+        Args: { p_limite?: number }
+        Returns: number
+      }
       loggi_vincular_coleta: {
         Args: {
           p_coleta_id: string

@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ItensDoRegistro } from "@/components/itens/ItensDoRegistro";
 import {
   Truck,
   Package,
@@ -39,6 +40,7 @@ import { Database } from "@/integrations/supabase/types";
 import { normalizarLinkRastreio } from "@/lib/linkRastreio";
 import { ImportarXmlNfe } from "@/components/shipping/ImportarXmlNfe";
 import { ImportarXmlCte } from "@/components/shipping/ImportarXmlCte";
+import { ApurarFreteFinal } from "@/components/shipping/ApurarFreteFinal";
 import { DespachoLimitePanel } from "@/components/shipping/DespachoLimitePanel";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
@@ -366,12 +368,18 @@ export function ExpeditionDetailsDialog({
             onValueChange={handleTabChange}
             className="w-full"
           >
-            <TabsList className="grid w-full grid-cols-3 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+            <TabsList className="grid w-full grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
               <TabsTrigger
                 value="detalhes"
                 className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
               >
                 Detalhes
+              </TabsTrigger>
+              <TabsTrigger
+                value="itens"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+              >
+                Itens
               </TabsTrigger>
               <TabsTrigger
                 value="historico"
@@ -471,6 +479,11 @@ export function ExpeditionDetailsDialog({
                   peso_kg: delivery.peso_kg ?? null,
                 }}
                 onAplicado={onStatusUpdate}
+              />
+
+              <ApurarFreteFinal
+                entregaId={delivery.id}
+                onApurado={onStatusUpdate}
               />
 
               <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
@@ -602,6 +615,10 @@ export function ExpeditionDetailsDialog({
                   </Button>
                 </div>
               </div>
+            </TabsContent>
+
+            <TabsContent value="itens" className="pb-8">
+              <ItensDoRegistro tabela="entrega_itens" paiId={delivery.id} />
             </TabsContent>
 
             <TabsContent value="historico" className="pb-8">

@@ -142,6 +142,105 @@ abra PR dela**.
   teste já esteve "viciado" usando a anon key do projeto antigo contra a URL nova — tudo dava 401 e passava
   sem testar nada; o arquivo hoje usa o ref correto, e qualquer troca de key ali tem que ser conferida.)
 
+## Tabelas sem tela, de propósito
+
+Medido em 2026-12-17 cruzando `docs/contexto/supabase/snapshot.json` (111 tabelas base no `public`, fora
+partição) com `src/`, `supabase/functions/`, as definições de função em `docs/contexto/supabase/functions/`
+e as views: **uma** tabela não tem consumidor nenhum por decisão, e ela não deve ganhar tela.
+
+- **`app_config`** — guarda a chave de cifra das credenciais de transportadora
+  (`SELECT valor FROM app_config WHERE chave = 'credenciais_transportadora_chave'`, lida por
+  `transportadora_credenciais_chaves()`, `transportadora_credenciais_gravar()` e
+  `transportadora_credenciais_migrar_claro()`, todas `SECURITY DEFINER`). Tela de leitura ou edição aqui
+  entrega a chave ao navegador. Rotação é operação de banco, não de produto.
+
+Para o resto, "sem leitor em `src/`" não quer dizer sem consumidor: `db_health_score_history` é lida pela
+RPC `get_health_score_history_fast` (`src/features/db-observability/hooks/useHealthScoreHistory.ts:23`), e
+tabelas de fila aparecem só dentro de função do banco. Antes de declarar tabela órfã, procure também em
+`docs/contexto/supabase/functions/` e nas definições de view.
+
+## RLS ligada e sem policy: a tabela some para o navegador
+
+Medido em 2026-12-17 no snapshot do banco ao vivo: **159 tabelas no `public` (45 são partição), 363 policies,
+zero tabela com RLS desligada** — e **6 tabelas com RLS ligada e nenhuma policy**: `app_config`,
+`evento_destinos`, `evento_inbox`, `evento_publicacao_falha`, `outbox` e `outbox_entregas`. Nas cinco últimas,
+o único grant de tabela também é para `service_role`, e a view `evento_fila_saude` idem.
+
+RLS ligada sem policy quer dizer **nenhuma linha para ninguém**, exceto `service_role` (que passa por cima) e o
+dono da tabela. Não é bug: foi assim que o barramento de eventos nasceu, escrito só por edge function. Mas é a
+armadilha de quem for fazer tela: consulta direta do navegador devolve erro de permissão, não lista vazia, e o
+painel parece quebrado sem dizer por quê.
+
+Por isso a tela `/admin/barramento-eventos` **lê pela edge `eventos-admin`**, com `service_role` do lado do
+servidor e `requireRole(["admin"])` na entrada, em vez de consultar as tabelas. A alternativa seria abrir
+policy de SELECT para admin nas cinco — DDL em produção, decisão do dono, e mais superfície exposta ao
+navegador do que a ponte. Mesmo caso em `loggi_apurar_frete_final`, cujo EXECUTE é só de `service_role`: a
+tela chama a edge `frete-final-apurar`.
+
+Antes de ligar uma tela a uma tabela, confira as duas coisas no snapshot: `policies` (tem policy de SELECT para
+o papel que vai ler?) e `grants.tables` (`authenticated` tem SELECT?). Falta qualquer uma e a tela nasce vazia.
+
+## RPCs expostas sem chamador
+
+Mesmo cruzamento, mesma data: **8 funções do `public` com `EXECUTE` concedido e nenhum chamador** em `src/`,
+`supabase/functions/`, cron, trigger, view, policy, constraint ou outra função. Três são decisão registrada,
+três são ferramenta externa ou de uma vez só, e duas eram buraco de verdade:
+
+- **`loggi_processar_inbox` não despachava `compra.coleta_autorizada`** — buraco corrigido em
+  `supabase/migrations/20261217040000_inbox_despacha_coleta_autorizada.sql`. O cabeçalho da migration
+  `20261215170000` afirma que o despachante passou a tratar o tipo, mas a função ao vivo não tem o ramo: o
+  evento caía no `else return false` e ficava com `processado_em` nulo para sempre.
+- **`loggi_apurar_frete_final`** — ganhou chamador na tela em
+  `src/hooks/logistics/useApurarFreteFinal.ts` + `src/components/shipping/ApurarFreteFinal.tsx`, dentro do
+  diálogo da expedição. Sem ele, `entregas.valor_frete` nunca era escrito pelo app e os relatórios de custo
+  liam coluna vazia.
+- **`cleanup_old_notifications`** e **`drop_old_partitions`** — o cron que as chamava saiu em
+  `supabase/migrations/20261215210000_auditoria_guardada_para_sempre.sql`, porque nada é apagado. Ficam sem
+  chamador de propósito; não religue sem decisão do dono.
+- **`transportadora_credenciais_migrar_claro`** — ajudante de migração de uma vez só, já executado.
+- **`mcp_exec_many`** — ponto de entrada do gateway MCP externo (`service_role`), por definição sem chamador
+  no repo.
+- **`calculate_level`** — não é chamada por `add_user_xp` (medido: `grep calculate_level` no dump de
+  `add_user_xp` não devolve nada), apesar do que a doc antiga diz. Nível é calculado em outro lugar.
+- **`exigir_aal2`** — ajudante de MFA/AAL2 que nenhuma policy usa. Enquanto nenhuma usar, MFA não protege
+  tabela nenhuma; ligar exige decidir quais tabelas passam a exigir segundo fator.
+
+## Lints do próprio snapshot
+
+O snapshot traz o resultado do linter do banco em `db.lints` (348 achados em 2026-12-17). Leia antes de abrir
+auditoria própria — ele já mede o que dói:
+
+| nº  | severidade | código                       | o que é                                                                                            |
+| --- | ---------- | ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| 313 | BAIXA      | `policy_auth_fn_not_wrapped` | `auth.uid()` sem `(select …)` na policy: reavalia por linha                                        |
+| 12  | BAIXA      | `fk_without_index`           | FK sem índice                                                                                      |
+| 9   | INFO       | `rpc_anon_executable`        | RPC executável por `anon`                                                                          |
+| 6   | MÉDIA      | `rls_no_policies`            | as seis da seção acima                                                                             |
+| 5   | INFO       | `realtime_replica_identity`  |                                                                                                    |
+| 2   | **ALTA**   | `secdef_mutable_search_path` | `audit_tmp.delta_load()` e `audit_tmp.delta_pull()`: `SECURITY DEFINER` sem `SET search_path`      |
+| 1   | **ALTA**   | `view_security_definer`      | `public.evento_fila_saude` sem `security_invoker`: roda como owner e ignora a RLS das tabelas base |
+
+Os três ALTA estão escritos em
+`supabase/migrations/20261217060000_fecha_tres_lints_alta_do_banco.sql`, **não aplicados** (DDL em produção).
+As duas funções de `audit_tmp` são stub (`begin return 0; end`, sobra da auditoria do cutover): a migration só
+fixa `search_path` vazio, porque apagar é decisão do dono — se preferir apagar, use
+`drop function audit_tmp.delta_load(); drop function audit_tmp.delta_pull();` e ignore o rollback da ficha.
+A view ganha `security_invoker = true`; medido antes: o único leitor dela é a edge `eventos-admin`, que usa
+`service_role` e passa por cima de RLS, então a tela do barramento não muda.
+
+### `EXECUTE` para `anon` nas funções `loggi_*`
+
+Oito funções `loggi_*` `SECURITY DEFINER` têm `EXECUTE` para **`anon`** (`loggi_entrega_total`,
+`loggi_frete_estimado_da_cotacao`, `loggi_planejar_coleta_autorizada`, `loggi_processar_inbox`,
+`loggi_registrar_falha`, `loggi_reprocessar_inbox`, `loggi_vincular_nf_autorizada`,
+`loggi_vincular_romaneio`) — grant padrão do `public`, não escolha das migrations, que não concedem nada.
+Como são `SECURITY DEFINER`, visitante sem login podia disparar o processador do inbox.
+
+Revogação escrita em `supabase/migrations/20261217050000_revoga_execute_anon_nas_funcoes_loggi.sql`,
+**não aplicada** (DDL em produção). Medido antes de escrever: as duas edges que ingerem evento usam
+`SUPABASE_SERVICE_ROLE_KEY`, e `service_role` mantém o `EXECUTE`, então nada quebra. `get_public_tracking`,
+`is_public_tracking_enabled` e `registrar_crash_ui` continuam abertas para `anon` de propósito.
+
 ## Jobs agendados (pg_cron)
 
 **29 jobs ativos no banco oficial** (medido em 2026-12-02 por

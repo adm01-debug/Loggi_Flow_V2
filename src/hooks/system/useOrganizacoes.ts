@@ -1,0 +1,139 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { textoDeFalha } from "@/lib/mensagensErro";
+
+/**
+ * Organizações (`organizations`) e a ligação delas com os usuários.
+ *
+ * Medido em 2026-12-17: era a única tabela base do schema `public` sem nenhum
+ * consumidor — nem em `src/`, nem em `supabase/functions/`, nem em função do
+ * banco, nem em view. Mas não é tabela órfã: tem FK entrante de
+ * `profiles.organization_id` e `fretes_internos.organization_id`, e três
+ * policies ativas chamando `get_current_organization_id()`
+ * (`docs/contexto/supabase/policies.md:23,167,168`).
+ *
+ * Por que isso importa na operação: a policy de INSERT de `fretes_internos`
+ * exige `organization_id = get_current_organization_id()`. Usuário cujo
+ * `profiles.organization_id` está vazio **não consegue lançar frete interno** —
+ * e não havia tela nenhuma onde esse estado aparecesse.
+ *
+ * A RLS de `organizations` já separa os níveis: `SELECT` para qualquer
+ * autenticado, `ALL` para `has_role(auth.uid(), 'admin')`.
+ */
+
+export interface Organizacao {
+  id: string;
+  nome: string;
+  slug: string;
+  criadaEm: string | null;
+  /** Quantos perfis apontam para esta organização. */
+  usuarios: number;
+}
+
+export interface UsuarioSemOrganizacao {
+  id: string;
+  email: string | null;
+  nome: string | null;
+  cargo: string | null;
+}
+
+interface PerfilComOrganizacao {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  cargo: string | null;
+  organization_id: string | null;
+}
+
+async function lerPerfis(): Promise<PerfilComOrganizacao[]> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, email, full_name, cargo, organization_id")
+    .limit(1000);
+  if (error) throw error;
+  return (data ?? []) as PerfilComOrganizacao[];
+}
+
+export function useOrganizacoes() {
+  return useQuery({
+    queryKey: ["organizacoes"],
+    queryFn: async (): Promise<{
+      organizacoes: Organizacao[];
+      semOrganizacao: UsuarioSemOrganizacao[];
+    }> => {
+      const { data, error } = await supabase
+        .from("organizations")
+        .select("id, name, slug, created_at")
+        .order("name", { ascending: true })
+        .limit(1000);
+      if (error) throw error;
+
+      const perfis = await lerPerfis();
+      const porOrganizacao = new Map<string, number>();
+      const semOrganizacao: UsuarioSemOrganizacao[] = [];
+      for (const perfil of perfis) {
+        if (perfil.organization_id) {
+          porOrganizacao.set(
+            perfil.organization_id,
+            (porOrganizacao.get(perfil.organization_id) ?? 0) + 1,
+          );
+        } else {
+          semOrganizacao.push({
+            id: perfil.id,
+            email: perfil.email,
+            nome: perfil.full_name,
+            cargo: perfil.cargo,
+          });
+        }
+      }
+
+      return {
+        organizacoes: (data ?? []).map((l) => ({
+          id: l.id,
+          nome: l.name,
+          slug: l.slug,
+          criadaEm: l.created_at,
+          usuarios: porOrganizacao.get(l.id) ?? 0,
+        })),
+        semOrganizacao,
+      };
+    },
+    staleTime: 60_000,
+  });
+}
+
+/** `slug` é único na tabela: minúsculas, hífen no lugar de espaço e acento. */
+export function slugDoNome(nome: string): string {
+  return nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-/, "")
+    .replace(/-$/, "")
+    .slice(0, 48);
+}
+
+export function useCriarOrganizacao() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (nome: string): Promise<void> => {
+      const limpo = nome.trim();
+      if (limpo === "") throw new Error("Informe o nome da organização.");
+      const slug = slugDoNome(limpo);
+      if (slug === "")
+        throw new Error("O nome precisa de ao menos uma letra ou número.");
+      const { error } = await supabase
+        .from("organizations")
+        .insert({ name: limpo, slug });
+      if (error) throw error;
+    },
+    onSuccess: (_nada, nome) => {
+      queryClient.invalidateQueries({ queryKey: ["organizacoes"] });
+      toast.success(`Organização ${nome.trim()} criada`);
+    },
+    onError: (e: Error) => toast.error(textoDeFalha("criar a organização", e)),
+  });
+}

@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { Coleta } from "./types";
+import { withQuery } from "@/test/renderWithQuery";
+
+// A aba Timeline passou a ler `coletas_eventos` pelo TanStack Query
+// (TrilhaDaColeta), entao a ficha so monta sob um QueryClientProvider.
 
 // Abas, custos e timeline da ficha de coleta (o resto: PickupDetailsDialog.cobertura).
 
@@ -154,6 +158,7 @@ function abrir(
       statusConfig={statusConfig}
       {...props}
     />,
+    { wrapper: withQuery() },
   );
   return { ...props, ...view };
 }
@@ -289,6 +294,7 @@ describe("PickupDetailsDialog — timeline", () => {
         statusConfig={statusConfig}
         onStatusUpdate={vi.fn()}
       />,
+      { wrapper: withQuery() },
     );
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByText("COL-2026-0001")).toBeNull();
