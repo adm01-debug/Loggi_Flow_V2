@@ -698,14 +698,17 @@ export const handler = async (req: Request): Promise<Response> => {
         break;
       }
 
+      // Etapa 048: acao fora da lista e erro do cliente no campo `action`,
+      // entao 422 — o front usa `fields` para levar o foco ao campo errado.
       default:
         return new Response(
           JSON.stringify({
             success: false,
             error: `Unknown action: ${body.action}`,
+            fields: [{ path: "action", message: "acao nao suportada" }],
           }),
           {
-            status: 400,
+            status: 422,
             headers: { ...headers, "Content-Type": "application/json" },
           },
         );
