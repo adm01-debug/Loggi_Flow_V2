@@ -27,11 +27,9 @@ import {
   Building2,
   Filter,
   TrendingUp,
-  Zap,
   Target,
   History,
   BarChart3,
-  Loader2,
   Pencil,
   Trash2,
 } from "lucide-react";
@@ -52,6 +50,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useExport } from "@/hooks/common/useExport";
 import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { cn } from "@/lib/utils";
+import { ListItemSkeleton } from "@/components/ui/skeletons";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 
 import { Pagination } from "@/components/common/Pagination";
@@ -474,10 +473,15 @@ export default function Coletas() {
   }, [coletas]);
 
   if (loading) {
+    // Etapa 114: a espera mostra a forma do cartao que vai chegar, nao um spinner solto.
     return (
       <>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="space-y-3" aria-hidden="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border/50 bg-card">
+              <ListItemSkeleton />
+            </div>
+          ))}
         </div>
       </>
     );
@@ -961,11 +965,15 @@ export default function Coletas() {
         />
 
         {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="relative">
-              <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-              <Zap className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 text-primary animate-pulse" />
-            </div>
+          <div className="space-y-3" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-border/50 bg-card"
+              >
+                <ListItemSkeleton />
+              </div>
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 min-h-[400px]">
