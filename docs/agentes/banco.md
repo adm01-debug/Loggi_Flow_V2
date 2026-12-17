@@ -220,7 +220,13 @@ auditoria própria — ele já mede o que dói:
 | 2   | **ALTA**   | `secdef_mutable_search_path` | `audit_tmp.delta_load()` e `audit_tmp.delta_pull()`: `SECURITY DEFINER` sem `SET search_path`      |
 | 1   | **ALTA**   | `view_security_definer`      | `public.evento_fila_saude` sem `security_invoker`: roda como owner e ignora a RLS das tabelas base |
 
-Os três ALTA são DDL em produção, decisão do dono, e nenhum está corrigido.
+Os três ALTA estão escritos em
+`supabase/migrations/20261217060000_fecha_tres_lints_alta_do_banco.sql`, **não aplicados** (DDL em produção).
+As duas funções de `audit_tmp` são stub (`begin return 0; end`, sobra da auditoria do cutover): a migration só
+fixa `search_path` vazio, porque apagar é decisão do dono — se preferir apagar, use
+`drop function audit_tmp.delta_load(); drop function audit_tmp.delta_pull();` e ignore o rollback da ficha.
+A view ganha `security_invoker = true`; medido antes: o único leitor dela é a edge `eventos-admin`, que usa
+`service_role` e passa por cima de RLS, então a tela do barramento não muda.
 
 ### `EXECUTE` para `anon` nas funções `loggi_*`
 
