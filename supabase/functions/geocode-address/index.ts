@@ -117,6 +117,38 @@ async function viaPhoton(address: string): Promise<GeocodeHit | null> {
   };
 }
 
+/** Endereço brasileiro cabe folgado em 300; o Nominatim recusa acima disso. */
+const MAX_ADDRESS = 300;
+
+type ResultadoEndereco =
+  | { ok: true; address: string }
+  | { ok: false; codigo: string; erro: string };
+
+export function validarEndereco(bruto: unknown): ResultadoEndereco {
+  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
+    return { ok: false, codigo: "invalid_type", erro: "corpo precisa ser um objeto JSON" };
+  }
+  const address = (bruto as Record<string, unknown>).address;
+  if (typeof address !== "string") {
+    return { ok: false, codigo: "invalid_type", erro: "address precisa ser texto" };
+  }
+  const limpo = address.trim();
+  if (limpo.length === 0) {
+    return { ok: false, codigo: "invalid_length", erro: "address não pode ser vazio" };
+  }
+  if (limpo.length > MAX_ADDRESS) {
+    return {
+      ok: false,
+      codigo: "invalid_length",
+      erro: `address até ${MAX_ADDRESS} caracteres`,
+    };
+  }
+  // Sem letra ou número não é endereço — e evita gastar consulta com lixo.
+  if (!/[a-zA-Z0-9]/.test(limpo)) {
+    return { ok: false, codigo: "invalid_format", erro: "address sem conteúdo" };
+  }
+  return { ok: true, address: limpo };
+}
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -136,13 +168,26 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { address } = await req.json();
-
-    if (!address || typeof address !== "string") {
-      return json({ error: "Address is required" }, 400);
+    // Etapa 070: o endereço ia cru para o Nominatim, que pede no máximo 1
+    // consulta por segundo. Um texto de 100 KB, um endereço de 6.000
+    // caracteres ou um objeto no lugar da string consumiam a cota de todos.
+    const bruto: unknown = await req.json().catch(() => null);
+    const validado = validarEndereco(bruto);
+    if (!validado.ok) {
+      return json(
+        {
+          code: "VALIDATION_FAILED",
+          message: validado.erro,
+          fields: [{ path: "address", code: validado.codigo, message: validado.erro }],
+        },
+        422,
+      );
     }
+    const address = validado.address;
 
-    log.info(`Geocoding address: ${address}`);
+    // `log.info` já mascara PII no objeto (o e-mail/telefone do endereço
+    // saíam crus na mensagem).
+    log.info("Geocoding address:", { address });
 
     // 1) Endereco como veio
     let hit = await viaNominatim(address);
