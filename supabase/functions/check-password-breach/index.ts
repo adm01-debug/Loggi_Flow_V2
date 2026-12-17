@@ -10,6 +10,17 @@ export const handler = async (req: Request) => {
     return new Response(null, { status: 204, headers });
   }
 
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "METHOD_NOT_ALLOWED" }), {
+      status: 405,
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+        Allow: "POST, OPTIONS",
+      },
+    });
+  }
+
   try {
     const { prefix } = await req.json();
 
@@ -114,6 +125,13 @@ export const handler = async (req: Request) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
+    if (error instanceof SyntaxError) {
+      log.warn("check-password-breach: corpo JSON invalido");
+      return new Response(JSON.stringify({ error: "INVALID_JSON" }), {
+        status: 400,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
     log.error("Unexpected error", { error: String(error) });
     return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,

@@ -13,7 +13,12 @@ export const handler = async (req: Request): Promise<Response> => {
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
       status: 405,
-      headers: { ...headers, "Content-Type": "application/json" },
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+        // RFC 9110: o 405 precisa dizer quais metodos existem.
+        Allow: "POST, OPTIONS",
+      },
     });
   }
 

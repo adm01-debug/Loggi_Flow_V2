@@ -128,7 +128,11 @@ export const handler = async (req: Request): Promise<Response> => {
       JSON.stringify({ success: false, message: "Method not allowed" }),
       {
         status: 405,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          Allow: "POST, OPTIONS",
+        },
       },
     );
   }

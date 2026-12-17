@@ -66,8 +66,6 @@ export const handler = async (req: Request): Promise<Response> => {
 
     log.info("Received Lalamove webhook");
 
-    const webhookData = JSON.parse(payload);
-
     // Etapa 009 — HMAC antes do contrato: POST sem assinatura recebe 401, não 400.
     // Comparação constante via _shared/webhookSignature.ts.
     if (!isTestMode) {
@@ -83,6 +81,21 @@ export const handler = async (req: Request): Promise<Response> => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+    }
+
+    // Corpo ilegivel vem DEPOIS da assinatura: quem nao prova ser a Lalamove
+    // recebe 401, nao um 400 que confirma o formato. Aqui a assinatura ja foi
+    // conferida sobre o texto cru, entao um `{` solto e erro de contrato (400).
+    // `any` mantem o contrato que o validateContract abaixo confere em runtime.
+    let webhookData: any;
+    try {
+      webhookData = JSON.parse(payload);
+    } catch {
+      log.warn("[lalamove-webhook] corpo JSON invalido pos-assinatura");
+      return new Response(JSON.stringify({ error: "INVALID_JSON" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
