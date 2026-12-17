@@ -304,6 +304,10 @@ const rotuloDoCampo: Record<string, string> = {
   quantidade_itens: "Quantidade de itens",
   previsao_entrega: "Previsão de entrega",
   observacoes: "Observações",
+  cliente_id: "Cliente",
+  endereco_entrega: "Endereço de entrega",
+  transportadora_id: "Transportadora",
+  tipo_frete: "Tipo de frete",
 };
 
 /**
