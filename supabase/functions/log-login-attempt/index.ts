@@ -111,6 +111,7 @@ export const handler = async (req: Request) => {
     // A mensagem crua do Postgres nomeia tabela, coluna, restricao e policy de
     // RLS: fica no log, nao no corpo da resposta (padrao _shared/httpError.ts).
     return internalErrorResponse(error, headers, "log-login-attempt");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);
