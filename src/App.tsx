@@ -1,7 +1,9 @@
 import { lazy, Suspense, memo, useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { mensagemDeFalha } from "@/lib/mensagensErro";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
@@ -23,7 +25,38 @@ import { RotasDoRegistro } from "@/components/common/RotasDoRegistro";
 // Lazy load non-critical providers
 const LazyProviders = lazy(() => import("./components/LazyProviders"));
 
+/**
+ * Etapa 125: falha que nenhum `onError` local pegou nao pode sumir.
+ *
+ * Antes, uma consulta ou mutacao sem `onError` proprio falhava calada: o
+ * usuario via a lista vazia (ou o botao "nao fazendo nada") e nao sabia se
+ * era erro ou se nao havia dado. Aqui a falha vira uma mensagem unica, com
+ * a causa em portugues e o que fazer — `mensagemDeFalha` ja cobre rede,
+ * permissao, prazo e servidor fora.
+ *
+ * Deduplicacao por 5 s: uma tela com tres consultas que quebram juntas nao
+ * dispara tres avisos iguais.
+ */
+const ultimoAviso = new Map<string, number>();
+const JANELA_AVISO_MS = 5_000;
+
+function avisarFalhaGlobal(acao: string, erro: unknown) {
+  const { titulo, explicacao, oQueFazer } = mensagemDeFalha(acao, erro);
+  const chave = `${titulo}|${explicacao}`;
+  const agora = Date.now();
+  const anterior = ultimoAviso.get(chave);
+  if (anterior !== undefined && agora - anterior < JANELA_AVISO_MS) return;
+  ultimoAviso.set(chave, agora);
+  toast.error(titulo, { description: `${explicacao} ${oQueFazer}`, duration: 8000 });
+}
+
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (erro) => avisarFalhaGlobal("carregar os dados", erro),
+  }),
+  mutationCache: new MutationCache({
+    onError: (erro) => avisarFalhaGlobal("concluir a alteração", erro),
+  }),
   defaultOptions: {
     queries: {
       staleTime: 60 * 1000,
