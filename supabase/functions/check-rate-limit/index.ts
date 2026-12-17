@@ -39,6 +39,82 @@ const BLOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes block
 // em _shared/rateLimiter.ts:26-35), e ainda quebraria o contrato da funcao.
 const LEDGER_PREFIX = "check-rate-limit:";
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** IPv4 ou IPv6. 45 = tamanho maximo de um IPv6 com zona. */
+const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
+const IPV6 = /^[0-9a-f:]+$/i;
+const MAX_ENDPOINT = 120;
+const ENDPOINT_PATTERN = /^[a-z0-9][a-z0-9_\-/]{1,119}$/;
+
+type ResultadoPedido =
+  | { ok: true; pedido: RateLimitRequest }
+  | { ok: false; campo: string; codigo: string; erro: string };
+
+function validarIp(valor: unknown): boolean {
+  if (typeof valor !== "string" || valor.length === 0 || valor.length > 45) {
+    return false;
+  }
+  if (IPV4.test(valor)) {
+    return valor.split(".").every((p) => Number(p) <= 255);
+  }
+  return valor.includes(":") && IPV6.test(valor);
+}
+
+/**
+ * `endpoint` vira chave do ledger e é ecoado no log. Aceita slug minúsculo
+ * (o que as functions passam), nunca texto livre — sem isso, um `endpoint`
+ * com quebra de linha injeta linha falsa no log.
+ */
+export function validarPedido(bruto: unknown): ResultadoPedido {
+  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
+    return { ok: false, campo: "body", codigo: "invalid_type", erro: "corpo precisa ser um objeto JSON" };
+  }
+  const corpo = bruto as Record<string, unknown>;
+
+  if (!validarIp(corpo.ip_address)) {
+    return {
+      ok: false,
+      campo: "ip_address",
+      codigo: "invalid_format",
+      erro: "ip_address precisa ser IPv4 ou IPv6 válido",
+    };
+  }
+
+  const endpoint = typeof corpo.endpoint === "string" ? corpo.endpoint.trim() : "";
+  if (
+    endpoint.length < 2 ||
+    endpoint.length > MAX_ENDPOINT ||
+    !ENDPOINT_PATTERN.test(endpoint)
+  ) {
+    return {
+      ok: false,
+      campo: "endpoint",
+      codigo: "invalid_format",
+      erro: `endpoint precisa ter de 2 a ${MAX_ENDPOINT} caracteres minúsculos (letras, números, _ - /)`,
+    };
+  }
+
+  if (corpo.user_id !== undefined && corpo.user_id !== null) {
+    if (typeof corpo.user_id !== "string" || !UUID_PATTERN.test(corpo.user_id)) {
+      return {
+        ok: false,
+        campo: "user_id",
+        codigo: "invalid_uuid",
+        erro: "user_id precisa ser uuid",
+      };
+    }
+  }
+
+  return {
+    ok: true,
+    pedido: {
+      ip_address: corpo.ip_address as string,
+      endpoint,
+      user_id: (corpo.user_id as string | undefined) ?? undefined,
+    },
+  };
+}
+
 export async function handler(req: Request): Promise<Response> {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -64,19 +140,28 @@ export async function handler(req: Request): Promise<Response> {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const { ip_address, endpoint, user_id }: RateLimitRequest =
-      await req.json();
-
-    if (!ip_address || !endpoint) {
-      log.warn("ip_address and endpoint are required for rate limiting");
+    // Etapa 067: antes só se checava "é vazio?". `ip_address` de 5 KB e
+    // `endpoint` com 1 MB entravam na chave do ledger e na coluna do banco.
+    // O 400 continua igual (há chamador que só lê o status); só o corpo do
+    // erro ganha o formato do catálogo.
+    const bruto = await req.json().catch(() => null);
+    const validado = validarPedido(bruto);
+    if (!validado.ok) {
+      log.warn(`Invalid rate limit request: ${validado.erro}`);
       return new Response(
-        JSON.stringify({ error: "ip_address and endpoint are required" }),
+        JSON.stringify({
+          code: "VALIDATION_FAILED",
+          message: validado.erro,
+          fields: [{ path: validado.campo, code: validado.codigo }],
+        }),
         {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         },
       );
     }
+    const { ip_address, endpoint, user_id }: RateLimitRequest =
+      validado.pedido;
 
     log.info(`Rate limit check for IP: ${ip_address}, endpoint: ${endpoint}`);
 
