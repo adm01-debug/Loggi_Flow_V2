@@ -13,7 +13,9 @@ const amanha = () => {
 const ontem = () => {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  return d.toISOString().slice(0, 10);
+  // Fuso local, igual a hojeISO(): toISOString() aqui vira "hoje" local a partir das 21h em Brasília.
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
 };
 
 describe("situacaoPrazo", () => {
