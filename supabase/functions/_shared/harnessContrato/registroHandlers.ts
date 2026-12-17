@@ -3,10 +3,13 @@
  * proposito: funcao nova sem entrada aqui aparece na varredura de
  * `casosComuns.test.ts`, e um handler que suma quebra o `deno check`.
  *
- * `freight-quote-for-gifts` e `eventos-*` usam factory/`comRequestId`; os de
- * cron/webhook nao recebem navegador, entao nao tem preflight CORS.
+ * `freight-quote-for-gifts` usa `comRequestId`; os de cron/webhook nao recebem
+ * navegador, entao nao tem preflight CORS. `eventos-*` usam factory e entram
+ * aqui desde a etapa 104, que exigiu `export handler` em toda funcao.
  */
 import type { Handler } from "./invoke.ts";
+import { handler as eventosDespachante } from "../../eventos-despachante/index.ts";
+import { handler as eventosInbox } from "../../eventos-inbox/index.ts";
 import { handler as accuracyMetaMonitor } from "../../accuracy-meta-monitor/index.ts";
 import { handler as accuracyWeeklyDigest } from "../../accuracy-weekly-digest/index.ts";
 import { handler as aiLogisticsAssistant } from "../../ai-logistics-assistant/index.ts";
@@ -117,6 +120,8 @@ export const HANDLERS: EntradaDoRegistro[] = [
   { nome: "send-password-reset", handler: sendPasswordReset, temPreflight: true },
   { nome: "smart-carrier-selection", handler: smartCarrierSelection, temPreflight: true },
   { nome: "sync-risk-zones", handler: syncRiskZones, temPreflight: true },
+  { nome: "eventos-despachante", handler: eventosDespachante, temPreflight: false },
+  { nome: "eventos-inbox", handler: eventosInbox, temPreflight: false },
   { nome: "validate-login", handler: validateLogin, temPreflight: true },
   { nome: "webhook-status", handler: webhookStatus, temPreflight: true },
   { nome: "whatsapp-notification", handler: whatsappNotification, temPreflight: true },
