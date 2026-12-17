@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { log } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
@@ -12,7 +11,7 @@ import { parseBioSyncInput } from "./parse.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireInternalSecret } from "../_shared/auth.ts";
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
@@ -164,5 +163,6 @@ serve(async (req) => {
     });
   } catch (error) {
     return internalErrorResponse(error, headers, "ingest-biosync");
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);

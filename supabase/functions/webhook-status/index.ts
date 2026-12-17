@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
@@ -36,7 +35,7 @@ async function assinarPayload(
  * Webhook Status Edge Function
  * Handles notifying external clients about shipment status changes with HMAC signature validation.
  */
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
@@ -363,5 +362,6 @@ serve(async (req) => {
         headers: { ...headers, "Content-Type": "application/json" },
       },
     );
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);

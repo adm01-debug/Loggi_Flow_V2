@@ -3157,7 +3157,7 @@ function telefoneDoCliente(entrega: unknown): string | null {
   return telefone ?? null;
 }
 
-Deno.serve(async (req) => {
+if (import.meta.main) Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
 
   if (req.method === "OPTIONS") {
