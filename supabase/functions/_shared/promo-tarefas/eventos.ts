@@ -20,7 +20,7 @@ import {
   type ModoEnvelope,
 } from './envelope.ts';
 import type { ModoAssinatura } from './assinatura.ts';
-import { json, lerPostAssinado, type LogErro, motivoDoErro, registradorDe, UUID } from './http.ts';
+import { json, lerPostAssinado, type LogErro, metodoNaoPermitido, motivoDoErro, registradorDe, UUID } from './http.ts';
 import { logErroPadrao } from './log.ts';
 
 export interface Envelope {
@@ -192,8 +192,8 @@ export function criarHandlerDespachante(opts: {
   logErro?: LogErro;
 }): (req: Request) => Promise<Response> {
   return async (req) => {
-    if (req.method !== 'POST') return json({ erro: 'metodo_nao_permitido' }, 405);
-    if (!opts.segredoCron) return json({ erro: 'sem_segredo' }, 500);
+    if (req.method !== 'POST') return metodoNaoPermitido();
+    if (!opts.segredoCron) return json({ erro: 'sem_segredo' }, 503);
     if (!iguais(req.headers.get('x-cron-secret') ?? '', opts.segredoCron)) return json({ erro: 'nao_autorizado' }, 401);
     try {
       return json({ ok: true, ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })) });

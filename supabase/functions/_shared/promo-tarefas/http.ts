@@ -6,11 +6,16 @@ import {
   type ModoAssinatura,
 } from './assinatura.ts';
 
-export function json(corpo: unknown, status = 200): Response {
+export function json(corpo: unknown, status = 200, extra?: HeadersInit): Response {
   return new Response(JSON.stringify(corpo), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8' },
+    headers: { 'content-type': 'application/json; charset=utf-8', ...(extra ?? {}) },
   });
+}
+
+/** 405 da RFC 9110: a resposta precisa dizer quais metodos valem. */
+export function metodoNaoPermitido(): Response {
+  return json({ erro: 'metodo_nao_permitido' }, 405, { allow: 'POST' });
 }
 
 /** Registrador de erro que o sistema pode injetar nos handlers (`logErro`). */
@@ -57,7 +62,7 @@ export async function lerPostAssinado(
   agoraMs?: number,
   modo?: ModoAssinatura,
 ): Promise<{ corpo: Record<string, unknown> } | { resposta: Response }> {
-  if (req.method !== 'POST') return { resposta: json({ erro: 'metodo_nao_permitido' }, 405) };
+  if (req.method !== 'POST') return { resposta: metodoNaoPermitido() };
   const texto = await req.text();
   const conferida = await conferirAssinaturaCompativel({
     segredos,
@@ -68,8 +73,9 @@ export async function lerPostAssinado(
     agoraMs,
   });
   if (!conferida.ok) {
-    // sem segredo é erro de configuração do sistema, não do remetente
-    const status = conferida.motivo === 'sem_segredo' ? 500 : 401;
+    // Sem segredo a edge esta desconfigurada, nao o remetente: 503 (indisponivel),
+    // nunca 500, que faz o emissor tratar como bug e abrir incidente a toa.
+    const status = conferida.motivo === 'sem_segredo' ? 503 : 401;
     return { resposta: json({ erro: conferida.motivo }, status) };
   }
   try {
