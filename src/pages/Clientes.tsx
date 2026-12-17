@@ -103,7 +103,7 @@ import {
 import { RTECustomerSync } from "@/components/rodonaves/RTECustomerSync";
 import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
-import { SkeletonTable } from "@/components/ui/skeleton";
+import { CardGridSkeleton } from "@/components/ui/skeletons";
 
 const clienteCSVSchema = z.object({
   razao_social: z.string().min(1),
@@ -768,7 +768,7 @@ export default function Clientes() {
           />
         )}
 
-        {isLoading && <SkeletonTable rows={6} cols={4} />}
+        {isLoading && <CardGridSkeleton count={6} />}
 
         {!isLoading && (
           <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -91,6 +91,7 @@ import { useEntityHistory } from "@/hooks/security/useEntityHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { ListItemSkeleton } from "@/components/ui/skeletons";
 
 const SELECT_OCORRENCIA =
   "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf, transportadora_id, transportadoras(whatsapp_operacional))";
@@ -688,8 +689,12 @@ export default function Ocorrencias() {
       )}
 
       {isLoading && (
-        <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="space-y-3" aria-hidden="true">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border/50 bg-card">
+              <ListItemSkeleton />
+            </div>
+          ))}
         </div>
       )}
 
