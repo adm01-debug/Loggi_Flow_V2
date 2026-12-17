@@ -36,7 +36,8 @@ export function useParametrosDeNegocio() {
       const { data, error } = await supabase
         .from("business_rules_config")
         .select("key, value, description, updated_at, updated_by")
-        .order("key", { ascending: true });
+        .order("key", { ascending: true })
+        .limit(1000);
       if (error) throw error;
       return (data ?? []).map((l) => ({
         key: l.key,

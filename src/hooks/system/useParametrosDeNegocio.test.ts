@@ -25,6 +25,7 @@ vi.mock("@/integrations/supabase/client", () => {
   interface Chain {
     select: () => Chain;
     order: () => Chain;
+    limit: () => Chain;
     eq: (coluna: string, valor: string) => Promise<{ error: unknown }>;
     then: (aceitar: (valor: unknown) => unknown) => Promise<unknown>;
   }
@@ -32,6 +33,7 @@ vi.mock("@/integrations/supabase/client", () => {
     const chain: Chain = {
       select: () => chain,
       order: () => chain,
+      limit: () => chain,
       eq: (_coluna, valor) => {
         estado.updates.push({ payload: payload ?? {}, key: valor });
         return Promise.resolve({ error: estado.erroUpdate });

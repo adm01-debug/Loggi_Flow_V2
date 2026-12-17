@@ -65,7 +65,8 @@ export function useOrganizacoes() {
       const { data, error } = await supabase
         .from("organizations")
         .select("id, name, slug, created_at")
-        .order("name", { ascending: true });
+        .order("name", { ascending: true })
+        .limit(1000);
       if (error) throw error;
 
       const perfis = await lerPerfis();
