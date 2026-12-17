@@ -156,7 +156,7 @@ export async function handler(req: Request): Promise<Response> {
     return new Response(
       JSON.stringify({
         ok: false,
-        code: "nao_autenticado",
+        code: "UNAUTHORIZED",
         message: "Sessão inválida ou ausente",
       }),
       {
