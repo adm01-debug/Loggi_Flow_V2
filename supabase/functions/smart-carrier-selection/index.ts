@@ -462,6 +462,7 @@ export const handler = async (req: Request): Promise<Response> => {
       meta: { error: error instanceof Error ? error.message : String(error) },
     });
     return internalErrorResponse(error, corsHeaders, "smart-carrier-selection");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);

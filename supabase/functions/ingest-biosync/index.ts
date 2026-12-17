@@ -163,6 +163,7 @@ export const handler = async (req: Request): Promise<Response> => {
     });
   } catch (error) {
     return internalErrorResponse(error, headers, "ingest-biosync");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);

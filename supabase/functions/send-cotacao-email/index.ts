@@ -167,6 +167,7 @@ export const handler = async (req: Request): Promise<Response> => {
       return validationErrorResponse(error, headers);
     }
     return internalErrorResponse(error, headers, "send-cotacao-email");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);

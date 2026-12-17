@@ -1,61 +1,52 @@
-// P15: Deno test — carrier-webhook-receiver fail-closed HMAC
-import { SMOKE_ANON, SMOKE_URL, smokeTest } from "../_shared/smokeTarget.ts";
-import { assertEquals } from "https://deno.land/std@0.208.0/assert/mod.ts";
-import { mapCarrierStatus } from "./index.ts";
+/**
+ * Testes do handler por HTTP real (etapa 051).
+ *
+ * O `smokeTest` original ficava ignorado na CI. Chamando o `handler` direto, o
+ * fail-closed do HMAC e o limite de método rodam sempre. O teste de
+ * `mapCarrierStatus` (P24, sem rede) fica preservado no fim.
+ */
+import { assertEquals, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { handler, mapCarrierStatus } from "./index.ts";
 
-const SUPABASE_URL =
-  Deno.env.get("VITE_SUPABASE_URL") ?? "http://localhost:54321";
-const ANON = SMOKE_ANON;
-const FN_URL = `${SUPABASE_URL}/functions/v1/carrier-webhook-receiver`;
-
-smokeTest("carrier-webhook-receiver: OPTIONS ok", async () => {
-  const res = await fetch(FN_URL, {
-    method: "OPTIONS",
-    headers: { apikey: ANON },
+function req(method: string, ip: string, headers: Record<string, string> = {}, body?: string) {
+  return new Request("http://local/carrier", {
+    method,
+    headers: { "x-forwarded-for": ip, ...headers },
+    body,
   });
+}
+
+Deno.test("carrier-webhook-receiver: OPTIONS responde 2xx", async () => {
+  const res = await handler(req("OPTIONS", "198.51.100.31"));
   await res.text();
-  assertEquals(res.status === 200 || res.status === 204, true);
+  assert([200, 204].includes(res.status), `status ${res.status}`);
 });
 
-smokeTest("carrier-webhook-receiver: rejects unsigned POST", async () => {
-  const res = await fetch(FN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: ANON },
-    body: JSON.stringify({ carrier_id: "x", event_type: "delivered" }),
-  });
+Deno.test("carrier-webhook-receiver: POST sem assinatura recebe 401", async () => {
+  const res = await handler(req("POST", "198.51.100.32", { "Content-Type": "application/json" },
+    JSON.stringify({ carrier_id: "x", event_type: "delivered" })));
   await res.text();
-  assertEquals([401, 429].includes(res.status), true);
+  assert([401, 429].includes(res.status), `status ${res.status}`);
 });
 
-smokeTest("carrier-webhook-receiver: rejects invalid signature", async () => {
-  const res = await fetch(FN_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: ANON,
-      "x-webhook-signature": "deadbeef",
-    },
-    body: JSON.stringify({ carrier_id: "x", event_type: "delivered" }),
-  });
+Deno.test("carrier-webhook-receiver: assinatura inválida recebe 401", async () => {
+  const res = await handler(req("POST", "198.51.100.33", {
+    "Content-Type": "application/json",
+    "x-webhook-signature": "deadbeef",
+  }, JSON.stringify({ carrier_id: "x", event_type: "delivered" })));
   await res.text();
-  assertEquals([401, 429].includes(res.status), true);
+  assert([401, 429].includes(res.status), `status ${res.status}`);
 });
 
-// P24: mapeamento de status do webhook genérico → enum entrega_status (sem rede)
-Deno.test(
-  "mapCarrierStatus: mapeia status genéricos para o enum entrega_status",
-  () => {
-    assertEquals(mapCarrierStatus("DELIVERED"), "entregue");
-    assertEquals(mapCarrierStatus("entregue"), "entregue");
-    assertEquals(mapCarrierStatus("em transito"), "em_transito");
-    assertEquals(mapCarrierStatus("out_for_delivery"), "saiu_entrega");
-    assertEquals(mapCarrierStatus("despachado"), "despachado");
-    assertEquals(mapCarrierStatus("finalizada"), "finalizado");
-    assertEquals(mapCarrierStatus("ocorrencia registrada"), "ocorrencia");
-    assertEquals(
-      mapCarrierStatus("aguardando_producao"),
-      "aguardando_producao",
-    );
-    assertEquals(mapCarrierStatus("algo-desconhecido"), null);
-  },
-);
+// P24: mapeamento de status do webhook genérico -> enum entrega_status (sem rede)
+Deno.test("mapCarrierStatus: mapeia status genéricos para o enum entrega_status", () => {
+  assertEquals(mapCarrierStatus("DELIVERED"), "entregue");
+  assertEquals(mapCarrierStatus("entregue"), "entregue");
+  assertEquals(mapCarrierStatus("em transito"), "em_transito");
+  assertEquals(mapCarrierStatus("out_for_delivery"), "saiu_entrega");
+  assertEquals(mapCarrierStatus("despachado"), "despachado");
+  assertEquals(mapCarrierStatus("finalizada"), "finalizado");
+  assertEquals(mapCarrierStatus("ocorrencia registrada"), "ocorrencia");
+  assertEquals(mapCarrierStatus("aguardando_producao"), "aguardando_producao");
+  assertEquals(mapCarrierStatus("algo-desconhecido"), null);
+});

@@ -69,6 +69,7 @@ export const handler = async (req: Request): Promise<Response> => {
   } catch (error) {
     // O erro do banco ja foi registrado no passo correspondente; aqui so sai a resposta generica.
     return internalErrorResponse(error, headers, "execute-protocol");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);
