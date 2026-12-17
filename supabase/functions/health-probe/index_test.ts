@@ -9,7 +9,7 @@ const url = "https://localhost/functions/v1/health-probe";
 
 Deno.test("health-probe: OPTIONS responde sem auth", async () => {
   const res = await handler(new Request(url, { method: "OPTIONS" }));
-  assertEquals(res.status, 200);
+  assertEquals(res.status, 204);
   await res.text();
 });
 

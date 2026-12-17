@@ -44,7 +44,7 @@ function bearerToken(req: Request): string {
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
   try {
     // checkRateLimitSafe: falha de infraestrutura do limitador nao pode derrubar
