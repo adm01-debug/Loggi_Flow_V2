@@ -2,7 +2,6 @@
 // (ou de todos os usuários quando topic == "all").
 // Requer segredos VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY no runtime.
 // Limita a lote por minuto via rate limiter; falha por inscrição não derruba o lote.
-import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import * as webpush from "https://esm.sh/web-push@3.6.7?target=deno";
 import { log } from "../_shared/logger.ts";
@@ -249,4 +248,6 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handler);
+export const handler = handler;
+
+if (import.meta.main) Deno.serve(handler);

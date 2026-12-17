@@ -14,7 +14,7 @@
  * - `moneySchema`: centavos inteiros. Real em float carrega `0.1 + 0.2` e
  *   fecha uma conciliacao com 1 centavo de sobra.
  */
-import { z } from "zod";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 export const uuidSchema = z.string().uuid({ message: "UUID invalido" });
 

@@ -4,7 +4,9 @@
  * `ok` acrescenta `version` e `requestId` ao corpo e usa o CORS unico de
  * `_shared/cors.ts` — nenhuma edge monta `Access-Control-*` na mao.
  * `fail` respeita o status do codigo (422 para validacao, 413 para corpo
- * grande, e assim por diante) e devolve o envelope de `errors.ts`.
+ * grande, e assim por diante) e devolve o envelope de `errors.ts`. Quando o
+ * erro traz `retryAfter` (limite de taxa), o cabecalho `Retry-After` vai junto
+ * — sem ele o cliente so pode chutar quando tentar de novo (etapa 029).
  */
 import { getCorsHeaders } from "../cors.ts";
 import { REQUEST_ID_HEADER } from "../requestId.ts";
@@ -66,5 +68,19 @@ export function fail(
     { version: ctx.version, requestId: ctx.requestId },
     erro.fields,
   );
-  return comCorpo(corpo, statusForcado ?? statusDoCodigo(code), req, ctx);
+  const retryAfter = (erro as { retryAfter?: unknown }).retryAfter;
+  const cabeRetry = typeof retryAfter === "number" && Number.isFinite(retryAfter) &&
+      retryAfter >= 0;
+  const contexto: ContextoDeResposta = cabeRetry
+    ? {
+      ...ctx,
+      headers: { ...(ctx.headers ?? {}), "Retry-After": String(retryAfter) },
+    }
+    : ctx;
+  return comCorpo(
+    corpo,
+    statusForcado ?? statusDoCodigo(code),
+    req,
+    contexto,
+  );
 }

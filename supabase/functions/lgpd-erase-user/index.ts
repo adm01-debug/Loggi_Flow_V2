@@ -1,10 +1,9 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { log } from "../_shared/logger.ts";
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -132,5 +131,6 @@ serve(async (req) => {
   } catch (error) {
     // O erro do Postgres já foi registrado no passo correspondente; aqui só sai a resposta genérica.
     return internalErrorResponse(error, corsHeaders, "lgpd-erase-user");
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);

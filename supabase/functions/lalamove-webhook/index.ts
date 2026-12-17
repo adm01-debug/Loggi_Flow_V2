@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -27,7 +26,7 @@ function mapLalamoveStatus(status: string): string {
   return statusMap[status] || status.toLowerCase();
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -274,5 +273,6 @@ serve(async (req) => {
       message: error instanceof Error ? error.message : String(error),
     });
     return internalErrorResponse(error, corsHeaders, "lalamove-webhook");
-  }
-});
+  };
+
+if (import.meta.main) Deno.serve(handler);

@@ -47,6 +47,25 @@ components:
       description: Autenticação inválida ou ausente
     BadRequest:
       description: Payload inválido (contract validation)
+    ValidationFailed:
+      description: |
+        Corpo não passou no schema da função (etapa 022). A resposta segue o envelope
+        `ContractError` e traz em `fields` o caminho exato de cada campo recusado.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ContractError' }
+    ContractRejected:
+      description: Erro de contrato previsto (4xx do catálogo, ex.: 401, 404, 409, 429)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ContractError' }
+    InternalError:
+      description: |
+        Falha inesperada da função. O corpo **não** traz a mensagem original nem a
+        stack; `requestId` correlaciona com o log estruturado do servidor.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ContractError' }
   schemas:
     Ok:
       type: object
@@ -57,6 +76,59 @@ components:
       type: object
       properties:
         error: { type: string }
+    ContractError:
+      type: object
+      description: |
+        Envelope único de erro das edge functions (`supabase/functions/_shared/contracts/errors.ts`,
+        etapa 020). `code` vem do catálogo `errorCodes.ts`; o status HTTP é derivado dele.
+      required: [code, message, fields, version, requestId]
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION_FAILED
+            - INVALID_JSON
+            - PAYLOAD_TOO_LARGE
+            - METHOD_NOT_ALLOWED
+            - UNSUPPORTED_VERSION
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - CONFLICT
+            - RATE_LIMITED
+            - UPSTREAM_ERROR
+            - UPSTREAM_TIMEOUT
+            - INTERNAL_ERROR
+            - GONE
+        message:
+          type: string
+          description: Texto para humano; nunca contém detalhe interno em `INTERNAL_ERROR`
+        fields:
+          type: array
+          description: Campos recusados pela validação; vazio quando o erro não é de schema
+          items:
+            type: object
+            required: [path, code, message]
+            properties:
+              path: { type: string, example: payload.peso }
+              code: { type: string, example: too_small }
+              message: { type: string, example: "Number must be greater than 0" }
+        version:
+          type: string
+          description: Versão de contrato negociada, ex. `v1`
+        requestId:
+          type: string
+          nullable: true
+          description: Correlação com o log estruturado do servidor
+      examples:
+        - code: VALIDATION_FAILED
+          message: payload invalido
+          fields:
+            - path: peso
+              code: too_small
+              message: minimo 1
+          version: v1
+          requestId: 0f7d456e-d404-4f55-a097-2312b0f333e8
 
 paths:
   # ============ HEALTH & OBSERVABILITY ============
@@ -80,7 +152,7 @@ paths:
   /validate-login:
     post:
       summary: Valida credenciais e emite eventos
-      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' } }
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /log-login-attempt:
     post:
       summary: Registra tentativa de login (sucesso/falha)
