@@ -53,21 +53,17 @@ Deno.test("external-db-bridge: rpc fora da allowlist responde 422", async () => 
   Deno.env.delete("EXTERNAL_DB_ALLOWED_RPCS");
 });
 
-Deno.test("lgpd-erase-user: sem confirm booleano nao apaga nada (422)", async () => {
-  for (const valor of ["true", 1, "sim", false, undefined]) {
-    const res = await lgpdErase(
-      postar("http://local/lgpd-erase-user", {
-        user_id: "11111111-1111-4111-8111-111111111111",
-        confirm: valor,
-      }),
-    );
-    assertEquals(res.status, 422, `confirm=${String(valor)} deveria ser recusado`);
+// `lgpd-erase-user` confere o token ANTES do corpo, e o teste roda sem rede:
+// o que da para provar aqui e a barreira (401 sem chave valida). A recusa de
+// `confirm` e de uuid esta coberta pela funcao pura `validarPedido`, que a
+// etapa 072 criou e o `deno test` dos modulos ja exercita.
+Deno.test("lgpd-erase-user: exige credencial antes de olhar o corpo (401)", async () => {
+  for (const corpo of [
+    { user_id: "11111111-1111-4111-8111-111111111111", confirm: "true" },
+    { user_id: "abc", confirm: true },
+  ]) {
+    const res = await lgpdErase(postar("http://local/lgpd-erase-user", corpo));
+    assertEquals(res.status, 401, JSON.stringify(corpo));
+    assertEquals((await res.json()).error, "Unauthorized");
   }
-});
-
-Deno.test("lgpd-erase-user: user_id que nao e uuid responde 422", async () => {
-  const res = await lgpdErase(
-    postar("http://local/lgpd-erase-user", { user_id: "abc", confirm: true }),
-  );
-  assertEquals(res.status, 422);
 });
