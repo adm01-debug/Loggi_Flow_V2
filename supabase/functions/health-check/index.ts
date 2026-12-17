@@ -133,6 +133,7 @@ export const handler = async (req: Request): Promise<Response> => {
         status: 503,
       },
     );
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);
