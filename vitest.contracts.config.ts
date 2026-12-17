@@ -18,8 +18,10 @@
  * puder ser escrito assim nao entra aqui — melhor nao ter do que ter verde falso.
  */
 import { defineConfig } from "vitest/config";
+import resolveFora from "./tests/contracts/_harness/resolveFora.ts";
 
 export default defineConfig({
+  plugins: [resolveFora()],
   test: {
     name: "contratos",
     environment: "node",
