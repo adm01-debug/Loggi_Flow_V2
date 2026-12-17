@@ -148,6 +148,7 @@
   "supabase/functions/_shared/promo-tarefas/horasUteis.ts",
   "supabase/functions/_shared/promo-tarefas/http.ts",
   "supabase/functions/_shared/promo-tarefas/inbox.ts",
+  "supabase/functions/_shared/promo-tarefas/log.ts",
   "supabase/functions/_shared/promo-tarefas/recebedor.dialeto.test.ts",
   "supabase/functions/_shared/promo-tarefas/registrador.test.ts",
   "supabase/functions/_shared/rateLimiter.ts",

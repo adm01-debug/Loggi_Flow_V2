@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 81,
+ "total": 82,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -783,12 +783,21 @@
   {
    "arquivo": "scripts/ops/set_missing_secrets.sh",
    "descricao": "Secrets das edge functions do projeto oficial — referencia dos NOMES esperados e envio dos que ainda estao com PLACEHOLDER_NEEDS_SETUP (cutover, etapa 83).",
-   "linhas": 294,
+   "linhas": 292,
    "env": [],
    "npm_scripts": [],
    "workflows": [
     "sync-internal-secret.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/promo-tarefas-overlay.mjs",
+   "descricao": "promo-tarefas-overlay — reaplica o desvio local da copia vendor do promo-tarefas e reescreve os hashes do `.promo-tarefas.lock`.",
+   "linhas": 181,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {
