@@ -23,16 +23,20 @@ export interface ContractError {
 export class ContractFailure extends Error {
   readonly code: ErrorCode;
   readonly fields: ContractFieldError[];
+  /** Segundos ate a liberacao, quando `code` e `RATE_LIMITED` (etapa 029). */
+  readonly retryAfter?: number;
 
   constructor(
     code: ErrorCode,
     message: string,
     fields: ContractFieldError[] = [],
+    retryAfter?: number,
   ) {
     super(message);
     this.name = "ContractFailure";
     this.code = code;
     this.fields = fields;
+    if (retryAfter !== undefined) this.retryAfter = retryAfter;
   }
 }
 

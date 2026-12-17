@@ -95,7 +95,10 @@ export async function verifyWebhookHmacWithTimestamp(
 
   try {
     const esperado = await hmacHex(segredo, `${carimbo.segundos}.${payload}`);
-    const recebido = signature.trim().replace(/^sha256=/i, "").toLowerCase();
+    const recebido = signature
+      .trim()
+      .replace(/^sha256=/i, "")
+      .toLowerCase();
     return iguais(esperado, recebido);
   } catch (e) {
     log.error("Signature verification error", { error: (e as Error).message });

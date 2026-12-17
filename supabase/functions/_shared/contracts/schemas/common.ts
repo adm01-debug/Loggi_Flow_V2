@@ -75,7 +75,7 @@ export const cnpjSchema = z
 export const cpfCnpjSchema = z
   .string()
   .transform(apenasDigitos)
-  .refine((d) => d.length === 11 ? cpfValido(d) : cnpjValido(d), {
+  .refine((d) => (d.length === 11 ? cpfValido(d) : cnpjValido(d)), {
     message: "CPF/CNPJ invalido",
   });
 
@@ -91,11 +91,14 @@ export const phoneBrSchema = z
   .transform(apenasDigitos)
   .refine(
     (d) =>
-      (d.length === 11 || d.length === 10) ||
+      d.length === 11 ||
+      d.length === 10 ||
       ((d.length === 12 || d.length === 13) && d.startsWith("55")),
     { message: "Telefone deve ter DDD + numero" },
   )
-  .transform((d) => `+55${d.startsWith("55") && d.length > 11 ? d.slice(2) : d}`);
+  .transform(
+    (d) => `+55${d.startsWith("55") && d.length > 11 ? d.slice(2) : d}`,
+  );
 
 export const emailSchema = z.string().trim().toLowerCase().email({
   message: "E-mail invalido",

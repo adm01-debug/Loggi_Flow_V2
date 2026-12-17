@@ -54,18 +54,19 @@ export async function guardarWebhook<T>(
   const raw = await lerCorpoCru(req, { maxBytes: config.maxBytes });
 
   if (config.exigirAssinatura !== false) {
-    const assinatura = req.headers.get(config.cabecalhoAssinatura ?? "x-signature") ?? "";
+    const assinatura =
+      req.headers.get(config.cabecalhoAssinatura ?? "x-signature") ?? "";
     const carimbo = config.cabecalhoTimestamp
       ? req.headers.get(config.cabecalhoTimestamp)
       : null;
     const ok = config.cabecalhoTimestamp
       ? await verifyWebhookHmacWithTimestamp(
-        raw,
-        assinatura,
-        carimbo,
-        config.secretEnvVar,
-        config.assinatura,
-      )
+          raw,
+          assinatura,
+          carimbo,
+          config.secretEnvVar,
+          config.assinatura,
+        )
       : await verifyWebhookHmac(raw, assinatura, config.secretEnvVar);
     if (!ok) {
       throw new ContractFailure(
@@ -75,21 +76,31 @@ export async function guardarWebhook<T>(
     }
   }
 
-  const limite = await checkRateLimit(req, config.endpoint, config.limiteDeTaxa);
+  const limite = await checkRateLimit(
+    req,
+    config.endpoint,
+    config.limiteDeTaxa,
+  );
   if (!limite.allowed) {
     throw new ContractFailure(
       "RATE_LIMITED",
       limite.message ?? "Muitas requisicoes. Tente em instantes.",
+      [],
+      limite.retryAfter,
     );
   }
 
   const payload = validarCom(config.schema, comoJson(raw));
 
   let chave: string | null = null;
-  const idDoEvento = (payload as { event_id?: unknown; eventId?: unknown });
+  const idDoEvento = payload as { event_id?: unknown; eventId?: unknown };
   const eventId = idDoEvento.event_id ?? idDoEvento.eventId;
   if (config.provider && typeof eventId === "string" && eventId) {
-    const claim = await claimChave(config.provider, eventId, opcoes.idempotencia);
+    const claim = await claimChave(
+      config.provider,
+      eventId,
+      opcoes.idempotencia,
+    );
     if (claim.estado === "concluida") {
       throw new ContractFailure("DUPLICATE_EVENT", "Evento ja processado.");
     }
@@ -106,8 +117,10 @@ export async function guardarWebhook<T>(
     payload,
     raw,
     chave,
-    concluir: () => chave ? concluirChave(chave, opcoes.idempotencia) : Promise.resolve(),
-    liberar: () => chave ? liberarChave(chave, opcoes.idempotencia) : Promise.resolve(),
+    concluir: () =>
+      chave ? concluirChave(chave, opcoes.idempotencia) : Promise.resolve(),
+    liberar: () =>
+      chave ? liberarChave(chave, opcoes.idempotencia) : Promise.resolve(),
   };
 }
 

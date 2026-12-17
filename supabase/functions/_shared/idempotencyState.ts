@@ -19,7 +19,10 @@
  * do banco recusa o evento (o provedor retenta) em vez de arriscar processar
  * duas vezes um pagamento.
  */
-import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  createClient,
+  type SupabaseClient,
+} from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "./logger.ts";
 
 const TABELA = "idempotency_keys";
@@ -88,7 +91,11 @@ export async function claimChave(
 
     const codigo = (error as { code?: string }).code;
     if (codigo !== "23505") {
-      log.warn("idempotencia: insert falhou", { provider, eventId, error: error.message });
+      log.warn("idempotencia: insert falhou", {
+        provider,
+        eventId,
+        error: error.message,
+      });
       if (!opcoes.failOpen) throw new Error("idempotencia_indisponivel");
       return { estado: "nova", key, failOpenAplicado: true };
     }
@@ -105,26 +112,42 @@ export async function claimChave(
       return { estado: "concluida", key, failOpenAplicado: false };
     }
 
-    const desde = existente?.processed_at ? Date.parse(existente.processed_at) : 0;
+    const desde = existente?.processed_at
+      ? Date.parse(existente.processed_at)
+      : 0;
     if (Number.isFinite(desde) && agora - desde < PROCESSANDO_VELHO_MS) {
-      log.warn("idempotencia: processamento em andamento", { provider, eventId });
+      log.warn("idempotencia: processamento em andamento", {
+        provider,
+        eventId,
+      });
       return { estado: "emAndamento", key, failOpenAplicado: false };
     }
 
     // Registro velho (isolate morto): retoma a chave.
     const { error: erroRetomada } = await supabase
       .from(TABELA)
-      .update({ status: "processing", processed_at: new Date(agora).toISOString() })
+      .update({
+        status: "processing",
+        processed_at: new Date(agora).toISOString(),
+      })
       .eq("idempotency_key", key);
     if (erroRetomada) {
-      log.warn("idempotencia: retomada falhou", { provider, eventId, error: erroRetomada.message });
+      log.warn("idempotencia: retomada falhou", {
+        provider,
+        eventId,
+        error: erroRetomada.message,
+      });
       if (!opcoes.failOpen) throw new Error("idempotencia_indisponivel");
       return { estado: "nova", key, failOpenAplicado: true };
     }
     return { estado: "nova", key, failOpenAplicado: false };
   } catch (e) {
     if ((e as Error).message === "idempotencia_indisponivel") throw e;
-    log.warn("idempotencia: excecao", { provider, eventId, error: (e as Error).message });
+    log.warn("idempotencia: excecao", {
+      provider,
+      eventId,
+      error: (e as Error).message,
+    });
     if (!opcoes.failOpen) throw new Error("idempotencia_indisponivel");
     return { estado: "nova", key, failOpenAplicado: true };
   }
@@ -140,9 +163,13 @@ export async function concluirChave(
       .from(TABELA)
       .update({ status: "completed", processed_at: new Date().toISOString() })
       .eq("idempotency_key", key);
-    if (error) log.warn("idempotencia: concluir falhou", { key, error: error.message });
+    if (error)
+      log.warn("idempotencia: concluir falhou", { key, error: error.message });
   } catch (e) {
-    log.warn("idempotencia: concluir excecao", { key, error: (e as Error).message });
+    log.warn("idempotencia: concluir excecao", {
+      key,
+      error: (e as Error).message,
+    });
   }
 }
 
@@ -156,8 +183,12 @@ export async function liberarChave(
       .from(TABELA)
       .delete()
       .eq("idempotency_key", key);
-    if (error) log.warn("idempotencia: liberar falhou", { key, error: error.message });
+    if (error)
+      log.warn("idempotencia: liberar falhou", { key, error: error.message });
   } catch (e) {
-    log.warn("idempotencia: liberar excecao", { key, error: (e as Error).message });
+    log.warn("idempotencia: liberar excecao", {
+      key,
+      error: (e as Error).message,
+    });
   }
 }
