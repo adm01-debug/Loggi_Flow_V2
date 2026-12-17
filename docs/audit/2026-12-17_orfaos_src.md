@@ -56,8 +56,9 @@ Nenhuma página sem rota: os 23 arquivos de `src/pages/**` ausentes de
 
 ## Tabela — os 69 órfãos
 
-> Desfecho de cada linha: os 30 **C** foram removidos (PR #1181), o único **A**
-> foi ligado (PR #1183, aberta) e os 38 **B**/**D** seguem como relatório.
+> Desfecho de cada linha: os 30 **C** foram removidos (PR #1181); o único **A**
+> está em PR aberta e **não mergeada** (#1183), portanto ainda órfão na `main`;
+> os 38 **B**/**D** seguem como relatório.
 
 | arquivo                                                     | cat | evidência                                                                                                                                                                                                                                                                          | destino                                                                                         |
 | ----------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -161,10 +162,12 @@ a exigir os dois.
 `whatsapp_operacional`), então ligá-lo exigiria reescrever o schema — é
 duplicata, não feature perdida.
 
-### LIGADO — `useExternalDbBridge` (PR #1183, aguardando o dono)
+### AGUARDANDO APROVAÇÃO — `useExternalDbBridge` (PR #1183, aberta)
 
-Único item **A** da tabela, e o primeiro registro deste documento o deixou como
-BLOQUEADO. Em seguida ele foi **ligado**: a tela
+Único item **A** da tabela. O primeiro registro deste documento o deixou como
+BLOQUEADO; depois a ligação foi escrita e aberta em PR, mas **a PR não foi
+mergeada**, então na `main` o hook segue órfão. Na branch da PR a ligação está
+completa: a tela
 `src/pages/admin/BancoExterno.tsx` faz consulta de leitura pela ponte, com rota
 `/admin/banco-externo` (`src/lib/routes.ts`, `requiresAdmin: true`), alvo
 `AdminBancoExterno` em `src/lib/rotasComElemento.ts` e entrada "Banco Externo"
@@ -178,8 +181,11 @@ e `filters` como objeto onde ela exige array de `{column, operator, value}`.
 Qualquer chamada voltaria 422. O hook agora segue o contrato e expõe o `message`
 do corpo do erro, que `functions.invoke` resume como "non-2xx status code".
 
-A PR **fica aberta**: escolher entre ligar e remover a ponte com o banco de um
-terceiro é decisão de arquitetura, que o `AGENTS.md` manda trazer ao dono. A
+A PR **fica aberta** por dois motivos, nesta ordem: o squash-merge foi recusado
+pelo controle de ações da sessão (`Permission for this action was denied by the
+Claude Code auto mode classifier`), com os 14 checks verdes e sem conflito; e,
+mesmo sem isso, escolher entre ligar e remover a ponte com o banco de um terceiro
+é decisão de arquitetura, que o `AGENTS.md` manda trazer ao dono. A
 função já exigia papel admin e allowlist fail-closed desde 2026-12-02, e a PR não
 toca function, migration nem secret. O que ainda depende do dono são os secrets
 `EXTERNAL_DB_ALLOWED_TABLES` e `EXTERNAL_DB_ALLOWED_RPCS`: vazios, a ponte nega
@@ -209,9 +215,22 @@ node .orfaos/scan.mjs
 ```
 
 `useExternalDbBridge.tsx` saiu da lista de órfãos e a tela nova
-(`src/pages/admin/BancoExterno.tsx`) nasceu alcançável — nenhum item **A** ligado
-continua órfão. O re-scan rodou **antes** do merge da remoção dos 30 C, então o
-total de produção ainda os inclui.
+(`src/pages/admin/BancoExterno.tsx`) nasceu alcançável. O re-scan rodou **antes**
+do merge da remoção dos 30 C, então o total de produção ainda os inclui.
+
+Na `main` depois dos merges o scan dá outro número, porque a PR #1183 não entrou:
+
+```
+node .orfaos/scan.mjs
+{ "srcFilesAll": 1343, "srcTestFiles": 474, "srcProdFiles": 868,
+  "reachableProd": 829, "orphans": 39 }
+node .orfaos/classificar.mjs
+{ B: 20, D: 18, A: 1 }
+```
+
+Os 39 são os 69 menos os 30 C removidos. O **A** continua na conta: enquanto a
+#1183 estiver aberta, `useExternalDbBridge.tsx` segue órfão na `main`. Nenhum
+item A é dado por ligado em produção neste documento.
 
 ## Não verificado
 
