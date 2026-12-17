@@ -2,7 +2,9 @@
 
 - **Origem**: seção 9 (BANCO) da auditoria 2026-11-20.
 - **Detalhe**: INVENTARIO:14.
-- **Estado real**: ABERTO — `QUERY_KEYS` é definido em `src/lib/queryKeys.ts:4` e importado apenas por
+- **Estado real**: RESOLVIDO — decisão registrada em 2026-12-02: as chaves continuam literais por hook e
+  `QUERY_KEYS` é utilitário opcional (não o padrão); `docs/INVENTARIO_FUNCIONALIDADES.md:16` já diz isso.
+  Retrato de 2026-11-20: `QUERY_KEYS` é definido em `src/lib/queryKeys.ts:4` e importado apenas por
   `src/hooks/analytics/useDashboardMetrics.tsx:5` (uso em `:59`,
   `queryKey: QUERY_KEYS.analytics.dashboard`); nenhum outro arquivo em `src/` importa `QUERY_KEYS` ou
   `queryKeys`. Um `grep -rn 'queryKey: \[' src/` conta 349 ocorrências literais (eram 346 em 2026-11-20).
