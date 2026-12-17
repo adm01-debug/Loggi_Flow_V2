@@ -243,6 +243,6 @@ const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-export const handler = handler;
+handler;
 
 if (import.meta.main) Deno.serve(handler);
