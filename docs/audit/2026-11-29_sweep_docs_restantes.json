@@ -1,0 +1,1200 @@
+{
+  "results": [
+    {
+      "doc": "docs/ANALISE_API_RODONAVES.md",
+      "result": {
+        "achados": [],
+        "doc": "docs/ANALISE_API_RODONAVES.md",
+        "natureza": "Tipo (b): é um relatório de descoberta técnica (reverse engineering) da API EXTERNA do transportador Rodonaves — specs OpenAPI/Swagger e ReadMe.io de um sistema de terceiro (servidores da Rodonaves), não da Loggi Flow V2. Toda afirmação \"existe/funciona\" (ex.: linha 17 \"EXISTE: POST /api/v1/pickup/cancelpickupbyprotocol\"; linhas 31-61 reagendamento, datas disponíveis, SelfAttendance, peso-cubado) é sobre o que o vendor Rodonaves expõe em seus próprios gateways, verificável só contra o Swagger ao vivo da Rodonaves (fora do alcance deste repositório) — não é promessa sobre hook/componente/tabela/edge function da Loggi Flow V2 em si, então grep/Read em src/ e supabase/ não confirma nem refuta a afirmação do doc (checagem feita por amostragem: supabase/functions/rodonaves-api/index.ts:897,915,1108,1154,1164,1219-1350 já chama vários desses endpoints descobertos — cancelpickupbyprotocol, updatepickupdatebyprotocol, getavaliablepickupdate, peso-cubado, SelfAttendance — mas isso mostra que o endpoint vendor foi incorporado à integração, não prova a existência do endpoint no servidor da Rodonaves, que é a afirmação literal do doc). Não há, neste documento, nenhuma frase do tipo \"a Loggi Flow V2 tem/implementa X\" que seja uma promessa autocontida e checável só com o código deste repo."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/ARCHITECTURE.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "src/test/ contém usePagination.test.ts, useFilters.test.ts e useSorting.test.ts como testes unitários existentes",
+            "linha": "88-91",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "find/grep reais no repo (find src -iname '*pagination*test*' / '*filters*test*' / '*sorting*test*') não encontram esses 3 arquivos em lugar nenhum; src/test/ só tem setup.ts, testInfra.smoke.test.ts, supabaseMock.ts, renderWithQuery.tsx. Só existe src/hooks/common/useServerPagination.test.ts (hook diferente) e useBulkActions.test.ts/ErrorBoundary.test.tsx em components/common. docs/pendencias/01-11-testes-hooks.md já diagnosticou isso e cita textualmente 'docs/ARCHITECTURE.md:88-91 (src/test/usePagination.test.ts, useFilters.test.ts, useSorting.test.ts)' como parte da pendência aberta.",
+            "pendencia_relacionada": "01-11-testes-hooks"
+          },
+          {
+            "claim": "Tabela `rewards` (Recompensas da loja) e `activity_logs` (Logs de atividades) existem no banco como tabelas principais",
+            "linha": "151,154",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "docs/contexto/supabase/tables.md (branch `contexto`, fonte oficial do banco vivo, atualizada 2026-11-29) não lista `rewards` nem `activity_logs` entre as tabelas existentes — a gamificação real usa achievements/reward_items/reward_purchases. docs/pendencias/01-04-tabelas-ausentes.md já cobre isso e cita textualmente 'docs/ARCHITECTURE.md:151 (rewards) e :154 (activity_logs)' como tabelas documentadas e inexistentes no banco oficial.",
+            "pendencia_relacionada": "01-04-tabelas-ausentes"
+          }
+        ],
+        "doc": "docs/ARCHITECTURE.md",
+        "natureza": "Tipo (a) com trechos mistos: é um doc de arquitetura que faz afirmações concretas e verificáveis (hooks, componentes, páginas, tabelas, edge functions e testes existentes), intercaladas com diagramas ASCII e padrões de código genéricos (tipo b) sem promessa factual."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/ARCHITECTURE_C4.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "Supabase[Lovable Cloud / Supabase] -- diagrama de contexto nomeia o backend atual como 'Lovable Cloud'",
+            "linha": "8",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "AGENTS.md: backend oficial e Supabase Cloud jvfhclubfpxrtrrazrgr; hgicfqjayrjurivtygqf ('Lovable Cloud, origem do cutover') e so referencia de paridade, nao e onde o sistema roda. Ficha 01-24-diagramas-er-c4.md ja lista docs/ARCHITECTURE_C4.md:8 (e :33) como pendente de correcao para 'Supabase Cloud jvfhclubfpxrtrrazrgr com Vercel'.",
+            "pendencia_relacionada": "01-24-diagramas-er-c4.md"
+          },
+          {
+            "claim": "subgraph Backend [Lovable Cloud] -- diagrama de contêiner rotula todo o backend (EdgeFuncs/DB/Storage/Auth) como 'Lovable Cloud'",
+            "linha": "33",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Mesma evidencia da linha 8; ficha 01-24-diagramas-er-c4.md cita explicitamente docs/ARCHITECTURE_C4.md:33 como pendencia aberta na reconciliacao 2026-11-29.",
+            "pendencia_relacionada": "01-24-diagramas-er-c4.md"
+          },
+          {
+            "claim": "UI_Entregas[Page: Entregas] -- diagrama de componentes afirma existir uma pagina 'Entregas'",
+            "linha": "52",
+            "status": "FALSO_NOVO",
+            "evidencia": "grep -i 'entregas' em src/pages/ nao encontra arquivo Entregas.tsx; a unica pagina relacionada e src/pages/KanbanEntregas.tsx, roteada em src/App.tsx:157 como /kanban-entregas -- nome e rota diferentes do que o diagrama descreve. grep -il em docs/pendencias/*.md e nos dois datasets docs/audit/2026-11-29_planos_verificacao.json e docs/audit/2026-11-29_regressao_backlog_45.json por 'Page: Entregas' nao retornou nenhuma ficha/registro."
+          },
+          {
+            "claim": "Hook_Entregas[useEntregas] -- diagrama afirma existir o hook 'useEntregas'",
+            "linha": "53",
+            "status": "FALSO_NOVO",
+            "evidencia": "grep -ri 'useEntregas' em src/ nao encontra nenhum arquivo ou ocorrencia (0 resultados). Ficha 01-01-hooks-real-ausentes.md cobre uma lista de hooks *Real ausentes mas o nome la e 'useEntregasReal' (sufixo Real, de outro doc -- INVENTARIO/MELHORIAS), nao 'useEntregas' deste diagrama C4; grep -il 'useEntregas' em docs/pendencias/*.md e nos dois datasets de docs/audit/ nao retornou nenhuma ficha que cite esse nome exato."
+          },
+          {
+            "claim": "Service_Entregas[Entregas Service] -- diagrama afirma existir uma camada de servico 'Entregas Service'",
+            "linha": "54",
+            "status": "FALSO_NOVO",
+            "evidencia": "grep -ri 'EntregasService|entregasService' em src/ nao encontra nada; o unico arquivo de servico de logistica e src/services/api/logisticsService.ts, sem exportar algo chamado 'Entregas Service'. Nenhuma ficha em docs/pendencias/*.md nem entrada nos dois datasets de docs/audit/ cita esse nome."
+          },
+          {
+            "claim": "DB_Table[(Table: entregas)] -- diagrama afirma existir a tabela 'entregas' no banco",
+            "linha": "56",
+            "status": "CONFIRMADO",
+            "evidencia": "src/integrations/supabase/types.ts:1929 lista 'entregas:' como tabela tipada (Database['public']['Tables']['entregas']), confirmando a existencia da tabela no schema."
+          }
+        ],
+        "doc": "docs/ARCHITECTURE_C4.md",
+        "natureza": "Diagramas de arquitetura C4 (Mermaid) nivel 1-3; majoritariamente descritivo/generico, mas o nivel 3 nomeia hook/pagina/servico especificos e o nivel 1-2 nomeia o backend em uso -- ambos sao afirmacoes concretas e verificaveis, nao so prosa de processo."
+      },
+      "confirmados": [
+        {
+          "achado": {
+            "claim": "UI_Entregas[Page: Entregas] -- diagrama de componentes afirma existir uma pagina 'Entregas'",
+            "linha": "52",
+            "status": "FALSO_NOVO",
+            "evidencia": "grep -i 'entregas' em src/pages/ nao encontra arquivo Entregas.tsx; a unica pagina relacionada e src/pages/KanbanEntregas.tsx, roteada em src/App.tsx:157 como /kanban-entregas -- nome e rota diferentes do que o diagrama descreve. grep -il em docs/pendencias/*.md e nos dois datasets docs/audit/2026-11-29_planos_verificacao.json e docs/audit/2026-11-29_regressao_backlog_45.json por 'Page: Entregas' nao retornou nenhuma ficha/registro."
+          },
+          "skeptic": {
+            "id": "architecture-c4-page-entregas-inexistente",
+            "concorda": true,
+            "verdict_final": "FALSO_NOVO",
+            "evidencia": "docs/ARCHITECTURE_C4.md:52 tem `UI_Entregas[Page: Entregas]` no diagrama Mermaid. `ls src/pages/ | grep -i entreg` só retorna KanbanEntregas.tsx (não existe Entregas.tsx). src/App.tsx:60 importa KanbanEntregas e src/App.tsx:157 roteia `/kanban-entregas` -> `<KanbanEntregas />`, nome e rota diferentes de \"Page: Entregas\". `grep -il 'Page: Entregas' docs/pendencias/*.md` = vazio. `grep -il 'Page: Entregas' docs/audit/2026-11-29_planos_verificacao.json docs/audit/2026-11-29_regressao_backlog_45.json` = vazio.",
+            "falta": "Nenhuma ficha em docs/pendencias/ nem registro nos dois datasets de auditoria cobre \"Page: Entregas\"; achado é novo.",
+            "motivo_divergencia": "Não houve divergência — reproduzi os mesmos greps e cheguei ao mesmo resultado do outro agente."
+          }
+        },
+        {
+          "achado": {
+            "claim": "Hook_Entregas[useEntregas] -- diagrama afirma existir o hook 'useEntregas'",
+            "linha": "53",
+            "status": "FALSO_NOVO",
+            "evidencia": "grep -ri 'useEntregas' em src/ nao encontra nenhum arquivo ou ocorrencia (0 resultados). Ficha 01-01-hooks-real-ausentes.md cobre uma lista de hooks *Real ausentes mas o nome la e 'useEntregasReal' (sufixo Real, de outro doc -- INVENTARIO/MELHORIAS), nao 'useEntregas' deste diagrama C4; grep -il 'useEntregas' em docs/pendencias/*.md e nos dois datasets de docs/audit/ nao retornou nenhuma ficha que cite esse nome exato."
+          },
+          "skeptic": {
+            "id": "c4-hook-useentregas-inexistente",
+            "concorda": true,
+            "verdict_final": "FALSO_NOVO",
+            "evidencia": "Confirmado independentemente. docs/ARCHITECTURE_C4.md:53 tem `Hook_Entregas[useEntregas]` dentro do diagrama Mermaid (Level 3, linhas 50-60), afirmando a existência do hook. `grep -ri 'useEntregas' src/` (recursivo, case-insensitive) retorna 0 ocorrências — não existe arquivo nem identificador `useEntregas` em src/ (busquei também por nome de arquivo com `find src -iname '*entregas*'`, que só acha useBitrixEntregaSync.tsx e KanbanEntregas.tsx, nenhum dos dois é o hook do diagrama). Sobre cobertura prévia: docs/pendencias/01-01-hooks-real-ausentes.md:4 lista hooks ausentes, mas o nome exato lá é `useEntregasReal` (confirmei com `grep -n 'useEntregas\\b' 01-01-hooks-real-ausentes.md` = 0 resultados; só casa por substring porque 'useEntregasReal' contém a string 'useEntregas'). `useEntregasReal` vem de outro documento (INVENTARIO/MELHORIAS) e é uma afirmação distinta (hook documentado como pronto e que não existe), não a mesma claim do C4. docs/pendencias/01-24-diagramas-er-c4.md já existe e cobre ARCHITECTURE_C4.md, mas só as linhas 8 e 33 (referências a 'Lovable Cloud' desatualizadas) — não menciona a linha 53 nem useEntregas. Busquei também nos dois datasets JSON de docs/audit/ (os únicos dois arquivos .json da pasta: 2026-11-29_regressao_backlog_45.json e 2026-11-29_planos_verificacao.json) com grep -i 'useEntregas' = 0 resultados em ambos, e `grep -n 'ARCHITECTURE_C4'` também 0 nos dois. Único outro lugar do repo citando a string exata 'useEntregas.ts' é docs/audit/2026-11-28_auditoria_tecnica_20_dimensoes.md:768, mas como exemplo de hook a CRIAR numa ação corretiva futura ('Extrair queries e mutations para hooks de domínio, por exemplo src/hooks/logistics/useEntregas.ts') — não é uma ficha que trate do erro de documentação no C4, é uma sugestão de refactor não relacionada à acurácia do diagrama.",
+            "falta": "Nenhuma ficha/dataset cobre especificamente a linha 53 de docs/ARCHITECTURE_C4.md (claim 'useEntregas existe'). Próximo passo seria criar uma ficha nova (ou estender 01-24-diagramas-er-c4.md) listando: linha 53 do C4 cita hook inexistente; corrigir para o nome real do hook de entregas (se não houver hook de domínio dedicado, o acesso a dados de entregas hoje é direto via cliente Supabase nas páginas, conforme docs/audit/2026-11-28_auditoria_tecnica_20_dimensoes.md:749,768) ou remover/ajustar o componente do diagrama.",
+            "motivo_divergencia": "Sem divergência material. A única imprecisão na evidência do outro agente é dizer que 'grep -il' não retornou nenhuma ficha — na verdade grep -il por substring RETORNA docs/pendencias/01-01-hooks-real-ausentes.md (por conter 'useEntregasReal'), só não é um match de nome exato/word-boundary. Isso não muda a conclusão: confirmei com grep -n 'useEntregas\\b' que o nome exato 'useEntregas' (sem sufixo Real) não aparece nessa ficha, nem em nenhuma ficha de docs/pendencias/, nem nos dois datasets .json de docs/audit/. O verdict FALSO_NOVO do outro agente está correto."
+          }
+        },
+        {
+          "achado": {
+            "claim": "Service_Entregas[Entregas Service] -- diagrama afirma existir uma camada de servico 'Entregas Service'",
+            "linha": "54",
+            "status": "FALSO_NOVO",
+            "evidencia": "grep -ri 'EntregasService|entregasService' em src/ nao encontra nada; o unico arquivo de servico de logistica e src/services/api/logisticsService.ts, sem exportar algo chamado 'Entregas Service'. Nenhuma ficha em docs/pendencias/*.md nem entrada nos dois datasets de docs/audit/ cita esse nome."
+          },
+          "skeptic": {
+            "concorda": true,
+            "evidencia": "docs/ARCHITECTURE_C4.md:54 contém literalmente `Service_Entregas[Entregas Service]` (confirmado por leitura direta). `grep -ri 'EntregasService|entregasService' src/` não retorna nada. Único arquivo de serviço de logística é src/services/api/logisticsService.ts, que exporta `logisticsService` (fetchCotacoes/selectCotacao), não \"Entregas Service\" nem `EntregasService`. Nenhum disclaimer de \"aspiracional/planejado\" no arquivo (62 linhas, sem nenhuma ressalva).",
+            "falta": "Confirmado: grep -il 'entregas.service|entregasservice|entregas service' em todos os 165 arquivos de docs/pendencias/*.md e em todos os arquivos de docs/audit/ (incluindo os dois datasets JSON 2026-11-29_planos_verificacao.json e 2026-11-29_regressao_backlog_45.json, e todos os .md de auditoria) não retorna nenhum arquivo. Não há ficha nem dataset cobrindo este achado.",
+            "motivo_divergencia": "Sem divergência — verificação independente reproduziu os mesmos resultados do outro agente (mesma linha, mesmo grep vazio em src/, mesmo arquivo único de serviço de logística, mesma ausência em ficha/dataset).",
+            "id": "architecture-c4-entregas-service-inexistente",
+            "verdict_final": "FALSO_NOVO"
+          }
+        }
+      ]
+    },
+    {
+      "doc": "docs/AUTOMACAO_LOCAL.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "O dispatcher scripts/automation.mjs liga as suites, o motor de manutenção e o adaptador de grafo; perfil versionado scripts/automation.config.json é a fonte dos aliases.",
+            "linha": "3",
+            "status": "CONFIRMADO",
+            "evidencia": "ls -la confirma scripts/automation.mjs (36989 bytes) e scripts/automation.config.json (43784 bytes) existem em /home/user/Loggi_Flow_V2."
+          },
+          {
+            "claim": "Tabela de aliases automation:doctor/test/check/heal/nightly/graph/status/install-hooks/uninstall-hooks mapeiam para os comandos node scripts/automation.mjs <subcomando> listados.",
+            "linha": "9-17",
+            "status": "CONFIRMADO",
+            "evidencia": "package.json linhas 43-51 tem os 9 aliases com exatamente os comandos descritos na tabela."
+          },
+          {
+            "claim": "As suites efetivamente executadas por automation:test são scripts/automation.unit.mjs, scripts/maintenance/maintenance.unit.mjs e scripts/graphify-local.unit.mjs.",
+            "linha": "35-37",
+            "status": "CONFIRMADO",
+            "evidencia": "Os 3 arquivos existem (ls -la) e scripts/automation.config.json linhas 6-8 e 45-47 listam exatamente esses 3 caminhos como suite de teste."
+          },
+          {
+            "claim": "A cadeia do workflow 'PR para main / push em main / dispatch' é .github/workflows/automation-local.yml executando doctor --static depois test.",
+            "linha": "25",
+            "status": "CONFIRMADO",
+            "evidencia": ".github/workflows/automation-local.yml (Read completo) tem job 'contracts' com step 'node scripts/automation.mjs doctor --static' seguido de 'node scripts/automation.mjs test', igual ao documentado."
+          },
+          {
+            "claim": "A ponte privada do pre-commit/pre-push fica em .tools/repo-automation/ e é instalada por clone via automation:install-hooks, não pelo prepare.",
+            "linha": "26-31",
+            "status": "CONFIRMADO",
+            "evidencia": ".tools/repo-automation/ não existe no checkout atual (ls falhou), mas .gitignore linha 41 tem '/.tools/repo-automation/' — confirma que é artefato local não versionado, consistente com a afirmação de que é instalado por clone, não commitado."
+          },
+          {
+            "claim": ".husky/pre-commit é o hook preservado e encadeado; hooksPath observado é .husky/_.",
+            "linha": "31,139",
+            "status": "CONFIRMADO",
+            "evidencia": ".husky/pre-commit existe com conteúdo 'npx lint-staged' e .husky/_ existe como diretório (hooksPath do Husky v9+)."
+          },
+          {
+            "claim": "nightly.command declara o comando real do core (chamado manualmente por automation:nightly após integração).",
+            "linha": "31",
+            "status": "CONFIRMADO",
+            "evidencia": "scripts/automation.config.json linhas 935-943: nightly.command = ['node','scripts/automation.mjs','nightly','--ref','origin/main'], idêntico ao alias automation:nightly do package.json."
+          },
+          {
+            "claim": "A cadeia noturna real (repo-maintenance.service → repo-automation-nightly → central.mjs → ...) e o timer previsto 04:30 estão ativos/instalados.",
+            "linha": "29,31",
+            "status": "NAO_VERIFICAVEL",
+            "evidencia": "grep por 'repo-maintenance.service', 'repo-automation-nightly' e 'central.mjs' no repositório não retornou nenhum arquivo — mas o próprio doc já afirma que essa configuração de timer 'fica fora do repositório' e que 'presença dos arquivos versionados não comprova serviço/timer ativo', exigindo checagem de systemctl --user status no runtime local, que este agente não tem acesso para fazer. Não é uma claim de código no repo, e o doc já se isenta explicitamente."
+          },
+          {
+            "claim": "Tabela 'Registro exato dos demais scripts' — todos os ~86 caminhos de arquivo citados (scripts/ai-context/*, scripts/audit*, scripts/ci/*, scripts/db-audit/*, scripts/gates/*, scripts/inventario/*, scripts/lib/*, scripts/ops/*, scripts/regras_negocio/*, scripts/supabase_snapshot/*, scripts/seed*, scripts/validate-*, .husky/pre-commit) existem no repositório.",
+            "linha": "47-131,139",
+            "status": "CONFIRMADO",
+            "evidencia": "Script de verificação em lote (extraído via grep -oP de todos os caminhos entre backticks iniciados por scripts/ ou .husky/, 86 entradas) testou cada um com [ -e \"$f\" ] — nenhum resultou em MISSING."
+          },
+          {
+            "claim": "scripts/audit-gate.mjs é chamado por package.json:scripts, .github/workflows/ci.yml e .github/workflows/security.yml (via 'node scripts/audit-gate.mjs').",
+            "linha": "50",
+            "status": "CONFIRMADO",
+            "evidencia": "grep confirma: package.json:40 'security-scan': 'node scripts/audit-gate.mjs'; ci.yml:28 e security.yml:25 ambos 'run: node scripts/audit-gate.mjs'."
+          },
+          {
+            "claim": "scripts/ci/github-settings-guard.mjs é chamado por .github/workflows/settings-guard.yml.",
+            "linha": "64",
+            "status": "CONFIRMADO",
+            "evidencia": "settings-guard.yml:48 'run: node scripts/ci/github-settings-guard.mjs'."
+          },
+          {
+            "claim": "scripts/ci/check-claude-md-integrity.mjs é chamado por .github/workflows/ci.yml.",
+            "linha": "60",
+            "status": "CONFIRMADO",
+            "evidencia": "ci.yml:99 'CLAUDE_MD_BASE=FETCH_HEAD node scripts/ci/check-claude-md-integrity.mjs'."
+          },
+          {
+            "claim": "scripts/lib/seguranca-processo.mjs é referenciado/usado por scripts/ci/fila-merge.unit.mjs, scripts/db-audit/local-pg-proxy.mjs e scripts/lib/seguranca-processo.unit.mjs.",
+            "linha": "111",
+            "status": "CONFIRMADO",
+            "evidencia": "grep confirma import/cópia do arquivo nos 3 chamadores listados (fila-merge.unit.mjs:42 copia o arquivo; local-pg-proxy.mjs:22 importa de '../lib/seguranca-processo.mjs'; seguranca-processo.unit.mjs importa e testa o próprio módulo)."
+          },
+          {
+            "claim": "Workflows anteriores preservados: 14 (seguido de lista com itens).",
+            "linha": "141-155",
+            "status": "FALSO_NOVO",
+            "evidencia": "A lista imediatamente após essa frase (linhas 143-155) contém apenas 13 itens, não 14. Além disso, o repositório tem 18 arquivos .yml em .github/workflows/; excluindo automation-local.yml (o workflow novo, não listado como 'anterior'), restam 17 workflows pré-existentes — 4 deles (aplicar-migration.yml, dependency-review.yml, e2e.yml, sync-internal-secret.yml) não aparecem na lista do doc. O número '14' não corresponde nem à contagem da própria lista nem ao inventário real de workflows antigos no repo. Nenhuma ficha em docs/pendencias/*.md nem entrada nos datasets docs/audit/2026-11-29_planos_verificacao.json / 2026-11-29_regressao_backlog_45.json cobre docs/AUTOMACAO_LOCAL.md ou esse termo (greps retornaram vazio)."
+          }
+        ],
+        "doc": "docs/AUTOMACAO_LOCAL.md",
+        "natureza": "Runbook/arquitetura de automação local (dispatcher, hooks, workflows, timer noturno) extensivamente hedgeado — o próprio texto já marca repetidamente o que 'não comprova' execução real (ex.: timer noturno, bootstrap em outro clone), então é majoritariamente tipo (b); só a tabela de registro de scripts e a lista de workflows preservados trazem afirmações concretas e verificáveis de existência/chamada, que foram checadas."
+      },
+      "confirmados": [
+        {
+          "achado": {
+            "claim": "Workflows anteriores preservados: 14 (seguido de lista com itens).",
+            "linha": "141-155",
+            "status": "FALSO_NOVO",
+            "evidencia": "A lista imediatamente após essa frase (linhas 143-155) contém apenas 13 itens, não 14. Além disso, o repositório tem 18 arquivos .yml em .github/workflows/; excluindo automation-local.yml (o workflow novo, não listado como 'anterior'), restam 17 workflows pré-existentes — 4 deles (aplicar-migration.yml, dependency-review.yml, e2e.yml, sync-internal-secret.yml) não aparecem na lista do doc. O número '14' não corresponde nem à contagem da própria lista nem ao inventário real de workflows antigos no repo. Nenhuma ficha em docs/pendencias/*.md nem entrada nos datasets docs/audit/2026-11-29_planos_verificacao.json / 2026-11-29_regressao_backlog_45.json cobre docs/AUTOMACAO_LOCAL.md ou esse termo (greps retornaram vazio)."
+          },
+          "skeptic": {
+            "id": "automacao-local-14-workflows-anteriores",
+            "concorda": true,
+            "verdict_final": "FALSO_NOVO",
+            "evidencia": "docs/AUTOMACAO_LOCAL.md:141 diz \"Workflows anteriores preservados: 14\", mas a lista nas linhas 143-155 tem 13 itens (contagem manual confirmada). `ls .github/workflows/*.yml` no repo real retorna 18 arquivos; excluindo automation-local.yml (o novo pipeline, não listado como \"anterior\") restam 17 workflows pré-existentes. Os 4 ausentes da lista do doc, presentes no diretório: aplicar-migration.yml, dependency-review.yml, e2e.yml, sync-internal-secret.yml. Nem a contagem da própria lista (13) nem o inventário real (17) batem com \"14\".",
+            "falta": "Confirmado: grep exato por \"AUTOMACAO_LOCAL\" e por \"Workflows anteriores\" em docs/pendencias/*.md e nos dois datasets (docs/audit/2026-11-29_planos_verificacao.json, docs/audit/2026-11-29_regressao_backlog_45.json) retornou vazio. Um grep mais largo por \"preservados\" (palavra genérica) encontrou ocorrências em docs/pendencias/11-08-e2e.md, docs/pendencias/_ordem.md e no dataset de verificação, mas inspecionei cada uma e são todas falsos positivos sobre assuntos não relacionados (outro workflow removido em PR #223, timers de useEffect, queries SQL, SECURITY DEFINER) — nenhuma cobre esta afirmação específica do AUTOMACAO_LOCAL.md.",
+            "motivo_divergencia": "Nenhuma — segunda opinião confirma integralmente o achado original, com evidência obtida de forma independente (releitura do doc, nova contagem de arquivos .yml, e greps próprios incluindo verificação manual dos falsos positivos de \"preservados\")."
+          }
+        }
+      ]
+    },
+    {
+      "doc": "docs/DISASTER_RECOVERY.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "Monitor status via `/functions/v1/health`.",
+            "linha": "14",
+            "status": "CONFIRMADO",
+            "evidencia": "supabase/functions/health/index.ts existe e implementa handler serve() que checa database/auth/storage e devolve JSON {status, services} com status 200/503 — endpoint real, não hipotético.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "RPO: daily automatic backups by Lovable/Supabase.",
+            "linha": "4",
+            "status": "NAO_VERIFICAVEL",
+            "evidencia": "Configuracao de backup automatico e politica da plataforma Supabase (dashboard/projeto), nao existe artefato de codigo no repo (src/ ou supabase/) que implemente ou declare essa politica para confirmar ou refutar via grep/Read.",
+            "pendencia_relacionada": ""
+          }
+        ],
+        "doc": "docs/DISASTER_RECOVERY.md",
+        "natureza": "Runbook/procedimento operacional de disaster recovery (tipo b: passos manuais - restaurar backup, redeploy de functions, verificar DNS no dashboard), sem promessa de feature/arquitetura; contém apenas uma linha com afirmacao pontual verificavel em codigo (o endpoint de health check)."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/ER_DIAGRAM.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "PROFILES { uuid id PK; string email; string full_name; string cargo; timestamp created_at }",
+            "linha": "13-19",
+            "status": "CONFIRMADO",
+            "evidencia": "origin/contexto:docs/contexto/supabase/tables/public/profiles.md — tabela existe com id(uuid), email(text), full_name(text), cargo(text), created_at(timestamptz); manifest.json sem erros, gerado 2026-11-29T20:14:22Z."
+          },
+          {
+            "claim": "USER_ROLES { uuid user_id FK; app_role role }",
+            "linha": "21-24",
+            "status": "CONFIRMADO",
+            "evidencia": "origin/contexto:docs/contexto/supabase/tables/public/user_roles.md — colunas user_id(uuid, FK auth.users) e role(app_role) existem."
+          },
+          {
+            "claim": "TRANSPORTADORAS { uuid id PK; string razao_social; string cnpj; boolean homologada; int score_performance; int version }",
+            "linha": "26-33",
+            "status": "CONFIRMADO",
+            "evidencia": "origin/contexto:docs/contexto/supabase/tables/public/transportadoras.md — todas as colunas citadas existem (razao_social text, cnpj text unique, homologada boolean default true, score_performance integer default 0, version integer default 1)."
+          },
+          {
+            "claim": "ENTREGAS { uuid id PK; uuid transportadora_id FK; uuid cliente_id FK; string status; numeric valor_frete; string codigo_rastreio; int version }",
+            "linha": "35-43",
+            "status": "FALSO_NOVO",
+            "evidencia": "origin/contexto:docs/contexto/supabase/tables/public/entregas.md lista as colunas reais de entregas: id, numero_entrega, cliente_id, transportadora_id, valor_frete, status, version etc. existem — MAS não existe coluna 'codigo_rastreio'; a coluna real é 'codigo_rastreamento' (col #13 na lista). Nenhuma ficha em docs/pendencias/ nem os datasets docs/audit/2026-11-29_planos_verificacao.json / docs/audit/2026-11-29_regressao_backlog_45.json cobrem essa divergência específica (as ocorrências de 'codigo_rastreio' nesses arquivos referem-se à tabela/coluna não-relacionada logistica_reversa.codigo_rastreio_reverso)."
+          },
+          {
+            "claim": "COTACOES_FRETE { uuid id PK; uuid transportadora_id FK; numeric valor; int version } e relação ENTREGAS ||--|| COTACOES_FRETE",
+            "linha": "11, 45-50",
+            "status": "CONFIRMADO",
+            "evidencia": "origin/contexto:docs/contexto/supabase/tables/public/cotacoes_frete.md — colunas id, transportadora_id, valor, version existem; FK cotacoes_frete_transportadora_id_fkey confirma a relação com transportadoras."
+          },
+          {
+            "claim": "AUDIT_LOGS { uuid id PK; text record_id; string table_name; jsonb old_record; jsonb new_record; timestamp created_at }",
+            "linha": "52-59",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "origin/contexto:docs/contexto/supabase/tables/public/audit_logs.md confirma id, record_id, table_name, created_at — mas as colunas jsonb reais se chamam 'old_data' e 'new_data' (colunas #5 e #6), não 'old_record'/'new_record'. Já coberto por docs/pendencias/01-24-diagramas-er-c4.md, cuja evidência (2026-11-29) cita exatamente 'docs/ER_DIAGRAM.md:56-57 ainda traz old_record e new_record' vs. old_data/new_data reais.",
+            "pendencia_relacionada": "01-24-diagramas-er-c4"
+          },
+          {
+            "claim": "Existência das tabelas CLIENTES, OCORRENCIAS e RASTREAMENTO_HISTORICO (usadas apenas como entidades relacionadas, sem colunas listadas)",
+            "linha": "6, 8-10",
+            "status": "CONFIRMADO",
+            "evidencia": "origin/contexto:docs/contexto/supabase/tables.md lista public.clientes, public.ocorrencias e public.rastreamento_historico (partitioned) como existentes em produção."
+          }
+        ],
+        "doc": "docs/ER_DIAGRAM.md",
+        "natureza": "Documento tipo (a): diagrama ER (mermaid) que afirma, para cada tabela/coluna, uma estrutura concreta de schema de banco como existente hoje — não é runbook/procedimento."
+      },
+      "confirmados": [
+        {
+          "achado": {
+            "claim": "ENTREGAS { uuid id PK; uuid transportadora_id FK; uuid cliente_id FK; string status; numeric valor_frete; string codigo_rastreio; int version }",
+            "linha": "35-43",
+            "status": "FALSO_NOVO",
+            "evidencia": "origin/contexto:docs/contexto/supabase/tables/public/entregas.md lista as colunas reais de entregas: id, numero_entrega, cliente_id, transportadora_id, valor_frete, status, version etc. existem — MAS não existe coluna 'codigo_rastreio'; a coluna real é 'codigo_rastreamento' (col #13 na lista). Nenhuma ficha em docs/pendencias/ nem os datasets docs/audit/2026-11-29_planos_verificacao.json / docs/audit/2026-11-29_regressao_backlog_45.json cobrem essa divergência específica (as ocorrências de 'codigo_rastreio' nesses arquivos referem-se à tabela/coluna não-relacionada logistica_reversa.codigo_rastreio_reverso)."
+          },
+          "skeptic": {
+            "id": "er-diagram-entregas-codigo-rastreio",
+            "concorda": true,
+            "verdict_final": "FALSO_NOVO",
+            "evidencia": "docs/ER_DIAGRAM.md:41 lista `string codigo_rastreio` dentro do bloco ENTREGAS (linhas 35-43). Conferido origin/contexto:docs/contexto/supabase/tables/public/entregas.md (coluna #13): a coluna real é `codigo_rastreamento` (text, nullable) — não existe `codigo_rastreio` entre as 33 colunas de public.entregas. As demais colunas citadas no ER (id, transportadora_id, cliente_id, status, valor_frete, version) existem de fato na tabela real. grep -il \"codigo_rastreio\" docs/pendencias/*.md (165 arquivos) → sem match (exit 1). grep -n \"codigo_rastreio\" nos dois datasets: só aparece em docs/audit/2026-11-29_planos_verificacao.json, e todas as ocorrências são sobre `codigo_rastreio_reverso` da tabela `logistica_reversa` (ou a tabela-dicionário hipotética `codigos_rastreio`), nunca sobre a coluna de `entregas`; docs/audit/2026-11-29_regressao_backlog_45.json não tem nenhuma ocorrência.",
+            "falta": "Nenhuma ficha/dataset cobre esta divergência específica (ER_DIAGRAM.md usa nome de coluna errado para entregas.codigo_rastreamento); precisa de ficha nova em docs/pendencias/ corrigindo o nome da coluna no diagrama.",
+            "motivo_divergencia": "Não houve divergência — a verificação independente confirmou integralmente o achado do outro agente: a coluna citada não existe (nome real é codigo_rastreamento) e nenhuma ficha/dataset preexistente cobre esse ponto (as menções a 'codigo_rastreio' nos dois JSONs são todas sobre logistica_reversa.codigo_rastreio_reverso, objeto distinto)."
+          }
+        }
+      ]
+    },
+    {
+      "doc": "docs/HOOKS_COMPONENTS_API.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "useFilters — \"Arquivo: src/hooks/useFilters.ts\" e exemplo `import { useFilters } from \"@/hooks/useFilters\";`",
+            "linha": "22, 73",
+            "status": "FALSO_NOVO",
+            "evidencia": "O arquivo real é src/hooks/common/useFilters.ts (confirmado por graphify query e Read). Não existe src/hooks/useFilters.ts; `ls src/hooks/*.ts` não retorna o arquivo, e `grep` por `from \"@/hooks/useFilters\"` em src/ não encontra nenhum uso. Só é importável via `@/hooks/common/useFilters` ou pelo barrel `@/hooks` (src/hooks/index.ts:8 faz `export * from './common/useFilters'`). Copiar literalmente o import do doc falha na resolução do módulo.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "usePagination — \"Arquivo: src/hooks/usePagination.ts\" e exemplo `import { usePagination } from \"@/hooks/usePagination\";`",
+            "linha": "112, 159",
+            "status": "FALSO_NOVO",
+            "evidencia": "Arquivo real: src/hooks/common/usePagination.ts (Read confirmou assinatura idêntica à do doc, mas no caminho common/). Caminho `src/hooks/usePagination.ts` citado no doc não existe.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "useSorting — \"Arquivo: src/hooks/useSorting.ts\" e exemplo `import { useSorting } from \"@/hooks/useSorting\";`",
+            "linha": "191, 225",
+            "status": "FALSO_NOVO",
+            "evidencia": "Arquivo real: src/hooks/common/useSorting.ts (Read confirmou assinatura idêntica, mas no caminho common/). Caminho citado no doc não existe.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "useSelection — \"Arquivo: src/components/common/BulkActions.tsx (exportado junto com BulkActions)\" e exemplos `import { useSelection } from \"@/components/common/BulkActions\";` / `import { BulkActions, useSelection } from \"@/components/common/BulkActions\";`",
+            "linha": "249, 270, 460, 501",
+            "status": "FALSO_NOVO",
+            "evidencia": "useSelection está em src/hooks/common/useSelection.ts, arquivo separado — Read de src/components/common/BulkActions.tsx (167 linhas, conteúdo completo lido) mostra que ele não define nem reexporta useSelection; src/components/common/index.ts também não o reexporta. Todo o código real do app importa de \"@/hooks/common/useSelection\" (grep confirmou 11 usos em src/pages/*.tsx e src/components/*): AuditTrailViewer.tsx:39, FreightTableManager.tsx:34, Clientes.tsx:74, Envios.tsx:93, Fornecedores.tsx:74, FretesInternos.tsx:69, GestaoBox.tsx:27, Notificacoes.tsx:29, Ocorrencias.tsx:60, Transportadoras.tsx:64, AlertasCusto.tsx:46. O import sugerido pelo doc (`@/components/common/BulkActions`) não exporta useSelection e quebraria a build se copiado literalmente.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Existência de useFilters, usePagination, useSorting, useSelection, FilterBar, Pagination, BulkActions com as assinaturas descritas (independente do caminho de import)",
+            "linha": "20-486",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "A existência dos hooks/componentes (nos caminhos common/) e suas assinaturas foram confirmadas por Read e coincidem com o doc. A ficha 01-11-testes-hooks.md já registra (seção 'Evidência 2026-11-29') que esses hooks/componentes existem em src/hooks/common/ e src/components/common/, e que falta é cobertura de testes — não é um achado novo sobre existência de código.",
+            "pendencia_relacionada": "01-11-testes-hooks"
+          }
+        ],
+        "doc": "docs/HOOKS_COMPONENTS_API.md",
+        "natureza": "Doc de referência de API (tipo a): descreve hooks/componentes como existentes hoje, com arquivo, assinatura e exemplo de import — não é runbook/política."
+      },
+      "confirmados": [
+        {
+          "achado": {
+            "claim": "useFilters — \"Arquivo: src/hooks/useFilters.ts\" e exemplo `import { useFilters } from \"@/hooks/useFilters\";`",
+            "linha": "22, 73",
+            "status": "FALSO_NOVO",
+            "evidencia": "O arquivo real é src/hooks/common/useFilters.ts (confirmado por graphify query e Read). Não existe src/hooks/useFilters.ts; `ls src/hooks/*.ts` não retorna o arquivo, e `grep` por `from \"@/hooks/useFilters\"` em src/ não encontra nenhum uso. Só é importável via `@/hooks/common/useFilters` ou pelo barrel `@/hooks` (src/hooks/index.ts:8 faz `export * from './common/useFilters'`). Copiar literalmente o import do doc falha na resolução do módulo.",
+            "pendencia_relacionada": ""
+          },
+          "skeptic": {
+            "id": "hooks-doc-usefilters-path-errado",
+            "concorda": true,
+            "verdict_final": "FALSO_NOVO",
+            "evidencia": "Confirmado de forma independente. docs/HOOKS_COMPONENTS_API.md:22 diz \"Arquivo: `src/hooks/useFilters.ts`\" e a linha 73 traz `import { useFilters } from \"@/hooks/useFilters\";`. Porém: (1) `ls src/hooks/useFilters.ts` → \"No such file or directory\"; (2) o arquivo real é `src/hooks/common/useFilters.ts` (existe, confirmado por `ls`); (3) `grep -n \"useFilters\" src/hooks/index.ts` → linha 8: `export * from './common/useFilters';` (só via barrel ou `@/hooks/common/useFilters`); (4) `grep -rn 'from [\"\\']@/hooks/useFilters[\"\\']' src/` → nenhum resultado em todo `src/`, ou seja nenhum código do repo usa o caminho que o doc ensina. Copiar o import literal do doc falha na resolução de módulo.",
+            "falta": "Não há ficha/dataset cobrindo esta afirmação específica. `grep -il useFilters docs/pendencias/*.md` só bate em `docs/pendencias/01-11-testes-hooks.md`, que trata de testes ausentes para useFilters (tema distinto, nada sobre caminho/import errado no HOOKS_COMPONENTS_API.md). Nos 2 datasets de auditoria (`docs/audit/2026-11-29_planos_verificacao.json` e `docs/audit/2026-11-29_regressao_backlog_45.json`), `grep -n HOOKS_COMPONENTS_API` não retorna nada; as 3 ocorrências de \"useFilters\" em `planos_verificacao.json` (UX-171, UX-172, QA-261) tratam de outros temas (filtro não sincronizado com URL; TEMPLATE_STRUCTURE.md ensinando hook na raiz) — nenhuma menciona o HOOKS_COMPONENTS_API.md nem o import quebrado. Logo é achado novo, sem registro prévio.",
+            "motivo_divergencia": ""
+          }
+        },
+        {
+          "achado": {
+            "claim": "usePagination — \"Arquivo: src/hooks/usePagination.ts\" e exemplo `import { usePagination } from \"@/hooks/usePagination\";`",
+            "linha": "112, 159",
+            "status": "FALSO_NOVO",
+            "evidencia": "Arquivo real: src/hooks/common/usePagination.ts (Read confirmou assinatura idêntica à do doc, mas no caminho common/). Caminho `src/hooks/usePagination.ts` citado no doc não existe.",
+            "pendencia_relacionada": ""
+          },
+          "skeptic": {
+            "id": "doc-usepagination-caminho-errado",
+            "concorda": true,
+            "verdict_final": "FALSO_NOVO",
+            "evidencia": "docs/HOOKS_COMPONENTS_API.md:112 diz \"Arquivo: `src/hooks/usePagination.ts`\" e linha 159 traz `import { usePagination } from \"@/hooks/usePagination\";`. `find . -iname \"usePagination.ts\" -not -path \"*/node_modules/*\"` só acha `./src/hooks/common/usePagination.ts` — o caminho citado no doc (`src/hooks/usePagination.ts`, sem `common/`) não existe no repo.",
+            "falta": "`grep -ril \"usePagination\" docs/pendencias/*.md` só acha `01-11-testes-hooks.md`, que trata de TESTES ausentes para o hook (`src/test/`), não do caminho errado no doc de API. `grep -n \"HOOKS_COMPONENTS_API\" docs/audit/2026-11-29_planos_verificacao.json` e em `inventario/estado/rotas.json` (os 2 datasets) não retornam nada. Os registros QA-202/203/214/261 em `docs/audit/2026-11-29_planos_verificacao.json` mencionam `usePagination` mas tratam de outros temas (criação do `useServerPagination`, comentário \"só memória\" no próprio hook, refactor de `Notificacoes.tsx`, regra do `TEMPLATE_STRUCTURE.md`) — nenhum aponta o caminho errado em `docs/HOOKS_COMPONENTS_API.md`. Portanto não há ficha/dataset cobrindo esse achado específico.",
+            "motivo_divergencia": ""
+          }
+        },
+        {
+          "achado": {
+            "claim": "useSorting — \"Arquivo: src/hooks/useSorting.ts\" e exemplo `import { useSorting } from \"@/hooks/useSorting\";`",
+            "linha": "191, 225",
+            "status": "FALSO_NOVO",
+            "evidencia": "Arquivo real: src/hooks/common/useSorting.ts (Read confirmou assinatura idêntica, mas no caminho common/). Caminho citado no doc não existe.",
+            "pendencia_relacionada": ""
+          },
+          "skeptic": {
+            "concorda": true,
+            "evidencia": "docs/HOOKS_COMPONENTS_API.md:191 e :225 citam \"Arquivo: src/hooks/useSorting.ts\" e `import { useSorting } from \"@/hooks/useSorting\";`. `test -f src/hooks/useSorting.ts` → não existe. O hook real está em src/hooks/common/useSorting.ts (confirmado por Read: mesma assinatura — SortDirection, UseSortingOptions<T>, UseSortingReturn<T> com sortedData/sortState/toggleSort/setSort/clearSort/getSortDirection — idêntica à do doc, só o caminho está errado).",
+            "falta": "grep -ril \"useSorting\" docs/pendencias/*.md → só docs/pendencias/01-11-testes-hooks.md, mas essa ficha trata de outro achado (falta de testes de comportamento para usePagination/useFilters/useSorting/etc., já citando corretamente src/hooks/common/useSorting.ts) e não menciona HOOKS_COMPONENTS_API.md nem o caminho errado do doc. grep \"useSorting\" nos 2 datasets (docs/audit/2026-11-29_regressao_backlog_45.json e docs/audit/2026-11-29_planos_verificacao.json) → só um hit em planos_verificacao.json (QA-261), que é sobre TEMPLATE_STRUCTURE.md (hooks na raiz de src/hooks/), achado distinto. Nenhuma das duas fontes menciona HOOKS_COMPONENTS_API.md. Logo não há ficha/dataset cobrindo este achado específico.",
+            "id": "doc-hooks-api-usesorting-caminho-errado",
+            "motivo_divergencia": "Sem divergência — segunda opinião confirma de forma independente o mesmo veredito e a mesma ausência de cobertura prévia.",
+            "verdict_final": "FALSO_NOVO"
+          }
+        },
+        {
+          "achado": {
+            "claim": "useSelection — \"Arquivo: src/components/common/BulkActions.tsx (exportado junto com BulkActions)\" e exemplos `import { useSelection } from \"@/components/common/BulkActions\";` / `import { BulkActions, useSelection } from \"@/components/common/BulkActions\";`",
+            "linha": "249, 270, 460, 501",
+            "status": "FALSO_NOVO",
+            "evidencia": "useSelection está em src/hooks/common/useSelection.ts, arquivo separado — Read de src/components/common/BulkActions.tsx (167 linhas, conteúdo completo lido) mostra que ele não define nem reexporta useSelection; src/components/common/index.ts também não o reexporta. Todo o código real do app importa de \"@/hooks/common/useSelection\" (grep confirmou 11 usos em src/pages/*.tsx e src/components/*): AuditTrailViewer.tsx:39, FreightTableManager.tsx:34, Clientes.tsx:74, Envios.tsx:93, Fornecedores.tsx:74, FretesInternos.tsx:69, GestaoBox.tsx:27, Notificacoes.tsx:29, Ocorrencias.tsx:60, Transportadoras.tsx:64, AlertasCusto.tsx:46. O import sugerido pelo doc (`@/components/common/BulkActions`) não exporta useSelection e quebraria a build se copiado literalmente.",
+            "pendencia_relacionada": ""
+          },
+          "skeptic": {
+            "id": "doc-useselection-bulkactions-path-errado",
+            "concorda": true,
+            "verdict_final": "FALSO_NOVO",
+            "evidencia": "Confirmado independentemente: docs/HOOKS_COMPONENTS_API.md (linhas 249, 270, 460, 501) afirma que useSelection está em/é exportado por src/components/common/BulkActions.tsx. Lido src/components/common/BulkActions.tsx (167 linhas) por completo: só define/exporta `BulkAction`, `BulkActionsProps` e `BulkActions` (export nomeado linha 38 + `export default BulkActions` linha 167) — nenhuma menção a useSelection. src/components/common/index.ts só reexporta `{ BulkActions }` de './BulkActions' (não reexporta useSelection). O hook real está em src/hooks/common/useSelection.ts:3 (`export function useSelection<T extends { id: string }>...`), reexportado em src/hooks/index.ts:14 (`export * from './common/useSelection'`). Grep de todos os usos reais confirma importação exclusiva de \"@/hooks/common/useSelection\" em 11 arquivos: AuditTrailViewer.tsx:39, FreightTableManager.tsx:34, Clientes.tsx:74, Envios.tsx:93, Fornecedores.tsx:74, FretesInternos.tsx:69, GestaoBox.tsx:27, Notificacoes.tsx:29, Ocorrencias.tsx:60, Transportadoras.tsx:64, AlertasCusto.tsx:46 — nenhum importa de \"@/components/common/BulkActions\". O import sugerido pelo doc quebraria a build.",
+            "falta": "Nenhuma ficha/dataset cobre esta divergência específica. grep -il \"useSelection\" em docs/pendencias/*.md só retorna docs/pendencias/01-11-testes-hooks.md, cujo escopo é \"faltam testes de comportamento para useSelection/usePagination/etc.\" — não trata da localização/import errado documentado em HOOKS_COMPONENTS_API.md. grep -il \"HOOKS_COMPONENTS_API\" em docs/pendencias/*.md: vazio. Nos 2 datasets (docs/audit/2026-11-29_planos_verificacao.json e docs/audit/2026-11-29_regressao_backlog_45.json): só o primeiro tem hits de \"BulkActions\"/\"useSelection\", mas todos tratam de comportamento do componente BulkActions (confirmação de ação destrutiva, aria-label, testes) — nenhum trata da imprecisão de documentação sobre onde useSelection está definido/exportado. O segundo dataset não tem nenhum hit. Logo, é achado novo, sem ficha prévia — corrigir docs/HOOKS_COMPONENTS_API.md linhas 249, 270, 460, 501 para apontar src/hooks/common/useSelection.ts (ou \"@/hooks/common/useSelection\" / \"@/hooks\", via src/hooks/index.ts:14) em vez de BulkActions.tsx.",
+            "motivo_divergencia": "Não há divergência — verificação independente reproduz a mesma conclusão do outro agente com a mesma evidência primária (leitura completa de BulkActions.tsx, index.ts, grep dos 11 usos reais, e grep negativo em docs/pendencias e nos 2 datasets)."
+          }
+        }
+      ]
+    },
+    {
+      "doc": "docs/INCIDENT_PLAYBOOK.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "PWA Offline: O sistema deve exibir o OfflineBanner automaticamente.",
+            "linha": "8",
+            "status": "CONFIRMADO",
+            "evidencia": "src/components/pwa/OfflineBanner.tsx:6 define OfflineBanner(); importado e usado em src/components/layout/MainLayout.tsx:14.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Rollback de Migration: Se falha ocorreu após deploy, executar rollback via script de contingência.",
+            "linha": "9",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "scripts/ops/ só tem backup_origem.sh, set_missing_secrets.sh e pos_deploy_functions.sql; este último (linhas 83-88) trata rollback de edge function, não de migration. Nenhum script de rollback de migration existe.",
+            "pendencia_relacionada": "docs/pendencias/01-19-force-logout-admin.md"
+          },
+          {
+            "claim": "Verificar Status Cloud: Checar dashboard do Supabase e Cloudflare.",
+            "linha": "7",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Infra real de produção é Supabase (jvfhclubfpxrtrrazrgr) + Vercel (AGENTS.md), não Cloudflare; git grep -il cloudflare só encontra uma referência incidental em rodonaves-api/index.ts, nada de dashboard/infra Cloudflare no repo.",
+            "pendencia_relacionada": "docs/pendencias/10-05-runbooks-infra.md"
+          },
+          {
+            "claim": "Circuit Breaker: O sistema deve abrir o circuito automaticamente após 3 falhas seguidas.",
+            "linha": "14",
+            "status": "CONFIRMADO",
+            "evidencia": "supabase/functions/_shared/circuitBreaker.ts:18-21 DEFAULT_OPTIONS.failureThreshold=3; rodonaves-api, lalamove-api, lalamove-tracking e melhor-envio-api chamam safeFetch (confirmado por git grep), que em safeFetch.ts:106-112 chama withCircuitBreaker sem sobrescrever options, logo usa o default de 3 falhas.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Log Check: Inspecionar error_events no banco para identificar se é falha de autenticação ou timeout.",
+            "linha": "16",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Tabela error_events existe (migrations 20260513175320 e integrations/supabase/types.ts:2052), mas só é escrita por src/components/common/WidgetErrorBoundary.tsx:40 e src/hooks/analytics/useTelemetry.ts:43-44 (frontend); grep -rn error_events supabase/functions/ = 0 ocorrências, ou seja nenhuma edge function de integração (Lalamove/Rodonaves) grava lá.",
+            "pendencia_relacionada": "docs/pendencias/10-03-error-events.md"
+          },
+          {
+            "claim": "Resilience: Aguardar o reset timeout (30s) para tentativa de HALF-OPEN.",
+            "linha": "17",
+            "status": "CONFIRMADO",
+            "evidencia": "supabase/functions/_shared/circuitBreaker.ts:20 DEFAULT_OPTIONS.resetTimeoutMs=30000 (30s), usado pelo mesmo caminho safeFetch das integrações Lalamove/Rodonaves.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Regenerar Secrets: Invalidar chaves de API do Rodonaves/Lalamove via AdminSettings.",
+            "linha": "21",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "git grep -i 'AdminSettings' -- src supabase/functions scripts = 0 resultados; não existe componente/tela AdminSettings no repo.",
+            "pendencia_relacionada": "docs/pendencias/01-19-force-logout-admin.md"
+          },
+          {
+            "claim": "Password Force Reset: forçar logout de todas as sessões via RPC force_logout_all.",
+            "linha": "22",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "git grep -i 'force_logout' -- src supabase/functions scripts = 0 resultados; a RPC force_logout_all não existe no banco nem no código.",
+            "pendencia_relacionada": "docs/pendencias/01-19-force-logout-admin.md"
+          }
+        ],
+        "doc": "docs/INCIDENT_PLAYBOOK.md",
+        "natureza": "E um runbook de resposta a incidentes (procedimento operacional por nivel de severidade), mas varios passos afirmam concretamente que codigo especifico existe (componente OfflineBanner, tabela error_events, threshold/timeout do circuit breaker, tela AdminSettings, RPC force_logout_all, script de rollback de migration, dashboard Cloudflare) - mistura tipo (b) com trechos tipo (a) verificaveis, alguns verdadeiros e outros falsos."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/INCIDENT_RESPONSE.md",
+      "result": {
+        "doc": "docs/INCIDENT_RESPONSE.md",
+        "natureza": "Runbook/procedimento de resposta a incidentes (matriz de severidade, passos de escalabilidade, modelo de on-call); quase todo o texto é política/procedimento sem afirmação de código, exceto uma linha que cita ferramentas de observabilidade específicas.",
+        "achados": [
+          {
+            "claim": "\"1. Detecção: Via Sentry, UptimeRobot ou alertas de telemetria.\"",
+            "linha": "15",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Sentry é real (stack confirmada em AGENTS.md e uso em src/). UptimeRobot não existe: grep -ri 'uptimerobot' em src/, scripts/, supabase/functions/ e .github/ não encontra nada além de citações em docs; o único monitoramento ativo é o cron 'system-heartbeat-1m' que só faz UPDATE system_heartbeat SET last_check=now() (sem teste real), lido por src/components/dashboard/SystemHealthWidget.tsx. A ficha docs/pendencias/01-21-monitor-uptime.md já cobre exatamente essa linha ('docs/INCIDENT_RESPONSE.md:15 diz Via Sentry, UptimeRobot') como ABERTO, com a mesma evidência.",
+            "pendencia_relacionada": "01-21-monitor-uptime.md"
+          },
+          {
+            "claim": "\"3. Contenção: Ativar Feature Flags ou modo de contingência manual.\"",
+            "linha": "17",
+            "status": "CONFIRMADO",
+            "evidencia": "Mecanismo de feature flags existe: tabela feature_flags criada em supabase/migrations/20260513140444_404202a6-3542-453c-a350-45dffffb2313.sql (e referenciada em outras 3 migrations) e consumida por src/hooks/security/useFeatureFlags.tsx (useFeatureFlag/useFeatureFlags via supabase.from('feature_flags')).",
+            "pendencia_relacionada": ""
+          }
+        ]
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/INTEGRACAO_CONFIG.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "\"O token é obtido automaticamente pela Edge Function `get-mapbox-token`.\" + tabela MAPBOX_ACCESS_TOKEN (\"Obrigatório: Sim para mapas\") + exemplo de teste `curl .../functions/v1/get-mapbox-token`",
+            "linha": "57, 70, 79",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "`ls supabase/functions/` não lista get-mapbox-token (função removida). `grep -ri mapbox src/` só retorna src/components/map/MapboxMap.tsx, src/lib/mapStyles.ts e src/pages com uso de maplibre-gl/CARTO/ESRI sem token; nenhum .ts em src/ ou supabase/functions/ lê MAPBOX_ACCESS_TOKEN.",
+            "pendencia_relacionada": "05-08-mapbox-mapas.md / 01-23-mapbox-lalamove-secrets.md"
+          },
+          {
+            "claim": "Tabela de variáveis: \"LALAMOVE_ENV | sandbox ou production | Não (default: sandbox)\" — implica que a env var é lida pelas functions Lalamove",
+            "linha": "69",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "`grep -n LALAMOVE_ API_KEY|API_SECRET|ENV|BASE_URL` em lalamove-api/index.ts e lalamove-tracking/index.ts só retorna LALAMOVE_API_KEY, LALAMOVE_API_SECRET e LALAMOVE_BASE_URL (lalamove-api/index.ts:10-12); LALAMOVE_ENV não é lido em nenhum arquivo.",
+            "pendencia_relacionada": "01-23-mapbox-lalamove-secrets.md"
+          },
+          {
+            "claim": "Webhook Lalamove registrado em `.../functions/v1/lalamove-webhook` recebendo eventos ORDER_STATUS_CHANGED e DRIVER_LOCATION_UPDATED",
+            "linha": "32-36",
+            "status": "CONFIRMADO",
+            "evidencia": "supabase/functions/lalamove-webhook/ existe; index.ts:154-179 tem `switch(eventType)` com `case 'ORDER_STATUS_CHANGED'` (linha 155) e `case 'DRIVER_LOCATION_UPDATED'` (linha 179)."
+          },
+          {
+            "claim": "Seção \"Webhooks n8n\": tabela de eventos disponíveis (coletas/entregas/ocorrências) + trigger SQL `notify_n8n_webhook` via pg_net, apresentados como integração configurável/existente",
+            "linha": "85-126",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Não há pasta n8n em supabase/functions/; `grep -rn notify_n8n supabase/migrations/` só aparece em 20260102100003_n8n_workflows.sql (tabelas, não a function/trigger) e 20260831120100_drop_legacy_objects_d2.sql DROPa n8n_workflows/n8n_execution_logs; snapshot do banco (contexto) não tem trigger n8n nenhum.",
+            "pendencia_relacionada": "01-06-n8n-integration.md"
+          },
+          {
+            "claim": "Tabela \"SPAs Relacionadas\" do Bitrix24: EXPEDIÇÃO EntityTypeId 1502 (prefixo UF_CRM_194_) e LALAMOVE EntityTypeId 1690 (prefixo UF_CRM_276_)",
+            "linha": "140-143",
+            "status": "FALSO_NOVO",
+            "evidencia": "`grep -rn \"1502\\|1690\\|UF_CRM_194\\|UF_CRM_276\"` em src/ e supabase/ não retorna nenhuma ocorrência. O código real (supabase/functions/bitrix24-integration/index.ts:60-78) usa SPA_IDS_PADRAO = {coletas:1186, entregas:1234, ocorrencias:1050}, sobrescrito por business_rules_config — nomes e IDs diferentes dos citados no doc. docs/agentes/integracoes.md:52 confirma a versão atual (compras/entregas/ocorrencias via business_rules_config). Nenhuma ficha em docs/pendencias/ nem entrada nos dois datasets de auditoria cobre especificamente essa tabela de SPAs do INTEGRACAO_CONFIG.md.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "\"supabase functions deploy lalamove-tracking\" (troubleshooting) pressupõe a existência da function lalamove-tracking",
+            "linha": "175",
+            "status": "CONFIRMADO",
+            "evidencia": "supabase/functions/lalamove-tracking/ existe e lê LALAMOVE_API_KEY/LALAMOVE_API_SECRET (index.ts:50-51)."
+          }
+        ],
+        "doc": "docs/INTEGRACAO_CONFIG.md",
+        "natureza": "Doc de configuração/promessa de integração: mistura passos de setup (secrets, webhooks) com afirmações concretas de que edge functions, env vars e triggers específicos já existem/funcionam hoje — várias dessas afirmações estão desatualizadas (features removidas/nunca implementadas)."
+      },
+      "confirmados": [
+        {
+          "achado": {
+            "claim": "Tabela \"SPAs Relacionadas\" do Bitrix24: EXPEDIÇÃO EntityTypeId 1502 (prefixo UF_CRM_194_) e LALAMOVE EntityTypeId 1690 (prefixo UF_CRM_276_)",
+            "linha": "140-143",
+            "status": "FALSO_NOVO",
+            "evidencia": "`grep -rn \"1502\\|1690\\|UF_CRM_194\\|UF_CRM_276\"` em src/ e supabase/ não retorna nenhuma ocorrência. O código real (supabase/functions/bitrix24-integration/index.ts:60-78) usa SPA_IDS_PADRAO = {coletas:1186, entregas:1234, ocorrencias:1050}, sobrescrito por business_rules_config — nomes e IDs diferentes dos citados no doc. docs/agentes/integracoes.md:52 confirma a versão atual (compras/entregas/ocorrencias via business_rules_config). Nenhuma ficha em docs/pendencias/ nem entrada nos dois datasets de auditoria cobre especificamente essa tabela de SPAs do INTEGRACAO_CONFIG.md.",
+            "pendencia_relacionada": ""
+          },
+          "skeptic": {
+            "id": "bitrix24-spa-expedicao-lalamove-ids",
+            "concorda": false,
+            "verdict_final": "FALSO_JA_DOCUMENTADO",
+            "evidencia": "Confirmei a parte \"é falso\": docs/INTEGRACAO_CONFIG.md:140-143 lista EXPEDIÇÃO=1502/UF_CRM_194_ e LALAMOVE=1690/UF_CRM_276_; supabase/functions/bitrix24-integration/index.ts:62 usa SPA_IDS_PADRAO={coletas:1186, entregas:1234, ocorrencias:1050}, sobrescrito por business_rules_config (linhas 64-79) — nomes/IDs diferentes, nenhuma referência a 1502/1690/UF_CRM_194/UF_CRM_276 no código. `grep -iln \"EntityTypeId|UF_CRM_194|UF_CRM_276|1502|1690\" src/ supabase/` não retorna nada (reproduzi o grep do outro agente, mesmo resultado).\n\nDIVIRJO da parte \"sem ficha/dataset cobrindo\": existe cobertura específica em pelo menos 2 lugares (os próprios \"2 datasets de auditoria\" citados na pergunta): (1) docs/audit/2026-11-20_funcionalidades_nao_implementadas.md:173, linha da tabela \"Bitrix24\", cita textualmente 'SPAs 1502/1690 (INTEGRACAO_CONFIG.md:138-143)' na coluna do que está documentado/prometido e, na coluna do que existe de fato, diz 'usa SPAs 1186/1234/1050' — ou seja, já registra a mesma divergência. (2) docs/audit/2026-11-29_planos_verificacao.json:6371-6380, no item sobre useBitrixEntregaSync: \"O SPA 'EXPEDIÇÃO' (id 1502, docs/INTEGRACAO_CONFIG.md:142) não aparece em nenhum lugar do código (spaIds só tem coletas/entregas/ocorrencias)\" e no campo \"falta\": \"...que mova o card do SPA EXPEDIÇÃO (1502)...\". Ambos citam explicitamente docs/INTEGRACAO_CONFIG.md e o ID 1502.",
+            "falta": "Não há ficha dedicada em docs/pendencias/ especificamente para essa tabela de SPAs (confirmei: docs/pendencias/05-01-bitrix24.md não menciona 1502/1690/EXPEDIÇÃO/LALAMOVE-SPA — trata de outros pontos: sync_deals, webhook, OWNER_ID, bitrix_sync_logs, circuit breaker). Então, no recorte estrito \"docs/pendencias/\", o outro agente está certo; o erro dele é estender essa ausência aos \"2 datasets de auditoria\", que já cobrem o ponto.",
+            "motivo_divergencia": "O outro agente rodou grep só por \"1502|1690|UF_CRM_194|UF_CRM_276\" em src/ e supabase/ (confirmando a parte \"é falso\"), mas, para concluir \"sem ficha/dataset cobrindo\", parece não ter rodado (ou ignorou o resultado de) grep equivalente dentro de docs/audit/*.md e docs/audit/*.json — onde esses mesmos termos (\"1502\", \"INTEGRACAO_CONFIG.md\") aparecem citando exatamente esta tabela. Isso faz o achado ser uma reafirmação de algo já registrado em 2026-11-20 e 2026-11-29, não um gap novo (FALSO_NOVO), por isso reclassifico para FALSO_JA_DOCUMENTADO."
+          }
+        }
+      ]
+    },
+    {
+      "doc": "docs/LGPD_COMPLIANCE.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "Os dados sensíveis (CPF, CNPJ, Endereços) são protegidos por RLS no Supabase.",
+            "linha": "4",
+            "status": "CONFIRMADO",
+            "evidencia": "supabase/migrations/20251215125853_8293a0b4-7a49-4600-ae63-dcb1e921209b.sql:16 e 20251220153353_rls_policies.sql:111: ALTER TABLE profiles ENABLE ROW LEVEL SECURITY.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Fluxo automatizado via Edge Function `lgpd-erase-user`.",
+            "linha": "7",
+            "status": "CONFIRMADO",
+            "evidencia": "supabase/functions/lgpd-erase-user/index.ts existe e implementa a rotina (serve()).",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "A função apaga `profiles`, `logs_acesso`, `notificacoes`.",
+            "linha": "9",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "supabase/functions/lgpd-erase-user/index.ts:65-68 só faz delete em `profiles` (e :82-83 apaga o usuário em auth.users). Não existe tabela `logs_acesso` nem `notificacoes` no schema (grep em supabase/migrations/*.sql não acha CREATE TABLE para nenhuma das duas); a tabela real é `notifications` (src/hooks/notifications/useNotifications.tsx), que o código não toca. Achado idêntico já registrado.",
+            "pendencia_relacionada": "docs/pendencias/01-20-lgpd-logs.md"
+          },
+          {
+            "claim": "Dados de faturamento/entregas são anonimizados (substituindo nomes por hash) para manter integridade fiscal.",
+            "linha": "10",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "supabase/functions/lgpd-erase-user/index.ts:93-100 (comentário do próprio código) diz explicitamente que `entregas` não tem vínculo real com o titular e que não há PII para anonimizar ali; não existe nenhuma chamada de hash/anonimização na função. Achado idêntico já registrado.",
+            "pendencia_relacionada": "docs/pendencias/01-20-lgpd-logs.md"
+          },
+          {
+            "claim": "Toda consulta a dados PII é registrada na tabela `audit_logs` com o Correlation ID da requisição.",
+            "linha": "17",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Schema de audit_logs (supabase/migrations/20251215143615_...sql:2-15, recriado em 20260513142952 e 20260513175809) não tem coluna correlation_id (colunas: id, table_name, record_id, action CHECK IN INSERT/UPDATE/DELETE, old_data, new_data, changed_fields, user_id, user_email, user_name, ip_address, user_agent, created_at) — grep por 'correlation' nesses arquivos não retorna nada. Além disso a tabela só registra INSERT/UPDATE/DELETE (ação de escrita), não 'toda consulta' (SELECT) a PII. Em lgpd-erase-user/index.ts:101-114 o único insert em audit_logs é da própria ação de exclusão, sem correlation id. Achado idêntico já registrado.",
+            "pendencia_relacionada": "docs/pendencias/01-20-lgpd-logs.md"
+          },
+          {
+            "claim": "DPO Responsável: Claude (Virtual SRE) / Contato: dpo@logiflow.example.com",
+            "linha": "13-14",
+            "status": "NAO_VERIFICAVEL",
+            "evidencia": "Informação organizacional/contato, não é afirmação de existência de código, hook, tabela ou endpoint.",
+            "pendencia_relacionada": ""
+          }
+        ],
+        "doc": "docs/LGPD_COMPLIANCE.md",
+        "natureza": "Doc tipo (a): promessa de feature/arquitetura (fluxo de direito ao esquecimento, anonimização e audit trail) descrita como pronta/existente, misturada com uma linha de política genérica (controle de PII por RLS, que se confirma) e dados de contato do DPO (não verificável em código)."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/MIGRATION-GUIDE.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "Tabela 'Mapeamento Mock → Real' lista useAnalyticsReal, useDashboardMetricsReal, useSLAMetricsReal, useLogisticsCostsReal, useGamificationReal, useLalamoveTrackingReal, useBitrix24Real como os hooks reais que consomem Supabase/Bitrix24/Lalamove (implicando que existem em @/hooks).",
+            "linha": "11-19",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -rli dos 7 nomes em src/**/*.ts(x) retorna zero arquivos. Os hooks base (useAnalytics em src/hooks/analytics/useAnalytics.tsx, useDashboardMetrics, useSLAMetrics, useLogisticsCosts, useGamification) já consultam Supabase direto, sem variante '*Real'.",
+            "pendencia_relacionada": "01-01-hooks-real-ausentes.md"
+          },
+          {
+            "claim": "Passo 3 — exemplo de código ensina a importar `useAnalyticsReal as useAnalytics` de `@/hooks`.",
+            "linha": "56-58",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Mesma verificação: useAnalyticsReal não existe em src/ (grep -rli vazio); a ficha 01-01 já cita docs/MIGRATION-GUIDE.md:56-58 nominalmente como pendência aberta.",
+            "pendencia_relacionada": "01-01-hooks-real-ausentes.md"
+          },
+          {
+            "claim": "Tabela 'Migrations Necessárias' marca como ✅ (aplicadas/concluídas) gamification_real.sql, lalamove_orders.sql, saved_filters.sql, entity_versions.sql e activity_logs.sql, implicando que as tabelas correspondentes existem no banco.",
+            "linha": "71-77",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Os arquivos .sql existem em supabase/migrations/ (20260102100001_gamification_real.sql, 20260102100002_lalamove_orders.sql, 20241231000000_saved_filters.sql/20251221200001, 20251221200002_entity_versions.sql, 20251221200003_activity_logs.sql), mas src/integrations/supabase/types.ts não tem nenhuma das tabelas e as de Lalamove foram dropadas em supabase/migrations/20260831120100_drop_legacy_objects_d2.sql:13-15 — confirmado pela ficha 01-04, que já cita MIGRATION-GUIDE.md:66-77 nominalmente.",
+            "pendencia_relacionada": "01-04-tabelas-ausentes.md"
+          },
+          {
+            "claim": "Seção 'Performance' recomenda usar o hook `usePagination` para paginação.",
+            "linha": "128",
+            "status": "CONFIRMADO",
+            "evidencia": "src/hooks/common/usePagination.ts existe no código atual (ao lado de useServerPagination.ts)."
+          }
+        ],
+        "doc": "docs/MIGRATION-GUIDE.md",
+        "natureza": "E um runbook/guia de migracao (passos de setup, troubleshooting, checklist) que mistura trechos tipo (a): tabelas que afirmam hooks '*Real' e migrations especificas como existentes/concluidas (✅), mesmo o proprio doc trazendo um banner de alerta no topo dizendo que pode descrever features nao implementadas."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/ONBOARDING.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "2. Dependências: bun install",
+            "linha": "5",
+            "status": "FALSO_NOVO",
+            "evidencia": "bun.lock e bun.lockb nao existem no repo (git log mostra commit b82d798 'chore: remove bun.lock e bun.lockb (etapa 272) #515'). package-lock.json presente (660972 bytes); AGENTS.md declara npm como gerenciador oficial do projeto e da CI. 'bun install' sem lockfile nao reproduz as dependencias travadas pelo projeto hoje."
+          },
+          {
+            "claim": "6. Vite: bun dev",
+            "linha": "9",
+            "status": "FALSO_NOVO",
+            "evidencia": "package.json script 'dev' e 'vite' (rodado via npm, nao ha bun.lock/bun.lockb no repo, conforme item anterior); nenhuma ficha em docs/pendencias ou nos datasets de auditoria cobre especificamente as linhas de bun install/bun dev do ONBOARDING.md (so 11-06-max-lines.md referencia ONBOARDING.md, e sobre outro assunto)."
+          },
+          {
+            "claim": "Máximo 400 linhas por arquivo (ESLint enforced).",
+            "linha": "12",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "eslint.config.js:67 confirma a regra, mas e 'warn' nao 'error', e 65 arquivos tem '/* eslint-disable max-lines */' (ex.: src/pages/Envios.tsx:1) alem de 66 arquivos acima de 400 linhas no total. Ja documentado em docs/pendencias/11-06-max-lines.md, que cita literalmente ONBOARDING.md:12 como uma das duas fontes a corrigir.",
+            "pendencia_relacionada": "11-06-max-lines"
+          }
+        ],
+        "doc": "docs/ONBOARDING.md",
+        "natureza": "Runbook/checklist de setup local (passos manuais de onboarding) com uma linha de \"padrão de código\" que faz afirmacao verificavel sobre o codigo (ESLint enforced) — predominantemente tipo (b), com um trecho tipo (a)."
+      },
+      "confirmados": [
+        {
+          "achado": {
+            "claim": "2. Dependências: bun install",
+            "linha": "5",
+            "status": "FALSO_NOVO",
+            "evidencia": "bun.lock e bun.lockb nao existem no repo (git log mostra commit b82d798 'chore: remove bun.lock e bun.lockb (etapa 272) #515'). package-lock.json presente (660972 bytes); AGENTS.md declara npm como gerenciador oficial do projeto e da CI. 'bun install' sem lockfile nao reproduz as dependencias travadas pelo projeto hoje."
+          },
+          "skeptic": {
+            "id": "onboarding-bun-install-desatualizado",
+            "concorda": true,
+            "verdict_final": "FALSO_NOVO",
+            "evidencia": "docs/ONBOARDING.md:5 contém literalmente \"2. **Dependências**: bun install\". Verificado que bun.lock e bun.lockb não existem no repo (`ls` falha) e foram removidos pelo commit b82d798 \"chore: remove bun.lock e bun.lockb (etapa 272) (#515)\" (confirmado via `git log`/`git show`, que remove 2906+Bin linhas dos dois arquivos). package-lock.json existe e tem 660972 bytes (`wc -c`). AGENTS.md (\"## Stack e comandos\") declara npm como \"o gerenciador do projeto e da CI (npm ci, package-lock.json, Node 20)\" e registra explicitamente a remoção dos locks de bun na etapa 272. docs/qa/05-PROGRESSO.md:368 e :370 confirmam que as etapas 272 (remoção dos locks) e 274 (remoção das menções a bun em AGENTS.md e types-sync.yml) já foram fechadas, mas nenhuma delas tocou docs/ONBOARDING.md — o arquivo ficou órfão com a instrução antiga. Logo \"bun install\" hoje falha ou instala dependências não travadas pelo lock real do projeto: afirmação falsa.",
+            "falta": "Rodei grep -il \"bun install\" e \"ONBOARDING.md\" em docs/pendencias/*.md (20+ arquivos) e em docs/qa/*.md (00 a 08, incluindo 03-ACHADOS.md e 05-PROGRESSO.md) — tratei esses dois conjuntos como os \"2 datasets\". Não encontrei nenhum achado/pendência, aberta ou fechada, que cubra especificamente a linha 5 de ONBOARDING.md. A única menção a \"ONBOARDING.md\" em docs/pendencias é 11-06-max-lines.md, que é sobre limite de linhas por arquivo (ADR 0006 / linha 12), assunto totalmente diferente. Não localizei no repo nenhum outro par de arquivos que se encaixe melhor na descrição \"2 datasets\" (não há pasta/arquivo com \"dataset\" no nome fora de node_modules/SDKs de terceiros) — se o workflow se referir a datasets fora deste checkout de arquivos, não tenho visibilidade sobre eles.",
+            "motivo_divergencia": "Nenhuma — concordo com o achado original (FALSO_NOVO) e com a evidência apresentada; apenas complementei confirmando que as etapas 272/274, embora fechadas e relacionadas a bun, não cobriram este ONBOARDING.md especificamente, reforçando que é de fato \"novo\"."
+          }
+        },
+        {
+          "achado": {
+            "claim": "6. Vite: bun dev",
+            "linha": "9",
+            "status": "FALSO_NOVO",
+            "evidencia": "package.json script 'dev' e 'vite' (rodado via npm, nao ha bun.lock/bun.lockb no repo, conforme item anterior); nenhuma ficha em docs/pendencias ou nos datasets de auditoria cobre especificamente as linhas de bun install/bun dev do ONBOARDING.md (so 11-06-max-lines.md referencia ONBOARDING.md, e sobre outro assunto)."
+          },
+          "skeptic": {
+            "concorda": true,
+            "evidencia": "docs/ONBOARDING.md:9 \"6. Vite: bun dev\" (e linha 2 \"bun install\"); package.json:11 \"dev\": \"vite\" (roda via npm); ls bun.lock bun.lockb -> ambos inexistentes; AGENTS.md:132-133 confirma npm como gerenciador oficial e remoção dos locks de bun (etapa 272). grep -il \"bun\" docs/pendencias/*.md (165 arquivos) só pega 05-14-vite-bitrix24-webhook.md e 11-04-size-limit.md, ambos falso-positivo de \"bundle\" (confirmado com grep -ion \"bun[a-z]*\"). Nos 2 datasets de auditoria, grep -ni \"bun|ONBOARDING\" só acha QA-272/QA-274 (sobre bun.lock/bun.lockb e menções em AGENTS.md/types-sync.yml, já IMPLEMENTADO) e a própria 11-06-max-lines.md (sobre limite de linhas, linha 12 do ONBOARDING, assunto distinto). Nenhum cobre as linhas de comando bun install/bun dev do ONBOARDING.md.",
+            "falta": "Nada adicional para esta verificação — achado é novo e sem ficha/dataset cobrindo; falta apenas a correção do doc (trocar \"bun install\"/\"bun dev\" por \"npm install\"/\"npm run dev\" em ONBOARDING.md:2,9), que é a ação de fix, não parte desta segunda opinião.",
+            "motivo_divergencia": "Nenhuma — concordo integralmente com o veredito e a evidência do primeiro agente.",
+            "id": "onboarding-bun-dev-stale",
+            "verdict_final": "FALSO_NOVO"
+          }
+        }
+      ]
+    },
+    {
+      "doc": "docs/POSTMORTEM_TEMPLATE.md",
+      "result": {
+        "achados": [],
+        "doc": "docs/POSTMORTEM_TEMPLATE.md",
+        "natureza": "Runbook/template de processo (preenchimento manual de post-mortem após incidente SEV-1/SEV-2) — placeholders genéricos (ID, timeline, 5 Whys, ações preventivas), nenhuma afirmação de que hook/componente/endpoint/tabela/trigger/edge function específico existe ou funciona hoje."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/README-CRUD.md",
+      "result": {
+        "doc": "docs/README-CRUD.md",
+        "natureza": "Doc tipo (a): promessa de arquitetura/feature que descreve hooks, componentes e migrations CRUD como \"implementados\"/\"disponíveis\" hoje, com exemplos de import e uso ponta a ponta.",
+        "achados": [
+          {
+            "claim": "useSavedFilters — Gerencia filtros salvos por usuário",
+            "linha": "9-13",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -rn useSavedFilters src/ → 0 resultados; graphify confirma o único node 'useSavedFilters' tem src=docs/README-CRUD.md (não existe arquivo de hook).",
+            "pendencia_relacionada": "01-02-hooks-crud-ausentes.md"
+          },
+          {
+            "claim": "useVersions — Versionamento de entidades",
+            "linha": "15-19",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -rn useVersions src/ → 0 resultados.",
+            "pendencia_relacionada": "01-02-hooks-crud-ausentes.md"
+          },
+          {
+            "claim": "useDuplicate — Duplicação de registros",
+            "linha": "21-25",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -rn useDuplicate src/ → só achou useDuplicateIndexes (feature de observabilidade de banco, não relacionado); o hook useDuplicate descrito no doc não existe.",
+            "pendencia_relacionada": "01-02-hooks-crud-ausentes.md"
+          },
+          {
+            "claim": "useInfiniteScroll — Scroll infinito com IntersectionObserver",
+            "linha": "27-31",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -rn useInfiniteScroll src/ → 0 resultados.",
+            "pendencia_relacionada": "01-02-hooks-crud-ausentes.md"
+          },
+          {
+            "claim": "useFulltextSearch — Busca fulltext em múltiplas colunas",
+            "linha": "33-37",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -rn useFulltextSearch src/ → 0 resultados.",
+            "pendencia_relacionada": "01-02-hooks-crud-ausentes.md"
+          },
+          {
+            "claim": "useSoftDelete — Soft delete com restore",
+            "linha": "39-43",
+            "status": "CONFIRMADO",
+            "evidencia": "src/hooks/data/useSoftDelete.ts existe (export useSoftDelete na linha 8, confirmado via graphify node useSoftDelete()).",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "useBulkActions — Ações em lote",
+            "linha": "45-49",
+            "status": "CONFIRMADO",
+            "evidencia": "src/hooks/common/useBulkActions.ts existe (export useBulkActions na linha 31, com teste useBulkActions.test.ts).",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "useActivityLog — Log de atividades",
+            "linha": "51-55",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -rn useActivityLog src/ → 0 resultados.",
+            "pendencia_relacionada": "01-02-hooks-crud-ausentes.md"
+          },
+          {
+            "claim": "SavedFiltersDropdown — Dropdown para filtros salvos",
+            "linha": "59-60",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "find/grep em src/components → nenhum arquivo SavedFiltersDropdown.",
+            "pendencia_relacionada": "01-03-componentes-ausentes.md"
+          },
+          {
+            "claim": "CSVImporter / ExcelImporter — Import CSV/Excel com validação Zod",
+            "linha": "62-63",
+            "status": "CONFIRMADO",
+            "evidencia": "src/components/common/CSVImporter.tsx e src/components/common/ExcelImporter.tsx existem e são exportados em src/components/common/index.ts.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "DataImporter — Componente universal CSV e Excel",
+            "linha": "65-66",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "find src/components -iname '*DataImporter*' → nenhum arquivo.",
+            "pendencia_relacionada": "01-03-componentes-ausentes.md"
+          },
+          {
+            "claim": "DataExporter — Export para CSV, Excel e JSON",
+            "linha": "68-69",
+            "status": "CONFIRMADO",
+            "evidencia": "src/components/common/DataExporter.tsx existe e é exportado em index.ts.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "VersionHistory — Timeline de versões",
+            "linha": "71-72",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "find src/components -iname '*VersionHistory*' → nenhum arquivo.",
+            "pendencia_relacionada": "01-03-componentes-ausentes.md"
+          },
+          {
+            "claim": "TrashBin — Lixeira com restore",
+            "linha": "74-75",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "find src/components -iname '*TrashBin*' → nenhum arquivo.",
+            "pendencia_relacionada": "01-03-componentes-ausentes.md"
+          },
+          {
+            "claim": "ActivityTimeline — Timeline de atividades",
+            "linha": "77-78",
+            "status": "CONFIRMADO",
+            "evidencia": "src/components/common/ActivityTimeline.tsx existe e é consumido em src/components/box/BoxDetailModal.tsx (não é código morto).",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "AdvancedFilter — Filtros avançados com múltiplas condições",
+            "linha": "80-81",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "find src/components -iname '*AdvancedFilter*' → nenhum arquivo.",
+            "pendencia_relacionada": "01-03-componentes-ausentes.md"
+          },
+          {
+            "claim": "DuplicateDialog — Dialog para duplicação com opções",
+            "linha": "83-84",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "find src/components -iname '*DuplicateDialog*' → nenhum arquivo.",
+            "pendencia_relacionada": "01-03-componentes-ausentes.md"
+          },
+          {
+            "claim": "InfiniteList — Lista com scroll infinito",
+            "linha": "86-87",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "find src/components -iname '*InfiniteList*' → nenhum arquivo.",
+            "pendencia_relacionada": "01-03-componentes-ausentes.md"
+          },
+          {
+            "claim": "Migrations SQL: saved_filters — Filtros salvos por usuário",
+            "linha": "91",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "A tabela foi criada em migrations antigas mas DROPADA em supabase/migrations/20260831120100_drop_legacy_objects_d2.sql:18 (DROP TABLE IF EXISTS public.saved_filters CASCADE); não existe hoje no banco oficial.",
+            "pendencia_relacionada": "01-04-tabelas-ausentes.md"
+          },
+          {
+            "claim": "Migrations SQL: entity_versions — Versionamento de entidades",
+            "linha": "92",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "DROPADA em supabase/migrations/20260831120100_drop_legacy_objects_d2.sql:20 (DROP TABLE IF EXISTS public.entity_versions CASCADE).",
+            "pendencia_relacionada": "01-04-tabelas-ausentes.md"
+          },
+          {
+            "claim": "Migrations SQL: activity_logs — Log de atividades",
+            "linha": "93",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "DROPADA em supabase/migrations/20260831120100_drop_legacy_objects_d2.sql:19 (DROP TABLE IF EXISTS public.activity_logs CASCADE).",
+            "pendencia_relacionada": "01-04-tabelas-ausentes.md"
+          },
+          {
+            "claim": "Uso Típico: import usePagination, useFilters, useSorting de '@/hooks'",
+            "linha": "98",
+            "status": "CONFIRMADO",
+            "evidencia": "src/hooks/common/usePagination.ts, useFilters.ts e useSorting.ts existem.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Uso Típico: import FilterBar, Pagination de '@/components/common'",
+            "linha": "99",
+            "status": "CONFIRMADO",
+            "evidencia": "src/components/common/FilterBar.tsx e src/components/common/Pagination.tsx existem.",
+            "pendencia_relacionada": ""
+          }
+        ]
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/RUNBOOK_BACKUP.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "\"O LogiFlow utiliza a infraestrutura do Lovable Cloud (Supabase), que oferece backups automáticos diários\"",
+            "linha": "8",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "AGENTS.md: infra oficial é Supabase Cloud jvfhclubfpxrtrrazrgr direto + Vercel; Lovable Cloud (hgicfqjayrjurivtygqf) é só origem do cutover, não produção. Já filado.",
+            "pendencia_relacionada": "10-05-runbooks-infra.md"
+          },
+          {
+            "claim": "\"Acessar o Dashboard do Lovable Cloud -> Connectors -> Database\" / \"Selecionar Restore from Backup\" (protocolo de restore aponta para Lovable Cloud como console de produção)",
+            "linha": "30-31",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "docs/pendencias/10-05-runbooks-infra.md já lista exatamente esta linha (RUNBOOK_BACKUP.md:26/30) como evidência de runbook apontando para infra errada; produção real é o painel Supabase jvfhclubfpxrtrrazrgr.",
+            "pendencia_relacionada": "10-05-runbooks-infra.md"
+          },
+          {
+            "claim": "\"Reverter manualmente via UPDATE usando os dados do campo old_record\" na tabela public.audit_logs",
+            "linha": "27",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Lido supabase/migrations/20251215143615_...sql e 20251220164816_audit_log_triggers.sql: a coluna real é old_data (e new_data), não old_record. Mesmo fato já registrado em docs/pendencias/01-24-diagramas-er-c4.md (que cita a mesma divergência old_data/old_record em docs/ER_DIAGRAM.md, confirmada contra o banco via contexto/supabase/tables/public/audit_logs.md:24-25).",
+            "pendencia_relacionada": "01-24-diagramas-er-c4.md"
+          },
+          {
+            "claim": "Tabela public.audit_logs existe",
+            "linha": "26",
+            "status": "CONFIRMADO",
+            "evidencia": "CREATE TABLE public.audit_logs em supabase/migrations/20251215143615_33d220a2-7a32-4889-b3a5-4bcf83b059b3.sql:2, com índices e RLS; triggers de auditoria em supabase/migrations/20251220164816_audit_log_triggers.sql."
+          },
+          {
+            "claim": "Tabela public.entregas existe (usada no passo de validação \"SELECT count(*) FROM public.entregas\")",
+            "linha": "34",
+            "status": "CONFIRMADO",
+            "evidencia": "CREATE TABLE ... entregas encontrada em supabase/migrations/20251215123841_69fdc13e-5215-49b0-abfb-1c49d264c2a0.sql."
+          },
+          {
+            "claim": "\"Executar a suíte de testes npm run test\" existe como script do projeto",
+            "linha": "41",
+            "status": "CONFIRMADO",
+            "evidencia": "package.json:32 — \"test\": \"vitest\"."
+          },
+          {
+            "claim": "\"Teste de Integridade Semestral\" (restaurar backup de produção em projeto paralelo + rodar npm run test todo Janeiro/Julho) é uma rotina implementada/executada",
+            "linha": "37-41",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "docs/pendencias/10-06-restore-drill.md já confirma: não há staging, não há script/workflow de restore drill (grep -rniE 'restore.?drill|chaos|dr.?drill' .github/workflows scripts/ = 0 ocorrências); único script relacionado (scripts/ops/backup_origem.sh) faz dump da origem Lovable, não restore de produção. Rotina é só promessa não executada.",
+            "pendencia_relacionada": "10-06-restore-drill.md"
+          }
+        ],
+        "doc": "docs/RUNBOOK_BACKUP.md",
+        "natureza": "É um runbook/procedimento operacional (estratégia de backup, protocolo de restore, teste semestral, contatos), mas mistura afirmações de tipo (a): descreve infra de produção (Lovable Cloud) e nome de coluna (old_record) e uma rotina de teste como se existissem/funcionassem hoje, quando a infra real é Supabase direto e a coluna real é old_data, e a rotina semestral nunca foi implementada."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/RUNBOOK_DB_PERFORMANCE.md",
+      "result": {
+        "doc": "docs/RUNBOOK_DB_PERFORMANCE.md",
+        "natureza": "Runbook/procedimento operacional de diagnóstico de performance de banco (passo a passo manual de SQL), não é promessa de feature de produto; as poucas afirmações concretas de código (função, cron job) foram verificadas.",
+        "achados": [
+          {
+            "claim": "SELECT * FROM public.get_query_regressions_fast();",
+            "linha": "9",
+            "status": "CONFIRMADO",
+            "evidencia": "Função definida em supabase/migrations/20260712194141_8114c3a0-a949-4517-bf62-4c0a940d1c8c.sql; uso também em supabase/functions/db-regression-monitor/index.ts e docs/adr/0011-query-baseline-and-timeouts.md.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "FROM extensions.pg_stat_statements",
+            "linha": "16",
+            "status": "CONFIRMADO",
+            "evidencia": "Extensão criada em supabase/migrations/20260712113806_128106dc-ca72-4cb2-8ebb-e7e3df5d3b99.sql (grep pg_stat_statements); extensão padrão do Postgres no schema extensions.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Aguardar próximo reindex-hot-indexes-weekly (domingo 05:00 UTC) ou executar SELECT internal.reindex_hot_indexes();",
+            "linha": "43-46",
+            "status": "CONFIRMADO",
+            "evidencia": "supabase/migrations/20260901000000_cron_jobs_canonical.sql linha 40: cron.schedule('reindex-hot-indexes-weekly', '0 5 * * 0', $$ SELECT internal.reindex_hot_indexes(); $$) — '0 5 * * 0' = domingo 05:00 UTC, confere com o doc. Função internal.reindex_hot_indexes definida em supabase/migrations/20260712113621_bfc3a587-d523-46fb-b50d-2c4c02d71325.sql.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Referências: ADR 0009, ADR 0010, ADR 0011",
+            "linha": "54",
+            "status": "CONFIRMADO",
+            "evidencia": "Arquivos existem: docs/adr/0009-database-performance-perfection.md, docs/adr/0010-post-perfection-maintenance.md, docs/adr/0011-query-baseline-and-timeouts.md.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "Passo 4 — Health snapshot (usar tool supabase--db_health via Lovable)",
+            "linha": "28-32",
+            "status": "NAO_VERIFICAVEL",
+            "evidencia": "Instrução de procedimento manual sobre qual ferramenta MCP usar; não afirma existência de código no repositório, é ferramenta externa fora do escopo de verificação no código deste repo.",
+            "pendencia_relacionada": ""
+          }
+        ]
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/SECURITY_AUDIT_REPORT.md",
+      "result": {
+        "doc": "docs/SECURITY_AUDIT_REPORT.md",
+        "natureza": "Doc de promessa (self-audit de segurança datado 13/05/2026) que afirma vulnerabilidades mitigadas/negadas e dá nota 10/10 — não é runbook nem política, faz afirmações concretas e verificáveis de estado de código.",
+        "achados": [
+          {
+            "claim": "5. Rate Limiting: ✅ Implementado nas Edge Functions críticas.",
+            "linha": "10",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -rln \"checkRateLimit|rateLimiter\" supabase/functions retorna só 12 das 43 functions; send-password-reset, check-password-breach e outras sensíveis (log-login-attempt, resend-email, whatsapp-notification, new-device-alert) não têm nenhum rate limit. A própria ficha 07-09 já cita docs/SECURITY_AUDIT_REPORT.md:10 nominalmente como precisando de correção.",
+            "pendencia_relacionada": "07-09-rate-limiting.md"
+          },
+          {
+            "claim": "3. Broken Auth: ❌ Mitigado (Supabase Auth + MFA + Device Detect).",
+            "linha": "8",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "src/pages/Auth.tsx: catch de mfa.getAuthenticatorAssuranceLevel()/listFactors() seta mfaFactorId=null com comentário 'login sem 2FA' quando a consulta falha; MFAVerify.tsx e MFAEnroll.tsx são código morto (sem importador, grafo confirma community='13. Código morto'); SecurityOverviewPanel.tsx:75 fixa mfaEnabled=false; nenhuma RLS/edge function exige aal2 (grep 'aal2|aal1|getAuthenticatorAssuranceLevel' supabase/functions/ = 0). MFA citado na linha 8 do doc é explicitamente referenciado pela ficha 7.1.",
+            "pendencia_relacionada": "07-01-mfa-2fa.md"
+          },
+          {
+            "claim": "2. XSS: ❌ Mitigado (CSP estrita + React Auto-escape).",
+            "linha": "7",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "index.html:6 tem 'unsafe-inline' (2x) e 'unsafe-eval' no script-src/style-src, confirmado por grep -o; isso contradiz 'CSP estrita'.",
+            "pendencia_relacionada": "07-19-csp.md"
+          },
+          {
+            "claim": "4. Insecure Direct Object Reference (IDOR): ❌ Negado (RLS validado por testes negativos).",
+            "linha": "9",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "tests/security/rls-access.spec.ts e integrations-access.spec.ts fazem ctx.skip() silenciosamente quando o Supabase está inalcançável (sem gate que reprove o CI nesse caso); package.json:23 roda test:rls sem checagem de contagem de skips — a suíte pode 'passar' sem de fato exercer nenhuma policy.",
+            "pendencia_relacionada": "11-02-teste-rls.md"
+          },
+          {
+            "claim": "SCORE FINAL: 10/10 — O sistema não apresenta falhas críticas ou altas.",
+            "linha": "12-13",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md seção 12 lista literalmente docs/SECURITY_AUDIT_REPORT.md entre os 'Certificados 10/10 contraditos pelas auditorias'; a nota depende dos 4 itens acima (MFA, rate limiting, CSP, teste RLS), todos já com ficha própria.",
+            "pendencia_relacionada": "07-01-mfa-2fa.md, 07-09-rate-limiting.md, 07-19-csp.md, 11-02-teste-rls.md"
+          },
+          {
+            "claim": "1. SQL Injection: ❌ Negado (100% via PostgREST parametrizado).",
+            "linha": "6",
+            "status": "NAO_VERIFICAVEL",
+            "evidencia": "Claim genérica sobre todo o codebase (não nomeia hook/endpoint específico); grep por padrões de SQL construído por template string em supabase/functions/*/index.ts não achou ocorrência, mas não há forma pontual de confirmar '100%' sem auditar as 43 edge functions e todos os hooks — fora do escopo verificável item-a-item deste doc."
+          }
+        ]
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/SLO.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "App Uptime | 99.9% | Mensal | UptimeRobot / Better Stack",
+            "linha": "9",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "grep -ri 'uptimerobot\\|betterstack\\|better stack' em src/, scripts/, supabase/functions/ e .github/ não retorna nada; não há conta/integração no repo. Ficha docs/pendencias/01-21-monitor-uptime.md ja confirma isso citando essa mesma linha do SLO.md (evidência de 2026-11-29, main @ 2850362).",
+            "pendencia_relacionada": "01-21-monitor-uptime"
+          },
+          {
+            "claim": "Real-time Synchronization | 99.0% | Diária | Client-side heartbeats",
+            "linha": "11",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "O único 'heartbeat' real é o cron do banco 'system-heartbeat-1m' chamando record_heartbeat(), que apenas faz UPDATE system_heartbeat SET last_check = now() para 4 serviços fixos e não testa nada (confirmado em src/components/dashboard/SystemHealthWidget.tsx, que só lê essa tabela). Não há heartbeat client-side medindo sincronização realtime. Já coberto por docs/pendencias/01-21-monitor-uptime.md, que cita exatamente esta linha do SLO.md.",
+            "pendencia_relacionada": "01-21-monitor-uptime"
+          },
+          {
+            "claim": "Edge Functions Success 99.5% (Supabase Analytics); P95 Listagem de Entregas <800ms; P95 Cotação de Frete <1.5s; LCP Dashboard <1.2s; API REST P99 <500ms; Backup Automático 100%; RPO <2h; RTO <4h",
+            "linha": "10, 15-28",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Nenhum workflow de uptime/smoke/synthetic/slo/monitor em .github/workflows/; o único SLO medido em código é o gateway Rodonaves (src/lib/rodonaves/gatewaySLO.ts) e a tabela db_slo_daily, nenhum dos dois mede uptime do app, latência P95/P99 da API ou RPO/RTO. Já coberto por docs/pendencias/10-01-slos.md, cuja evidência (2026-11-29) cita literalmente as linhas 9-28 de docs/SLO.md como não medidas.",
+            "pendencia_relacionada": "10-01-slos"
+          },
+          {
+            "claim": "RLS Coverage | 100% das tabelas | ✅ Ativo",
+            "linha": "34",
+            "status": "CONFIRMADO",
+            "evidencia": "git show origin/contexto:docs/contexto/supabase/lints.md (fonte 'banco real', coleta publicada 0 min atrás no índice 00-INDEX.md, HEAD eefa37a312) lista só 4 códigos de lint no catálogo inteiro — policy_auth_fn_not_wrapped, realtime_replica_identity, rpc_anon_executable, secdef_mutable_search_path — nenhum do tipo 'RLS desabilitado/faltando'. README.md da mesma fonte resume 134 tabelas e 322 policies RLS, sem alerta de tabela sem RLS. Não usei docs/contexto/codigo/banco.json (fonte do falso positivo conhecido 'cita AGENTS.md'), só a fonte do banco ao vivo.",
+            "pendencia_relacionada": ""
+          }
+        ],
+        "doc": "docs/SLO.md",
+        "natureza": "É um doc de metas/SLO (disponibilidade, latência, integridade, segurança) assinado como 'ativo' por um agente anterior — mistura alvos genéricos de política com afirmações concretas de monitoramento/infra existente (UptimeRobot/Better Stack, heartbeats client-side, RLS 100% ativo), por isso tratado como tipo (a) nos trechos que afirmam existência."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/SOFT_DELETE_POLICY.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "O hook `useSoftDelete` deve ser utilizado no frontend para gerenciar as exclusões — const { softDelete } = useSoftDelete('minha_tabela');",
+            "linha": "9-14",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "src/hooks/data/useSoftDelete.ts existe e é exportado em src/hooks/index.ts:34 (hook real, assinatura useSoftDelete(tableName, queryKeysToInvalidate) — diferente do exemplo do doc, que omite o 2º argumento obrigatório). Porém grep -rn \"useSoftDelete(\" em src/ fora do próprio arquivo não retorna nenhuma chamada: nenhuma página usa o hook. As exclusões reais são feitas por update manual de deleted_at em Clientes.tsx, Coletas.tsx, Envios.tsx, Fornecedores.tsx, FretesInternos.tsx e Transportadoras.tsx (e por useBulkActions.ts), confirmando que o hook é código morto não utilizado.",
+            "pendencia_relacionada": "docs/pendencias/09-06-soft-delete.md"
+          },
+          {
+            "claim": "Todas as tabelas com soft delete devem ter uma view v_active_<tabela> que filtra deleted_at IS NULL.",
+            "linha": "31",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "src/integrations/supabase/types.ts não tem nenhuma ocorrência de 'v_active_' (grep -c). A ficha 01-18 já confirmou via snapshot docs/contexto/supabase/views.md que as únicas views existentes são audit_tmp.diff, audit_tmp.v_migration_status e as v_prediction_accuracy*; nenhuma v_active_* existe no banco.",
+            "pendencia_relacionada": "docs/pendencias/01-18-views-ativas-purge.md"
+          },
+          {
+            "claim": "As políticas de RLS devem, por padrão, filtrar registros onde deleted_at não é nulo para usuários não-administradores.",
+            "linha": "32",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Ficha 01-18 já confirmou, via docs/contexto/supabase/policies.md, 0 ocorrências de 'deleted_at' em qualquer policy; a policy de SELECT de entregas é só (auth.uid() IS NOT NULL), sem filtro de deleted_at.",
+            "pendencia_relacionada": "docs/pendencias/01-18-views-ativas-purge.md"
+          },
+          {
+            "claim": "Registros com deleted_at superior a 365 dias são elegíveis para exclusão física via job de maintenção mensal.",
+            "linha": "35",
+            "status": "FALSO_JA_COBERTO",
+            "evidencia": "Ficha 01-18 já confirmou, via docs/contexto/supabase/cron.md, que nenhum cron job toca deleted_at — só há jobs de limpeza de logs/notificações/telemetria/partições/RTE; não existe função ou cron de purge de 365 dias.",
+            "pendencia_relacionada": "docs/pendencias/01-18-views-ativas-purge.md"
+          },
+          {
+            "claim": "Tabelas com soft delete (entregas, coletas, clientes, fornecedores, transportadoras, fretes_internos) têm coluna deleted_at.",
+            "linha": "19-24",
+            "status": "CONFIRMADO",
+            "evidencia": "Lido src/integrations/supabase/types.ts: todas as 6 tabelas (entregas, coletas, clientes, fornecedores, transportadoras, fretes_internos) têm `deleted_at: string | null` na Row.",
+            "pendencia_relacionada": ""
+          },
+          {
+            "claim": "A lista é verificada por npm run validate:soft-delete (scripts/ci/check-soft-delete.mjs), que roda na CI em .github/workflows/ci-nexus.yml, reprovando .delete() físico nessas tabelas dentro de src/.",
+            "linha": "26-28",
+            "status": "CONFIRMADO",
+            "evidencia": "scripts/ci/check-soft-delete.mjs existe no repo; package.json:19 define \"validate:soft-delete\": \"node scripts/ci/check-soft-delete.mjs\"; .github/workflows/ci-nexus.yml:48 roda `npm run validate:soft-delete`.",
+            "pendencia_relacionada": ""
+          }
+        ],
+        "doc": "docs/SOFT_DELETE_POLICY.md",
+        "natureza": "Doc de promessa de feature/arquitetura (tipo a): afirma como existentes/funcionando um hook frontend, views v_active_*, filtro de RLS por deleted_at e um job de purge mensal, todos verificáveis em código/banco."
+      },
+      "confirmados": []
+    },
+    {
+      "doc": "docs/SRE_HANDBOOK.md",
+      "result": {
+        "achados": [
+          {
+            "claim": "Template em: `docs/POSTMORTEM_TEMPLATE.md`.",
+            "linha": "23",
+            "status": "CONFIRMADO",
+            "evidencia": "ls -la /home/user/Loggi_Flow_V2/docs/POSTMORTEM_TEMPLATE.md confirma que o arquivo existe (728 bytes, modificado em 20/nov)."
+          }
+        ],
+        "doc": "docs/SRE_HANDBOOK.md",
+        "natureza": "Tipo (b): runbook/política operacional (SLOs, matriz de severidade, escalonamento, política de post-mortem) — não afirma existência de hook, componente, endpoint, tabela, coluna, trigger ou edge function específicos; a única referência concreta é a um arquivo de template, que foi confirmado existente."
+      },
+      "confirmados": []
+    }
+  ]
+}

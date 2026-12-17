@@ -1,0 +1,145 @@
+name: CI Quality Gate Nexus
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Lint Check
+        run: npm run lint
+
+      - name: Type Check
+        run: npm run typecheck
+
+      # 🔒 CSP guard — falha o build se style-src/font-src perderem os domínios das fontes
+      - name: Validate CSP (index.html)
+        run: npm run validate:csp
+
+      # 🔒 No raw console.* in Edge Functions (evita vazamento de PII em logs)
+      - name: Validate No Console (edge functions)
+        run: npm run validate:no-console
+
+      # 🔒 Cópia vendor do promo-tarefas tem de bater com `.promo-tarefas.lock`
+      - name: Validate Promo Tarefas (copia vendor + lock)
+        run: npm run validate:promo-tarefas
+
+      # 🔒 Kit atrasado: compara a cópia com o manifesto publicado pelo kit (`--kit`).
+      # O kit é privado: sem o secret KIT_PROMO_TAREFAS_TOKEN (contents:read em
+      # adm01-debug/promo-tarefas) o passo avisa em vez de fingir conferência.
+      - name: Check Promo Tarefas kit drift
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_PROMO_TAREFAS_TOKEN }}
+        run: |
+          if [ -z "${KIT_TOKEN}" ]; then
+            echo "::warning::kit drift não verificado: secret KIT_PROMO_TAREFAS_TOKEN ausente"
+            exit 0
+          fi
+          git clone --depth 1 --branch main \
+            "https://x-access-token:${KIT_TOKEN}@github.com/adm01-debug/promo-tarefas.git" "$RUNNER_TEMP/promo-tarefas"
+          node scripts/check-promo-tarefas.mjs --kit "$RUNNER_TEMP/promo-tarefas"
+
+      # 🔒 Consulta de listagem sem teto (.select() sem .limit/.range/.single) reprova a CI
+      - name: Validate Query Limits (listing caps)
+        run: npm run validate:query-limits
+
+      # 🔒 Exclusão lógica — .delete() em tabela com deleted_at reprova a CI (etapa 058)
+      - name: Validate Soft Delete (exclusão lógica)
+        run: npm run validate:soft-delete
+
+      # ?? Caminho de codigo citado em AGENTS/DOCUMENTATION/docs/agentes tem de existir (etapa 248)
+      - name: Validate Doc Paths (documentacao de agentes)
+        run: npm run validate:doc-paths
+
+      # Migration nova sem rollback reprova a CI (ficha 09-07, docs/agentes/banco.md)
+      - name: Validate Rollbacks (migration com rollback)
+        run: npm run validate:rollbacks
+
+      # Migration nova com SECURITY DEFINER precisa do comentario de justificativa (ADR 0014 / ficha 07-15)
+      - name: Validate SECURITY DEFINER (justificativa)
+        run: npm run validate:secdef
+
+      # ?? Arquivo solto na raiz do repo reprova a CI (etapa 273)
+      - name: Validate Root Files (raiz do repositorio)
+        run: npm run validate:root-files
+
+      # 🔒 Dependency audit (high+critical)
+      - name: Security Scan (npm audit)
+        run: npm run security-scan
+
+      # 🔒 RLS access tests — bloqueia se anônimo conseguir ler/escrever tabelas sensíveis
+      - name: RLS Access Tests
+        run: npm run test:rls
+
+      # 🦕 Testes Deno das edge functions — gate de verdade desde 2026-12-02.
+      # Antes: `--allow-net --allow-env ... index_test.ts || true`. Três problemas,
+      # cada um medido (pendências 11-03 e 11-11):
+      #   1. faltava --allow-read: os testes que leem o fonte da função
+      #      (webhookSignature.test.ts) morriam com NotCapable;
+      #   2. o glob só pegava `*/index_test.ts`, deixando de fora _shared/*.test.ts
+      #      e os *_test.ts por módulo — passar o diretório deixa o Deno descobrir
+      #      todos os padrões de teste;
+      #   3. o `|| true` escondia 38 falhas, todas de infraestrutura do teste
+      #      (import de dotenv/load.ts estourando sem .env) mais 2 de verdade.
+      # Resolvidos, o resultado real é 89 passed / 0 failed / 48 ignored — os
+      # ignorados são os smoke tests contra instância real, que só rodam com
+      # VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no ambiente
+      # (supabase/functions/_shared/smokeTarget.ts). Sem `|| true`: falha reprova.
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v1.x
+
+      # `--no-check` saiu em 2026-12-02: a checagem de tipos das edge functions
+      # nao era feita em lugar nenhum (o `npm run typecheck` so ve `src/`), e
+      # havia 3 erros parados ha tempo — logger chamado com string onde espera
+      # objeto (carrier-webhook-receiver), `OPENWEATHER_API_KEY` possivelmente
+      # undefined (_shared/weather.ts) e `config` inexistente no dotenv do
+      # std 0.208 (rodonaves-api/index_test.ts, que por isso nunca carregava o
+      # .env de verdade). Os tres foram corrigidos; medido com deno 1.46.3, a
+      # mesma major do `deno-version: v1.x`: 107 passed | 0 failed, 0 erro de tipo.
+      # `deno test` tipa apenas o que os testes importam: a entrada `serve(handler)`
+      # de cada function fica de fora. O P0 de 12/12 (latencyMs inexistente em
+      # carrier-gateway) subiu por esse buraco, porque `supabase functions deploy`
+      # usa esbuild e nao tipa nada. Medido em 2026-12-13: 0 erros.
+      - name: Deno Type Check (entradas das edge functions)
+        run: deno check supabase/functions/
+
+      - name: Deno Edge Function Tests
+        run: deno test --allow-net --allow-env --allow-read supabase/functions/
+
+      - name: Run Unit & Integration Tests
+        run: npm run test -- --run
+
+      - name: Run Fuzzing Tests
+        run: npm run test:fuzz -- --run
+
+      - name: Check Coverage
+        run: npm run test:coverage -- --run
+
+      # Os numeros que o AGENTS.md afirma (required checks, migrations, workflows) tem de bater (etapa 255)
+      - name: Validate Agents Facts (AGENTS.md)
+        run: npm run validate:agents-facts
+
+      # E2E nao e gate (nao roda no CI): specs de tests/e2e usam credenciais
+      # ficticias e sem webServer; o workflow e2e.yml foi removido em 20/11/2026.
+      # Reativar so com usuario de teste seedado em prod + webServer no workflow.

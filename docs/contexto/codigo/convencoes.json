@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (1)"
+  ],
+  "componentes": [
+   "src/components (316)",
+   "src/pages (89)",
+   "src/features (47)"
+  ],
+  "hooks": [
+   "src/hooks (165)",
+   "src/features (47)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (133)",
+   "src/services (6)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (565)",
+   "tests/ (164)",
+   "outro (58)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (20)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (46)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (87%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (99%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (89%)"
+ },
+ "barrels_index": 26,
+ "extensao_componentes": [
+  ".tsx (462)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "chore(deps): bump lucide-react from 1.77.0 to 1.91.0 (#1171)",
+   "chore(deps): bump github/codeql-action/init from 4.39.5 to 4.39.6 (#1167)",
+   "chore(deps): bump github/codeql-action/analyze from 4.39.5 to 4.39.6 (#1168)",
+   "chore(deps): bump @radix-ui/react-avatar from 1.3.1 to 1.3.4 (#1172)",
+   "fix(cors): origem fora da lista nao recebe mais o dominio do app (#1166)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}

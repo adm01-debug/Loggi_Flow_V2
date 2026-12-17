@@ -1,0 +1,86 @@
+project_id = "jvfhclubfpxrtrrazrgr"
+
+[functions.ai-logistics-assistant]
+verify_jwt = true
+import_map = "functions/import_map.json"
+
+[functions.predict-delays]
+verify_jwt = true
+import_map = "functions/import_map.json"
+
+# Público p/ pg_cron — auth in-code: x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role
+[functions.predict-delays-scheduled]
+verify_jwt = false
+
+[functions.smart-carrier-selection]
+verify_jwt = true
+import_map = "functions/import_map.json"
+
+# Public webhooks — auth enforced via HMAC in-code (fail-closed)
+[functions.lalamove-webhook]
+verify_jwt = false
+
+[functions.rodonaves-webhook]
+verify_jwt = false
+
+[functions.carrier-webhook-receiver]
+verify_jwt = false
+
+[functions.nexus-webhook-receiver]
+verify_jwt = false
+
+# Auth in-code via _shared/auth.ts requireUser (JWT authenticated/service_role; anon rejeitado) + rate limit
+[functions.evolution-whatsapp]
+verify_jwt = false
+
+# Só chamadas internas — auth in-code: Bearer service_role ou x-internal-secret (INTERNAL_FN_SECRET)
+[functions.resend-email]
+verify_jwt = false
+
+# Só chamadas internas — auth in-code: Bearer service_role ou x-internal-secret
+# (INTERNAL_FN_SECRET). Sync de rastreio Braspress (Fase 5 do plano Braspress).
+[functions.braspress-sync]
+verify_jwt = false
+
+# Auth in-code via _shared/auth.ts requireUser + rate limit; user_id forçado ao sub do token
+[functions.log-security-event]
+verify_jwt = false
+
+# Auth in-code via auth.getUser
+[functions.webhook-status]
+verify_jwt = false
+
+# Etapa 012: pública de propósito (uptime externo); usa anon_key e nunca expõe erro crú do banco
+[functions.health]
+verify_jwt = false
+
+# Etapa 013: expõe métricas internas; auth in-code via _shared/auth.ts requireUser (JWT obrigatório)
+[functions.health-check]
+verify_jwt = false
+
+# Auth in-code via _shared/auth.ts requireUser (JWT authenticated/service_role; anon rejeitado) + rate limit
+[functions.melhor-envio-api]
+verify_jwt = false
+
+[functions.secure-store]
+verify_jwt = true
+
+# Chamada servidor-a-servidor pelo Promo Gifts V4 (edge freight-quote de lá), sem JWT
+# deste projeto — auth in-code: x-service-key comparado em tempo constante com
+# GIFTS_FREIGHT_SERVICE_KEY (sem o secret, recusa tudo) + rate limit 60/min
+[functions.freight-quote-for-gifts]
+verify_jwt = false
+
+# Ficha 07-13: sonda de saude chamada pelo cron, sem usuario — auth in-code por
+# x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role
+[functions.health-probe]
+verify_jwt = false
+
+[functions.eventos-inbox]
+verify_jwt = false
+
+# Despachante da outbox: chamado pelo pg_cron (pg_net) a cada minuto, sem usuario.
+# Auth in-code por x-cron-secret (PROMO_EVENTOS_CRON_SECRET) — com verify_jwt = true
+# o POST do cron leva 401 e a fila nunca anda.
+[functions.eventos-despachante]
+verify_jwt = false

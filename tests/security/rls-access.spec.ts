@@ -1,0 +1,148 @@
+/**
+ * Testes automatizados de acesso: garantem que requisições ANÔNIMAS
+ * (apenas com anon key) são bloqueadas pelo RLS em tabelas sensíveis.
+ *
+ * Usa fetch direto no PostgREST para escapar do mock global do supabase-js
+ * definido em src/test/setup.ts.
+ */
+import { describe, it, expect, beforeAll } from "vitest";
+
+const SUPABASE_URL = "https://jvfhclubfpxrtrrazrgr.supabase.co";
+// anon key (pública) do projeto jvfhclubfpxrtrrazrgr
+const ANON_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp2ZmhjbHViZnB4cnRycmF6cmdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NzUxNzksImV4cCI6MjEwMTI1MTE3OX0.nqc4_idYS8m172fRiSD_OXuEzWJkaIrA61Q61mmrwEo";
+
+const headers = {
+  apikey: ANON_KEY,
+  Authorization: `Bearer ${ANON_KEY}`,
+  "Content-Type": "application/json",
+};
+
+// Começa como offline: beforeAll confirma conectividade antes de liberar.
+// Evita timeout individual nos testes quando o runner não alcança o Supabase.
+let online = false;
+
+beforeAll(async () => {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
+      headers: { apikey: ANON_KEY },
+      signal: AbortSignal.timeout(4000),
+    });
+    online = r.ok;
+  } catch {
+    online = false;
+  }
+});
+
+// Na CI, inalcançável é FALHA, não "pulado": antes, se o runner não chegasse ao
+// Supabase, os 3 (ou 5) testes de RLS eram pulados e o passo `npm run test:rls`
+// passava verde sem ter verificado nada — gate de segurança que não gateia
+// (ficha docs/pendencias/11-02-teste-rls.md). Localmente segue pulando, para
+// não travar quem roda offline.
+describe("pré-condição", () => {
+  it("o Supabase está alcançável (obrigatório na CI)", (ctx) => {
+    if (!online && !process.env.CI) {
+      ctx.skip();
+      return;
+    }
+    expect(online).toBe(true);
+  });
+});
+
+async function readTable(table: string) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, {
+    headers,
+  });
+  const body = await r.text();
+  let json: unknown = null;
+  try {
+    json = JSON.parse(body);
+  } catch {
+    /* noop */
+  }
+  return { status: r.status, json };
+}
+
+async function insertRow(table: string, row: Record<string, unknown>) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(row),
+  });
+  return { status: r.status, body: await r.text() };
+}
+
+const SENSITIVE = [
+  "freight_webhooks",
+  "delivery_receipt_audit",
+  "bio_sync_telemetry",
+  "nexus_tactical_logs",
+  "kanban_history",
+  "carrier_rankings",
+  // Etapas 013-023 do plano de transportadoras (DDL 2026-12-07): mesmo padrão
+  // de policy (SELECT authenticated, escrita admin) — etapa 024 pedia estes
+  // casos e não foram escritos antes.
+  "envios_transportadora",
+  "eventos_rastreio",
+  "codigos_rastreio",
+  "coletas_eventos",
+  "faturas_transportadora",
+  "itens_fatura",
+  "unidades_transportadora",
+  "malha_cep",
+  "rte_city_ids",
+  "notificacoes_envio",
+] as const;
+
+describe("RLS · leitura anônima bloqueada em tabelas sensíveis", () => {
+  for (const table of SENSITIVE) {
+    it(`SELECT em ${table} retorna [] ou 401/403`, async (ctx) => {
+      if (!online) ctx.skip();
+      const { status, json } = await readTable(table);
+      const denied =
+        status === 401 ||
+        status === 403 ||
+        (Array.isArray(json) && json.length === 0);
+      expect(denied).toBe(true);
+    });
+  }
+});
+
+describe("RLS · escrita anônima bloqueada em tabelas sensíveis", () => {
+  for (const table of [
+    "freight_webhooks",
+    "delivery_receipt_audit",
+    "envios_transportadora",
+    "eventos_rastreio",
+    "codigos_rastreio",
+    "coletas_eventos",
+    "faturas_transportadora",
+    "itens_fatura",
+    "unidades_transportadora",
+    "malha_cep",
+    "rte_city_ids",
+    "notificacoes_envio",
+  ] as const) {
+    it(`INSERT em ${table} é rejeitado`, async (ctx) => {
+      if (!online) ctx.skip();
+      const { status } = await insertRow(table, { dummy: "x" });
+      // Esperado: 401/403 (RLS/permission) ou 400 (schema) — nunca 201
+      expect(status).not.toBe(201);
+      expect(status).toBeGreaterThanOrEqual(400);
+    });
+  }
+});
+
+describe("RLS · endpoint público continua acessível", () => {
+  it("RPC get_public_tracking não devolve permission denied", async (ctx) => {
+    if (!online) ctx.skip();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_tracking`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ p_code: "__nonexistent__" }),
+    });
+    const body = await r.text();
+    expect(r.status).toBeLessThan(500);
+    expect(body).not.toMatch(/permission denied/i);
+  });
+});

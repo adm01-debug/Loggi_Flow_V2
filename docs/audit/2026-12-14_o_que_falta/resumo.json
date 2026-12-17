@@ -1,0 +1,55 @@
+{
+  "total_linhas": 1778,
+  "abertos": 1330,
+  "fechados": 448,
+  "depende_do_dono": 239,
+  "por_tipo_abertos": {
+    "Implementado com falha": 326,
+    "Não verificável daqui": 33,
+    "Existe, mas falta ligar ou completar": 354,
+    "Bitrix24 (descomissionar)": 39,
+    "Iniciado e abandonado": 59,
+    "Parado ou bloqueado": 136,
+    "Planejado e nunca iniciado": 376,
+    "Regressão: entrou depois de 05/12": 7
+  },
+  "por_area_abertos": {
+    "Gamificação": 8,
+    "Operação: entregas, coletas, cotação e financeiro": 79,
+    "Transportadoras e integrações": 350,
+    "Painéis, IA e indicadores": 31,
+    "Mapas e geolocalização": 115,
+    "Infra, CI, testes e deploy": 335,
+    "Notificações": 19,
+    "Segurança, LGPD e acesso": 145,
+    "Telas e UX": 100,
+    "Outros": 40,
+    "Documentação e código morto": 13,
+    "Dados e banco": 48,
+    "Bitrix24 (descomissionar)": 47
+  },
+  "por_anexo_abertos": {
+    "A": 132,
+    "B": 48,
+    "C": 64,
+    "D": 31,
+    "E1": 93,
+    "E2": 141,
+    "E3": 294,
+    "F": 26,
+    "G": 7,
+    "H1": 218,
+    "H2": 174,
+    "I1": 29,
+    "I2": 33,
+    "I3": 33,
+    "J": 7
+  },
+  "fechados_por_tipo": {
+    "Fechado (resolvido depois de 05/12)": 190,
+    "Fechado (implementado)": 243,
+    "Fechado (obsoleto)": 15
+  },
+  "ids_resolvidos_no_delta": 253,
+  "ids_melhorados_no_delta": 77
+}

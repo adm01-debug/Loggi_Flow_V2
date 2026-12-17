@@ -1,0 +1,223 @@
+import { Badge } from "@/components/ui/badge";
+import {
+  MapPin,
+  Truck,
+  Package,
+  CheckCircle2,
+  History,
+  Zap,
+  Navigation,
+} from "lucide-react";
+import { useMemo } from "react";
+import { cn } from "@/lib/utils";
+import { UnifiedShipment } from "@/hooks/logistics/useUnifiedTracking";
+import { format, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+interface MissionDetailProps {
+  shipment: UnifiedShipment;
+}
+
+function formatDate(date: string | null): string {
+  if (!date) return "—";
+  try {
+    return format(parseISO(date), "dd 'de' MMM, HH:mm", { locale: ptBR });
+  } catch {
+    return date;
+  }
+}
+
+type StepIcon = typeof Zap;
+
+interface MissionStep {
+  key: string;
+  label: string;
+  description: string;
+  icon: StepIcon;
+  date: string | null;
+}
+
+function stepIcon(status: string): StepIcon {
+  const s = status.toLowerCase();
+  if (s === "entregue" || s === "finalizado" || s === "cancelado") {
+    return CheckCircle2;
+  }
+  if (["em_transito", "saiu_entrega", "despachado"].includes(s)) {
+    return Truck;
+  }
+  if (s === "pronto_despacho") {
+    return Package;
+  }
+  return Zap;
+}
+
+// Timeline derivada dos eventos reais do rastreio (quando houver).
+function buildEventTimeline(shipment: UnifiedShipment): MissionStep[] {
+  return (shipment.events ?? [])
+    .map((ev) => ({
+      key: ev.id,
+      label: ev.statusLabel,
+      description: ev.description,
+      icon: stepIcon(ev.status),
+      date: ev.timestamp,
+    }))
+    .sort((a, b) => {
+      if (!a.date || !b.date) return 0;
+      return new Date(a.date).getTime() - new Date(b.date).getTime();
+    });
+}
+
+// Fallback honesto a partir do snapshot real da missão (sem datas fabricadas).
+function buildSnapshotTimeline(shipment: UnifiedShipment): MissionStep[] {
+  const steps: MissionStep[] = [];
+  steps.push({
+    key: "status",
+    label: "Status Atual",
+    description: shipment.statusLabel,
+    icon: stepIcon(shipment.status),
+    date: shipment.dataEfetiva,
+  });
+  if (shipment.dataEfetiva) {
+    steps.push({
+      key: "entrega",
+      label: "Entrega Efetivada",
+      description: "Missão concluída",
+      icon: CheckCircle2,
+      date: shipment.dataEfetiva,
+    });
+  }
+  if (shipment.previsao) {
+    steps.push({
+      key: "previsao",
+      label: "Previsão",
+      description: "Entrega estimada",
+      icon: Package,
+      date: shipment.previsao,
+    });
+  }
+  return steps;
+}
+
+export function MissionDetail({ shipment }: MissionDetailProps) {
+  const timeline = useMemo(() => {
+    const real = buildEventTimeline(shipment);
+    return real.length > 0 ? real : buildSnapshotTimeline(shipment);
+  }, [shipment]);
+  const isSnapshot = (shipment.events?.length ?? 0) === 0;
+
+  return (
+    <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+      {/* Overview Card */}
+      <div className="bg-white/5 border border-white/10 rounded-3xl p-6 backdrop-blur-xl relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 blur-3xl group-hover:bg-primary/10 transition-colors" />
+
+        <div className="flex justify-between items-start mb-6">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-inner">
+              {shipment.tipo === "entrega" ? (
+                <Package className="w-8 h-8 text-primary" />
+              ) : (
+                <Truck className="w-8 h-8 text-primary" />
+              )}
+            </div>
+            <div>
+              <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                Status de Operação
+              </p>
+              <h3 className="text-2xl font-black text-white italic tracking-tighter uppercase">
+                {shipment.statusLabel}
+              </h3>
+            </div>
+          </div>
+          <Badge
+            className={cn(
+              "h-8 px-4 font-black uppercase tracking-widest text-[10px]",
+              shipment.atrasado
+                ? "bg-destructive shadow-[0_0_20px_rgba(var(--destructive-rgb),0.4)]"
+                : "bg-success shadow-[0_0_20px_rgba(var(--success-rgb),0.4)]",
+            )}
+          >
+            {shipment.atrasado ? "CRÍTICO" : "NOMINAL"}
+          </Badge>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-black/40 p-4 rounded-2xl border border-white/5">
+            <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">
+              Previsão
+            </p>
+            <p className="text-sm font-black text-white">
+              {formatDate(shipment.previsao)}
+            </p>
+          </div>
+          <div className="bg-black/40 p-4 rounded-2xl border border-white/5">
+            <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">
+              Cód. Rastreio
+            </p>
+            <p className="text-sm font-black text-primary truncate">
+              {shipment.codigoRastreamento || "AGUARDANDO"}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Route Info */}
+      <div className="space-y-3">
+        <h4 className="text-[10px] font-black text-white/40 uppercase tracking-[0.4em] flex items-center gap-2">
+          <Navigation className="w-3 h-3 text-primary" /> Vetor de Destino
+        </h4>
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <MapPin className="w-3 h-3 text-primary" />
+              <p className="text-[10px] font-bold text-white/60 uppercase">
+                Destinatário
+              </p>
+            </div>
+            <p className="text-sm font-black text-white truncate uppercase italic">
+              {shipment.cliente || "CLIENTE FINAL"}
+            </p>
+            <p className="text-xs text-white/40 truncate">{shipment.destino}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Mission Timeline */}
+      <div className="space-y-4 pt-2">
+        <h4 className="text-[10px] font-black text-white/40 uppercase tracking-[0.4em] flex items-center gap-2">
+          <History className="w-3 h-3 text-primary" /> Linha do Tempo da Missão
+        </h4>
+        <div className="relative pl-8 space-y-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/5">
+          {timeline.map((item) => (
+            <div key={item.key} className="relative">
+              <div className="absolute -left-8 w-6 h-6 rounded-lg flex items-center justify-center z-10 border bg-primary border-white/20 shadow-[0_0_15px_rgba(var(--primary-rgb),0.4)]">
+                <item.icon className="w-3 h-3 text-white" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-black text-white uppercase tracking-tighter italic">
+                    {item.label}
+                  </p>
+                  {item.date && (
+                    <span className="text-[9px] font-bold text-white/40 uppercase">
+                      {formatDate(item.date)}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[10px] text-white/60 font-medium leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+        {isSnapshot && (
+          <p className="text-[9px] font-bold text-white/30 uppercase tracking-widest">
+            Snapshot da missão — histórico em tempo real será exibido quando
+            eventos disponíveis
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

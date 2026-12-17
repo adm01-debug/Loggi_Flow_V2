@@ -1,0 +1,193 @@
+import { format, formatDistanceToNow, parseISO, isValid } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+type DateInput = string | Date | null | undefined;
+type NumberInput = number | null | undefined;
+type StringInput = string | null | undefined;
+
+// ===== DATE FORMATTERS =====
+
+export function formatDate(
+  date: DateInput,
+  pattern: string = "dd/MM/yyyy",
+): string {
+  if (!date) return "-";
+  const parsed = typeof date === "string" ? parseISO(date) : date;
+  if (!isValid(parsed)) return "-";
+  return format(parsed, pattern, { locale: ptBR });
+}
+
+export function formatDateTime(date: DateInput): string {
+  return formatDate(date, "dd/MM/yyyy HH:mm");
+}
+
+export function formatRelativeTime(date: DateInput): string {
+  if (!date) return "-";
+  const parsed = typeof date === "string" ? parseISO(date) : date;
+  if (!isValid(parsed)) return "-";
+  return formatDistanceToNow(parsed, { addSuffix: true, locale: ptBR });
+}
+
+// ===== NUMBER FORMATTERS =====
+
+export function formatCurrency(value: NumberInput): string {
+  // NaN e Infinity precisam do mesmo traco do vazio: uma divisao por zero em
+  // qualquer KPI fazia o card mostrar "R$ NaN" para o usuario.
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "-";
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(value);
+}
+
+export function formatNumber(value: NumberInput, decimals: number = 0): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "-";
+  // Valor que arredonda para zero sai como zero sem sinal: o Intl devolvia
+  // "-0" para -0,4 com zero casas, e "-0" num indicador so confunde.
+  const fator = 10 ** decimals;
+  const arredondado = Math.round(value * fator) / fator;
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(arredondado === 0 ? 0 : value);
+}
+
+export function formatPercent(value: NumberInput): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "-";
+  return `${formatNumber(value, 1)}%`;
+}
+
+// ===== NUMBER PARSING =====
+
+// Parses a string/number into a number, tolerating BR ("1.250,00") and US
+// ("1,250.00") formats. Heuristic: the right-most separator is the decimal one.
+//
+// So com ponto o texto e ambiguo, e aqui ele vale dinheiro: `valor` da
+// importacao de conciliacao (src/lib/conciliacaoImport.ts) e preco de frete
+// (src/components/transportadoras/NormalizationMapping.tsx). O codigo antigo
+// deixava a string intacta, entao "1.250" virava 1,25 e "1.250.000" virava
+// 1,25 — erro de 1000x (e de 1.000.000x) silencioso, contra o que este proprio
+// comentario prometia. A regra agora e a do agrupamento estrito: so e milhar o
+// texto em que cada grupo depois de um ponto tem exatamente 3 digitos e o
+// primeiro tem 1 a 3 (`1.250`, `12.500`, `1.250.000`). Fora disso o ponto e
+// decimal (`1.25`, `1.2500`, `0.35`).
+// Ambiguidade que sobra, assumida de proposito: um arquivo em formato US com
+// exatamente 3 casas decimais e no maximo 3 digitos inteiros ("0.500") e lido
+// como 500. E raro em coluna de dinheiro (preco tem 2 casas) e o erro oposto
+// atingia qualquer valor com milhar, que num sistema brasileiro e o caso comum.
+const AGRUPAMENTO_MILHAR_BR = /^-?\d{1,3}(?:\.\d{3})+$/;
+
+export function parseLocaleNumber(input: unknown): number | null {
+  if (input === null || input === undefined) return null;
+  if (typeof input === "number") return Number.isFinite(input) ? input : null;
+  let s = String(input)
+    .trim()
+    .replace(/[^\d.,-]/g, "");
+  if (!s) return null;
+  const lastComma = s.lastIndexOf(",");
+  const lastDot = s.lastIndexOf(".");
+  if (lastComma > -1 && lastDot > -1) {
+    s =
+      lastComma > lastDot
+        ? s.replace(/\./g, "").replace(",", ".") // BR: dot=thousands, comma=decimal
+        : s.replace(/,/g, ""); // US: comma=thousands, dot=decimal
+  } else if (lastComma > -1) {
+    s = s.replace(/\./g, "").replace(",", "."); // only comma => decimal separator
+  } else if (AGRUPAMENTO_MILHAR_BR.test(s)) {
+    s = s.replace(/\./g, ""); // "1.250" / "1.250.000" => milhar BR
+  } // ponto decimal ou nenhum separador => segue como esta
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+// ===== DOCUMENT FORMATTERS =====
+
+export function formatCNPJ(value: StringInput): string {
+  if (!value) return "-";
+  const n = value.replace(/\D/g, "");
+  if (n.length !== 14) return value;
+  return n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+}
+
+export function formatCPF(value: StringInput): string {
+  if (!value) return "-";
+  const n = value.replace(/\D/g, "");
+  if (n.length !== 11) return value;
+  return n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+}
+
+export function formatPhone(value: StringInput): string {
+  if (!value) return "-";
+  const n = value.replace(/\D/g, "");
+  if (n.length === 11) return n.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+  if (n.length === 10) return n.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+  return value;
+}
+
+export function formatCEP(value: StringInput): string {
+  if (!value) return "-";
+  const n = value.replace(/\D/g, "");
+  if (n.length !== 8) return value;
+  return n.replace(/(\d{5})(\d{3})/, "$1-$2");
+}
+
+// ===== TEXT FORMATTERS =====
+
+export function truncate(text: StringInput, maxLength: number = 50): string {
+  if (!text) return "-";
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength)}...`;
+}
+
+export function capitalize(text: StringInput): string {
+  if (!text) return "-";
+  return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+}
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)+/g, "");
+}
+
+// ===== FILE SIZE =====
+
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  const k = 1024;
+  const sizes = ["B", "KB", "MB", "GB"];
+  const i = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(k)),
+    sizes.length - 1,
+  );
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+}
+
+// ===== DURATION =====
+
+export function formatDuration(minutes: number): string {
+  // Sem esta guarda, `NaN < 60` e false e o NaN caia no ramo de HORAS: a saida
+  // era "NaNh", mentindo tambem a unidade. E o minuto fracionario saia com
+  // ponto decimal ("1h 30.5min"), fora do pt-BR; agora arredonda.
+  if (!Number.isFinite(minutes)) return "-";
+  const total = Math.round(minutes);
+  if (total < 60) return `${total}min`;
+  const hours = Math.floor(total / 60);
+  const mins = total % 60;
+  return mins > 0 ? `${hours}h ${mins}min` : `${hours}h`;
+}
+
+export function formatHours(hours: number): string {
+  // Mesmo motivo de formatDuration: `NaN < 24` e false e a saida era "NaNd".
+  if (!Number.isFinite(hours)) return "-";
+  if (hours < 24) return `${formatNumber(hours, 1)}h`;
+  const days = Math.floor(hours / 24);
+  const h = hours % 24;
+  return h > 0 ? `${days}d ${formatNumber(h, 0)}h` : `${days}d`;
+}
