@@ -27,7 +27,7 @@ async function lerCoordenadas(
     Math.abs(la) > 90 ||
     Math.abs(lo) > 180
   ) {
-    throw new Error(
+    throw new RangeError(
       `coordenadas invalidas: lat=${String(lat)} lon=${String(lon)}`,
     );
   }
@@ -59,12 +59,21 @@ export const handler = async (req: Request): Promise<Response> => {
       status: 200,
     });
   } catch (error) {
+    // Coordenada fora da faixa e erro do chamador (422); o resto e falha
+    // nossa ou do provedor e nao deve ser rotulado como "pedido invalido".
+    if (error instanceof RangeError) {
+      log.warn("Weather lookup rejected:", { motivo: error.message });
+      return new Response(JSON.stringify({ error: "VALIDATION_FAILED" }), {
+        headers: { ...headers, "Content-Type": "application/json" },
+        status: 422,
+      });
+    }
     log.error("Weather lookup failed:", {
       error: error instanceof Error ? error.message : String(error),
     });
-    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
+    return new Response(JSON.stringify({ error: "UPSTREAM_ERROR" }), {
       headers: { ...headers, "Content-Type": "application/json" },
-      status: 400,
+      status: 502,
     });
   }
 };
