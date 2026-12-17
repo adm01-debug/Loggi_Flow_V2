@@ -1,0 +1,101 @@
+-- Runbook pós-deploy das edge functions (auditoria 2026-09-02) — projeto jvfhclubfpxrtrrazrgr
+-- Só comentários: colar este arquivo num SQL editor não executa nada.
+--
+-- As 5 functions fechadas rodam com verify_jwt = false e autenticam no código (_shared/auth.ts):
+--   resend-email, predict-delays-scheduled ......... header x-internal-secret (= env INTERNAL_FN_SECRET)
+--                                                     ou Bearer service_role. JWT de usuário NÃO passa.
+--   evolution-whatsapp, melhor-envio-api ........... Bearer de usuário logado ou service_role.
+--                                                     evolution-whatsapp exige papel admin ou user.
+--                                                     x-internal-secret e anon key NÃO passam.
+--   log-security-event ............................. Bearer de usuário logado ou service_role, MAIS
+--                                                     x-internal-secret — é o que permite gravar
+--                                                     severity = critical (SEG-06). anon key NÃO passa.
+-- Os crons mandam x-internal-secret lido do vault ('internal_fn_secret'); ele só autentica se a env
+-- INTERNAL_FN_SECRET das functions tiver o MESMO valor.
+--
+-- Regra: valor de segredo nunca vai para tela, chat, agente/MCP, commit ou log. Por isso NÃO rode
+-- `SELECT decrypted_secret ...` no SQL editor: o passo 2 copia o valor direto para um arquivo.
+--
+-- PASSO 0 — pré-requisitos, antes de qualquer deploy (recuperado da PR #98):
+--   0.1 Credencial: SUPABASE_ACCESS_TOKEN precisa existir e ser da conta dona do projeto. Sem ele o
+--       deploy morre em 401/403 e não adianta seguir.
+--     [ -n "$SUPABASE_ACCESS_TOKEN" ] && echo "token presente" || echo "FALTA token"
+--   0.2 CLI instalada e apontando para o projeto certo:
+--     supabase --version
+--     supabase projects list      # a lista tem de conter o ref usado neste runbook
+--   0.3 As 5 functions fechadas já existem lá:
+--     supabase functions list --project-ref jvfhclubfpxrtrrazrgr
+--     -> esperado: resend-email, predict-delays-scheduled, evolution-whatsapp, melhor-envio-api e
+--        log-security-event na lista. Faltou alguma => pare e investigue antes de publicar.
+--   0.4 Envs já setadas (o comando mostra só o NOME, nunca o valor):
+--     supabase secrets list --project-ref jvfhclubfpxrtrrazrgr
+--     -> esperado no mínimo: INTERNAL_FN_SECRET e as específicas de cada function (RESEND_API_KEY,
+--        EVOLUTION_API_URL, EVOLUTION_API_KEY, MELHOR_ENVIO_TOKEN). Env ausente não dá 401: a
+--        function responde 500/400 em runtime (fail-closed).
+--
+-- PASSO 1 — conferir o vault, sem mostrar valor (SQL editor do projeto, só leitura):
+--   SELECT name, length(decrypted_secret) AS tamanho FROM vault.decrypted_secrets
+--    WHERE name IN ('internal_fn_secret', 'project_url', 'anon_key');
+--   -> esperado: 3 linhas com tamanho > 0. Faltou 'internal_fn_secret' => pare e chame o dono.
+--
+-- PASSO 2 — copiar o segredo do vault para a env das functions (terminal do dono, na raiz do repo;
+-- DATABASE_URL = conexão postgres do projeto, SUPABASE_ACCESS_TOKEN = token sbp_ da conta dona):
+--   umask 077
+--   psql "$DATABASE_URL" -Atc "SELECT 'INTERNAL_FN_SECRET=' || decrypted_secret
+--     FROM vault.decrypted_secrets WHERE name = 'internal_fn_secret'" > ~/loggi-internal.env
+--   sh scripts/ops/set_missing_secrets.sh --env-file ~/loggi-internal.env           # deve listar só "+ INTERNAL_FN_SECRET"
+--   sh scripts/ops/set_missing_secrets.sh --env-file ~/loggi-internal.env --apply
+--
+-- PASSO 3 — publicar as functions. Só pelo workflow, nunca `supabase functions deploy` na mão:
+--   GitHub -> Actions -> "Deploy Edge Functions" -> Run workflow (campo "only" vazio = todas)
+--   ou: gh workflow run deploy-functions.yml          (uma só: -f only=resend-email)
+--   Exige o secret SUPABASE_ACCESS_TOKEN em Settings -> Secrets and variables -> Actions.
+--
+-- PASSO 4 — validar com request real:
+--   4.1 sem auth, as 5 devolvem 401 (as 3 de usuário têm rate limit: 429 = repetiu demais, espere 1 min):
+--     for fn in resend-email predict-delays-scheduled evolution-whatsapp melhor-envio-api log-security-event; do
+--       printf '%s ' "$fn"; curl -s -o /dev/null -w '%{http_code}\n' -X POST \
+--         "https://jvfhclubfpxrtrrazrgr.supabase.co/functions/v1/$fn"; done
+--   4.2 com o segredo, resend-email passa da auth (sem corpo ela não envia e-mail):
+--     sed 's/^INTERNAL_FN_SECRET=/x-internal-secret: /' ~/loggi-internal.env > ~/loggi-internal.hdr
+--     curl -s -o /dev/null -w '%{http_code}\n' -X POST -H @"$HOME/loggi-internal.hdr" \
+--       https://jvfhclubfpxrtrrazrgr.supabase.co/functions/v1/resend-email
+--     -> esperado: 500 (passou da auth e parou no corpo vazio). 401 = env diferente do vault, ou
+--        function ainda não publicada.
+--     Não repita esse teste em predict-delays-scheduled: com o segredo ela RODA a previsão de verdade.
+--   4.3 apagar os arquivos com o segredo:
+--     rm -f ~/loggi-internal.env ~/loggi-internal.hdr
+--   4.4 os crons pararam de tomar 401 (SQL editor, só leitura; olhar depois do próximo disparo, até 30 min):
+--     SELECT status_code, count(*) FROM net._http_response
+--      WHERE created > now() - interval '1 hour' GROUP BY 1 ORDER BY 1;
+--     -> esperado: nenhuma linha com status_code 401.
+--   4.5 as 3 de usuário passam da auth com um Bearer real (recuperado da PR #98; aqui pelo arquivo de
+--       header, nunca por variável de ambiente, que ficaria no histórico do shell):
+--     umask 077
+--     printf 'Authorization: Bearer %s\n' "<access token de um usuário logado>" > ~/loggi-jwt.hdr
+--     for fn in evolution-whatsapp melhor-envio-api log-security-event; do
+--       printf '%s ' "$fn"; curl -s -o /dev/null -w '%{http_code}\n' -X POST \
+--         -H @"$HOME/loggi-jwt.hdr" "https://jvfhclubfpxrtrrazrgr.supabase.co/functions/v1/$fn"; done
+--     rm -f ~/loggi-jwt.hdr
+--     -> esperado: qualquer código MENOS 401 (400/500 por corpo vazio já prova que a auth passou).
+--        401 aqui = token expirado ou inválido, gere outro. 429 = rate limit, espere 1 min.
+--   4.6 onde ver o erro: o CLI NÃO tem `supabase functions logs`. Use o Dashboard do projeto
+--       (Logs -> Edge Functions), filtre pelo nome da function, método POST e o intervalo do deploy.
+--
+-- ROLLBACK — se o deploy quebrou produção:
+-- - Deploy anterior: o Supabase mantém versões anteriores. Reverter = redeploy da versão boa. Pelo
+--   workflow, use o mesmo "Deploy Edge Functions" apontando `only` para a function afetada — mas o
+--   código que sobe é o do HEAD do branch, não uma versão anterior. Para reverter de verdade, faça
+--   checkout do commit anterior do index.ts afetado, suba em branch+PR, e rode o workflow. Não há
+--   comando nativo de rollback de function.
+-- - Secret errado: re-setar o valor CORRETO (mesmo fluxo do PASSO 2; só o nome que está errado é
+--   sobrescrito). Nunca apagar o secret sem ter o valor correto à mão — os crons param de autenticar.
+-- - Deploy quebrou produção: pare os crons afetados (cron.unschedule) até corrigir, para não gerar
+--   fila de erros. Os crons vivem na migration supabase/migrations/20260902120000_hardening_pos_auditoria.sql.
+--
+-- OPCIONAL (decisão do dono) — a service_role_key do vault é uma sb_secret de OUTRO projeto
+-- ("Unregistered API key"). Nenhum cron versionado no repo a usa (mandam anon_key + x-internal-secret).
+-- Para corrigir, o dono cola a chave do painel (Settings -> API) direto no SQL editor:
+--   SELECT vault.update_secret(
+--     (SELECT id FROM vault.secrets WHERE name='service_role_key'),
+--     '<service_role JWT ou sb_secret DESTE projeto>');

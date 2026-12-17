@@ -1,0 +1,348 @@
+import {
+  useCallback,
+  useEffect,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { NavigationContext } from "./navigationContext";
+import { recentPagesStorageKey } from "./recentPagesStorage";
+import { getDeclaredParent } from "./routeParents";
+import { rotuloDaRota } from "@/lib/routes";
+import { tentarSair } from "@/lib/guardaSaida";
+import type { VisitedPage, NavigationContextValue } from "./navigationContext";
+import {
+  registrarEventoNavegacao,
+  type OrigemVoltar,
+} from "@/lib/telemetriaNavegacao";
+import { useTelemetriaAcoes } from "@/hooks/analytics/useTelemetriaAcoes";
+// Etapa 001/005 do plano de UX: o mapa de rotulos que vivia aqui era uma das
+// tres copias que divergiam entre si. A fonte unica agora e `src/lib/routes.ts`.
+
+const MAX_RECENT = 12;
+
+
+export type NavigationDirection = 'forward' | 'back' | 'none';
+
+
+
+/**
+ * Fonte única da navegacao (etapa 013 do PLANO_UX_NAVEGACAO_200_ETAPAS).
+ * Antes cada uma das 7 superficies chamava `useNavigationHistory()` e ficava
+ * com a sua propria pilha e o seu proprio `directionRef` — uma navegacao
+ * gerava ate 7 registros (etapa 014). Aqui a pilha, o historico recente e o
+ * `goBack` vivem em um lugar so, montado em App.tsx.
+ */
+export function NavigationProvider({ children }: { children: ReactNode }) {
+  useTelemetriaAcoes();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const storageKey = recentPagesStorageKey(user?.id);
+  const [recentPages, setRecentPages] = useLocalStorage<VisitedPage[]>(
+    storageKey,
+    [],
+  );
+
+  // Etapa 050: ao trocar de usuario (ou sair), a lista em memoria passa a ser a
+  // do novo usuario. A do usuario anterior continua na chave dele, sem vazar.
+  const lastStorageKeyRef = useRef(storageKey);
+  useEffect(() => {
+    if (lastStorageKeyRef.current === storageKey) return;
+    lastStorageKeyRef.current = storageKey;
+    let stored: VisitedPage[] = [];
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      stored = raw ? (JSON.parse(raw) as VisitedPage[]) : [];
+    } catch {
+      stored = [];
+    }
+    setRecentPages(stored);
+  }, [storageKey, setRecentPages]);
+  const [historyStack, setHistoryStack] = useState<string[]>([]);
+  // Etapa 134: pilha de avanco. O `navigate(1)` cru nunca sabia se havia para
+  // onde ir (deep link, troca por link depois de voltar). Aqui o caminho que o
+  // Voltar deixou e guardado e consumido pelo Alt+->.
+  const [forwardStack, setForwardStack] = useState<string[]>([]);
+  const forwardStackRef = useRef<string[]>([]);
+  const avancandoRef = useRef(false);
+  const prevPathRef = useRef(location.pathname);
+  // Etapa 033: a pilha de avanco precisa do endereco inteiro. Guardar so o
+  // pathname fazia o Avancar devolver a tela sem o filtro que o Voltar tinha
+  // deixado para tras.
+  const prevFullPathRef = useRef(location.pathname + location.search);
+  const historyStackRef = useRef<string[]>(historyStack);
+  // A direcao e publicada em estado: ler ref durante o render e proibido pelo
+  // React Compiler. A ref continua decidindo o back antes do setState.
+  const [direction, setDirection] = useState<NavigationDirection>("none");
+
+  useEffect(() => {
+    historyStackRef.current = historyStack;
+  }, [historyStack]);
+
+  useEffect(() => {
+    forwardStackRef.current = forwardStack;
+  }, [forwardStack]);
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+    const currentFullPath = location.pathname + location.search;
+
+    // Skip auth pages
+    if (currentPath === "/auth" || currentPath === "/reset-password") return;
+
+    const label =
+      rotuloDaRota(currentPath);
+
+    // Detect navigation direction by comparing with the stack. A comparacao
+    // usa `prevPathRef` antes de qualquer setState: dentro do updater do
+    // setHistoryStack o React pode chamar a funcao duas vezes (StrictMode),
+    // e ler a ref la dentro dava "none" na primeira navegacao.
+    const stack = historyStackRef.current;
+    const isGoingBack =
+      stack.length > 1 && stack[stack.length - 2] === currentPath;
+    let nextDirection: NavigationDirection = "none";
+    if (isGoingBack) nextDirection = "back";
+    else if (prevPathRef.current !== currentPath) nextDirection = "forward";
+
+    setHistoryStack((prev) => {
+      if (isGoingBack) return prev.slice(0, -1);
+      // Avoid adding the same path multiple times in a row
+      if (prev[prev.length - 1] === currentPath) return prev;
+      return [...prev, currentPath];
+    });
+
+    // O caminho que esta sendo deixado entra na pilha de avanco; qualquer
+    // navegacao nova (link, menu, atalho) descarta o ramo que ficou para tras.
+    if (isGoingBack) {
+      const saindo = prevFullPathRef.current;
+      setForwardStack((prev) => [...prev, saindo]);
+    } else if (avancandoRef.current) {
+      avancandoRef.current = false;
+      setForwardStack((prev) => prev.slice(0, -1));
+    } else if (prevPathRef.current !== currentPath) {
+      setForwardStack([]);
+    }
+    setDirection(nextDirection);
+
+    setRecentPages((prev) => {
+      const filtered = prev.filter((p) => p.path !== currentPath);
+      const newEntry: VisitedPage = {
+        path: currentPath,
+        label,
+        timestamp: Date.now(),
+      };
+      return [newEntry, ...filtered].slice(0, MAX_RECENT);
+    });
+
+    // Etapa 196: a navegacao saiu de security_events. O painel de seguranca
+    // mostrava os 200 ultimos registros e o `page_view` empurrava os eventos
+    // reais para fora da tela; aqui a tela vira evento em telemetry_logs.
+    if (user?.id) {
+      registrarEventoNavegacao(
+        { tipo: "tela", rota: currentPath, rotulo: label },
+        user.id,
+      ).catch(() => undefined);
+    }
+
+    prevPathRef.current = currentPath;
+    prevFullPathRef.current = currentFullPath;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, user?.id]);
+
+  const getPageLabel = useCallback((path: string) => {
+    return rotuloDaRota(path);
+  }, []);
+
+  // Etapas 022 e 026: a pilha interna do app decide o destino do Voltar.
+  // Sem entrada anterior, cai no pai da rota atual (registro de rotas) ou "/".
+  // `window.history.length > 2` nunca mais e criterio: ele conta a sessao
+  // inteira do navegador, nao a navegacao dentro do app.
+  const goBack = useCallback(
+    (origem: OrigemVoltar = "cabecalho") => {
+      const previous = historyStack[historyStack.length - 2];
+      const destino = previous ?? getFallbackPath(location.pathname);
+      const sair = () => {
+        if (user?.id) {
+          registrarEventoNavegacao(
+            { tipo: "voltar", rota: location.pathname, destino, origem },
+            user.id,
+          ).catch(() => undefined);
+        }
+        if (previous) {
+          navigate(-1);
+          return;
+        }
+        navigate(getFallbackPath(location.pathname));
+      };
+      // Etapa 075: formulario sujo retem a saida ate o usuario confirmar.
+      if (!tentarSair(sair)) return;
+      sair();
+    },
+    [historyStack, location.pathname, navigate, user],
+  );
+
+  // Etapa 134: Alt+-> vai para o caminho que o Voltar deixou e nunca dispara
+  // sem destino.
+  const goForward = useCallback(() => {
+    const alvo = forwardStackRef.current[forwardStackRef.current.length - 1];
+    if (!alvo) return;
+    avancandoRef.current = true;
+    navigate(alvo);
+  }, [navigate]);
+
+  // Etapa 025: o Voltar anuncia o destino. Sem pilha (link direto, recarga) o
+  // destino e o pai declarado da rota, nao "Início".
+  const backTargetLabel = useMemo(() => {
+    const previous = historyStack[historyStack.length - 2];
+    const target = previous ?? getFallbackPath(location.pathname);
+    const page = recentPages.find((p) => p.path === target);
+    return page?.label ?? getPageLabel(target);
+  }, [historyStack, location.pathname, recentPages, getPageLabel]);
+
+  const value = useMemo<NavigationContextValue>(
+    () => ({
+      recentPages,
+      backTargetLabel,
+      currentLabel: getPageLabel(location.pathname),
+      direction,
+      getPageLabel,
+      goBack,
+      canGoBack: historyStack.length > 1 || location.pathname !== "/",
+      goForward,
+      canGoForward: forwardStack.length > 0,
+    }),
+    [
+      recentPages,
+      backTargetLabel,
+      getPageLabel,
+      location.pathname,
+      direction,
+      goBack,
+      goForward,
+      historyStack.length,
+      forwardStack.length,
+    ],
+  );
+
+  return (
+    <NavigationContext.Provider value={value}>
+      {children}
+    </NavigationContext.Provider>
+  );
+}
+
+/**
+ * Pai da rota atual, usado pelo Voltar quando nao ha entrada na pilha.
+ * Ex.: /rastreamento/abc/xyz -> /rastreamento/abc -> /rastreamento -> /
+ */
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function getFallbackPath(pathname: string): string {
+  // Etapa 032: pai declarado vence a heuristica de segmento.
+  const declared = getDeclaredParent(pathname);
+  if (declared) return declared;
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments.length <= 1) return "/";
+  return `/${segments.slice(0, -1).join("/")}`;
+}
+
+/**
+ * Consome a navegacao do provider. Fora do provider (ex.: testes isolados de
+ * componente) monta uma instancia local, para nenhum consumidor quebrar.
+ */
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useNavigationHistory(): NavigationContextValue {
+  const ctx = useContext(NavigationContext);
+  // Etapa 016: fica no hook publico para valer com ou sem provider — o
+  // NavigationProvider (PR #696) nao conhece o titulo da aba.
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname === "/auth" || pathname === "/reset-password") return;
+    const label =
+      rotuloDaRota(pathname);
+    document.title = `${label} · LogiFlow`;
+  }, [pathname]);
+  if (ctx) return ctx;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useStandaloneNavigation();
+}
+
+function useStandaloneNavigation(): NavigationContextValue {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [recentPages] = useState<VisitedPage[]>([]);
+  const [stack, setStack] = useState<string[]>([]);
+  const prevRef = useRef(location.pathname);
+  const stackRef = useRef<string[]>(stack);
+
+  useEffect(() => {
+    stackRef.current = stack;
+  }, [stack]);
+  const [direction, setDirection] = useState<NavigationDirection>("none");
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+    const isGoingBack =
+      stackRef.current.length > 1 &&
+      stackRef.current[stackRef.current.length - 2] === currentPath;
+    setStack((prev) => {
+      if (isGoingBack) return prev.slice(0, -1);
+      if (prev[prev.length - 1] === currentPath) return prev;
+      return [...prev, currentPath];
+    });
+    let nextDirection: NavigationDirection = "none";
+    if (isGoingBack) nextDirection = "back";
+    else if (prevRef.current !== currentPath) nextDirection = "forward";
+    setDirection(nextDirection);
+    prevRef.current = currentPath;
+  }, [location.pathname]);
+
+  const getPageLabel = useCallback(
+    (path: string) =>
+      rotuloDaRota(path),
+    [],
+  );
+
+  // Etapa 194: sem provider o destino e o pai declarado e a origem vem de quem chamou.
+  const goBack = useCallback(
+    (origem: OrigemVoltar = "cabecalho") => {
+      const previous = stack[stack.length - 2];
+      const destino = previous ?? getFallbackPath(location.pathname);
+      if (user?.id) {
+        registrarEventoNavegacao(
+          { tipo: "voltar", rota: location.pathname, destino, origem },
+          user.id,
+        ).catch(() => undefined);
+      }
+      if (previous) navigate(-1);
+      else navigate(getFallbackPath(location.pathname));
+    },
+    [stack, location.pathname, navigate, user],
+  );
+
+  const backTargetLabel = getPageLabel(
+    stack[stack.length - 2] ?? getFallbackPath(location.pathname),
+  );
+
+  return {
+    recentPages,
+    backTargetLabel,
+    currentLabel: getPageLabel(location.pathname),
+    direction,
+    getPageLabel,
+    goBack,
+    canGoBack: stack.length > 1 || location.pathname !== "/",
+    // Sem o provider nao existe pilha de avanco montada: o atalho fica inativo
+    // em vez de chamar `navigate(1)` no escuro.
+    goForward: () => {},
+    canGoForward: false,
+  };
+}

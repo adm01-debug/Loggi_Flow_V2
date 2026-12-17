@@ -1,0 +1,227 @@
+openapi: 3.1.0
+info:
+  title: LogiFlow Edge Functions API
+  description: |
+    Documentação OpenAPI de 35 das 43 Edge Functions do LogiFlow (contagem medida em
+    2026-12-02 com `ls -d supabase/functions/*/ | grep -v _shared | wc -l`). As 8 sem entrada
+    aqui se dividem em dois casos, medidos em 2026-12-02 por grep de chamador em `src/`:
+    - **agendadas, sem chamador no front** (cron): accuracy-meta-monitor, db-health-snapshot,
+      db-health-weekly-report, db-regression-monitor, predict-delays-scheduled.
+    - **ainda não documentadas, apesar de alcançáveis pelo cliente** — não são internas:
+      push-send (`src/hooks/notifications/usePushNotifications.tsx:26,256`),
+      accuracy-weekly-digest (`src/components/predictions/DigestPreviewPanel.tsx:32`) e
+      secure-store, que a própria tela de documentação do app publica como rota
+      (`src/pages/APIDocumentation.tsx:106-108`). Documentar as três é dívida desta spec.
+    Base URL: `https://<project-ref>.functions.supabase.co/functions/v1`
+    Todas as rotas requerem header `apikey: <VITE_SUPABASE_PUBLISHABLE_KEY>`.
+    Rotas marcadas com `verify_jwt=true` requerem também `Authorization: Bearer <JWT>`.
+  version: 1.0.0
+  contact:
+    name: LogiFlow Engineering
+
+servers:
+  - url: https://jvfhclubfpxrtrrazrgr.supabase.co/functions/v1
+    description: Produção
+
+security:
+  - ApiKey: []
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: apikey
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    RateLimited:
+      description: Rate limit excedido
+      content:
+        application/json:
+          schema: { type: object, properties: { error: { type: string } } }
+    Unauthorized:
+      description: Autenticação inválida ou ausente
+    BadRequest:
+      description: Payload inválido (contract validation)
+  schemas:
+    Ok:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: object }
+    Err:
+      type: object
+      properties:
+        error: { type: string }
+
+paths:
+  # ============ HEALTH & OBSERVABILITY ============
+  /health:
+    get:
+      summary: Health check público
+      security: [{ ApiKey: [] }]
+      responses:
+        '200': { description: OK }
+  /health-check:
+    get:
+      summary: Deep health check
+      security: [{ ApiKey: [] }]
+      responses: { '200': { description: OK } }
+  /webhook-status:
+    post:
+      summary: Status agregado de webhooks
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+
+  # ============ AUTH & SECURITY ============
+  /validate-login:
+    post:
+      summary: Valida credenciais e emite eventos
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' } }
+  /log-login-attempt:
+    post:
+      summary: Registra tentativa de login (sucesso/falha)
+      responses: { '200': { description: OK } }
+  /log-security-event:
+    post:
+      summary: Log de eventos de segurança
+      responses: { '200': { description: OK } }
+  /new-device-alert:
+    post:
+      summary: Alerta de novo dispositivo (email via Resend)
+      responses: { '200': { description: OK } }
+  /send-password-reset:
+    post:
+      summary: Envia email de reset de senha
+      responses: { '200': { description: OK } }
+  /check-password-breach:
+    post:
+      summary: Checa vazamento HIBP k-anonymity
+      responses: { '200': { description: OK } }
+  /check-rate-limit:
+    post:
+      summary: Consulta rate limit (tabela `rate_limit_logs` no Postgres; o Upstash Redis é usado só por `_shared/redis.ts`)
+      responses: { '200': { description: OK }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /lgpd-erase-user:
+    post:
+      summary: LGPD — anonimização/erase de usuário
+      security: [{ ApiKey: [], BearerAuth: [] }]
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+
+  # ============ AI / ML ============
+  /ai-logistics-assistant:
+    post:
+      summary: Assistente logístico (Google Gemini via `generativelanguage.googleapis.com`, `GOOGLE_API_KEY`)
+      security: [{ ApiKey: [], BearerAuth: [] }]
+      responses: { '200': { description: OK } }
+  /predict-delays:
+    post:
+      summary: Predição de atrasos por entrega
+      security: [{ ApiKey: [], BearerAuth: [] }]
+      responses: { '200': { description: OK } }
+  /smart-carrier-selection:
+    post:
+      summary: Seleção inteligente de transportadora
+      security: [{ ApiKey: [], BearerAuth: [] }]
+      responses: { '200': { description: OK } }
+  /ocr-receipt-processor:
+    post:
+      summary: Registra comprovante para revisão manual — OCR automático NÃO implementado (a resposta traz `implemented=false`)
+      responses: { '200': { description: OK } }
+
+  # ============ CARRIERS ============
+  /lalamove-api:
+    post:
+      summary: Proxy autenticado Lalamove
+      responses: { '200': { description: OK } }
+  /lalamove-tracking:
+    post:
+      summary: Rastreamento realtime Lalamove
+      responses: { '200': { description: OK } }
+  /lalamove-webhook:
+    post:
+      summary: Webhook Lalamove (HMAC)
+      security: []
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /rodonaves-api:
+    post:
+      summary: Proxy Rodonaves (cotação/rastreio)
+      responses: { '200': { description: OK } }
+  /rodonaves-webhook:
+    post:
+      summary: Webhook Rodonaves (HMAC)
+      security: []
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /melhor-envio-api:
+    post:
+      summary: Proxy Melhor Envio (34 acoes; medido em 2026-12-02 com `grep -oE 'case "[a-zA-Z]+"' supabase/functions/melhor-envio-api/index.ts | wc -l`)
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /carrier-webhook-receiver:
+    post:
+      summary: Webhook genérico multi-transportadora (HMAC `x-webhook-signature`/`CARRIER_WEBHOOK_SECRET`)
+      security: []
+      responses: { '200': { description: OK } }
+  /normalize-freight-response:
+    post:
+      summary: Normaliza respostas heterogêneas de fretes
+      responses: { '200': { description: OK } }
+
+  # ============ INTEGRATIONS ============
+  /bitrix24-integration:
+    post:
+      summary: Sync bidirecional com Bitrix24 CRM
+      responses: { '200': { description: OK } }
+  /whatsapp-notification:
+    post:
+      summary: Notificação WhatsApp via Evolution API (saída; exige JWT de usuário ou service_role)
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /evolution-whatsapp:
+    post:
+      summary: Gestão/envio Evolution API WhatsApp — NÃO é webhook público; exige papel `admin` ou `user`
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' }, '403': { description: Papel insuficiente } }
+  /resend-email:
+    post:
+      summary: Envio transacional (Resend) — só chamada interna, com Bearer service_role ou header `x-internal-secret`
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /external-db-bridge:
+    post:
+      summary: Ponte para Supabase externo (catálogo)
+      responses: { '200': { description: OK } }
+  /geocode-address:
+    post:
+      summary: Geocoding via OpenStreetMap/Nominatim (normalização por ViaCEP, fallback Photon) — sem Mapbox e sem token
+      responses: { '200': { description: OK } }
+  /get-weather-data:
+    post:
+      summary: Dados meteorológicos por rota
+      responses: { '200': { description: OK } }
+
+  # ============ NEXUS / TELEMETRY ============
+  /nexus-webhook-receiver:
+    post:
+      summary: Ingestão tática Nexus (HMAC)
+      security: []
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /nexus-auto-healing:
+    post:
+      summary: Rotinas de auto-cura Nexus
+      responses: { '200': { description: OK } }
+  /ingest-biosync:
+    post:
+      summary: Telemetria biométrica motoristas
+      responses: { '200': { description: OK } }
+  /execute-protocol:
+    post:
+      summary: Executa protocolo tático em veículo
+      security: [{ ApiKey: [], BearerAuth: [] }]
+      responses: { '200': { description: OK } }
+
+  # ============ REPORTS ============
+  /scheduled-reports:
+    post:
+      summary: Geração/agendamento de relatórios
+      security: [{ ApiKey: [], BearerAuth: [] }]
+      responses: { '200': { description: OK } }
