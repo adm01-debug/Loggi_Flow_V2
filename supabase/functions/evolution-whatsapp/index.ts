@@ -261,14 +261,17 @@ export const handler = async (req: Request): Promise<Response> => {
         });
       }
 
+      // Etapa 048: acao fora da lista e erro do cliente no campo `action`, e
+      // 422 diz isso; 400 generico obrigava o front a adivinhar qual campo.
       default:
         return new Response(
           JSON.stringify({
             success: false,
             error: `Ação desconhecida: ${action}`,
+            fields: [{ path: "action", message: "acao nao suportada" }],
           }),
           {
-            status: 400,
+            status: 422,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           },
         );
