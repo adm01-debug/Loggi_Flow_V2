@@ -13,7 +13,7 @@ import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   try {

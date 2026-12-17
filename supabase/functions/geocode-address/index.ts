@@ -152,7 +152,7 @@ export function validarEndereco(bruto: unknown): ResultadoEndereco {
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   const json = (body: unknown, status = 200) =>

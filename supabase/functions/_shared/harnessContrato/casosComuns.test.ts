@@ -59,8 +59,10 @@ for (const entrada of HANDLERS) {
       res.status !== 500,
       `${entrada.nome} respondeu 500 para JSON invalido: ${res.texto.slice(0, 200)}`,
     );
+    // 400/401/422 = contrato recusou o corpo. 503 = funcao de diagnostico
+    // (health) sem banco no processo de teste. O que nao pode e 500.
     assert(
-      [400, 401, 422].includes(res.status),
+      [400, 401, 422, 503].includes(res.status),
       `${entrada.nome} com status inesperado ${res.status}`,
     );
   });
