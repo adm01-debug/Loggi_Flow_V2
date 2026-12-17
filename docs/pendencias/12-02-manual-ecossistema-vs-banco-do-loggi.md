@@ -50,10 +50,16 @@ a rotina". A rotina existe: `supabase/functions/freight-quote-for-gifts/index.ts
 ### 2.3 ALTA — `compra.coleta_autorizada` (evento 18): meio pronto, e o manual diz zero
 
 O consumidor existe (`public.loggi_planejar_coleta_autorizada`, criado em
-`supabase/migrations/20261215170000_coleta_autorizada_consumidor.sql:20`), mas **o despachante ao vivo
-não tem ramo para esse tipo**: o evento cai no `else return false` e fica com `processado_em` nulo
-para sempre. O cabeçalho daquela migration afirma o contrário. Corrigido (escrito, **não aplicado**)
-em `supabase/migrations/20261217040000_inbox_despacha_coleta_autorizada.sql`.
+`supabase/migrations/20261215170000_coleta_autorizada_consumidor.sql:20`). Quando esta ficha foi escrita,
+o despachante ao vivo não tinha ramo para esse tipo — o evento caía no `else return false` e ficava com
+`processado_em` nulo para sempre.
+
+**Resolvido em 2026-12-18**: o ramo foi escrito em
+`supabase/migrations/20261217040000_inbox_despacha_coleta_autorizada.sql:52-53` (que existe em `main`) e
+foi preservado na recriação do despachante em
+`supabase/migrations/20261218130000_entrada_entregas_coletas.sql`, que acrescenta as entradas
+`pedido.aprovado` e `compra.emitida`. O que continua pendente do lado do manual é ele reconhecer que o
+evento 18 tem consumidor ligado.
 
 ### 2.4 ALTA — o Loggi quebra duas fronteiras que o próprio manual impõe
 
