@@ -56,6 +56,9 @@ Nenhuma página sem rota: os 23 arquivos de `src/pages/**` ausentes de
 
 ## Tabela — os 69 órfãos
 
+> Desfecho de cada linha: os 30 **C** foram removidos (PR #1181), o único **A**
+> foi ligado (PR #1183, aberta) e os 38 **B**/**D** seguem como relatório.
+
 | arquivo                                                     | cat | evidência                                                                                                                                                                                                                                                                          | destino                                                                                         |
 | ----------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `src/hooks/integrations/useExternalDbBridge.tsx` (37L)      | A   | hook pronto para a edge external-db-bridge (existe em supabase/functions/external-db-bridge) e nenhuma tela o chama; docs/pendencias/05-10-external-db-bridge.md item 3 registra explicitamente "decisao do dono: ligar useExternalDbBridge a uma tela ou remover function + hook" | BLOQUEADO — decisao do dono (AGENTS.md: arquitetura/infra e seguranca nao se decidem no agente) |
@@ -130,7 +133,7 @@ Nenhuma página sem rota: os 23 arquivos de `src/pages/**` ausentes de
 
 ## O que foi feito
 
-### LIGADO — validação de cadastro (PR #1178)
+### LIGADO — validação de cadastro (PRs #1178 e #1182)
 
 Não é um dos 69 (o arquivo é alcançável pelos formatadores), mas é o mesmo
 defeito no nível de símbolo e o de maior efeito: `clienteSchema`,
@@ -146,25 +149,69 @@ quando falha. Cadastro novo usa o schema inteiro; a edição usa só as regras d
 formato (`schema.pick`), para registro antigo com endereço curto no banco seguir
 editável.
 
+`entregaSchema` fechou a quarta tela na PR #1182: o botão Criar de Envios só
+conferia se o endereço estava vazio, então "Rua A" virava entrega. Cliente e
+transportadora seguem opcionais — os selects guardam `""` e `semSelecaoVazia`
+troca por `undefined` antes da conferência, senão o `.uuid()` do schema passaria
+a exigir os dois.
+
 `transportadoraSchema` ficou de fora de propósito: seus campos (`nome`, `email`,
 `telefone`, `uf`, `website`) não existem no formulário real
 (`src/pages/TransportadorasForm.schema.ts` usa `razao_social`, `email_comercial`,
 `whatsapp_operacional`), então ligá-lo exigiria reescrever o schema — é
 duplicata, não feature perdida.
 
-### BLOQUEADO — `useExternalDbBridge`
+### LIGADO — `useExternalDbBridge` (PR #1183, aguardando o dono)
 
-Único item **A** da tabela. A edge `external-db-bridge` existe e o hook está
-pronto, mas nenhuma tela o chama. `docs/pendencias/05-10-external-db-bridge.md`
-registra o item 3 como decisão do dono: _"ligar `useExternalDbBridge` a uma tela
-ou remover function + hook"_. A função roda consulta privilegiada no banco de um
-terceiro com a service key dele; inventar uma tela para ela é decisão de
-arquitetura e de exposição de dado, que o `AGENTS.md` manda trazer ao dono.
+Único item **A** da tabela, e o primeiro registro deste documento o deixou como
+BLOQUEADO. Em seguida ele foi **ligado**: a tela
+`src/pages/admin/BancoExterno.tsx` faz consulta de leitura pela ponte, com rota
+`/admin/banco-externo` (`src/lib/routes.ts`, `requiresAdmin: true`), alvo
+`AdminBancoExterno` em `src/lib/rotasComElemento.ts` e entrada "Banco Externo"
+em `adminItems` (`src/components/layout/menuSections.ts`), com os estados de
+carregando, erro e vazio.
 
-### Só relatório — B, C e D
+No caminho apareceram dois defeitos que a falta de consumidor escondia: o hook
+mandava `operation` onde a function exige `action`
+(`supabase/functions/external-db-bridge/index.ts`, `requireEnum(body, "action", ...)`)
+e `filters` como objeto onde ela exige array de `{column, operator, value}`.
+Qualquer chamada voltaria 422. O hook agora segue o contrato e expõe o `message`
+do corpo do erro, que `functions.invoke` resume como "non-2xx status code".
 
-68 itens. O pedido do dono é explícito: _"B, C e D só entram no relatório: não
-delete, não refatore, não renomeie nada."_ Nada foi tocado neles.
+A PR **fica aberta**: escolher entre ligar e remover a ponte com o banco de um
+terceiro é decisão de arquitetura, que o `AGENTS.md` manda trazer ao dono. A
+função já exigia papel admin e allowlist fail-closed desde 2026-12-02, e a PR não
+toca function, migration nem secret. O que ainda depende do dono são os secrets
+`EXTERNAL_DB_ALLOWED_TABLES` e `EXTERNAL_DB_ALLOWED_RPCS`: vazios, a ponte nega
+tudo e a tela mostra "nenhuma tabela é permitida".
+
+### C — os 30 itens mortos saíram (PR #1181)
+
+O primeiro registro deste documento dizia que B, C e D só entrariam no relatório.
+Depois o dono aprovou apagar em bloco os **30 itens C**: 24 barris `index.ts` que
+nenhum arquivo importa, 2 wrappers de query/mutation que nenhuma tela adotou, 3
+reexports no front de regras que só rodam na edge e 1 barril de hooks. São os
+mesmos itens **UI-Morto-06** da auditoria de 2026-12-05, que seguiam no repo 12
+dias depois. Dois arquivos vivos perderam só as linhas de reexport do que saiu
+(`src/hooks/index.ts` e `src/lib/rodonaves/index.ts`).
+
+### Só relatório — B e D
+
+38 itens (20 B + 18 D). Nada foi tocado neles: _"B, C e D só entram no
+relatório: não delete, não refatore, não renomeie nada."_
+
+### Re-scan depois dos itens tratados
+
+```
+node .orfaos/scan.mjs
+{ "srcFilesAll": 1374, "srcTestFiles": 474, "srcProdFiles": 899,
+  "reachableProd": 831, "orphans": 68 }
+```
+
+`useExternalDbBridge.tsx` saiu da lista de órfãos e a tela nova
+(`src/pages/admin/BancoExterno.tsx`) nasceu alcançável — nenhum item **A** ligado
+continua órfão. O re-scan rodou **antes** do merge da remoção dos 30 C, então o
+total de produção ainda os inclui.
 
 ## Não verificado
 
@@ -172,8 +219,11 @@ delete, não refatore, não renomeie nada."_ Nada foi tocado neles.
   (`git rev-parse --is-shallow-repository` = `true`, 50 commits), então
   `git log --diff-filter=A` atribui todos ao commit mais antigo disponível.
   A origem usada aqui é a auditoria de 2026-12-05, não o histórico.
-- **Comportamento em navegador**: nenhum navegador nesta sessão. A prova da PR
-  #1178 é teste de componente com o cliente Supabase dublado.
+- **Comportamento em navegador**: nenhum navegador nesta sessão. A prova das PRs
+  #1178, #1182 e #1183 é teste de componente com o cliente Supabase dublado.
+- **RLS das tabelas tocadas**: o MCP do banco oficial
+  (`SUPABASE - LOGGI FLOW V2 - MCP`) não está nesta sessão, então nenhuma policy
+  foi conferida ao vivo. Nenhuma das PRs muda acesso a banco.
 - **Valor dos secrets `EXTERNAL_DB_ALLOWED_*` em produção** (herdado de
   `docs/pendencias/05-10-external-db-bridge.md`).
 
