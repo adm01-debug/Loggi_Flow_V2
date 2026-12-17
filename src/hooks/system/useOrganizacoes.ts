@@ -137,3 +137,32 @@ export function useCriarOrganizacao() {
     onError: (e: Error) => toast.error(textoDeFalha("criar a organização", e)),
   });
 }
+
+/**
+ * Só funciona com a policy "Admins can update any profile" (migration
+ * 20261217030000): sem ela a gravação volta vazia, sem erro, e a tela mostraria
+ * "salvo" mentindo. Por isso o erro de "nenhuma linha" existe.
+ */
+export function useVincularPerfilAOrganizacao() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (p: { perfilId: string; organizacaoId: string }) => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ organization_id: p.organizacaoId })
+        .eq("id", p.perfilId)
+        .select("id");
+      if (error) throw error;
+      if (!data || data.length === 0)
+        throw new Error(
+          "Nenhum perfil foi alterado. Sua conta precisa do papel admin.",
+        );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["organizacoes"] });
+    },
+    onError: (e: Error) =>
+      toast.error(textoDeFalha("vincular o perfil à organização", e)),
+  });
+}

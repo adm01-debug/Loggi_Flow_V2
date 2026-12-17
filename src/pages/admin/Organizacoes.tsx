@@ -16,12 +16,21 @@ import {
   type ResponsiveColumn,
 } from "@/components/common/ResponsiveTable";
 import { EmptyState } from "@/components/common/EmptyState";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
 import { descreverFalha } from "@/lib/mensagensErro";
 import { formatDateTime } from "@/lib/formatters";
 import {
   slugDoNome,
   useCriarOrganizacao,
   useOrganizacoes,
+  useVincularPerfilAOrganizacao,
   type Organizacao,
   type UsuarioSemOrganizacao,
 } from "@/hooks/system/useOrganizacoes";
@@ -57,6 +66,61 @@ const COLUNAS: ResponsiveColumn<Organizacao>[] = [
   },
 ];
 
+/** Um seletor por linha: escolher já grava, então o texto do botão diz o que foi feito. */
+function VincularOrganizacao({ perfil }: { perfil: UsuarioSemOrganizacao }) {
+  const { data } = useOrganizacoes();
+  const organizacoes = data?.organizacoes ?? [];
+  const vincular = useVincularPerfilAOrganizacao();
+  const [salvo, setSalvo] = useState<string | null>(null);
+
+  if (organizacoes.length === 0) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        Crie uma organização acima
+      </span>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Select
+        value={salvo ?? ""}
+        disabled={vincular.isPending}
+        onValueChange={(id) =>
+          vincular.mutate(
+            { perfilId: perfil.id, organizacaoId: id },
+            {
+              onSuccess: () => {
+                setSalvo(id);
+                toast.success(
+                  `${perfil.nome ?? "Perfil"} ligado a ${organizacoes.find((o) => o.id === id)?.nome ?? "organização"}`,
+                );
+              },
+            },
+          )
+        }
+      >
+        <SelectTrigger
+          className="h-8 w-[200px] text-xs"
+          aria-label={`Organização de ${perfil.nome ?? perfil.email ?? "perfil"}`}
+        >
+          <SelectValue placeholder="Escolher organização" />
+        </SelectTrigger>
+        <SelectContent>
+          {organizacoes.map((o) => (
+            <SelectItem key={o.id} value={o.id}>
+              {o.nome}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {vincular.isPending && (
+        <span className="text-xs text-muted-foreground">Salvando…</span>
+      )}
+    </div>
+  );
+}
+
 const COLUNAS_SEM_ORG: ResponsiveColumn<UsuarioSemOrganizacao>[] = [
   {
     key: "nome",
@@ -77,6 +141,12 @@ const COLUNAS_SEM_ORG: ResponsiveColumn<UsuarioSemOrganizacao>[] = [
     header: "Cargo",
     priority: 3,
     render: (u) => <span className="text-xs">{u.cargo ?? "—"}</span>,
+  },
+  {
+    key: "vincular",
+    header: "Organização",
+    priority: 1,
+    render: (u) => <VincularOrganizacao perfil={u} />,
   },
 ];
 
@@ -202,11 +272,10 @@ export default function Organizacoes() {
               Estes perfis têm{" "}
               <code className="font-mono text-xs">organization_id</code> vazio
               e, por isso, recebem erro de permissão ao lançar frete interno.
-              Vincular o perfil a uma organização depende de uma policy de
-              UPDATE para administrador em{" "}
-              <code className="font-mono text-xs">profiles</code> — hoje só
-              existe a do próprio dono do perfil, então a correção é uma
-              migration e é decisão sua aplicar.
+              Escolha a organização de cada um na última coluna: a gravação usa
+              a policy{" "}
+              <code className="font-mono text-xs">Admins can update any profile</code>{" "}
+              (migration 20261217030000) e fica registrada no log de auditoria.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">

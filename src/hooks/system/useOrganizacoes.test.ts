@@ -5,6 +5,7 @@ import {
   slugDoNome,
   useCriarOrganizacao,
   useOrganizacoes,
+  useVincularPerfilAOrganizacao,
 } from "./useOrganizacoes";
 
 /**
@@ -19,6 +20,9 @@ import {
 const estado = vi.hoisted(() => ({
   inserts: [] as Record<string, unknown>[],
   erroInsert: null as { message: string } | null,
+  updates: [] as { tabela: string; payload: Record<string, unknown>; id?: string }[],
+  linhasAtualizadas: 1,
+  erroUpdate: null as { message: string } | null,
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -82,6 +86,27 @@ vi.mock("@/integrations/supabase/client", () => {
           estado.inserts.push(payload);
           return Promise.resolve({ error: estado.erroInsert });
         },
+        update: (payload: Record<string, unknown>) => {
+          const registro: { tabela: string; payload: Record<string, unknown>; id?: string } = {
+            tabela,
+            payload,
+          };
+          estado.updates.push(registro);
+          const chain = {
+            eq: (_coluna: string, id: string) => {
+              registro.id = id;
+              return chain;
+            },
+            select: () =>
+              Promise.resolve({
+                data: Array.from({ length: estado.linhasAtualizadas }, () => ({
+                  id: registro.id,
+                })),
+                error: estado.erroUpdate,
+              }),
+          };
+          return chain;
+        },
       }),
     },
   };
@@ -92,6 +117,9 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 beforeEach(() => {
   estado.inserts = [];
   estado.erroInsert = null;
+  estado.updates = [];
+  estado.linhasAtualizadas = 1;
+  estado.erroUpdate = null;
 });
 
 describe("slugDoNome", () => {
@@ -162,6 +190,48 @@ describe("useCriarOrganizacao", () => {
     const { result } = renderHookWithQuery(() => useCriarOrganizacao());
 
     result.current.mutate("Promo Brindes");
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+});
+
+describe("useVincularPerfilAOrganizacao", () => {
+  it("grava a organização no perfil e devolve sucesso", async () => {
+    const { result } = renderHookWithQuery(() =>
+      useVincularPerfilAOrganizacao(),
+    );
+
+    result.current.mutate({ perfilId: "p-3", organizacaoId: "org-2" });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(estado.updates).toEqual([
+      {
+        tabela: "profiles",
+        payload: { organization_id: "org-2" },
+        id: "p-3",
+      },
+    ]);
+  });
+
+  it("update que não altera nenhuma linha é erro, não sucesso silencioso", async () => {
+    estado.linhasAtualizadas = 0;
+    const { result } = renderHookWithQuery(() =>
+      useVincularPerfilAOrganizacao(),
+    );
+
+    result.current.mutate({ perfilId: "p-3", organizacaoId: "org-1" });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error?.message).toContain("papel admin");
+  });
+
+  it("erro do banco (sem policy) não vira sucesso", async () => {
+    estado.erroUpdate = { message: "permission denied for table profiles" };
+    const { result } = renderHookWithQuery(() =>
+      useVincularPerfilAOrganizacao(),
+    );
+
+    result.current.mutate({ perfilId: "p-3", organizacaoId: "org-1" });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
   });
