@@ -181,6 +181,7 @@ export const handler = async (req: Request): Promise<Response> => {
       error instanceof Error ? error.message : "Unknown error";
     log.error("Geocoding error:", { error: errorMessage });
     return json({ error: errorMessage }, 500);
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);

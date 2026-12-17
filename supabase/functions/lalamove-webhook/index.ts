@@ -273,6 +273,7 @@ export const handler = async (req: Request): Promise<Response> => {
       message: error instanceof Error ? error.message : String(error),
     });
     return internalErrorResponse(error, corsHeaders, "lalamove-webhook");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);

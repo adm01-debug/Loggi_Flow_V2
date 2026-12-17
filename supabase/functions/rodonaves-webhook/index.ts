@@ -325,6 +325,7 @@ export const handler = async (req: Request) => {
       message: error instanceof Error ? error.message : String(error),
     });
     return internalErrorResponse(error, headers, "rodonaves-webhook");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);

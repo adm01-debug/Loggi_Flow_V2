@@ -131,6 +131,7 @@ export const handler = async (req: Request): Promise<Response> => {
   } catch (error) {
     // O erro do Postgres já foi registrado no passo correspondente; aqui só sai a resposta genérica.
     return internalErrorResponse(error, corsHeaders, "lgpd-erase-user");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);

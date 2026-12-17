@@ -104,6 +104,7 @@ export const handler = async (req: Request): Promise<Response> => {
     }
 
     return internalErrorResponse(error, headers, "resend-email");
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);
