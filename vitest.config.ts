@@ -16,6 +16,7 @@ export default defineConfig({
     // Timeout global aumentado para cobrir cold-start de Edge Functions (~8s)
     // e beforeAll de health-check com AbortSignal.timeout(4000).
     testTimeout: 10000,
+    onUnhandledError(err: any) { (globalThis as any).__uncaught = (globalThis as any).__uncaught || []; (globalThis as any).__uncaught.push(String(err && err.message)); console.error("UNCAUGHT::", String(err && err.message)); },
     hookTimeout: 8000,
     coverage: {
       provider: "v8",

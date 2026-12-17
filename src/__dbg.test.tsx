@@ -219,8 +219,9 @@ describe("dbgM", () => {
       </RS.Root>
     </Radix.Content></Radix.Portal></Radix.Root>);
     fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
-    await new Promise(r => setTimeout(r, 30));
-    console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length);
+    await new Promise(r => setTimeout(r, 2000));
+    const tr = (globalThis as any).__trace || [];
+    console.log("DBG TRACE " + tr.length + " :: " + tr.slice(0, 15).join(" | "));
   });
 
   it("L7: dialogo do projeto aberto sem modal", async () => {
@@ -234,6 +235,100 @@ describe("dbgM", () => {
     fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
     await new Promise(r => setTimeout(r, 30));
     console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length);
+  });
+});
+
+
+describe("dbgV", () => {
+  it("V1: modal + select sem portal + Viewport", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    const RS = await import("@radix-ui/react-select");
+    render(<Radix.Root open><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <RS.Root>
+        <RS.Trigger aria-label="trig" style={{ display: "inline-flex" }}>trig</RS.Trigger>
+        <RS.Content><RS.Viewport><RS.Item value="a">Opcao A</RS.Item></RS.Viewport></RS.Content>
+      </RS.Root>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 50));
+    console.log("V1 ok lista=", document.querySelectorAll('[role="listbox"]').length);
+  });
+
+  it("V2: modal + select sem portal com Icon", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    const RS = await import("@radix-ui/react-select");
+    render(<Radix.Root open><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <RS.Root>
+        <RS.Trigger aria-label="trig" style={{ display: "inline-flex" }}><span>trig</span><RS.Icon>x</RS.Icon></RS.Trigger>
+        <RS.Content><RS.Viewport><RS.Item value="a"><RS.ItemText>Opcao A</RS.ItemText><RS.ItemIndicator>*</RS.ItemIndicator></RS.Item></RS.Viewport></RS.Content>
+      </RS.Root>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 50));
+    console.log("V2 ok lista=", document.querySelectorAll('[role="listbox"]').length);
+  });
+
+  it("V3: wrappers do projeto sem portal (portal=false)", async () => {
+    render(<Dialog defaultOpen><DialogPortal><DialogContent autoFocusFirstField={false}>
+      <input aria-label="campo" />
+      <Select>
+        <SelectTrigger aria-label="trig"><SelectValue placeholder="x" /></SelectTrigger>
+        <SelectContent portal={false}><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+    </DialogContent></DialogPortal></Dialog>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 50));
+    console.log("V3 ok lista=", document.querySelectorAll('[role="listbox"]').length);
+  });
+});
+
+
+describe("dbgW", () => {
+  it("W1: modal + select com portal, position item-aligned", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    const RS = await import("@radix-ui/react-select");
+    render(<Radix.Root open><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <RS.Root>
+        <RS.Trigger aria-label="trig" style={{ display: "inline-flex" }}>trig</RS.Trigger>
+        <RS.Portal><RS.Content position="item-aligned"><RS.Viewport><RS.Item value="a">Opcao A</RS.Item></RS.Viewport></RS.Content></RS.Portal>
+      </RS.Root>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 50));
+    console.log("W1 ok");
+  });
+
+  it("W2: modal + select com portal, sem Viewport", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    const RS = await import("@radix-ui/react-select");
+    render(<Radix.Root open><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <RS.Root>
+        <RS.Trigger aria-label="trig" style={{ display: "inline-flex" }}>trig</RS.Trigger>
+        <RS.Portal><RS.Content position="popper"><RS.Item value="a">Opcao A</RS.Item></RS.Content></RS.Portal>
+      </RS.Root>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 1500));
+    { const tr = (globalThis as any).__trace || []; require("fs").writeFileSync("/tmp/tr2.txt", tr.slice(0, 6).join("\n\n")); console.log("W2 dump " + tr.length); }
+  });
+
+  it("W3: modal + select com portal, so conteudo com texto", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    const RS = await import("@radix-ui/react-select");
+    render(<Radix.Root open><Radix.Portal><Radix.Content className="x">
+      <input aria-label="campo" />
+      <RS.Root>
+        <RS.Trigger aria-label="trig" style={{ display: "inline-flex" }}>trig</RS.Trigger>
+        <RS.Portal><RS.Content position="popper">texto</RS.Content></RS.Portal>
+      </RS.Root>
+    </Radix.Content></Radix.Portal></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 50));
+    console.log("W3 ok");
   });
 });
 
