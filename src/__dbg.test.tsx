@@ -83,6 +83,68 @@ describe("dbg3", () => {
   });
 });
 
+
+describe("dbg4", () => {
+  it("I: gatilho manual, foco direto no span externo", async () => {
+    render(<Dialog defaultOpen><DialogContent autoFocusFirstField={false}>
+      <input aria-label="campo" />
+      <Select>
+        <SelectTrigger aria-label="trig"><span>trig</span></SelectTrigger>
+        <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+      <span tabIndex={0} aria-label="porta">porta</span>
+    </DialogContent></Dialog>);
+    (screen.getByLabelText("porta") as HTMLElement).focus();
+    await new Promise(r => setTimeout(r, 20));
+    console.log("DBG foco final=", document.activeElement?.getAttribute("aria-label"));
+  });
+});
+
+
+describe("dbg5", () => {
+  beforeAll(() => {
+    document.addEventListener("focusout", (e: any) => {
+      console.log("EV out target=", e.target?.getAttribute?.("aria-label") ?? e.target?.getAttribute?.("role"), "rel=", e.relatedTarget?.getAttribute?.("aria-label") ?? e.relatedTarget?.getAttribute?.("role") ?? e.relatedTarget?.tagName);
+    }, true);
+    document.addEventListener("focusin", (e: any) => {
+      console.log("EV in  target=", e.target?.getAttribute?.("aria-label") ?? e.target?.getAttribute?.("role") ?? e.target?.tagName);
+    }, true);
+  });
+
+  it("J: eventos de foco ao abrir select", async () => {
+    render(<Dialog defaultOpen><DialogContent autoFocusFirstField={false}>
+      <input aria-label="campo" />
+      <Select>
+        <SelectTrigger aria-label="trig"><span>trig</span></SelectTrigger>
+        <SelectContent><SelectItem value="a">Opcao A</SelectItem></SelectContent>
+      </Select>
+    </DialogContent></Dialog>);
+    console.log("--- montou ---");
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 10));
+  });
+});
+
+
+describe("dbg6", () => {
+  it("L: dialogo sem DialogPortal (content bruto do radix)", async () => {
+    const Radix = await import("@radix-ui/react-dialog");
+    const RadixSelect = await import("@radix-ui/react-select");
+    render(<Radix.Root open modal={false}><Radix.Content className="x">
+      <input aria-label="campo" />
+      <RadixSelect.Root>
+        <RadixSelect.Trigger aria-label="trig" style={{ display: "inline-flex" }}>trig</RadixSelect.Trigger>
+        <RadixSelect.Portal>
+          <RadixSelect.Content><RadixSelect.Item value="a">Opcao A</RadixSelect.Item></RadixSelect.Content>
+        </RadixSelect.Portal>
+      </RadixSelect.Root>
+    </Radix.Content></Radix.Root>);
+    fireEvent.keyDown(screen.getByLabelText("trig"), { key: "Enter" });
+    await new Promise(r => setTimeout(r, 30));
+    console.log("DBG lista=", document.querySelectorAll('[role="listbox"]').length, "estouros ate aqui ok");
+  });
+});
+
 describe("dbg", () => {
   it("0: debug do alvo", async () => {
     let alvo: any = null;
