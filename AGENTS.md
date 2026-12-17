@@ -121,7 +121,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   2026-12-13: o antigo `loggi-flow-v2` (team `tipromos-projects`) não existe mais — a conta tem um time e um
   projeto só. `ssoProtection` está ligada em `all_except_custom_domains` e não há domínio próprio, então as
   URLs `*.vercel.app` pedem login do time: confirme deploy pela API, não abrindo a URL. Nunca segredo de servidor no Vercel; `VITE_*` vai para o bundle e é público.
-- **Edge functions** — 44 em `supabase/functions/` (medido 2026-12-02: `ls -d supabase/functions/*/ | wc -l` = 45, menos `_shared`); deploy **automatico em merge para a `main`**
+- **Edge functions** — 53 em `supabase/functions/` (medido 2026-12-17: `ls -d supabase/functions/*/ | wc -l` = 54, menos `_shared`); deploy **automatico em merge para a `main`**
   quando o diff toca `supabase/functions/**` (e tambem manual por `workflow_dispatch`), pelo
   `deploy-functions.yml`. Exige o secret `SUPABASE_ACCESS_TOKEN`. Merge em edge function **e deploy em producao**:
   confirme o run e registre o horario. Nunca `supabase functions deploy` direto.

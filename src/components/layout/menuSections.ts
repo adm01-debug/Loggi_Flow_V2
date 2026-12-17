@@ -32,6 +32,7 @@ import {
   Map,
   Navigation,
   Network,
+  Radio,
   Package,
   PackageSearch,
   RotateCcw,
@@ -78,7 +79,11 @@ export const menuSections: MenuSection[] = [
     items: [
       { title: "Dashboard", url: "/", icon: LayoutDashboard },
       { title: "Análises", url: "/analises", icon: BarChart3 },
-      { title: "Dashboard Executivo", url: "/dashboard-executivo", icon: TrendingUp },
+      {
+        title: "Dashboard Executivo",
+        url: "/dashboard-executivo",
+        icon: TrendingUp,
+      },
       { title: "Dashboard SLA", url: "/sla-dashboard", icon: Target },
       { title: "Painel OTIF", url: "/painel-otif", icon: Award },
       { title: "Painel SLA", url: "/painel-sla", icon: Target },
@@ -160,7 +165,11 @@ export const menuSections: MenuSection[] = [
         url: "/rastreamento-motorista",
         icon: Navigation,
       },
-      { title: "Integrações de Transportadoras", url: "/integracoes-transportadoras", icon: Cable },
+      {
+        title: "Integrações de Transportadoras",
+        url: "/integracoes-transportadoras",
+        icon: Cable,
+      },
       {
         title: "Matriz de Capacidades",
         url: "/matriz-capacidades",
@@ -181,7 +190,11 @@ export const menuSections: MenuSection[] = [
       { title: "Clientes", url: "/clientes", icon: Users },
       { title: "Relatórios", url: "/relatorios", icon: BarChart3 },
       { title: "Relatório PDF", url: "/relatorio-pdf", icon: FileCheck },
-      { title: "Conciliação Automática", url: "/conciliacao-automatica", icon: Cog },
+      {
+        title: "Conciliação Automática",
+        url: "/conciliacao-automatica",
+        icon: Cog,
+      },
       { title: "Importação em Massa", url: "/importacao-massa", icon: Upload },
       { title: "Automação de Regras", url: "/automacao-regras", icon: Zap },
     ],
@@ -214,6 +227,15 @@ export const adminItems = [
   { title: "Telemetria", url: "/admin/telemetria", icon: Activity },
   { title: "Limite de Requisições", url: "/limite-requisicoes", icon: Gauge },
   { title: "ADR", url: "/admin/adr", icon: Database },
-  { title: "Portão de Qualidade", url: "/admin/portao-qualidade", icon: Shield },
+  {
+    title: "Portão de Qualidade",
+    url: "/admin/portao-qualidade",
+    icon: Shield,
+  },
+  {
+    title: "Barramento de Eventos",
+    url: "/admin/barramento-eventos",
+    icon: Radio,
+  },
   { title: "Mapa do Site", url: "/mapa", icon: Network },
 ];

@@ -33,6 +33,9 @@ export const telas = {
   APIDocumentation: lazy(() => import("../pages/APIDocumentation")),
   AdminADR: lazy(() => import("../pages/AdminADR")),
   AdminDbHealth: lazy(() => import("../pages/admin/DbHealth")),
+  AdminBarramentoEventos: lazy(
+    () => import("../pages/admin/BarramentoEventos"),
+  ),
   AdminQualityGate: lazy(() => import("../pages/admin/QualityGate")),
   AdminTelemetria: lazy(() => import("../pages/AdminTelemetria")),
   AlertasCusto: lazy(() => import("../pages/AlertasCusto")),
@@ -205,6 +208,11 @@ export const rotasComElemento: ElementoDaRota[] = [
   { path: "/admin/adr", tipo: "admin", alvo: "AdminADR" },
   { path: "/admin/saude-banco", tipo: "admin", alvo: "AdminDbHealth" },
   { path: "/admin/portao-qualidade", tipo: "admin", alvo: "AdminQualityGate" },
+  {
+    path: "/admin/barramento-eventos",
+    tipo: "admin",
+    alvo: "AdminBarramentoEventos",
+  },
   { path: "/config-frete", tipo: "privada", alvo: "ConfiguracoesFrete" },
   { path: "/exportacao", tipo: "privada", alvo: "ExportacaoDados" },
   { path: "/rastrear", tipo: "publica", alvo: "RastreamentoPublico" },
