@@ -69,6 +69,40 @@ constante e é **fail-closed**: sem o segredo no ambiente, recusa tudo. Para par
 corpo antigo existe `verifyWebhookHmacWithTimestamp`, com janela de 300 s por padrão — carimbo velho
 é replay e recebe `UNAUTHORIZED`.
 
+## Payload de saída do `webhook-status` (etapa 047)
+
+O despachante envia `POST` ao endpoint do parceiro com estes headers:
+
+| Header | Conteúdo |
+| ------------------------- | -------------------------------------------------------------- |
+| `X-Webhook-Event`         | Nome do evento (`entrega.status_alterado`, …)                  |
+| `X-Webhook-Timestamp`    | ISO-8601 do envio — use na verificação anti-replay             |
+| `X-Webhook-Signature`     | HMAC-SHA256 em hex de `"<timestamp>.<corpo>"`                   |
+| `X-Webhook-Signature-256` | O mesmo valor no formato `sha256=<hex>`                        |
+| `X-Webhook-Redelivery`    | Só no reenvio manual: id da entrega original                   |
+
+Corpo:
+
+```json
+{
+  "event": "entrega.status_alterado",
+  "version": "v1",
+  "occurred_at": "2026-12-19T12:00:00.000Z",
+  "timestamp": "2026-12-19T12:00:00.000Z",
+  "data": { "entrega_id": "…", "old_status": "…", "new_status": "…" }
+}
+```
+
+`occurred_at` é o nome de contrato; `timestamp` fica repetindo o mesmo valor porque é o campo que
+as integrações já publicadas leem. Para validar no parceiro:
+
+1. Recompute `HMAC_SHA256(secret, timestamp + "." + corpo)` e compare em tempo constante com
+   `X-Webhook-Signature`.
+2. Recuse carimbo fora da janela aceita (sugestão: 300 s), o que impede replay de um POST gravado.
+
+Quem preferir o formato só do corpo — sem o prefixo de timestamp — continua coberto: é o que
+`verifyWebhookHmac` faz. O `redeliver` assina do mesmo jeito, com timestamp novo a cada reenvio.
+
 ## Como testar
 
 ```bash
