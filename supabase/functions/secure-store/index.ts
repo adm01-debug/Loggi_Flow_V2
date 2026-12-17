@@ -1,14 +1,15 @@
 // P11: Secure store — AES-GCM encrypt/decrypt endpoint for PII at rest (LGPD).
 // Requires admin role (requireRole); never logs plaintext.
-import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { encryptField, decryptField } from "../_shared/crypto.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { requireRole } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 
-serve(async (req) => {
-  const headers = getCorsHeaders(req);
+export const handler = async (req) => {
+  const headers = getCorsHeaders(req;
+
+if (import.meta.main) Deno.serve(handler);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
   }

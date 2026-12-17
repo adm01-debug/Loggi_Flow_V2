@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import {
@@ -11,8 +10,10 @@ import { parseEmailRequest } from "./parse.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 
-serve(async (req) => {
-  const headers = getCorsHeaders(req);
+export const handler = async (req) => {
+  const headers = getCorsHeaders(req;
+
+if (import.meta.main) Deno.serve(handler);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
   }

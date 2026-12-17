@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
@@ -12,8 +11,10 @@ interface SendResetRequest {
   requestId: string;
 }
 
-serve(async (req: Request) => {
-  const headers = getCorsHeaders(req);
+export const handler = async (req: Request) => {
+  const headers = getCorsHeaders(req;
+
+if (import.meta.main) Deno.serve(handler);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });

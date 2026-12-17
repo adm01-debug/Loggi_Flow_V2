@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
@@ -34,7 +33,7 @@ function supabaseAdmin() {
   );
 }
 
-export const handler = async (req: Request) => {
+export const _atende = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -604,7 +603,10 @@ async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   }
 }
 
-serve(handler);
+
+export const handler = _atende;
+
+if (import.meta.main) Deno.serve(handler);
 
 /** Destinatarios de fato utilizaveis (a coluna aceita array vazio). */
 function destinatariosValidos(valor: unknown): string[] {

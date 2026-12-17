@@ -1,11 +1,12 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 
-serve(async (req: Request) => {
-  const headers = getCorsHeaders(req);
+export const handler = async (req: Request) => {
+  const headers = getCorsHeaders(req;
+
+if (import.meta.main) Deno.serve(handler);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });

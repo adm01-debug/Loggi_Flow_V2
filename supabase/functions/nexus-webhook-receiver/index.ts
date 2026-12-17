@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
@@ -142,8 +141,10 @@ function respostaGatewayInativo(headers: Record<string, string>): Response {
   });
 }
 
-serve(async (req) => {
-  const headers = getCorsHeaders(req);
+export const handler = async (req) => {
+  const headers = getCorsHeaders(req;
+
+if (import.meta.main) Deno.serve(handler);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
   }
