@@ -35,3 +35,21 @@ botão de teste) chamar a função — e isso nunca foi feito.
 para quem (motorista, operador, cliente) — muda comportamento de produto e gera volume de chamadas ao
 `push-send`. Caminho mínimo de validação, sem decidir o gatilho de produção: botão de teste em
 `PushNotificationCard.tsx` chamando `sendPushNotification` do próprio hook.
+
+## Execução (2026-12-17) — botão de teste ligado, caminho ponta a ponta exercitável
+
+Feito o caminho mínimo que a decisão de 2026-12-10 apontava, sem escolher o gatilho de negócio (que
+continua decisão do dono):
+
+- `PushNotificationCard.tsx` passou a consumir `sendPushNotification` do próprio hook e ganhou o botão
+  **"Enviar teste"**, visível apenas quando a inscrição está ativa (`isSubscribed`). O envio mira o próprio
+  usuário logado — contrato já garantido pelo `push-send`, que para usuário autenticado força
+  `targetUserId = user.id` (`supabase/functions/push-send/index.ts`).
+- Resultado vira toast: `sent > 0` ⇒ sucesso; `sent === 0` ⇒ erro explicando que a inscrição não recebeu,
+  com a dica de conferir VAPID no runtime do `push-send`.
+- `grep -rn "sendPushNotification" src` agora acha dois pontos: a definição no hook e o chamador no card.
+- Verificado localmente: `npx tsc --noEmit` exit 0 (0 erros) e `npx eslint
+  src/components/notifications/PushNotificationCard.tsx` exit 0.
+
+**Continua com o dono**: 1) VAPID nos secrets de produção; 2) escolha do gatilho de negócio que dispara
+push automaticamente (atraso de SLA, entrega concluída, nova atribuição) e para quem.
