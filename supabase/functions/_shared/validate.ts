@@ -108,7 +108,9 @@ export function validationErrorResponse(
 ): Response {
   return new Response(
     JSON.stringify({
-      error: "Validation error",
+      // `error` e o codigo do catalogo; a mensagem legivel fica em `message`.
+      // Antes `error` trazia a frase "Validation error", sem nada tratavel.
+      error: "VALIDATION_FAILED",
       field: err.field,
       message: err.message,
     }),
