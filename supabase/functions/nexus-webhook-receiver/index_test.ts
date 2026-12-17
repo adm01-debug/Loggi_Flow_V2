@@ -1,30 +1,39 @@
-// P15: Deno test — nexus-webhook-receiver rate limit + HMAC (when secret set)
-import { SMOKE_ANON, SMOKE_URL, smokeTest } from "../_shared/smokeTarget.ts";
-import { assertEquals } from "https://deno.land/std@0.208.0/assert/mod.ts";
+/**
+ * Testes do handler por HTTP real (etapa 051).
+ *
+ * O `smokeTest` original aceitava "qualquer status abaixo de 500" e só rodava
+ * com instância publicada. Aqui o `handler` é chamado direto e o 401 fail-closed
+ * do HMAC é a asserção — sem rede e sem banco.
+ */
+import { assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { handler } from "./index.ts";
 
-const SUPABASE_URL = SMOKE_URL;
-const ANON = SMOKE_ANON;
-const FN_URL = `${SUPABASE_URL}/functions/v1/nexus-webhook-receiver`;
-
-smokeTest("nexus-webhook-receiver: OPTIONS ok", async () => {
-  const res = await fetch(FN_URL, {
-    method: "OPTIONS",
-    headers: { apikey: ANON },
+function req(method: string, ip: string, headers: Record<string, string> = {}, body?: string) {
+  return new Request("http://local/nexus", {
+    method,
+    headers: { "x-forwarded-for": ip, ...headers },
+    body,
   });
+}
+
+Deno.test("nexus-webhook-receiver: OPTIONS responde 2xx", async () => {
+  const res = await handler(req("OPTIONS", "198.51.100.21"));
   await res.text();
-  assertEquals(res.status === 200 || res.status === 204, true);
+  assert([200, 204].includes(res.status), `status ${res.status}`);
 });
 
-smokeTest(
-  "nexus-webhook-receiver: rejects invalid contract without 5xx",
-  async () => {
-    const res = await fetch(FN_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: ANON },
-      body: JSON.stringify({ garbage: true }),
-    });
-    await res.text();
-    // 400 (contract), 401 (invalid sig if secret set), or 429 (rate limit) — never 5xx
-    assertEquals(res.status < 500, true);
-  },
-);
+Deno.test("nexus-webhook-receiver: POST sem assinatura recebe 401", async () => {
+  const res = await handler(req("POST", "198.51.100.22", { "Content-Type": "application/json" },
+    JSON.stringify({ event: "messages.upsert" })));
+  await res.text();
+  assert([401, 429].includes(res.status), `status ${res.status}`);
+});
+
+Deno.test("nexus-webhook-receiver: assinatura inválida recebe 401", async () => {
+  const res = await handler(req("POST", "198.51.100.23", {
+    "Content-Type": "application/json",
+    "x-webhook-signature": "deadbeef",
+  }, JSON.stringify({ event: "messages.upsert" })));
+  await res.text();
+  assert([401, 429].includes(res.status), `status ${res.status}`);
+});

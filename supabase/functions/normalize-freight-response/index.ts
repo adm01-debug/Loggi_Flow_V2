@@ -235,6 +235,7 @@ export const handler = async (req: Request): Promise<Response> => {
       headers: { ...headers, "Content-Type": "application/json" },
       status: 500,
     });
-  };
+  }
+};
 
 if (import.meta.main) Deno.serve(handler);
