@@ -109,6 +109,7 @@ export const rotas: RotaDoApp[] = [
   { path: "/admin/saude-banco", label: "Saúde do Banco", section: "Administração", requiresAdmin: true },
   { path: "/documentacao-api", label: "Documentação da API", section: "Administração", requiresAdmin: true },
   { path: "/admin/telemetria", label: "Telemetria", section: "Administração", requiresAdmin: true },
+  { path: "/admin/banco-externo", label: "Banco Externo", section: "Administração", requiresAdmin: true },
   { path: "/limite-requisicoes", label: "Limite de Requisições", section: "Administração", requiresAdmin: true },
   { path: "/admin/adr", label: "ADR", section: "Administração", requiresAdmin: true },
   { path: "/admin/portao-qualidade", label: "Portão de Qualidade", section: "Administração", requiresAdmin: true },

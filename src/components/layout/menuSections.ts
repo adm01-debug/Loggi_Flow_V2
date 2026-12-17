@@ -212,6 +212,7 @@ export const adminItems = [
   { title: "Saúde do Banco", url: "/admin/saude-banco", icon: Database },
   { title: "Documentação da API", url: "/documentacao-api", icon: Code },
   { title: "Telemetria", url: "/admin/telemetria", icon: Activity },
+  { title: "Banco Externo", url: "/admin/banco-externo", icon: Database },
   { title: "Limite de Requisições", url: "/limite-requisicoes", icon: Gauge },
   { title: "ADR", url: "/admin/adr", icon: Database },
   { title: "Portão de Qualidade", url: "/admin/portao-qualidade", icon: Shield },

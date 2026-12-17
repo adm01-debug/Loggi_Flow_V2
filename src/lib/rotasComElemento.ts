@@ -32,6 +32,7 @@ export interface ElementoDaRota {
 export const telas = {
   APIDocumentation: lazy(() => import("../pages/APIDocumentation")),
   AdminADR: lazy(() => import("../pages/AdminADR")),
+  AdminBancoExterno: lazy(() => import("../pages/admin/BancoExterno")),
   AdminDbHealth: lazy(() => import("../pages/admin/DbHealth")),
   AdminQualityGate: lazy(() => import("../pages/admin/QualityGate")),
   AdminTelemetria: lazy(() => import("../pages/AdminTelemetria")),
@@ -201,6 +202,7 @@ export const rotasComElemento: ElementoDaRota[] = [
   { path: "/seguranca", tipo: "admin", alvo: "Seguranca" },
   { path: "/limite-requisicoes", tipo: "admin", alvo: "RateLimitDashboard" },
   { path: "/admin/telemetria", tipo: "admin", alvo: "AdminTelemetria" },
+  { path: "/admin/banco-externo", tipo: "admin", alvo: "AdminBancoExterno" },
   { path: "/webhooks", tipo: "admin", alvo: "GestaoWebhooks" },
   { path: "/admin/adr", tipo: "admin", alvo: "AdminADR" },
   { path: "/admin/saude-banco", tipo: "admin", alvo: "AdminDbHealth" },
