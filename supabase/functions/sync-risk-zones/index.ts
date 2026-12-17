@@ -23,7 +23,7 @@ export const handler = async (req: Request): Promise<Response> => {
   }
   if (req.method !== "POST") {
     return new Response(
-      JSON.stringify({ success: false, message: "Method not allowed" }),
+      JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED", message: "Method not allowed" }),
       {
         status: 405,
         headers: {
@@ -39,7 +39,7 @@ export const handler = async (req: Request): Promise<Response> => {
     const auth = await requireUser(req);
     if (!auth.ok || auth.claims.role !== "service_role") {
       return new Response(
-        JSON.stringify({ success: false, message: "Unauthorized" }),
+        JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Unauthorized" }),
         {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
