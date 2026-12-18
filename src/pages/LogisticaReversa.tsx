@@ -3,6 +3,11 @@ import { useState } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaReal";
+import {
+  baseDaTaxaDevolucao,
+  rotuloDaTaxaDevolucao,
+  useTaxaDevolucao,
+} from "@/hooks/logistics/useTaxaDevolucao";
 import { type LogisticaReversa } from "@/hooks";
 import { LogisticaReversaFormDialog } from "@/components/logistics/LogisticaReversaFormDialog";
 import { RTERetiradaUnidade } from "@/components/rodonaves/RTERetiradaUnidade";
@@ -49,6 +54,7 @@ import { toast } from "sonner";
 
 export default function LogisticaReversa() {
   const { list, create, update, updateStatus } = useLogisticaReversaReal();
+  const taxaDevolucao = useTaxaDevolucao();
   const listError = list.isError;
   const listErrorMessage = list.error?.message;
   const { exportToCSV } = useExport();
@@ -255,7 +261,20 @@ export default function LogisticaReversa() {
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase">
               Taxa de Devolução
             </CardTitle>
-            <CardTitle className="text-2xl text-primary">4.2%</CardTitle>
+            <CardTitle className="text-2xl text-primary">
+              {rotuloDaTaxaDevolucao(
+                taxaDevolucao.data,
+                taxaDevolucao.isLoading,
+                taxaDevolucao.isError,
+              )}
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">
+              {baseDaTaxaDevolucao(
+                taxaDevolucao.data,
+                taxaDevolucao.isLoading,
+                taxaDevolucao.isError,
+              )}
+            </p>
           </CardHeader>
         </Card>
       </div>
