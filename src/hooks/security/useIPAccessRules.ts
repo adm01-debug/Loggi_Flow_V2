@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface IPAccessRule {
   id: string;
@@ -55,6 +57,7 @@ export function useIPAccessRuleMutations() {
       if (error) throw error;
     },
     onSuccess: () => void refresh(),
+    onError: (e: Error) => toast.error(descreverFalha(e, "adicionar a regra de IP")),
   });
 
   const alternar = useMutation({
@@ -67,6 +70,7 @@ export function useIPAccessRuleMutations() {
       assertGravou(count, "Atualizar a regra de IP");
     },
     onSuccess: () => void refresh(),
+    onError: (e: Error) => toast.error(descreverFalha(e, "atualizar a regra de IP")),
   });
 
   const excluir = useMutation({
@@ -79,6 +83,7 @@ export function useIPAccessRuleMutations() {
       assertGravou(count, "Remover a regra de IP");
     },
     onSuccess: () => void refresh(),
+    onError: (e: Error) => toast.error(descreverFalha(e, "remover a regra de IP")),
   });
 
   return { adicionar, alternar, excluir };
