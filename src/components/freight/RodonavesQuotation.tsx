@@ -346,7 +346,7 @@ export function RodonavesQuotation() {
               <div className="text-xl font-bold text-primary">
                 Fator: {rodonaves.cubageResult.data.CubingFactor || rodonaves.cubageResult.data.cubingFactor || 'N/A'}
               </div>
-              <p className="text-muted-foreground mt-1">Use este fator para calcular peso cubado: (C × L × A) ÷ fator</p>
+              <p className="text-muted-foreground mt-1">Peso cubado = volume em m³ × fator, ou seja (C × L × A em cm) ÷ 1.000.000 × fator</p>
             </div>
           )}
 
