@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +7,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useIPAccessRules, useIPAccessRuleMutations } from "@/hooks/security/useIPAccessRules";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { Globe, Plus, Trash2, Loader2, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
@@ -16,10 +15,6 @@ import { ptBR } from "date-fns/locale";
 import { z } from "zod";
 import { IPAccessStats } from "./IPAccessStats";
 import { IPAccessRuleDialog } from "./IPAccessRuleDialog";
-
-interface IPAccessRule {
-  id: string; ip_pattern: string; rule_type: string; description: string | null; is_active: boolean; created_at: string;
-}
 
 const ipSchema = z.object({
   ip_pattern: z.string().min(1, "IP é obrigatório").regex(/^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$|^\*$/, "IP inválido (ex: 192.168.1.1 ou 192.168.1.0/24)"),
@@ -92,51 +87,49 @@ export function IPAccessControl() {
   const [currentIP, setCurrentIP] = useState<string | null>(null);
 
   const { toast } = useToast();
-  const { user, isAdmin } = useAuth();
-  const queryClient = useQueryClient();
+  const { isAdmin } = useAuth();
 
   useState(() => {
     fetch("https://api.ipify.org?format=json").then(res => res.json()).then(data => setCurrentIP(data.ip)).catch(() => setCurrentIP(null));
   });
 
-  const { data: rules, isLoading } = useQuery({
-    queryKey: ["ip-access-rules"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("ip_access_rules").select("*").order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as IPAccessRule[];
-    },
-    enabled: isAdmin,
-  });
+  // Etapa 131: leitura e escrita moram em `useIPAccessRules`; a tela so reage.
+  const { data: rules, isLoading } = useIPAccessRules(isAdmin);
+  const { adicionar, alternar, excluir } = useIPAccessRuleMutations();
 
-  const addRuleMutation = useMutation({
-    mutationFn: async (rule: typeof newRule) => {
-      const { error } = await supabase.from("ip_access_rules").insert({ ip_pattern: rule.ip_pattern, description: rule.description || null, rule_type: rule.rule_type, created_by: user?.id });
-      if (error) throw error;
-    },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ip-access-rules"] }); toast({ title: "Regra adicionada com sucesso!" }); setIsAddDialogOpen(false); resetForm(); },
-    onError: (error) => toast({ title: "Erro ao adicionar regra", description: error.message, variant: "destructive" }),
-  });
+  const addRuleMutation = {
+    isPending: adicionar.isPending,
+    mutate: (rule: { ip_pattern: string; description: string; rule_type: "whitelist" | "blacklist" }) =>
+      adicionar.mutate(rule, {
+        onSuccess: () => {
+          toast({ title: "Regra adicionada com sucesso!" });
+          setIsAddDialogOpen(false);
+          resetForm();
+        },
+        onError: (error: Error) =>
+          toast({ title: "Erro ao adicionar regra", description: error.message, variant: "destructive" }),
+      }),
+  };
 
-  const toggleRuleMutation = useMutation({
-    mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
-      const { error, count } = await supabase.from("ip_access_rules").update({ is_active, updated_at: new Date().toISOString() }, { count: "exact" }).eq("id", id);
-      if (error) throw error;
-      assertGravou(count, "Atualizar a regra de IP");
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ip-access-rules"] }),
-    onError: (error) => toast({ title: "Erro ao atualizar regra", description: error.message, variant: "destructive" }),
-  });
+  const toggleRuleMutation = {
+    mutate: (vars: { id: string; is_active: boolean }) =>
+      alternar.mutate(vars, {
+        onError: (error: Error) =>
+          toast({ title: "Erro ao atualizar regra", description: error.message, variant: "destructive" }),
+      }),
+  };
 
-  const deleteRuleMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error, count } = await supabase.from("ip_access_rules").delete({ count: "exact" }).eq("id", id);
-      if (error) throw error;
-      assertGravou(count, "Remover a regra de IP");
-    },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ip-access-rules"] }); toast({ title: "Regra removida" }); setDeleteRuleId(null); },
-    onError: (error) => toast({ title: "Erro ao remover regra", description: error.message, variant: "destructive" }),
-  });
+  const deleteRuleMutation = {
+    mutate: (id: string) =>
+      excluir.mutate(id, {
+        onSuccess: () => {
+          toast({ title: "Regra removida" });
+          setDeleteRuleId(null);
+        },
+        onError: (error: Error) =>
+          toast({ title: "Erro ao remover regra", description: error.message, variant: "destructive" }),
+      }),
+  };
 
   const resetForm = () => { setNewRule({ ip_pattern: "", description: "", rule_type: "whitelist" }); setErrors({}); };
 
