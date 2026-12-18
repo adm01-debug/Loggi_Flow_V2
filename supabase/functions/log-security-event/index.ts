@@ -146,42 +146,65 @@ serve(async (req: Request) => {
         body: `${event.description}\nIP: ${ipAddress ?? "n/a"}\nUser: ${event.user_id ?? "anon"}\nUA: ${userAgent ?? "n/a"}`,
       };
 
-      const tasks: Promise<Response>[] = [];
+      const tasks: { canal: string; envio: Promise<Response> }[] = [];
       if (resendKey && alertEmail) {
-        tasks.push(
-          safeFetch("https://api.resend.com/emails", {
+        tasks.push({
+          canal: "resend",
+          envio: safeFetch("https://api.resend.com/emails", {
             method: "POST",
             headers: {
               Authorization: `Bearer ${resendKey}`,
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              from: "security@logiflow.app",
+              // Mesmo remetente do `new-device-alert`, a outra function de
+              // alerta de seguranca: e um dominio que a empresa tem e que o
+              // Resend aceita. O anterior (`security@logiflow.app`) era ficticio,
+              // entao o Resend recusava e o alerta critico nao saia.
+              from: "Segurança <seguranca@promobrindes.com.br>",
               to: [alertEmail],
               subject: alertPayload.subject,
               text: alertPayload.body,
             }),
           }),
-        );
+        });
       }
       if (isSecretConfigured(slackWebhook)) {
-        tasks.push(
-          safeFetch(slackWebhook!, {
+        tasks.push({
+          canal: "slack",
+          envio: safeFetch(slackWebhook!, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               text: `${alertPayload.subject}\n\`\`\`${alertPayload.body}\`\`\``,
             }),
           }),
-        );
+        });
       }
       if (tasks.length) {
-        const results = await Promise.allSettled(tasks);
-        results.forEach((r) => {
-          if (r.status === "rejected")
-            log.error("Alert dispatch failed", { reason: String(r.reason) });
-          else void r.value.text();
-        });
+        const results = await Promise.allSettled(tasks.map((t) => t.envio));
+        for (const [indice, r] of results.entries()) {
+          const canal = tasks[indice].canal;
+          if (r.status === "rejected") {
+            log.error("Alert dispatch failed", {
+              canal,
+              reason: String(r.reason),
+            });
+            continue;
+          }
+          // `fetch` so rejeita em falha de rede: resposta 4xx/5xx chega aqui
+          // como `fulfilled`. O `void r.value.text()` que havia antes jogava o
+          // motivo fora, entao alerta critico recusado pelo provedor (dominio
+          // nao verificado, webhook revogado) sumia sem deixar rastro.
+          const corpo = await r.value.text();
+          if (!r.value.ok) {
+            log.error("Alert dispatch rejected by provider", {
+              canal,
+              status: r.value.status,
+              corpo: corpo.slice(0, 500),
+            });
+          }
+        }
       }
 
       // Canal unico de aviso aos colaboradores da Promo Brindes (WhatsApp da
