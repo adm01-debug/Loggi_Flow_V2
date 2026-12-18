@@ -6,6 +6,7 @@ import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { registrarEventoSeguranca } from "@/lib/registrarEventoSeguranca";
 import { toast } from "sonner";
 
 interface WebAuthnCredential {
@@ -194,12 +195,13 @@ export function useWebAuthn() {
 
         if (insertError) throw insertError;
 
-        // Log security event
-        await supabase.from("security_events").insert({
-          user_id: user.id,
+        // Pela edge, que enriquece com o IP real e é quem alerta quando a
+        // severidade exige; o insert direto daqui não acionava nada.
+        await registrarEventoSeguranca({
           event_type: "passkey_registered",
           description: `Nova passkey registrada: ${friendlyName || getDeviceType()}`,
           severity: "info",
+          user_id: user.id,
         });
 
         toast.success("Passkey registrada com sucesso!");
@@ -345,11 +347,11 @@ export function useWebAuthn() {
         .eq("id", storedCredential.id);
 
       // O evento dizia "Login realizado com passkey", que nunca foi verdade.
-      await supabase.from("security_events").insert({
-        user_id: storedCredential.user_id,
+      await registrarEventoSeguranca({
         event_type: "passkey_presence_confirmed",
         description: "Presenca confirmada por passkey (nao e login)",
         severity: "info",
+        user_id: storedCredential.user_id,
       });
 
       toast.success("Biometria confirmada!");
@@ -388,12 +390,14 @@ export function useWebAuthn() {
         if (error) throw error;
         assertGravou(count, "Remover a passkey");
 
-        // Log security event
-        await supabase.from("security_events").insert({
-          user_id: user.id,
+        // Remoção de passkey é `warning`: some um fator de verificação da
+        // conta. Pela edge, para o registro sair com IP e passar pelo mesmo
+        // caminho dos demais eventos.
+        await registrarEventoSeguranca({
           event_type: "passkey_deleted",
           description: "Passkey removida",
           severity: "warning",
+          user_id: user.id,
         });
 
         toast.success("Passkey removida com sucesso");

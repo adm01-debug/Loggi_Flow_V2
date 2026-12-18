@@ -1,5 +1,5 @@
 import { CircuitState, ResilienceConfig } from "@/features/incidents/types";
-import { supabase } from "@/integrations/supabase/client";
+import { registrarEventoSeguranca } from "@/lib/registrarEventoSeguranca";
 
 class CircuitBreaker {
   private state: CircuitState = 'CLOSED';
@@ -59,21 +59,28 @@ class CircuitBreaker {
     }
   }
 
+  // Circuito aberto significa integração externa fora do ar, e era gravado
+  // direto na tabela com severidade `critical` — ou seja, gravava e não
+  // alertava ninguém, que é justamente a hora em que alguém precisa saber.
+  // Agora vai pela edge `log-security-event`, o caminho que dispara e-mail e
+  // Slack. Esta classe não é hook nem componente, então chama a função direto.
+  // Ressalva: a edge rebaixa `critical` para `warning` quando o chamador não é
+  // admin (anti-inundação do alerta), então o e-mail sai quando um admin está
+  // na sessão em que o circuito abriu.
   private async logCircuitEvent(newState: CircuitState) {
-    try {
-      await supabase.from('security_events').insert([{
-        event_type: 'resilience_event',
-        description: `Circuit Breaker alterado para: ${newState}`,
-        severity: newState === 'OPEN' ? 'critical' : 'warning',
-        metadata: {
-          failures: this.failures,
-          state: newState,
-          config: { ...this.config },
-          timestamp: new Date().toISOString()
-        }
-      }]);
-    } catch (e) {
-      console.error('CB logging failure:', e);
+    const resultado = await registrarEventoSeguranca({
+      event_type: 'resilience_event',
+      description: `Circuit Breaker alterado para: ${newState}`,
+      severity: newState === 'OPEN' ? 'critical' : 'warning',
+      metadata: {
+        failures: this.failures,
+        state: newState,
+        config: { ...this.config },
+        timestamp: new Date().toISOString()
+      }
+    });
+    if (!resultado.ok) {
+      console.error('CB logging failure:', resultado.erro);
     }
   }
 
