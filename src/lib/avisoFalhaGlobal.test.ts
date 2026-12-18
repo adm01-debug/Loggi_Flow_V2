@@ -2,8 +2,13 @@
  * Etapa 125: falha que nenhum `onError` local pegou vira aviso, e aviso
  * repetido dentro de 5 s nao vira aviso duplicado.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { criarAvisoFalhaGlobal } from "@/lib/avisoFalhaGlobal";
+
+const sentry = vi.hoisted(() => ({ capturados: [] as Error[] }));
+vi.mock("@sentry/react", () => ({
+  captureException: (erro: Error) => sentry.capturados.push(erro),
+}));
 
 function bancada() {
   const avisos: Array<{ titulo: string; texto: string }> = [];
@@ -39,6 +44,14 @@ describe("aviso global de falha (etapa 125)", () => {
     avancar(6_000);
     avisar("carregar os dados", new Error("Failed to fetch"));
     expect(avisos).toHaveLength(2);
+  });
+
+  it("manda a falha nao tratada para o Sentry", () => {
+    sentry.capturados.length = 0;
+    const { avisar } = bancada();
+    avisar("carregar os dados", new Error("Failed to fetch"));
+    expect(sentry.capturados).toHaveLength(1);
+    expect(sentry.capturados[0].message).toBe("Failed to fetch");
   });
 
   it("falhas diferentes viram avisos diferentes", () => {

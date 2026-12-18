@@ -5,6 +5,7 @@
  * Deduplicacao por 5 s: uma tela com tres consultas que quebram juntas nao
  * dispara tres avisos iguais.
  */
+import * as Sentry from "@sentry/react";
 import { toast } from "sonner";
 import { mensagemDeFalha } from "@/lib/mensagensErro";
 
@@ -23,6 +24,12 @@ export function criarAvisoFalhaGlobal(
     const anterior = ultimo.get(chave);
     if (anterior !== undefined && t - anterior < JANELA_AVISO_MS) return;
     ultimo.set(chave, t);
+    // Falha de consulta/mutacao que ninguem tratou precisa existir no Sentry,
+    // nao so no aviso de 8 s. Sem DSN configurado a chamada e no-op.
+    Sentry.captureException(
+      erro instanceof Error ? erro : new Error(String(erro)),
+      { tags: { origem: "query-global", acao } },
+    );
     mostrar(titulo, `${explicacao} ${oQueFazer}`);
   };
 }
