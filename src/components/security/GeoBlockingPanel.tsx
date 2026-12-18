@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,8 +19,13 @@ import { GeoBlockingStats } from "./GeoBlockingStats";
 import { GeoBlockingAttemptsLog } from "./GeoBlockingAttemptsLog";
 import { GeoBlockingRulesList } from "./GeoBlockingRulesList";
 import { useGeoBlockingRules } from "@/hooks/security/useGeoBlockingRules";
+import {
+  useGeoAccessRules,
+  useGeoBlockedAttempts,
+  useGeoBlockingMutations,
+  useGeoBlockingSettings,
+} from "@/hooks/security/useGeoBlocking";
 import { textoDeFalha } from "@/lib/mensagensErro";
-import { assertGravou } from "@/lib/conflitoVersao";
 import { ErrorState } from "@/components/common/ErrorState";
 
 const COUNTRIES = [
@@ -108,7 +111,6 @@ const COLUNAS = (
 
 export function GeoBlockingPanel() {
   const { isAdmin } = useAuth();
-  const queryClient = useQueryClient();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<string>("");
@@ -116,91 +118,71 @@ export function GeoBlockingPanel() {
   const [customName, setCustomName] = useState("");
   const [useCustom, setUseCustom] = useState(false);
 
-  const { data: blockingSettings } = useQuery({
-    queryKey: ["geo-blocking-settings"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("geo_blocking_settings").select("*").limit(1).maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-    enabled: isAdmin,
-  });
-
-  const updateModeMutation = useMutation({
-    mutationFn: async (mode: string) => {
-      if (blockingSettings?.id) {
-        const { error, count } = await supabase.from("geo_blocking_settings").update({ mode, default_action: mode === "whitelist" ? "block" : "allow" }, { count: "exact" }).eq("id", blockingSettings.id);
-        if (error) throw error;
-        assertGravou(count, "Salvar o modo de bloqueio");
-      } else {
-        const { error } = await supabase.from("geo_blocking_settings").insert({ mode, default_action: mode === "whitelist" ? "block" : "allow" });
-        if (error) throw error;
-      }
-    },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-blocking-settings"] }); toast.success("Modo de bloqueio atualizado"); },
-    onError: (e: Error) => toast.error(textoDeFalha("salvar a lista de países", e)),
-  });
-
+  // Etapa 131: leitura e escrita ao banco moram em `useGeoBlocking`; a tela
+  // decide apenas o texto do aviso.
+  const { data: blockingSettings } = useGeoBlockingSettings(isAdmin);
   const { data: blockingRules = [] } = useGeoBlockingRules(isAdmin);
-
   const {
     data: rules = [],
     isLoading: rulesLoading,
     isError: rulesComErro,
     error: erroRules,
     refetch: refazerRules,
-  } = useQuery({
-    queryKey: ["geo-access-rules"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("geo_access_rules").select("*").order("country_name");
-      if (error) throw error;
-      return data;
-    },
-    enabled: isAdmin,
-  });
+  } = useGeoAccessRules(isAdmin);
+  const { data: blockedAttempts = [] } = useGeoBlockedAttempts(isAdmin);
+  const { salvarModo, adicionarPais, alternarPais, removerPais } =
+    useGeoBlockingMutations();
 
-  const { data: blockedAttempts = [] } = useQuery({
-    queryKey: ["geo-blocked-attempts"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("geo_blocked_attempts").select("*").order("created_at", { ascending: false }).limit(50);
-      if (error) throw error;
-      return data;
-    },
-    enabled: isAdmin,
-  });
+  const updateModeMutation = {
+    mutate: (mode: string) =>
+      salvarModo.mutate(
+        { mode, idAtual: blockingSettings?.id },
+        {
+          onSuccess: () => toast.success("Modo de bloqueio atualizado"),
+          onError: (e: Error) =>
+            toast.error(textoDeFalha("salvar a lista de países", e)),
+        },
+      ),
+  };
 
-  const addCountryMutation = useMutation({
-    mutationFn: async ({ code, name }: { code: string; name: string }) => {
-      const { error } = await supabase.from("geo_access_rules").insert({ country_code: code.toUpperCase(), country_name: name });
-      if (error) throw error;
-    },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-access-rules"] }); toast.success("País adicionado à whitelist"); resetForm(); setIsAddDialogOpen(false); },
-    onError: (error: Error) => { toast.error(
-      error.message.includes("duplicate")
-        ? "Este país já está na whitelist"
-        : textoDeFalha("adicionar o país", error),
-    ); },
-  });
+  const addCountryMutation = {
+    isPending: adicionarPais.isPending,
+    mutate: (pais: { code: string; name: string }) =>
+      adicionarPais.mutate(pais, {
+        onSuccess: () => {
+          toast.success("País adicionado à whitelist");
+          resetForm();
+          setIsAddDialogOpen(false);
+        },
+        onError: (error: Error) =>
+          toast.error(
+            error.message.includes("duplicate")
+              ? "Este país já está na whitelist"
+              : textoDeFalha("adicionar o país", error),
+          ),
+      }),
+  };
 
-  const toggleCountryMutation = useMutation({
-    mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
-      const { error, count } = await supabase.from("geo_access_rules").update({ is_active: isActive }, { count: "exact" }).eq("id", id);
-      if (error) throw error;
-      assertGravou(count, "Mudar o status do país");
-    },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-access-rules"] }); toast.success("Status atualizado"); },
-    onError: (error: Error) => toast.error("Erro ao atualizar: " + error.message),
-  });
+  const toggleCountryMutation = {
+    mutate: (vars: { id: string; isActive: boolean }) =>
+      alternarPais.mutate(vars, {
+        onSuccess: () => toast.success("Status atualizado"),
+        onError: (error: Error) =>
+          toast.error("Erro ao atualizar: " + error.message),
+      }),
+  };
 
-  const deleteCountryMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error, count } = await supabase.from("geo_access_rules").delete({ count: "exact" }).eq("id", id);
-      if (error) throw error;
-      assertGravou(count, "Remover o país da whitelist");
-    },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-access-rules"] }); toast.success("País removido da whitelist"); setDeleteConfirmId(null); },
-    onError: (error: Error) => toast.error("Erro ao remover: " + error.message),
-  });
+  const deleteCountryMutation = {
+    mutate: (id: string) =>
+      removerPais.mutate(id, {
+        onSuccess: () => {
+          toast.success("País removido da whitelist");
+          setDeleteConfirmId(null);
+        },
+        onError: (error: Error) =>
+          toast.error("Erro ao remover: " + error.message),
+      }),
+  };
 
   const resetForm = () => { setSelectedCountry(""); setCustomCode(""); setCustomName(""); setUseCustom(false); };
 

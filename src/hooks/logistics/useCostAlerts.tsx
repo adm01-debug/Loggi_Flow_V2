@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useEffect, useState, useCallback } from "react";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { assertGravou } from "@/lib/conflitoVersao";
-import { textoDeFalha } from "@/lib/mensagensErro";
+import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
 
 export interface AlertaCusto {
   id: string;
