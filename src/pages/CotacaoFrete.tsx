@@ -102,6 +102,7 @@ export default function CotacaoFrete() {
       peso_max_kg: number;
       preco_por_kg: number;
       prazo_dias: number;
+      taxa_fixa: number;
     }) => {
       flow.updateTabelaFrete?.mutate(data);
     },

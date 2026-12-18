@@ -176,6 +176,7 @@ describe("FreightTableManager - cobertura de fluxos", () => {
       peso_max_kg: 60,
       preco_por_kg: 4.2,
       prazo_dias: 9,
+      taxa_fixa: 0,
     });
     expect(screen.queryByRole("dialog")).toBeNull();
   });

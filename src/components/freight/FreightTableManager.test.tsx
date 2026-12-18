@@ -75,6 +75,7 @@ describe("FreightTableManager", () => {
       peso_max_kg: 50,
       preco_por_kg: 3.5,
       prazo_dias: 4,
+      taxa_fixa: 0,
     });
   });
 

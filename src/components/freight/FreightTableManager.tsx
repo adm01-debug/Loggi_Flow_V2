@@ -80,6 +80,7 @@ interface TabelaFreteLocal {
   peso_max: number;
   valor_kg: number;
   prazo_dias: number;
+  taxa_fixa?: number;
 }
 
 interface FreightTableManagerProps {
@@ -107,6 +108,7 @@ interface FreightTableManagerProps {
     peso_max_kg: number;
     preco_por_kg: number;
     prazo_dias: number;
+    taxa_fixa: number;
   }) => void;
 }
 
@@ -137,6 +139,7 @@ export function FreightTableManager({
     peso_max: 100,
     valor_kg: 0,
     prazo_dias: 5,
+    taxa_fixa: 0,
   });
 
   const estadoFiltered = useMemo(() => {
@@ -169,6 +172,7 @@ export function FreightTableManager({
       peso_max: 100,
       valor_kg: 0,
       prazo_dias: 5,
+      taxa_fixa: 0,
     });
   }, []);
 
@@ -182,6 +186,7 @@ export function FreightTableManager({
       peso_max: t.peso_max,
       valor_kg: t.valor_kg,
       prazo_dias: t.prazo_dias,
+      taxa_fixa: t.taxa_fixa ?? 0,
     });
     setIsAddDialogOpen(true);
   }, []);
@@ -197,6 +202,7 @@ export function FreightTableManager({
       peso_max_kg: newForm.peso_max,
       preco_por_kg: newForm.valor_kg,
       prazo_dias: newForm.prazo_dias,
+      taxa_fixa: newForm.taxa_fixa,
     });
     setIsAddDialogOpen(false);
     setEditTarget(null);
@@ -212,19 +218,12 @@ export function FreightTableManager({
       peso_max_kg: newForm.peso_max,
       preco_por_kg: newForm.valor_kg,
       prazo_dias: newForm.prazo_dias,
-      taxa_fixa: 0,
+      taxa_fixa: newForm.taxa_fixa,
       ativo: true,
     });
     setIsAddDialogOpen(false);
-    setNewForm({
-      transportadora_id: "",
-      estado_destino: "",
-      peso_min: 0,
-      peso_max: 100,
-      valor_kg: 0,
-      prazo_dias: 5,
-    });
-  }, [newForm, onAdd]);
+    limparFormulario();
+  }, [newForm, onAdd, limparFormulario]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isImporting, setIsImporting] = useState(false);
@@ -264,6 +263,7 @@ export function FreightTableManager({
             pesoMax,
             valorKg,
             prazo,
+            taxaFixa,
           ] = cols;
           const transportadora_id = idPorNome.get(
             (transportadora_nome ?? "").trim().toLowerCase(),
@@ -272,13 +272,20 @@ export function FreightTableManager({
           const pMax = Number(pesoMax);
           const vKg = Number(valorKg);
           const prazoDias = Number(prazo);
+          // 7a coluna, opcional: planilha antiga (6 colunas) continua valendo e
+          // entra com taxa fixa zero; valor presente e invalido reprova a linha,
+          // porque taxa errada entra silenciosa no valor cotado.
+          const taxaInformada = (taxaFixa ?? "").trim();
+          const tFixa = taxaInformada === "" ? 0 : Number(taxaInformada);
           if (
             !transportadora_id ||
             !estado_destino ||
             Number.isNaN(pMin) ||
             Number.isNaN(pMax) ||
             Number.isNaN(vKg) ||
-            Number.isNaN(prazoDias)
+            Number.isNaN(prazoDias) ||
+            Number.isNaN(tFixa) ||
+            tFixa < 0
           ) {
             skipped += 1;
             continue;
@@ -291,7 +298,7 @@ export function FreightTableManager({
             peso_max_kg: pMax,
             preco_por_kg: vKg,
             prazo_dias: prazoDias,
-            taxa_fixa: 0,
+            taxa_fixa: tFixa,
             ativo: true,
           });
           imported += 1;
@@ -507,6 +514,26 @@ export function FreightTableManager({
                     }
                   />
                 </div>
+              </div>
+              <div>
+                <Label htmlFor="taxa-fixa-tabela-frete">Taxa fixa (R$)</Label>
+                <Input
+                  id="taxa-fixa-tabela-frete"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={newForm.taxa_fixa}
+                  onChange={(e) =>
+                    setNewForm({
+                      ...newForm,
+                      taxa_fixa: Number(e.target.value),
+                    })
+                  }
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Somada ao valor por kg na cotação. Deixe zero se a
+                  transportadora não cobra taxa.
+                </p>
               </div>
             </div>
             <DialogFooter>
