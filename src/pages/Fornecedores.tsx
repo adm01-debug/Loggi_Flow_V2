@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { FormFields } from "./FornecedoresForm";
 import { emptyForm } from "./FornecedoresForm.schema";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -87,6 +87,7 @@ import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
+import { useFornecedoresContagem } from "@/hooks/fornecedores/useFornecedoresContagem";
 import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
@@ -200,42 +201,33 @@ export default function Fornecedores() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("fornecedores")
-        .select("*")
+        .select(
+          "id, razao_social, nome_fantasia, cnpj, endereco_completo, cidade, estado, cep, contato_nome, contato_email, contato_telefone, created_at, updated_at",
+        )
         .is("deleted_at", null)
         .order("razao_social")
         .limit(1000);
 
       if (error) throw error;
-
-      const { data: coletas } = await supabase
-        .from("coletas")
-        .select("fornecedor_id, status, created_at")
-        .is("deleted_at", null)
-        .limit(2000);
-
-      return (data || []).map((f) => {
-        const fc = coletas?.filter((c) => c.fornecedor_id === f.id) || [];
-        const pend = fc.filter((c) =>
-          ["aguardando_liberacao", "solicitada", "em_transito"].includes(
-            c.status,
-          ),
-        ).length;
-        const ult = fc.length
-          ? fc.sort(
-              (a, b) =>
-                new Date(b.created_at).getTime() -
-                new Date(a.created_at).getTime(),
-            )[0].created_at
-          : null;
-        return {
-          ...f,
-          total_coletas: fc.length,
-          coletas_pendentes: pend,
-          ultima_coleta: ult,
-        };
-      }) as Fornecedor[];
+      return (data || []) as unknown as Fornecedor[];
     },
   });
+
+  // Etapa 130: coletas contadas pelo banco, sem baixar ate 2000 linhas.
+  const { data: contagemColetas } = useFornecedoresContagem();
+  const lista = useMemo(
+    () =>
+      list.map((f) => {
+        const contagem = contagemColetas?.get(f.id);
+        return {
+          ...f,
+          total_coletas: contagem?.total ?? 0,
+          coletas_pendentes: contagem?.pendentes ?? 0,
+          ultima_coleta: contagem?.ultima ?? null,
+        } as Fornecedor;
+      }),
+    [list, contagemColetas],
+  );
 
   // Hooks de filtros, ordenação e paginação
   const {
@@ -247,7 +239,7 @@ export default function Fornecedores() {
     hasActiveFilters,
     totalFiltered,
     totalOriginal,
-  } = useFiltersNaUrl(list, filterConfig);
+  } = useFiltersNaUrl(lista, filterConfig);
   const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "razao_social", defaultDirection: "asc" },
@@ -466,10 +458,10 @@ export default function Fornecedores() {
   };
 
   const stats = {
-    total: list.length,
-    com: list.filter((f) => (f.total_coletas || 0) > 0).length,
-    pend: list.filter((f) => (f.coletas_pendentes || 0) > 0).length,
-    tot: list.reduce((a, f) => a + (f.total_coletas || 0), 0),
+    total: lista.length,
+    com: lista.filter((f) => (f.total_coletas || 0) > 0).length,
+    pend: lista.filter((f) => (f.coletas_pendentes || 0) > 0).length,
+    tot: lista.reduce((a, f) => a + (f.total_coletas || 0), 0),
   };
   const fmtCNPJ = (c: string) => {
     const n = c.replace(/\D/g, "");
