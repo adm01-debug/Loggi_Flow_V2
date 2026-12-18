@@ -21,6 +21,7 @@ import {
   TrackingFilter,
 } from "@/hooks/logistics/useUnifiedTracking";
 import { useDelayPrediction } from "@/hooks/logistics/useDelayPrediction";
+import { useAtualizarRastreio } from "@/hooks/logistics/useAtualizarRastreio";
 import {
   avaliarSituacaoDaRemessa,
   ROTULO_SITUACAO,
@@ -106,6 +107,9 @@ export default function CentralRastreamento() {
     analyzeDelays,
     summary: predSummary,
   } = useDelayPrediction();
+
+  // Etapa 090: atualização sob demanda de um envio só.
+  const { atualizarAgora, envioEmAtualizacao } = useAtualizarRastreio();
 
   // Etapa 063/064: classificação operacional de cada envio (parado, atrasado,
   // ocorrência, extravio) e filtro por essa classificação.
@@ -536,20 +540,47 @@ export default function CentralRastreamento() {
                     key: "acoes",
                     header: "",
                     priority: 2,
-                    headClassName: "w-16",
+                    headClassName: "w-24",
                     render: (s) => (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        aria-label={`Abrir ${s.numero}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/entregas/${s.id}`);
-                        }}
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </Button>
+                      <div className="flex items-center gap-1">
+                        {/* Etapa 090: forçar a consulta de um envio só, sem
+                            esperar o ciclo do cron. Sem envio registrado na
+                            transportadora não há o que consultar. */}
+                        {s.envioId && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            aria-label={`Atualizar rastreio de ${s.numero}`}
+                            title="Atualizar rastreio agora"
+                            disabled={envioEmAtualizacao === s.envioId}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              atualizarAgora(s.envioId!);
+                            }}
+                          >
+                            <RefreshCw
+                              className={cn(
+                                "w-3.5 h-3.5",
+                                envioEmAtualizacao === s.envioId &&
+                                  "animate-spin",
+                              )}
+                            />
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          aria-label={`Abrir ${s.numero}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/entregas/${s.id}`);
+                          }}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
                     ),
                   },
                 ]}
