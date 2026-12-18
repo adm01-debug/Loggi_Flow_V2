@@ -1,7 +1,8 @@
 import { lazy, Suspense, memo, useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { avisarFalhaGlobal } from "@/lib/avisoFalhaGlobal";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
@@ -23,7 +24,15 @@ import { RotasDoRegistro } from "@/components/common/RotasDoRegistro";
 // Lazy load non-critical providers
 const LazyProviders = lazy(() => import("./components/LazyProviders"));
 
+// Etapa 125: falha que nenhum `onError` local pegou nao pode sumir — vira um
+// aviso unico (`@/lib/avisoFalhaGlobal`) em vez de lista vazia silenciosa.
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (erro) => avisarFalhaGlobal("carregar os dados", erro),
+  }),
+  mutationCache: new MutationCache({
+    onError: (erro) => avisarFalhaGlobal("concluir a alteração", erro),
+  }),
   defaultOptions: {
     queries: {
       staleTime: 60 * 1000,
