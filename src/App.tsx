@@ -76,8 +76,8 @@ function useAnunciarRota() {
 
   useEffect(() => {
     const rota = location.pathname;
-    // Etapa 121: nome vem do menu (fonte unica), com heranca para registros
-    // filhos (/envios/123 -> Envios); titulo do documento como reserva.
+    // Etapa 121: nome vem do registro de rotas (fonte unica), com heranca para
+    // registros filhos (/envios/123 -> Envios); titulo do documento como reserva.
     const titulo = nomeDaTela(rota) ?? document.title.split("|")[0].trim();
     announceRouteChange(titulo || rota);
   }, [location.pathname, announceRouteChange]);
