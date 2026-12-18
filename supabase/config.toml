@@ -76,6 +76,18 @@ verify_jwt = false
 [functions.health-probe]
 verify_jwt = false
 
+# Ficha 05-09: produtor das zonas de risco do mapa, chamado pelo cron
+# risk-zones-sync, sem usuario. Auth in-code por x-internal-secret
+# (INTERNAL_FN_SECRET) ou Bearer service_role (sync-risk-zones/index.ts:35-37).
+[functions.sync-risk-zones]
+verify_jwt = false
+
+# Ficha 05-05: avisa o cliente final da mudanca de status, disparada pelo trigger
+# entregas_notify_client_status, sem usuario. Auth in-code por x-internal-secret
+# (INTERNAL_FN_SECRET) ou Bearer service_role (notify-client-status/index.ts:137-139).
+[functions.notify-client-status]
+verify_jwt = false
+
 [functions.eventos-inbox]
 verify_jwt = false
 

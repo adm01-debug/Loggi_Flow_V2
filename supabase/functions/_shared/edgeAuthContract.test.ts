@@ -147,7 +147,7 @@ Deno.test(
 );
 
 Deno.test(
-  "nenhuma das 23 voltou a tratar o Authorization como opcional",
+  "nenhuma das edges listadas voltou a tratar o Authorization como opcional",
   async () => {
     const todas = [
       ...EXIGEM_REQUIRE_USER,
@@ -155,7 +155,25 @@ Deno.test(
       ...EXIGEM_PAPEL,
       ...EXIGEM_SEGREDO_OU_USUARIO,
     ];
-    assertEquals(todas.length, 23);
+    // Duplicata entre as listas faria uma edge ser conferida duas vezes e outra
+    // nenhuma. Checar unicidade em vez de um total fixo: quem acrescenta edge
+    // function nao precisa mais vir corrigir contador.
+    assertEquals(
+      new Set(todas).size,
+      todas.length,
+      "funcao repetida entre as listas",
+    );
+    // Sem isto, esvaziar uma lista deixaria o teste verde sem conferir nada.
+    for (
+      const [rotulo, lista] of [
+        ["EXIGEM_REQUIRE_USER", EXIGEM_REQUIRE_USER],
+        ["EXIGEM_SEGREDO_INTERNO", EXIGEM_SEGREDO_INTERNO],
+        ["EXIGEM_PAPEL", EXIGEM_PAPEL],
+        ["EXIGEM_SEGREDO_OU_USUARIO", EXIGEM_SEGREDO_OU_USUARIO],
+      ] as const
+    ) {
+      assert(lista.length > 0, `${rotulo} ficou vazia`);
+    }
     for (const nome of todas) {
       const src = await fonte(nome);
       const linhas = src.split("\n");
