@@ -30,6 +30,8 @@ import {
 import { AvisoMfaIniciado } from "@/components/security/AvisoMfaIniciado";
 import { ConfigurarMfaDialog } from "@/components/security/ConfigurarMfaDialog";
 import { descartarFatorIniciadoMfa } from "@/components/security/descartarFatorIniciadoMfa";
+import { StepProgress } from "@/components/common/StepProgress";
+import { ETAPAS_MFA } from "@/components/security/etapasMfa";
 
 interface TwoFactorSetupProps {
   onStatusChange?: () => void;
@@ -264,6 +266,12 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
               </Button>
             )}
           </div>
+
+          {/* Etapa 1 de 2, só enquanto o 2FA não está ativo: com o 2FA ligado
+              não há fluxo em andamento para medir. */}
+          {!mfaEnabled && (
+            <StepProgress steps={ETAPAS_MFA} currentStep={0} size="sm" />
+          )}
 
           <div className="text-sm text-muted-foreground space-y-2">
             <p className="font-medium">Aplicativos recomendados:</p>
