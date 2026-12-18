@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type GeoBlockingSettings = Tables<"geo_blocking_settings">;
@@ -93,6 +95,7 @@ export function useGeoBlockingMutations() {
       if (error) throw error;
     },
     onSuccess: () => invalidar(CHAVE_SETTINGS),
+    onError: (e: Error) => toast.error(descreverFalha(e, "salvar o modo de bloqueio")),
   });
 
   const adicionarPais = useMutation({
@@ -103,6 +106,7 @@ export function useGeoBlockingMutations() {
       if (error) throw error;
     },
     onSuccess: () => invalidar(CHAVE_REGRAS_ACESSO),
+    onError: (e: Error) => toast.error(descreverFalha(e, "adicionar o país")),
   });
 
   const alternarPais = useMutation({
@@ -115,6 +119,7 @@ export function useGeoBlockingMutations() {
       assertGravou(count, "Mudar o status do país");
     },
     onSuccess: () => invalidar(CHAVE_REGRAS_ACESSO),
+    onError: (e: Error) => toast.error(descreverFalha(e, "mudar o status do país")),
   });
 
   const removerPais = useMutation({
@@ -127,6 +132,7 @@ export function useGeoBlockingMutations() {
       assertGravou(count, "Remover o país da whitelist");
     },
     onSuccess: () => invalidar(CHAVE_REGRAS_ACESSO),
+    onError: (e: Error) => toast.error(descreverFalha(e, "remover o país")),
   });
 
   return { salvarModo, adicionarPais, alternarPais, removerPais };
