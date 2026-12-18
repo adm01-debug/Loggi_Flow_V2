@@ -174,7 +174,8 @@ export default function FreightConfig() {
       toast.success("Regra de seleção salva!");
       setEditRule(null);
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar a regra de seleção")),
+});
 
   const deleteRule = useMutation({
     mutationFn: async (id: string) => {

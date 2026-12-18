@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { QUERY_STALE_TIME, QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface Notification {
   id: string;
@@ -55,6 +57,7 @@ export function useNotifications() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar a notificação como lida")),
   });
 
   // Mark all as read mutation
@@ -71,6 +74,7 @@ export function useNotifications() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações como lidas")),
   });
 
   // Delete notification mutation
@@ -86,6 +90,7 @@ export function useNotifications() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "excluir a notificação")),
   });
 
   // Request browser notification permission
