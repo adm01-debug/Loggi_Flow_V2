@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { useServerPagination } from "@/hooks/common/useServerPagination";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 /**
  * Alertas de rastreamento (`rastreamento_alertas`) — leitura e baixa.
@@ -202,7 +204,8 @@ export function useTrackingAlerts(
         queryKey: ["rastreamento_alertas"],
       });
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "dar baixa no alerta de rastreamento")),
+});
 
   return {
     ...pagina,

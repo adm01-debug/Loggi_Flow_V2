@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 /**
  * Direito ao esquecimento (LGPD, art. 18, VI).
@@ -37,5 +39,6 @@ export function useLgpdErase() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users-with-roles"] });
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "apagar os dados do titular")),
   });
 }
