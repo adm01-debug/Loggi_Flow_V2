@@ -7702,6 +7702,23 @@ export type Database = {
           threshold: number
         }[]
       }
+      get_clientes_contagem_entregas: {
+        Args: never
+        Returns: {
+          cliente_id: string
+          entregas_pendentes: number
+          total_entregas: number
+        }[]
+      }
+      get_fornecedores_contagem_coletas: {
+        Args: never
+        Returns: {
+          coletas_pendentes: number
+          fornecedor_id: string
+          total_coletas: number
+          ultima_coleta: string
+        }[]
+      }
       get_carrier_performance_stats: {
         Args: never
         Returns: {
