@@ -23,6 +23,7 @@ import { GeoBlockingRulesList } from "./GeoBlockingRulesList";
 import { useGeoBlockingRules } from "@/hooks/security/useGeoBlockingRules";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { ErrorState } from "@/components/common/ErrorState";
 
 const COUNTRIES = [
   { code: "BR", name: "Brasil" }, { code: "US", name: "Estados Unidos" }, { code: "PT", name: "Portugal" },
@@ -142,7 +143,13 @@ export function GeoBlockingPanel() {
 
   const { data: blockingRules = [] } = useGeoBlockingRules(isAdmin);
 
-  const { data: rules = [], isLoading: rulesLoading } = useQuery({
+  const {
+    data: rules = [],
+    isLoading: rulesLoading,
+    isError: rulesComErro,
+    error: erroRules,
+    refetch: refazerRules,
+  } = useQuery({
     queryKey: ["geo-access-rules"],
     queryFn: async () => {
       const { data, error } = await supabase.from("geo_access_rules").select("*").order("country_name");
@@ -302,6 +309,16 @@ export function GeoBlockingPanel() {
         <CardContent>
           {(() => {
             if (rulesLoading) return <p className="text-center text-muted-foreground py-4">Carregando...</p>;
+            // Etapa 128: leitura que falhou nao pode virar "Nenhum país na whitelist".
+            if (rulesComErro)
+              return (
+                <ErrorState
+                  error={erroRules}
+                  title="Não foi possível carregar a lista de países"
+                  onRetry={() => void refazerRules()}
+                  size="sm"
+                />
+              );
             if (rules.length === 0) return (
               <div className="text-center py-8 text-muted-foreground">
                 <Globe className="h-12 w-12 mx-auto mb-4 opacity-50" />
