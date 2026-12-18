@@ -65,7 +65,7 @@ import {
   type NormalizationConfig,
 } from "@/components/transportadoras/NormalizationMapping";
 import { Slider } from "@/components/ui/slider";
-import { textoDeFalha } from "@/lib/mensagensErro";
+import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
 import { CredenciaisTransportadora } from "@/components/transportadoras";
 
 interface CarrierConfig {
@@ -174,7 +174,8 @@ export default function FreightConfig() {
       toast.success("Regra de seleção salva!");
       setEditRule(null);
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar a regra de seleção")),
+});
 
   const deleteRule = useMutation({
     mutationFn: async (id: string) => {

@@ -45,8 +45,33 @@ components:
           schema: { type: object, properties: { error: { type: string } } }
     Unauthorized:
       description: Autenticação inválida ou ausente
+    PayloadTooLarge:
+      description: Corpo acima do limite (413)
+    UnprocessableEntity:
+      description: Envelope válido, regra de negócio recusada (422)
+    TooManyRequests:
+      description: Rate limit; Retry-After informa os segundos
     BadRequest:
       description: Payload inválido (contract validation)
+    ValidationFailed:
+      description: |
+        Corpo não passou no schema da função (etapa 022). A resposta segue o envelope
+        `ContractError` e traz em `fields` o caminho exato de cada campo recusado.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ContractError' }
+    ContractRejected:
+      description: "Erro de contrato previsto (4xx do catálogo, ex.: 401, 404, 409, 429)"
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ContractError' }
+    InternalError:
+      description: |
+        Falha inesperada da função. O corpo **não** traz a mensagem original nem a
+        stack; `requestId` correlaciona com o log estruturado do servidor.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ContractError' }
   schemas:
     Ok:
       type: object
@@ -57,8 +82,150 @@ components:
       type: object
       properties:
         error: { type: string }
+    ContractError:
+      type: object
+      description: |
+        Envelope único de erro das edge functions (`supabase/functions/_shared/contracts/errors.ts`,
+        etapa 020). `code` vem do catálogo `errorCodes.ts`; o status HTTP é derivado dele.
+      required: [code, message, fields, version, requestId]
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION_FAILED
+            - INVALID_JSON
+            - PAYLOAD_TOO_LARGE
+            - METHOD_NOT_ALLOWED
+            - UNSUPPORTED_VERSION
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - CONFLICT
+            - RATE_LIMITED
+            - UPSTREAM_ERROR
+            - UPSTREAM_TIMEOUT
+            - INTERNAL_ERROR
+            - GONE
+        message:
+          type: string
+          description: Texto para humano; nunca contém detalhe interno em `INTERNAL_ERROR`
+        fields:
+          type: array
+          description: Campos recusados pela validação; vazio quando o erro não é de schema
+          items:
+            type: object
+            required: [path, code, message]
+            properties:
+              path: { type: string, example: payload.peso }
+              code: { type: string, example: too_small }
+              message: { type: string, example: "Number must be greater than 0" }
+        version:
+          type: string
+          description: Versão de contrato negociada, ex. `v1`
+        requestId:
+          type: string
+          nullable: true
+          description: Correlação com o log estruturado do servidor
+      examples:
+        - code: VALIDATION_FAILED
+          message: payload invalido
+          fields:
+            - path: peso
+              code: too_small
+              message: minimo 1
+          version: v1
+          requestId: 0f7d456e-d404-4f55-a097-2312b0f333e8
 
+  parameters:
+    XContractVersion:
+      name: X-Contract-Version
+      in: header
+      required: false
+      description: Versão de contrato negociada; ausente equivale a `v1`.
+      schema: { type: string, enum: [v1], default: v1 }
+  requestBodies:
+    LalamoveWebhook:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [eventType, data]
+            properties:
+              eventType: { type: string, description: "Ex.: ORDER_STATUS_CHANGED" }
+              data:
+                type: object
+                description: "Detalhe do evento; `orderId`/`status` conforme o tipo"
+      description: "Contrato completo (5 eventos tratados) em `lalamove-webhook/contract.ts`."
+    RodonavesWebhook:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status_code]
+            properties:
+              nf_numero: { type: string, maxLength: 32 }
+              codigo_rastreamento: { type: string, maxLength: 64 }
+              status_code: { type: string, maxLength: 16 }
+              status_descricao: { type: string, maxLength: 500 }
+              event_code: { type: string, description: "Texto no OpenAPI da Rodonaves, não número" }
+            description: "`nf_numero` OU `codigo_rastreamento` precisa vir."
+    CarrierWebhook:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [carrier_id]
+            properties:
+              carrier_id: { type: string }
+              event_type: { type: string }
+              status: { type: string }
+              tracking_code: { type: string }
+    NexusWebhook:
+      required: true
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - type: object
+                required: [event, data]
+                properties:
+                  event: { type: string, enum: [messages.upsert] }
+                  data: { type: object }
+              - type: object
+                required: [carrier_id, text]
+                properties:
+                  carrier_id: { type: string }
+                  text: { type: string, maxLength: 65536 }
+                  cotacao_id: { type: string, format: uuid }
+    BioSync:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [driver_id, vehicle_id, heart_rate]
+            properties:
+              driver_id: { type: string, maxLength: 64 }
+              vehicle_id: { type: string, maxLength: 64 }
+              heart_rate: { type: number, minimum: 20, maximum: 300 }
+              fatigue_index: { type: string, enum: [LOW, MEDIUM, HIGH] }
+              device_id: { type: string, maxLength: 64 }
+              captured_at: { type: string }
+              metrics:
+                type: array
+                maxItems: 100
+                items:
+                  type: object
+                  required: [name, value]
+                  properties:
+                    name: { type: string }
+                    value: { type: number }
+                    unit: { type: string }
 paths:
+
   # ============ HEALTH & OBSERVABILITY ============
   /health:
     get:
@@ -80,7 +247,7 @@ paths:
   /validate-login:
     post:
       summary: Valida credenciais e emite eventos
-      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' } }
+      responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/BadRequest' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /log-login-attempt:
     post:
       summary: Registra tentativa de login (sucesso/falha)
@@ -143,18 +310,47 @@ paths:
       responses: { '200': { description: OK } }
   /lalamove-webhook:
     post:
-      summary: Webhook Lalamove (HMAC)
+      summary: Webhook Lalamove (HMAC `x-lalamove-signature` / `LALAMOVE_API_SECRET`)
+      description: |
+        Fail-closed: sem `LALAMOVE_API_SECRET` no ambiente nada passa. A assinatura
+        é conferida antes do contrato, então POST sem assinatura recebe 401, não
+        400. Contrato Zod em `supabase/functions/lalamove-webhook/contract.ts`.
       security: []
-      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      parameters:
+        - $ref: '#/components/parameters/XContractVersion'
+      requestBody:
+        $ref: '#/components/requestBodies/LalamoveWebhook'
+      responses:
+        '200': { description: Evento aceito }
+        '202': { description: Evento fora da lista tratada — aceito e alertado (recusar faria a transportadora reenviar para sempre) }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
   /rodonaves-api:
     post:
       summary: Proxy Rodonaves (cotação/rastreio)
       responses: { '200': { description: OK } }
   /rodonaves-webhook:
     post:
-      summary: Webhook Rodonaves (HMAC)
+      summary: Webhook Rodonaves (HMAC `x-rodonaves-signature` / `RODONAVES_WEBHOOK_SECRET`)
+      description: |
+        Exige `nf_numero` OU `codigo_rastreamento`, mais `status_code`. Os tipos vêm
+        do OpenAPI oficial da Rodonaves (`docs/rodonaves_tracking_openapi_v1.27.3.json`,
+        `TrackingEventResponse`): `eventCode`/`procedaCode` são TEXTO.
       security: []
-      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      parameters:
+        - $ref: '#/components/parameters/XContractVersion'
+      requestBody:
+        $ref: '#/components/requestBodies/RodonavesWebhook'
+      responses:
+        '200': { description: Evento processado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
   /melhor-envio-api:
     post:
       summary: Proxy Melhor Envio (34 acoes; medido em 2026-12-02 com `grep -oE 'case "[a-zA-Z]+"' supabase/functions/melhor-envio-api/index.ts | wc -l`)
@@ -163,17 +359,24 @@ paths:
     post:
       summary: Webhook genérico multi-transportadora (HMAC `x-webhook-signature`/`CARRIER_WEBHOOK_SECRET`)
       security: []
-      responses: { '200': { description: OK } }
+      parameters:
+        - $ref: '#/components/parameters/XContractVersion'
+      requestBody:
+        $ref: '#/components/requestBodies/CarrierWebhook'
+      responses:
+        '200': { description: Evento processado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
   /normalize-freight-response:
     post:
       summary: Normaliza respostas heterogêneas de fretes
       responses: { '200': { description: OK } }
 
   # ============ INTEGRATIONS ============
-  /bitrix24-integration:
-    post:
-      summary: Sync bidirecional com Bitrix24 CRM
-      responses: { '200': { description: OK } }
+
   /whatsapp-notification:
     post:
       summary: Notificação WhatsApp via Evolution API (saída; exige JWT de usuário ou service_role)
@@ -202,17 +405,44 @@ paths:
   # ============ NEXUS / TELEMETRY ============
   /nexus-webhook-receiver:
     post:
-      summary: Ingestão tática Nexus (HMAC)
+      summary: Ingestão tática Nexus (HMAC `x-webhook-signature` / `NEXUS_WEBHOOK_SECRET`)
+      description: |
+        HMAC sempre exigido — `verifyWebhookHmac` devolve falso sem segredo no
+        ambiente (fail-closed). Dois formatos: `messages.upsert` (Evolution) e o
+        genérico (`carrier_id` + `text`).
       security: []
-      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      parameters:
+        - $ref: '#/components/parameters/XContractVersion'
+      requestBody:
+        $ref: '#/components/requestBodies/NexusWebhook'
+      responses:
+        '200': { description: Evento processado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
   /nexus-auto-healing:
     post:
       summary: Rotinas de auto-cura Nexus
       responses: { '200': { description: OK } }
   /ingest-biosync:
     post:
-      summary: Telemetria biométrica motoristas
-      responses: { '200': { description: OK } }
+      summary: Telemetria biométrica motoristas (`x-internal-secret` = `INTERNAL_FN_SECRET`)
+      description: |
+        Não é endpoint de usuário logado: `requireInternalSecret` recusa JWT de
+        admin. Contrato em `supabase/functions/ingest-biosync/contract.ts`.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/XContractVersion'
+      requestBody:
+        $ref: '#/components/requestBodies/BioSync'
+      responses:
+        '200': { description: Leitura aceita (ou duplicada, por idempotência) }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
   /execute-protocol:
     post:
       summary: Executa protocolo tático em veículo

@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
@@ -10,10 +9,22 @@ import {
 import { parseWebhookStatusInput } from "./parse.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 
-/** Assinatura HMAC-SHA256 do corpo JSON, em hex — contrato do `X-Webhook-Signature`. */
+/** Versao do payload enviado aos parceiros (etapa 047). */
+const PAYLOAD_VERSION = "v1";
+
+/**
+ * Assinatura HMAC-SHA256 do corpo JSON, em hex — contrato do `X-Webhook-Signature`.
+ *
+ * Etapa 047: com `timestamp`, o segredo assina `"<ts>.<corpo>"` e o parceiro
+ * consegue recusar reenvio fora de janela (o atacante que gravar um POST nao
+ * reusa a assinatura para sempre). Sem `timestamp`, assina so o corpo, que e o
+ * que os parceiros ja integrados verificam — o header antigo continua igual.
+ * Ver `docs/api/CONTRATOS.md`.
+ */
 async function assinarPayload(
   secret: string,
   payload: unknown,
+  timestamp?: string,
 ): Promise<string> {
   const hmacKey = await crypto.subtle.importKey(
     "raw",
@@ -22,10 +33,11 @@ async function assinarPayload(
     false,
     ["sign"],
   );
+  const corpo = JSON.stringify(payload);
   const signature = await crypto.subtle.sign(
     "HMAC",
     hmacKey,
-    new TextEncoder().encode(JSON.stringify(payload)),
+    new TextEncoder().encode(timestamp ? `${timestamp}.${corpo}` : corpo),
   );
   return Array.from(new Uint8Array(signature))
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -36,10 +48,10 @@ async function assinarPayload(
  * Webhook Status Edge Function
  * Handles notifying external clients about shipment status changes with HMAC signature validation.
  */
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   try {
@@ -112,9 +124,14 @@ serve(async (req) => {
           matchesEvent(wh.events),
         );
 
+        // Etapa 047: `version` e `occurred_at` fecham o payload que vai para o
+        // parceiro. `timestamp` fica porque e o nome que a integracao ja le.
+        const occurredAt = new Date().toISOString();
         const payload = {
           event: eventName,
-          timestamp: new Date().toISOString(),
+          version: PAYLOAD_VERSION,
+          occurred_at: occurredAt,
+          timestamp: occurredAt,
           data:
             entity === "coleta"
               ? {
@@ -140,6 +157,7 @@ serve(async (req) => {
             const signatureHex = await assinarPayload(
               webhook.secret,
               payload,
+              occurredAt,
             );
 
             // Send notification to external endpoint
@@ -148,6 +166,8 @@ serve(async (req) => {
               headers: {
                 "Content-Type": "application/json",
                 "X-Webhook-Signature": signatureHex,
+                "X-Webhook-Signature-256": `sha256=${signatureHex}`,
+                "X-Webhook-Timestamp": occurredAt,
                 "X-Webhook-Event": eventName,
                 "User-Agent": "LogiFlow-Webhook-Dispatcher/1.0",
               },
@@ -272,9 +292,11 @@ serve(async (req) => {
         }
 
         const payloadRedelivery = delivery.payload ?? {};
+        const ocorridoEm = new Date().toISOString();
         const signatureRedelivery = await assinarPayload(
           webhook.secret,
           payloadRedelivery,
+          ocorridoEm,
         );
         let redeliveryStatus = 0;
         let redeliveryError: string | null = null;
@@ -284,6 +306,8 @@ serve(async (req) => {
             headers: {
               "Content-Type": "application/json",
               "X-Webhook-Signature": signatureRedelivery,
+              "X-Webhook-Signature-256": `sha256=${signatureRedelivery}`,
+              "X-Webhook-Timestamp": ocorridoEm,
               "X-Webhook-Event": delivery.event_type,
               "X-Webhook-Redelivery": delivery_id,
               "User-Agent": "LogiFlow-Webhook-Dispatcher/1.0",
@@ -364,4 +388,6 @@ serve(async (req) => {
       },
     );
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

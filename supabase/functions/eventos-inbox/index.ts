@@ -13,14 +13,14 @@ import { lerChaves, lerModoEnvelope, todasAsChaves } from '../_shared/promo-tare
 import { criarCaixaSupabase, criarHandlerRecebedor, lerModoContrato } from '../_shared/promo-tarefas/eventos.ts';
 import { logErro } from '../_shared/logger.ts';
 
-// Dentro do guarda: assim o módulo pode ser importado em teste sem subir porta
-// nem exigir SUPABASE_URL (EX-03).
-if (import.meta.main) {
+// Fabrica exportada para o harness (etapas 088/103) poder invocar sem rede.
+// So le env quando chamada; importar o modulo continua sem exigir segredo.
+export function criarHandler(): (req: Request) => Promise<Response> {
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   });
 
-  Deno.serve(criarHandlerRecebedor({
+  return criarHandlerRecebedor({
     segredos: todasAsChaves(lerChaves(Deno.env.get('PROMO_EVENTOS_WEBHOOK_SECRETS'))),
     caixa: criarCaixaSupabase(supabase),
     // PROMO_EVENTOS_CONTRATO: off (padrao, nada muda) | avisar (log) | exigir (422).
@@ -32,5 +32,12 @@ if (import.meta.main) {
     modoAssinatura: lerModoAssinatura(Deno.env.get('PROMO_EVENTOS_ASSINATURA')),
     // Sem injecao o kit cai no registrador global cru; o logErro redige PII (logger.ts).
     logErro,
-  }));
+  });
+}
+
+export const handler = (req: Request) => criarHandler()(req);
+
+// Dentro do guarda: importar o modulo em teste nao sobe porta (EX-03).
+if (import.meta.main) {
+  Deno.serve(criarHandler());
 }

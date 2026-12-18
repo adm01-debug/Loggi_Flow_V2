@@ -11,9 +11,10 @@ import {
 } from "@/hooks/logistics/useBusinessRules";
 import { cn } from "@/lib/utils";
 import { RuleEditor } from "./RuleEditor";
+import { ErrorState } from "@/components/common/ErrorState";
 
 export function BusinessRulesManager() {
-  const { rules, isLoading, deleteRule, toggleRule } = useBusinessRules();
+  const { rules, isLoading, error, deleteRule, toggleRule } = useBusinessRules();
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<BusinessRule | null>(null);
 
@@ -50,7 +51,16 @@ export function BusinessRulesManager() {
         </div>
       )}
 
-      {!isLoading && rules.length === 0 && (
+      {/* Etapa 128: leitura que falhou nao pode virar "Nenhuma regra configurada". */}
+      {!isLoading && error && (
+        <ErrorState
+          error={error}
+          title="Não foi possível carregar as regras"
+          onRetry={() => window.location.reload()}
+        />
+      )}
+
+      {!isLoading && !error && rules.length === 0 && (
         <Card className="border-dashed">
           <CardContent className="py-8 text-center">
             <Zap className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
@@ -62,7 +72,7 @@ export function BusinessRulesManager() {
         </Card>
       )}
 
-      {!isLoading && rules.length > 0 && (
+      {!isLoading && !error && rules.length > 0 && (
         <div className="space-y-3">
           <AnimatePresence>
             {rules.map((rule) => (

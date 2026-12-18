@@ -52,7 +52,8 @@ describe("GeoBlockingRulesList", () => {
     expect(screen.getByText("Carregando...")).toBeTruthy();
     h.query = { data: [], isLoading: false, error: new Error("boom") };
     rerender(envolver(<GeoBlockingRulesList />));
-    expect(screen.getByRole("alert").textContent).toContain("boom");
+    // Etapa 128: a falha aparece em portugues (com o que fazer), nao o texto cru do banco.
+    expect(screen.getByRole("alert").textContent).toContain("Não foi possível carregar as regras avançadas");
     h.query = { data: [], isLoading: false, error: null };
     rerender(envolver(<GeoBlockingRulesList />));
     expect(screen.getByText("Nenhuma regra avançada cadastrada")).toBeTruthy();

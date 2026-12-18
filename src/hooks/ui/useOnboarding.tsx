@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { useAchievementNotifications } from "@/hooks/gamification/useAchievementNotifications";
 import { toast } from 'sonner';
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface OnboardingStep {
   id: string;
@@ -154,7 +155,8 @@ export function useOnboarding() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['onboarding'] });
       setShowWizard(true);
-    }
+    },
+    onError: (e) => toast.error('Erro: ' + descreverFalha(e, 'iniciar o tour')),
   });
 
   // Complete a step and unlock achievement
@@ -243,7 +245,8 @@ export function useOnboarding() {
           ? '🎉 Parabéns! Você completou o onboarding!' 
           : 'Continue completando os passos!'
       });
-    }
+    },
+    onError: (e) => toast.error('Erro: ' + descreverFalha(e, 'concluir a etapa do tour')),
   });
 
   // Check if onboarding should be shown

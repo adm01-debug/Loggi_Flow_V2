@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -6,7 +5,7 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { requireString } from "../_shared/validate.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { bodyHash, buildEventKey } from "../_shared/idempotency.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 
@@ -27,22 +26,26 @@ function mapLalamoveStatus(status: string): string {
   return statusMap[status] || status.toLowerCase();
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        Allow: "POST, OPTIONS",
+      },
     });
   }
 
   try {
     // P13: rate limit per IP (100 req/min for webhooks)
-    const rl = await checkRateLimit(req, "lalamove-webhook", {
+    const rl = await checkRateLimitSafe(req, "lalamove-webhook", {
       maxRequests: 100,
       windowMs: 60_000,
     });
@@ -63,9 +66,6 @@ serve(async (req) => {
 
     log.info("Received Lalamove webhook");
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-    const webhookData = JSON.parse(payload);
-
     // Etapa 009 — HMAC antes do contrato: POST sem assinatura recebe 401, não 400.
     // Comparação constante via _shared/webhookSignature.ts.
     if (!isTestMode) {
@@ -82,6 +82,25 @@ serve(async (req) => {
         });
       }
     }
+
+    // Corpo ilegivel vem DEPOIS da assinatura: quem nao prova ser a Lalamove
+    // recebe 401, nao um 400 que confirma o formato. Aqui a assinatura ja foi
+    // conferida sobre o texto cru, entao um `{` solto e erro de contrato (400).
+    // `any` mantem o contrato que o validateContract abaixo confere em runtime.
+    let webhookData: any;
+    try {
+      webhookData = JSON.parse(payload);
+    } catch {
+      log.warn("[lalamove-webhook] corpo JSON invalido pos-assinatura");
+      return new Response(JSON.stringify({ error: "INVALID_JSON" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
+    // POST sem assinatura em 500 — a recusa (401) nao depende de estado.
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Contract Validation
     const { isValid, errors } = await validateContract(
@@ -275,4 +294,6 @@ serve(async (req) => {
     });
     return internalErrorResponse(error, corsHeaders, "lalamove-webhook");
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useEffect, useState, useCallback } from "react";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { assertGravou } from "@/lib/conflitoVersao";
-import { textoDeFalha } from "@/lib/mensagensErro";
+import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
 
 export interface AlertaCusto {
   id: string;
@@ -337,7 +337,8 @@ export const useCostAlerts = () => {
           : `${quantidade} notificações marcadas como lidas`,
       );
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações de custo como lidas")),
+});
 
   // Generate notification for an alert
   const generateNotification = useMutation({
@@ -381,7 +382,8 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data;
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações de custo como lidas")),
+});
   return {
     alertas,
     notificacoes,

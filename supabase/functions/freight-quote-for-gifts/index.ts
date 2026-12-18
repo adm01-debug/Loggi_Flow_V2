@@ -13,7 +13,7 @@ import { comRequestId } from "../_shared/requestId.ts";
 import { log } from "../_shared/logger.ts";
 import { erroDoContrato, responderCotacao } from "./contrato.ts";
 
-Deno.serve((req) =>
+export const handler = (req: Request) =>
   comRequestId(req, async (requestId) => {
     try {
       return await responderCotacao(req, {
@@ -44,5 +44,6 @@ Deno.serve((req) =>
       });
       return erroDoContrato(requestId, 502, "carrier_error", "A cotação de frete falhou.");
     }
-  })
-);
+  });
+
+if (import.meta.main) Deno.serve(handler);

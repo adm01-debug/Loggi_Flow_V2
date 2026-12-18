@@ -3125,7 +3125,7 @@ function telefoneDoCliente(entrega: unknown): string | null {
   return telefone ?? null;
 }
 
-Deno.serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
 
   if (req.method === "OPTIONS") {
@@ -4480,4 +4480,6 @@ Deno.serve(async (req) => {
     }
     return internalErrorResponse(error, corsHeaders, "rodonaves-api");
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

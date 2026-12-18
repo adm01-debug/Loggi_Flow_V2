@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface SLAMetas {
   criticoHoras: number;
@@ -106,7 +108,8 @@ export function useSLAMetas() {
         queryKey: ["sla-panel-metas", user?.id],
       });
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar as metas de SLA")),
+});
 
   const saveMetas = useCallback(
     (newMetas: SLAMetas) => {
