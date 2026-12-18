@@ -35,7 +35,9 @@ import {
   conhecimentosCrusDaResposta,
   conhecimentosDaResposta,
   consolidarResposta,
+  documentoDoTomador,
   eventosNovos,
+  faltaCnpjDoTomador,
   LOTE_PADRAO,
   selecionarLote,
   situacaoDoPrazo,
@@ -67,6 +69,8 @@ interface EntregaDaLinha {
   numero_entrega: string | null;
   previsao_entrega: string | null;
   data_entrega_efetiva: string | null;
+  /** Etapa 065: decide de quem e o CNPJ tomador (cif/cortesia = Promo). */
+  tipo_frete: string | null;
   cliente: { cnpj: string | null } | { cnpj: string | null }[] | null;
 }
 
@@ -75,14 +79,22 @@ function primeiro<T>(valor: T | T[] | null | undefined): T | null {
   return valor ?? null;
 }
 
-function paraEnvio(linha: LinhaDaFila): EnvioParaSync {
+function paraEnvio(
+  linha: LinhaDaFila,
+  cnpjProprio: string | null,
+): EnvioParaSync {
   const entrega = primeiro(linha.entrega);
   const cliente = primeiro(entrega?.cliente ?? null);
   return {
     id: linha.id,
     numeroNf: entrega?.nf_remessa ?? null,
     numeroPedido: entrega?.numero_entrega ?? null,
-    documento: cliente?.cnpj ?? null,
+    // Etapa 065: CIF/cortesia = frete da Promo, entao o tomador e o CNPJ dela.
+    documento: documentoDoTomador({
+      tipoFrete: entrega?.tipo_frete ?? null,
+      cnpjCliente: cliente?.cnpj ?? null,
+      cnpjProprio,
+    }),
     criadoEm: linha.created_at,
     prazoPrevisto: linha.prazo_previsto ?? entrega?.previsao_entrega ?? null,
     statusNormalizado: (linha.status_normalizado ??
@@ -405,7 +417,7 @@ export const handler = async (req: Request): Promise<Response> => {
     let filaQuery = supabase
       .from("envios_transportadora")
       .select(
-        "id, prazo_previsto, status_normalizado, ultimo_evento_em, cancelado_em, created_at, entrega:entregas!inner(id, cliente_id, valor_nf, nf_remessa, numero_entrega, previsao_entrega, data_entrega_efetiva, cliente:clientes(cnpj))",
+        "id, prazo_previsto, status_normalizado, ultimo_evento_em, cancelado_em, created_at, entrega:entregas!inner(id, cliente_id, valor_nf, nf_remessa, numero_entrega, previsao_entrega, data_entrega_efetiva, tipo_frete, cliente:clientes(cnpj))",
       )
       .in("transportadora_id", ids)
       .is("deleted_at", null);
@@ -419,7 +431,24 @@ export const handler = async (req: Request): Promise<Response> => {
     if (erroFila) throw erroFila;
 
     const linhasDaFila = (fila ?? []) as unknown as LinhaDaFila[];
-    const envios = linhasDaFila.map(paraEnvio);
+    // Etapa 065: o CNPJ tomador do frete CIF/cortesia e o da Promo, que mora no
+    // secret. Sem o secret a consulta segue com o CNPJ do cliente (o que ja
+    // valia), mas o aviso sai no log para o dono saber o que configurar.
+    const cnpjProprio = Deno.env.get("BRASPRESS_CNPJ_TOMADOR") ?? null;
+    const envios = linhasDaFila.map((linha) => paraEnvio(linha, cnpjProprio));
+    const semCnpjProprio = linhasDaFila.filter((linha) =>
+      faltaCnpjDoTomador({
+        tipoFrete: primeiro(linha.entrega)?.tipo_frete ?? null,
+        cnpjProprio,
+      }),
+    ).length;
+    if (semCnpjProprio > 0) {
+      log.warn("[braspress-sync] BRASPRESS_CNPJ_TOMADOR ausente", {
+        enviosComFreteDaPromo: semCnpjProprio,
+        efeito:
+          "Consulta segue com o CNPJ do cliente; a Braspress pode nao achar o frete CIF.",
+      });
+    }
     const linhaPorEnvio = new Map<string, LinhaDaFila>(
       linhasDaFila.map((linha) => [linha.id, linha]),
     );

@@ -336,11 +336,6 @@ Implementado agora, com teste (`supabase/functions/_shared/carrierRastreioSync.t
 
 Ainda aberto nesta fase:
 
-- **065** usa o CNPJ do **cliente**; falta a regra CIF (CNPJ da Promo) × FOB × consignado.
-  **Bloqueio medido em 2026-12-18:** `entregas.tipo_frete` já existe (`cif | fob | cortesia`,
-  `src/lib/freteSobreNf.ts:10`), mas **o CNPJ da própria Promo não existe em lugar nenhum** do repo
-  (nem constante, nem secret) e não há coluna/relação de consignatário. Mandar o CNPJ errado no
-  `byNf` quebra o rastreio justamente dos fretes CIF, então falta o dado do dono, não o código;
 - **068** reserva v2 para frete de filial GO não implementada. **Bloqueio:** o adapter só conhece
   `/v3/tracking/...` (`carrierRegistry.ts:406,410`) e **não há nenhuma referência ao contrato da v2**
   no repo (caminho, parâmetros, formato da resposta) para copiar — implementar às cegas colocaria em
@@ -360,7 +355,16 @@ Ainda aberto nesta fase:
 - **091** alerta de cron falhando depende do cron (071) existir;
 - **092** métricas de prazo (% no prazo por UF, rota e mês) continuam pendentes.
 
-### Entregue em 2026-12-18 (etapas 087 e 090)
+### Entregue em 2026-12-18 (etapas 065, 087 e 090)
+
+- **065** o tomador do frete deixou de ser sempre o cliente. `documentoDoTomador()`
+  (`supabase/functions/_shared/carrierRastreioSync.ts`) aplica a regra: **CIF e cortesia** = frete da
+  Promo, logo o tomador é o CNPJ dela; **FOB** = CNPJ do cliente. O CNPJ da Promo vem do secret
+  **`BRASPRESS_CNPJ_TOMADOR`** — ainda **não configurado**; sem ele a consulta segue com o CNPJ do
+  cliente (o comportamento anterior, sem regressão) e a function registra o aviso no log dizendo
+  quantos envios estão nessa situação. O caso **consignado** continua fora: não existe coluna de
+  consignatário no banco, então não há de onde tirar o documento — é pendência de modelagem (DDL,
+  decisão do dono). Teste: `tests/contracts/braspress-tomador-do-frete.spec.ts` (10 casos).
 
 - **087** a Central de Rastreamento lia só `entregas`/`coletas`/`audit_logs` e **nunca**
   `envios_transportadora`/`eventos_rastreio` — ou seja, tudo o que a Fase 5 grava era invisível na
