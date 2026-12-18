@@ -5,6 +5,8 @@ import {
   registrarEventoSeguranca,
   type EventoSeguranca,
 } from "@/lib/registrarEventoSeguranca";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 interface SecurityEvent {
   id: string;
@@ -86,6 +88,7 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["security-events"] });
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "registrar o evento de segurança")),
   });
 
   // Check rate limit status.
@@ -108,6 +111,7 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
         retry_after?: number;
       };
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar o limite de requisições")),
   });
 
   // Get event statistics

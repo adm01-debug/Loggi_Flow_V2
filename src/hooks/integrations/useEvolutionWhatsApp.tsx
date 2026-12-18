@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { descreverFalha } from "@/lib/mensagensErro";
 
 interface SendCotacaoParams {
   instance: string;
@@ -81,7 +82,8 @@ export const useEvolutionWhatsApp = () => {
       if (error) throw error;
       return data;
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar o status da conexão WhatsApp")),
+});
 
   return {
     sendText,

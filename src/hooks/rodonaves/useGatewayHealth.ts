@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { gatewayDescontinuado } from "@/lib/rodonaves/capabilities";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 /** Resultado bruto de uma verificação de gateway retornado pela edge function. */
 export interface GatewayCheck {
@@ -175,7 +177,8 @@ export function useGatewayHealth(hours = 24) {
       return payload.data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: HISTORY_KEY }),
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar a saúde dos gateways")),
+});
 
   const { ativos, descontinuados } = separarDescontinuados(history.data ?? []);
 

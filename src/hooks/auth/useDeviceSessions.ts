@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 interface UserSession {
   id: string;
@@ -175,7 +176,8 @@ export function useDeviceSessions() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-sessions"] });
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "registrar o acesso")),
+});
 
   const revokeSessionMutation = useMutation({
     mutationFn: async (sessionId: string) => {
