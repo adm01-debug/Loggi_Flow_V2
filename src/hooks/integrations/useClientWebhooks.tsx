@@ -42,7 +42,13 @@ export function useClientWebhooks() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: webhooks = [], isLoading } = useQuery({
+  const {
+    data: webhooks = [],
+    isLoading,
+    isError: isErrorWebhooks,
+    error: erroWebhooks,
+    refetch: refetchWebhooks,
+  } = useQuery({
     queryKey: ["client-webhooks"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -55,7 +61,12 @@ export function useClientWebhooks() {
     enabled: !!user?.id,
   });
 
-  const { data: deliveries = [], isLoading: isLoadingDeliveries } = useQuery({
+  const {
+    data: deliveries = [],
+    isLoading: isLoadingDeliveries,
+    isError: isErrorDeliveries,
+    error: erroDeliveries,
+  } = useQuery({
     queryKey: ["webhook-deliveries"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -171,6 +182,13 @@ export function useClientWebhooks() {
     isLoadingDeliveries,
     isLoadingInboundFailures,
     isErrorInboundFailures,
+    // Etapa 128: sem isto o painel mostrava a lista vazia quando a leitura
+    // falhava — indistinguível de "não há webhook cadastrado".
+    isErrorWebhooks,
+    erroWebhooks,
+    refetchWebhooks,
+    isErrorDeliveries,
+    erroDeliveries,
     createWebhook,
     toggleWebhook,
     deleteWebhook,

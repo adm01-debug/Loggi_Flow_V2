@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 import {
   DEFAULT_SLO_TARGET,
   loadSLOTarget,
@@ -103,7 +105,8 @@ export function useSLOTargets() {
       return normalized;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar a meta de SLO")),
+});
 
   return {
     rows,
