@@ -210,7 +210,7 @@ describe("CotacaoMultiCanal - cotar por WhatsApp", () => {
 
     expect(openSpy).toHaveBeenCalledTimes(1);
     const url = String(openSpy.mock.calls[0][0]);
-    expect(url).toContain("zapp-web-v2.vercel.app");
+    expect(url).toContain("app.zappweb.app.br");
     expect(url).toContain("telefone=5511988887777");
     expect(url).toContain("origem=loggi");
     expect(url).toContain("ref=t-1");
