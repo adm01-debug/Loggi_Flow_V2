@@ -57,8 +57,28 @@ describe("AcoesDeContato", () => {
     expect(texto).toContain("Pedido: ENT-2026-0500");
   });
 
+  it("liga pela central do Hello V3, nao pelo celular de quem atende", () => {
+    render(
+      <AcoesDeContato
+        ocorrencia={ocorrencia}
+        whatsappTransportadora="(11) 98888-7777"
+        transportadoraId="tr-1"
+      />,
+    );
+    const link = screen
+      .getAllByRole("link")
+      .find((a) => (a.getAttribute("href") ?? "").includes("/calls?"));
+    const href = link?.getAttribute("href") ?? "";
+    expect(href).toContain("https://hello-v3.vercel.app/calls?");
+    expect(href).toContain("tel=5511988887777");
+    expect(href).toContain("origem=loggi");
+    expect(href).toContain("ref=tr-1");
+    expect(href).not.toContain("tel:");
+  });
+
   it("sem WhatsApp da transportadora, nao oferece o botao", () => {
     renderizar();
     expect(screen.queryByText(/^WhatsApp$/i)).toBeNull();
+    expect(screen.queryByText(/^Ligar$/i)).toBeNull();
   });
 });
