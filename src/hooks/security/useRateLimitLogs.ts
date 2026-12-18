@@ -27,7 +27,13 @@ export function useRateLimitLogs() {
   const queryClient = useQueryClient();
 
   // Fetch rate limit logs
-  const { data: logs = [], isLoading } = useQuery({
+  const {
+    data: logs = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["rate-limit-logs"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -116,6 +122,10 @@ export function useRateLimitLogs() {
   return {
     logs,
     isLoading,
+    // Etapa 128: erro de leitura precisa chegar à tela, com "tentar de novo".
+    isError,
+    error,
+    refetch,
     stats,
     clearOldLogs: clearOldLogsMutation.mutate,
     isClearing: clearOldLogsMutation.isPending,
