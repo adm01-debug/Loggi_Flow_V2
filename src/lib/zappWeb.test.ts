@@ -26,13 +26,13 @@ describe("normalizarTelefoneZapp", () => {
 describe("buildZappConversaUrl", () => {
   it("monta a rota da caixa de entrada com origem loggi", () => {
     expect(buildZappConversaUrl("(11) 98888-7777")).toBe(
-      "https://zapp-web-v2.vercel.app/?view=inbox&telefone=5511988887777&origem=loggi",
+      "https://app.zappweb.app.br/?view=inbox&telefone=5511988887777&origem=loggi",
     );
   });
 
   it("leva a transportadora de origem em ref", () => {
     expect(buildZappConversaUrl("11988887777", { ref: "tr-1" })).toBe(
-      "https://zapp-web-v2.vercel.app/?view=inbox&telefone=5511988887777&origem=loggi&ref=tr-1",
+      "https://app.zappweb.app.br/?view=inbox&telefone=5511988887777&origem=loggi&ref=tr-1",
     );
   });
 
@@ -55,6 +55,6 @@ describe("buildZappConversaUrl", () => {
 
 describe("zappBaseUrl", () => {
   it("usa o endereco de producao quando VITE_ZAPP_URL nao esta definida", () => {
-    expect(zappBaseUrl()).toBe("https://zapp-web-v2.vercel.app");
+    expect(zappBaseUrl()).toBe("https://app.zappweb.app.br");
   });
 });
