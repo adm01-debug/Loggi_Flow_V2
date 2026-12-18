@@ -3,7 +3,7 @@ import { UFS } from "@/lib/ufs";
 import { FormFields } from "./ClientesForm";
 import { emptyForm } from "./ClientesForm.schema";
 import { idDoClienteRte } from "@/lib/rodonaves/destinatarioRte";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
@@ -85,6 +85,7 @@ import {
 } from "@/components/common/PageTransition";
 
 import { Pagination } from "@/components/common/Pagination";
+import { useClientesContagem } from "@/hooks/clientes/useClientesContagem";
 import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
@@ -243,34 +244,34 @@ export default function Clientes() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("clientes")
-        .select("*")
+        .select(
+          "id, razao_social, nome_fantasia, cnpj, endereco_completo, cidade, estado, cep, contato_nome, contato_email, contato_telefone, horario_entrega, restricoes_entrega, rte_customer_id, rodonaves_atende, rodonaves_unidade, cobertura_consultada_em, created_at, updated_at",
+        )
         .is("deleted_at", null)
         .order("razao_social")
         .limit(1000);
 
       if (error) throw error;
-
-      const { data: entregas } = await supabase
-        .from("entregas")
-        .select("cliente_id, status")
-        .is("deleted_at", null)
-        .limit(2000);
-
-      return (data || []).map((c) => {
-        const ec = entregas?.filter((e) => e.cliente_id === c.id) || [];
-        const pend = ec.filter(
-          (e) => !["entregue", "finalizado"].includes(e.status),
-        ).length;
-        const malhaRte = malhaDoCliente(c.rodonaves_atende);
-        return {
-          ...c,
-          total_entregas: ec.length,
-          entregas_pendentes: pend,
-          malha_rte: malhaRte,
-        };
-      }) as Cliente[];
+      return (data || []) as unknown as Cliente[];
     },
   });
+
+  // Etapa 129: total de entregas e pendentes vem contado pelo banco; a tela
+  // nao baixa mais 2000 linhas de `entregas` para somar.
+  const { data: contagemEntregas } = useClientesContagem();
+  const list_ = useMemo(
+    () =>
+      list.map((c) => {
+        const contagem = contagemEntregas?.get(c.id);
+        return {
+          ...c,
+          total_entregas: contagem?.total ?? 0,
+          entregas_pendentes: contagem?.pendentes ?? 0,
+          malha_rte: malhaDoCliente(c.rodonaves_atende),
+        } as Cliente;
+      }),
+    [list, contagemEntregas],
+  );
 
   // Hook de Filtros
   const {
@@ -282,7 +283,7 @@ export default function Clientes() {
     hasActiveFilters,
     totalFiltered,
     totalOriginal,
-  } = useFiltersNaUrl(list, filterConfig);
+  } = useFiltersNaUrl(list_, filterConfig);
 
   // Hook de Ordenação
   const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
@@ -536,10 +537,10 @@ export default function Clientes() {
   };
 
   const stats = {
-    total: list.length,
-    com: list.filter((c) => (c.total_entregas || 0) > 0).length,
-    pend: list.filter((c) => (c.entregas_pendentes || 0) > 0).length,
-    tot: list.reduce((a, c) => a + (c.total_entregas || 0), 0),
+    total: list_.length,
+    com: list_.filter((c) => (c.total_entregas || 0) > 0).length,
+    pend: list_.filter((c) => (c.entregas_pendentes || 0) > 0).length,
+    tot: list_.reduce((a, c) => a + (c.total_entregas || 0), 0),
   };
   const fmtCNPJ = (c: string) => {
     const n = c.replace(/\D/g, "");
