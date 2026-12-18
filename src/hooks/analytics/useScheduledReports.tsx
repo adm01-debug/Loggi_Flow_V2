@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface ScheduledReport {
   id: string;
@@ -181,7 +182,8 @@ export const useScheduledReports = () => {
       if (error) throw error;
       return data;
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar o relatório")),
+});
 
   return {
     reports: reports || [],

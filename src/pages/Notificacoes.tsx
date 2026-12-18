@@ -114,7 +114,8 @@ export default function Notificacoes() {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       toast.success("Todas marcadas como lidas!");
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações como lidas")),
+});
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {

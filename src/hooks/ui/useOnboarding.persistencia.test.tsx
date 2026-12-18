@@ -20,7 +20,7 @@ vi.mock("@/hooks/gamification/useGamification", () => ({
 vi.mock("@/hooks/gamification/useAchievementNotifications", () => ({
   useAchievementNotifications: () => ({ unlockAchievement: vi.fn() }),
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {};
   for (const m of ["select", "insert", "update", "eq"]) {
