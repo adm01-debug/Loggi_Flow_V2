@@ -17,6 +17,7 @@ import {
   type GeoRuleType,
 } from "@/hooks/security/useGeoBlockingRules";
 import { GeoBlockingRuleDialog } from "./GeoBlockingRuleDialog";
+import { ErrorState } from "@/components/common/ErrorState";
 
 function Corpo({ regras, isLoading, error, onEdit, onToggle, onDelete }: {
   regras: GeoBlockingRule[];
@@ -27,7 +28,8 @@ function Corpo({ regras, isLoading, error, onEdit, onToggle, onDelete }: {
   onDelete: (r: GeoBlockingRule) => void;
 }) {
   if (isLoading) return <p className="text-center text-muted-foreground py-4">Carregando...</p>;
-  if (error) return <p role="alert" className="text-center text-destructive py-4">Erro ao carregar regras avançadas: {error.message}</p>;
+  // Etapa 128: mensagem crua do banco nao diz o que fazer; ErrorState sim.
+  if (error) return <ErrorState error={error} title="Não foi possível carregar as regras avançadas" size="sm" />;
   if (regras.length === 0) {
     return (
       <div className="text-center py-8 text-muted-foreground">

@@ -32,6 +32,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
+import { ErrorState } from "@/components/common/ErrorState";
 
 const COLUNAS: ResponsiveColumn<RateLimitLog>[] = [
   {
@@ -81,6 +82,9 @@ export function RateLimitDashboardPanel() {
   const {
     logs,
     isLoading,
+    isError,
+    error,
+    refetch,
     stats,
     clearOldLogs,
     isClearing,
@@ -298,6 +302,13 @@ export function RateLimitDashboardPanel() {
             <div className="flex items-center justify-center py-8">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
+          ) : isError ? (
+            // Etapa 128: erro de leitura chegava como tabela vazia.
+            <ErrorState
+              error={error}
+              title="Não foi possível carregar os logs"
+              onRetry={() => void refetch()}
+            />
           ) : (
             <ScrollArea className="h-[300px]">
               <ResponsiveTable
