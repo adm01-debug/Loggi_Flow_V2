@@ -286,7 +286,11 @@ export function useUnifiedTracking(opcoes: UseUnifiedTrackingOptions = {}) {
         .in("entrega_id", entregaIds)
         .is("deleted_at", null)
         .is("cancelado_em", null)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        // Teto proporcional ao da consulta de entregas (200): uma entrega pode
+        // ter mais de um envio (reentrega, redespacho), e o vigente de cada uma
+        // e o primeiro que aparece nesta ordem.
+        .limit(600);
       if (error) throw error;
       return data;
     },
