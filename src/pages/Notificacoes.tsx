@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { textoDeFalha } from "@/lib/mensagensErro";
+import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ajustarContagem } from "@/hooks/data/ajustarContagemNotificacoes";

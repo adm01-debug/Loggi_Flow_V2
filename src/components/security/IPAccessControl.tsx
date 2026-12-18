@@ -7,8 +7,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { useIPAccessRules, useIPAccessRuleMutations } from "@/hooks/security/useIPAccessRules";
-import { assertGravou } from "@/lib/conflitoVersao";
+import {
+  useIPAccessRules,
+  useIPAccessRuleMutations,
+  type IPAccessRule,
+} from "@/hooks/security/useIPAccessRules";
 import { Globe, Plus, Trash2, Loader2, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
