@@ -163,27 +163,27 @@ precisar, executar a etapa RTE correspondente primeiro.
 
 ## Fase 2 — Cadastro e fundação Braspress (009–018)
 
-| #   | Etapa                                   | O que fazer                                                                                                | Pronto quando                                 |
-| --- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| 009 | Confirmar a conta `[BRP]`               | Confirmar CNPJ tomador da credencial (P1) e filial de atendimento                                          | Premissa P1 respondida                        |
-| 010 | Cadastro real da Braspress `[DDL]`      | CNPJ real, contatos, `url_rastreamento`, `api_disponivel=true`, `codigo_integracao='braspress'` (→RTE 020) | A linha de produção não tem CNPJ falso        |
-| 011 | Seed sem CNPJ falso                     | Trocar os CNPJs `1234567800010x` do seed por dados reais ou marcar como demo                               | `supabase/seed.sql:30-39` sem CNPJ falso      |
-| 012 | Contatos operacionais                   | SAC, WhatsApp, `ws.ocorrencias@`, filial; guardar em `transportadoras`                                     | Tela da transportadora mostra contatos certos |
-| 013 | Tabelas comuns prontas                  | Garantir RTE 013–017 e 019 aplicadas antes da Fase 3 `[DDL]`                                               | Tabelas existem em produção                   |
-| 014 | Dicionário Braspress `[DDL]`            | Carregar em `codigos_rastreio` as descrições de timeline/ocorrência reais (vindas da carga 080)            | Toda descrição vista tem fase canônica        |
-| 015 | Configuração por transportadora `[DDL]` | Em `transportadoras`: modal padrão, tipo de frete padrão, fator de cubagem, limite de peso por modal       | Valores lidos do banco, não do código         |
-| 016 | Origens com CNPJ                        | Origem SP e GO com CEP e CNPJ remetente próprios (P3)                                                      | Cotação escolhe o CNPJ certo por origem       |
-| 017 | Feature flags Braspress                 | Flags: cotação, rastreio automático, aviso ao cliente, conciliação (→RTE 034)                              | Cada automação desliga sem deploy             |
+| #      | Etapa                                   | O que fazer                                                                                                | Pronto quando                                 |
+| ------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 009    | Confirmar a conta `[BRP]`               | Confirmar CNPJ tomador da credencial (P1) e filial de atendimento                                          | Premissa P1 respondida                        |
+| 010    | Cadastro real da Braspress `[DDL]`      | CNPJ real, contatos, `url_rastreamento`, `api_disponivel=true`, `codigo_integracao='braspress'` (→RTE 020) | A linha de produção não tem CNPJ falso        |
+| 011    | Seed sem CNPJ falso                     | Trocar os CNPJs `1234567800010x` do seed por dados reais ou marcar como demo                               | `supabase/seed.sql:30-39` sem CNPJ falso      |
+| 012    | Contatos operacionais                   | SAC, WhatsApp, `ws.ocorrencias@`, filial; guardar em `transportadoras`                                     | Tela da transportadora mostra contatos certos |
+| 013    | Tabelas comuns prontas                  | Garantir RTE 013–017 e 019 aplicadas antes da Fase 3 `[DDL]`                                               | Tabelas existem em produção                   |
+| 014    | Dicionário Braspress `[DDL]`            | Carregar em `codigos_rastreio` as descrições de timeline/ocorrência reais (vindas da carga 080)            | Toda descrição vista tem fase canônica        |
+| 015    | Configuração por transportadora `[DDL]` | Em `transportadoras`: modal padrão, tipo de frete padrão, fator de cubagem, limite de peso por modal       | Valores lidos do banco, não do código         |
+| 016    | Origens com CNPJ                        | Origem SP e GO com CEP e CNPJ remetente próprios (P3)                                                      | Cotação escolhe o CNPJ certo por origem       |
+| 017    | Feature flags Braspress                 | Flags: cotação, rastreio automático, aviso ao cliente, conciliação (→RTE 034)                              | Cada automação desliga sem deploy             |
 | ✅ 018 | ADR da integração                       | Registrar: API só cotação/rastreio; coleta, comprovante e fatura por canal manual/EDI                      | `docs/adr/` tem a decisão                     |
 
 ## Fase 3 — Adaptador Braspress no backend (019–040)
 
-| #   | Etapa                           | O que fazer                                                                          | Pronto quando                               |
-| --- | ------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
-| 019 | Edge `braspress-api`            | Edge Deno com ações `quote`, `track_nf`, `track_pedido`, `health`; JWT obrigatório   | Edge responde às 4 ações                    |
+| #      | Etapa                           | O que fazer                                                                          | Pronto quando                               |
+| ------ | ------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
+| 019    | Edge `braspress-api`            | Edge Deno com ações `quote`, `track_nf`, `track_pedido`, `health`; JWT obrigatório   | Edge responde às 4 ações                    |
 | ✅ 020 | Cliente HTTP enxuto             | `fetch-with-timeout` + `circuitBreaker` de `_shared`, sem axios                      | Sem dependência nova                        |
 | ✅ 021 | Documento como texto            | CNPJ/CPF/CEP sempre string com zeros (corrige B4)                                    | CEP `01310100` sai com 8 dígitos            |
-| 022 | Teste do formato aceito `[BRP]` | Em homologação, testar CEP/CNPJ como string e como número                            | Formato aceito registrado no ADR            |
+| 022    | Teste do formato aceito `[BRP]` | Em homologação, testar CEP/CNPJ como string e como número                            | Formato aceito registrado no ADR            |
 | ✅ 023 | Cubagem em metros               | Converter cm do Loggi Flow para m na borda do adaptador                              | Teste: 67 cm vira 0,67                      |
 | ✅ 024 | Validação antes de chamar       | CNPJ com dígito verificador, CEP 8 dígitos, soma de volumes da cubagem = total (B12) | Erro local sem gastar chamada               |
 | ✅ 025 | Limite por modal                | Peso máximo aéreo e rodoviário vindos da etapa 015 (B11)                             | Aéreo acima do limite é recusado localmente |
@@ -200,7 +200,7 @@ precisar, executar a etapa RTE correspondente primeiro.
 | ✅ 036 | Normalizador de tracking        | v3 → evento canônico; v1/v2 → só último status                                       | Testes com respostas gravadas               |
 | ✅ 037 | Datas em America/Sao_Paulo      | Parse `DD/MM/YYYY HH:mm` como horário de Brasília                                    | Evento das 23h não muda de dia              |
 | ✅ 038 | Respostas gravadas              | Fixtures de homologação para cotação, NF sem frete, NF entregue, erro                | CI roda sem rede                            |
-| 039 | Teste de contrato               | Falhar se campo enviado não existir na doc oficial                                   | Campo inventado quebra o CI                 |
+| 039    | Teste de contrato               | Falhar se campo enviado não existir na doc oficial                                   | Campo inventado quebra o CI                 |
 | ✅ 040 | Suíte comum de adaptadores      | Braspress passa nos mesmos casos das outras (→RTE 036)                               | Suíte verde                                 |
 
 - **Etapas concluidas.** Conferidas no codigo em 2026-12-13, marcadas com ✅ na tabela:
@@ -285,15 +285,15 @@ precisar, executar a etapa RTE correspondente primeiro.
 
 ## Fase 5 — Rastreio Braspress automático (065–092)
 
-| #   | Etapa                         | O que fazer                                                                    | Pronto quando                             |
-| --- | ----------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
-| 065 | Tomador certo                 | CIF: CNPJ da Promo; FOB: CNPJ do cliente; consignado: CNPJ do consignatário    | Busca usa o CNPJ que a Braspress espera   |
+| #      | Etapa                         | O que fazer                                                                    | Pronto quando                             |
+| ------ | ----------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
+| 065    | Tomador certo                 | CIF: CNPJ da Promo; FOB: CNPJ do cliente; consignado: CNPJ do consignatário    | Busca usa o CNPJ que a Braspress espera   |
 | ✅ 066 | NF da entrega                 | Número e série da NF-e (P6) ligados à entrega                                  | Toda entrega Braspress tem NF             |
 | ✅ 067 | v3 como padrão                | Usar `byNf` v3; v1/v2 só como reserva                                          | Linha do tempo aparece                    |
-| 068 | v2 grupo econômico            | Para fretes de SP e GO juntos, consultar v2 quando v3 não achar (P2)           | Frete da filial GO encontrado             |
+| 068    | v2 grupo econômico            | Para fretes de SP e GO juntos, consultar v2 quando v3 não achar (P2)           | Frete da filial GO encontrado             |
 | ✅ 069 | Rastreio por pedido           | `byNumPedido` quando a NF ainda não existir no sistema                         | Pedido rastreado sem NF                   |
-| 070 | Número do pedido na Braspress | Confirmar qual número de pedido a Braspress grava (nosso, do cliente) `[BRP]`  | Regra registrada                          |
-| 071 | Cron de sincronização         | A cada 30 min no horário comercial, 2 h fora                                   | Painel mostra última sincronização        |
+| 070    | Número do pedido na Braspress | Confirmar qual número de pedido a Braspress grava (nosso, do cliente) `[BRP]`  | Regra registrada                          |
+| 071    | Cron de sincronização         | A cada 30 min no horário comercial, 2 h fora                                   | Painel mostra última sincronização        |
 | ✅ 072 | Fila por envio                | Envios em aberto vão para a fila; lote limitado por minuto                     | 500 envios sem estourar a edge            |
 | ✅ 073 | Gravar eventos                | `timeline` e `ocorrencias` em `eventos_rastreio` sem duplicar                  | Evento repetido não duplica               |
 | ✅ 074 | Último status                 | Atualizar fase, previsão, data de entrega e último evento no envio             | Card muda sozinho                         |
@@ -302,19 +302,19 @@ precisar, executar a etapa RTE correspondente primeiro.
 | ✅ 077 | Várias NFs, um conhecimento   | Ligar o mesmo CT-e às entregas de todas as NFs                                 | Entregas agrupadas mostram o mesmo frete  |
 | ✅ 078 | Janela de 90 dias             | Parar de consultar após entrega + 7 dias; nunca depender da API para histórico | Sem 404 por idade                         |
 | ✅ 079 | Fim do rastreio               | Entregue, devolvido ou cancelado sai da fila                                   | Consultas diárias caem                    |
-| 080 | Carga inicial                 | Rastrear todas as entregas Braspress dos últimos 90 dias                       | Histórico recente no banco                |
-| 081 | Catálogo de descrições        | Juntar descrições reais vistas e mapear para fases (etapa 014)                 | Nenhuma descrição sem fase                |
-| 082 | Descrição nova = alerta       | Texto não mapeado vira pendência, não "em trânsito"                            | Tela de pendências lista novas            |
+| 080    | Carga inicial                 | Rastrear todas as entregas Braspress dos últimos 90 dias                       | Histórico recente no banco                |
+| 081    | Catálogo de descrições        | Juntar descrições reais vistas e mapear para fases (etapa 014)                 | Nenhuma descrição sem fase                |
+| 082    | Descrição nova = alerta       | Texto não mapeado vira pendência, não "em trânsito"                            | Tela de pendências lista novas            |
 | ✅ 083 | Previsão versus prometido     | Comparar `previsaoEntrega` com prazo da cotação                                | Atraso previsto aparece cedo              |
 | ✅ 084 | Atraso real                   | Passou a previsão sem `dataEntrega` → atrasado                                 | Lista de atrasados correta                |
 | ✅ 085 | Parado                        | Sem evento novo há 48 h úteis → parado                                         | Lista de parados correta                  |
-| 086 | Frete sem pedido              | Conhecimento achado sem entrega ligada vira pendência                          | Nada passa despercebido                   |
-| 087 | Rastreio na tela              | `CentralRastreamento` com Braspress, fase, previsão, timeline                  | Ninguém abre o site da Braspress          |
-| 088 | Rastreio público              | Página pública mostra timeline Braspress normalizada                           | Cliente acompanha pelo link do Loggi Flow |
-| 089 | Link oficial de reserva       | `url_rastreamento` Braspress na página e no WhatsApp                           | Link funciona                             |
-| 090 | Botão "atualizar agora"       | Rastreio unitário sob demanda com limite                                       | Operador força atualização                |
-| 091 | Saúde da sincronização        | Alerta se o cron falhar 2 vezes seguidas                                       | Falha percebida em minutos                |
-| 092 | Métricas de prazo             | % no prazo por UF, rota e mês                                                  | Painel de desempenho Braspress            |
+| 086    | Frete sem pedido              | Conhecimento achado sem entrega ligada vira pendência                          | Nada passa despercebido                   |
+| 087    | Rastreio na tela              | `CentralRastreamento` com Braspress, fase, previsão, timeline                  | Ninguém abre o site da Braspress          |
+| 088    | Rastreio público              | Página pública mostra timeline Braspress normalizada                           | Cliente acompanha pelo link do Loggi Flow |
+| 089    | Link oficial de reserva       | `url_rastreamento` Braspress na página e no WhatsApp                           | Link funciona                             |
+| 090    | Botão "atualizar agora"       | Rastreio unitário sob demanda com limite                                       | Operador força atualização                |
+| 091    | Saúde da sincronização        | Alerta se o cron falhar 2 vezes seguidas                                       | Falha percebida em minutos                |
+| 092    | Métricas de prazo             | % no prazo por UF, rota e mês                                                  | Painel de desempenho Braspress            |
 
 ### Estado da Fase 5 em 2026-12-13
 
@@ -336,14 +336,80 @@ Implementado agora, com teste (`supabase/functions/_shared/carrierRastreioSync.t
 
 Ainda aberto nesta fase:
 
-- **065** usa o CNPJ do **cliente**; falta a regra CIF (CNPJ da Promo) × FOB × consignado;
-- **068** reserva v2 para frete de filial GO não implementada;
-- **070**, **071** dependem de resposta da Braspress (número do pedido) e de migration de cron — o cron não entrou nesta PR porque agenda job em produção;
+- **068** reserva v2 para frete de filial GO não implementada. **Bloqueio:** o adapter só conhece
+  `/v3/tracking/...` (`carrierRegistry.ts:406,410`) e **não há nenhuma referência ao contrato da v2**
+  no repo (caminho, parâmetros, formato da resposta) para copiar — implementar às cegas colocaria em
+  produção uma chamada que ninguém mediu;
+- **070** depende de resposta da Braspress (qual número de pedido ela grava);
 - **080** carga inicial acontece pela própria fila (mais antigos primeiro), sem botão dedicado;
 - **081/082** catálogo de descrições exige tabela nova (etapa 014 de outro plano);
-- **086** conhecimento sem entrega ligada ainda não vira pendência;
-- **087–090** tela, página pública, link oficial e botao "atualizar agora" continuam pendentes;
-- **091/092** alerta de cron falhando e métricas de prazo continuam pendentes.
+- **086** conhecimento sem entrega ligada ainda não vira pendência. **Bloqueio:** não existe tabela
+  `pendencias` no banco, e `ocorrencias` exige `entrega_id` — que, por definição, é o que falta no
+  caso. Precisa de DDL, que é decisão do dono;
+- **089** link oficial **por envio** continua pendente: a API da Braspress não devolve URL de
+  rastreio (`braspressTracking.ts` não tem campo de link) e `transportadoras.url_rastreamento` é
+  texto livre, sem convenção de placeholder — não dá para montar deep-link por NF sem inventar
+  formato. O que já funciona: `linkDoMarco()`
+  (`supabase/functions/_shared/marcosDoCliente.ts:121`) prefere o link da transportadora quando a
+  entrega tem `link_rastreamento`, e cai no `/rastrear` do próprio app quando não tem — e a
+  **trilha** do `/rastrear` entrou agora (088);
+- **092** o recorte por **rota** ficou de fora: não existe campo de rota em `entregas`, e derivar rota
+  do endereço livre daria número errado com cara de certo. UF e mês entraram (ver abaixo).
+
+### Entregue em 2026-12-18 (etapas 065, 071, 087, 088, 090, 091 e 092)
+
+- **071** cron do rastreio: `supabase/migrations/20261218020000_cron_braspress_sync.sql` agenda os
+  três jobs (`braspress-sync-comercial` a cada 30 min das 8h às 18h BRT; `-fora-comercial` e
+  `-fim-de-semana` de 2 em 2 h), com os mesmos três headers do Vault que os crons `rte-sync-*` já
+  usam. **Medido antes:** nenhuma migration citava `braspress-sync` — a function existia desde
+  13/12 e nenhum job a chamava. **DDL em produção: a migration está no repo, a aplicação é decisão
+  do dono** (rollback pareado em `supabase/rollbacks/`).
+- **088** trilha no rastreio público: a página `/rastrear` (que já existia, `publica: true`) mostrava
+  só 3 marcos internos sintéticos (`created_at`/`data_despacho`/`data_entrega_efetiva`). Agora
+  mostra a trilha real, pelo RPC novo `get_public_tracking_events`
+  (`supabase/migrations/20261218021000_...`), que devolve ao `anon` **apenas** instante, fase e
+  descrição do envio vigente — sem `raw`, sem ids, sem coluna de cliente. É exposição menor do que a
+  que já existia: `get_public_tracking` já devolve recebedor e endereço. Enquanto a migration não
+  for aplicada, o hook devolve lista vazia e a página segue de pé (teste cobre esse caso).
+- **091** alerta de sync falhando: `useSaudeDoSync` lê `carrier_api_calls` (que a própria
+  `braspress-sync` alimenta) e a Central mostra a **última sincronização**; com 2 falhas seguidas
+  acende o alerta. Sem nenhuma chamada registrada a tela diz **"nunca rodou"**, não "em dia" — que
+  era exatamente o estado real antes do cron existir. Teste:
+  `src/hooks/logistics/useSaudeDoSync.test.tsx` (4 casos).
+
+### Entregue em 2026-12-18 (etapas 065, 087, 090 e 092)
+
+- **092** painel "Desempenho de prazo" no `PainelSLA` (`src/components/sla/DesempenhoPrazoPanel.tsx`):
+  % no prazo geral, **por mês de entrega**, **por UF** e **por transportadora**. Regra pura e testada
+  em `src/lib/desempenhoPrazo.ts` (14 casos): entrou na previsão = no prazo; **só conta entrega que
+  fechou e que tinha previsão** — frete em trânsito ficaria eternamente "fora do prazo" e afundaria o
+  mês corrente. Sem entrega fechada o painel mostra vazio, não `0%`. A UF é a do **cadastro do
+  cliente** (`clientes.estado`), porque `entregas.endereco_entrega` é texto livre e não há coluna de
+  UF do destino — e o próprio painel diz isso em letras, para o número não virar promessa.
+
+- **065** o tomador do frete deixou de ser sempre o cliente. `documentoDoTomador()`
+  (`supabase/functions/_shared/carrierRastreioSync.ts`) aplica a regra: **CIF e cortesia** = frete da
+  Promo, logo o tomador é o CNPJ dela; **FOB** = CNPJ do cliente. O CNPJ da Promo vem do secret
+  **`BRASPRESS_CNPJ_TOMADOR`** — ainda **não configurado**; sem ele a consulta segue com o CNPJ do
+  cliente (o comportamento anterior, sem regressão) e a function registra o aviso no log dizendo
+  quantos envios estão nessa situação. O caso **consignado** continua fora: não existe coluna de
+  consignatário no banco, então não há de onde tirar o documento — é pendência de modelagem (DDL,
+  decisão do dono). Teste: `tests/contracts/braspress-tomador-do-frete.spec.ts` (10 casos).
+
+- **087** a Central de Rastreamento lia só `entregas`/`coletas`/`audit_logs` e **nunca**
+  `envios_transportadora`/`eventos_rastreio` — ou seja, tudo o que a Fase 5 grava era invisível na
+  tela. `useUnifiedTracking` passou a ler as duas tabelas: o envio vigente (não cancelado mais
+  recente) manda em status, previsão e timeline, com as fases canônicas da etapa 028 ganhando rótulo
+  e cor, e `extraviado` entrando nas fases finais do cálculo de atraso. Teste:
+  `src/hooks/logistics/useUnifiedTrackingBraspress.test.tsx` (3 casos).
+- **090** botão "atualizar rastreio agora" por linha na Central
+  (`src/pages/CentralRastreamento.tsx`), só onde há envio registrado. A `braspress-sync` aceita
+  `envioId` (query ou corpo) e, nesse modo, o operador logado pode disparar — com limite de 10/min
+  por IP; em lote ela continua exclusiva do cron (`x-internal-secret`/`service_role`). As regras de
+  `decidirConsulta` seguem valendo: envio entregue/cancelado/fora da janela responde o motivo em vez
+  de gastar consulta. Testes: `src/hooks/logistics/useAtualizarRastreio.test.tsx` (5 casos) e
+  `supabase/functions/braspress-sync/index_test.ts` (2 casos novos, rodados só na CI — não há deno
+  nesta sessão).
 
 ## Fase 6 — Ocorrências, comprovante e SAC (093–106)
 
@@ -352,15 +418,15 @@ Ainda aberto nesta fase:
 | 093 | ✅ Ocorrência automática            | Evento de exceção abre registro em `ocorrencias` com tipo e prazo                            | Fila espelha as exceções              |
 | 094 | ✅ Fechar sozinho                   | Ocorrência fecha quando o envio volta ao normal                                              | Sem ocorrência órfã                   |
 | 095 | ✅ Ações por tipo                   | Ausente → reagendar; endereço → confirmar; recusa → devolução; avaria/extravio → indenização | Próximo passo em 1 clique             |
-| 096 | ✅ E-mail ao SAC                       | Gerar e-mail para `sac@` ou `ws.ocorrencias@` com NF, CT-e e pedido                          | Abertura de chamado sem digitar       |
-| 097 | ✅ Pedido de comprovante               | Na entrega, enviar pedido de comprovante ao SAC (API não tem)                                | Pedido sai sozinho                    |
+| 096 | ✅ E-mail ao SAC                    | Gerar e-mail para `sac@` ou `ws.ocorrencias@` com NF, CT-e e pedido                          | Abertura de chamado sem digitar       |
+| 097 | ✅ Pedido de comprovante            | Na entrega, enviar pedido de comprovante ao SAC (API não tem)                                | Pedido sai sozinho                    |
 | 098 | Caixa de entrada do SAC `[AVALIAR]` | Ler respostas do SAC (Gmail/IMAP) e anexar comprovante à entrega                             | Comprovante chega sem download manual |
-| 099 | ✅ Comprovante no Storage              | Guardar arquivo e recebedor; link assinado                                                   | Entrega mostra comprovante            |
+| 099 | ✅ Comprovante no Storage           | Guardar arquivo e recebedor; link assinado                                                   | Entrega mostra comprovante            |
 | 100 | Comprovante via portal `[AVALIAR]`  | Avaliar baixar do portal do cliente Braspress (login)                                        | Decisão registrada                    |
-| 101 | ✅ Validação do comprovante            | Reaproveitar `ocr-receipt-processor`                                                         | Divergência de recebedor alerta       |
+| 101 | ✅ Validação do comprovante         | Reaproveitar `ocr-receipt-processor`                                                         | Divergência de recebedor alerta       |
 | 102 | ✅ Devolução                        | Recusa/devolução cria `logistica_reversa`                                                    | Devolução não depende de alguém notar |
 | 103 | ✅ Indenização                      | Extravio/avaria abre processo com valor da NF e prazo                                        | Nenhum extravio sem pedido            |
-| 104 | ✅ WhatsApp operacional                | Mensagem pronta para o WhatsApp da Braspress com os dados do frete                           | Contato em 1 clique                   |
+| 104 | ✅ WhatsApp operacional             | Mensagem pronta para o WhatsApp da Braspress com os dados do frete                           | Contato em 1 clique                   |
 | 105 | ✅ Prazo de resposta                | Cronometrar resposta do SAC por ocorrência                                                   | Indicador de atendimento Braspress    |
 | 106 | Comprovante por API `[BRP]`         | Perguntar se existe API/EDI de comprovante não documentada                                   | Resposta registrada                   |
 
@@ -396,11 +462,11 @@ da flag `ocr_comprovante_enabled`; usado em `src/pages/KanbanEntregas.tsx` e em
 | #   | Etapa                               | O que fazer                                                     | Pronto quando                       |
 | --- | ----------------------------------- | --------------------------------------------------------------- | ----------------------------------- |
 | 107 | Como a filial recebe coleta `[BRP]` | Confirmar canal (portal, e-mail, WhatsApp, janela de corte)     | Regra registrada                    |
-| 108 | ✅ Pedido de coleta gerado             | Montar pedido com remetente, volumes, peso, cubagem, NF, janela | Dados completos sem digitar         |
+| 108 | ✅ Pedido de coleta gerado          | Montar pedido com remetente, volumes, peso, cubagem, NF, janela | Dados completos sem digitar         |
 | 109 | Envio automático                    | Mandar por e-mail/WhatsApp ao canal da etapa 107, atrás de flag | Pedido sai sozinho após faturamento |
-| 110 | ✅ Agrupar o dia                       | Juntar pedidos do mesmo dia numa coleta                         | Uma solicitação por dia             |
+| 110 | ✅ Agrupar o dia                    | Juntar pedidos do mesmo dia numa coleta                         | Uma solicitação por dia             |
 | 111 | Confirmação                         | Ler resposta (e-mail/WhatsApp) e marcar coleta confirmada       | Status de coleta real               |
-| 112 | ✅ Coleta não feita                    | Sem evento "coletado" até o fim do dia → alerta                 | Esquecimento percebido no mesmo dia |
+| 112 | ✅ Coleta não feita                 | Sem evento "coletado" até o fim do dia → alerta                 | Esquecimento percebido no mesmo dia |
 | 113 | Calendário                          | Coletas Braspress no `CalendarioLogistico`                      | Expedição vê a semana               |
 | 114 | Coleta via portal `[AVALIAR]`       | Avaliar automação do portal web (login)                         | Decisão registrada                  |
 | 115 | API de coleta `[BRP]`               | Pedir API de coleta (não documentada)                           | Resposta registrada                 |
@@ -418,20 +484,20 @@ decisão da 107 (canal da filial) e continua pendente.
 
 ## Fase 8 — Financeiro e conciliação Braspress (117–128)
 
-| #   | Etapa                                  | O que fazer                                                   | Pronto quando                  |
-| --- | -------------------------------------- | ------------------------------------------------------------- | ------------------------------ |
+| #      | Etapa                                  | O que fazer                                                   | Pronto quando                  |
+| ------ | -------------------------------------- | ------------------------------------------------------------- | ------------------------------ |
 | ✅ 117 | Frete cobrado pelo rastreio            | Gravar `totalFrete` do conhecimento como valor cobrado        | Cada CT-e tem valor cobrado    |
 | ✅ 118 | Cotado × cobrado                       | Comparar com a cotação do pedido; tolerância configurável     | Divergência listada            |
 | ✅ 119 | Peso cotado × cobrado                  | Comparar `peso` do conhecimento com o declarado               | Cubagem cobrada aparece        |
 | ✅ 120 | Contestação                            | E-mail pronto à Braspress com CT-e, cotação e diferença       | Contestação em 1 clique        |
 | ✅ 121 | Faturas                                | Importar fatura (PDF/CSV) para `faturas_transportadora`       | Fatura ligada aos CT-es        |
-| 122 | EDI de cobrança `[BRP]` `[AVALIAR]`    | Pedir DOCCOB/CONEMB Proceda                                   | Decisão registrada             |
-| 123 | EDI de ocorrências `[BRP]` `[AVALIAR]` | Pedir OCOREN como complemento ao polling                      | Decisão registrada             |
+| 122    | EDI de cobrança `[BRP]` `[AVALIAR]`    | Pedir DOCCOB/CONEMB Proceda                                   | Decisão registrada             |
+| 123    | EDI de ocorrências `[BRP]` `[AVALIAR]` | Pedir OCOREN como complemento ao polling                      | Decisão registrada             |
 | ✅ 124 | Vencimentos                            | Alerta de fatura a vencer                                     | Nenhuma fatura vence sem aviso |
-| 125 | Promo Finance                          | Exportar fatura aprovada para o financeiro                    | Financeiro não redigita        |
-| 126 | Custo por pedido                       | Frete real no pedido e margem após frete                      | Venda vê frete real            |
-| 127 | Painel Braspress                       | Gasto por mês, UF, cliente; custo/kg                          | Dono vê o gasto Braspress      |
-| 128 | Dossiê de negociação                   | Volume, rotas, prazo cumprido e frete médio contra RTE/outras | PDF pronto para negociar       |
+| 125    | Promo Finance                          | Exportar fatura aprovada para o financeiro                    | Financeiro não redigita        |
+| 126    | Custo por pedido                       | Frete real no pedido e margem após frete                      | Venda vê frete real            |
+| 127    | Painel Braspress                       | Gasto por mês, UF, cliente; custo/kg                          | Dono vê o gasto Braspress      |
+| 128    | Dossiê de negociação                   | Volume, rotas, prazo cumprido e frete médio contra RTE/outras | PDF pronto para negociar       |
 
 > Evidencia (117-121 e 124): `src/lib/faturas/fatura.ts` (cotado x cobrado com tolerancia, vencimento,
 > texto de contestacao), `src/lib/faturas/planilhaImport.ts` (importacao da planilha de CT-es com modelo),
@@ -461,40 +527,40 @@ decisão da 107 (canal da filial) e continua pendente.
 
 ## Fase 10 — Demais transportadoras fora do plano RTE (143–174)
 
-| #   | Etapa                                       | O que fazer                                                                   | Pronto quando                       |
-| --- | ------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------- |
-| 143 | Lista oficial                               | Confirmar com o dono quais transportadoras estão ativas (P5) e volume de cada | Lista registrada                    |
-| 144 | Seed real                                   | Corrigir `api_disponivel` falsos do seed (Correios, Loggi, Azul, Jadlog)      | Tela não promete API que não existe |
-| 145 | Correios: contrato `[CONTRATO]`             | Confirmar contrato e acesso ao CWS                                            | Credencial existe                   |
-| 146 | Correios: preço e prazo                     | Adaptador com API de preço/prazo                                              | Correios direto na multicanal       |
-| 147 | Correios: pré-postagem e etiqueta           | Pré-postagem com chave NF-e                                                   | Etiqueta sem passar pelo ME         |
-| 148 | Correios: rastro                            | Cron de rastreio para eventos canônicos                                       | Envios Correios atualizam sozinhos  |
-| 149 | Correios: coleta                            | API Coleta Interativa                                                         | Coleta pedida pela tela             |
-| 150 | Correios: faturas                           | API Faturas para conciliação                                                  | Fatura Correios conferida           |
-| 151 | Jadlog: contrato `[CONTRATO]`               | Confirmar contrato direto × via ME                                            | Decisão registrada                  |
-| 152 | Jadlog: cotação                             | Adaptador de frete                                                            | Jadlog direto cotado                |
-| 153 | Jadlog: pedido                              | Inclusão de pedido/etiqueta                                                   | Pedido sem portal                   |
-| 154 | Jadlog: rastreio                            | Cron de rastreio                                                              | Atualiza sozinho                    |
-| 155 | Jadlog: comprovante `[AVALIAR]`             | Ver se API entrega POD                                                        | Decisão registrada                  |
-| 156 | Jadlog: conciliação                         | Cotado × cobrado                                                              | Conferido                           |
-| 157 | Jamef: acesso `[CONTRATO]` `[AVALIAR]`      | Confirmar API e credencial                                                    | Decisão registrada                  |
-| 158 | Jamef: cotação                              | Adaptador se houver API                                                       | Jamef na multicanal                 |
-| 159 | Jamef: rastreio                             | Cron de rastreio                                                              | Atualiza sozinho                    |
-| 160 | Jamef: ocorrências                          | Códigos no dicionário                                                         | Exceção aparece                     |
-| 161 | Jamef: canal manual                         | Sem API: modelo de e-mail + leitura por IA                                    | Cotação Jamef sem digitar           |
-| 162 | Azul Cargo: acesso `[CONTRATO]` `[AVALIAR]` | Confirmar API/portal                                                          | Decisão registrada                  |
-| 163 | Azul Cargo: cotação aérea                   | Adaptador ou canal manual                                                     | Aéreo comparado com Braspress aéreo |
-| 164 | Azul Cargo: rastreio                        | Cron ou leitura de e-mail                                                     | Atualiza sozinho                    |
-| 165 | Azul Cargo: regra de uso                    | Urgência/distância que justificam aéreo                                       | Motor sugere aéreo só quando vale   |
-| 166 | Loggi: acesso `[CONTRATO]` `[AVALIAR]`      | Direto (API Shipment/Label) × via ME                                          | Decisão registrada                  |
-| 167 | Loggi: coleta e etiqueta                    | API Shipment e Label                                                          | Envio Loggi sem portal              |
-| 168 | Loggi: rastreio                             | Cron/webhook                                                                  | Atualiza sozinho                    |
-| 169 | Loggi: conciliação                          | Cotado × cobrado                                                              | Conferido                           |
-| 170 | Sem API: modelo de pedido                   | E-mail/WhatsApp padrão por transportadora com todos os dados                  | Pedido sai em 1 clique              |
-| 171 | Sem API: leitura da resposta                | Regex primeiro; IA só como reserva, provedor configurável                     | Cotação manual vira número          |
-| 172 | Sem API: rastreio por link                  | `url_rastreamento` com NF/CT-e na página pública                              | Cliente acompanha                   |
-| 173 | Sem API: EDI `[AVALIAR]`                    | Receber OCOREN por e-mail/SFTP                                                | Decisão registrada                  |
-| ✅ 174 | Matriz viva                                | Tela com capacidade × transportadora (cota, coleta, rastreia, POD, fatura)    | Admin vê o que cada uma faz         |
+| #      | Etapa                                       | O que fazer                                                                   | Pronto quando                       |
+| ------ | ------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------- |
+| 143    | Lista oficial                               | Confirmar com o dono quais transportadoras estão ativas (P5) e volume de cada | Lista registrada                    |
+| 144    | Seed real                                   | Corrigir `api_disponivel` falsos do seed (Correios, Loggi, Azul, Jadlog)      | Tela não promete API que não existe |
+| 145    | Correios: contrato `[CONTRATO]`             | Confirmar contrato e acesso ao CWS                                            | Credencial existe                   |
+| 146    | Correios: preço e prazo                     | Adaptador com API de preço/prazo                                              | Correios direto na multicanal       |
+| 147    | Correios: pré-postagem e etiqueta           | Pré-postagem com chave NF-e                                                   | Etiqueta sem passar pelo ME         |
+| 148    | Correios: rastro                            | Cron de rastreio para eventos canônicos                                       | Envios Correios atualizam sozinhos  |
+| 149    | Correios: coleta                            | API Coleta Interativa                                                         | Coleta pedida pela tela             |
+| 150    | Correios: faturas                           | API Faturas para conciliação                                                  | Fatura Correios conferida           |
+| 151    | Jadlog: contrato `[CONTRATO]`               | Confirmar contrato direto × via ME                                            | Decisão registrada                  |
+| 152    | Jadlog: cotação                             | Adaptador de frete                                                            | Jadlog direto cotado                |
+| 153    | Jadlog: pedido                              | Inclusão de pedido/etiqueta                                                   | Pedido sem portal                   |
+| 154    | Jadlog: rastreio                            | Cron de rastreio                                                              | Atualiza sozinho                    |
+| 155    | Jadlog: comprovante `[AVALIAR]`             | Ver se API entrega POD                                                        | Decisão registrada                  |
+| 156    | Jadlog: conciliação                         | Cotado × cobrado                                                              | Conferido                           |
+| 157    | Jamef: acesso `[CONTRATO]` `[AVALIAR]`      | Confirmar API e credencial                                                    | Decisão registrada                  |
+| 158    | Jamef: cotação                              | Adaptador se houver API                                                       | Jamef na multicanal                 |
+| 159    | Jamef: rastreio                             | Cron de rastreio                                                              | Atualiza sozinho                    |
+| 160    | Jamef: ocorrências                          | Códigos no dicionário                                                         | Exceção aparece                     |
+| 161    | Jamef: canal manual                         | Sem API: modelo de e-mail + leitura por IA                                    | Cotação Jamef sem digitar           |
+| 162    | Azul Cargo: acesso `[CONTRATO]` `[AVALIAR]` | Confirmar API/portal                                                          | Decisão registrada                  |
+| 163    | Azul Cargo: cotação aérea                   | Adaptador ou canal manual                                                     | Aéreo comparado com Braspress aéreo |
+| 164    | Azul Cargo: rastreio                        | Cron ou leitura de e-mail                                                     | Atualiza sozinho                    |
+| 165    | Azul Cargo: regra de uso                    | Urgência/distância que justificam aéreo                                       | Motor sugere aéreo só quando vale   |
+| 166    | Loggi: acesso `[CONTRATO]` `[AVALIAR]`      | Direto (API Shipment/Label) × via ME                                          | Decisão registrada                  |
+| 167    | Loggi: coleta e etiqueta                    | API Shipment e Label                                                          | Envio Loggi sem portal              |
+| 168    | Loggi: rastreio                             | Cron/webhook                                                                  | Atualiza sozinho                    |
+| 169    | Loggi: conciliação                          | Cotado × cobrado                                                              | Conferido                           |
+| 170    | Sem API: modelo de pedido                   | E-mail/WhatsApp padrão por transportadora com todos os dados                  | Pedido sai em 1 clique              |
+| 171    | Sem API: leitura da resposta                | Regex primeiro; IA só como reserva, provedor configurável                     | Cotação manual vira número          |
+| 172    | Sem API: rastreio por link                  | `url_rastreamento` com NF/CT-e na página pública                              | Cliente acompanha                   |
+| 173    | Sem API: EDI `[AVALIAR]`                    | Receber OCOREN por e-mail/SFTP                                                | Decisão registrada                  |
+| ✅ 174 | Matriz viva                                 | Tela com capacidade × transportadora (cota, coleta, rastreia, POD, fatura)    | Admin vê o que cada uma faz         |
 
 ## Fase 11 — Motor multicanal e automações (175–188)
 
@@ -655,6 +721,7 @@ sobreposição de emergência.
   e devolve 429 com `Retry-After: 60` e mensagem que nomeia a transportadora. Evidência:
   `tests/contracts/carrier-gateway-teto-transportadora.spec.ts` (5 testes) e grep de 429 em
   `supabase/functions/carrier-gateway/index.ts`.
+
 ## Execução registrada — 2026-12-13 (etapa 038)
 
 - **038 (fixtures de homologação)** — cada resposta do plano virou arquivo versionado em
@@ -667,6 +734,7 @@ sobreposição de emergência.
   preserva `prazo`/`valor`, NF sem frete lê timeline e fase (23:30 de 12/12 continua 12/12),
   NF entregue fecha em `entregue` com eventos em ordem, e o 401 sai como `credencial_recusada`
   com mensagem em português. Nenhum arquivo contém URL, então a suíte roda sem rede.
+
 ## Execução registrada — 2026-12-16 (etapa 174)
 
 - **174 (matriz viva de capacidades)** — `src/lib/matrizCapacidades.ts` cruza o catálogo do

@@ -13,10 +13,7 @@
  * direto). A edge `braspress-sync` so faz o que depende de runtime: ler a fila,
  * chamar o `carrier-gateway` e gravar o que estas funcoes mandam gravar.
  */
-import {
-  ehFaseFinal,
-  type FaseCanonica,
-} from "./carrierStatusCanonico.ts";
+import { ehFaseFinal, type FaseCanonica } from "./carrierStatusCanonico.ts";
 import { atrasoEmDiasUteis, diasUteisEntre } from "./diasUteis.ts";
 import type {
   EventoBraspressNormalizado,
@@ -58,13 +55,51 @@ export interface EnvioParaSync {
   readonly canceladoEm?: string | null;
 }
 
+/**
+ * Etapa 065 — tomador do frete. A Braspress casa a consulta pelo CNPJ de quem
+ * contratou o frete, e quem contrata muda com o tipo:
+ *
+ * - **CIF**: o frete e da Promo (vendedor), entao o tomador e o CNPJ da Promo;
+ * - **FOB**: o frete e do comprador, entao o tomador e o CNPJ do cliente;
+ * - **cortesia**: a Promo banca o frete como cortesia — mesmo tomador do CIF.
+ *
+ * `cnpjProprio` vem do secret `BRASPRESS_CNPJ_TOMADOR`. Sem ele a funcao devolve
+ * o CNPJ do cliente, que e o comportamento anterior: preferimos consultar com o
+ * documento que ja funcionava a mandar vazio e perder o rastreio inteiro. Quem
+ * chama registra o aviso — aqui nao ha log de proposito, para a regra continuar
+ * pura e testavel.
+ *
+ * O caso "consignado" do plano (tomador e um terceiro consignatario) nao entra:
+ * nao existe coluna de consignatario no banco, entao nao ha de onde tirar o
+ * documento. Fica registrado no plano como pendencia de modelagem.
+ */
+export function documentoDoTomador(entrada: {
+  tipoFrete?: string | null;
+  cnpjCliente?: string | null;
+  cnpjProprio?: string | null;
+}): string | null {
+  const tipo = (entrada.tipoFrete ?? "").trim().toLowerCase();
+  const proprio = (entrada.cnpjProprio ?? "").trim();
+  const doCliente = (entrada.cnpjCliente ?? "").trim();
+  const pagaAPromo = tipo === "cif" || tipo === "cortesia";
+  if (pagaAPromo && proprio !== "") return proprio;
+  return doCliente !== "" ? doCliente : null;
+}
+
+/** `true` quando o tipo de frete pede o CNPJ da Promo e o secret nao existe. */
+export function faltaCnpjDoTomador(entrada: {
+  tipoFrete?: string | null;
+  cnpjProprio?: string | null;
+}): boolean {
+  const tipo = (entrada.tipoFrete ?? "").trim().toLowerCase();
+  const proprio = (entrada.cnpjProprio ?? "").trim();
+  return (tipo === "cif" || tipo === "cortesia") && proprio === "";
+}
+
 export type EstrategiaConsulta = "porNf" | "porPedido";
 
 export type MotivoParada =
-  | "fase_final"
-  | "janela_vencida"
-  | "sem_identificador"
-  | "sem_documento";
+  "fase_final" | "janela_vencida" | "sem_identificador" | "sem_documento";
 
 export interface DecisaoConsulta {
   readonly envioId: string;
@@ -96,7 +131,8 @@ export function decidirConsulta(
   envio: EnvioParaSync,
   agora: Date | string = new Date(),
 ): DecisaoConsulta {
-  const agoraMs = typeof agora === "string" ? Date.parse(agora) : agora.getTime();
+  const agoraMs =
+    typeof agora === "string" ? Date.parse(agora) : agora.getTime();
   const base = { envioId: envio.id };
 
   if (instante(envio.canceladoEm) !== null) {
@@ -122,7 +158,10 @@ export function decidirConsulta(
   }
 
   const entregueMs = instante(envio.entregueEm);
-  if (entregueMs !== null && agoraMs - entregueMs > DIAS_APOS_ENTREGA * DIA_MS) {
+  if (
+    entregueMs !== null &&
+    agoraMs - entregueMs > DIAS_APOS_ENTREGA * DIA_MS
+  ) {
     return {
       ...base,
       consultar: false,
@@ -200,7 +239,8 @@ export function decidirConsulta(
     estrategia: null,
     parametro: null,
     motivoParada: "sem_identificador",
-    motivo: "Envio sem NF e sem numero de pedido: nada para a transportadora procurar.",
+    motivo:
+      "Envio sem NF e sem numero de pedido: nada para a transportadora procurar.",
   };
 }
 
@@ -331,13 +371,14 @@ export function consolidarResposta(
   if (faseAtual !== null && faseDoEvento !== null) {
     const regride =
       FASE_POR_EVENTO_ORDEM.indexOf(faseDoEvento) <
-        FASE_POR_EVENTO_ORDEM.indexOf(faseAtual);
+      FASE_POR_EVENTO_ORDEM.indexOf(faseAtual);
     if (regride || ehFaseFinal(faseAtual)) {
       statusNormalizado = faseAtual;
     }
   }
 
-  const ultimoEventoEm = maisRecente?.data?.isoUtc ?? envio.ultimoEventoEm ?? null;
+  const ultimoEventoEm =
+    maisRecente?.data?.isoUtc ?? envio.ultimoEventoEm ?? null;
 
   return {
     envioId: envio.id,
@@ -362,32 +403,44 @@ export interface ConhecimentoDaResposta {
  * conhecimento — agrupar por numero de conhecimento evita sobrescrever a
  * trilha de um com a do outro.
  */
-export function conhecimentosCrusDaResposta(raw: unknown): Record<string, unknown>[] {
+export function conhecimentosCrusDaResposta(
+  raw: unknown,
+): Record<string, unknown>[] {
   return extrairLista(raw).filter(
     (item): item is Record<string, unknown> =>
       item !== null && typeof item === "object" && !Array.isArray(item),
   );
 }
 
-export function conhecimentosDaResposta(raw: unknown): ConhecimentoDaResposta[] {
+export function conhecimentosDaResposta(
+  raw: unknown,
+): ConhecimentoDaResposta[] {
   const lista = conhecimentosCrusDaResposta(raw);
   if (lista.length === 0) return [];
 
   const porNumero = new Map<string, ConhecimentoDaResposta>();
   for (const item of lista) {
     const registro = item;
-    const numero = texto(registro.numero ?? registro.conhecimento ?? registro.cte);
+    const numero = texto(
+      registro.numero ?? registro.conhecimento ?? registro.cte,
+    );
     if (numero === "") continue;
 
     const nfs = new Set<string>();
-    const nfDireta = texto(registro.notaFiscal ?? registro.numeroNf ?? registro.nf);
+    const nfDireta = texto(
+      registro.notaFiscal ?? registro.numeroNf ?? registro.nf,
+    );
     if (nfDireta !== "") nfs.add(nfDireta);
     const listaNf = registro.notasFiscais ?? registro.nfs;
     if (Array.isArray(listaNf)) {
       for (const valor of listaNf) {
-        const nf = typeof valor === "object" && valor !== null
-          ? texto((valor as Record<string, unknown>).numero ?? (valor as Record<string, unknown>).nf)
-          : texto(valor);
+        const nf =
+          typeof valor === "object" && valor !== null
+            ? texto(
+                (valor as Record<string, unknown>).numero ??
+                  (valor as Record<string, unknown>).nf,
+              )
+            : texto(valor);
         if (nf !== "") nfs.add(nf);
       }
     }
@@ -396,7 +449,10 @@ export function conhecimentosDaResposta(raw: unknown): ConhecimentoDaResposta[] 
     porNumero.set(numero, {
       numero,
       serie: texto(registro.serie) || anterior?.serie || null,
-      emissao: texto(registro.dataEmissao ?? registro.emissao) || anterior?.emissao || null,
+      emissao:
+        texto(registro.dataEmissao ?? registro.emissao) ||
+        anterior?.emissao ||
+        null,
       nfs: [...new Set([...(anterior?.nfs ?? []), ...nfs])],
     });
   }
@@ -445,7 +501,8 @@ export function situacaoDoPrazo(
     return "final";
   }
 
-  const agoraMs = typeof agora === "string" ? Date.parse(agora) : agora.getTime();
+  const agoraMs =
+    typeof agora === "string" ? Date.parse(agora) : agora.getTime();
   const previsaoMs = instante(previsaoEntrega);
   const prazoMs = instante(envio.prazoPrevisto);
 
