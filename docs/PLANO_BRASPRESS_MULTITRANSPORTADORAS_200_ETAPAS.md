@@ -340,21 +340,42 @@ Ainda aberto nesta fase:
   `/v3/tracking/...` (`carrierRegistry.ts:406,410`) e **não há nenhuma referência ao contrato da v2**
   no repo (caminho, parâmetros, formato da resposta) para copiar — implementar às cegas colocaria em
   produção uma chamada que ninguém mediu;
-- **070**, **071** dependem de resposta da Braspress (número do pedido) e de migration de cron — o cron não entrou nesta PR porque agenda job em produção;
+- **070** depende de resposta da Braspress (qual número de pedido ela grava);
 - **080** carga inicial acontece pela própria fila (mais antigos primeiro), sem botão dedicado;
 - **081/082** catálogo de descrições exige tabela nova (etapa 014 de outro plano);
 - **086** conhecimento sem entrega ligada ainda não vira pendência. **Bloqueio:** não existe tabela
   `pendencias` no banco, e `ocorrencias` exige `entrega_id` — que, por definição, é o que falta no
   caso. Precisa de DDL, que é decisão do dono;
-- **088/089** página pública e link oficial continuam pendentes. **Bloqueio:** a página pública é rota
-  não autenticada com dado de cliente (decisão de arquitetura/segurança do dono) e o link oficial
-  depende dela ou de uma convenção de template em `transportadoras.url_rastreamento`, que hoje é
-  texto livre sem placeholder. `linkDoMarco()`
-  (`supabase/functions/_shared/marcosDoCliente.ts:121`) já prefere o link da transportadora quando
-  existe — falta a origem do link, não o consumo;
-- **091** alerta de cron falhando depende do cron (071) existir;
+- **089** link oficial **por envio** continua pendente: a API da Braspress não devolve URL de
+  rastreio (`braspressTracking.ts` não tem campo de link) e `transportadoras.url_rastreamento` é
+  texto livre, sem convenção de placeholder — não dá para montar deep-link por NF sem inventar
+  formato. O que já funciona: `linkDoMarco()`
+  (`supabase/functions/_shared/marcosDoCliente.ts:121`) prefere o link da transportadora quando a
+  entrega tem `link_rastreamento`, e cai no `/rastrear` do próprio app quando não tem — e a
+  **trilha** do `/rastrear` entrou agora (088);
 - **092** o recorte por **rota** ficou de fora: não existe campo de rota em `entregas`, e derivar rota
   do endereço livre daria número errado com cara de certo. UF e mês entraram (ver abaixo).
+
+### Entregue em 2026-12-18 (etapas 065, 071, 087, 088, 090, 091 e 092)
+
+- **071** cron do rastreio: `supabase/migrations/20261218020000_cron_braspress_sync.sql` agenda os
+  três jobs (`braspress-sync-comercial` a cada 30 min das 8h às 18h BRT; `-fora-comercial` e
+  `-fim-de-semana` de 2 em 2 h), com os mesmos três headers do Vault que os crons `rte-sync-*` já
+  usam. **Medido antes:** nenhuma migration citava `braspress-sync` — a function existia desde
+  13/12 e nenhum job a chamava. **DDL em produção: a migration está no repo, a aplicação é decisão
+  do dono** (rollback pareado em `supabase/rollbacks/`).
+- **088** trilha no rastreio público: a página `/rastrear` (que já existia, `publica: true`) mostrava
+  só 3 marcos internos sintéticos (`created_at`/`data_despacho`/`data_entrega_efetiva`). Agora
+  mostra a trilha real, pelo RPC novo `get_public_tracking_events`
+  (`supabase/migrations/20261218021000_...`), que devolve ao `anon` **apenas** instante, fase e
+  descrição do envio vigente — sem `raw`, sem ids, sem coluna de cliente. É exposição menor do que a
+  que já existia: `get_public_tracking` já devolve recebedor e endereço. Enquanto a migration não
+  for aplicada, o hook devolve lista vazia e a página segue de pé (teste cobre esse caso).
+- **091** alerta de sync falhando: `useSaudeDoSync` lê `carrier_api_calls` (que a própria
+  `braspress-sync` alimenta) e a Central mostra a **última sincronização**; com 2 falhas seguidas
+  acende o alerta. Sem nenhuma chamada registrada a tela diz **"nunca rodou"**, não "em dia" — que
+  era exatamente o estado real antes do cron existir. Teste:
+  `src/hooks/logistics/useSaudeDoSync.test.tsx` (4 casos).
 
 ### Entregue em 2026-12-18 (etapas 065, 087, 090 e 092)
 

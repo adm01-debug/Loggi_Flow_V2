@@ -22,6 +22,7 @@ import {
 } from "@/hooks/logistics/useUnifiedTracking";
 import { useDelayPrediction } from "@/hooks/logistics/useDelayPrediction";
 import { useAtualizarRastreio } from "@/hooks/logistics/useAtualizarRastreio";
+import { useSaudeDoSync } from "@/hooks/logistics/useSaudeDoSync";
 import {
   avaliarSituacaoDaRemessa,
   ROTULO_SITUACAO,
@@ -110,6 +111,8 @@ export default function CentralRastreamento() {
 
   // Etapa 090: atualização sob demanda de um envio só.
   const { atualizarAgora, envioEmAtualizacao } = useAtualizarRastreio();
+  // Etapas 071/091: última sincronização e alerta de falha repetida.
+  const { saude } = useSaudeDoSync();
 
   // Etapa 063/064: classificação operacional de cada envio (parado, atrasado,
   // ocorrência, extravio) e filtro por essa classificação.
@@ -202,6 +205,33 @@ export default function CentralRastreamento() {
           </div>
         }
       />
+
+      {/* Etapas 071/091: estado do sync automático de rastreio. Sem chamada
+          nenhuma registrada a tela diz "nunca rodou" — não finge que está em
+          dia, que era o caso antes do cron existir. */}
+      {saude.nuncaRodou ? (
+        <Card className="border-warning/30 bg-warning/5">
+          <CardContent className="pt-4 flex items-center gap-3 text-sm">
+            <Clock className="w-4 h-4 text-warning shrink-0" />
+            <span>
+              A sincronização automática de rastreio ainda não rodou nenhuma
+              vez. Use "Atualizar rastreio" na linha para consultar na hora.
+            </span>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Clock className="w-3.5 h-3.5" />
+          <span>
+            Última sincronização automática: {formatDate(saude.ultimaEm)}
+          </span>
+          {saude.emAlerta && (
+            <Badge variant="destructive" className="text-[10px]">
+              {saude.falhasSeguidas} falhas seguidas na transportadora
+            </Badge>
+          )}
+        </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">

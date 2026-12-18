@@ -1,6 +1,11 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +39,11 @@ import {
 } from "@/lib/rodonaves/comprovantePublico";
 import { cn } from "@/lib/utils";
 import { avisoRastreioPublico } from "@/lib/rastreioPublico";
+import { useRastreioPublicoEventos } from "@/hooks/logistics/useRastreioPublicoEventos";
+import {
+  FASE_LABELS,
+  type FaseCanonica,
+} from "../../supabase/functions/_shared/carrierStatusCanonico.ts";
 import { zappBaseUrl } from "@/lib/zappWeb";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -170,6 +180,11 @@ export default function RastreamentoPublico() {
 
   const aviso = avisoRastreioPublico(consultaHabilitada);
 
+  // Etapa 088: trilha normalizada da transportadora. Vem vazia enquanto a
+  // migration do RPC não for aplicada — a página segue mostrando o estado.
+  const { eventos: eventosDaTransportadora } =
+    useRastreioPublicoEventos(searchCode);
+
   const handleSearch = () => {
     if (code.trim()) {
       setSearchCode(code.trim());
@@ -245,7 +260,22 @@ export default function RastreamentoPublico() {
               },
             ]
           : []),
-      ]
+        // Etapa 088: a trilha real da transportadora (eventos_rastreio, via RPC
+        // público). Antes daqui a página mostrava só os 3 marcos internos
+        // acima, e o caminho do frete só existia no site da transportadora.
+        ...eventosDaTransportadora.map((evento, indice) => ({
+          id: `carrier-${indice}`,
+          title: evento.fase
+            ? (FASE_LABELS[evento.fase as FaseCanonica] ?? evento.fase)
+            : (evento.descricao ?? "Evento de transporte"),
+          description: evento.descricao ?? undefined,
+          timestamp: evento.ocorrido_em,
+          status: "completed" as const,
+        })),
+      ].sort(
+        (a, b) =>
+          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+      )
     : [];
 
   const location = useLocation();
