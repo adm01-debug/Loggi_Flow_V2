@@ -353,9 +353,18 @@ Ainda aberto nesta fase:
   (`supabase/functions/_shared/marcosDoCliente.ts:121`) já prefere o link da transportadora quando
   existe — falta a origem do link, não o consumo;
 - **091** alerta de cron falhando depende do cron (071) existir;
-- **092** métricas de prazo (% no prazo por UF, rota e mês) continuam pendentes.
+- **092** o recorte por **rota** ficou de fora: não existe campo de rota em `entregas`, e derivar rota
+  do endereço livre daria número errado com cara de certo. UF e mês entraram (ver abaixo).
 
-### Entregue em 2026-12-18 (etapas 065, 087 e 090)
+### Entregue em 2026-12-18 (etapas 065, 087, 090 e 092)
+
+- **092** painel "Desempenho de prazo" no `PainelSLA` (`src/components/sla/DesempenhoPrazoPanel.tsx`):
+  % no prazo geral, **por mês de entrega**, **por UF** e **por transportadora**. Regra pura e testada
+  em `src/lib/desempenhoPrazo.ts` (14 casos): entrou na previsão = no prazo; **só conta entrega que
+  fechou e que tinha previsão** — frete em trânsito ficaria eternamente "fora do prazo" e afundaria o
+  mês corrente. Sem entrega fechada o painel mostra vazio, não `0%`. A UF é a do **cadastro do
+  cliente** (`clientes.estado`), porque `entregas.endereco_entrega` é texto livre e não há coluna de
+  UF do destino — e o próprio painel diz isso em letras, para o número não virar promessa.
 
 - **065** o tomador do frete deixou de ser sempre o cliente. `documentoDoTomador()`
   (`supabase/functions/_shared/carrierRastreioSync.ts`) aplica a regra: **CIF e cortesia** = frete da
