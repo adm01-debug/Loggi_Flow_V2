@@ -71,7 +71,9 @@ describe("B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga", (
       const i = src.indexOf("OPTIONS");
       expect(i, fn).toBeGreaterThan(-1);
       const trecho = src.slice(i, i + 160);
-      expect(trecho, fn).toMatch(/new Response\(.*\{ headers \}/);
+      // Desde a etapa 053 o preflight responde 204 sem corpo; os cabecalhos
+      // resolvidos continuam nele (`{ status: 204, headers }`).
+      expect(trecho, fn).toMatch(/new Response\(\s*null,\s*\{\s*status: 204,\s*headers\s*\}\)/);
       expect(trecho, fn).not.toContain("...headers");
     }
   });

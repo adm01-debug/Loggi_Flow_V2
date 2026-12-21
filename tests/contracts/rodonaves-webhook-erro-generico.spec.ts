@@ -68,9 +68,9 @@ describe("rodonaves-webhook: erro generico na resposta ao webhook", () => {
   });
 
   it("o limite de taxa (429) continua antes da verificacao de assinatura", () => {
-    expect(src).toContain('checkRateLimit(req, "rodonaves-webhook"');
+    expect(src).toContain('checkRateLimitSafe(req, "rodonaves-webhook"');
     expect(src).toContain("status: 429,");
-    expect(src.indexOf("checkRateLimit(req,")).toBeLessThan(
+    expect(src.indexOf("checkRateLimitSafe(req,")).toBeLessThan(
       src.indexOf("await verifyWebhookHmac("),
     );
   });

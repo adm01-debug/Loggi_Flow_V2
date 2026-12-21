@@ -79,12 +79,12 @@ describe("nexus-webhook-receiver: erro generico na resposta ao webhook", () => {
     // Idem: o prettier reparte o objeto de opcoes em varias linhas e acrescenta a
     // virgula final. O que este contrato trava e a chamada com 200/60s antes do HMAC.
     expect(semEspaco(src)).toMatch(
-      /checkRateLimit\(req,"nexus-webhook-receiver",\{maxRequests:200,windowMs:60_000,?\}\)/,
+      /checkRateLimitSafe\(req,"nexus-webhook-receiver",\{maxRequests:200,windowMs:60_000,?\}\)/,
     );
     expect(semEspaco(src)).toContain(
       semEspaco('JSON.stringify({ error: "rate_limited" })'),
     );
-    expect(src.indexOf("checkRateLimit(req,")).toBeLessThan(
+    expect(src.indexOf("checkRateLimitSafe(req,")).toBeLessThan(
       src.indexOf("await verifyWebhookHmac("),
     );
   });
