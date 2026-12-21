@@ -1,3 +1,5 @@
+import { todayISO } from "./formatters";
+
 /**
  * Despacho-limite vindo do Champions (`pedido.prazo_iniciado` -> `despacho.data_confirmada`).
  * O operador confirma ou ajusta a data; o ajuste exige um motivo de uma lista fechada,
@@ -26,13 +28,6 @@ export interface PrazoDaEntrega {
 
 export type SituacaoPrazo = "sem_prazo" | "pendente" | "confirmado" | "vencido";
 
-/** Data de hoje no fuso local, só a parte AAAA-MM-DD. */
-function hojeISO(): string {
-  const agora = new Date();
-  const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
-}
-
 /**
  * Situação do despacho-limite da entrega. `vencido` só quando a data já passou e a
  * entrega ainda não saiu (status fora de `despachado`); uma entrega despachada no prazo
@@ -51,7 +46,7 @@ export function situacaoPrazo(
   if (!entrega.despacho_limite_confirmado_em) return "pendente";
   const limite = entrega.despacho_limite ?? entrega.despacho_limite_sugerido;
   if (!limite) return "pendente";
-  if (statusAtual !== "despachado" && limite < hojeISO()) return "vencido";
+  if (statusAtual !== "despachado" && limite < todayISO()) return "vencido";
   return "confirmado";
 }
 

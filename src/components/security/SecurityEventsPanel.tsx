@@ -1,4 +1,5 @@
 import { useSecurityEvents } from "@/hooks/security/useSecurityEvents";
+import { todayISO } from "@/lib/formatters";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -99,7 +100,7 @@ export function SecurityEventsPanel() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `security-events-${format(new Date(), "yyyy-MM-dd")}.csv`;
+    a.download = `security-events-${todayISO()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

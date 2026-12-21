@@ -7,6 +7,26 @@ type StringInput = string | null | undefined;
 
 // ===== DATE FORMATTERS =====
 
+/**
+ * Dia de hoje no formato AAAA-MM-DD no fuso pedido (padrao: Brasilia).
+ * `toISOString()` usa UTC: das 21h a meia-noite em Brasilia ele ja devolve o
+ * dia seguinte, entao nomes de arquivo e limites por data sairiam errados.
+ */
+export function todayISO(
+  timeZone: string = "America/Sao_Paulo",
+  now: Date = new Date(),
+): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const parte = (tipo: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === tipo)?.value ?? "";
+  return `${parte("year")}-${parte("month")}-${parte("day")}`;
+}
+
 export function formatDate(
   date: DateInput,
   pattern: string = "dd/MM/yyyy",
