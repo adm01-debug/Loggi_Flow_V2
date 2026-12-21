@@ -155,6 +155,8 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
               <img
                 src={enrollmentData.totp.qr_code}
                 alt="QR Code para 2FA"
+                width={192}
+                height={192}
                 className="w-48 h-48"
               />
             </div>

@@ -62,7 +62,7 @@ export function METransportadorasPanel() {
     { key: 'nome', header: 'Nome', priority: 1, className: 'font-medium', render: (c) => c.name },
     {
       key: 'imagem', header: 'Imagem', priority: 3, mobileLabel: 'Imagem',
-      render: (c) => (c.picture ? <img src={c.picture} alt={c.name} className="h-8" /> : '-'),
+      render: (c) => (c.picture ? <img src={c.picture} alt={c.name} loading="lazy" className="h-8" /> : '-'),
     },
     {
       key: 'acoes', header: '', className: 'w-10', headClassName: 'w-10',
