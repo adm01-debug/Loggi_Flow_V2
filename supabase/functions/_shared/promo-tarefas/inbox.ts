@@ -14,7 +14,6 @@
 import type { BancoTarefas } from './banco.ts';
 import type { ModoAssinatura } from './assinatura.ts';
 import { json, lerPostAssinado, type LogErro, motivoDoErro, registradorDe } from './http.ts';
-import { logErroPadrao } from './log.ts';
 import { lerEnvelope } from './eventos.ts';
 
 export function criarHandlerInbox(opts: {

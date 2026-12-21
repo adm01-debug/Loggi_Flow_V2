@@ -6,25 +6,11 @@ import {
   type ModoAssinatura,
 } from './assinatura.ts';
 
-export function json(corpo: unknown, status = 200, extra?: HeadersInit): Response {
+export function json(corpo: unknown, status = 200): Response {
   return new Response(JSON.stringify(corpo), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', ...(extra ?? {}) },
+    headers: { 'content-type': 'application/json; charset=utf-8' },
   });
-}
-
-/** 405 da RFC 9110: a resposta precisa dizer quais metodos valem. */
-export function metodoNaoPermitido(): Response {
-  return json({ erro: 'metodo_nao_permitido', error: 'METHOD_NOT_ALLOWED' }, 405, { allow: 'POST' });
-}
-
-/**
- * Resposta de recusa com o codigo do catalogo ao lado do `erro` legado.
- * O kit nasceu com `erro` em snake_case; quem ja consome continua igual e o
- * cliente novo tem `error` para tratar (mesmo par usado no resto das edges).
- */
-export function erroDeContrato(erro: string, error: string, status: number): Response {
-  return json({ erro, error }, status);
 }
 
 /** Registrador de erro que o sistema pode injetar nos handlers (`logErro`). */
@@ -71,7 +57,7 @@ export async function lerPostAssinado(
   agoraMs?: number,
   modo?: ModoAssinatura,
 ): Promise<{ corpo: Record<string, unknown> } | { resposta: Response }> {
-  if (req.method !== 'POST') return { resposta: metodoNaoPermitido() };
+  if (req.method !== 'POST') return { resposta: json({ erro: 'metodo_nao_permitido' }, 405) };
   const texto = await req.text();
   const conferida = await conferirAssinaturaCompativel({
     segredos,
@@ -82,17 +68,15 @@ export async function lerPostAssinado(
     agoraMs,
   });
   if (!conferida.ok) {
-    // Sem segredo a edge esta desconfigurada, nao o remetente: 503 (indisponivel),
-    // nunca 500, que faz o emissor tratar como bug e abrir incidente a toa.
-    const status = conferida.motivo === 'sem_segredo' ? 503 : 401;
-    const codigo = conferida.motivo === 'sem_segredo' ? 'SERVICE_UNAVAILABLE' : 'UNAUTHORIZED';
-    return { resposta: erroDeContrato(conferida.motivo, codigo, status) };
+    // sem segredo é erro de configuração do sistema, não do remetente
+    const status = conferida.motivo === 'sem_segredo' ? 500 : 401;
+    return { resposta: json({ erro: conferida.motivo }, status) };
   }
   try {
     const corpo = JSON.parse(texto);
     if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) throw new Error('objeto');
     return { corpo };
   } catch {
-    return { resposta: erroDeContrato('json_invalido', 'INVALID_JSON', 400) };
+    return { resposta: json({ erro: 'json_invalido' }, 400) };
   }
 }
