@@ -318,9 +318,10 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Remover condição"
                       onClick={() => removeCondition(condition.id)}
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                     </Button>
                   )}
                 </div>
@@ -373,9 +374,10 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Remover ação"
                         onClick={() => removeAction(action.id)}
                       >
-                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                       </Button>
                     )}
                   </div>

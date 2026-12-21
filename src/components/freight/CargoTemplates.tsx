@@ -58,8 +58,8 @@ export function CargoTemplates({ templates, currentData, onSave, onDelete, onLoa
                 <p className="font-medium text-sm">{t.nome}</p>
                 <p className="text-xs text-muted-foreground">{t.data.estado_destino} · {t.data.peso_kg}kg · {t.data.volumes} vol</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={() => onLoad(t)}><Play className="w-4 h-4 text-success" /></Button>
-              <Button variant="ghost" size="icon" onClick={() => setDeleteId(t.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+              <Button variant="ghost" size="icon" aria-label="Carregar modelo de carga" onClick={() => onLoad(t)}><Play className="w-4 h-4 text-success" aria-hidden="true" /></Button>
+              <Button variant="ghost" size="icon" aria-label="Excluir modelo de carga" onClick={() => setDeleteId(t.id)}><Trash2 className="w-4 h-4 text-destructive" aria-hidden="true" /></Button>
             </div>
           ))}
         </div>

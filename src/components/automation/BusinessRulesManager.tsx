@@ -116,10 +116,11 @@ export function BusinessRulesManager() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label="Excluir regra de negócio"
                           className="text-destructive"
                           onClick={() => deleteRule.mutate(rule.id)}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>
