@@ -43,6 +43,7 @@ export const handler = async (req: Request): Promise<Response> => {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
     // Verify caller is authenticated and has admin role
