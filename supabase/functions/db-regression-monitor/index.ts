@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { isFlagDisabled, readNumericFlag } from "../_shared/featureFlags.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 const FLAG_ENABLED = "db_regression_alerts_enabled";
 const FLAG_THRESHOLD = "db_regression_threshold_pct";
@@ -35,6 +36,11 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
   }
+
+  // Etapa 074/075: estes endpoints nao leem corpo. Body com chave
+  // (typo, campo de versao antiga) era ignorado em silencio.
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     const admin = createClient(

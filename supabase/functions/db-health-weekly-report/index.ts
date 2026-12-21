@@ -4,6 +4,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { log } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 // Sprint 43 — Envia um relatório semanal (HTML) de saúde do banco para todos os admins.
 // Consolida: SLO diário (últimos 7d), anomalias, sugestões de remediação e forecast.
@@ -157,6 +158,11 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
   }
+
+  // Etapa 074/075: estes endpoints nao leem corpo. Body com chave
+  // (typo, campo de versao antiga) era ignorado em silencio.
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     const admin = createClient(
