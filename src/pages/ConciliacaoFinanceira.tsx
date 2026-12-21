@@ -285,7 +285,10 @@ export default function ConciliacaoFinanceira() {
                           size="icon"
                           aria-label="Ações da conciliação"
                         >
-                          <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                          <MoreVertical
+                            className="w-4 h-4"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">

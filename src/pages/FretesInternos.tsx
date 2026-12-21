@@ -599,7 +599,10 @@ export default function FretesInternos() {
                           size="icon"
                           aria-label={`Ações do frete interno ${f.origem} → ${f.destino}`}
                         >
-                          <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                          <MoreVertical
+                            className="w-4 h-4"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">

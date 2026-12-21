@@ -811,7 +811,10 @@ export default function Clientes() {
                           size="icon"
                           aria-label={`Ações de ${c.nome_fantasia || c.razao_social}`}
                         >
-                          <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                          <MoreVertical
+                            className="w-4 h-4"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
