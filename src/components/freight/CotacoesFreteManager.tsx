@@ -101,6 +101,7 @@ export function CotacoesFreteManager() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Excluir cotação de frete"
             className="text-destructive"
             onClick={() => deleteCotacao.mutate(c.id)}
             disabled={deleteCotacao.isPending}
