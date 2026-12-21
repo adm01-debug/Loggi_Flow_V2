@@ -221,6 +221,12 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                 playAction();
                 setScannerAberto(true);
               }}
+              {...ACIONAVEL}
+              aria-label="Abrir leitor de QR para conferir a coleta"
+              onKeyDown={onKeyDownAcionavel(() => {
+                playAction();
+                setScannerAberto(true);
+              })}
             >
               <div className="p-4 rounded-full bg-primary/20 group-hover:scale-110 transition-transform">
                 <Camera className="w-10 h-10 text-primary" />

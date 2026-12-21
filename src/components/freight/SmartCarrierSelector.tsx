@@ -313,6 +313,9 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                         rec.rank === 1 ? "ring-2 ring-primary" : ""
                       }`}
                       onClick={() => onSelect?.(rec)}
+                      {...ACIONAVEL}
+                      aria-label={`Selecionar transportadora ${rec.carrier?.nome ?? rec.rank}`}
+                      onKeyDown={onKeyDownAcionavel(() => onSelect?.(rec))}
                     >
                       {rec.rank === 1 && (
                         <div className="absolute top-0 right-0 w-20 h-20">

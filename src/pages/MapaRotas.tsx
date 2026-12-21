@@ -42,6 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ACIONAVEL, FOCO_ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface DeliveryPoint {
   id: string;
@@ -584,6 +585,9 @@ export default function MapaRotas() {
                         "bg-cyan-500/10 border-l-2 border-l-cyan-500",
                     )}
                     onClick={() => jumpToTime(log.event_time)}
+                    {...ACIONAVEL}
+                    aria-label={`Ir para o evento ${log.event_time}`}
+                    onKeyDown={onKeyDownAcionavel(() => jumpToTime(log.event_time))}
                   >
                     <div className="flex gap-4">
                       <div

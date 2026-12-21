@@ -217,6 +217,9 @@ function PredictionCard({
       <div
         className="flex items-center justify-between cursor-pointer"
         onClick={onToggle}
+        {...ACIONAVEL}
+        aria-label="Mostrar ou ocultar a previsão de atraso"
+        onKeyDown={onKeyDownAcionavel(onToggle)}
       >
         <div className="flex items-center gap-3">
           <Icon className="h-5 w-5 text-muted-foreground" />

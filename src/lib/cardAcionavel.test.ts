@@ -48,6 +48,7 @@ describe("onKeyDownAcionavel", () => {
 
   it("aceita lista de controles aninhados propria", () => {
     const acao = vi.fn();
+    render(createElement(Cartao, { acao }));
     const handler = onKeyDownAcionavel(acao, "[data-ignorar]");
     const preventDefault = vi.fn();
     handler({

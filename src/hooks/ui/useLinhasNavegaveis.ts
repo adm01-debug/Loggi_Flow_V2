@@ -60,6 +60,7 @@ export function useLinhasNavegaveis() {
     };
 
     return {
+      role: "button",
       tabIndex: 0,
       [ATRIBUTO_LINHA]: true,
       onKeyDown,

@@ -72,6 +72,10 @@ export function OnboardingChecklist() {
         <div 
           className="p-4 bg-gradient-to-r from-primary/10 to-transparent cursor-pointer"
           onClick={() => setIsExpanded(!isExpanded)}
+          {...ACIONAVEL}
+          aria-expanded={isExpanded}
+          aria-label={isExpanded ? "Recolher checklist de primeiros passos" : "Expandir checklist de primeiros passos"}
+          onKeyDown={onKeyDownAcionavel(() => setIsExpanded(!isExpanded))}
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">

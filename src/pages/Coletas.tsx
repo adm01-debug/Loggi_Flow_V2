@@ -72,6 +72,7 @@ import { Coleta, ColetaStatus } from "@/components/coletas/types";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { motion, AnimatePresence } from "framer-motion";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { ACIONAVEL, FOCO_ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const statusConfig: Record<
   ColetaStatus,
@@ -1012,6 +1013,13 @@ export default function Coletas() {
                           setSelectedPickup(c);
                           navigate(`/coletas/${c.id}`);
                         }}
+                        {...ACIONAVEL}
+                        aria-label={`Abrir coleta ${c.numero_coleta ?? c.id}`}
+                        onKeyDown={onKeyDownAcionavel(() => {
+                          playAction();
+                          setSelectedPickup(c);
+                          navigate(`/coletas/${c.id}`);
+                        })}
                       >
                         <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
                           <div className="flex items-center gap-5 flex-1">
