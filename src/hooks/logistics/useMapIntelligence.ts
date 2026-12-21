@@ -1,5 +1,6 @@
 ﻿import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 const EM_ROTA = ["despachado", "em_transito", "saiu_entrega"] as const;
 const FINALIZADAS = ["entregue", "finalizado"] as const;
@@ -100,7 +101,7 @@ function bucketsDiarios(datas: string[], agora: number): { val: number }[] {
 export function useMapIntelligence() {
   return useQuery<MapIntelligence>({
     queryKey: ["map-intelligence"],
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     refetchInterval: 60_000,
     queryFn: async () => {
       const t0 = performance.now();

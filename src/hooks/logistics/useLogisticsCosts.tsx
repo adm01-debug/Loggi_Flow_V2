@@ -12,6 +12,7 @@ import {
   type MargemGeral,
   type MargemPorCliente,
 } from "@/lib/custosFrete";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface CostByCarrier {
   transportadora_id: string;
@@ -88,7 +89,7 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
       if (error) throw error;
       return data;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,
   });
 

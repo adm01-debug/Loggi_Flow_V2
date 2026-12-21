@@ -1,7 +1,8 @@
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 
 /**
  * Etapas 071 e 091 do plano Braspress — "painel mostra última sincronização" e
@@ -52,7 +53,7 @@ export function useSaudeDoSync(carrier = "braspress", operation = "track") {
     },
     enabled: !!user?.id,
     // A cadência do cron é de 30 min; reler a cada minuto não traria novidade.
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 
   const saude: SaudeDoSync = useMemo(() => {

@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export interface TempFileStat {
   scope: "database" | "query";
@@ -21,6 +22,6 @@ export function useTempFileStats(limit = 20) {
       if (error) throw error;
       return (data ?? []) as unknown as TempFileStat[];
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }

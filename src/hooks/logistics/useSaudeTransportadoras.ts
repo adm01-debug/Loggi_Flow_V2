@@ -15,6 +15,7 @@ import {
   type OperacaoTransportadora,
   type ResultadoDoTeste,
 } from "@/lib/saudeTransportadoras";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /** Colunas de `transportadoras` que a tela usa; credencial nunca vem junto. */
 const CAMPOS_CADASTRO = [
@@ -97,7 +98,7 @@ export function useSaudeTransportadoras() {
         linhas: cruzarIntegracoes(catalogo, cadastros),
       };
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     enabled: !!session?.access_token,
   });
 

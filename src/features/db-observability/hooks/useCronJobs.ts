@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import type { CronJobStatus } from "../types";
+import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export function useCronJobs() {
   return useQuery({
@@ -12,6 +13,6 @@ export function useCronJobs() {
       if (error) throw error as Error;
       return (data ?? []) as CronJobStatus[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }

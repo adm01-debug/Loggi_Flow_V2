@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export interface QueryDetail {
   queryid: number;
@@ -40,7 +41,7 @@ export function useQueryDetail(queryid: number | null) {
       const rows = data as QueryDetail[] | null;
       return rows?.[0] ?? null;
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }
 
@@ -58,6 +59,6 @@ export function useQueryIndexSuggestion(queryid: number | null) {
       if (error) throw error as Error;
       return (data as QueryIndexSuggestion[] | null) ?? [];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }

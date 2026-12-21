@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { interpretarHealth, type SaudeServicos } from "../services-health";
+import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 /**
  * Chama a edge function `health`. Ela responde 503 com o MESMO corpo quando
@@ -29,7 +30,7 @@ export function useServicesHealth() {
   return useQuery({
     queryKey: ["db-observability", "services-health"],
     queryFn: lerSaude,
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
     retry: false,
   });
 }

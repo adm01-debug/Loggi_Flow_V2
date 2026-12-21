@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export interface UnusedIndex {
   schema_name: string;
@@ -25,6 +26,6 @@ export function useUnusedIndexes(minSizeBytes = 1_048_576, limit = 30) {
       if (error) throw error;
       return (data ?? []) as unknown as UnusedIndex[];
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }

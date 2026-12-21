@@ -1,8 +1,9 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+import { textoDeFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { textoDeFalha } from "@/lib/mensagensErro";
-import type { Json } from "@/integrations/supabase/types";
 
 /**
  * Parâmetros de negócio guardados em `business_rules_config`.
@@ -47,7 +48,7 @@ export function useParametrosDeNegocio() {
         atualizadoPor: l.updated_by,
       }));
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }
 

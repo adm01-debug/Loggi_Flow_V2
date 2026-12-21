@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export interface HealthScoreHistoryPoint {
   captured_at: string;
@@ -23,6 +24,6 @@ export function useHealthScoreHistory(days = 30) {
       if (error) throw error as Error;
       return (data as HealthScoreHistoryPoint[] | null) ?? [];
     },
-    staleTime: 5 * 60_000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }

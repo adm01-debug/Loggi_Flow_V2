@@ -1,14 +1,15 @@
 /**
  * useMitigationActions — CRUD + agregações de ações de mitigação executadas.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { assertGravou } from "@/lib/conflitoVersao";
-import type { RootCauseCategory } from "@/lib/predictions/rootCauseAnalyzer";
-import type { MitigationPriority } from "@/lib/predictions/mitigationRecommender";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import type { MitigationPriority } from "@/lib/predictions/mitigationRecommender";
+import type { RootCauseCategory } from "@/lib/predictions/rootCauseAnalyzer";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export type MitigationStatus = "planejada" | "em_execucao" | "concluida" | "cancelada";
 
@@ -71,7 +72,7 @@ export function useMitigationActions() {
       })) as MitigationActionRow[];
     },
     enabled: !!user?.id,
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 
   const create = useMutation({

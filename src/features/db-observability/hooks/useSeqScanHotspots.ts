@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export interface SeqScanHotspot {
   schema_name: string;
@@ -26,6 +27,6 @@ export function useSeqScanHotspots(minLiveTuples = 10000, limit = 20) {
       if (error) throw error;
       return (data ?? []) as unknown as SeqScanHotspot[];
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }

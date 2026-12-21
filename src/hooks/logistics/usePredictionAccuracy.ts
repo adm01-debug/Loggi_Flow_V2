@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export interface PredictionAccuracyRow {
   dia: string;
@@ -44,7 +45,7 @@ export function usePredictionAccuracy() {
       if (error) throw error;
       return (data ?? []) as PredictionAccuracyRow[];
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: QUERY_STALE_TIME.STATIC,
     gcTime: 1000 * 60 * 10,
   });
 

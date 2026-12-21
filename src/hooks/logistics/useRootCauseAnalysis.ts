@@ -5,6 +5,7 @@ import {
   type PredictionRecord,
   type RootCauseReport,
 } from "@/lib/predictions/rootCauseAnalyzer";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 interface UseRootCauseAnalysisOptions {
   transportadora?: string | null;
@@ -21,7 +22,7 @@ export function useRootCauseAnalysis(opts: UseRootCauseAnalysisOptions = {}) {
 
   return useQuery<RootCauseReport>({
     queryKey: ["root-cause-analysis", transportadora ?? "all", windowDays, limit],
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     gcTime: 5 * 60_000,
     queryFn: async () => {
       const sinceIso = new Date(Date.now() - windowDays * 86_400_000).toISOString();

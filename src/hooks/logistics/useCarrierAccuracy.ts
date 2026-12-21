@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export interface CarrierAccuracyRow {
   transportadora: string;
@@ -28,7 +29,7 @@ export interface CarrierAccuracySummary {
 export function useCarrierAccuracy() {
   return useQuery({
     queryKey: ["prediction-accuracy", "by-carrier"],
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     gcTime: 5 * 60_000,
     queryFn: async (): Promise<CarrierAccuracySummary[]> => {
       const { data, error } = await supabase

@@ -1,9 +1,10 @@
-import { useMemo } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useRole } from "@/hooks/auth/useRole";
-import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { descreverFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { toast } from "sonner";
 
 /** Linha persistida do histórico diário de conformidade de SLO. */
 export interface SLOSnapshotRow {
@@ -102,7 +103,7 @@ export function useSLOSnapshots(days = 90) {
       if (error) throw error;
       return (data ?? []) as SLOSnapshotRow[];
     },
-    staleTime: 300_000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     gcTime: 900_000,
   });
 

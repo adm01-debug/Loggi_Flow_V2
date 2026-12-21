@@ -1,6 +1,7 @@
 /* eslint-disable sonarjs/cognitive-complexity */
-import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from '@tanstack/react-query';
 
 export interface CalendarEvent {
   id: string;
@@ -171,7 +172,7 @@ export const useLogisticsCalendar = ({ from, to, ...filters }: CalendarFilters) 
 
       return events.sort((a, b) => a.date.getTime() - b.date.getTime());
     },
-    staleTime: 2 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.USER,
   });
 };
 
@@ -186,6 +187,6 @@ export const useTransportadoras = () => {
         .order('nome_fantasia');
       return data || [];
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 };

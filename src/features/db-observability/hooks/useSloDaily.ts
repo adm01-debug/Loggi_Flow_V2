@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import type { SloDaily } from "../types";
+import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export function useSloDaily(days = 30) {
   return useQuery({
@@ -15,6 +16,6 @@ export function useSloDaily(days = 30) {
       if (error) throw error;
       return (data ?? []) as unknown as SloDaily[];
     },
-    staleTime: 5 * 60_000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }

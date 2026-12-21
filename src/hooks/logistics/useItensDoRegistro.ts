@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 /**
  * Itens de uma coleta (`coleta_itens`) ou de uma entrega (`entrega_itens`).
@@ -57,7 +58,7 @@ export function useItensDoRegistro(
         criadoEm: l.criado_em ?? "",
       }));
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 }
 

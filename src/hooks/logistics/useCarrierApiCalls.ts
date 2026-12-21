@@ -5,8 +5,9 @@
 // tela simplesmente nao mostra o bloco. Enquanto a migration da etapa 032 nao
 // estiver aplicada, a consulta falha com "relation does not exist" e o hook
 // devolve `null` ? pior caso, a tela volta a ser o que era antes desta etapa.
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 const CAMPOS = "carrier, operation, ok, error_code, error_message, created_at";
 
@@ -89,7 +90,7 @@ export function useCarrierApiCalls() {
   return useQuery({
     queryKey: ["carrier_api_calls", "resumo"],
     queryFn: carregarChamadas,
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     retry: false,
   });
 }

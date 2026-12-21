@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 /**
  * Barramento de eventos (outbox/inbox) na UI.
@@ -151,7 +152,7 @@ export function useFilaDeEventos() {
         idadeMinutos: Number(l.idade_minutos ?? 0),
       }));
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }
 
@@ -185,7 +186,7 @@ export function useEntregasDeEventos(status: string[] = [...STATUS_TRAVADOS]) {
         };
       });
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }
 
@@ -208,7 +209,7 @@ export function useEntradasPendentes() {
         recebidoEm: l.recebido_em,
       }));
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }
 
@@ -235,7 +236,7 @@ export function useFalhasDePublicacao() {
         criadoEm: l.criado_em,
       }));
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }
 
@@ -262,7 +263,7 @@ export function useDestinosDeEventos() {
         nomeChave: l.nome_chave,
       }));
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }
 

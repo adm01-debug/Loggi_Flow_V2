@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { useQuery } from "@tanstack/react-query";
 
 export type RankTier = "bronze" | "silver" | "gold" | "platinum" | "diamond";
 
@@ -62,7 +63,7 @@ export function useCarrierRankings(period = "all_time") {
         lastUpdated: r.last_updated,
       }));
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 }
 
