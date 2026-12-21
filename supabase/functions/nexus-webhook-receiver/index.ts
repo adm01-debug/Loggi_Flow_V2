@@ -141,10 +141,32 @@ function respostaGatewayInativo(headers: Record<string, string>): Response {
   });
 }
 
+// Etapa 022: corpo acima do teto sai 413 antes do rate limit e do HMAC.
+const TETO_DE_CORPO = 256_000;
+
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers });
+  }
+  if (req.method !== "POST") {
+    return new Response(
+      JSON.stringify({ code: "METHOD_NOT_ALLOWED", message: "Metodo nao permitido. Aceitos: POST." }),
+      {
+        status: 405,
+        headers: { ...headers, "Content-Type": "application/json", Allow: "POST" },
+      },
+    );
+  }
+  const declarado = Number(req.headers.get("content-length") ?? "");
+  if (Number.isFinite(declarado) && declarado > TETO_DE_CORPO) {
+    return new Response(
+      JSON.stringify({ code: "PAYLOAD_TOO_LARGE", message: "Corpo acima do limite." }),
+      {
+        status: 413,
+        headers: { ...headers, "Content-Type": "application/json" },
+      },
+    );
   }
 
   try {

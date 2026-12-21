@@ -44,10 +44,37 @@ export function validarProtocolo(bruto: unknown): ResultadoProtocolo {
     pedido: { vehicle_id: corpo.vehicle_id, protocol_name: nome },
   };
 }
+// Etapa 022: corpo acima do teto sai 413 antes de qualquer leitura de negocio.
+// Sem isso o corpo de 1 MB passava pela autenticacao e chegava ao banco.
+const TETO_DE_CORPO = 256_000;
+
+const metodoNaoPermitido = (headers: Record<string, string>) =>
+  new Response(
+    JSON.stringify({ code: "METHOD_NOT_ALLOWED", message: "Metodo nao permitido. Aceitos: POST." }),
+    {
+      status: 405,
+      headers: { ...headers, "Content-Type": "application/json", Allow: "POST" },
+    },
+  );
+
+const corpoGrandeDemais = (headers: Record<string, string>) =>
+  new Response(
+    JSON.stringify({ code: "PAYLOAD_TOO_LARGE", message: "Corpo acima do limite." }),
+    {
+      status: 413,
+      headers: { ...headers, "Content-Type": "application/json" },
+    },
+  );
+
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers });
+  }
+  if (req.method !== "POST") return metodoNaoPermitido(headers);
+  const declarado = Number(req.headers.get("content-length") ?? "");
+  if (Number.isFinite(declarado) && declarado > TETO_DE_CORPO) {
+    return corpoGrandeDemais(headers);
   }
 
   try {

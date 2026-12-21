@@ -18,6 +18,10 @@ Deno.env.set("ALLOWED_ORIGINS", "https://loggi.gift.app.br");
 Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
 Deno.env.set("SUPABASE_ANON_KEY", "anon-de-teste");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-de-teste");
+// Sem estes o kit da malha de eventos responde 500 "sem_segredo", que nao e
+// recusa de contrato e sim configuracao ausente no processo de teste.
+Deno.env.set("PROMO_EVENTOS_CRON_SECRET", "cron-de-teste");
+Deno.env.set("PROMO_EVENTOS_WEBHOOK_SECRETS", "webhook-de-teste");
 
 interface Resposta {
   status: number;
@@ -46,7 +50,9 @@ function verificar(nome: string, res: Resposta, gatilho: string) {
     // Toda funcao nova devolve `code`. As antigas usam `error` livre; o
     // limite aceito aqui e um codigo do catalogo ou um rotulo curto.
     const bruto = res.json as Record<string, unknown> | null;
-    const rotulo = bruto && typeof bruto.error === "string" ? bruto.error : "";
+    const rotulo = bruto
+        ? (typeof bruto.error === "string" ? bruto.error : typeof bruto.erro === "string" ? bruto.erro : "")
+        : "";
     assert(
       rotulo.length > 0 && rotulo.length <= 80,
       `${nome} (${gatilho}): status ${res.status} sem codigo legivel — ${res.texto.slice(0, 160)}`,

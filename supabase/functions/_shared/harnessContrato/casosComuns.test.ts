@@ -25,6 +25,11 @@ Deno.env.set("ALLOWED_ORIGINS", "https://loggi.gift.app.br");
 Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
 Deno.env.set("SUPABASE_ANON_KEY", "anon-de-teste");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-de-teste");
+// Os handlers da malha de eventos (etapas 088/103) recusam com 500 quando o
+// segredo nao existe ("configuracao ausente"). Aqui o que se mede e a forma da
+// resposta, entao o segredo de teste existe — a recusa vira 401/400 de contrato.
+Deno.env.set("PROMO_EVENTOS_CRON_SECRET", "cron-de-teste");
+Deno.env.set("PROMO_EVENTOS_WEBHOOK_SECRETS", "webhook-de-teste");
 
 /** Diretorios de funcao com `index.ts` no disco. */
 function funcoesNoDisco(): string[] {
