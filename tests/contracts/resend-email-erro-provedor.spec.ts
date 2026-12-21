@@ -5,10 +5,13 @@ import { join } from "node:path";
 const EDGE = join(process.cwd(), "supabase/functions/resend-email/index.ts");
 const src = readFileSync(EDGE, "utf8");
 
-function entre(inicio: string, fim: string): string {
+// `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
+// termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
+function entre(inicio: string, fim: string | RegExp): string {
   const i = src.indexOf(inicio);
   expect(i).toBeGreaterThan(-1);
-  const j = src.indexOf(fim, i);
+  const re = typeof fim === "string" ? null : new RegExp(fim.source, "gm");
+  const j = re ? (re.lastIndex = i, (re.exec(src)?.index ?? -1)) : src.indexOf(fim, i);
   expect(j).toBeGreaterThan(i);
   return src.slice(i, j);
 }
@@ -17,7 +20,7 @@ const blocoProvedor = entre(
   "const response = await safeFetch(",
   "return new Response(JSON.stringify({ success: true",
 );
-const blocoCatch = entre("  } catch (error) {", "\n});");
+const blocoCatch = entre("  } catch (error) {", /^\};?$/m);
 
 describe("resend-email: erro do provedor de e-mail nao chega ao chamador", () => {
   it("a resposta do Resend nao vira mensagem da excecao", () => {

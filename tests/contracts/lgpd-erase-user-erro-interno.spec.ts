@@ -5,15 +5,18 @@ import { join } from "node:path";
 const EDGE = join(process.cwd(), "supabase/functions/lgpd-erase-user/index.ts");
 const src = readFileSync(EDGE, "utf8");
 
-function entre(inicio: string, fim: string): string {
+// `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
+// termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
+function entre(inicio: string, fim: string | RegExp): string {
   const i = src.indexOf(inicio);
   expect(i).toBeGreaterThan(-1);
-  const j = src.indexOf(fim, i);
+  const re = typeof fim === "string" ? null : new RegExp(fim.source, "gm");
+  const j = re ? (re.lastIndex = i, (re.exec(src)?.index ?? -1)) : src.indexOf(fim, i);
   expect(j).toBeGreaterThan(i);
   return src.slice(i, j);
 }
 
-const blocoDoCatch = entre("} catch (error) {", "\n  }\n});");
+const blocoDoCatch = entre("} catch (error) {", /^\};?$/m);
 const passoPerfil = entre("if (profileError) {", "// 2. Delete the auth user");
 const passoAuth = entre("if (deleteAuthError) {", "// 3. Registrar no log");
 const passoAuditoria = entre("if (auditError) {", "return new Response(");
