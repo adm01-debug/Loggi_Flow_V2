@@ -39,6 +39,10 @@ import { handler as nexus } from "../../nexus-webhook-receiver/index.ts";
 
 Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-de-teste");
+// Modo de teste de ambiente interno: URL de teste (nunca a de producao), sem
+// `ALLOW_TEST_MODE` no ambiente e o cabecalho `x-test-mode: true` em cada
+// chamada. E o caminho que `isTestModeRequest` aceita.
+Deno.env.set("ALLOW_TEST_MODE", "true");
 // Segredo de teste: a recusa por assinatura (401) aconteceria antes de qualquer
 // validacao e mascararia a propriedade. O modo de teste e o que o handler ja
 // aceita em ambiente interno (`isTestModeRequest`), nao um atalho do teste.
@@ -60,6 +64,68 @@ function stubarFetch(): void {
 }
 function restaurarFetch(): void {
   globalThis.fetch = fetchOriginal;
+}
+
+/**
+ * Corpo enviado ao handler: objeto vira JSON; `undefined` vira `{}` (o harness
+ * nao manda corpo nenhum em `undefined` e o handler leria string vazia, caso
+ * que ja e coberto por `casosComuns.test.ts`).
+ */
+function corpoCru(corpo: unknown): string {
+  return JSON.stringify(corpo === undefined ? {} : corpo);
+}
+
+/** HMAC-SHA256 hex do corpo cru, com o segredo de teste — o mesmo calculo do handler. */
+async function assinar(raw: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode("segredo-de-teste"),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const bits = await crypto.subtle.sign("HMAC", key, enc.encode(raw));
+  return Array.from(new Uint8Array(bits))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/**
+ * Chama o webhook como o provedor chamaria: corpo cru + assinatura do corpo.
+ * Sem assinatura valida a resposta e 401 e a validacao nunca roda — o 400 que a
+ * etapa 108 mede so aparece DEPOIS da assinatura, de proposito (etapa 009).
+ *
+ * O cabecalho `x-test-mode` nao e atalho: com o segredo de teste assinando o
+ * corpo, a requisicao passa pelo HMAC normalmente; o modo de teste so existe
+ * para os webhooks que o consultam (rodonaves/lalamove) nao dependerem do
+ * `ALLOW_TEST_MODE` do servidor. A rota de assinatura real e medida em
+ * `contratos.test.ts` de cada funcao.
+ */
+async function chamar(
+  webhook: Webhook,
+  corpo: unknown,
+): Promise<{ status: number; json: unknown; texto: string }> {
+  const raw = corpoCru(corpo);
+  // So a assinatura: o `x-test-mode` e bypass de ambiente interno e NAO e aceito
+  // no projeto de producao (etapa 011) — o `npm test` roda com `.env` de
+  // producao carregado, entao o teste precisa da rota real, igual ao provedor.
+  const headers: Record<string, string> = {};
+  if (webhook.assinaCorpo) headers[webhook.cabecalho] = await assinar(raw);
+  const res = await invoke(webhook.handler, { body: raw, headers });
+  return { status: res.status, json: res.json, texto: res.texto };
+}
+
+/**
+ * Cerca real: handler 400 ⇒ o schema de `contract.ts` da funcao RECUSA o corpo;
+ * handler aceito ⇒ o schema aceita. Assim o teste nao depende do formato de
+ * `details` (os webhooks usam `requireString`, nao Zod em runtime) e mede o que
+ * importa — o contrato publicado por `contract.ts` bate com o comportamento do
+ * handler. `nexus-webhook-receiver` e `carrier-webhook-receiver` tambem rodam o
+ * schema em runtime; os quatro concordam aqui.
+ */
+function schemaRecusa(schema: z.ZodTypeAny, corpo: unknown): boolean {
+  return !schema.safeParse(corpo === undefined ? {} : corpo).success;
 }
 
 /* ── geradores ────────────────────────────────────────────────────────── */
@@ -160,16 +226,20 @@ const corpoNexus = corpoDe(
 
 interface Webhook {
   nome: string;
+  /** Cabecalho de assinatura de cada provedor (`x-lalamove-signature` etc.). */
+  cabecalho: string;
+  /** Assinatura obrigatoria? `false` nos webhooks que aceitam corpo sem ela. */
+  assinaCorpo: boolean;
   handler: (req: Request) => Promise<Response>;
   schema: z.ZodTypeAny;
   corpo: fc.Arbitrary<unknown>;
 }
 
 const WEBHOOKS: Webhook[] = [
-  { nome: "carrier-webhook-receiver", handler: carrier as Webhook["handler"], schema: schemaCarrier, corpo: corpoCarrier },
-  { nome: "lalamove-webhook", handler: lalamove as Webhook["handler"], schema: schemaLalamove, corpo: corpoLalamove },
-  { nome: "rodonaves-webhook", handler: rodonaves as Webhook["handler"], schema: schemaRodonaves, corpo: corpoRodonaves },
-  { nome: "nexus-webhook-receiver", handler: nexus as Webhook["handler"], schema: schemaNexus, corpo: corpoNexus },
+  { nome: "carrier-webhook-receiver", cabecalho: "x-webhook-signature", assinaCorpo: true, handler: carrier as Webhook["handler"], schema: schemaCarrier, corpo: corpoCarrier },
+  { nome: "lalamove-webhook", cabecalho: "x-lalamove-signature", assinaCorpo: true, handler: lalamove as Webhook["handler"], schema: schemaLalamove, corpo: corpoLalamove },
+  { nome: "rodonaves-webhook", cabecalho: "x-rodonaves-signature", assinaCorpo: true, handler: rodonaves as Webhook["handler"], schema: schemaRodonaves, corpo: corpoRodonaves },
+  { nome: "nexus-webhook-receiver", cabecalho: "x-webhook-signature", assinaCorpo: true, handler: nexus as Webhook["handler"], schema: schemaNexus, corpo: corpoNexus },
 ];
 
 /** 60 casos por webhook x 2 propriedades: roda em segundos e cobre o formato inteiro. */
@@ -181,10 +251,7 @@ for (const webhook of WEBHOOKS) {
     try {
       await fc.assert(
         fc.asyncProperty(webhook.corpo, async (corpo) => {
-          const res = await invoke(webhook.handler, {
-            body: corpo === undefined ? "{}" : corpo,
-            headers: { "x-test-mode": "1" },
-          });
+          const res = await chamar(webhook, corpo);
           assertEquals(
             res.status === 500,
             false,
@@ -203,12 +270,9 @@ for (const webhook of WEBHOOKS) {
     try {
       await fc.assert(
         fc.asyncProperty(webhook.corpo, async (corpo) => {
-          const corpoJson = corpo === undefined ? null : corpo;
+          const corpoJson = JSON.parse(corpoCru(corpo));
           const aceito = webhook.schema.safeParse(corpoJson).success;
-          const res = await invoke(webhook.handler, {
-            body: corpo === undefined ? "{}" : corpo,
-            headers: { "x-test-mode": "1" },
-          });
+          const res = await chamar(webhook, corpo);
           if (aceito) {
             assert(
               res.status !== 400,
