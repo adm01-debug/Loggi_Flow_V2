@@ -552,19 +552,19 @@ async function sendReportEmail(
 }
 
 /**
- * Etapa 172: o resumo da expedicao tambem vai por WhatsApp, para o contato e os
- * grupos de trabalho configurados no canal interno (`WHATSAPP_INTERNO_DESTINO`,
- * `WHATSAPP_OPERACIONAL_EXPEDICAO` e `WHATSAPP_INTERNO_GRUPOS`).
+ * Etapa 172: o resumo da expedicao tambem vai por WhatsApp, pelo canal interno
+ * do Zapp Web V2 (`WHATSAPP_INTERNO_COLABORADORES` e `ZAPP_GRUPOS_INTERNOS`,
+ * resolvidos dentro da `whatsapp-notification`).
  *
- * Sem secret, sem mensagem (dia vazio) ou com a Evolution fora, o envio e
- * pulado: o resumo e conveniencia e nunca pode derrubar o e-mail que ja saiu.
- * Devolve `true` so quando a Evolution aceitou.
+ * Sem destino configurado (503), sem mensagem (dia vazio) ou com a porta do
+ * Zapp fora, o envio e pulado: o resumo e conveniencia e nunca pode derrubar o
+ * e-mail que ja saiu. Devolve `true` so quando a porta aceitou.
  */
 async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   if (report?.type !== "expedicao_diaria") return false;
   const mensagem = typeof report?.mensagem === "string" ? report.mensagem : null;
-  // O destino agora vem do canal interno do Zapp (`WHATSAPP_INTERNO_DESTINO`
-  // e `WHATSAPP_INTERNO_GRUPOS`), resolvido dentro da whatsapp-notification.
+  // O destino vem do canal interno do Zapp (`WHATSAPP_INTERNO_COLABORADORES`
+  // e `ZAPP_GRUPOS_INTERNOS`), resolvido dentro da whatsapp-notification.
   if (!mensagem) return false;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
