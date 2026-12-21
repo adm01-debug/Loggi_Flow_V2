@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, memo, lazy, Suspense } from "react";
 import {
   Truck,
   Clock,
@@ -14,7 +14,9 @@ import {
 import { cn } from "@/lib/utils";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
-import { PerformanceChart } from "@/components/dashboard/PerformanceChart";
+const PerformanceChart = lazy(() =>
+  import("@/components/dashboard/PerformanceChart").then((m) => ({ default: m.PerformanceChart }))
+);
 import { TransportadoraRanking } from "@/components/dashboard/TransportadoraRanking";
 import { XPProgressBar } from "@/components/dashboard/XPProgressBar";
 import { QuickActions } from "@/components/dashboard/QuickActions";
@@ -266,14 +268,16 @@ export default function Index() {
       size: "large",
       render: () => (
         <WidgetErrorBoundary widgetName="Gráfico Performance">
-          <PerformanceChart
-            title="Fluxo Operacional"
-            subtitle="Volume de Carga em Tempo Real"
-            data={chartData}
-            dataKey="entregas"
-            secondaryDataKey="coletas"
-            performanceMode={performanceMode}
-          />
+          <Suspense fallback={<div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />}>
+            <PerformanceChart
+              title="Fluxo Operacional"
+              subtitle="Volume de Carga em Tempo Real"
+              data={chartData}
+              dataKey="entregas"
+              secondaryDataKey="coletas"
+              performanceMode={performanceMode}
+            />
+          </Suspense>
         </WidgetErrorBoundary>
       ),
     },

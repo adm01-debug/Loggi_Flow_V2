@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Star, X, Coins } from "lucide-react";
 import { useAchievementNotifications } from "@/hooks/gamification/useAchievementNotifications";
-import Confetti from "react-confetti";
+import { LazyConfetti } from "@/components/common/LazyConfetti";
 import { useWindowSize } from "react-use";
 
 const rarityConfig = {
@@ -53,7 +53,7 @@ export function AchievementNotificationContainer() {
   return (
     <div className="fixed top-4 right-4 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none">
       {hasLegendary && (
-        <Confetti
+        <LazyConfetti
           width={width}
           height={height}
           recycle={false}

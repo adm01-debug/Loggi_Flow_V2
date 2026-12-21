@@ -104,7 +104,7 @@ import { ptBR } from "date-fns/locale";
 
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
-import Confetti from "react-confetti";
+import { LazyConfetti } from "@/components/common/LazyConfetti";
 import { useWindowSize } from "react-use";
 
 // Novos hooks e componentes
@@ -733,7 +733,7 @@ export default function Envios() {
   return (
     <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
       {showConfetti && (
-        <Confetti
+        <LazyConfetti
           width={width}
           height={height}
           recycle={false}

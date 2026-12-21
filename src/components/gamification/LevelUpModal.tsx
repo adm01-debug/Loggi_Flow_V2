@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Star, ArrowUpCircle, Coins, Zap } from "lucide-react";
-import Confetti from "react-confetti";
+import { LazyConfetti } from "@/components/common/LazyConfetti";
 import { useWindowSize } from "react-use";
 
 export function LevelUpModal() {
@@ -36,7 +36,7 @@ export function LevelUpModal() {
         <AnimatePresence>
           {show && (
             <>
-              <Confetti
+              <LazyConfetti
                 width={width}
                 height={height}
                 recycle={false}
