@@ -436,22 +436,10 @@ export default function Relatorios() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card
               className="cursor-pointer transition-all hover:shadow-md hover:border-info/50"
-              onClick={() =>
-                handleKPIClick(
-                  "coletas",
-                  "Todas as Coletas",
-                  stats.totalColetas,
-                )
-              }
+              onClick={() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas)}
               {...ACIONAVEL}
               aria-label={`Abrir detalhes de ${stats.totalColetas} coletas`}
-              onKeyDown={onKeyDownAcionavel(() =>
-                handleKPIClick(
-                  "coletas",
-                  "Todas as Coletas",
-                  stats.totalColetas,
-                ),
-              )}
+              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -467,22 +455,10 @@ export default function Relatorios() {
             </Card>
             <Card
               className="cursor-pointer transition-all hover:shadow-md hover:border-success/50"
-              onClick={() =>
-                handleKPIClick(
-                  "entregas",
-                  "Todas as Entregas",
-                  stats.totalEntregas,
-                )
-              }
+              onClick={() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas)}
               {...ACIONAVEL}
               aria-label={`Abrir detalhes de ${stats.totalEntregas} entregas`}
-              onKeyDown={onKeyDownAcionavel(() =>
-                handleKPIClick(
-                  "entregas",
-                  "Todas as Entregas",
-                  stats.totalEntregas,
-                ),
-              )}
+              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -498,22 +474,10 @@ export default function Relatorios() {
             </Card>
             <Card
               className="cursor-pointer transition-all hover:shadow-md hover:border-primary/50"
-              onClick={() =>
-                handleKPIClick(
-                  "fretes_internos",
-                  "Fretes Internos",
-                  stats.totalFretes,
-                )
-              }
+              onClick={() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes)}
               {...ACIONAVEL}
               aria-label={`Abrir detalhes de ${stats.totalFretes} fretes internos`}
-              onKeyDown={onKeyDownAcionavel(() =>
-                handleKPIClick(
-                  "fretes_internos",
-                  "Fretes Internos",
-                  stats.totalFretes,
-                ),
-              )}
+              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -769,24 +733,10 @@ export default function Relatorios() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card
               className="border-info/20 bg-info/5 cursor-pointer transition-all hover:shadow-md"
-              onClick={() =>
-                drillDown.openDrillDown({
-                  category: "coletas",
-                  filter: { status: "finalizada" },
-                  title: "Coletas Finalizadas",
-                  value: stats.coletasConcluidas,
-                })
-              }
+              onClick={() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas })}
               {...ACIONAVEL}
               aria-label={`Abrir detalhes de ${stats.coletasConcluidas} coletas finalizadas`}
-              onKeyDown={onKeyDownAcionavel(() =>
-                drillDown.openDrillDown({
-                  category: "coletas",
-                  filter: { status: "finalizada" },
-                  title: "Coletas Finalizadas",
-                  value: stats.coletasConcluidas,
-                }),
-              )}
+              onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas, }))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
@@ -821,24 +771,10 @@ export default function Relatorios() {
             </Card>
             <Card
               className="border-success/20 bg-success/5 cursor-pointer transition-all hover:shadow-md"
-              onClick={() =>
-                drillDown.openDrillDown({
-                  category: "entregas",
-                  filter: { status: "entregue" },
-                  title: "Entregas Concluídas",
-                  value: stats.entregasConcluidas,
-                })
-              }
+              onClick={() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas })}
               {...ACIONAVEL}
               aria-label={`Abrir detalhes de ${stats.entregasConcluidas} entregas concluídas`}
-              onKeyDown={onKeyDownAcionavel(() =>
-                drillDown.openDrillDown({
-                  category: "entregas",
-                  filter: { status: "entregue" },
-                  title: "Entregas Concluídas",
-                  value: stats.entregasConcluidas,
-                }),
-              )}
+              onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas, }))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
