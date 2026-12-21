@@ -85,7 +85,7 @@ export function RTEDeliveryReceipts() {
       return (
         <div className="mt-4 p-3 border rounded-lg bg-card">
           <p className="text-sm font-medium mb-2">Comprovante obtido:</p>
-          <img src={`data:image/png;base64,${inner.ImageBase64 || inner.imageBase64}`} alt="Comprovante" className="max-w-full rounded border" />
+          <img src={`data:image/png;base64,${inner.ImageBase64 || inner.imageBase64}`} alt="Comprovante" loading="lazy" className="max-w-full rounded border" />
         </div>
       );
     }

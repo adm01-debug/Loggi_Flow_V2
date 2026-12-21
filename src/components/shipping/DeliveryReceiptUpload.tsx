@@ -210,6 +210,7 @@ export function DeliveryReceiptUpload({
               <img
                 src={preview}
                 alt="Comprovante"
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
             )}
