@@ -45,8 +45,9 @@ do enum não falha no front, falha no `INSERT` — e o erro aparece como "não s
   `src/hooks/gamification/useGamification.ts`. O `useGamification.tsx` que duplicava o export não existe
   mais, então o import extensionless (`@/hooks/gamification/useGamification`) não tem ambiguidade.
   A pasta tem `useGamification.ts`, `useAchievementNotifications.tsx` e `useRewardPurchases.tsx`.
-- Flags `VITE_ENABLE_GAMIFICATION`, `VITE_ENABLE_LALAMOVE`, `VITE_ENABLE_BITRIX24_SYNC` existem no Vercel:
-  feature desligada por flag não é feature quebrada.
+- As flags `VITE_ENABLE_GAMIFICATION`, `VITE_ENABLE_LALAMOVE` e `VITE_ENABLE_BITRIX24_SYNC` **não existem
+  mais**: nenhuma é lida em `src/` nem em `vite.config.ts`, e as três foram apagadas do Vercel em
+  2026-12-05 junto com `VITE_BITRIX24_WEBHOOK` (ver `docs/agentes/deploy.md`).
 
 ## Dados mockados ainda existem
 
