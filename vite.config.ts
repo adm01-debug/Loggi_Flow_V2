@@ -16,6 +16,9 @@ const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["vendor-query", ["@tanstack/react-query"]],
   ["vendor-supabase", ["@supabase"]],
   ["vendor-ui", ["@radix-ui"]],
+  // `clsx` e usado pelo `cn()` do entry e tambem por `recharts`; sem chunk proprio,
+  // o Rollup o cola em `vendor-charts` e o entry passa a importar 454 KB de graficos.
+  ["vendor-clsx", ["clsx"]],
   ["vendor-charts", ["recharts", "d3-"]],
   ["vendor-motion", ["framer-motion"]],
   ["vendor-maplibre", ["maplibre-gl"]],

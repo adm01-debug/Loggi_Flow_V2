@@ -102,7 +102,7 @@ import {
   DialogTitle as ImportDialogTitle,
 } from "@/components/ui/dialog";
 import { RTECustomerSync } from "@/components/rodonaves/RTECustomerSync";
-import Confetti from "react-confetti";
+import { LazyConfetti } from "@/components/common/LazyConfetti";
 import { useWindowSize } from "react-use";
 import { CardGridSkeleton } from "@/components/ui/skeletons";
 
@@ -570,7 +570,7 @@ export default function Clientes() {
     <>
       <div className="space-y-8 max-w-[1600px] mx-auto pb-12 p-6">
         {showConfetti && (
-          <Confetti
+          <LazyConfetti
             width={width}
             height={height}
             recycle={false}
