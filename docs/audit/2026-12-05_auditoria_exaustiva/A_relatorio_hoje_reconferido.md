@@ -133,8 +133,8 @@ Os 7 "NÃO VERIFICADO" dos 80 (#23, #25, #28, #36, #74, #75, #77) dependem só d
 | #72 | ESTADO_ATUAL sobre Mapbox | GMAPS:166; rel.:135 | ERRADO | `ESTADO_ATUAL.md:341,374` (raiz do repo, não `docs/`). `get-mapbox-token` foi removida (`docs/agentes/integracoes.md:64`) e `VITE_MAPBOX_TOKEN` apagado do Vercel (`deploy.md:71`) | Doc diz que funciona |
 | #73 | Rolagem virtual nas listas | MELH-4.1 (`docs/PLANO_MELHORIAS_2026.md:55`); rel.:136 | PARCIAL | **Correção ao rel. ("só numa tela"):** são 2, `AuditTrailViewer` (`useVirtualTable`) e `src/pages/Coletas.tsx:804` (`VirtualizedList`) | Listas grandes lentas |
 | #74 | Auditoria em todas as tabelas | MELH-7.3 (`PLANO_MELHORIAS_2026.md:98`); rel.:137 | NÃO VERIFICADO | Contagem de triggers é do banco | Tabelas sem trilha |
-| #75 | 10 índices BRIN | `docs/PERFEICAO_10_10.md:22`; rel.:138 | NÃO VERIFICADO | Só banco | Doc infla |
-| #76 | Timeout service_role 60 s | `docs/PERFEICAO_10_10.md:48`; rel.:139 | ERRADO (doc) | O doc diz 60 s; o valor real (120 s pelo rel.) é do banco | Doc errado |
+| #75 | 10 índices BRIN | `docs/audit/historico/PERFEICAO_10_10.md:22`; rel.:138 | NÃO VERIFICADO | Só banco | Doc infla |
+| #76 | Timeout service_role 60 s | `docs/audit/historico/PERFEICAO_10_10.md:48`; rel.:139 | ERRADO (doc) | O doc diz 60 s; o valor real (120 s pelo rel.) é do banco | Doc errado |
 | #77 | Marcadores dos achados de QA | `docs/qa/03-ACHADOS.md`; rel.:140 | NÃO VERIFICADO (amostra com erro) | Hoje há 36 RESOLVIDO, 14 PARCIAL, 9 ABERTO, 3 FECHADO e 2 vazios (64, não 65). Amostra: B-06 está "RESOLVIDO" (`docs/qa/03-ACHADOS.md:1343` seção) e é falso (A-13); B-07 está "RESOLVIDO" (`:1386`), mas `supabase/functions/_shared/cors.ts:22,31` cai em `*` sem secret | Status de QA não confiável |
 | #78 | Prontidão para produção | rel.:141 | ERRADO | `docs/prod-readiness.md:24-30` ("43 deployadas", "44 funções"), contra 46 hoje | Decisão com número velho |
 | #79 | Webhooks de transportadora disparam | `06-02-webhooks-saida.md:6`; rel.:142 | PARCIAL | Cadastro existe em `src/components/transportadoras/FreightWebhooks.tsx:72-131` (aba em `src/pages/TransportadorasForm.tsx:17`). Nenhuma edge ou migration lê `freight_webhooks` para disparar ou validar `secret_key` (grep) | Cliente cadastra e nada acontece |
@@ -159,7 +159,7 @@ Os 7 "NÃO VERIFICADO" dos 80 (#23, #25, #28, #36, #74, #75, #77) dependem só d
 | O-13 | Views v_active (01-18) | `01-18…md:6` | PARCIAL | Decisão de doc; `types.ts` sem `v_active_` (0). `docs/SOFT_DELETE_POLICY.md:66` ainda cita "tela de lixeira" inexistente | Doc promete tela |
 | O-14 | C4 nível 3 (01-24) | `01-24…md:5` | NÃO VERIFICADO | Não reaberto nesta rodada | — |
 | O-15 | ARCHITECTURE sem activity_logs (01-04) | `docs/ARCHITECTURE.md:159` | ERRADO | `activity_logs` não existe em `types.ts` (0) | Doc cita tabela morta |
-| O-16 | Selos "10/10" (1120-S12/ESTADO-R7/INV-WCAG) | `docs/PERFEICAO_10_10.md`, `docs/INCIDENT_PLAYBOOK.md:3` | ERRADO | Contraditos pelos itens #1–#62 | Falsa maturidade |
+| O-16 | Selos "10/10" (1120-S12/ESTADO-R7/INV-WCAG) | `docs/audit/historico/PERFEICAO_10_10.md`, `docs/INCIDENT_PLAYBOOK.md:3` | ERRADO | Contraditos pelos itens #1–#62 | Falsa maturidade |
 | O-17 | IDs de SPA Bitrix (SWEEP-INTEGRACAO) | `docs/INTEGRACAO_CONFIG.md:160-161` | DESCOMISSIONAR | IDs 1502/1690 | Sai com o Bitrix |
 | O-18 | Encarregado LGPD real (LGPD-DPO) | `docs/LGPD_COMPLIANCE.md:31-34` | ERRADO | "DPO: Claude (Virtual SRE)", e-mail `example.com` | Risco regulatório |
 | O-19 | RPO coerente (DR) | `docs/DISASTER_RECOVERY.md:5`; `docs/SLO.md:27` | ERRADO | 24 h contra "< 2 horas" | Expectativa errada de recuperação |

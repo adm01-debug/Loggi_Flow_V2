@@ -125,10 +125,11 @@ Os seguintes documentos contêm o histórico detalhado das evoluções:
 
 - `docs/MELHORIAS.md`: Histórico da v4.0.
 - `docs/PLANO_MELHORIAS_2026.md`: Sprint de bugs e integrações críticas.
-- `docs/RELATORIO_PERFEICAO_FINAL.md`: Resumo da meta 10/10 atingida.
+- `docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md`: resumo da sprint da meta 10/10 — **retrato datado**, não certifica o estado presente.
+- `docs/audit/historico/PERFEICAO_10_10.md`: detalhamento da mesma sprint, igualmente histórico.
 - `docs/ARCHITECTURE.md`: Detalhes técnicos da infraestrutura.
 
 ---
 
 **Última atualização consolidada:** 12 de Maio de 2026.
-**Status Geral:** 10/10 - PERFEIÇÃO ATINGIDA.
+**Status Geral:** documento de maio de 2026, mantido como referência histórica; o estado presente está em `docs/qa/03-ACHADOS.md`.

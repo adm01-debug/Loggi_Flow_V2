@@ -1826,8 +1826,8 @@ confiando nisso, e a produção está três funções e cinco migrations atrás.
 
 - **Camada:** documentação · **Severidade:** **Média** · **Confiança:** confirmado · **Método:** RASTREADO
 
-**Problema hoje.** `docs/PERFEICAO_10_10.md:1` — "Estado de **Perfeição Técnica Absoluta (10/10)** atingido,
-sustentado e blindado end-to-end" (`:57`: "2026-07-12"). Mais `docs/RELATORIO_PERFEICAO_FINAL.md`, sem data.
+**Problema hoje.** `docs/audit/historico/PERFEICAO_10_10.md:1` — "Estado de **Perfeição Técnica Absoluta (10/10)** atingido,
+sustentado e blindado end-to-end" (`:57`: "2026-07-12"). Mais `docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md`, sem data.
 
 **Em favor dos documentos:** as afirmações **concretas** deles se sustentam — a rota `/admin/db-health`
 existe (`src/App.tsx:174`), as RPCs `get_top_queries_fast` e `get_cron_jobs_status` existem, o
