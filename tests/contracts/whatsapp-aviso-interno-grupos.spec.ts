@@ -25,7 +25,7 @@ describe("aviso interno (Zapp Web V2): destinos por identificador", () => {
     ]);
   });
 
-  it("id do DP e opaco: o LogiFlow nao inventa formato de identificador", () => {
+  it("id do DP e opaco: o Loggi Flow nao inventa formato de identificador", () => {
     expect(destinosInternos(env({ [ENV_COLABORADORES]: "usr_01J8ZK" }))).toEqual([
       { colaboradorId: "usr_01J8ZK" },
     ]);

@@ -188,8 +188,8 @@ serve(async (req: Request) => {
       "resend-email",
       {
         to: resetRequest.email,
-        subject: "Redefinição de senha — LogiFlow",
-        html: `<p>Você solicitou a redefinição de senha da sua conta LogiFlow.</p>
+        subject: "Redefinição de senha — Loggi Flow",
+        html: `<p>Você solicitou a redefinição de senha da sua conta Loggi Flow.</p>
 <p><a href="${actionLink}">Clique aqui para definir uma nova senha</a>.</p>
 <p>Se você não solicitou isso, ignore este e-mail.</p>`,
       },

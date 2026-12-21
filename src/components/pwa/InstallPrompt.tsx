@@ -104,7 +104,7 @@ export function InstallPrompt() {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="font-semibold text-base">Instalar LogiFlow</h4>
+                  <h4 className="font-semibold text-base">Instalar Loggi Flow</h4>
                   <Button
                     variant="ghost"
                     size="icon"

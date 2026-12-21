@@ -56,7 +56,7 @@ test.describe("o build abre", () => {
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    // O `index.html` traz um splash com "LogiFlow"; o app renderizado traz muito
+    // O `index.html` traz um splash com "Loggi Flow"; o app renderizado traz muito
     // mais texto. Exigir volume de texto separa "montou" de "só o splash".
     await expect
       .poll(async () => (await page.locator("body").innerText()).length, {

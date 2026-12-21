@@ -149,7 +149,7 @@ serve(async (req) => {
                 "Content-Type": "application/json",
                 "X-Webhook-Signature": signatureHex,
                 "X-Webhook-Event": eventName,
-                "User-Agent": "LogiFlow-Webhook-Dispatcher/1.0",
+                "User-Agent": "Loggi Flow-Webhook-Dispatcher/1.0",
               },
               body: JSON.stringify(payload),
               // Timeout after 10 seconds
@@ -286,7 +286,7 @@ serve(async (req) => {
               "X-Webhook-Signature": signatureRedelivery,
               "X-Webhook-Event": delivery.event_type,
               "X-Webhook-Redelivery": delivery_id,
-              "User-Agent": "LogiFlow-Webhook-Dispatcher/1.0",
+              "User-Agent": "Loggi Flow-Webhook-Dispatcher/1.0",
             },
             body: JSON.stringify(payloadRedelivery),
             signal: AbortSignal.timeout(10000),

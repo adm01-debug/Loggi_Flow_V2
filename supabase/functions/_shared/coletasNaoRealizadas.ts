@@ -121,7 +121,7 @@ export function mensagemParaTransportadora(
   });
   const total = alertas.length;
   return (
-    `📦 *LogiFlow - Coleta não realizada*\n\n` +
+    `📦 *Loggi Flow - Coleta não realizada*\n\n` +
     (total === 1
       ? "1 coleta prevista para hoje ainda não foi registrada como recebida:"
       : `${total} coletas previstas para hoje ainda não foram registradas como recebidas:`) +

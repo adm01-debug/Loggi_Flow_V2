@@ -136,7 +136,7 @@ export function mensagemDoMarco(
   dados: DadosDoMarco,
 ): MensagemDoMarco {
   const linhas = [
-    `📦 *LogiFlow* — ${TITULO_DO_MARCO[marco]}`,
+    `📦 *Loggi Flow* — ${TITULO_DO_MARCO[marco]}`,
     "",
     `Pedido: *${dados.numero_entrega}*`,
   ];

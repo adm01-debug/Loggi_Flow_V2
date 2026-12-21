@@ -132,7 +132,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
         {!collapsed && (
           <div className="flex flex-col animate-in fade-in slide-in-from-left-4 duration-700 ease-out-expo">
             <span className="font-display font-black text-2xl tracking-tighter uppercase italic bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent drop-shadow-sm">
-              LogiFlow
+              Loggi Flow
             </span>
             <span className="text-[10px] text-primary font-black tracking-[0.4em] uppercase opacity-80">
               Nexus Edition

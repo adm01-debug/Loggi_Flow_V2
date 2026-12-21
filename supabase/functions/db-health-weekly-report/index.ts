@@ -109,7 +109,7 @@ const buildHtml = (params: {
           .join("");
 
   return `<!DOCTYPE html><html><body style="font-family:-apple-system,Segoe UI,sans-serif;max-width:720px;margin:auto;color:#111827;">
-    <h1 style="border-bottom:2px solid #e5e7eb;padding-bottom:8px;">📊 LogiFlow — Relatório Semanal de Saúde do Banco</h1>
+    <h1 style="border-bottom:2px solid #e5e7eb;padding-bottom:8px;">📊 Loggi Flow — Relatório Semanal de Saúde do Banco</h1>
     <p style="color:#6b7280;">Gerado em ${new Date().toISOString()}</p>
     <h2>SLO Médio (7d): <span style="color:${Number(overall7d) >= 99 ? "#16a34a" : Number(overall7d) >= 95 ? "#d97706" : "#dc2626"};">${overall7d}%</span></h2>
 
@@ -237,7 +237,7 @@ export const handler = async (req: Request): Promise<Response> => {
         Authorization: `Bearer ${resendKey}`,
       },
       body: JSON.stringify({
-        from: "LogiFlow <notificacoes@promobrindes.com.br>",
+        from: "Loggi Flow <notificacoes@promobrindes.com.br>",
         to: emails,
         subject,
         html,

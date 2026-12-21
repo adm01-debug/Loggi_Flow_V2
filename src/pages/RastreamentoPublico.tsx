@@ -305,7 +305,7 @@ export default function RastreamentoPublico() {
             Rastrear Entrega
           </h1>
           <p className="text-slate-500 mt-2 font-medium">
-            LogiFlow 10/10 — Transparência em cada quilômetro.
+            Loggi Flow 10/10 — Transparência em cada quilômetro.
           </p>
         </div>
 
@@ -556,7 +556,7 @@ export default function RastreamentoPublico() {
                 <Card className="border-none shadow-xl shadow-slate-200/50 rounded-[2rem] bg-primary text-primary-foreground">
                   <CardContent className="p-6">
                     <h3 className="text-sm font-black mb-4 flex items-center gap-2 uppercase tracking-tight">
-                      <User className="w-4 h-4" /> Suporte LogiFlow
+                      <User className="w-4 h-4" /> Suporte Loggi Flow
                     </h3>
                     <p className="text-xs font-medium opacity-80 mb-6">
                       Precisa de ajuda com sua entrega? Nossos especialistas

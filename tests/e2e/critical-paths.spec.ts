@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { FALHA_CRITICA, abrirSessao, exigirCredenciais } from "./helpers";
 
-test.describe("LogiFlow E2E - caminhos criticos", () => {
+test.describe("Loggi Flow E2E - caminhos criticos", () => {
   test("rota protegida manda quem nao entrou para o login", async ({
     page,
   }) => {

@@ -205,7 +205,7 @@ serve(async (req) => {
         const statusLabel = statusLabels[entrega.status] || entrega.status;
         templateName = "status_update";
         message =
-          `🚚 *LogiFlow - Atualização de Entrega*\n\n` +
+          `🚚 *Loggi Flow - Atualização de Entrega*\n\n` +
           `Pedido: *${entrega.numero_entrega}*\n` +
           `Status: *${statusLabel}*\n` +
           (entrega.codigo_rastreamento
@@ -318,7 +318,7 @@ serve(async (req) => {
 
         templateName = "delivery_confirmed";
         message =
-          `✅ *LogiFlow - Entrega Confirmada*\n\n` +
+          `✅ *Loggi Flow - Entrega Confirmada*\n\n` +
           `Pedido: *${entrega.numero_entrega}*\n` +
           `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n` +
           (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
@@ -366,7 +366,7 @@ serve(async (req) => {
 
         templateName = "delivery_receipt";
         message =
-          `📄 *LogiFlow - Comprovante de Entrega*\n\n` +
+          `📄 *Loggi Flow - Comprovante de Entrega*\n\n` +
           `Pedido: *${entrega.numero_entrega}*\n` +
           (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
           (entrega.data_entrega_efetiva
@@ -643,7 +643,7 @@ serve(async (req) => {
 
         templateName = "collection_alert";
         message =
-          `📦 *LogiFlow - Coleta Agendada*\n\n` +
+          `📦 *Loggi Flow - Coleta Agendada*\n\n` +
           `Coleta: *${coleta.numero_coleta}*\n` +
           `Data prevista: *${formatDate(coleta.data_prevista_coleta)}*\n` +
           `Endereço: ${coleta.endereco_coleta}\n` +
@@ -654,7 +654,7 @@ serve(async (req) => {
       case "send_delay_alert": {
         templateName = "delay_alert";
         message =
-          `⚠️ *LogiFlow - Alerta de Atraso*\n\n` +
+          `⚠️ *Loggi Flow - Alerta de Atraso*\n\n` +
           `A remessa *${body.variables?.numero || "N/A"}* está com atraso detectado.\n` +
           `Ação recomendada: Contatar transportadora *${body.variables?.transportadora || "N/A"}*.\n` +
           `Link: https://loggi.gift.app.br/rastrear?code=${body.entrega_id || ""}`;
@@ -664,7 +664,7 @@ serve(async (req) => {
       case "send_normalization_alert": {
         templateName = "normalization_fail";
         message =
-          `❌ *LogiFlow - Falha de Normalização*\n\n` +
+          `❌ *Loggi Flow - Falha de Normalização*\n\n` +
           `Ocorreu uma falha ao processar a resposta da transportadora *${body.variables?.transportadora || "N/A"}*.\n` +
           `Cotação ID: *${body.variables?.cotacao_id || "N/A"}*\n` +
           `Necessário intervenção manual no painel Nexus.`;
@@ -685,7 +685,7 @@ serve(async (req) => {
           );
         }
         templateName = body.template;
-        message = body.variables?.message || "Mensagem do LogiFlow";
+        message = body.variables?.message || "Mensagem do Loggi Flow";
         break;
       }
 
@@ -695,7 +695,7 @@ serve(async (req) => {
         // colaboradores e para todos os grupos de trabalho configurados, sem
         // exigir `phone`: o destino e identificador do DP/chave de grupo.
         templateName = body.template || "alerta_interno";
-        message = body.variables?.message || "Alerta do LogiFlow";
+        message = body.variables?.message || "Alerta do Loggi Flow";
         break;
       }
 

@@ -373,7 +373,7 @@ export default function Index() {
             </div>
             <div className="flex flex-col">
               <span className="drop-shadow-2xl italic bg-gradient-to-r from-white via-white to-white/60 bg-clip-text text-transparent">
-                LogiFlow Command
+                Loggi Flow Command
               </span>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">

@@ -111,7 +111,7 @@ export function AuthForgotPassword({ onBack }: AuthForgotPasswordProps) {
           Protegido pela Lei nº 9.609/98. Uso estritamente profissional e autorizado.
           <br />
           <span className="font-black mt-2 inline-block text-[12px] text-primary/60 tracking-widest uppercase">
-            © 2026 LogiFlow • Rumo à Excelência 10/10
+            © 2026 Loggi Flow • Rumo à Excelência 10/10
           </span>
         </motion.p>
       </div>

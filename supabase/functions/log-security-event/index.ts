@@ -216,7 +216,7 @@ serve(async (req: Request) => {
         template: "seguranca_critica",
         variables: {
           message:
-            `🚨 *LogiFlow — Evento crítico de segurança*\n\n` +
+            `🚨 *Loggi Flow — Evento crítico de segurança*\n\n` +
             `Tipo: *${event.event_type}*\n${event.description}\n` +
             `_IP e usuário no painel de segurança._`,
         },

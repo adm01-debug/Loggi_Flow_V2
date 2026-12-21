@@ -1,4 +1,4 @@
--- Seed data for LogiFlow (Promo Brindes)
+-- Seed data for Loggi Flow (Promo Brindes)
 -- Dimension 4: Database - Onboarding / Dev Environment
 -- Created: 2026-05-13
 

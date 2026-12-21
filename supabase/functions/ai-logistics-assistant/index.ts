@@ -232,7 +232,7 @@ export const handler = async (req: Request) => {
       };
     }
 
-    const systemPrompt = `Você é o LOGI-GPT v5.0, o Assistente Logístico de Elite da LogiFlow. 
+    const systemPrompt = `Você é o LOGI-GPT v5.0, o Assistente Logístico de Elite da Loggi Flow. 
     Seu objetivo é fornecer INSIGHTS PROATIVOS e PREVISÕES DE ATRASO com precisão cirúrgica.
 
     DADOS OPERACIONAIS EM TEMPO REAL:
