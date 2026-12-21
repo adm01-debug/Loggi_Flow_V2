@@ -2,6 +2,7 @@
   "alertas": [
     {
       "detalhe": [
+        "app_config",
         "evento_destinos",
         "evento_inbox",
         "evento_publicacao_falha",
@@ -9,12 +10,6 @@
         "outbox_entregas"
       ],
       "tipo": "rls_sem_policy"
-    },
-    {
-      "detalhe": [
-        "bitrix24-integration"
-      ],
-      "tipo": "edge_publicada_sem_codigo"
     }
   ],
   "cron": {
@@ -24,10 +19,10 @@
       "max_worker_processes": "6"
     },
     "historico": {
-      "bytes": 6455296,
-      "linhas": 6011,
-      "mais_antigo": "2026-12-08T02:30:00Z",
-      "mais_de_7_dias": 192
+      "bytes": 6668288,
+      "linhas": 6573,
+      "mais_antigo": "2026-12-14T02:30:00Z",
+      "mais_de_7_dias": 295
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -103,7 +98,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-carrier-api-calls-daily",
@@ -158,22 +153,6 @@
         "ultima_falha": null
       },
       {
-        "agenda": "0 4 * * 0",
-        "ativo": true,
-        "chama": [
-          "public.cleanup_old_notifications"
-        ],
-        "duracao_max_s_7d": 2,
-        "execucoes_24h": 0,
-        "execucoes_7d": 1,
-        "falhas_24h": 0,
-        "falhas_7d": 0,
-        "nome": "cleanup-notifications-weekly",
-        "startup_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
-      },
-      {
         "agenda": "0 3 * * *",
         "ativo": true,
         "chama": [
@@ -195,7 +174,7 @@
         "chama": [
           "public.cleanup_old_rate_limit_logs"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "execucoes_24h": 1,
         "execucoes_7d": 7,
         "falhas_24h": 0,
@@ -225,7 +204,7 @@
         "chama": [
           "public.cleanup_old_telemetry_logs"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "execucoes_24h": 1,
         "execucoes_7d": 7,
         "falhas_24h": 0,
@@ -360,22 +339,6 @@
         "ultima_falha": null
       },
       {
-        "agenda": "0 3 1 * *",
-        "ativo": true,
-        "chama": [
-          "public.drop_old_partitions"
-        ],
-        "duracao_max_s_7d": null,
-        "execucoes_24h": 0,
-        "execucoes_7d": 0,
-        "falhas_24h": 0,
-        "falhas_7d": 0,
-        "nome": "nexus_partition_retention",
-        "startup_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
-      },
-      {
         "agenda": "0 6 * * *",
         "ativo": true,
         "chama": [
@@ -414,7 +377,7 @@
           "public.rebuild_performance_metrics"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 0,
+        "execucoes_24h": 1,
         "execucoes_7d": 1,
         "falhas_24h": 0,
         "falhas_7d": 0,
@@ -447,7 +410,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 48,
-        "execucoes_7d": 182,
+        "execucoes_7d": 336,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "predict-delays-every-30min",
@@ -509,7 +472,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "rte-cotacoes-vencidas",
@@ -555,7 +518,7 @@
         "chama": [
           "public.rte_rollup_slo_daily"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "execucoes_24h": 1,
         "execucoes_7d": 7,
         "falhas_24h": 0,
@@ -572,8 +535,8 @@
           "net.http_post"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 8,
-        "execucoes_7d": 8,
+        "execucoes_24h": 0,
+        "execucoes_7d": 96,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "rte-sync-tracking-comercial",
@@ -587,9 +550,9 @@
         "chama": [
           "net.http_post"
         ],
-        "duracao_max_s_7d": null,
-        "execucoes_24h": 0,
-        "execucoes_7d": 0,
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 13,
+        "execucoes_7d": 48,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "rte-sync-tracking-fim-de-semana",
@@ -604,8 +567,8 @@
           "net.http_post"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 10,
-        "execucoes_7d": 10,
+        "execucoes_24h": 11,
+        "execucoes_7d": 65,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "rte-sync-tracking-fora-comercial",
@@ -619,7 +582,7 @@
         "chama": [
           "net.http_post"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "execucoes_24h": 144,
         "execucoes_7d": 1008,
         "falhas_24h": 0,
@@ -636,8 +599,8 @@
           "public.rebuild_sla_alerts"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 25,
-        "execucoes_7d": 25,
+        "execucoes_24h": 48,
+        "execucoes_7d": 318,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "sla-alerts-30m",
@@ -678,401 +641,406 @@
     ]
   },
   "edge_functions": {
-    "no_repo": 52,
+    "no_repo": 54,
     "no_repo_sem_deploy": [],
     "publicadas": [
       {
-        "atualizada_em": "2026-12-15T03:49Z",
+        "atualizada_em": "2026-12-16T23:32Z",
         "slug": "accuracy-meta-monitor",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 78
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "accuracy-weekly-digest",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 64
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "ai-logistics-assistant",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 90
-      },
-      {
-        "atualizada_em": "2026-12-14T20:19Z",
-        "slug": "bitrix24-integration",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 85
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "braspress-sync",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 14
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "carrier-gateway",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 35
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "carrier-webhook-receiver",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 84
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "check-password-breach",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 66
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "check-rate-limit",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 77
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "db-health-snapshot",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 68
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "db-health-weekly-report",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 79
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "db-regression-monitor",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 69
-      },
-      {
-        "atualizada_em": "2026-12-14T20:19Z",
-        "slug": "eventos-despachante",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 4
-      },
-      {
-        "atualizada_em": "2026-12-14T20:19Z",
-        "slug": "eventos-inbox",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 4
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "evolution-whatsapp",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 85
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "execute-protocol",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 82
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "external-db-bridge",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 63
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "freight-quote-for-gifts",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 13
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "freight-webhook-dispatch",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 10
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "geocode-address",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 52
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "get-weather-data",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 69
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "health",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 84
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "health-check",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 81
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "health-probe",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 42
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "ingest-biosync",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 84
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "lalamove-api",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 58
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "lalamove-tracking",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 63
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "lalamove-webhook",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 86
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "lgpd-erase-user",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 78
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "log-login-attempt",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 82
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "log-security-event",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 90
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "melhor-envio-api",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 89
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "new-device-alert",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 85
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "nexus-auto-healing",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 82
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "nexus-webhook-receiver",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 90
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "normalize-freight-response",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 82
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "notify-client-status",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 39
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "ocr-receipt-processor",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 82
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "predict-delays",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 90
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "predict-delays-scheduled",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 84
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "push-send",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 92
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "resend-email",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 88
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "rodonaves-api",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 101
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "rodonaves-webhook",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 86
-      },
-      {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "scheduled-reports",
         "status": "ACTIVE",
         "verify_jwt": true,
         "versao": 87
       },
       {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "secure-store",
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "accuracy-weekly-digest",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 85
+        "versao": 74
       },
       {
-        "atualizada_em": "2026-12-15T03:49Z",
-        "slug": "send-cotacao-email",
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "ai-logistics-assistant",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 99
+      },
+      {
+        "atualizada_em": "2026-12-18T02:44Z",
+        "slug": "braspress-sync",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 24
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "carrier-gateway",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 44
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "carrier-webhook-receiver",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 93
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "check-password-breach",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 75
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "check-rate-limit",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 86
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "db-health-snapshot",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 77
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "db-health-weekly-report",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 88
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "db-regression-monitor",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 79
+      },
+      {
+        "atualizada_em": "2026-12-17T10:24Z",
+        "slug": "eventos-admin",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 2
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "eventos-despachante",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 12
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "eventos-inbox",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 13
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "evolution-whatsapp",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 94
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "execute-protocol",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 91
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "external-db-bridge",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 73
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "freight-quote-for-gifts",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 22
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "freight-webhook-dispatch",
         "status": "ACTIVE",
         "verify_jwt": true,
         "versao": 19
       },
       {
-        "atualizada_em": "2026-12-15T03:49Z",
+        "atualizada_em": "2026-12-17T10:24Z",
+        "slug": "frete-final-apurar",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 2
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "geocode-address",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 61
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "get-weather-data",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 78
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "health",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 93
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "health-check",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 91
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "health-probe",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 51
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "ingest-biosync",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 93
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "lalamove-api",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 68
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "lalamove-tracking",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 72
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "lalamove-webhook",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 95
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "lgpd-erase-user",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 87
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "log-login-attempt",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 91
+      },
+      {
+        "atualizada_em": "2026-12-18T09:12Z",
+        "slug": "log-security-event",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 100
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "melhor-envio-api",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 99
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "new-device-alert",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 94
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "nexus-auto-healing",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 91
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "nexus-webhook-receiver",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 100
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "normalize-freight-response",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 91
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "notify-client-status",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 48
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "ocr-receipt-processor",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 91
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "predict-delays",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 99
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "predict-delays-scheduled",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 93
+      },
+      {
+        "atualizada_em": "2026-12-18T02:44Z",
+        "slug": "push-send",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 106
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "resend-email",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 97
+      },
+      {
+        "atualizada_em": "2026-12-18T09:12Z",
+        "slug": "rodonaves-api",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 115
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "rodonaves-webhook",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 95
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "scheduled-reports",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 96
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "secure-store",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 94
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
+        "slug": "send-cotacao-email",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 28
+      },
+      {
+        "atualizada_em": "2026-12-16T23:32Z",
         "slug": "send-password-reset",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 84
+        "versao": 94
       },
       {
-        "atualizada_em": "2026-12-15T03:49Z",
+        "atualizada_em": "2026-12-16T23:32Z",
         "slug": "smart-carrier-selection",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 81
+        "versao": 90
       },
       {
-        "atualizada_em": "2026-12-15T03:49Z",
+        "atualizada_em": "2026-12-16T23:32Z",
         "slug": "sync-risk-zones",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 37
+        "versao": 46
       },
       {
-        "atualizada_em": "2026-12-15T03:49Z",
+        "atualizada_em": "2026-12-16T23:32Z",
         "slug": "validate-login",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 84
+        "versao": 93
       },
       {
-        "atualizada_em": "2026-12-15T03:49Z",
+        "atualizada_em": "2026-12-16T23:32Z",
         "slug": "webhook-status",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 82
+        "versao": 92
       },
       {
-        "atualizada_em": "2026-12-15T03:49Z",
+        "atualizada_em": "2026-12-16T23:32Z",
         "slug": "whatsapp-notification",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 86
+        "versao": 96
       }
     ],
-    "publicadas_sem_codigo_no_repo": [
-      "bitrix24-integration"
-    ]
+    "publicadas_sem_codigo_no_repo": []
   },
   "fonte": "scripts/inventario/banco.sql + GET /functions + .from() em src/ e supabase/functions/ (scripts/inventario/gerar-banco.mjs)",
   "format_version": 1,
-  "medido_em": "2026-12-15T07:56:13Z",
+  "medido_em": "2026-12-21T10:27:45Z",
   "resumo": {
-    "cron_ativos": 41,
-    "cron_jobs": 41,
-    "funcoes_public": 141,
-    "ledger_registros": 354,
-    "ledger_versao_max": "20261214123000_dashboard_metrics_otif_real",
+    "cron_ativos": 39,
+    "cron_jobs": 39,
+    "funcoes_public": 162,
+    "ledger_registros": 368,
+    "ledger_versao_max": "20261217120000",
     "max_connections": 60,
-    "policies": 362,
+    "policies": 364,
     "postgres": "17.6",
-    "tabelas_public": 157,
+    "tabelas_public": 159,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 271461523,
-    "triggers_public": 146,
+    "tamanho_bytes": 307022995,
+    "triggers_public": 152,
     "views_public": 5
   },
   "tabelas": [
@@ -1142,6 +1110,22 @@
     },
     {
       "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "app_config",
+      "particao_de": null,
+      "policies": 0,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
       "citada_no_banco": false,
       "linhas": 2,
       "linhas_exatas": true,
@@ -1159,7 +1143,7 @@
     {
       "bytes": 0,
       "citada_no_banco": true,
-      "linhas": 88570,
+      "linhas": 100567,
       "linhas_exatas": true,
       "nome": "audit_logs",
       "particao_de": null,
@@ -1169,7 +1153,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 6,
-        "src": 9
+        "src": 10
       }
     },
     {
@@ -1253,9 +1237,9 @@
       }
     },
     {
-      "bytes": 117719040,
+      "bytes": 143056896,
       "citada_no_banco": false,
-      "linhas": 67013,
+      "linhas": 79010,
       "linhas_exatas": true,
       "nome": "audit_logs_y2026m12",
       "particao_de": "audit_logs",
@@ -1431,38 +1415,6 @@
     {
       "bytes": 49152,
       "citada_no_banco": true,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "bitrix_sync_config",
-      "particao_de": null,
-      "policies": 1,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 1,
-      "uso_no_codigo": {
-        "edges": 0,
-        "src": 0
-      }
-    },
-    {
-      "bytes": 24576,
-      "citada_no_banco": true,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "bitrix_sync_logs",
-      "particao_de": null,
-      "policies": 1,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 0,
-      "uso_no_codigo": {
-        "edges": 0,
-        "src": 0
-      }
-    },
-    {
-      "bytes": 49152,
-      "citada_no_banco": true,
       "linhas": 7,
       "linhas_exatas": true,
       "nome": "business_rules",
@@ -1489,7 +1441,7 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 2
       }
     },
     {
@@ -1505,7 +1457,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 2
       }
     },
     {
@@ -1573,7 +1525,23 @@
       }
     },
     {
-      "bytes": 204800,
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "coleta_itens",
+      "particao_de": null,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 212992,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1582,7 +1550,7 @@
       "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 10,
+      "triggers": 11,
       "uso_no_codigo": {
         "edges": 13,
         "src": 31
@@ -1601,7 +1569,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 1
       }
     },
     {
@@ -1655,7 +1623,7 @@
     {
       "bytes": 475136,
       "citada_no_banco": true,
-      "linhas": 1130,
+      "linhas": 503,
       "linhas_exatas": true,
       "nome": "contract_test_logs",
       "particao_de": null,
@@ -1678,7 +1646,7 @@
       "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 5,
+      "triggers": 6,
       "uso_no_codigo": {
         "edges": 0,
         "src": 7
@@ -1703,7 +1671,7 @@
     {
       "bytes": 106496,
       "citada_no_banco": true,
-      "linhas": 161,
+      "linhas": 167,
       "linhas_exatas": true,
       "nome": "db_health_score_history",
       "particao_de": null,
@@ -1719,7 +1687,7 @@
     {
       "bytes": 565248,
       "citada_no_banco": true,
-      "linhas": 716,
+      "linhas": 720,
       "linhas_exatas": true,
       "nome": "db_health_snapshots",
       "particao_de": null,
@@ -1735,7 +1703,7 @@
     {
       "bytes": 81920,
       "citada_no_banco": true,
-      "linhas": 149,
+      "linhas": 155,
       "linhas_exatas": true,
       "nome": "db_slo_daily",
       "particao_de": null,
@@ -1781,7 +1749,23 @@
       }
     },
     {
-      "bytes": 303104,
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "entrega_itens",
+      "particao_de": null,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 212992,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1790,10 +1774,10 @@
       "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 15,
+      "triggers": 18,
       "uso_no_codigo": {
         "edges": 37,
-        "src": 70
+        "src": 73
       }
     },
     {
@@ -1809,7 +1793,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 11,
-        "src": 6
+        "src": 7
       }
     },
     {
@@ -1854,7 +1838,7 @@
       "policies": 0,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 0,
+      "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
         "src": 0
@@ -1889,7 +1873,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 5,
-        "src": 1
+        "src": 2
       }
     },
     {
@@ -2449,7 +2433,7 @@
       "triggers": 3,
       "uso_no_codigo": {
         "edges": 3,
-        "src": 4
+        "src": 5
       }
     },
     {
@@ -2485,16 +2469,16 @@
       }
     },
     {
-      "bytes": 360448,
+      "bytes": 393216,
       "citada_no_banco": true,
-      "linhas": 288,
+      "linhas": 306,
       "linhas_exatas": true,
       "nome": "nexus_tactical_logs",
       "particao_de": null,
       "policies": 2,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 1,
+      "triggers": 0,
       "uso_no_codigo": {
         "edges": 2,
         "src": 2
@@ -2533,7 +2517,7 @@
       }
     },
     {
-      "bytes": 6807552,
+      "bytes": 7086080,
       "citada_no_banco": true,
       "linhas": 10962,
       "linhas_exatas": true,
@@ -2544,7 +2528,7 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 10,
+        "edges": 11,
         "src": 18
       }
     },
@@ -2577,7 +2561,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 2
       }
     },
     {
@@ -2683,13 +2667,13 @@
       "linhas_exatas": true,
       "nome": "profiles",
       "particao_de": null,
-      "policies": 3,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 6,
-        "src": 9
+        "src": 11
       }
     },
     {
@@ -3047,7 +3031,7 @@
     {
       "bytes": 11837440,
       "citada_no_banco": true,
-      "linhas": 11021,
+      "linhas": 6856,
       "linhas_exatas": true,
       "nome": "rate_limit_logs",
       "particao_de": null,
@@ -3159,7 +3143,7 @@
     {
       "bytes": 7798784,
       "citada_no_banco": true,
-      "linhas": 22332,
+      "linhas": 21826,
       "linhas_exatas": true,
       "nome": "rte_gateway_health",
       "particao_de": null,
@@ -3173,9 +3157,9 @@
       }
     },
     {
-      "bytes": 409600,
+      "bytes": 425984,
       "citada_no_banco": true,
-      "linhas": 1095,
+      "linhas": 1137,
       "linhas_exatas": true,
       "nome": "rte_slo_daily_snapshots",
       "particao_de": null,
@@ -3249,7 +3233,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 3,
-        "src": 12
+        "src": 7
       }
     },
     {
@@ -3317,9 +3301,9 @@
       }
     },
     {
-      "bytes": 29614080,
+      "bytes": 37912576,
       "citada_no_banco": true,
-      "linhas": 43936,
+      "linhas": 53724,
       "linhas_exatas": true,
       "nome": "telemetry_logs",
       "particao_de": null,
@@ -3330,6 +3314,22 @@
       "uso_no_codigo": {
         "edges": 0,
         "src": 5
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "transportadora_credenciais_trilha",
+      "particao_de": null,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
       }
     },
     {
@@ -3360,7 +3360,7 @@
       "rls_forcado": false,
       "triggers": 5,
       "uso_no_codigo": {
-        "edges": 10,
+        "edges": 11,
         "src": 26
       }
     },
@@ -3591,9 +3591,6 @@
   ],
   "tabelas_orfas": {
     "criterio": "0 linhas + nao citada em funcao/view do banco + nenhum .from() em src/ ou supabase/functions/ (particao nao conta)",
-    "lista": [
-      "coletas_eventos",
-      "organizations"
-    ]
+    "lista": []
   }
 }
