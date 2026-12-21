@@ -288,14 +288,14 @@ export default function MapaRotas() {
     });
   };
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
     const dataToExport = filteredLogs.map((l) => ({
       time: l.time,
       vehicle: l.vehicle || "N/A",
       type: l.type.toUpperCase(),
       msg: l.msg,
     }));
-    exportToPDF(
+    await exportToPDF(
       dataToExport,
       ["time", "vehicle", "type", "msg"],
       `nexus_tactical_log_${new Date().toISOString()}`,

@@ -18,7 +18,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { z } from "zod";
 import { toast } from "sonner";
-import * as XLSX from "xlsx";
 import { cn } from "@/lib/utils";
 import { assertSpreadsheetFile } from "@/lib/fileSignature";
 import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
@@ -97,6 +96,7 @@ export function CSVImporter<T>({
 
   const processExcel = async (file: File): Promise<ImportResult<T>> => {
     await assertSpreadsheetFile(file);
+    const XLSX = await import("xlsx");
 
     return new Promise((resolve, reject) => {
       const reader = new FileReader();

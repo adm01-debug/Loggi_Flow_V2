@@ -246,7 +246,7 @@ export default function ExportacaoDados() {
     setExporting("pdf");
     try {
       const data = buildExportRows();
-      exportToPDF(
+      await exportToPDF(
         data,
         [
           "Número",

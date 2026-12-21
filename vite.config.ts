@@ -7,6 +7,10 @@ import { VitePWA } from "vite-plugin-pwa";
 // Data-driven vendor chunk mapping keeps `manualChunks` cognitive complexity low.
 // Order matters: first match wins.
 const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
+  // O ajudante `__vitePreload` e injetado no primeiro modulo com import dinamico e,
+  // sem isto, o Rollup o cola no chunk `vendor-pdf` (jspdf tem imports opcionais
+  // dinamicos) — o que faz o entry importar `vendor-pdf` inteiro no primeiro paint.
+  ["vendor-preload", ["vite/preload-helper"]],
   ["vendor-router", ["react-router"]],
   ["vendor-react", ["react-dom", "/react/"]],
   ["vendor-query", ["@tanstack/react-query"]],

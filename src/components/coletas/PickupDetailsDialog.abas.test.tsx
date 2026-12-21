@@ -315,6 +315,7 @@ describe("PickupDetailsDialog — manifesto com dados parciais", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /Gerar\s+Manifesto_PDF/ }),
     );
+    await waitFor(() => expect(mocks.pdf.autoTable).toHaveBeenCalled());
     const corpo = mocks.pdf.autoTable.mock.calls[0][1].body as string[][];
     expect(corpo).toContainEqual(["Fornecedor", "N/A"]);
     expect(corpo).toContainEqual(["Data Prevista", "N/A"]);
@@ -333,6 +334,7 @@ describe("PickupDetailsDialog — manifesto com dados parciais", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /Gerar\s+Manifesto_PDF/ }),
     );
+    await waitFor(() => expect(mocks.pdf.autoTable).toHaveBeenCalled());
     const corpo = mocks.pdf.autoTable.mock.calls[0][1].body as string[][];
     expect(corpo).toContainEqual(["Transporte", "Lalamove"]);
   });

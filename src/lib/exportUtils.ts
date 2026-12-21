@@ -1,5 +1,3 @@
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
 import Papa from "papaparse";
 
 type ExportRow = Record<string, unknown>;
@@ -17,7 +15,11 @@ export const exportToCSV = (data: ExportRow[], filename: string) => {
   URL.revokeObjectURL(url);
 };
 
-export const exportToPDF = (data: ExportRow[], columns: string[], filename: string) => {
+export const exportToPDF = async (data: ExportRow[], columns: string[], filename: string) => {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
   const doc = new jsPDF();
   autoTable(doc, {
     head: [columns],

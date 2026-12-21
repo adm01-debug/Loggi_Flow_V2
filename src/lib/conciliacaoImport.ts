@@ -1,4 +1,3 @@
-import * as XLSX from "xlsx";
 import { parseLocaleNumber } from "@/lib/formatters";
 
 export interface ConciliacaoImportItem {
@@ -15,7 +14,8 @@ export interface ConciliacaoImportItem {
 
 // Reads the first sheet of a spreadsheet file into row objects. Dates are kept
 // as Date objects (cellDates) so they can be normalized downstream.
-export function readSheetRows(file: File): Promise<Record<string, unknown>[]> {
+export async function readSheetRows(file: File): Promise<Record<string, unknown>[]> {
+  const XLSX = await import("xlsx");
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -35,6 +35,15 @@ export function readSheetRows(file: File): Promise<Record<string, unknown>[]> {
   });
 }
 
+// Serial do Excel (dias desde 1900-01-01, com o bug do bissexto de 1900)
+// convertido sem carregar a biblioteca de planilhas no bundle inicial.
+function excelSerialToDate(serial: number): Date | null {
+  if (!Number.isFinite(serial) || serial < 0 || serial > 2958465) return null;
+  const days = Math.floor(serial);
+  const adjusted = days < 61 ? days + 1 : days;
+  return new Date(Date.UTC(1899, 11, 30) + adjusted * 86400000);
+}
+
 // Converts a spreadsheet date cell (Date object, string, or Excel serial) to an
 // ISO date string (yyyy-MM-dd), or null when it can't be interpreted safely.
 export function toISODate(value: unknown): string | null {
@@ -43,9 +52,9 @@ export function toISODate(value: unknown): string | null {
   if (value instanceof Date) {
     date = value;
   } else if (typeof value === "number") {
-    const parsed = XLSX.SSF?.parse_date_code(value);
-    if (!parsed) return null;
-    date = new Date(Date.UTC(parsed.y, parsed.m - 1, parsed.d));
+    const serial = excelSerialToDate(value);
+    if (!serial) return null;
+    date = serial;
   } else {
     const s = String(value).trim();
     const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
