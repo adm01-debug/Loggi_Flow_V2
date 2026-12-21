@@ -399,6 +399,7 @@ export default function Index() {
             <Button
               variant="outline"
               size="icon"
+              aria-label="Atualizar dados"
               onClick={handleRefresh}
               className="h-9 w-9 sm:h-10 sm:w-10"
               title="Atualizar dados"

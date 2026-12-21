@@ -149,6 +149,7 @@ function EntregaCard({
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Ver detalhes da entrega"
                   className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
                   onClick={(e) => {
                     e.stopPropagation();

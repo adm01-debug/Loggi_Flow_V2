@@ -975,6 +975,7 @@ export default function FreightConfig() {
                           <Button
                             size="icon"
                             variant="ghost"
+                            aria-label="Excluir regra de frete"
                             className="text-destructive"
                             onClick={() =>
                               rule.id &&

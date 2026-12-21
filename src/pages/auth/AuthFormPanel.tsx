@@ -243,6 +243,11 @@ export function AuthFormPanel({
                               type="button"
                               variant="ghost"
                               size="icon"
+                              aria-label={
+                                showLoginPassword
+                                  ? "Ocultar senha"
+                                  : "Mostrar senha"
+                              }
                               className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 hover:bg-white/5"
                               onClick={() =>
                                 setShowLoginPassword(!showLoginPassword)
@@ -365,6 +370,11 @@ export function AuthFormPanel({
                           type="button"
                           variant="ghost"
                           size="icon"
+                          aria-label={
+                            showSignupPassword
+                              ? "Ocultar senha"
+                              : "Mostrar senha"
+                          }
                           className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 hover:bg-white/5"
                           onClick={() =>
                             setShowSignupPassword(!showSignupPassword)

@@ -438,6 +438,7 @@ export function AuthHeroSection() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Depoimento anterior"
             className="h-8 w-8 rounded-full"
             onClick={() =>
               setCurrentTestimonial(
@@ -451,6 +452,7 @@ export function AuthHeroSection() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Próximo depoimento"
             className="h-8 w-8 rounded-full"
             onClick={() =>
               setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)

@@ -330,6 +330,7 @@ export default function APIDocumentation() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Copiar URL do endpoint"
                   onClick={() =>
                     copyToClipboard(
                       e.auth && fullBase
