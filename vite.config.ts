@@ -112,7 +112,9 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          return resolveVendorChunk(id);
+          const r = resolveVendorChunk(id);
+          if (r === "vendor-pdf" || id.includes("preload") || id.includes("commonjsHelpers")) console.error("[chunk-debug]", r, id);
+          return r;
         },
       },
     },
