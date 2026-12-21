@@ -25,8 +25,8 @@ const blocoDoRpc = entre(
   "return new Response(JSON.stringify(data)",
 );
 const blocoDoPayload = entre(
-  "if (!vehicle_id || !protocol_name) {",
-  "const { data, error }",
+  "const validado = validarProtocolo(bruto);",
+  "const { vehicle_id, protocol_name } = validado.pedido;",
 );
 
 describe("execute-protocol: erro do banco nao vaza para o chamador", () => {
@@ -56,11 +56,17 @@ describe("execute-protocol: erro do banco nao vaza para o chamador", () => {
     expect(src).toContain('import { log } from "../_shared/logger.ts";');
   });
 
-  it("corpo incompleto segue 400 e sem corpo interno", () => {
-    expect(blocoDoPayload).toContain(
-      'return new Response(\n        JSON.stringify({ error: "vehicle_id and protocol_name are required" }),',
+  it("corpo invalido vira 422 VALIDATION_FAILED com o campo, antes da RPC", () => {
+    // Etapa 072: vehicle_id precisa ser uuid e protocol_name segue o formato
+    // maiusculo com underscore; o 400 virou 422 para bater com o catalogo.
+    expect(blocoDoPayload).toContain('code: "VALIDATION_FAILED"');
+    expect(blocoDoPayload).toContain("status: 422,");
+    expect(blocoDoPayload).toContain("fields: [{ path: validado.campo");
+    expect(blocoDoPayload).not.toContain("error.message");
+    expect(src).toContain(
+      'if (typeof corpo.vehicle_id !== "string" || !UUID_PATTERN.test(corpo.vehicle_id))',
     );
-    expect(blocoDoPayload).toContain("status: 400,");
+    expect(src).toContain("PROTOCOL_PATTERN.test(nome)");
   });
 
   it("auth e a chamada do protocolo nao mudaram", () => {
@@ -69,9 +75,7 @@ describe("execute-protocol: erro do banco nao vaza para o chamador", () => {
     // execute_nexus_protocol e SECURITY DEFINER sem conferir papel (ficha 07-06).
     expect(src).toContain('const auth = await requireRole(req, ["admin"]);');
     expect(src).toContain('from "../_shared/auth.ts"');
-    expect(src).toContain(
-      "const { vehicle_id, protocol_name } = await req.json();",
-    );
+    expect(src).toContain("const { vehicle_id, protocol_name } = validado.pedido;");
     expect(src).toContain(
       'const { data, error } = await supabase.rpc("execute_nexus_protocol", {',
     );

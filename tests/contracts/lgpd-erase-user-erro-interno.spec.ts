@@ -71,13 +71,21 @@ describe("lgpd-erase-user: erro do banco nao vaza para o chamador", () => {
     expect(iAuth).toBeGreaterThan(iPerfil);
     expect(iAuditoria).toBeGreaterThan(iAuth);
     expect(src).toContain('.eq("id", userId)');
-    expect(src).toContain("const { userId } = await req.json();");
+    expect(src).toContain("const userId = validado.userId;");
+    expect(src).toContain("const bruto: unknown = await req.json().catch(() => null);");
   });
 
-  it("payload sem userId segue 400 e sem corpo interno", () => {
+  it("payload invalido vira 422 VALIDATION_FAILED antes de tocar no banco", () => {
+    // Etapa 072: userId precisa ser uuid e confirm precisa ser o booleano true.
+    expect(src).toContain('code: "VALIDATION_FAILED"');
+    expect(src).toContain("status: 422,");
     expect(src).toContain(
-      'return new Response(JSON.stringify({ error: "User ID is required" }), {',
+      'if (typeof corpo.userId !== "string" || !UUID_PATTERN.test(corpo.userId)) {',
     );
-    expect(src).toContain("status: 400,");
+    expect(src).toContain("if (corpo.confirm !== true) {");
+    expect(src.indexOf("validarEliminacao(bruto)")).toBeLessThan(
+      src.indexOf('.from("profiles")'),
+    );
+    expect(src).not.toContain("User ID is required");
   });
 });
