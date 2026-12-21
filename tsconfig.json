@@ -29,7 +29,8 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": false,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "types": ["DENO"]
   },
   "include": [
     "src",
