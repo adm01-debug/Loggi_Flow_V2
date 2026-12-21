@@ -9,6 +9,7 @@ import { assertGravou } from "@/lib/conflitoVersao";
 import type { RootCauseCategory } from "@/lib/predictions/rootCauseAnalyzer";
 import type { MitigationPriority } from "@/lib/predictions/mitigationRecommender";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export type MitigationStatus = "planejada" | "em_execucao" | "concluida" | "cancelada";
 
@@ -71,7 +72,7 @@ export function useMitigationActions() {
       })) as MitigationActionRow[];
     },
     enabled: !!user?.id,
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 
   const create = useMutation({

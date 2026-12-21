@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { descreverFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 interface SendCotacaoParams {
   instance: string;
@@ -70,7 +71,7 @@ export const useEvolutionWhatsApp = () => {
       if (!data?.success) throw new Error(data?.error || 'Erro ao listar conexões do WhatsApp');
       return (data.instances ?? []) as string[];
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     retry: false,
   });
 

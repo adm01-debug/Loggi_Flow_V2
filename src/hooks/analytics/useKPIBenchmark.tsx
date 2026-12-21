@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { startOfMonth, endOfMonth, subMonths, format } from "date-fns";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface PeriodKPIs {
   period: string;
@@ -213,7 +214,7 @@ export const useKPIBenchmark = (periodsBack: number = 6) => {
 
       return { periods, comparison };
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,
   });
 };

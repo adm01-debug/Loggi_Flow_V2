@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface AccuracySettings {
   target_pct: number;
@@ -70,7 +71,7 @@ export function usePredictionAccuracySettings(carrier: string | null) {
       }
       return DEFAULT;
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const save = useCallback(
@@ -123,7 +124,7 @@ export function useBreachDays(target: number, carrier: string | null) {
       if (error) throw error;
       return Number(data ?? 0);
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }
 

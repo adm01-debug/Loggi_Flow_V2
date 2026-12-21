@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { enviarTelemetria } from "@/lib/telemetria";
 import { CATEGORIA_NAVEGACAO } from "@/lib/telemetriaNavegacao";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export const TIPO_CONFUSO = "confuso";
 const LIMITE_COMENTARIOS = 20;
@@ -78,7 +79,7 @@ export function useComentariosConfusao() {
   const consulta = useQuery({
     queryKey: ["telemetria-navegacao-confuso"],
     queryFn: carregarComentarios,
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 
   return {

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface WalHealth {
   db_size_bytes: number;
@@ -20,7 +21,7 @@ export function useWalHealth() {
       const row = Array.isArray(data) ? data[0] : data;
       return (row ?? null) as WalHealth | null;
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     refetchInterval: 5 * 60_000,
     refetchIntervalInBackground: false,
   });

@@ -10,6 +10,7 @@ import {
   saveSLOTarget,
   type GatewaySLOTarget,
 } from "@/lib/rodonaves/gatewaySLO";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /** Chave usada para a meta global (aplicada a todos os gateways sem meta própria). */
 export const GLOBAL_SLO_GATEWAY = "*";
@@ -59,7 +60,7 @@ export function useSLOTargets() {
       if (error) throw error;
       return (data ?? []) as SLOTargetRow[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     gcTime: 300_000,
   });
 

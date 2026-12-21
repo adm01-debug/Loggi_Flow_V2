@@ -10,6 +10,7 @@ import {
   type SeveridadeFreteSobreNf,
   type TipoFrete,
 } from "@/lib/freteSobreNf";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface AlertaFreteNf {
   entrega_id: string;
@@ -92,7 +93,7 @@ export const useFreteSobreNf = () => {
       if (error) throw error;
       return data;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,
   });
 

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 interface Praça {
   estado: string;
@@ -95,7 +96,7 @@ function useCoveragePracas() {
       if (error) throw error;
       return collectPracas((data ?? []) as RotaComTransportadora[]);
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     retry: 1,
   });
 }

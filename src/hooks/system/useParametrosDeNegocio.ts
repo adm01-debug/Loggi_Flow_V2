@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import type { Json } from "@/integrations/supabase/types";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Parâmetros de negócio guardados em `business_rules_config`.
@@ -47,7 +48,7 @@ export function useParametrosDeNegocio() {
         atualizadoPor: l.updated_by,
       }));
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }
 

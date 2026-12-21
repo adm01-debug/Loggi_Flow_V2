@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { RemediationSuggestion } from "../types";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useRemediationSuggestions() {
   return useQuery({
@@ -14,7 +15,7 @@ export function useRemediationSuggestions() {
       if (error) throw error as Error;
       return (data ?? []) as RemediationSuggestion[];
     },
-    staleTime: 2 * 60_000,
+    staleTime: QUERY_STALE_TIME.USER,
     refetchInterval: 5 * 60_000,
     refetchIntervalInBackground: false,
   });

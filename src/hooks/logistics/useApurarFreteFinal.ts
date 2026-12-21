@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Apuração do frete final da entrega.
@@ -53,7 +54,7 @@ export function useFreteApurado(entregaId: string) {
       };
     },
     enabled: entregaId !== "",
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }
 

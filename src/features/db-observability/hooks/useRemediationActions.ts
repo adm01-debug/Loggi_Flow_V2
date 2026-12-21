@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { RemediationSuggestion } from "../types";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface RemediationAction {
   id: string;
@@ -36,7 +37,7 @@ export function useRemediationActions() {
       if (error) throw error;
       return (data ?? []) as unknown as RemediationAction[];
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }
 

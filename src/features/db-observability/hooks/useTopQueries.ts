@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { TopQuery } from "../types";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useTopQueries(limit = 10) {
   return useQuery({
@@ -17,6 +18,6 @@ export function useTopQueries(limit = 10) {
       if (error) throw error as Error;
       return (data ?? []) as TopQuery[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }

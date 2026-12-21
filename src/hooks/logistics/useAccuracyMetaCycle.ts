@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface CycleItem {
   transportadora: string | null;
@@ -158,7 +159,7 @@ export function useAccuracyMetaCycle() {
         items,
       };
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     refetchInterval: 60_000,
     refetchIntervalInBackground: false,
   });

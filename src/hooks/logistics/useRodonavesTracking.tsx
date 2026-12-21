@@ -18,6 +18,7 @@ import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { canDispatch, dispatchBlockReason } from "@/lib/rodonaves";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 // ==========================================
 // TYPES
@@ -416,7 +417,7 @@ export function useRodonavesTracking() {
       if (error) throw error;
       return (data ?? []) as unknown as PendenciaFreteSemPedido[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 
   const resolverFreteSemPedidoMutation = useMutation({

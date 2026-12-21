@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface HealthRegression {
   current_score: number;
@@ -23,7 +24,7 @@ export function useHealthScoreRegression() {
       const rows = data as HealthRegression[] | null;
       return rows?.[0] ?? null;
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     refetchInterval: 5 * 60_000,
     refetchIntervalInBackground: false,
   });

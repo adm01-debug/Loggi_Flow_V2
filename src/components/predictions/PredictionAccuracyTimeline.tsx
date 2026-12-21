@@ -40,6 +40,7 @@ import {
   useDebouncedEffect,
   usePredictionAccuracySettings,
 } from "@/hooks/logistics/usePredictionAccuracySettings";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 const ALL = "__all__";
 
@@ -63,7 +64,7 @@ function useCarrierDaily(carrier: string) {
       if (error) throw error;
       return (data ?? []) as CarrierDailyRow[];
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }
 

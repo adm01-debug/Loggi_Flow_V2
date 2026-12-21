@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Trilha de reagendamento, cancelamento e ocorrência das coletas
@@ -50,7 +51,7 @@ export function useColetaEventos(coletaId: string | null | undefined) {
         registradoPor: l.registrado_por,
       }));
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }
 

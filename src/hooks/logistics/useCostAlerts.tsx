@@ -6,6 +6,7 @@ import { useEffect, useState, useCallback } from "react";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface AlertaCusto {
   id: string;
@@ -72,7 +73,7 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data as AlertaCusto[];
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,
   });
 
@@ -90,7 +91,7 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data as NotificacaoCusto[];
     },
-    staleTime: 60 * 1000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     enabled: !!user?.id,
   });
 
@@ -108,7 +109,7 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,
   });
 
