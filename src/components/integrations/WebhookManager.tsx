@@ -137,18 +137,20 @@ export function WebhookManager() {
           </div>
 
           {/* Etapa 128: leitura que falhou nao pode virar "Nenhum webhook configurado". */}
-          {isErrorWebhooks ? (
+          {isErrorWebhooks && (
             <ErrorState
               error={erroWebhooks}
               title="Não foi possível carregar os webhooks"
               onRetry={() => void refetchWebhooks()}
             />
-          ) : webhooks.length === 0 ? (
+          )}
+          {!isErrorWebhooks && webhooks.length === 0 && (
             <Card><CardContent className="py-8 text-center text-muted-foreground">
               <Webhook className="w-12 h-12 mx-auto mb-3 opacity-30" />
               <p>Nenhum webhook configurado</p>
             </CardContent></Card>
-          ) : (
+          )}
+          {!isErrorWebhooks && webhooks.length > 0 && (
             <div className="space-y-3">
               {webhooks.map(wh => (
                 <Card key={wh.id}>
@@ -194,16 +196,18 @@ export function WebhookManager() {
               <CardDescription>Últimas 100 tentativas de entrega</CardDescription>
             </CardHeader>
             <CardContent>
-              {isErrorDeliveries ? (
+              {isErrorDeliveries && (
                 <ErrorState
                   error={erroDeliveries}
                   title="Não foi possível carregar as entregas"
                   onRetry={() => void refetchWebhooks()}
                   size="sm"
                 />
-              ) : deliveries.length === 0 ? (
+              )}
+              {!isErrorDeliveries && deliveries.length === 0 && (
                 <p className="text-center text-muted-foreground py-4">Nenhuma entrega registrada</p>
-              ) : (
+              )}
+              {!isErrorDeliveries && deliveries.length > 0 && (
                 <ResponsiveTable
                   ariaLabel="Entregas de webhook"
                   data={deliveries}

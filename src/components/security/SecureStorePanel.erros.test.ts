@@ -3,7 +3,7 @@
  * "decrypt_failed"). Ninguém sabe o que corrigir com isso.
  */
 import { describe, expect, it } from "vitest";
-import { mensagemDaFalha } from "./SecureStorePanel";
+import { mensagemDaFalha } from "./mensagemFalhaCriptografia";
 
 const comCodigo = (code: string, path?: string) => ({
   context: { code, fields: path ? [{ path, message: "" }] : [] },
