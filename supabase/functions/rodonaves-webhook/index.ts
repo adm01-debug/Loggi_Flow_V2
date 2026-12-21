@@ -78,6 +78,14 @@ export const handler = async (req: Request) => {
         if (!p.nf_numero && !p.codigo_rastreamento) {
           throw new Error("nf_numero or codigo_rastreamento is required");
         }
+        // Presente, tem de ser texto nao vazio: "  " (so espacos) passava no
+        // `!p.codigo_rastreamento` e virava `.eq("codigo_rastreamento", "  ")`;
+        // o stub do fuzz (etapa 108) devolve `{}` e o handler quebrava em
+        // `entrega.id` -> 500. O schema v1 ja exige `string` nesses dois campos.
+        if (p.nf_numero !== undefined) requireString(p, "nf_numero");
+        if (p.codigo_rastreamento !== undefined) {
+          requireString(p, "codigo_rastreamento");
+        }
         requireString(p, "status_code");
       },
     );

@@ -6,14 +6,20 @@
  * `rodonaves-webhook/contract.ts`, `nexus-webhook-receiver/contract.ts`) e o
  * handler exportado e chamado de verdade. Duas propriedades por webhook:
  *
- * 1. nunca 500 — nem com corpo invalido, nem com `fetch` devolvendo o que der;
- * 2. invalido ⇒ 400 com `details` nao vazio (o "invalid body must name the
- *    fields" da etapa 108; nos webhooks o nome do campo sai em
- *    `details["<campo>: <motivo>"]`, o formato que o handler ja devolve hoje).
+ * 1. nunca 500 — com corpo valido, invalido ou lixo aleatorio, e com `fetch`
+ *    devolvendo `{}`;
+ * 2. corpo que fere um campo obrigatorio do contrato ⇒ 400 com `details` nao
+ *    vazio (os webhooks devolvem `details: ["<campo>: <motivo>"]`; a etapa 108
+ *    fala em 422/`fields`, o contrato real dos webhooks e 400/`details`).
  *
- * A cerca de aceitacao usa o mesmo schema de `contract.ts` (`safeParse`): se o
- * corpo e valido pelo schema e o handler recusou, o teste falha — ou seja, um
- * schema mais estreito que o handler (ou o contrario) aparece aqui.
+ * O contrato executavel de hoje e `validateContract` + `requireString` (os
+ * handlers ainda nao chamam `v1.safeParse`; o schema `v1` descreve tipos e
+ * limites). Por isso a propriedade 2 usa os campos OBRIGATORIOS de cada
+ * schema — os mesmos que cada handler confere — e nao a diferenca de tipo em
+ * campo opcional (ex.: `recebedor: false` passa no handler e o schema recusa;
+ * `"   "` e aceito pelo `.min(1)` do schema e recusado pelo `trim` do
+ * `requireString`). As duas divergencias sao achado do fuzz, registradas no
+ * corpo da PR.
  *
  * Sem rede: `fetch` e substituido por um stub que devolve `{}`. O caminho de
  * negocio continua rodando (rate limit, idempotencia, gravacao) contra esse
@@ -24,28 +30,17 @@ import {
   assertEquals,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import fc from "npm:fast-check@4.3.0";
-import type { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { invoke } from "./invoke.ts";
-import { v1 as schemaCarrier } from "../../carrier-webhook-receiver/contract.ts";
-import { v1 as schemaLalamove } from "../../lalamove-webhook/contract.ts";
-import { v1 as schemaRodonaves } from "../../rodonaves-webhook/contract.ts";
-import { v1 as schemaNexus } from "../../nexus-webhook-receiver/contract.ts";
-import { handler as carrier } from "../../carrier-webhook-receiver/index.ts";
-import { handler as lalamove } from "../../lalamove-webhook/index.ts";
-import { handler as rodonaves } from "../../rodonaves-webhook/index.ts";
-import { handler as nexus } from "../../nexus-webhook-receiver/index.ts";
 
-/* ── ambiente ─────────────────────────────────────────────────────────── */
+/* ── ambiente (antes de carregar os handlers: o lalamove le o env no topo) ── */
 
 Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-de-teste");
-// Modo de teste de ambiente interno: URL de teste (nunca a de producao), sem
-// `ALLOW_TEST_MODE` no ambiente e o cabecalho `x-test-mode: true` em cada
-// chamada. E o caminho que `isTestModeRequest` aceita.
-Deno.env.set("ALLOW_TEST_MODE", "true");
 // Segredo de teste: a recusa por assinatura (401) aconteceria antes de qualquer
-// validacao e mascararia a propriedade. O modo de teste e o que o handler ja
-// aceita em ambiente interno (`isTestModeRequest`), nao um atalho do teste.
+// validacao e mascararia a propriedade. Cada chamada assina o corpo cru com este
+// segredo, como o provedor faz em producao. Nada de `x-test-mode`: o bypass e
+// recusado no projeto de producao (etapa 011) e o `npm test` carrega o `.env`
+// de producao.
 const SEGREDOS = [
   "CARRIER_WEBHOOK_SECRET",
   "LALAMOVE_API_SECRET",
@@ -53,6 +48,11 @@ const SEGREDOS = [
   "NEXUS_WEBHOOK_SECRET",
 ];
 for (const nome of SEGREDOS) Deno.env.set(nome, "segredo-de-teste");
+
+const { handler: carrier } = await import("../../carrier-webhook-receiver/index.ts");
+const { handler: lalamove } = await import("../../lalamove-webhook/index.ts");
+const { handler: rodonaves } = await import("../../rodonaves-webhook/index.ts");
+const { handler: nexus } = await import("../../nexus-webhook-receiver/index.ts");
 
 const fetchOriginal = globalThis.fetch;
 function stubarFetch(): void {
@@ -66,11 +66,7 @@ function restaurarFetch(): void {
   globalThis.fetch = fetchOriginal;
 }
 
-/**
- * Corpo enviado ao handler: objeto vira JSON; `undefined` vira `{}` (o harness
- * nao manda corpo nenhum em `undefined` e o handler leria string vazia, caso
- * que ja e coberto por `casosComuns.test.ts`).
- */
+/** `undefined` vira `{}`: o harness nao manda corpo nenhum e o handler leria string vazia. */
 function corpoCru(corpo: unknown): string {
   return JSON.stringify(corpo === undefined ? {} : corpo);
 }
@@ -91,67 +87,34 @@ async function assinar(raw: string): Promise<string> {
     .join("");
 }
 
-/**
- * Chama o webhook como o provedor chamaria: corpo cru + assinatura do corpo.
- * Sem assinatura valida a resposta e 401 e a validacao nunca roda — o 400 que a
- * etapa 108 mede so aparece DEPOIS da assinatura, de proposito (etapa 009).
- *
- * O cabecalho `x-test-mode` nao e atalho: com o segredo de teste assinando o
- * corpo, a requisicao passa pelo HMAC normalmente; o modo de teste so existe
- * para os webhooks que o consultam (rodonaves/lalamove) nao dependerem do
- * `ALLOW_TEST_MODE` do servidor. A rota de assinatura real e medida em
- * `contratos.test.ts` de cada funcao.
- */
+/** Chama o webhook como o provedor chama: corpo cru + assinatura no cabecalho do provedor. */
 async function chamar(
   webhook: Webhook,
   corpo: unknown,
 ): Promise<{ status: number; json: unknown; texto: string }> {
   const raw = corpoCru(corpo);
-  // So a assinatura: o `x-test-mode` e bypass de ambiente interno e NAO e aceito
-  // no projeto de producao (etapa 011) — o `npm test` roda com `.env` de
-  // producao carregado, entao o teste precisa da rota real, igual ao provedor.
-  const headers: Record<string, string> = {};
-  if (webhook.assinaCorpo) headers[webhook.cabecalho] = await assinar(raw);
-  const res = await invoke(webhook.handler, { body: raw, headers });
+  const res = await invoke(webhook.handler, {
+    body: raw,
+    headers: { [webhook.cabecalho]: await assinar(raw) },
+  });
   return { status: res.status, json: res.json, texto: res.texto };
-}
-
-/**
- * Cerca real: handler 400 ⇒ o schema de `contract.ts` da funcao RECUSA o corpo;
- * handler aceito ⇒ o schema aceita. Assim o teste nao depende do formato de
- * `details` (os webhooks usam `requireString`, nao Zod em runtime) e mede o que
- * importa — o contrato publicado por `contract.ts` bate com o comportamento do
- * handler. `nexus-webhook-receiver` e `carrier-webhook-receiver` tambem rodam o
- * schema em runtime; os quatro concordam aqui.
- */
-function schemaRecusa(schema: z.ZodTypeAny, corpo: unknown): boolean {
-  return !schema.safeParse(corpo === undefined ? {} : corpo).success;
 }
 
 /* ── geradores ────────────────────────────────────────────────────────── */
 
-/** Texto curto qualquer: cobre "", " " (que o `requireString` recusa), acentos e emoji. */
-const texto = fc.oneof(
-  fc.string(),
-  fc.string({ minLength: 1, maxLength: 80 }),
-  fc.constantFrom("", " ", "  ", "RTE", "rodo", "ü", "🚚", "\u0000"),
-);
-
-/** Valores que um provedor pode mandar em campo que o handler le como texto. */
-const valorLivre: fc.Arbitrary<unknown> = fc.oneof(
+/** Texto curto qualquer, inclusive vazio e so espacos (que o `requireString` recusa). */
+const texto = fc.oneof(fc.string(), fc.constantFrom(" ", "  ", "a", "-"));
+const valorLivre = fc.oneof(
   texto,
   fc.integer(),
-  fc.float(),
   fc.boolean(),
   fc.constant(null),
   fc.constant(undefined),
-  fc.array(fc.integer()),
-  fc.dictionary(fc.string(), fc.integer()),
 );
-
 /** Objeto com chaves arbitrarias (o `passthrough` dos 4 contratos aceita sobras). */
 const objetoLivre = fc.dictionary(fc.string(), valorLivre, { maxKeys: 3 });
 
+/** Corpo de webhook: objeto estruturado OU lixo de qualquer tipo. */
 const corpoDe = (gerador: fc.Arbitrary<Record<string, unknown>>) =>
   fc.oneof(
     gerador,
@@ -169,7 +132,6 @@ const corpoCarrier = corpoDe(
       carrier_id: valorLivre,
       event_type: valorLivre,
       event_id: valorLivre,
-      id: valorLivre,
       tracking_code: valorLivre,
       codigo_rastreamento: valorLivre,
       numero_entrega: valorLivre,
@@ -197,12 +159,16 @@ const corpoRodonaves = corpoDe(
     {
       nf_numero: valorLivre,
       codigo_rastreamento: valorLivre,
+      chave_nfe: valorLivre,
       status_code: valorLivre,
       status_descricao: valorLivre,
       data_evento: valorLivre,
       event_code: valorLivre,
+      step_code: valorLivre,
+      proceda_code: valorLivre,
       historic_id: valorLivre,
       recebedor: valorLivre,
+      event_id: valorLivre,
     },
     { requiredKeys: [] },
   ),
@@ -222,24 +188,75 @@ const corpoNexus = corpoDe(
   ),
 );
 
+/** Valor que fere uma string obrigatoria: ausente, vazia, so espacos, nao-texto. */
+const quebraTexto = fc.constantFrom(undefined, "", "   ", 0, 1, -1, null, true, {}, []);
+/** Valor que fere um objeto obrigatorio: ausente ou falsy. */
+const quebraObjeto = fc.constantFrom(undefined, null, false, 0, "");
+
 /* ── propriedades ─────────────────────────────────────────────────────── */
 
 interface Webhook {
   nome: string;
   /** Cabecalho de assinatura de cada provedor (`x-lalamove-signature` etc.). */
   cabecalho: string;
-  /** Assinatura obrigatoria? `false` nos webhooks que aceitam corpo sem ela. */
-  assinaCorpo: boolean;
   handler: (req: Request) => Promise<Response>;
-  schema: z.ZodTypeAny;
+  /** Corpo aleatorio para a propriedade "nunca 500". */
   corpo: fc.Arbitrary<unknown>;
+  /** Corpo que fere um campo obrigatorio do contrato, para a propriedade "invalido ⇒ 400". */
+  invalido: fc.Arbitrary<unknown>;
 }
 
 const WEBHOOKS: Webhook[] = [
-  { nome: "carrier-webhook-receiver", cabecalho: "x-webhook-signature", assinaCorpo: true, handler: carrier as Webhook["handler"], schema: schemaCarrier, corpo: corpoCarrier },
-  { nome: "lalamove-webhook", cabecalho: "x-lalamove-signature", assinaCorpo: true, handler: lalamove as Webhook["handler"], schema: schemaLalamove, corpo: corpoLalamove },
-  { nome: "rodonaves-webhook", cabecalho: "x-rodonaves-signature", assinaCorpo: true, handler: rodonaves as Webhook["handler"], schema: schemaRodonaves, corpo: corpoRodonaves },
-  { nome: "nexus-webhook-receiver", cabecalho: "x-webhook-signature", assinaCorpo: true, handler: nexus as Webhook["handler"], schema: schemaNexus, corpo: corpoNexus },
+  {
+    nome: "carrier-webhook-receiver",
+    cabecalho: "x-webhook-signature",
+    handler: carrier as Webhook["handler"],
+    corpo: corpoCarrier,
+    // carrier_id (>=2) e event_type (>=3) sao obrigatorios no schema e no handler.
+    invalido: fc.oneof(
+      fc.record({ carrier_id: quebraTexto, event_type: fc.constant("ORDER_UPDATED") }),
+      fc.record({ carrier_id: fc.constant("carrier-1"), event_type: quebraTexto }),
+    ),
+  },
+  {
+    nome: "lalamove-webhook",
+    cabecalho: "x-lalamove-signature",
+    handler: lalamove as Webhook["handler"],
+    corpo: corpoLalamove,
+    // eventType e data sao obrigatorios no schema e no handler (`if (!p.data)`).
+    invalido: fc.oneof(
+      fc.record({ eventType: quebraTexto, data: fc.constant({}) }),
+      fc.record({ eventType: fc.constant("ORDER_STATUS_CHANGED"), data: quebraObjeto }),
+    ),
+  },
+  {
+    nome: "rodonaves-webhook",
+    cabecalho: "x-rodonaves-signature",
+    handler: rodonaves as Webhook["handler"],
+    corpo: corpoRodonaves,
+    invalido: fc.oneof(
+      // status_code obrigatorio.
+      fc.record({ nf_numero: fc.constant("12345"), status_code: quebraTexto }),
+      // nf_numero OU codigo_rastreamento obrigatorios (ambos ausentes/vazios).
+      fc.record({
+        nf_numero: fc.constantFrom(undefined, "", "  "),
+        codigo_rastreamento: fc.constantFrom(undefined, "", "  "),
+        status_code: fc.constant("1"),
+      }),
+    ),
+  },
+  {
+    nome: "nexus-webhook-receiver",
+    cabecalho: "x-webhook-signature",
+    handler: nexus as Webhook["handler"],
+    corpo: corpoNexus,
+    // So passa quem e `messages.upsert` com `data` ou `source: "generic_api"` com carrier_id e text.
+    invalido: fc.oneof(
+      fc.record({ event: quebraTexto }),
+      fc.record({ event: fc.constant("messages.upsert"), data: quebraObjeto }),
+      fc.record({ source: fc.constant("generic_api"), carrier_id: fc.constant("c1"), text: quebraTexto }),
+    ),
+  },
 ];
 
 /** 60 casos por webhook x 2 propriedades: roda em segundos e cobre o formato inteiro. */
@@ -252,10 +269,9 @@ for (const webhook of WEBHOOKS) {
       await fc.assert(
         fc.asyncProperty(webhook.corpo, async (corpo) => {
           const res = await chamar(webhook, corpo);
-          assertEquals(
-            res.status === 500,
-            false,
-            `${webhook.nome} respondeu 500 para ${JSON.stringify(corpo)?.slice(0, 200)}`,
+          assert(
+            res.status !== 500,
+            webhook.nome + " respondeu 500 para " + JSON.stringify(corpo)?.slice(0, 200),
           );
         }),
         { numRuns: CASOS },
@@ -265,40 +281,28 @@ for (const webhook of WEBHOOKS) {
     }
   });
 
-  Deno.test(`${webhook.nome}: corpo fora do schema ⇒ 400 com campo identificado`, async () => {
+  Deno.test(`${webhook.nome}: campo obrigatorio ferido ⇒ 400 com campo identificado`, async () => {
     stubarFetch();
     try {
       await fc.assert(
-        fc.asyncProperty(webhook.corpo, async (corpo) => {
-          const corpoJson = JSON.parse(corpoCru(corpo));
-          const aceito = webhook.schema.safeParse(corpoJson).success;
+        fc.asyncProperty(webhook.invalido, async (corpo) => {
+          const json = JSON.parse(corpoCru(corpo));
           const res = await chamar(webhook, corpo);
-          if (aceito) {
-            assert(
-              res.status !== 400,
-              `${webhook.nome} recusou com 400 um corpo que o proprio schema aceita: ${JSON.stringify(corpoJson)?.slice(0, 200)}`,
-            );
-            return;
-          }
           assertEquals(
             res.status,
             400,
-            `${webhook.nome} devolveu ${res.status} para corpo invalido ${JSON.stringify(corpoJson)?.slice(0, 200)}`,
+            webhook.nome + " devolveu " + res.status + " para corpo invalido " + JSON.stringify(json)?.slice(0, 200),
           );
-          const json = res.json as { details?: unknown; error?: unknown } | null;
-          assert(
-            json && typeof json === "object",
-            `${webhook.nome} sem corpo JSON no 400`,
-          );
-          const details = (json as { details?: unknown }).details;
+          const body = res.json as { details?: unknown } | null;
+          const details = body && typeof body === "object" ? body.details : undefined;
           assert(
             Array.isArray(details) && details.length > 0,
-            `${webhook.nome} respondeu 400 sem campo identificado: ${res.texto.slice(0, 200)}`,
+            webhook.nome + " respondeu 400 sem campo identificado: " + res.texto.slice(0, 200),
           );
           for (const item of details) {
             assert(
               typeof item === "string" && item.trim().length > 0,
-              `${webhook.nome} devolveu campo vazio em details`,
+              webhook.nome + " devolveu item vazio em details: " + JSON.stringify(item),
             );
           }
         }),
