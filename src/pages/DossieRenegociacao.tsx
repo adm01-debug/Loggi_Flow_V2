@@ -56,7 +56,7 @@ export default function DossieRenegociacao() {
     };
   }, [dossie]);
 
-  const exportar = () => {
+  const exportar = async () => {
     const linhas = dossie.map((d) => ({
       Transportadora: d.transportadora_nome,
       Entregas: d.entregas,
@@ -67,7 +67,7 @@ export default function DossieRenegociacao() {
       Concentracao: pct(d.concentracao_pct),
       UFs: d.ufs.join(", "),
     }));
-    exportToPDF(
+    await exportToPDF(
       linhas,
       [
         "Transportadora",

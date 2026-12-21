@@ -1,4 +1,3 @@
-import * as XLSX from "xlsx";
 import { z } from "zod";
 import { ImportResult } from "./csvImporter";
 import { assertSpreadsheetFile } from "./fileSignature";
@@ -9,6 +8,7 @@ export async function importExcel<T>(
   sheetName?: string,
 ): Promise<ImportResult<T>> {
   await assertSpreadsheetFile(file);
+  const XLSX = await import("xlsx");
 
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -56,11 +56,12 @@ export async function importExcel<T>(
   });
 }
 
-export function exportToExcel<T extends Record<string, unknown>>(
+export async function exportToExcel<T extends Record<string, unknown>>(
   data: T[],
   filename: string,
   sheetName = "Sheet1",
 ) {
+  const XLSX = await import("xlsx");
   const worksheet = XLSX.utils.json_to_sheet(data);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
@@ -69,6 +70,7 @@ export function exportToExcel<T extends Record<string, unknown>>(
 
 export async function getSheetNames(file: File): Promise<string[]> {
   await assertSpreadsheetFile(file);
+  const XLSX = await import("xlsx");
 
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

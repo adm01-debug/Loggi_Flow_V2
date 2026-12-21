@@ -319,6 +319,9 @@ describe("PickupDetailsDialog — ações de contato e manifesto", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /Gerar\s+Manifesto_PDF/ }),
     );
+    await waitFor(() =>
+      expect(mocks.pdf.autoTable).toHaveBeenCalledTimes(1),
+    );
 
     expect(mocks.playSuccess).toHaveBeenCalledTimes(1);
     expect(mocks.pdf.autoTable).toHaveBeenCalledTimes(1);

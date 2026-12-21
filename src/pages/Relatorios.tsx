@@ -383,12 +383,12 @@ export default function Relatorios() {
           </Button>
           <Button
             className="gap-2 shadow-lg shadow-primary/20"
-            onClick={() => {
+            onClick={async () => {
               if (performanceMetrics.length === 0) {
                 toast.error("Sem dados de performance para exportar");
                 return;
               }
-              exportToPDF(performanceMetrics, {
+              await exportToPDF(performanceMetrics, {
                 filename: "relatorio_performance",
                 title: "Relatório de Performance e SLA Logístico",
                 subtitle: `Período de Análise: ${period} - Gerado em ${format(new Date(), "dd/MM/yyyy HH:mm")}`,
