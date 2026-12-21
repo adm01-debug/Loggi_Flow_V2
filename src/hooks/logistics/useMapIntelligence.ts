@@ -102,6 +102,7 @@ export function useMapIntelligence() {
     queryKey: ["map-intelligence"],
     staleTime: 60_000,
     refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
     queryFn: async () => {
       const t0 = performance.now();
       const desde = new Date(Date.now() - JANELA_DIAS * DIA_MS).toISOString();

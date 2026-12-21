@@ -34,5 +34,6 @@ export function useGlobalHealthScore() {
     },
     staleTime: 60_000,
     refetchInterval: 5 * 60_000,
+    refetchIntervalInBackground: false,
   });
 }

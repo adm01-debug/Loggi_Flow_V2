@@ -29,7 +29,7 @@ export function useLongRunningQueries(minSeconds = 30, limit = 50) {
       return (data ?? []) as unknown as LongRunningQuery[];
     },
     staleTime: 5 * 1000,
-    refetchInterval: 10 * 1000,
+    refetchInterval: 30 * 1000,
     refetchIntervalInBackground: false,
   });
 }

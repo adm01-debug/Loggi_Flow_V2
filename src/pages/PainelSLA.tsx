@@ -150,6 +150,7 @@ export default function PainelSLA() {
     },
     enabled: !!user?.id,
     refetchInterval: 5 * 60 * 1000,
+    refetchIntervalInBackground: false,
   });
 
   const {
@@ -176,6 +177,7 @@ export default function PainelSLA() {
     },
     enabled: !!user?.id,
     refetchInterval: 5 * 60 * 1000,
+    refetchIntervalInBackground: false,
   });
 
   const items: SLAItem[] = useMemo(() => {

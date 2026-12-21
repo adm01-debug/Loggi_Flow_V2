@@ -46,7 +46,7 @@ export function useRateLimitLogs() {
       return data as RateLimitLog[];
     },
     enabled: isAdmin,
-    refetchInterval: 15000,
+    refetchInterval: 60000,
     refetchIntervalInBackground: false, // Poll every 15s (table removed from Realtime publication for security)
   });
 

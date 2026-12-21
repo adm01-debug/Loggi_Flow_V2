@@ -88,6 +88,7 @@ export function OperationalPulse() {
       return data || [];
     },
     refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 
   const { data: recentOccurrences } = useQuery({
@@ -101,6 +102,7 @@ export function OperationalPulse() {
       return data || [];
     },
     refetchInterval: 30000,
+    refetchIntervalInBackground: false,
   });
 
   // Deriva dos dados reais (antes era copiado para estado dentro de um efeito).

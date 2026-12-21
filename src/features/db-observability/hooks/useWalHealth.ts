@@ -22,5 +22,6 @@ export function useWalHealth() {
     },
     staleTime: 60_000,
     refetchInterval: 5 * 60_000,
+    refetchIntervalInBackground: false,
   });
 }

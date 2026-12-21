@@ -49,6 +49,7 @@ export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
     },
     enabled: !!user?.id,
     refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
+    refetchIntervalInBackground: false,
   });
 
   const alerts = useMemo((): SLAAlertItem[] => {

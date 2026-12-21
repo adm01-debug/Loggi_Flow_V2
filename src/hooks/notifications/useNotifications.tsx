@@ -42,6 +42,7 @@ export function useNotifications() {
     enabled: !!user?.id,
     staleTime: QUERY_STALE_TIME.DYNAMIC,
     refetchInterval: QUERY_REFETCH_INTERVAL.NOTIFICATIONS,
+    refetchIntervalInBackground: false,
   });
 
   // Mark as read mutation
