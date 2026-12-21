@@ -69,7 +69,9 @@ export function BulkActions({
   actions,
   className,
 }: BulkActionsProps) {
-  const [pendingAction, setPendingAction] = React.useState<BulkAction | null>(null);
+  const [pendingAction, setPendingAction] = React.useState<BulkAction | null>(
+    null,
+  );
 
   if (selectedIds.length === 0) return null;
 
@@ -81,12 +83,17 @@ export function BulkActions({
     }
   };
 
-  const confirmTitle = pendingAction?.confirmTitle ?? `${pendingAction?.label ?? ""}?`;
+  const confirmTitle =
+    pendingAction?.confirmTitle ?? `${pendingAction?.label ?? ""}?`;
 
   const resolveDescription = (action: BulkAction | null): string => {
     if (!action) return "";
-    if (typeof action.confirmDescription === "function") return action.confirmDescription(selectedIds.length);
-    return action.confirmDescription ?? `Confirma a ação em ${selectedIds.length} item(s)? Esta operação não pode ser desfeita.`;
+    if (typeof action.confirmDescription === "function")
+      return action.confirmDescription(selectedIds.length);
+    return (
+      action.confirmDescription ??
+      `Confirma a ação em ${selectedIds.length} item(s)? Esta operação não pode ser desfeita.`
+    );
   };
   const confirmDescription = resolveDescription(pendingAction);
 
@@ -99,101 +106,104 @@ export function BulkActions({
 
   return (
     <>
-    <ConfirmDialog
-      open={pendingAction !== null}
-      onOpenChange={(open) => { if (!open) setPendingAction(null); }}
-      title={confirmTitle}
-      description={confirmDescription}
-      confirmText={confirmText}
-      type="danger"
-      requireTyping={pendingAction?.confirmTyping}
-      onConfirm={() => {
-        pendingAction?.onClick(selectedIds);
-        setPendingAction(null);
-      }}
-    />
-    <div
-      className={cn(
-        "flex items-center gap-4 p-4 bg-primary/5 border rounded-lg",
-        className,
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <CheckCircle2 className="h-5 w-5 text-primary" />
-        <span className="font-medium text-sm">
-          {selectedIds.length} de {totalCount} selecionado(s)
-        </span>
-        {resumoDaSelecao(selectedLabels)}
-      </div>
+      <ConfirmDialog
+        open={pendingAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingAction(null);
+        }}
+        title={confirmTitle}
+        description={confirmDescription}
+        confirmText={confirmText}
+        type="danger"
+        requireTyping={pendingAction?.confirmTyping}
+        onConfirm={() => {
+          pendingAction?.onClick(selectedIds);
+          setPendingAction(null);
+        }}
+      />
+      <div
+        className={cn(
+          "flex items-center gap-4 p-4 bg-primary/5 border rounded-lg",
+          className,
+        )}
+      >
+        <div className="flex items-center gap-2">
+          <CheckCircle2 className="h-5 w-5 text-primary" />
+          <span className="font-medium text-sm">
+            {selectedIds.length} de {totalCount} selecionado(s)
+          </span>
+          {resumoDaSelecao(selectedLabels)}
+        </div>
 
-      <div className="flex items-center gap-2 ml-auto">
-        {onSelectAll && selectedIds.length < totalCount && (
+        <div className="flex items-center gap-2 ml-auto">
+          {onSelectAll && selectedIds.length < totalCount && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onSelectAll}
+              className="text-xs"
+            >
+              Selecionar todos
+            </Button>
+          )}
+
+          {actions.length <= 3 ? (
+            actions.map((action) => (
+              <Button
+                key={action.id}
+                variant={
+                  action.variant === "destructive" ? "destructive" : "outline"
+                }
+                size="sm"
+                onClick={() => handleActionClick(action)}
+                className="text-xs h-8"
+              >
+                {action.icon && <action.icon className="h-3.5 w-3.5 mr-1.5" />}
+                {action.label}
+              </Button>
+            ))
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="text-xs h-8">
+                  Ações
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {actions.map((action, index) => (
+                  <React.Fragment key={action.id}>
+                    {action.variant === "destructive" && index > 0 && (
+                      <DropdownMenuSeparator />
+                    )}
+                    <DropdownMenuItem
+                      onClick={() => handleActionClick(action)}
+                      className={cn(
+                        "text-xs",
+                        action.variant === "destructive" && "text-destructive",
+                      )}
+                    >
+                      {action.icon && (
+                        <action.icon className="h-3.5 w-3.5 mr-1.5" />
+                      )}
+                      {action.label}
+                    </DropdownMenuItem>
+                  </React.Fragment>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+
           <Button
             variant="ghost"
-            size="sm"
-            onClick={onSelectAll}
-            className="text-xs"
+            size="icon"
+            onClick={onClearSelection}
+            className="h-8 w-8"
+            aria-label="Limpar seleção"
           >
-            Selecionar todos
+            <X className="h-4 w-4" aria-hidden="true" />
           </Button>
-        )}
-
-        {actions.length <= 3 ? (
-          actions.map((action) => (
-            <Button
-              key={action.id}
-              variant={
-                action.variant === "destructive" ? "destructive" : "outline"
-              }
-              size="sm"
-              onClick={() => handleActionClick(action)}
-              className="text-xs h-8"
-            >
-              {action.icon && <action.icon className="h-3.5 w-3.5 mr-1.5" />}
-              {action.label}
-            </Button>
-          ))
-        ) : (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="text-xs h-8">
-                Ações
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {actions.map((action, index) => (
-                <React.Fragment key={action.id}>
-                  {action.variant === "destructive" && index > 0 && (
-                    <DropdownMenuSeparator />
-                  )}
-                  <DropdownMenuItem
-                    onClick={() => handleActionClick(action)}
-                    className={cn(
-                      "text-xs",
-                      action.variant === "destructive" && "text-destructive",
-                    )}
-                  >
-                    {action.icon && (
-                      <action.icon className="h-3.5 w-3.5 mr-1.5" />
-                    )}
-                    {action.label}
-                  </DropdownMenuItem>
-                </React.Fragment>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onClearSelection}
-          className="h-8 w-8"
-        >
-          <X className="h-4 w-4" />
-        </Button>
+        </div>
       </div>
-    </div>
     </>
   );
 }
