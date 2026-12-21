@@ -69,7 +69,7 @@ export function ConfigurarMfaDialog({
 
           {qrCode && (
             <div className="flex justify-center p-4 bg-white rounded-lg">
-              <img src={qrCode} alt="QR Code para 2FA" className="w-48 h-48" />
+              <img src={qrCode} alt="QR Code para 2FA" width={192} height={192} className="w-48 h-48" />
             </div>
           )}
 

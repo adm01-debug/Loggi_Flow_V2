@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
@@ -7,10 +6,20 @@ import { log } from "../_shared/logger.ts";
  * Global Health Check Edge Function
  * Performs deep health inspection of database, auth and external connectivity.
  */
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
+  }
+  // Etapa 071: leitura pura. Sem isto, `DELETE /health` tambem respondia 200.
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return new Response(
+      JSON.stringify({ error: "METHOD_NOT_ALLOWED" }),
+      {
+        status: 405,
+        headers: { ...headers, "Content-Type": "application/json", Allow: "GET, HEAD, OPTIONS" },
+      },
+    );
   }
 
   const startTime = Date.now();
@@ -97,4 +106,6 @@ serve(async (req) => {
       },
     );
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

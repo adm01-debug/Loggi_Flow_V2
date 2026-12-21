@@ -122,6 +122,7 @@ import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
+import { descreverFalha } from "@/lib/mensagensErro";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type EntregaStatus =
@@ -635,7 +636,8 @@ export default function Envios() {
       setSel(null);
       toast.success("Excluído!");
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "excluir o envio")),
+});
 
   // Baixa em lote tambem pede quem recebeu: `camposBaixaEntrega` lanca se o
   // nome faltar, entao o lote nunca grava `entregue` sem recebedor.

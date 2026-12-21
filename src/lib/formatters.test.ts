@@ -17,6 +17,7 @@ import {
   formatRelativeTime,
   parseLocaleNumber,
   slugify,
+  todayISO,
   truncate,
 } from "./formatters";
 
@@ -367,5 +368,23 @@ describe("parseLocaleNumber: entrada que sobra so com sinal", () => {
   it("devolve nulo quando sobra apenas pontuacao", () => {
     expect(parseLocaleNumber("-")).toBeNull();
     expect(parseLocaleNumber("R$ ,")).toBeNull();
+  });
+});
+
+describe("todayISO", () => {
+  it("as 22h em Brasilia ainda e o dia de hoje, nao o dia seguinte em UTC", () => {
+    expect(todayISO("America/Sao_Paulo", new Date("2026-12-22T01:00:00Z"))).toBe("2026-12-21");
+  });
+
+  it("as 23h59 em Brasilia ainda e o mesmo dia", () => {
+    expect(todayISO("America/Sao_Paulo", new Date("2026-12-22T02:59:59Z"))).toBe("2026-12-21");
+  });
+
+  it("a meia-noite em Brasilia vira o dia", () => {
+    expect(todayISO("America/Sao_Paulo", new Date("2026-12-22T03:00:00Z"))).toBe("2026-12-22");
+  });
+
+  it("o fuso padrao e Brasilia", () => {
+    expect(todayISO(undefined, new Date("2026-12-22T01:00:00Z"))).toBe("2026-12-21");
   });
 });

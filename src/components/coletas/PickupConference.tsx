@@ -3,16 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  Package,
-  AlertTriangle,
-  Loader2,
-  Weight,
-  Camera,
-  ShieldCheck,
-  Zap,
-  FileText,
-} from "lucide-react";
+import { Package, AlertTriangle, Loader2, Weight, Camera, ShieldCheck, Zap, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";

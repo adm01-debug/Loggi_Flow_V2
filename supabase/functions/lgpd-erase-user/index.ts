@@ -1,19 +1,49 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { log } from "../_shared/logger.ts";
 
-serve(async (req) => {
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type ResultadoEliminacao =
+  | { ok: true; userId: string }
+  | { ok: false; campo: string; codigo: string; erro: string };
+
+/**
+ * `confirm` é literal `true`: string `"true"`, `1` ou `"sim"` NÃO valem. O
+ * objetivo é que a chamada errada — copiar o corpo de outro lugar, script que
+ * monta JSON por concatenação — pare antes de apagar o perfil de alguém.
+ */
+export function validarEliminacao(bruto: unknown): ResultadoEliminacao {
+  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
+    return { ok: false, campo: "body", codigo: "invalid_type", erro: "corpo precisa ser um objeto JSON" };
+  }
+  const corpo = bruto as Record<string, unknown>;
+
+  if (typeof corpo.userId !== "string" || !UUID_PATTERN.test(corpo.userId)) {
+    return { ok: false, campo: "userId", codigo: "invalid_uuid", erro: "userId precisa ser uuid" };
+  }
+  if (corpo.confirm !== true) {
+    return {
+      ok: false,
+      campo: "confirm",
+      codigo: "invalid_literal",
+      erro: "confirm precisa ser o booleano true",
+    };
+  }
+  return { ok: true, userId: corpo.userId };
+}
+export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   try {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
     // Verify caller is authenticated and has admin role
@@ -53,14 +83,26 @@ serve(async (req) => {
       );
     }
 
-    const { userId } = await req.json();
-
-    if (!userId) {
-      return new Response(JSON.stringify({ error: "User ID is required" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 400,
-      });
+    // Etapa 072: apagar dado do titular não tem desfazer. Antes, qualquer texto
+    // "verdadeiro" em `userId` seguia adiante; e um corpo errado apagava o
+    // perfil e só depois estourava. Agora exige uuid **e** `confirm: true`
+    // — a confirmação explícita que a ficha pede, para nunca ser acidente.
+    const bruto: unknown = await req.json().catch(() => null);
+    const validado = validarEliminacao(bruto);
+    if (!validado.ok) {
+      return new Response(
+        JSON.stringify({
+          code: "VALIDATION_FAILED",
+          message: validado.erro,
+          fields: [{ path: validado.campo, code: validado.codigo, message: validado.erro }],
+        }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 422,
+        },
+      );
     }
+    const userId = validado.userId;
 
     // 1. Apagar dados PII
     const { error: profileError } = await supabaseClient
@@ -133,4 +175,6 @@ serve(async (req) => {
     // O erro do Postgres já foi registrado no passo correspondente; aqui só sai a resposta genérica.
     return internalErrorResponse(error, corsHeaders, "lgpd-erase-user");
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

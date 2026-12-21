@@ -18,14 +18,18 @@ const FUNCOES: Record<string, number> = {
   // nova valida.
   "whatsapp-notification": 34, // +1: o 409 `mensagem_ao_cliente_desligada` (aviso ao cliente fechado ate o contrato) / +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166) / +1: canal interno send_internal_alert (503 sem destino configurado)
   "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
-  "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
+  // +1: o 422 da entrada validada (etapa 067/102)
+  "new-device-alert": 6, // +1: o 429 do rate limit (07-09)
   "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
-  "validate-login": 8,
+  // +2: o 405 de metodo e o 400 de JSON ilegivel vem antes do cliente (07-06)
+  "validate-login": 10,
   // -1: o 500 virou `internalErrorResponse` (grupo A, achado 4), que monta a
   // resposta dentro de _shared/httpError.ts; o 400 agora cobre email e success.
   "log-login-attempt": 4, // +1: o 429 do rate limit (07-09)
-  "log-security-event": 6,
-  "check-password-breach": 6, // +1: o 429 do rate limit (07-09)
+  // +1: o 422 da entrada validada (etapa 067)
+  "log-security-event": 7,
+  // +2: o 405 de metodo e o 400 de JSON ilegivel (ficha 07-06)
+  "check-password-breach": 8, // +1: o 429 do rate limit (07-09)
   "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)
@@ -54,8 +58,10 @@ describe("onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao", () => {
       });
 
       it("usa o helper compartilhado, nao a constante estatica", () => {
-        expect(src).toContain(
-          'import { getCorsHeaders } from "../_shared/cors.ts";',
+        // send-password-reset tambem importa `allowedOrigins` (o link de reset
+        // deixou de ser montado com o Origin que o cliente mandou — ficha 066).
+        expect(src).toMatch(
+          /import \{[^}]*\bgetCorsHeaders\b[^}]*\} from "\.\.\/_shared\/cors\.ts";/,
         );
         expect(src).toContain("const headers = getCorsHeaders(req);");
         expect(src).not.toMatch(/\bcorsHeaders\b/);
@@ -82,7 +88,9 @@ describe("onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao", () => {
       const i = src.indexOf("OPTIONS");
       expect(i, fn).toBeGreaterThan(-1);
       const trecho = src.slice(i, i + 160);
-      expect(trecho, fn).toMatch(/new Response\(.*\{ headers \}/);
+      // Desde a etapa 053 o preflight responde 204 sem corpo; os cabecalhos
+      // resolvidos continuam nele (`{ status: 204, headers }`).
+      expect(trecho, fn).toMatch(/new Response\(\s*null,\s*\{\s*status: 204,\s*headers\s*\}\)/);
       expect(trecho, fn).not.toContain("...headers");
     }
   });

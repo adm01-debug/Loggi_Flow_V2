@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
@@ -57,7 +56,7 @@ interface CarrierStat {
 export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   try {
@@ -80,7 +79,7 @@ export const handler = async (req: Request) => {
     const auth = await requireUser(req);
     if (!auth.ok) {
       return new Response(
-        JSON.stringify({ success: false, message: "Não autorizado." }),
+        JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Não autorizado." }),
         {
           status: auth.status,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -332,4 +331,6 @@ ${linhasPerformance || "      • sem dado de performance disponivel"}
   }
 };
 
-serve(handler);
+handler;
+
+if (import.meta.main) Deno.serve(handler);

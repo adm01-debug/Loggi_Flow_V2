@@ -4,6 +4,7 @@ import { Json, TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface CotacaoMulticanal {
   id: string;
@@ -117,6 +118,7 @@ export const useCotacoesMulticanal = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["cotacoes-multicanal"] });
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "criar a cotação")),
   });
 
   const updateCotacao = useMutation({
@@ -156,6 +158,7 @@ export const useCotacoesMulticanal = () => {
       queryClient.invalidateQueries({ queryKey: ["cotacoes-multicanal"] });
       toast.success("Cotação atualizada!");
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "atualizar a cotação")),
   });
 
   const selectCotacao = useMutation({
@@ -175,6 +178,7 @@ export const useCotacoesMulticanal = () => {
       queryClient.invalidateQueries({ queryKey: ["cotacoes-multicanal"] });
       toast.success("Cotação selecionada!");
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "selecionar a cotação")),
   });
 
   // Derived stats

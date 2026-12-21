@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
@@ -63,11 +62,25 @@ async function getCountryFromIP(ip: string): Promise<GeoLocation | null> {
   }
 }
 
-serve(async (req: Request) => {
+export const handler = async (req: Request) => {
   const headers = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
+  }
+
+  // Ficha 07-06: metodo e corpo vem antes de qualquer cliente. Antes, um PUT
+  // caia no `req.json()` vazio e a mensagem do parser ia para o cliente como
+  // 500 — vazamento e status errado.
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "METHOD_NOT_ALLOWED" }), {
+      status: 405,
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+        Allow: "POST, OPTIONS",
+      },
+    });
   }
 
   try {
@@ -348,15 +361,24 @@ serve(async (req: Request) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Unknown error";
+    // Corpo ilegivel e erro do cliente (400), nao falha do servidor. O texto do
+    // parser fica no log: para o cliente vai so o codigo.
+    if (error instanceof SyntaxError) {
+      log.warn("validate-login: corpo JSON invalido");
+      return new Response(JSON.stringify({ error: "INVALID_JSON" }), {
+        status: 400,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
     log.error("Unexpected error:", { error: String(error) });
-    return new Response(JSON.stringify({ error: errorMessage }), {
+    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
       headers: { ...headers, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);
 
 // Helper function to match IP addresses with patterns
 function matchIP(ip: string, pattern: string): boolean {

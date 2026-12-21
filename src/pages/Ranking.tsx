@@ -284,6 +284,9 @@ export default function Ranking() {
                 <img
                   src={currentUserRank.avatar}
                   alt={`Avatar de ${currentUserRank.name}`}
+                  loading="lazy"
+                  width={48}
+                  height={48}
                   className="w-12 h-12 rounded-full object-cover"
                 />
               ) : (
@@ -427,6 +430,9 @@ export default function Ranking() {
                   <img
                     src={rankUser.avatar}
                     alt={`Avatar de ${rankUser.name}`}
+                    loading="lazy"
+                    width={40}
+                    height={40}
                     className="w-10 h-10 rounded-full object-cover"
                   />
                 ) : (

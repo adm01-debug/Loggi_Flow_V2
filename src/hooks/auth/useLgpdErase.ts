@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 /**
  * Direito ao esquecimento (LGPD, art. 18, VI).
@@ -22,7 +24,10 @@ export function useLgpdErase() {
       const { data, error } = await supabase.functions.invoke(
         "lgpd-erase-user",
         {
-          body: { userId },
+          // Etapa 072: a edge passou a exigir `confirm: true` — confirmação
+          // explícita no próprio corpo, para que um script que monte o JSON
+          // errado não apague o titular por acidente.
+          body: { userId, confirm: true },
           headers: session?.access_token
             ? { Authorization: `Bearer ${session.access_token}` }
             : undefined,
@@ -34,5 +39,6 @@ export function useLgpdErase() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users-with-roles"] });
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "apagar os dados do titular")),
   });
 }

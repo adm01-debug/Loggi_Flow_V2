@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
@@ -98,10 +97,10 @@ function montarHtml(dados: CotacaoEmailRequest): string {
 <p>Favor responder este e-mail com o valor e prazo de entrega.</p>`;
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   try {
@@ -169,4 +168,6 @@ serve(async (req) => {
     }
     return internalErrorResponse(error, headers, "send-cotacao-email");
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

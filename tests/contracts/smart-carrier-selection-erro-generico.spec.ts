@@ -8,15 +8,24 @@ const EDGE = join(
 );
 const src = readFileSync(EDGE, "utf8");
 
-function entre(inicio: string, fim: string): string {
+// `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
+// termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
+function entre(inicio: string, fim: string | RegExp): string {
   const i = src.indexOf(inicio);
   expect(i).toBeGreaterThan(-1);
-  const j = src.indexOf(fim, i);
+  let j = -1;
+  if (typeof fim === "string") {
+    j = src.indexOf(fim, i);
+  } else {
+    const re = new RegExp(fim.source, "gm");
+    re.lastIndex = i;
+    j = re.exec(src)?.index ?? -1;
+  }
   expect(j).toBeGreaterThan(i);
   return src.slice(i, j);
 }
 
-const blocoCatch = entre("  } catch (error) {", "\n});");
+const blocoCatch = entre("  } catch (error) {", /^\};?$/m);
 
 describe("smart-carrier-selection: erro generico na resposta da cotacao", () => {
   it("a resposta de erro nao carrega a mensagem interna", () => {

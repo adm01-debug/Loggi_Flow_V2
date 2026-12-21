@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { todayISO } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -39,7 +40,7 @@ export function FreteSobreNfPanel() {
         "Pior percentual": `${m.pior_percentual.toFixed(1)}%`,
       })),
       ["Mes", "Ocorrencias", "Criticos", "Pior percentual"],
-      `frete-sobre-nf-${new Date().toISOString().slice(0, 10)}`,
+      `frete-sobre-nf-${todayISO()}`,
     );
   };
 

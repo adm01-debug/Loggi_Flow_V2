@@ -5,7 +5,6 @@ import {
   type Destino,
 } from "../_shared/zappMensagens.ts";
 import { destinosInternos } from "../_shared/zappAvisoInterno.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -78,10 +77,10 @@ interface WhatsAppRequest {
   variables?: Record<string, string>;
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Autenticacao obrigatoria, e ANTES do rate limit: o limitador escreve em
@@ -699,14 +698,17 @@ serve(async (req) => {
         break;
       }
 
+      // Etapa 048: acao fora da lista e erro do cliente no campo `action`,
+      // entao 422 — o front usa `fields` para levar o foco ao campo errado.
       default:
         return new Response(
           JSON.stringify({
             success: false,
             error: `Unknown action: ${body.action}`,
+            fields: [{ path: "action", message: "acao nao suportada" }],
           }),
           {
-            status: 400,
+            status: 422,
             headers: { ...headers, "Content-Type": "application/json" },
           },
         );
@@ -942,7 +944,9 @@ serve(async (req) => {
       },
     );
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);
 
 function normalizePhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");

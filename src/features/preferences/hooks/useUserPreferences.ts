@@ -7,6 +7,8 @@ import type { Json } from "@/integrations/supabase/types";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { UserPreferences, AccessibilitySettings } from "../types";
 import { densityCssVars } from "../densityTokens";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 const PREFERENCES_STORAGE_KEY = "logiflow-user-prefs";
 
@@ -106,7 +108,8 @@ export function useUserPreferences() {
     onSuccess: (_data, proximas) => {
       queryClient.setQueryData(["user-ui-preferences", user?.id], proximas);
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar as preferências")),
+});
 
   const persistir = useCallback(
     (proximas: UserPreferences) => {

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { todayISO } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -144,7 +145,7 @@ export function RTELoteCotacao() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `cotacoes-lote-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `cotacoes-lote-${todayISO()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }, [resultados]);

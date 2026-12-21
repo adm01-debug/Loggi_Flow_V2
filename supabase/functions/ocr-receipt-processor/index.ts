@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { validateContract } from "../_shared/contract-validator.ts";
 import {
@@ -10,10 +9,10 @@ import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Ficha 07-06: sem isto, a chave publica (anon) bastava para gastar OCR.
@@ -108,4 +107,6 @@ serve(async (req) => {
       status: 400,
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);
