@@ -1,5 +1,21 @@
 import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { useTelemetry } from "@/hooks/analytics/useTelemetry";
+import { registrarWebVital } from "@/lib/webVitalsMonitor";
+
+/**
+ * Etapa 175: a metrica mais recente de cada tipo por rota. O `performance_lcp`
+ * so era registrado uma vez (o LCP e unico no carregamento); o `performance_inp`
+ * so quando passava de 200 ms. Sem esta linha, rota rapida nao tinha numero
+ * nenhum para o painel mostrar.
+ */
+function registrarNoMonitor(
+  metric: "LCP" | "INP" | "CLS",
+  value: number,
+  rota: string,
+) {
+  registrarWebVital({ metric, value, rota, quando: Date.now() });
+}
 
 export function usePerformanceMonitor() {
   const { logTelemetry } = useTelemetry();
@@ -10,6 +26,15 @@ export function usePerformanceMonitor() {
     logRef.current = logTelemetry;
   }, [logTelemetry]);
 
+  // Etapa 175: o mesmo observer acompanha a sessao inteira; a rota e lida por
+  // ref para cada metrica cair na tela em que foi medida, sem reassinar os
+  // observers a cada navegacao.
+  const { pathname } = useLocation();
+  const rotaRef = useRef(pathname);
+  useEffect(() => {
+    rotaRef.current = pathname;
+  }, [pathname]);
+
   useEffect(() => {
     if (!("PerformanceObserver" in window)) return;
 
@@ -18,6 +43,7 @@ export function usePerformanceMonitor() {
       const entries = entryList.getEntries();
       const lastEntry = entries[entries.length - 1];
 
+      registrarNoMonitor("LCP", lastEntry.startTime, rotaRef.current);
       logRef.current({
         severity: "info",
         category: "performance_lcp",
@@ -49,6 +75,7 @@ export function usePerformanceMonitor() {
           },
         );
 
+      registrarNoMonitor("CLS", clsValue, rotaRef.current);
       if (clsValue > 0.1) {
         logRef.current({
           severity: "warning",
@@ -77,8 +104,11 @@ export function usePerformanceMonitor() {
         if (!evento.interactionId) return;
         const chave = String(evento.interactionId);
         if (interacoesRegistradas.has(chave)) return;
-        if (evento.duration < 200) return;
         interacoesRegistradas.add(chave);
+        // Etapa 175: o painel precisa da interacao mais lenta inclusive quando
+        // ela e boa (< 200 ms); o log continua so para o caso ruim.
+        registrarNoMonitor("INP", evento.duration, rotaRef.current);
+        if (evento.duration < 200) return;
         logRef.current({
           severity: "warning",
           category: "performance_inp",

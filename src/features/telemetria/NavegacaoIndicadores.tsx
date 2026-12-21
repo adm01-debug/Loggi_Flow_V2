@@ -21,6 +21,7 @@ import { LinhaDeBaseNavegacao } from "./LinhaDeBaseNavegacao";
 import { ComparacaoPorEtapa } from "./ComparacaoPorEtapa";
 import { useMarcosNavegacao } from "./useMarcosNavegacao";
 import { ComentariosConfusao } from "./ComentariosConfusao";
+import { WebVitalsPorRota } from "./WebVitalsPorRota";
 
 const DISPOSITIVOS: TipoDispositivo[] = ["celular", "computador"];
 
@@ -307,6 +308,8 @@ export function NavegacaoIndicadores() {
       <LinhaDeBaseNavegacao calc={calcAtual} />
 
       <ComparacaoPorEtapa eventos={eventos} marcos={marcos} />
+
+      <WebVitalsPorRota />
 
       <ComentariosConfusao />
 
