@@ -8,8 +8,9 @@
 -- nunca saia por falta de `supply_pedido_compra_id`.
 --
 -- O barramento ja existia (`eventos-inbox`, `loggi_processar_inbox`) e o
--- despachante so tinha ramo de resposta (nf.autorizada, romaneio.pronto). Esta
--- migration acrescenta os dois ramos de ENTRADA:
+-- despachante so tinha os ramos de resposta (nf.autorizada, romaneio.pronto,
+-- pedido.prazo_iniciado, compra.coleta_autorizada). Esta migration acrescenta
+-- os dois ramos de ENTRADA, preservando todos os anteriores:
 --
 --   pedido.aprovado@1     -> cria/atualiza a entrega (champions_pedido_id)
 --   compra.emitida@1/@2   -> cria a coleta (supply_pedido_compra_id)
@@ -36,6 +37,10 @@ BEGIN;
 -- -----------------------------------------------------------------------------
 -- 1. Cliente pelo evento: acha por CNPJ, cria se nao existir, enriquece o vazio.
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: roda no recebimento do evento (service_role, sem
+-- sessao de usuario) e precisa ler/escrever clientes, que o usuario comum so
+-- escreve por fluxo proprio com RLS. search_path vazio; EXECUTE revogado de
+-- public/anon/authenticated no fim do arquivo e dado so a service_role.
 create or replace function public.loggi_cliente_do_evento(
   p_nome text,
   p_cnpj text,
@@ -104,6 +109,10 @@ comment on function public.loggi_cliente_do_evento(text, text, text, text, text,
 -- -----------------------------------------------------------------------------
 -- 2. Fornecedor pelo evento (a coleta sai do fornecedor, nao do cliente).
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: roda no recebimento do evento (service_role, sem
+-- sessao de usuario) e precisa ler/escrever fornecedores, que o usuario comum so
+-- escreve por fluxo proprio com RLS. search_path vazio; EXECUTE revogado de
+-- public/anon/authenticated no fim do arquivo e dado so a service_role.
 create or replace function public.loggi_fornecedor_do_evento(
   p_nome text,
   p_cnpj text,
@@ -172,6 +181,11 @@ comment on function public.loggi_fornecedor_do_evento(text, text, text, text, te
 -- -----------------------------------------------------------------------------
 -- 3. Consumidor de pedido.aprovado@1 -> entrega.
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: chamado pelo despachante no recebimento do
+-- evento (service_role, sem sessao de usuario) e precisa ler evento_inbox e
+-- escrever entregas/clientes, que o usuario comum so escreve por fluxo proprio
+-- com RLS. search_path vazio; EXECUTE revogado de public/anon/authenticated no
+-- fim do arquivo e dado so a service_role.
 create or replace function public.loggi_criar_entrega_do_pedido(p_evento_id uuid)
 returns boolean
 language plpgsql
@@ -270,6 +284,11 @@ comment on function public.loggi_criar_entrega_do_pedido(uuid) is
 -- -----------------------------------------------------------------------------
 -- 4. Consumidor de compra.emitida@1/@2 -> coleta.
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: chamado pelo despachante no recebimento do
+-- evento (service_role, sem sessao de usuario) e precisa ler evento_inbox e
+-- escrever coletas/fornecedores, que o usuario comum so escreve por fluxo
+-- proprio com RLS. search_path vazio; EXECUTE revogado de
+-- public/anon/authenticated no fim do arquivo e dado so a service_role.
 create or replace function public.loggi_criar_coleta_da_compra(p_evento_id uuid)
 returns boolean
 language plpgsql
@@ -363,6 +382,11 @@ comment on function public.loggi_criar_coleta_da_compra(uuid) is
 -- -----------------------------------------------------------------------------
 -- 5. Despachante: dois ramos novos, na mesma copia fiel da funcao ao vivo.
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: mantido como ja estava na funcao ao vivo — o
+-- despachante roda no recebimento do evento (service_role, sem sessao de usuario)
+-- e precisa escrever em evento_inbox e nas tabelas de destino, que o usuario comum
+-- so escreve por fluxo proprio com RLS. search_path vazio. Esta migration nao muda
+-- o nivel de privilegio: so acrescenta dois ramos do if.
 create or replace function public.loggi_processar_inbox(p_evento_id uuid)
 returns boolean
 language plpgsql
@@ -383,6 +407,8 @@ begin
       v_ok := public.loggi_vincular_nf_autorizada(p_evento_id);
     elsif v_tipo like 'romaneio.pronto%' then
       v_ok := public.loggi_vincular_romaneio(p_evento_id);
+    elsif v_tipo like 'pedido.prazo_iniciado%' then
+      v_ok := public.loggi_aplicar_prazo_iniciado(p_evento_id);
     elsif v_tipo like 'pedido.aprovado%' then
       v_ok := public.loggi_criar_entrega_do_pedido(p_evento_id);
     elsif v_tipo like 'compra.emitida%' then
@@ -404,7 +430,7 @@ begin
 end;
 $$;
 comment on function public.loggi_processar_inbox(uuid) is
-  'Despacha um evento da malha para o consumidor certo: nf.autorizada, romaneio.pronto, compra.coleta_autorizada, pedido.aprovado (cria entrega) e compra.emitida (cria coleta). Marca processado_em so quando consumiu.';
+  'Despacha um evento da malha para o consumidor certo: nf.autorizada, romaneio.pronto, pedido.prazo_iniciado, compra.coleta_autorizada, pedido.aprovado (cria entrega) e compra.emitida (cria coleta). Marca processado_em so quando consumiu.';
 
 -- Reafirma a superficie: o despachante e os dois consumidores novos ficam com
 -- service_role; o usuario logado nao chama nada disso direto.
