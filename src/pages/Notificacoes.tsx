@@ -303,11 +303,7 @@ export default function Notificacoes() {
                 )}
                 onClick={() => marcarLida(n)}
                 {...ACIONAVEL}
-                aria-label={
-                  n.read
-                    ? `Notificação lida: ${n.title}`
-                    : `Marcar como lida: ${n.title}`
-                }
+                aria-label={n.read ? n.title : `Marcar como lida: ${n.title}`}
                 onKeyDown={onKeyDownAcionavel(() => marcarLida(n))}
               >
                 <Checkbox

@@ -47,7 +47,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { DeliveryReceiptUpload } from "@/components/shipping/DeliveryReceiptUpload";
-import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
+import { onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type EntregaStatus =
   | "aguardando_producao"

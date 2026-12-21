@@ -64,6 +64,11 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   const [scannerAberto, setScannerAberto] = useState(false);
   const [etiquetasLidas, setEtiquetasLidas] = useState<string[]>([]);
 
+  const abrirScanner = () => {
+    playAction();
+    setScannerAberto(true);
+  };
+
   const registrarEtiqueta = (texto: string) => {
     playAction();
     setEtiquetasLidas((atuais) => {
@@ -218,16 +223,10 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
           >
             <div
               className="bg-primary/5 p-8 rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center text-center gap-4 group cursor-pointer hover:bg-primary/10 transition-all"
-              onClick={() => {
-                playAction();
-                setScannerAberto(true);
-              }}
+              onClick={abrirScanner}
               {...ACIONAVEL}
               aria-label="Abrir leitor de QR para conferir a coleta"
-              onKeyDown={onKeyDownAcionavel(() => {
-                playAction();
-                setScannerAberto(true);
-              })}
+              onKeyDown={onKeyDownAcionavel(abrirScanner)}
             >
               <div className="p-4 rounded-full bg-primary/20 group-hover:scale-110 transition-transform">
                 <Camera className="w-10 h-10 text-primary" />
