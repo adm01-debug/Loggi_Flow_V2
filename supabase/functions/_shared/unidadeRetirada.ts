@@ -139,7 +139,7 @@ export function mensagemDeRetirada(entrada: {
   if (!local.disponivel) return null;
   const nomeUnidade = local.unidade.nome ?? local.unidade.codigo;
   const linhas = [
-    "📦 *LogiFlow - Retirada na transportadora*",
+    "📦 *Loggi Flow - Retirada na transportadora*",
     "",
     entrada.numeroEntrega ? `Pedido: *${entrada.numeroEntrega}*` : null,
     `A carga esta disponivel para retirada em: *${nomeUnidade}*`,

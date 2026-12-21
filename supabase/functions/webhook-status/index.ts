@@ -171,7 +171,7 @@ export const handler = async (req: Request): Promise<Response> => {
                 "X-Webhook-Signature-256": `sha256=${signatureHex}`,
                 "X-Webhook-Timestamp": occurredAt,
                 "X-Webhook-Event": eventName,
-                "User-Agent": "LogiFlow-Webhook-Dispatcher/1.0",
+                "User-Agent": "Loggi Flow-Webhook-Dispatcher/1.0",
               },
               body: JSON.stringify(payload),
               // Timeout after 10 seconds
@@ -312,7 +312,7 @@ export const handler = async (req: Request): Promise<Response> => {
               "X-Webhook-Timestamp": ocorridoEm,
               "X-Webhook-Event": delivery.event_type,
               "X-Webhook-Redelivery": delivery_id,
-              "User-Agent": "LogiFlow-Webhook-Dispatcher/1.0",
+              "User-Agent": "Loggi Flow-Webhook-Dispatcher/1.0",
             },
             body: JSON.stringify(payloadRedelivery),
             signal: AbortSignal.timeout(10000),

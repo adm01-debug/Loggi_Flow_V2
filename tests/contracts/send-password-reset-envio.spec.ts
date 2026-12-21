@@ -44,7 +44,7 @@ describe("send-password-reset: envio do e-mail com tempo limite", () => {
   it("mantem o corpo e o link que o resend-email ja recebia", () => {
     const trecho = trechoDoEnvio();
     expect(trecho).toContain("to: resetRequest.email");
-    expect(trecho).toContain('subject: "Redefinição de senha — LogiFlow"');
+    expect(trecho).toContain('subject: "Redefinição de senha — Loggi Flow"');
     expect(trecho).toContain("html: `<p>");
     expect(trecho).toContain("${actionLink}");
     expect(trecho).not.toContain("body:");

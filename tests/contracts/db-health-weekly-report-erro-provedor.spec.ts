@@ -72,7 +72,7 @@ describe("db-health-weekly-report: erro do provedor nao sai no relatorio", () =>
     expect(src).toContain("const buildHtml = (params: {");
     expect(src).toContain('admin.rpc("get_capacity_forecast_fast"');
     expect(src).toContain(
-      'from: "LogiFlow <notificacoes@promobrindes.com.br>",',
+      'from: "Loggi Flow <notificacoes@promobrindes.com.br>",',
     );
     expect(src).toContain(
       "JSON.stringify({ ok: true, sent: emails.length, resend_id: data.id })",

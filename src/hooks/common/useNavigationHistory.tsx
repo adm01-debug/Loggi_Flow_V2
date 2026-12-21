@@ -267,7 +267,7 @@ export function useNavigationHistory(): NavigationContextValue {
     if (pathname === "/auth" || pathname === "/reset-password") return;
     const label =
       rotuloDaRota(pathname);
-    document.title = `${label} · LogiFlow`;
+    document.title = `${label} · Loggi Flow`;
   }, [pathname]);
   if (ctx) return ctx;
   // eslint-disable-next-line react-hooks/rules-of-hooks

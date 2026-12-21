@@ -136,7 +136,7 @@ export function useWebAuthn() {
           {
             challenge: base64URLDecode(challenge),
             rp: {
-              name: "LogiFlow",
+              name: "Loggi Flow",
               id: window.location.hostname,
             },
             user: {

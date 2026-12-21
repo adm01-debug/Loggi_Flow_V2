@@ -144,7 +144,7 @@ export const handler = async (req: Request): Promise<Response> => {
           template: "biometria_critica",
           variables: {
             message:
-              `🚨 *LogiFlow — Batimento crítico*\n\n` +
+              `🚨 *Loggi Flow — Batimento crítico*\n\n` +
               `BPM: *${heart_rate}*\nVeículo: *${vehicle_id}*\nMotorista: *${driver_id || "N/A"}*`,
           },
         });

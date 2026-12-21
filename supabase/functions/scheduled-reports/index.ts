@@ -489,11 +489,11 @@ async function sendReportEmail(
   report: any,
   apiKey: string,
 ) {
-  const subject = `LogiFlow: Relatório de ${report.type.charAt(0).toUpperCase() + report.type.slice(1)} - ${report.period}`;
+  const subject = `Loggi Flow: Relatório de ${report.type.charAt(0).toUpperCase() + report.type.slice(1)} - ${report.period}`;
 
   let html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-      <h1 style="color: #2563eb;">Relatório Logístico LogiFlow</h1>
+      <h1 style="color: #2563eb;">Relatório Logístico Loggi Flow</h1>
       <p>Olá, este é o seu relatório agendado de <strong>${report.type}</strong>.</p>
       <p>Período: ${report.period}</p>
       
@@ -513,7 +513,7 @@ async function sendReportEmail(
       </div>
       
       <p style="font-size: 12px; color: #666; margin-top: 40px; border-top: 1px solid #eee; padding-top: 20px;">
-        Este é um e-mail automático enviado pelo sistema LogiFlow.
+        Este é um e-mail automático enviado pelo sistema Loggi Flow.
       </p>
     </div>
   `;
@@ -526,7 +526,7 @@ async function sendReportEmail(
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      from: "LogiFlow Reports <notificacoes@promobrindes.com.br>",
+      from: "Loggi Flow Reports <notificacoes@promobrindes.com.br>",
       to: recipients,
       subject,
       html,

@@ -78,7 +78,7 @@ export const handler = async (req: Request): Promise<Response> => {
         Authorization: `Bearer ${resendApiKey}`,
       },
       body: JSON.stringify({
-        from: from || "LogiFlow <notificacoes@promobrindes.com.br>",
+        from: from || "Loggi Flow <notificacoes@promobrindes.com.br>",
         to,
         subject,
         html,

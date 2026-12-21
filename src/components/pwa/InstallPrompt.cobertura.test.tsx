@@ -78,9 +78,9 @@ describe("InstallPrompt (cobertura)", () => {
     render(<InstallPrompt />);
     disparar(criarEvento());
     avancar(ESPERA_CONVITE_MS - 1);
-    expect(screen.queryByText("Instalar LogiFlow")).toBeNull();
+    expect(screen.queryByText("Instalar Loggi Flow")).toBeNull();
     avancar(1);
-    expect(screen.getByText("Instalar LogiFlow")).toBeInTheDocument();
+    expect(screen.getByText("Instalar Loggi Flow")).toBeInTheDocument();
   });
 
   it("app já instalado (standalone): nunca mostra o convite", () => {
@@ -88,7 +88,7 @@ describe("InstallPrompt (cobertura)", () => {
     render(<InstallPrompt />);
     disparar(criarEvento());
     avancar(ESPERA_CONVITE_MS + 1000);
-    expect(screen.queryByText("Instalar LogiFlow")).toBeNull();
+    expect(screen.queryByText("Instalar Loggi Flow")).toBeNull();
   });
 
   it("dispensa antiga (mais de 7 dias) não bloqueia o convite", () => {
@@ -100,7 +100,7 @@ describe("InstallPrompt (cobertura)", () => {
     render(<InstallPrompt />);
     disparar(criarEvento());
     avancar(ESPERA_CONVITE_MS);
-    expect(screen.getByText("Instalar LogiFlow")).toBeInTheDocument();
+    expect(screen.getByText("Instalar Loggi Flow")).toBeInTheDocument();
   });
 
   it("Depois fecha o convite e grava o horário da dispensa", () => {
@@ -108,7 +108,7 @@ describe("InstallPrompt (cobertura)", () => {
     disparar(criarEvento());
     avancar(ESPERA_CONVITE_MS);
     fireEvent.click(screen.getByRole("button", { name: "Depois" }));
-    expect(screen.queryByText("Instalar LogiFlow")).toBeNull();
+    expect(screen.queryByText("Instalar Loggi Flow")).toBeNull();
     expect(Number(localStorage.getItem("pwa-install-dismissed"))).toBe(
       Date.now(),
     );
@@ -119,7 +119,7 @@ describe("InstallPrompt (cobertura)", () => {
     disparar(criarEvento());
     avancar(ESPERA_CONVITE_MS);
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
-    expect(screen.queryByText("Instalar LogiFlow")).toBeNull();
+    expect(screen.queryByText("Instalar Loggi Flow")).toBeNull();
     expect(localStorage.getItem("pwa-install-dismissed")).not.toBeNull();
   });
 
@@ -132,7 +132,7 @@ describe("InstallPrompt (cobertura)", () => {
       fireEvent.click(screen.getByRole("button", { name: /Instalar$/ }));
     });
     expect(evento.prompt).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText("Instalar LogiFlow")).toBeNull();
+    expect(screen.queryByText("Instalar Loggi Flow")).toBeNull();
   });
 
   it("Instalar recusado no navegador também fecha o convite", async () => {
@@ -144,18 +144,18 @@ describe("InstallPrompt (cobertura)", () => {
       fireEvent.click(screen.getByRole("button", { name: /Instalar$/ }));
     });
     expect(evento.prompt).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText("Instalar LogiFlow")).toBeNull();
+    expect(screen.queryByText("Instalar Loggi Flow")).toBeNull();
   });
 
   it("evento appinstalled esconde o convite", () => {
     render(<InstallPrompt />);
     disparar(criarEvento());
     avancar(ESPERA_CONVITE_MS);
-    expect(screen.getByText("Instalar LogiFlow")).toBeInTheDocument();
+    expect(screen.getByText("Instalar Loggi Flow")).toBeInTheDocument();
     act(() => {
       window.dispatchEvent(new Event("appinstalled"));
     });
-    expect(screen.queryByText("Instalar LogiFlow")).toBeNull();
+    expect(screen.queryByText("Instalar Loggi Flow")).toBeNull();
   });
 
   it("ao desmontar, remove os ouvintes de beforeinstallprompt", () => {

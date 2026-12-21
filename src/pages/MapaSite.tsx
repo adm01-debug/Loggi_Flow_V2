@@ -71,7 +71,7 @@ export default function MapaSite() {
       <PageHeader
         as="h1"
         title="Mapa do sistema"
-        description="Todas as telas do LogiFlow, agrupadas por área — a saída para quem se perdeu."
+        description="Todas as telas do Loggi Flow, agrupadas por área — a saída para quem se perdeu."
         icon={Map}
       />
 

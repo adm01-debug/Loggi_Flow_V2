@@ -1,6 +1,6 @@
 /**
  * Porta unica de envio de WhatsApp do ecossistema: a edge `external-send-message`
- * do Zapp Web V2. O LogiFlow nao fala com a Evolution — a instancia, o registro
+ * do Zapp Web V2. O Loggi Flow nao fala com a Evolution — a instancia, o registro
  * de envio e a auditoria moram no Zapp (decisao da porta unica, mural
  * 2026-12-14). Sem a porta publicada o envio falha fechado (`aguardando`), nunca
  * por caminho alternativo.

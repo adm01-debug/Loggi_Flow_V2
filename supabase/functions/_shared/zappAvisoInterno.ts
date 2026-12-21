@@ -5,7 +5,7 @@
  * A porta recusa telefone e JID cru (mural 2026-12-15, regra 1): o colaborador e
  * identificado pelo id ou e-mail no Departamento Pessoal e o grupo pela chave
  * cadastrada no Zapp (`group_keys`). Por isso este modulo monta os destinos a
- * partir de identificadores, nunca de numeros guardados no LogiFlow.
+ * partir de identificadores, nunca de numeros guardados no Loggi Flow.
  */
 
 import { colaboradorEntregavel, grupoPorChave, lerEnvPadrao, type Destino } from "./zappMensagens.ts";

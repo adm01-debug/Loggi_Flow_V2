@@ -82,7 +82,7 @@ export const handler = async (req: Request) => {
     // bloquear o cadastro (fail open quanto a decisao, nao quanto a mensagem).
     const response = await safeFetch(
       `https://api.pwnedpasswords.com/range/${normalized}`,
-      { headers: { "User-Agent": "LogiFlow-PasswordCheck" } },
+      { headers: { "User-Agent": "Loggi Flow-PasswordCheck" } },
     ).catch((erroRede: unknown) => {
       log.error("HIBP inalcancavel", {
         error: erroRede instanceof Error ? erroRede.message : String(erroRede),

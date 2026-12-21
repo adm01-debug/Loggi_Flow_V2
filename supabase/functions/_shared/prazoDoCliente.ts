@@ -147,7 +147,7 @@ export function mensagemDePrazoAoCliente(
   const numero = dados.numeroEntrega?.trim() || "seu pedido";
   const previsao = dataCurta(dados.previsaoEntrega);
   const linhas = [
-    `📦 *LogiFlow* — Aviso de atraso`,
+    `📦 *Loggi Flow* — Aviso de atraso`,
     ``,
     `A entrega *${numero}* nao chegou na data prevista${previsao ? ` (${previsao})` : ""}.`,
   ];
@@ -173,8 +173,8 @@ export function mensagemDePrazoAoInterno(
   const numero = dados.numeroEntrega?.trim() || "sem numero";
   const previsao = dataCurta(dados.previsaoEntrega);
   const titulo = situacao === "atrasado"
-    ? "🚨 *LogiFlow - Entrega atrasada*"
-    : "⚠️ *LogiFlow - Entrega em risco*";
+    ? "🚨 *Loggi Flow - Entrega atrasada*"
+    : "⚠️ *Loggi Flow - Entrega em risco*";
   const linhas = [
     titulo,
     ``,

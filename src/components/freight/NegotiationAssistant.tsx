@@ -84,7 +84,7 @@ export function NegotiationAssistant({
         </div>
         <div className="flex-1 text-center sm:text-left">
           <h4 className="font-bold text-sm flex items-center justify-center sm:justify-start gap-2">
-            Assistente de Negociação LogiFlow
+            Assistente de Negociação Loggi Flow
             <Badge variant="outline" className="text-[10px] bg-background">
               IA Ativa
             </Badge>

@@ -103,7 +103,7 @@ describe("mensagemParaTransportadora", () => {
         },
       ]),
     ).toBe(
-      "📦 *LogiFlow - Coleta não realizada*\n\n" +
+      "📦 *Loggi Flow - Coleta não realizada*\n\n" +
         "2 coletas previstas para hoje ainda não foram registradas como recebidas:\n\n" +
         "• COL-1 08:30\n• COL-2 14:00\n\nPodem confirmar a coleta?",
     );
