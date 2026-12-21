@@ -14,8 +14,14 @@ const src = readFileSync(EDGE, "utf8");
 function entre(inicio: string, fim: string | RegExp): string {
   const i = src.indexOf(inicio);
   expect(i).toBeGreaterThan(-1);
-  const re = typeof fim === "string" ? null : new RegExp(fim.source, "gm");
-  const j = re ? (re.lastIndex = i, (re.exec(src)?.index ?? -1)) : src.indexOf(fim, i);
+  let j = -1;
+  if (typeof fim === "string") {
+    j = src.indexOf(fim, i);
+  } else {
+    const re = new RegExp(fim.source, "gm");
+    re.lastIndex = i;
+    j = re.exec(src)?.index ?? -1;
+  }
   expect(j).toBeGreaterThan(i);
   return src.slice(i, j);
 }
