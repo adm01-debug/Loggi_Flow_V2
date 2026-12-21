@@ -46,6 +46,7 @@ export function DecisionAudit() {
       return data as unknown as FreightDecision[];
     },
     refetchInterval: 10000,
+    refetchIntervalInBackground: false,
   });
 
   if (isLoading) {
