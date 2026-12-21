@@ -30,6 +30,7 @@ RODONAVES_USERNAME|usuario do portal Rodonaves
 RODONAVES_PASSWORD|senha do portal Rodonaves
 RODONAVES_CNPJ_REMETENTE|CNPJ sem mascara
 RODONAVES_WEBHOOK_SECRET|HMAC do rodonaves-webhook (sem ele o webhook recusa tudo)
+BRASPRESS_CNPJ_TOMADOR|opcional; CNPJ sem mascara do tomador Braspress (sem ele a consulta segue com o padrao do codigo)
 MELHOR_ENVIO_TOKEN|token Melhor Envio
 MELHOR_ENVIO_SANDBOX|opcional; true liga o sandbox fora do projeto de producao
 MELHOR_ENVIO_CONTACT_EMAIL|opcional; e-mail de contato no User-Agent das chamadas (sem ele, o padrao do codigo)
