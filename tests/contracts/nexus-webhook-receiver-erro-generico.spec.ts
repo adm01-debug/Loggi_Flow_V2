@@ -95,3 +95,40 @@ describe("nexus-webhook-receiver: erro generico na resposta ao webhook", () => {
     );
   });
 });
+
+describe("nexus-webhook-receiver: falhas de negocio no envelope de erro (etapa 044)", () => {
+  // Antes desta etapa as quatro saidas devolviam 200 com `success:false`, e o
+  // gateway do outro lado lia "entregue" e parava de reenviar.
+  it("nao responde nenhuma falha de negocio com success:false", () => {
+    expect(src).not.toContain("success: false");
+  });
+
+  it.each([
+    ['"No text or remoteJid"', "VALIDATION_FAILED"],
+    ['"Invalid phone"', "VALIDATION_FAILED"],
+    ['"Carrier not found"', "NOT_FOUND"],
+    ['"No pending quote"', "CONFLICT"],
+  ])("a falha %s vira ContractFailure %s pelo fail()", (mensagem, codigo) => {
+    expect(semEspaco(src)).toContain(
+      semEspaco(`new ContractFailure("${codigo}", ${mensagem}`),
+    );
+    expect(semEspaco(src)).toContain(
+      semEspaco("return fail(new ContractFailure("),
+    );
+  });
+
+  it("o catalogo de codigos conhece 404 e 409", () => {
+    const catalogo = readFileSync(
+      join(process.cwd(), "supabase/functions/_shared/contracts/errorCodes.ts"),
+      "utf8",
+    );
+    expect(catalogo).toMatch(/NOT_FOUND:\s*404/);
+    expect(catalogo).toMatch(/CONFLICT:\s*409/);
+  });
+
+  it("libera a chave de idempotencia nas 4 falhas e nos 2 caminhos do gateway (6 no total)", () => {
+    expect(
+      src.match(/liberarChaveIdempotencia\(supabaseClient, idem\.key\)/g) ?? [],
+    ).toHaveLength(6);
+  });
+});
