@@ -232,8 +232,7 @@ export const useCostAlerts = () => {
       const { data: result, error } = await supabase
         .from("alertas_custo")
         .insert(data)
-        .select()
-        .single();
+        .select().single();
 
       if (error) throw error;
       return result;
@@ -345,8 +344,7 @@ export const useCostAlerts = () => {
     mutationFn: async (result: CostCheckResult) => {
       if (result.status === "ok") return null;
 
-      let tipoNotificacao: "warning" | "critical" | "exceeded" = "warning";
-      let mensagem = "";
+      let tipoNotificacao: "warning" | "critical" | "exceeded" = "warning", mensagem: string;
 
       const nome = (() => {
         if (result.alerta.tipo === "transportadora")
