@@ -197,12 +197,6 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // Etapa 040: o marcador sozinho tornaria o reenvio do mesmo evento um "ja
-    // processado" mesmo quando a tentativa anterior morreu antes de gravar algo.
-    // O `try` libera a chave em qualquer saida que nao seja sucesso completo, para
-    // que a reentrega seja reprocessada; sem isso o retry legitimo seria descartado.
-    let processado = false;
-    try {
     switch (eventType) {
       case "ORDER_STATUS_CHANGED": {
         const { orderId, status, timestamp } = data;

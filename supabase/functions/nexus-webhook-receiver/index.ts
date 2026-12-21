@@ -9,6 +9,7 @@ import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { fail, type ContextoDeResposta } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { REQUEST_ID_HEADER } from "../_shared/requestId.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
 
@@ -271,10 +272,7 @@ export const handler = async (req: Request): Promise<Response> => {
       if (!text || !remoteJid) {
         await liberarChaveIdempotencia(supabaseClient, idem.key);
         return fail(
-          {
-            code: "VALIDATION_FAILED",
-            message: "No text or remoteJid",
-          },
+          new ContractFailure("VALIDATION_FAILED", "No text or remoteJid"),
           req,
           ctx,
         );
@@ -286,11 +284,13 @@ export const handler = async (req: Request): Promise<Response> => {
       if (!/^\+?\d{6,15}$/.test(phone)) {
         await liberarChaveIdempotencia(supabaseClient, idem.key);
         return fail(
-          {
-            code: "VALIDATION_FAILED",
-            message: "Invalid phone",
-            fields: { remoteJid: "telefone fora de E.164" },
-          },
+          new ContractFailure("VALIDATION_FAILED", "Invalid phone", [
+            {
+              path: "remoteJid",
+              code: "INVALID_FORMAT",
+              message: "telefone fora de E.164",
+            },
+          ]),
           req,
           ctx,
         );
@@ -316,7 +316,7 @@ export const handler = async (req: Request): Promise<Response> => {
         log.info("No carrier found for phone:", { phone: redact(phone) });
         await liberarChaveIdempotencia(supabaseClient, idem.key);
         return fail(
-          { code: "NOT_FOUND", message: "Carrier not found" },
+          new ContractFailure("NOT_FOUND", "Carrier not found"),
           req,
           ctx,
         );
@@ -353,7 +353,7 @@ export const handler = async (req: Request): Promise<Response> => {
         log.info("No pending quote for carrier:", carrier.nome_fantasia);
         await liberarChaveIdempotencia(supabaseClient, idem.key);
         return fail(
-          { code: "CONFLICT", message: "No pending quote" },
+          new ContractFailure("CONFLICT", "No pending quote"),
           req,
           ctx,
         );
