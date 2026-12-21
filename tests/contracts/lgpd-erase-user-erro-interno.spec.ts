@@ -5,15 +5,24 @@ import { join } from "node:path";
 const EDGE = join(process.cwd(), "supabase/functions/lgpd-erase-user/index.ts");
 const src = readFileSync(EDGE, "utf8");
 
-function entre(inicio: string, fim: string): string {
+// `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
+// termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
+function entre(inicio: string, fim: string | RegExp): string {
   const i = src.indexOf(inicio);
   expect(i).toBeGreaterThan(-1);
-  const j = src.indexOf(fim, i);
+  let j = -1;
+  if (typeof fim === "string") {
+    j = src.indexOf(fim, i);
+  } else {
+    const re = new RegExp(fim.source, "gm");
+    re.lastIndex = i;
+    j = re.exec(src)?.index ?? -1;
+  }
   expect(j).toBeGreaterThan(i);
   return src.slice(i, j);
 }
 
-const blocoDoCatch = entre("} catch (error) {", "\n  }\n});");
+const blocoDoCatch = entre("} catch (error) {", /^\};?$/m);
 const passoPerfil = entre("if (profileError) {", "// 2. Delete the auth user");
 const passoAuth = entre("if (deleteAuthError) {", "// 3. Registrar no log");
 const passoAuditoria = entre("if (auditError) {", "return new Response(");
@@ -68,13 +77,21 @@ describe("lgpd-erase-user: erro do banco nao vaza para o chamador", () => {
     expect(iAuth).toBeGreaterThan(iPerfil);
     expect(iAuditoria).toBeGreaterThan(iAuth);
     expect(src).toContain('.eq("id", userId)');
-    expect(src).toContain("const { userId } = await req.json();");
+    expect(src).toContain("const userId = validado.userId;");
+    expect(src).toContain("const bruto: unknown = await req.json().catch(() => null);");
   });
 
-  it("payload sem userId segue 400 e sem corpo interno", () => {
+  it("payload invalido vira 422 VALIDATION_FAILED antes de tocar no banco", () => {
+    // Etapa 072: userId precisa ser uuid e confirm precisa ser o booleano true.
+    expect(src).toContain('code: "VALIDATION_FAILED"');
+    expect(src).toContain("status: 422,");
     expect(src).toContain(
-      'return new Response(JSON.stringify({ error: "User ID is required" }), {',
+      'if (typeof corpo.userId !== "string" || !UUID_PATTERN.test(corpo.userId)) {',
     );
-    expect(src).toContain("status: 400,");
+    expect(src).toContain("if (corpo.confirm !== true) {");
+    expect(src.indexOf("validarEliminacao(bruto)")).toBeLessThan(
+      src.indexOf('.from("profiles")'),
+    );
+    expect(src).not.toContain("User ID is required");
   });
 });

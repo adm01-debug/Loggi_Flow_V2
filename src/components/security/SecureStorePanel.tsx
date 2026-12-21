@@ -18,14 +18,10 @@ import {
 import { Loader2, Lock, Copy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { mensagemDaFalha } from "./mensagemFalhaCriptografia";
 
 type AcaoCriptografia = "encrypt" | "decrypt";
 
-/**
- * `secure-store` (AES-GCM, FIELD_ENCRYPTION_KEY) existe desde a etapa P11
- * para cifrar/decifrar PII sob demanda e nenhuma tela o chamava — a
- * capacidade ficava restrita a testes e documentação de API.
- */
 export function SecureStorePanel() {
   const [acao, setAcao] = useState<AcaoCriptografia>("encrypt");
   const [valor, setValor] = useState("");
@@ -52,10 +48,10 @@ export function SecureStorePanel() {
       setResultado(saida);
       toast.success(acao === "encrypt" ? "Valor cifrado" : "Valor decifrado");
     } catch (erro: unknown) {
-      toast.error(
-        "Falha na operação: " +
-          (erro instanceof Error ? erro.message : String(erro)),
-      );
+      // Etapa 068: a edge responde no envelope do catálogo (`code` + `fields`).
+      // Mostrar o texto técnico ao usuário não dizia o que corrigir; agora o
+      // código decide a mensagem e o campo errado aparece.
+      toast.error(mensagemDaFalha(erro));
     } finally {
       setEnviando(false);
     }

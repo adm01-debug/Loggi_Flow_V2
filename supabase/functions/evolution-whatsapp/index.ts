@@ -1,5 +1,4 @@
 import { safeFetch } from "../_shared/safeFetch.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, LogLevel } from "../_shared/logger.ts";
@@ -26,10 +25,10 @@ const ALLOWED_INSTANCES = Array.from(
   ]),
 );
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   let action: string | undefined;
@@ -262,14 +261,17 @@ serve(async (req) => {
         });
       }
 
+      // Etapa 048: acao fora da lista e erro do cliente no campo `action`, e
+      // 422 diz isso; 400 generico obrigava o front a adivinhar qual campo.
       default:
         return new Response(
           JSON.stringify({
             success: false,
             error: `Ação desconhecida: ${action}`,
+            fields: [{ path: "action", message: "acao nao suportada" }],
           }),
           {
-            status: 400,
+            status: 422,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           },
         );
@@ -307,4 +309,6 @@ serve(async (req) => {
       },
     );
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

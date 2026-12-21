@@ -54,9 +54,11 @@ const CASOS = [
     log: 'log.error("Auto-healing request failed:"',
   },
   {
+    // Coordenada fora da faixa virou 422 `VALIDATION_FAILED`; a falha do
+    // provedor (o que sobra no catch) virou 502 `UPSTREAM_ERROR`.
     fn: "get-weather-data",
-    status: 400,
-    corpo: 'JSON.stringify({ error: "INTERNAL_ERROR" })',
+    status: 502,
+    corpo: 'JSON.stringify({ error: "UPSTREAM_ERROR" })',
     log: 'log.error("Weather lookup failed:"',
   },
 ] as const;

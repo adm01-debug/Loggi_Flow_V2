@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { differenceInHours, parseISO, isPast } from "date-fns";
 import { DEFAULT_METAS, type SLAMetas } from "@/hooks/sla/useSLAMetas";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface SLAAlertItem {
   id: string;
@@ -125,7 +126,8 @@ export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "criar a notificação de SLA")),
+});
 
   // Send alerts for critical items (once per session)
   useEffect(() => {

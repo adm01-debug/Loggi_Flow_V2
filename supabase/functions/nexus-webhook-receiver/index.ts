@@ -1,9 +1,8 @@
-import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { buildEventKey, claimIdempotencyKey } from "../_shared/idempotency.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
@@ -142,19 +141,20 @@ function respostaGatewayInativo(headers: Record<string, string>): Response {
   });
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   try {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
-    const rl = await checkRateLimit(req, "nexus-webhook-receiver", {
+    const rl = await checkRateLimitSafe(req, "nexus-webhook-receiver", {
       maxRequests: 200,
       windowMs: 60_000,
     });
@@ -425,4 +425,6 @@ serve(async (req) => {
     });
     return internalErrorResponse(error, headers, "nexus-webhook-receiver");
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

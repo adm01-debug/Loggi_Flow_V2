@@ -1,20 +1,24 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
   // Esta função grava reparos. Só POST (app e pg_cron); GET não pode disparar
   // escrita, é o que qualquer varredura, prefetch ou link aberto manda.
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
       status: 405,
-      headers: { ...headers, "Content-Type": "application/json" },
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+        // RFC 9110: o 405 precisa dizer quais metodos existem.
+        Allow: "POST, OPTIONS",
+      },
     });
   }
 
@@ -174,4 +178,6 @@ serve(async (req) => {
       status: 400,
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

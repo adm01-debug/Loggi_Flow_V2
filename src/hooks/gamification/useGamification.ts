@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 type UserLevelRow = {
   current_xp?: number | null;
@@ -217,6 +219,7 @@ export const useGamification = (userIdParam?: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["userLevel", userId] });
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "registrar os pontos")),
   });
 
   const xpValue = profile?.total_xp || 0;

@@ -99,7 +99,7 @@ export const handler = async (req: Request): Promise<Response> => {
     });
 
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   if (!(await autorizado(req))) {
@@ -186,4 +186,4 @@ export const handler = async (req: Request): Promise<Response> => {
   return json({ ok: true, measured: medido, skipped, written: rows.length });
 };
 
-Deno.serve(handler);
+if (import.meta.main) Deno.serve(handler);

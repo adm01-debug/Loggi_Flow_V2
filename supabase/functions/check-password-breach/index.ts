@@ -1,14 +1,24 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 
-serve(async (req: Request) => {
+export const handler = async (req: Request) => {
   const headers = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
+  }
+
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "METHOD_NOT_ALLOWED" }), {
+      status: 405,
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+        Allow: "POST, OPTIONS",
+      },
+    });
   }
 
   try {
@@ -115,10 +125,19 @@ serve(async (req: Request) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
+    if (error instanceof SyntaxError) {
+      log.warn("check-password-breach: corpo JSON invalido");
+      return new Response(JSON.stringify({ error: "INVALID_JSON" }), {
+        status: 400,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
     log.error("Unexpected error", { error: String(error) });
     return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
       headers: { ...headers, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

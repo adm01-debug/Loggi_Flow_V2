@@ -4,7 +4,6 @@
 // `clientes.contato_telefone`, confere a flag `whatsapp_notifications_enabled` e
 // delega o envio para `whatsapp-notification` (um só lugar monta o texto da
 // Evolution API). Nada sai sem telefone cadastrado e sem a flag ligada.
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -122,14 +121,18 @@ async function marcosJaAvisados(
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
   if (req.method !== "POST") {
     return new Response(
-      JSON.stringify({ success: false, message: "Method not allowed" }),
+      JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED", message: "Method not allowed" }),
       {
         status: 405,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          Allow: "POST, OPTIONS",
+        },
       },
     );
   }
@@ -138,7 +141,7 @@ export const handler = async (req: Request): Promise<Response> => {
     const auth = await requireUser(req);
     if (!auth.ok || auth.claims.role !== "service_role") {
       return new Response(
-        JSON.stringify({ success: false, message: "Unauthorized" }),
+        JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Unauthorized" }),
         {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -284,4 +287,6 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handler);
+handler;
+
+if (import.meta.main) Deno.serve(handler);

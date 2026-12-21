@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
@@ -19,11 +18,117 @@ interface NewDeviceAlertRequest {
   login_time: string;
 }
 
-const handler = async (req: Request): Promise<Response> => {
+const TEXTO_MAX = 120;
+const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
+const IPV6 = /^[0-9a-f:]+$/i;
+
+type ResultadoAlerta =
+  | { ok: true; alerta: { device_info: NewDeviceAlertRequest["device_info"]; login_time: string } }
+  | { ok: false; campo: string; codigo: string; erro: string };
+
+function falhaAlerta(campo: string, codigo: string, erro: string): ResultadoAlerta {
+  return { ok: false, campo, codigo, erro };
+}
+
+/**
+ * Escapa o mínimo que fecha as saídas do texto em HTML: `<` e `>` já impedem
+ * tag, e `&` impede entidade. Aspas porque `location` pode ir para atributo.
+ */
+export function escaparHtml(valor: string): string {
+  return valor
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isIpValido(valor: string): boolean {
+  if (IPV4.test(valor)) return valor.split(".").every((p) => Number(p) <= 255);
+  return valor.includes(":") && IPV6.test(valor);
+}
+
+/**
+ * Valida o alerta. `user_id` e `user_email` NÃO entram: saem das claims do JWT
+ * (index.ts:64), nunca do corpo.
+ */
+export function validarAlerta(bruto: unknown): ResultadoAlerta {
+  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
+    return falhaAlerta("body", "invalid_type", "corpo precisa ser um objeto JSON");
+  }
+  const corpo = bruto as Record<string, unknown>;
+
+  const info = corpo.device_info;
+  if (info === null || typeof info !== "object" || Array.isArray(info)) {
+    return falhaAlerta("device_info", "invalid_type", "device_info precisa ser objeto");
+  }
+  const d = info as Record<string, unknown>;
+
+  for (const campo of ["browser", "os", "device_type"] as const) {
+    const valor = d[campo];
+    if (typeof valor !== "string" || valor.trim().length === 0 || valor.length > TEXTO_MAX) {
+      return falhaAlerta(
+        `device_info.${campo}`,
+        "invalid_length",
+        `${campo} precisa ter de 1 a ${TEXTO_MAX} caracteres`,
+      );
+    }
+  }
+
+  if (typeof d.ip_address !== "string" || !isIpValido(d.ip_address)) {
+    return falhaAlerta(
+      "device_info.ip_address",
+      "invalid_format",
+      "ip_address precisa ser IPv4 ou IPv6 válido",
+    );
+  }
+
+  if (d.location !== undefined && d.location !== null) {
+    if (typeof d.location !== "string" || d.location.length > TEXTO_MAX) {
+      return falhaAlerta(
+        "device_info.location",
+        "invalid_length",
+        `location até ${TEXTO_MAX} caracteres`,
+      );
+    }
+  }
+
+  const loginTime = corpo.login_time;
+  if (
+    typeof loginTime !== "string" ||
+    Number.isNaN(Date.parse(loginTime)) ||
+    loginTime.length > 40
+  ) {
+    return falhaAlerta(
+      "login_time",
+      "invalid_format",
+      "login_time precisa ser data ISO válida",
+    );
+  }
+
+  return {
+    ok: true,
+    alerta: {
+      device_info: {
+        browser: (d.browser as string).trim(),
+        os: (d.os as string).trim(),
+        device_type: (d.device_type as string).trim(),
+        ip_address: d.ip_address as string,
+        location:
+          typeof d.location === "string" && d.location.trim()
+            ? (d.location as string).trim()
+            : undefined,
+      },
+      login_time: loginTime,
+    },
+  };
+}
+
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Auth antes do rate limit: o limitador escreve em `rate_limit_logs` com o
@@ -66,7 +171,32 @@ const handler = async (req: Request): Promise<Response> => {
   const userEmail = String(auth.claims.email ?? "");
 
   try {
-    const { device_info, login_time }: NewDeviceAlertRequest = await req.json();
+    // Etapa 065: o corpo nunca foi validado e `device_info.*` era interpolado
+    // direto no HTML do e-mail. `browser: "<a href=...>"` virava link dentro de
+    // um e-mail nosso. Agora o corpo é conferido e cada valor sai escapado.
+    const bruto: unknown = await req.json().catch(() => null);
+    const validado = validarAlerta(bruto);
+    if (!validado.ok) {
+      return new Response(
+        JSON.stringify({
+          code: "VALIDATION_FAILED",
+          message: validado.erro,
+          fields: [{ path: validado.campo, code: validado.codigo }],
+        }),
+        {
+          status: 422,
+          headers: { "Content-Type": "application/json", ...headers },
+        },
+      );
+    }
+    const { device_info: bruto_info, login_time } = validado.alerta;
+    const device_info = {
+      browser: escaparHtml(bruto_info.browser),
+      os: escaparHtml(bruto_info.os),
+      device_type: escaparHtml(bruto_info.device_type),
+      ip_address: escaparHtml(bruto_info.ip_address),
+      location: bruto_info.location ? escaparHtml(bruto_info.location) : undefined,
+    };
 
     log.info(`Sending new device alert to ${redact(userEmail)}`);
 
@@ -222,8 +352,10 @@ const handler = async (req: Request): Promise<Response> => {
       user_id: userId,
       event_type: "new_device_login",
       severity: "warning",
-      description: `Novo dispositivo detectado: ${device_info.browser} em ${device_info.os}`,
-      ip_address: device_info.ip_address,
+      // Texto puro (não HTML): usa o valor cru validado, não o escapado.
+      description:
+        `Novo dispositivo detectado: ${bruto_info.browser} em ${bruto_info.os}`,
+      ip_address: bruto_info.ip_address,
       metadata: {
         device_info,
         email_sent: emailEnviado,
@@ -244,4 +376,6 @@ const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handler);
+handler;
+
+if (import.meta.main) Deno.serve(handler);
