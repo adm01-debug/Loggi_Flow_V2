@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
@@ -34,6 +35,12 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
   }
+
+  // Etapa 074: estes endpoints nao leem corpo. Body com qualquer chave
+  // (typo, campo de versao antiga) era ignorado em silencio e o chamador
+  // achava que a opcao tinha valido. Agora recusa, e o `{}` continua aceito.
+  const corpoRecusado = await recusarCorpoInesperado(req, headers);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     const supabaseAdmin = createClient(
@@ -159,10 +166,9 @@ export const handler = async (req: Request): Promise<Response> => {
         success: true,
         repairs_executed: repairs.length,
         latency_ms: latency,
-        message:
-          repairs.length > 0
-            ? `${repairs.length} inconsistências reparadas.`
-            : "Sistema 10/10: Nenhuma inconsistência detectada.",
+        message: repairs.length > 0
+          ? `${repairs.length} inconsistências reparadas.`
+          : "Sistema 10/10: Nenhuma inconsistência detectada.",
       }),
       {
         headers: { ...headers, "Content-Type": "application/json" },

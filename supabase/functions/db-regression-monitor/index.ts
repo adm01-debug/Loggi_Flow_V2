@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { isFlagDisabled, readNumericFlag } from "../_shared/featureFlags.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 const FLAG_ENABLED = "db_regression_alerts_enabled";
 const FLAG_THRESHOLD = "db_regression_threshold_pct";
@@ -35,6 +36,12 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
   }
+
+  // Etapa 074: estes endpoints nao leem corpo. Body com qualquer chave
+  // (typo, campo de versao antiga) era ignorado em silencio e o chamador
+  // achava que a opcao tinha valido. Agora recusa, e o `{}` continua aceito.
+  const corpoRecusado = await recusarCorpoInesperado(req, headers);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     const admin = createClient(
@@ -90,8 +97,9 @@ export const handler = async (req: Request): Promise<Response> => {
     await admin.from("nexus_tactical_logs").insert(
       critical.slice(0, 20).map((r) => ({
         type: "db_regression",
-        message:
-          `Regressão ${Number(r.regression_pct).toFixed(1)}% em queryid=${r.queryid}: ${String(r.query_text).slice(0, 200)}`,
+        message: `Regressão ${
+          Number(r.regression_pct).toFixed(1)
+        }% em queryid=${r.queryid}: ${String(r.query_text).slice(0, 200)}`,
         metadata: {
           module: "DB_REGRESSION",
           level: "crit",
@@ -121,7 +129,9 @@ export const handler = async (req: Request): Promise<Response> => {
 
       const chave = (userId: string, queryid: number) => `${userId}:${queryid}`;
       const vistas = new Set(
-        ((jaAvisados as { user_id: string; metadata: { queryid?: number } }[] | null) ?? [])
+        ((jaAvisados as
+          | { user_id: string; metadata: { queryid?: number } }[]
+          | null) ?? [])
           .map((n) => chave(n.user_id, Number(n.metadata?.queryid))),
       );
 
@@ -132,7 +142,9 @@ export const handler = async (req: Request): Promise<Response> => {
           .map((r) => ({
             user_id: a.user_id,
             title: "Regressão de Query Detectada 🚨",
-            message: `Query ${r.queryid} está ${Number(r.regression_pct).toFixed(1)}% mais lenta que o baseline.`,
+            message: `Query ${r.queryid} está ${
+              Number(r.regression_pct).toFixed(1)
+            }% mais lenta que o baseline.`,
             type: "error",
             action_url: "/admin/db-health",
             metadata: {
@@ -140,7 +152,7 @@ export const handler = async (req: Request): Promise<Response> => {
               regression_pct: r.regression_pct,
               event: "db_regression",
             },
-          })),
+          }))
       );
       if (rows.length > 0) await admin.from("notifications").insert(rows);
     }

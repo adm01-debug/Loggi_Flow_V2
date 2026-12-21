@@ -43,88 +43,6 @@ const ALLOWED_OPERATORS = new Set([
   "is",
 ]);
 
-const COLUMN_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const FILTER_KEYS = new Set(["column", "operator", "value"]);
-
-type FiltroValido = {
-  column: string;
-  operator: string;
-  value: string | number | boolean | null | Array<string | number | boolean | null>;
-};
-
-function valorDeFiltroValido(
-  operator: string,
-  value: unknown,
-): value is FiltroValido["value"] {
-  if (operator === "is") {
-    return value === null || typeof value === "boolean";
-  }
-  if (operator === "in") {
-    return (
-      Array.isArray(value) &&
-      value.length > 0 &&
-      value.every(
-        (v) =>
-          v === null ||
-          typeof v === "string" ||
-          typeof v === "number" ||
-          typeof v === "boolean",
-      )
-    );
-  }
-  return (
-    value === null ||
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  );
-}
-
-function validarFiltros(filters: unknown): FiltroValido[] {
-  if (!Array.isArray(filters)) {
-    throw new ValidationError("filters", "filters must be an array");
-  }
-  return filters.map((f, i) => {
-    if (!f || typeof f !== "object" || Array.isArray(f)) {
-      throw new ValidationError("filters", `filters[${i}] must be an object`);
-    }
-    const bruto = f as Record<string, unknown>;
-    for (const chave of Object.keys(bruto)) {
-      if (!FILTER_KEYS.has(chave)) {
-        throw new ValidationError(
-          "filters",
-          `filters[${i}] has unknown field: ${chave}`,
-        );
-      }
-    }
-    const operator = bruto.operator;
-    if (typeof operator !== "string" || !ALLOWED_OPERATORS.has(operator)) {
-      throw new ValidationError(
-        "filters",
-        `filter operator must be one of: ${[...ALLOWED_OPERATORS].join(", ")}`,
-      );
-    }
-    const column = bruto.column;
-    if (typeof column !== "string" || !COLUMN_PATTERN.test(column.trim())) {
-      throw new ValidationError(
-        "filters",
-        "filter column must be a non-empty identifier",
-      );
-    }
-    if (!valorDeFiltroValido(operator, bruto.value)) {
-      throw new ValidationError(
-        "filters",
-        `filter value is invalid for operator: ${operator}`,
-      );
-    }
-    return {
-      column: column.trim(),
-      operator,
-      value: bruto.value as FiltroValido["value"],
-    };
-  });
-}
-
 interface TelemetryMeta {
   operation: string;
   table?: string;
@@ -297,7 +215,27 @@ export const handler = async (req: Request): Promise<Response> => {
         );
       }
     }
-    const filtros = validarFiltros(filters);
+    if (!Array.isArray(filters)) {
+      throw new ValidationError("filters", "filters must be an array");
+    }
+    for (const f of filters) {
+      if (!f || typeof f !== "object")
+        throw new ValidationError("filters", "each filter must be an object");
+      const op = (f as Record<string, unknown>).operator;
+      const col = (f as Record<string, unknown>).column;
+      if (typeof op !== "string" || !ALLOWED_OPERATORS.has(op)) {
+        throw new ValidationError(
+          "filters",
+          `filter operator must be one of: ${[...ALLOWED_OPERATORS].join(", ")}`,
+        );
+      }
+      if (typeof col !== "string" || col.trim() === "") {
+        throw new ValidationError(
+          "filters",
+          "filter column must be a non-empty string",
+        );
+      }
+    }
 
     // Corpo e allowlist ja conferidos: so agora a configuracao do banco
     // externo importa. Ausente = indisponivel (503), nao erro do chamador.
@@ -340,7 +278,7 @@ export const handler = async (req: Request): Promise<Response> => {
       });
 
       // Apply filters
-      for (const f of filtros) {
+      for (const f of filters) {
         if (f.operator === "eq") query = query.eq(f.column, f.value);
         else if (f.operator === "neq") query = query.neq(f.column, f.value);
         else if (f.operator === "gt") query = query.gt(f.column, f.value);
@@ -428,7 +366,7 @@ export const handler = async (req: Request): Promise<Response> => {
     if (action === "update") {
       const start = performance.now();
       let query: any = externalClient.from(table).update(payload);
-      for (const f of filtros) {
+      for (const f of filters) {
         if (f.operator === "eq") query = query.eq(f.column, f.value);
       }
       const { data, error } = await query.select();
@@ -462,7 +400,7 @@ export const handler = async (req: Request): Promise<Response> => {
     if (action === "delete") {
       const start = performance.now();
       let query: any = externalClient.from(table).delete();
-      for (const f of filtros) {
+      for (const f of filters) {
         if (f.operator === "eq") query = query.eq(f.column, f.value);
       }
       const { data, error } = await query.select();

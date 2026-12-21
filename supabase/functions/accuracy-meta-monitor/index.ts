@@ -11,6 +11,7 @@ import {
   DEFAULT_ESCALATION,
   HistoricalNotification,
 } from "./escalation.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 // Etapa 162 (achado B-05): as duas chamadas externas do monitor passam pelo
 // helper com tempo limite — sem ele um provedor lento segurava o cron inteiro.
@@ -56,6 +57,12 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
   }
+
+  // Etapa 074: estes endpoints nao leem corpo. Body com qualquer chave
+  // (typo, campo de versao antiga) era ignorado em silencio e o chamador
+  // achava que a opcao tinha valido. Agora recusa, e o `{}` continua aceito.
+  const corpoRecusado = await recusarCorpoInesperado(req, headers);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     const supabase = createClient(
@@ -115,8 +122,9 @@ export const handler = async (req: Request): Promise<Response> => {
 
       // Dedup janela 24h por (user, carrier). Busca todas as variações de
       // carrier já persistidas (null literal ou "__all__") para o caso "todas".
-      const carrierVariants =
-        s.transportadora === null ? ["__all__", null] : [carrierTag];
+      const carrierVariants = s.transportadora === null
+        ? ["__all__", null]
+        : [carrierTag];
 
       const { data: existingList } = await supabase
         .from("notifications")
@@ -151,7 +159,8 @@ export const handler = async (req: Request): Promise<Response> => {
       const payload = {
         user_id: s.user_id,
         title: `Meta de acurácia preditiva violada (${carrierLabel})`,
-        message: `Acurácia ficou abaixo de ${s.target_pct}% por ${days} dia(s) consecutivo(s).`,
+        message:
+          `Acurácia ficou abaixo de ${s.target_pct}% por ${days} dia(s) consecutivo(s).`,
         type: "warning",
         action_url: "/painel-sla",
         metadata: {
@@ -223,8 +232,8 @@ export const handler = async (req: Request): Promise<Response> => {
 
       const phoneDigits = (s.whatsapp_phone ?? "").replace(/\D/g, "");
       const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
-      const shouldEscalateWhatsapp =
-        decision.escalate && phoneOk && !channels.whatsapp;
+      const shouldEscalateWhatsapp = decision.escalate && phoneOk &&
+        !channels.whatsapp;
 
       const dispatched: Record<string, string> = {};
 
@@ -234,15 +243,17 @@ export const handler = async (req: Request): Promise<Response> => {
           {
             to: channels.email,
             subject: payload.title,
-            html: `<p>${payload.message}</p><p><a href="${Deno.env.get("APP_URL") ?? ""}/painel-sla">Abrir Painel SLA</a></p>`,
+            html: `<p>${payload.message}</p><p><a href="${
+              Deno.env.get("APP_URL") ?? ""
+            }/painel-sla">Abrir Painel SLA</a></p>`,
           },
           { timeoutMs: DISPATCH_TIMEOUT_MS },
         );
         dispatched.email = envioEmail.ok ? "ok" : `error:${envioEmail.reason}`;
       }
 
-      const whatsappTarget =
-        channels.whatsapp ?? (shouldEscalateWhatsapp ? phoneDigits : null);
+      const whatsappTarget = channels.whatsapp ??
+        (shouldEscalateWhatsapp ? phoneDigits : null);
       if (whatsappTarget) {
         const escalationSuffix = shouldEscalateWhatsapp
           ? ` [ESCALONADO: ${decision.ignoredCount} email(s) não lido(s) em ${DEFAULT_ESCALATION.windowHours}h]`
@@ -267,8 +278,8 @@ export const handler = async (req: Request): Promise<Response> => {
         dispatched.whatsapp = !envioWhatsapp.ok
           ? `error:${envioWhatsapp.reason}`
           : shouldEscalateWhatsapp
-            ? "ok:escalated"
-            : "ok";
+          ? "ok:escalated"
+          : "ok";
       }
 
       if (Object.keys(dispatched).length > 0 || shouldEscalateWhatsapp) {

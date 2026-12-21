@@ -2,6 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 // Coleta métricas REAIS via RPC internal.collect_db_health() e opcionalmente persiste.
 // Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin).
@@ -31,12 +32,21 @@ export const handler = async (req: Request): Promise<Response> => {
     }
   }
 
+  // Etapa 074: estes endpoints nao leem corpo. Body com qualquer chave
+  // (typo, campo de versao antiga) era ignorado em silencio e o chamador
+  // achava que a opcao tinha valido. Agora recusa, e o `{}` continua aceito.
+  const corpoRecusado = await recusarCorpoInesperado(req, headers);
+  if (corpoRecusado) return corpoRecusado;
+
   try {
     // Etapa 075: `persist` so aceita "true"/"false" (ou ausente). Antes
     // `?persist=1` era aceito em silencio como false — o chamador achava que
     // tinha gravado o snapshot e nada era gravado.
     const brutoPersist = new URL(req.url).searchParams.get("persist");
-    if (brutoPersist !== null && brutoPersist !== "true" && brutoPersist !== "false") {
+    if (
+      brutoPersist !== null && brutoPersist !== "true" &&
+      brutoPersist !== "false"
+    ) {
       return new Response(
         JSON.stringify({
           error: "VALIDATION_FAILED",

@@ -4,6 +4,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { log } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 // Sprint 43 — Envia um relatório semanal (HTML) de saúde do banco para todos os admins.
 // Consolida: SLO diário (últimos 7d), anomalias, sugestões de remediação e forecast.
@@ -63,13 +64,12 @@ const buildHtml = (params: {
   forecast: ForecastRow[];
 }): string => {
   const { slo, anomalies, suggestions, forecast } = params;
-  const overall7d =
-    slo.length > 0
-      ? (
-          slo.reduce((s, r) => s + Number(r.overall_slo_pct ?? 0), 0) /
-          slo.length
-        ).toFixed(2)
-      : "N/A";
+  const overall7d = slo.length > 0
+    ? (
+      slo.reduce((s, r) => s + Number(r.overall_slo_pct ?? 0), 0) /
+      slo.length
+    ).toFixed(2)
+    : "N/A";
 
   const sloRows = slo
     .map(
@@ -78,40 +78,61 @@ const buildHtml = (params: {
     )
     .join("");
 
-  const anomaliesHtml =
-    anomalies.length === 0
-      ? '<p style="color:#16a34a;">✅ Nenhuma anomalia detectada.</p>'
-      : anomalies
-          .map(
-            (a) =>
-              `<li><b>${escapeHtml(a.metric)}</b> — z=${a.z_score} · atual ${a.current_value} · média ${a.mean_value} <span style="color:${sevColor(a.severity)};font-weight:bold;">[${a.severity}]</span></li>`,
-          )
-          .join("");
+  const anomaliesHtml = anomalies.length === 0
+    ? '<p style="color:#16a34a;">✅ Nenhuma anomalia detectada.</p>'
+    : anomalies
+      .map(
+        (a) =>
+          `<li><b>${
+            escapeHtml(a.metric)
+          }</b> — z=${a.z_score} · atual ${a.current_value} · média ${a.mean_value} <span style="color:${
+            sevColor(a.severity)
+          };font-weight:bold;">[${a.severity}]</span></li>`,
+      )
+      .join("");
 
-  const suggestionsHtml =
-    suggestions.length === 0
-      ? '<p style="color:#16a34a;">✅ Nenhuma ação recomendada.</p>'
-      : suggestions
-          .map(
-            (s) =>
-              `<div style="border-left:4px solid ${sevColor(s.severity)};padding:8px 12px;margin:8px 0;background:#f9fafb;"><b>${escapeHtml(s.title)}</b><br/><small style="color:#6b7280;">${escapeHtml(s.detail)}</small><br/><i>👉 ${escapeHtml(s.recommended_action)}</i></div>`,
-          )
-          .join("");
+  const suggestionsHtml = suggestions.length === 0
+    ? '<p style="color:#16a34a;">✅ Nenhuma ação recomendada.</p>'
+    : suggestions
+      .map(
+        (s) =>
+          `<div style="border-left:4px solid ${
+            sevColor(s.severity)
+          };padding:8px 12px;margin:8px 0;background:#f9fafb;"><b>${
+            escapeHtml(s.title)
+          }</b><br/><small style="color:#6b7280;">${
+            escapeHtml(s.detail)
+          }</small><br/><i>👉 ${escapeHtml(s.recommended_action)}</i></div>`,
+      )
+      .join("");
 
-  const forecastHtml =
-    forecast.length === 0
-      ? "<p>Sem dados suficientes para forecast.</p>"
-      : forecast
-          .map(
-            (f) =>
-              `<li><b>${escapeHtml(f.metric)}</b>: atual ${f.current_value} → previsto ${f.forecast_value} (limite ${f.threshold}${f.hours_until_threshold != null ? `, ETA ${f.hours_until_threshold}h` : ""}) <span style="color:${sevColor(f.severity)};font-weight:bold;">[${f.severity}]</span></li>`,
-          )
-          .join("");
+  const forecastHtml = forecast.length === 0
+    ? "<p>Sem dados suficientes para forecast.</p>"
+    : forecast
+      .map(
+        (f) =>
+          `<li><b>${
+            escapeHtml(f.metric)
+          }</b>: atual ${f.current_value} → previsto ${f.forecast_value} (limite ${f.threshold}${
+            f.hours_until_threshold != null
+              ? `, ETA ${f.hours_until_threshold}h`
+              : ""
+          }) <span style="color:${
+            sevColor(f.severity)
+          };font-weight:bold;">[${f.severity}]</span></li>`,
+      )
+      .join("");
 
   return `<!DOCTYPE html><html><body style="font-family:-apple-system,Segoe UI,sans-serif;max-width:720px;margin:auto;color:#111827;">
     <h1 style="border-bottom:2px solid #e5e7eb;padding-bottom:8px;">📊 Loggi Flow — Relatório Semanal de Saúde do Banco</h1>
     <p style="color:#6b7280;">Gerado em ${new Date().toISOString()}</p>
-    <h2>SLO Médio (7d): <span style="color:${Number(overall7d) >= 99 ? "#16a34a" : Number(overall7d) >= 95 ? "#d97706" : "#dc2626"};">${overall7d}%</span></h2>
+    <h2>SLO Médio (7d): <span style="color:${
+    Number(overall7d) >= 99
+      ? "#16a34a"
+      : Number(overall7d) >= 95
+      ? "#d97706"
+      : "#dc2626"
+  };">${overall7d}%</span></h2>
 
     <h3>SLO Diário</h3>
     <table style="width:100%;border-collapse:collapse;font-size:13px;" border="1" cellpadding="6">
@@ -158,6 +179,12 @@ export const handler = async (req: Request): Promise<Response> => {
     }
   }
 
+  // Etapa 074: estes endpoints nao leem corpo. Body com qualquer chave
+  // (typo, campo de versao antiga) era ignorado em silencio e o chamador
+  // achava que a opcao tinha valido. Agora recusa, e o `{}` continua aceito.
+  const corpoRecusado = await recusarCorpoInesperado(req, headers);
+  if (corpoRecusado) return corpoRecusado;
+
   try {
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -170,8 +197,8 @@ export const handler = async (req: Request): Promise<Response> => {
     const since7d = new Date(Date.now() - 7 * 86_400_000)
       .toISOString()
       .slice(0, 10);
-    const [sloRes, anomaliesRes, suggestionsRes, forecastRes] =
-      await Promise.all([
+    const [sloRes, anomaliesRes, suggestionsRes, forecastRes] = await Promise
+      .all([
         admin
           .from("db_slo_daily")
           .select(
@@ -229,7 +256,9 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const subject = `📊 Saúde do Banco — Relatório Semanal (${new Date().toISOString().slice(0, 10)})`;
+    const subject = `📊 Saúde do Banco — Relatório Semanal (${
+      new Date().toISOString().slice(0, 10)
+    })`;
 
     const response = await safeFetch("https://api.resend.com/emails", {
       method: "POST",
