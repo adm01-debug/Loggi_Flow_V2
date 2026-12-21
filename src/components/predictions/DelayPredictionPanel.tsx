@@ -31,6 +31,7 @@ import { usePredictionAccuracy } from "@/hooks/logistics/usePredictionAccuracy";
 import { PredictionExplainability } from "./PredictionExplainability";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 export function DelayPredictionPanel() {
   const {
@@ -217,6 +218,9 @@ function PredictionCard({
       <div
         className="flex items-center justify-between cursor-pointer"
         onClick={onToggle}
+        {...ACIONAVEL}
+        aria-label="Mostrar ou ocultar a previsão de atraso"
+        onKeyDown={onKeyDownAcionavel(onToggle)}
       >
         <div className="flex items-center gap-3">
           <Icon className="h-5 w-5 text-muted-foreground" />

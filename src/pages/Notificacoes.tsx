@@ -29,6 +29,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { PushNotificationCard } from "@/components/notifications/PushNotificationCard";
 import { typeConfig, PAGE_SIZE_OPTIONS } from "@/components/notifications/typeConfig";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 
 export default function Notificacoes() {
@@ -92,6 +93,10 @@ export default function Notificacoes() {
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
+
+  const marcarLida = (n: { id: string; read: boolean }) => {
+    if (!n.read) markReadMut.mutate(n.id);
+  };
 
   const markAllReadMut = useMutation({
     mutationFn: async () => {
@@ -297,7 +302,10 @@ export default function Notificacoes() {
                   !n.read && "bg-primary/5 border-primary/20",
                   isSelected(n.id) && "ring-2 ring-primary",
                 )}
-                onClick={() => !n.read && markReadMut.mutate(n.id)}
+                onClick={() => marcarLida(n)}
+                {...ACIONAVEL}
+                aria-label={n.read ? n.title : `Marcar como lida: ${n.title}`}
+                onKeyDown={onKeyDownAcionavel(() => marcarLida(n))}
               >
                 <Checkbox
                   checked={isSelected(n.id)}

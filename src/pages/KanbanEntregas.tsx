@@ -47,6 +47,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { DeliveryReceiptUpload } from "@/components/shipping/DeliveryReceiptUpload";
+import { onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type EntregaStatus =
   | "aguardando_producao"
@@ -103,6 +104,10 @@ function EntregaCard({
               : "hover:border-primary/30",
           )}
           onClick={() => navigate(`/entregas/${entrega.id}`)}
+          aria-label={`Abrir entrega ${entrega.numero_entrega}`}
+          onKeyDown={onKeyDownAcionavel(() =>
+            navigate(`/entregas/${entrega.id}`),
+          )}
         >
           <div className="flex items-start justify-between mb-2">
             <div className="flex items-center gap-2">
