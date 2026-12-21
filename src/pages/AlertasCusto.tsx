@@ -576,6 +576,7 @@ export default function AlertasCusto() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label={`Excluir ${a.nome || "alerta"}`}
                   disabled={!isAdmin || deleteAlerta.isPending}
                   onClick={() =>
                     confirmDelete(a.nome || "este alerta", () =>

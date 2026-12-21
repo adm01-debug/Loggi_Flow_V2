@@ -346,6 +346,7 @@ export default function Notificacoes() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Excluir notificação"
                   onClick={(e) => {
                     e.stopPropagation();
                     confirmDelete(n.title, () =>

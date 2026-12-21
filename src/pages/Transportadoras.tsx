@@ -801,9 +801,13 @@ export default function Transportadoras() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Ações de ${t.nome_fantasia || t.razao_social}`}
                           className="h-10 w-10 rounded-xl hover:bg-white/5"
                         >
-                          <MoreVertical className="w-5 h-5 text-white/40" />
+                          <MoreVertical
+                            className="w-5 h-5 text-white/40"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent

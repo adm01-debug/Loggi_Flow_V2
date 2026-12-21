@@ -1125,9 +1125,10 @@ export default function Coletas() {
                                 setSelectedPickup(c);
                                 abrirDialogo("editar");
                               }}
+                              aria-label="Editar coleta"
                               title="Editar coleta"
                             >
-                              <Pencil className="h-4 w-4" />
+                              <Pencil className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             <Button
                               size="icon"
@@ -1137,9 +1138,10 @@ export default function Coletas() {
                                 e.stopPropagation();
                                 setPickupToDelete(c);
                               }}
+                              aria-label="Excluir coleta"
                               title="Excluir coleta"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </Button>
                           </div>
                         </CardContent>
