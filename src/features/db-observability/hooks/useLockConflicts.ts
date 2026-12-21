@@ -26,5 +26,6 @@ export function useLockConflicts(limit = 50) {
     },
     staleTime: 5 * 1000,
     refetchInterval: 10 * 1000,
+    refetchIntervalInBackground: false,
   });
 }

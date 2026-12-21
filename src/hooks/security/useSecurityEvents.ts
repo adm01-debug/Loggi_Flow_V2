@@ -68,7 +68,8 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
       return data as SecurityEvent[];
     },
     enabled: !!user?.id,
-    refetchInterval: 15000, // Poll every 15s instead of Realtime (security table removed from publication)
+    refetchInterval: 15000,
+    refetchIntervalInBackground: false, // Poll every 15s instead of Realtime (security table removed from publication)
   });
 
   // Log a new security event via edge function
