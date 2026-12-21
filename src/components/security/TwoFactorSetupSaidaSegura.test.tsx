@@ -83,7 +83,7 @@ describe("TwoFactorSetup - saida segura durante a ativacao (etapa 103)", () => {
   it("fecha direto quando a conta ja tem 2FA ativo", async () => {
     listFactors.mockResolvedValue({
       data: {
-        totp: [{ id: FATOR, status: "verified", friendly_name: "LogiFlow" }],
+        totp: [{ id: FATOR, status: "verified", friendly_name: "Loggi Flow" }],
       },
       error: null,
     });

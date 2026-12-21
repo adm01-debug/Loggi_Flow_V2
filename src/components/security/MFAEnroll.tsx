@@ -65,7 +65,7 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
 
   const handleStartEnrollment = async () => {
     try {
-      await startEnrollment("LogiFlow Authenticator");
+      await startEnrollment("Loggi Flow Authenticator");
     } catch {
       // Error handled by useMFA hook
     }

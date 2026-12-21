@@ -67,7 +67,7 @@ export default function ExportacaoDados() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "Exportação de Dados | LogiFlow";
+    document.title = "Exportação de Dados | Loggi Flow";
     return () => {
       document.title = prev;
     };

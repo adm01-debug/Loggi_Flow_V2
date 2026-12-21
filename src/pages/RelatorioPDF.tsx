@@ -116,7 +116,7 @@ export default function RelatorioPDF() {
       // Header
       doc.setFontSize(20);
       doc.setTextColor(33, 33, 33);
-      doc.text("LogiFlow — Relatório", 14, 22);
+      doc.text("Loggi Flow — Relatório", 14, 22);
       doc.setFontSize(10);
       doc.setTextColor(100, 100, 100);
       doc.text(
@@ -148,7 +148,7 @@ export default function RelatorioPDF() {
         doc.setPage(i);
         doc.setFontSize(8);
         doc.setTextColor(150, 150, 150);
-        doc.text(`LogiFlow — Página ${i} de ${pageCount}`, 14, 290);
+        doc.text(`Loggi Flow — Página ${i} de ${pageCount}`, 14, 290);
       }
 
       doc.save(

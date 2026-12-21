@@ -69,7 +69,7 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
+      includeAssets: ["favicon.ico", "apple-touch-icon.png", "og-image.png", "icons/*.png"],
       workbox: {
         // O service worker gerado passa a importar os handlers de Web Push.
         // Sem isto, dist/sw.js (workbox) sobrescrevia o public/sw.js de push e a
@@ -77,30 +77,11 @@ export default defineConfig(({ mode }) => ({
         // escopo, e quem ficava publicado era o do workbox, sem handler 'push'.
         importScripts: ["/push-sw.js"],
       },
-      manifest: {
-        name: "LogiFlow - Gestão Logística",
-        short_name: "LogiFlow",
-        description: "Sistema avançado de gestão logística e rastreamento",
-        theme_color: "#ffffff",
-        icons: [
-          {
-            src: "pwa-192x192.png",
-            sizes: "192x192",
-            type: "image/png",
-          },
-          {
-            src: "pwa-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-          },
-          {
-            src: "pwa-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any maskable",
-          },
-        ],
-      },
+      // O manifest publicado vem de `public/manifest.json` (que o index.html
+      // referencia); o plugin so injeta o service worker. Antes ele gerava um
+      // `manifest.webmanifest` com icones `pwa-192x192.png`/`pwa-512x512.png`
+      // inexistentes e marca `theme_color` #ffffff, diferente do resto do app.
+      manifest: false,
     }),
   ].filter(Boolean),
   resolve: {

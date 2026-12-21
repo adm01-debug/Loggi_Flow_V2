@@ -43,7 +43,7 @@ const testimonials = [
   {
     name: "Rastreamento em tempo real",
     role: "GPS e histórico",
-    company: "LogiFlow",
+    company: "Loggi Flow",
     avatar: "R",
     content:
       "Posição das entregas em tempo real com histórico por período e alertas automatizados de atraso.",
@@ -52,7 +52,7 @@ const testimonials = [
   {
     name: "Previsão de atrasos",
     role: "Machine learning",
-    company: "LogiFlow",
+    company: "Loggi Flow",
     avatar: "A",
     content:
       "Modelos preditivos sinalizam entregas com risco de atraso antes de elas acontecerem.",
@@ -61,7 +61,7 @@ const testimonials = [
   {
     name: "Automação de frete",
     role: "Múltiplas transportadoras",
-    company: "LogiFlow",
+    company: "Loggi Flow",
     avatar: "F",
     content:
       "Seleção automática da transportadora por custo e prazo, com conciliação financeira integrada.",
@@ -70,7 +70,7 @@ const testimonials = [
   {
     name: "Inteligência logística",
     role: "OTIF e produtividade",
-    company: "LogiFlow",
+    company: "Loggi Flow",
     avatar: "O",
     content:
       "Indicadores OTIF, produtividade por motorista e gamificação com recompensas baseadas em entregas reais.",
@@ -79,7 +79,7 @@ const testimonials = [
   {
     name: "Integrações nativas",
     role: "Sistema aberto",
-    company: "LogiFlow",
+    company: "Loggi Flow",
     avatar: "I",
     content:
       "WhatsApp (Zapp Web), Lalamove, Melhor Envio e Rodonaves integrados por edge functions com webhooks e alertas.",
@@ -312,7 +312,7 @@ export function AuthHeroSection() {
           </motion.div>
           <div>
             <span className="font-display text-3xl font-black tracking-tighter uppercase italic">
-              LogiFlow
+              Loggi Flow
             </span>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em] bg-primary/10 px-2 py-0.5 rounded-full">
@@ -336,7 +336,7 @@ export function AuthHeroSection() {
           </h1>
           <p className="text-xl text-muted-foreground leading-relaxed font-medium">
             O futuro da gestão logística chegou.{" "}
-            <span className="text-primary font-bold">LogiFlow</span> une
+            <span className="text-primary font-bold">Loggi Flow</span> une
             gamificação e inteligência artificial em toda a operação logística.
           </p>
           <div className="grid grid-cols-2 gap-4 pt-4">

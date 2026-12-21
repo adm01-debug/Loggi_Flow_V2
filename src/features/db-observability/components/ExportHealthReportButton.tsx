@@ -60,7 +60,7 @@ export function ExportHealthReportButton() {
         ]);
 
       const parts: string[] = [
-        `# LogiFlow — Relatório de Saúde do Banco`,
+        `# Loggi Flow — Relatório de Saúde do Banco`,
         `# Gerado em ${new Date().toISOString()}`,
         ``,
         toCsv("Snapshots (30d)", (snapshotsRes.data as Row[] | null) ?? []),
