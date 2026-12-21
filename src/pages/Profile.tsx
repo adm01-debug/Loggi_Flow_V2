@@ -216,6 +216,8 @@ export default function Profile() {
               {profile?.avatar_url ? (
                 <img
                   src={profile.avatar_url}
+                  alt="Foto de perfil"
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               ) : (

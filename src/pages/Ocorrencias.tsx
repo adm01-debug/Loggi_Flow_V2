@@ -1261,6 +1261,9 @@ export default function Ocorrencias() {
                             key={i}
                             src={url}
                             alt={`Foto ${i + 1}`}
+                            loading="lazy"
+                            width={96}
+                            height={96}
                             className="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-80"
                             onClick={() =>
                               window.open(url, "_blank", "noopener,noreferrer")
