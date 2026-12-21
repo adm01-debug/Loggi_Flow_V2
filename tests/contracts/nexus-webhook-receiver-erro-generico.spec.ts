@@ -9,15 +9,24 @@ const EDGE = join(
 );
 const src = readFileSync(EDGE, "utf8");
 
-function entre(inicio: string, fim: string): string {
+// `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
+// termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
+function entre(inicio: string, fim: string | RegExp): string {
   const i = src.indexOf(inicio);
   expect(i).toBeGreaterThan(-1);
-  const j = src.indexOf(fim, i);
+  let j = -1;
+  if (typeof fim === "string") {
+    j = src.indexOf(fim, i);
+  } else {
+    const re = new RegExp(fim.source, "gm");
+    re.lastIndex = i;
+    j = re.exec(src)?.index ?? -1;
+  }
   expect(j).toBeGreaterThan(i);
   return src.slice(i, j);
 }
 
-const blocoCatch = entre("  } catch (error: any) {", "\n});");
+const blocoCatch = entre("  } catch (error: any) {", /^\};?$/m);
 
 describe("nexus-webhook-receiver: erro generico na resposta ao webhook", () => {
   it("a resposta de erro nao carrega a mensagem interna", () => {
@@ -76,12 +85,12 @@ describe("nexus-webhook-receiver: erro generico na resposta ao webhook", () => {
     // Idem: o prettier reparte o objeto de opcoes em varias linhas e acrescenta a
     // virgula final. O que este contrato trava e a chamada com 200/60s antes do HMAC.
     expect(semEspaco(src)).toMatch(
-      /checkRateLimit\(req,"nexus-webhook-receiver",\{maxRequests:200,windowMs:60_000,?\}\)/,
+      /checkRateLimitSafe\(req,"nexus-webhook-receiver",\{maxRequests:200,windowMs:60_000,?\}\)/,
     );
     expect(semEspaco(src)).toContain(
       semEspaco('JSON.stringify({ error: "rate_limited" })'),
     );
-    expect(src.indexOf("checkRateLimit(req,")).toBeLessThan(
+    expect(src.indexOf("checkRateLimitSafe(req,")).toBeLessThan(
       src.indexOf("await verifyWebhookHmac("),
     );
   });

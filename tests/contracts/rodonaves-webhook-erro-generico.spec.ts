@@ -5,15 +5,24 @@ import { join } from "node:path";
 const EDGE = join(process.cwd(), "supabase/functions/rodonaves-webhook/index.ts");
 const src = readFileSync(EDGE, "utf8");
 
-function entre(inicio: string, fim: string): string {
+// `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
+// termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
+function entre(inicio: string, fim: string | RegExp): string {
   const i = src.indexOf(inicio);
   expect(i).toBeGreaterThan(-1);
-  const j = src.indexOf(fim, i);
+  let j = -1;
+  if (typeof fim === "string") {
+    j = src.indexOf(fim, i);
+  } else {
+    const re = new RegExp(fim.source, "gm");
+    re.lastIndex = i;
+    j = re.exec(src)?.index ?? -1;
+  }
   expect(j).toBeGreaterThan(i);
   return src.slice(i, j);
 }
 
-const blocoCatch = entre("  } catch (error: any) {", "\n});");
+const blocoCatch = entre("  } catch (error: any) {", /^\};?$/m);
 const blocoUpdate = entre("    if (updateError) {", "\n    // Register ocorrencia");
 
 describe("rodonaves-webhook: erro generico na resposta ao webhook", () => {
@@ -65,9 +74,9 @@ describe("rodonaves-webhook: erro generico na resposta ao webhook", () => {
   });
 
   it("o limite de taxa (429) continua antes da verificacao de assinatura", () => {
-    expect(src).toContain('checkRateLimit(req, "rodonaves-webhook"');
+    expect(src).toContain('checkRateLimitSafe(req, "rodonaves-webhook"');
     expect(src).toContain("status: 429,");
-    expect(src.indexOf("checkRateLimit(req,")).toBeLessThan(
+    expect(src.indexOf("checkRateLimitSafe(req,")).toBeLessThan(
       src.indexOf("await verifyWebhookHmac("),
     );
   });
