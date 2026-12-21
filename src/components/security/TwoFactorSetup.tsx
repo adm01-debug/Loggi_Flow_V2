@@ -84,7 +84,7 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
     try {
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "LogiFlow Authenticator",
+        friendlyName: "Loggi Flow Authenticator",
       });
 
       if (error) throw error;

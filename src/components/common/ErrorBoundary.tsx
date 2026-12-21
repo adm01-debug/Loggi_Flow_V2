@@ -142,7 +142,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </h1>
             
             <p className="text-lg text-muted-foreground mb-10 max-w-md mx-auto leading-relaxed">
-              O LogiFlow encontrou uma instabilidade nesta página. Não se preocupe, seus dados estão seguros.
+              O Loggi Flow encontrou uma instabilidade nesta página. Não se preocupe, seus dados estão seguros.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">

@@ -212,7 +212,7 @@ export function OnboardingWizard() {
 
                 <div>
                   <h2 className="text-4xl font-black tracking-tight text-foreground sm:text-5xl">
-                    LogiFlow{" "}
+                    Loggi Flow{" "}
                     <span className="text-primary underline decoration-primary/30">
                       Alpha
                     </span>
@@ -399,7 +399,7 @@ export function OnboardingWizard() {
                 </h2>
                 <p className="text-muted-foreground text-xl font-medium max-w-md mx-auto leading-relaxed">
                   Workspace configurado com sucesso. Você agora tem acesso total
-                  às ferramentas LogiFlow.
+                  às ferramentas Loggi Flow.
                 </p>
               </div>
 

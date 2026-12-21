@@ -1,6 +1,6 @@
 {
   "name": "Loggi Flow",
-  "short_name": "LoggiFlow",
+  "short_name": "Loggi Flow",
   "description": "Sistema de gestão logística com gamificação",
   "start_url": "/",
   "display": "standalone",

@@ -107,7 +107,7 @@ export default function PainelSLA() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "Painel de SLAs — Metas e Alertas | LogiFlow";
+    document.title = "Painel de SLAs — Metas e Alertas | Loggi Flow";
     let meta = document.querySelector('meta[name="description"]');
     const prevDesc = meta?.getAttribute("content") ?? "";
     if (!meta) {
