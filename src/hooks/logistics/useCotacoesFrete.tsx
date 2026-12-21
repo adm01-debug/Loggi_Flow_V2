@@ -1,9 +1,9 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from "@/hooks/auth/useAuth";
+import { toast } from 'sonner';
+import { logisticsService, type CotacaoFrete } from '@/services/api/logisticsService';
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { logisticsService, type CotacaoFrete } from '@/services/api/logisticsService';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 
 export type { CotacaoFrete };
 

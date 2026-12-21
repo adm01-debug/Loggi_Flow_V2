@@ -1,10 +1,10 @@
-import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
-import { assertGravou } from "@/lib/conflitoVersao";
-import { textoDeFalha } from "@/lib/mensagensErro";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+import { textoDeFalha } from "@/lib/mensagensErro";
+import { assertGravou } from "@/lib/conflitoVersao";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useFeatureFlag(key: string) {
   const { data, isLoading } = useQuery({

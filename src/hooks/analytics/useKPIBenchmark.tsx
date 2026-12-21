@@ -1,8 +1,8 @@
-import { useAuth } from "@/hooks/auth/useAuth";
-import { supabase } from "@/integrations/supabase/client";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { startOfMonth, endOfMonth, subMonths, format } from "date-fns";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface PeriodKPIs {
   period: string;

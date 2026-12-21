@@ -1,7 +1,7 @@
-import type { HealthSnapshot } from "../types";
-import { supabase } from "@/integrations/supabase/client";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { HealthSnapshot } from "../types";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useHealthSnapshots(days = 7) {
   return useQuery({

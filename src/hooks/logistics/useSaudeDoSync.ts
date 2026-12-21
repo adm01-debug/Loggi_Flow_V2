@@ -1,8 +1,8 @@
-import { useAuth } from "@/hooks/auth/useAuth";
-import { supabase } from "@/integrations/supabase/client";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Etapas 071 e 091 do plano Braspress — "painel mostra última sincronização" e

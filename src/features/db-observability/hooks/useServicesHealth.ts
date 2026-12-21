@@ -1,7 +1,7 @@
-import { interpretarHealth, type SaudeServicos } from "../services-health";
-import { supabase } from "@/integrations/supabase/client";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { interpretarHealth, type SaudeServicos } from "../services-health";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Chama a edge function `health`. Ela responde 503 com o MESMO corpo quando

@@ -1,10 +1,10 @@
-import { useAuth } from "@/hooks/auth/useAuth";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 /** purchase_reward grava 'purchased'; 'pending' é o default da coluna. */
 export const STATUS_PENDENTES_ENTREGA = ["purchased", "pending"] as const;

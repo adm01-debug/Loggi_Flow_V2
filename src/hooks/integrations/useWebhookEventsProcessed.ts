@@ -1,6 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { useQuery } from "@tanstack/react-query";
 
 /**
  * Chaves de idempotência dos webhooks aceitos (`webhook_events_processed`), gravadas por

@@ -3,10 +3,10 @@
  * consulta so. Quatorze dias bastam para o painel comparar a semana atual com
  * a anterior sem multiplicar idas ao banco.
  */
-import type { EventoNavegacaoBruto, TipoDispositivo } from "./calcularIndicadores";
-import { supabase } from "@/integrations/supabase/client";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { EventoNavegacaoBruto, TipoDispositivo } from "./calcularIndicadores";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export const DIAS_JANELA = 14;
 const LIMITE_EVENTOS = 5000;

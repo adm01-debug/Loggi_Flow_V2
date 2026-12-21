@@ -1,9 +1,9 @@
-import type { RemediationSuggestion } from "../types";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import type { RemediationSuggestion } from "../types";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 export interface RemediationAction {
   id: string;

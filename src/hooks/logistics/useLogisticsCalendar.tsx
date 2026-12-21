@@ -1,7 +1,7 @@
 /* eslint-disable sonarjs/cognitive-complexity */
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { useQuery } from '@tanstack/react-query';
 
 export interface CalendarEvent {
   id: string;
