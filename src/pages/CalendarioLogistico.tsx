@@ -134,9 +134,10 @@ export default function CalendarioLogistico() {
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Mês anterior"
               onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </Button>
             <h2 className="text-lg font-semibold">
               {format(currentMonth, "MMMM yyyy", { locale: ptBR })}
@@ -144,9 +145,10 @@ export default function CalendarioLogistico() {
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Próximo mês"
               onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </Button>
           </div>
 
