@@ -33,37 +33,10 @@ export function validarEliminacao(bruto: unknown): ResultadoEliminacao {
   }
   return { ok: true, userId: corpo.userId };
 }
-// Etapa 022: corpo acima do teto sai 413 antes da credencial e de qualquer
-// leitura; apagar titular nao pode comecar por um corpo de 1 MB.
-const TETO_DE_CORPO = 256_000;
-
-const metodoNaoPermitido = (corsHeaders: Record<string, string>) =>
-  new Response(
-    JSON.stringify({ code: "METHOD_NOT_ALLOWED", message: "Metodo nao permitido. Aceitos: POST." }),
-    {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json", Allow: "POST" },
-    },
-  );
-
-const corpoGrandeDemais = (corsHeaders: Record<string, string>) =>
-  new Response(
-    JSON.stringify({ code: "PAYLOAD_TOO_LARGE", message: "Corpo acima do limite." }),
-    {
-      status: 413,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    },
-  );
-
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders });
-  }
-  if (req.method !== "POST") return metodoNaoPermitido(corsHeaders);
-  const declarado = Number(req.headers.get("content-length") ?? "");
-  if (Number.isFinite(declarado) && declarado > TETO_DE_CORPO) {
-    return corpoGrandeDemais(corsHeaders);
   }
 
   try {

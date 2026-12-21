@@ -13,24 +13,6 @@ export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders });
   }
-  if (req.method !== "POST") {
-    return new Response(
-      JSON.stringify({ code: "METHOD_NOT_ALLOWED", message: "Metodo nao permitido. Aceitos: POST." }),
-      {
-        status: 405,
-        headers: { ...corsHeaders, "Content-Type": "application/json", Allow: "POST" },
-      },
-    );
-  }
-  if (Number(req.headers.get("content-length") ?? "") > 256_000) {
-    return new Response(
-      JSON.stringify({ code: "PAYLOAD_TOO_LARGE", message: "Corpo acima do limite." }),
-      {
-        status: 413,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
-  }
 
   // Só o cron interno (x-internal-secret) ou Bearer service_role. Sem isto, a
   // função ficava acessível a qualquer portador da anon key (que é pública) —
