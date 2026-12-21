@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 363,
+ "migrations": 372,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -116,6 +116,8 @@
   "add_user_xp",
   "apply_index_proposal",
   "audit_log_trigger",
+  "audit_tmp.delta_load",
+  "audit_tmp.delta_pull",
   "auto_revert_ineffective_indexes",
   "calculate_level",
   "cancel_long_running_query",
@@ -193,6 +195,7 @@
   "get_maintenance_windows",
   "get_monthly_analytics",
   "get_public_tracking",
+  "get_public_tracking_events",
   "get_query_detail_fast",
   "get_query_index_suggestion",
   "get_query_regressions_fast",
@@ -226,8 +229,12 @@
   "log_biometric_anomaly",
   "loggi_aplicar_prazo_iniciado",
   "loggi_apurar_frete_final",
+  "loggi_cliente_do_evento",
   "loggi_confirmar_despacho",
+  "loggi_criar_coleta_da_compra",
+  "loggi_criar_entrega_do_pedido",
   "loggi_entrega_total",
+  "loggi_fornecedor_do_evento",
   "loggi_frete_estimado_da_cotacao",
   "loggi_planejar_coleta_autorizada",
   "loggi_processar_inbox",
@@ -1826,7 +1833,7 @@
    "criada_em": "20261215190000_credenciais_transportadora_cifradas.sql",
    "colunas_types": {
     "chave": "string",
-    "created_at": "string | null",
+    "created_at": "string",
     "valor": "string"
    },
    "drift": {
@@ -3142,13 +3149,13 @@
      "key"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "update_business_rules_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "carrier_api_calls": {
    "colunas": {
@@ -3275,7 +3282,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -3968,12 +3975,12 @@
    ],
    "criada_em": "20261215132000_eventos_vinculo_e_publicacao.sql",
    "colunas_types": {
-    "champions_item_id": "string | null",
-    "coleta_id": "string | null",
-    "criado_em": "string | null",
+    "champions_item_id": "string",
+    "coleta_id": "string",
+    "criado_em": "string",
     "id": "string",
     "peso_kg": "number | null",
-    "quantidade": "number | null"
+    "quantidade": "number"
    },
    "drift": {
     "so_na_migration": [],
@@ -4584,11 +4591,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "comments": {
    "colunas": {
@@ -7061,7 +7068,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 45,
+   "usada_no_front": 48,
    "usada_em_edges": [
     "ai-logistics-assistant",
     "carrier-webhook-receiver",
@@ -7303,7 +7310,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 4,
+   "usada_no_front": 5,
    "usada_em_edges": [
     "braspress-sync",
     "notify-client-status",
@@ -7477,6 +7484,20 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261213200000_promo_eventos.sql",
+   "colunas_types": {
+    "ativo": "boolean",
+    "criado_em": "string",
+    "max_tentativas": "number",
+    "nome": "string",
+    "nome_chave": "string",
+    "segredo_env": "string",
+    "tipos": "string[]",
+    "url": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -7553,6 +7574,20 @@
    ],
    "fks": [],
    "criada_em": "20261213200000_promo_eventos.sql",
+   "colunas_types": {
+    "dados": "Json",
+    "evento_id": "string",
+    "ids": "Json",
+    "ocorrido_em": "string | null",
+    "origem": "string | null",
+    "processado_em": "string | null",
+    "recebido_em": "string",
+    "tipo": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
@@ -7624,6 +7659,19 @@
    ],
    "fks": [],
    "criada_em": "20261213200000_promo_eventos.sql",
+   "colunas_types": {
+    "chave_negocio": "string | null",
+    "criado_em": "string",
+    "evento_id": "string | null",
+    "id": "number",
+    "motivo": "string",
+    "origem": "string | null",
+    "tipo": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -7771,7 +7819,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "braspress-sync",
     "notify-client-status",
@@ -9867,6 +9915,13 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'completed'",
+     "ref": null
     }
    },
    "rls": true,
@@ -9878,7 +9933,13 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "idx_idempotency_keys_processing",
+     "colunas": "processed_at",
+     "unico": false
+    }
+   ],
    "fks": [],
    "criada_em": "20260513192119_576f26e1-4fc3-45a6-8d21-fee1ab0d3360.sql",
    "colunas_types": {
@@ -9888,7 +9949,9 @@
     "provider": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "status"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 0,
@@ -11042,7 +11105,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "braspress-sync",
     "rodonaves-api"
@@ -12279,13 +12342,13 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "set_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "outbox": {
    "colunas": {
@@ -12362,6 +12425,20 @@
    ],
    "fks": [],
    "criada_em": "20261213200000_promo_eventos.sql",
+   "colunas_types": {
+    "chave_unica": "string",
+    "dados": "Json",
+    "evento_id": "string",
+    "ids": "Json",
+    "ocorrido_em": "string",
+    "origem": "string",
+    "tipo": "string",
+    "versao": "number"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -12441,6 +12518,20 @@
     "evento_id->outbox"
    ],
    "criada_em": "20261213200000_promo_eventos.sql",
+   "colunas_types": {
+    "destino": "string",
+    "entregue_em": "string | null",
+    "evento_id": "string",
+    "proxima_tentativa_em": "string",
+    "reservado_em": "string | null",
+    "status": "string",
+    "tentativas": "number",
+    "ultimo_erro": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -12970,6 +13061,12 @@
    "rls": true,
    "policies": [
     {
+     "nome": "Admins can update any profile",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Admins can view all profiles",
      "comando": "select",
      "para": "public",
@@ -13020,7 +13117,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 8,
+   "usada_no_front": 9,
    "usada_em_edges": [
     "db-health-weekly-report",
     "health",
@@ -15933,7 +16030,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 6,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "check-rate-limit",
     "log-security-event",
@@ -17289,12 +17386,15 @@
     "data_homologacao": "string | null",
     "deleted_at": "string | null",
     "email_comercial": "string",
+    "fator_cubagem": "number | null",
     "filial": "string | null",
     "homologacao_origem": "string | null",
     "homologacao_singu_id": "string | null",
     "homologacao_validade": "string | null",
     "homologada": "boolean",
     "id": "string",
+    "limite_peso_modal": "Json",
+    "modal_padrao": "string | null",
     "nome_fantasia": "string",
     "non_api_config": "Json | null",
     "observacoes": "string | null",
@@ -17303,18 +17403,14 @@
     "razao_social": "string",
     "regioes_atendidas": "string[] | null",
     "score_performance": "number | null",
+    "tipo_frete_padrao": "number | null",
     "updated_at": "string",
     "url_rastreamento": "string | null",
     "version": "number | null",
     "whatsapp_operacional": "string | null"
    },
    "drift": {
-    "so_na_migration": [
-     "modal_padrao",
-     "tipo_frete_padrao",
-     "fator_cubagem",
-     "limite_peso_modal"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
    "usada_no_front": 20,

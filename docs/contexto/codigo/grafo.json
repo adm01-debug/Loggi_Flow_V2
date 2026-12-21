@@ -1,52 +1,52 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1149,
- "arestas": 4580,
+ "nos": 1164,
+ "arestas": 4579,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 283
+   "importado_por": 291
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 255
+   "importado_por": 266
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 212
-  },
-  {
-   "arquivo": "src/lib/utils.ts",
-   "importado_por": 176
+   "importado_por": 217
   },
   {
    "arquivo": "src/components/ui/card.tsx",
+   "importado_por": 181
+  },
+  {
+   "arquivo": "src/lib/utils.ts",
    "importado_por": 175
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 117
+   "importado_por": 121
   },
   {
    "arquivo": "src/hooks/auth/useAuth.tsx",
-   "importado_por": 102
+   "importado_por": 104
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 90
+   "importado_por": 93
   },
   {
    "arquivo": "supabase/functions/_shared/logger.ts",
-   "importado_por": 70
+   "importado_por": 75
   },
   {
    "arquivo": "src/components/common/ResponsiveTable.tsx",
-   "importado_por": 66
+   "importado_por": 70
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 63
+   "importado_por": 61
   },
   {
    "arquivo": "src/components/common/ConfirmProvider.tsx",
@@ -54,71 +54,71 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 59
+   "importado_por": 60
   },
   {
    "arquivo": "src/lib/conflitoVersao.ts",
-   "importado_por": 59
+   "importado_por": 58
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 51
+   "importado_por": 55
+  },
+  {
+   "arquivo": "src/components/common/ErrorState.tsx",
+   "importado_por": 48
   },
   {
    "arquivo": "supabase/functions/_shared/validate.ts",
    "importado_por": 47
   },
   {
-   "arquivo": "src/components/common/ErrorState.tsx",
+   "arquivo": "src/components/common/EmptyState.tsx",
    "importado_por": 46
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
-   "importado_por": 46
+   "importado_por": 45
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 44
+   "importado_por": 43
+  },
+  {
+   "arquivo": "supabase/functions/_shared/auth.ts",
+   "importado_por": 40
   },
   {
    "arquivo": "supabase/functions/_shared/smokeTarget.ts",
    "importado_por": 40
   },
   {
-   "arquivo": "src/components/common/EmptyState.tsx",
-   "importado_por": 38
-  },
-  {
-   "arquivo": "supabase/functions/_shared/auth.ts",
+   "arquivo": "src/lib/formatters.ts",
    "importado_por": 38
   },
   {
    "arquivo": "src/components/common/PageHeader.tsx",
-   "importado_por": 35
+   "importado_por": 34
   },
   {
-   "arquivo": "src/lib/formatters.ts",
-   "importado_por": 33
-  },
-  {
-   "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 26
+   "arquivo": "src/lib/mensagensErro.ts",
+   "importado_por": 32
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
    "importado_por": 26
   },
   {
-   "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 24
+   "arquivo": "src/components/ui/switch.tsx",
+   "importado_por": 25
   },
   {
-   "arquivo": "src/lib/queryConfig.ts",
-   "importado_por": 24
+   "arquivo": "src/integrations/supabase/types.ts",
+   "importado_por": 25
   },
   {
    "arquivo": "supabase/functions/_shared/rateLimiter.ts",
-   "importado_por": 23
+   "importado_por": 25
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -129,31 +129,27 @@
    "importado_por": 22
   },
   {
-   "arquivo": "src/lib/mensagensErro.ts",
-   "importado_por": 21
-  },
-  {
-   "arquivo": "src/components/common/FilterBar.tsx",
-   "importado_por": 20
-  },
-  {
-   "arquivo": "src/components/common/Pagination.tsx",
-   "importado_por": 20
-  },
-  {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 20
+   "arquivo": "src/lib/queryConfig.ts",
+   "importado_por": 22
   },
   {
    "arquivo": "src/hooks/common/useDirtyDialogGuard.ts",
    "importado_por": 20
   },
   {
+   "arquivo": "src/components/common/FilterBar.tsx",
+   "importado_por": 19
+  },
+  {
+   "arquivo": "src/components/common/Pagination.tsx",
+   "importado_por": 19
+  },
+  {
    "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 19
   },
   {
-   "arquivo": "src/components/ui/dropdown-menu.tsx",
+   "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 19
   },
   {
@@ -161,7 +157,11 @@
    "importado_por": 19
   },
   {
-   "arquivo": "src/components/ui/checkbox.tsx",
+   "arquivo": "src/components/ui/dropdown-menu.tsx",
+   "importado_por": 18
+  },
+  {
+   "arquivo": "src/hooks/logistics/useRodonavesTracking.tsx",
    "importado_por": 18
   }
  ],
@@ -186,63 +186,62 @@
  },
  "orfaos": [
   "public/push-sw.js",
-  "src/components/accessibility/index.ts",
-  "src/components/achievements/index.ts",
-  "src/components/ai/index.ts",
-  "src/components/analytics/index.ts",
-  "src/components/audit/index.ts",
-  "src/components/auth/index.ts",
-  "src/components/automation/index.ts",
-  "src/components/box/index.ts",
-  "src/components/common/index.ts",
-  "src/components/layout/index.ts",
-  "src/components/notifications/index.ts",
-  "src/components/onboarding/index.ts",
-  "src/components/predictions/index.ts",
-  "src/components/pwa/index.ts",
-  "src/components/reports/index.ts",
-  "src/components/rodonaves/index.ts",
-  "src/components/scanner/index.ts",
-  "src/components/search/index.ts",
-  "src/components/security/index.ts",
-  "src/components/shipping/index.ts",
+  "src/components/common/DeleteButton.tsx",
+  "src/components/common/EmptyStatePresets.tsx",
+  "src/components/common/ExportButton.tsx",
+  "src/components/common/LoadingSpinner.tsx",
+  "src/components/common/SearchInput.tsx",
+  "src/components/common/StatusBadge.tsx",
+  "src/components/security/MFAEnroll.tsx",
+  "src/components/ui/accordion.tsx",
+  "src/components/ui/aspect-ratio.tsx",
+  "src/components/ui/breadcrumb.tsx",
+  "src/components/ui/carousel.tsx",
+  "src/components/ui/chart.tsx",
+  "src/components/ui/context-menu.tsx",
+  "src/components/ui/drawer.tsx",
+  "src/components/ui/form.tsx",
+  "src/components/ui/hover-card.tsx",
+  "src/components/ui/menubar.tsx",
+  "src/components/ui/navigation-menu.tsx",
+  "src/components/ui/pagination.tsx",
+  "src/components/ui/radio-group.tsx",
+  "src/components/ui/resizable.tsx",
+  "src/components/ui/sidebar.tsx",
   "src/components/ui/toast.tsx",
+  "src/components/ui/toggle-group.tsx",
+  "src/components/ui/use-toast.ts",
   "src/features/analytics/index.ts",
-  "src/hooks/rodonaves/index.ts",
-  "src/lib/index.ts",
-  "src/lib/maps/index.ts",
   "src/lib/redirecionamentos.ts",
-  "src/lib/rodonaves/comprovanteValidacao.ts",
   "src/lib/rodonaves/fretesAvulsos.ts",
   "src/lib/schemas/common.ts",
-  "src/utils/index.ts",
   "supabase/functions/accuracy-meta-monitor/simulator.ts"
  ],
  "modulos_mais_acoplados": [
   {
-   "modulo": "pages",
-   "depende_de": 61,
-   "importado_por": 1
+   "modulo": "lib",
+   "depende_de": 5,
+   "importado_por": 58
   },
   {
-   "modulo": "lib",
-   "depende_de": 6,
-   "importado_por": 52
+   "modulo": "pages",
+   "depende_de": 62,
+   "importado_por": 1
   },
   {
    "modulo": "components/ui",
    "depende_de": 2,
-   "importado_por": 48
-  },
-  {
-   "modulo": "integrations/supabase",
-   "depende_de": 1,
-   "importado_por": 45
+   "importado_por": 51
   },
   {
    "modulo": "components/common",
    "depende_de": 12,
-   "importado_por": 30
+   "importado_por": 33
+  },
+  {
+   "modulo": "integrations/supabase",
+   "depende_de": 1,
+   "importado_por": 43
   },
   {
    "modulo": "hooks/common",
@@ -252,7 +251,7 @@
   {
    "modulo": "hooks/logistics",
    "depende_de": 13,
-   "importado_por": 18
+   "importado_por": 21
   },
   {
    "modulo": "hooks/auth",
@@ -261,8 +260,8 @@
   },
   {
    "modulo": "components/layout",
-   "depende_de": 22,
-   "importado_por": 3
+   "depende_de": 21,
+   "importado_por": 2
   },
   {
    "modulo": "hooks/ui",
@@ -270,14 +269,14 @@
    "importado_por": 14
   },
   {
+   "modulo": "components/coletas",
+   "depende_de": 15,
+   "importado_por": 1
+  },
+  {
    "modulo": "hooks/security",
    "depende_de": 3,
    "importado_por": 13
-  },
-  {
-   "modulo": "components/coletas",
-   "depende_de": 14,
-   "importado_por": 1
   },
   {
    "modulo": "hooks",
@@ -300,19 +299,19 @@
    "importado_por": 2
   },
   {
-   "modulo": "hooks/analytics",
-   "depende_de": 4,
-   "importado_por": 9
-  },
-  {
    "modulo": "components/security",
    "depende_de": 9,
    "importado_por": 3
   },
   {
-   "modulo": "hooks/data",
-   "depende_de": 6,
-   "importado_por": 6
+   "modulo": "components/shipping",
+   "depende_de": 11,
+   "importado_por": 1
+  },
+  {
+   "modulo": "hooks/analytics",
+   "depende_de": 4,
+   "importado_por": 8
   },
   {
    "modulo": "components/dashboard",

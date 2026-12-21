@@ -5,21 +5,21 @@
   "vitest",
   "playwright"
  ],
- "total": 803,
+ "total": 836,
  "por_tipo": {
-  "contrato": 150,
+  "contrato": 156,
   "e2e": 8,
   "pytest": 5,
-  "unit": 640
+  "unit": 667
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 565
+   "arquivos": 593
   },
   {
    "padrao": "tests/",
-   "arquivos": 164
+   "arquivos": 169
   },
   {
    "padrao": "outro",
@@ -36,8 +36,7 @@
    "tipo": "unit",
    "linhas": 716,
    "testa": [
-    "src/components/auth/ProtectedRoute.tsx",
-    "src/components/ui/index.ts"
+    "src/components/auth/ProtectedRoute.tsx"
    ],
    "casos": 42
   },
@@ -633,6 +632,17 @@
    "casos": 2
   },
   {
+   "arquivo": "src/components/coletas/PickupConferenceOffline.test.tsx",
+   "tipo": "unit",
+   "linhas": 225,
+   "testa": [
+    "src/components/coletas/PickupConference.tsx",
+    "src/components/coletas/types.ts",
+    "src/lib/filaPendencias.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/components/coletas/PickupConferenceResponsavel.test.tsx",
    "tipo": "unit",
    "linhas": 236,
@@ -656,7 +666,7 @@
   {
    "arquivo": "src/components/coletas/PickupDetailsDialog.abas.test.tsx",
    "tipo": "unit",
-   "linhas": 334,
+   "linhas": 340,
    "testa": [
     "src/components/coletas/PickupDetailsDialog.tsx",
     "src/components/coletas/types.ts"
@@ -1121,7 +1131,7 @@
   {
    "arquivo": "src/components/freight/FreightTableManager.cobertura.test.tsx",
    "tipo": "unit",
-   "linhas": 292,
+   "linhas": 293,
    "testa": [
     "src/components/freight/FreightTableManager.tsx"
    ],
@@ -1137,9 +1147,18 @@
    "casos": 7
   },
   {
+   "arquivo": "src/components/freight/FreightTableManager.taxaFixa.test.tsx",
+   "tipo": "unit",
+   "linhas": 195,
+   "testa": [
+    "src/components/freight/FreightTableManager.tsx"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/components/freight/FreightTableManager.test.tsx",
    "tipo": "unit",
-   "linhas": 264,
+   "linhas": 265,
    "testa": [
     "src/components/freight/FreightTableManager.tsx"
    ],
@@ -1208,6 +1227,15 @@
    "linhas": 67,
    "testa": [
     "src/components/integrations/webhookEvents.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/components/itens/ItensDoRegistro.test.tsx",
+   "tipo": "unit",
+   "linhas": 106,
+   "testa": [
+    "src/components/itens/ItensDoRegistro.tsx"
    ],
    "casos": 3
   },
@@ -1393,11 +1421,11 @@
   {
    "arquivo": "src/components/ocorrencias/AcoesDeContato.test.tsx",
    "tipo": "unit",
-   "linhas": 65,
+   "linhas": 85,
    "testa": [
     "src/components/ocorrencias/AcoesDeContato.tsx"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/components/ocorrencias/ProximoPasso.test.tsx",
@@ -1644,6 +1672,16 @@
    "casos": 6
   },
   {
+   "arquivo": "src/components/security/etapasMfa.test.tsx",
+   "tipo": "unit",
+   "linhas": 67,
+   "testa": [
+    "src/components/security/ConfigurarMfaDialog.tsx",
+    "src/components/security/etapasMfa.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/security/GeoBlockingRulesList.test.tsx",
    "tipo": "unit",
    "linhas": 118,
@@ -1707,6 +1745,15 @@
    "casos": 12
   },
   {
+   "arquivo": "src/components/security/TwoFactorSetupSaidaSegura.test.tsx",
+   "tipo": "unit",
+   "linhas": 99,
+   "testa": [
+    "src/components/security/TwoFactorSetup.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/components/shipping/DeliveryReceiptUploadOcrFlag.test.tsx",
    "tipo": "unit",
    "linhas": 167,
@@ -1718,7 +1765,7 @@
   {
    "arquivo": "src/components/shipping/ExpeditionDetailsDialog.test.tsx",
    "tipo": "unit",
-   "linhas": 166,
+   "linhas": 170,
    "testa": [
     "src/components/shipping/ExpeditionDetailsDialog.tsx"
    ],
@@ -1733,6 +1780,15 @@
     "src/components/shipping/RecebedorBaixaDialog.tsx"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/sla/DesempenhoPrazoPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 116,
+   "testa": [
+    "src/components/sla/DesempenhoPrazoPanel.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/transportadoras/CredenciaisTransportadora.test.tsx",
@@ -2062,7 +2118,7 @@
   {
    "arquivo": "src/hooks/auth/useMFA.cobertura.test.tsx",
    "tipo": "unit",
-   "linhas": 365,
+   "linhas": 372,
    "testa": [
     "src/hooks/auth/useMFA.ts"
    ],
@@ -2648,6 +2704,24 @@
    "casos": 3
   },
   {
+   "arquivo": "src/hooks/logistics/useApurarFreteFinal.test.ts",
+   "tipo": "unit",
+   "linhas": 142,
+   "testa": [
+    "src/hooks/logistics/useApurarFreteFinal.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/hooks/logistics/useAtualizarRastreio.test.tsx",
+   "tipo": "unit",
+   "linhas": 133,
+   "testa": [
+    "src/hooks/logistics/useAtualizarRastreio.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/hooks/logistics/useBiometricAnomalies.test.tsx",
    "tipo": "unit",
    "linhas": 75,
@@ -2718,6 +2792,15 @@
     "src/hooks/logistics/useClimaAtual.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/hooks/logistics/useColetaEventos.test.ts",
+   "tipo": "unit",
+   "linhas": 105,
+   "testa": [
+    "src/hooks/logistics/useColetaEventos.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/logistics/useConciliacao.cobertura.test.tsx",
@@ -2814,6 +2897,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/hooks/logistics/useItensDoRegistro.test.ts",
+   "tipo": "unit",
+   "linhas": 150,
+   "testa": [
+    "src/hooks/logistics/useItensDoRegistro.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/hooks/logistics/useLalamoveOrdersFlag.test.tsx",
    "tipo": "unit",
    "linhas": 136,
@@ -2899,7 +2991,7 @@
   {
    "arquivo": "src/hooks/logistics/useQuotationFlow.cobertura.test.tsx",
    "tipo": "unit",
-   "linhas": 383,
+   "linhas": 385,
    "testa": [
     "src/hooks/logistics/useFreightQuotation.tsx",
     "src/hooks/logistics/useQuotationFlow.tsx"
@@ -2914,6 +3006,15 @@
     "src/hooks/logistics/useQuotationFlow.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/hooks/logistics/useRastreioPublicoEventos.test.tsx",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [
+    "src/hooks/logistics/useRastreioPublicoEventos.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/logistics/useRodonavesFlag.test.tsx",
@@ -2941,6 +3042,15 @@
     "src/hooks/logistics/useRuleTriggers.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/hooks/logistics/useSaudeDoSync.test.tsx",
+   "tipo": "unit",
+   "linhas": 94,
+   "testa": [
+    "src/hooks/logistics/useSaudeDoSync.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/hooks/logistics/useSLAAlerts.test.tsx",
@@ -3006,6 +3116,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/hooks/logistics/useTaxaDevolucao.test.ts",
+   "tipo": "unit",
+   "linhas": 56,
+   "testa": [
+    "src/hooks/logistics/useTaxaDevolucao.tsx"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/hooks/logistics/useTrackingAlerts.test.ts",
    "tipo": "unit",
    "linhas": 259,
@@ -3031,6 +3150,15 @@
     "src/hooks/logistics/useTransportadoraRotas.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/hooks/logistics/useUnifiedTrackingBraspress.test.tsx",
+   "tipo": "unit",
+   "linhas": 146,
+   "testa": [
+    "src/hooks/logistics/useUnifiedTracking.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/logistics/useUnifiedTrackingFlag.test.tsx",
@@ -3150,6 +3278,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/hooks/system/useBarramentoEventos.test.ts",
+   "tipo": "unit",
+   "linhas": 249,
+   "testa": [
+    "src/hooks/system/useBarramentoEventos.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "src/hooks/system/useNexusHealth.cobertura.test.tsx",
    "tipo": "unit",
    "linhas": 212,
@@ -3157,6 +3294,24 @@
     "src/hooks/system/useNexusHealth.ts"
    ],
    "casos": 13
+  },
+  {
+   "arquivo": "src/hooks/system/useOrganizacoes.test.ts",
+   "tipo": "unit",
+   "linhas": 244,
+   "testa": [
+    "src/hooks/system/useOrganizacoes.ts"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/hooks/system/useParametrosDeNegocio.test.ts",
+   "tipo": "unit",
+   "linhas": 154,
+   "testa": [
+    "src/hooks/system/useParametrosDeNegocio.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/hooks/ui/use-toast.test.ts",
@@ -3328,6 +3483,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/lib/desempenhoPrazo.test.ts",
+   "tipo": "unit",
+   "linhas": 121,
+   "testa": [
+    "src/lib/desempenhoPrazo.ts"
+   ],
+   "casos": 14
+  },
+  {
    "arquivo": "src/lib/destinos404.test.ts",
    "tipo": "unit",
    "linhas": 31,
@@ -3354,6 +3518,16 @@
     "src/lib/filaPendencias.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/lib/drenarFilaColetas.test.ts",
+   "tipo": "unit",
+   "linhas": 125,
+   "testa": [
+    "src/lib/drenarFila.ts",
+    "src/lib/filaPendencias.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/lib/entregaRecebedor.test.ts",
@@ -3530,6 +3704,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/lib/helloWeb.test.ts",
+   "tipo": "unit",
+   "linhas": 55,
+   "testa": [
+    "src/lib/helloWeb.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "src/lib/importacaoMassa.etapas.test.ts",
    "tipo": "unit",
    "linhas": 25,
@@ -3613,11 +3796,12 @@
   {
    "arquivo": "src/lib/nomeDaTela.test.ts",
    "tipo": "unit",
-   "linhas": 23,
+   "linhas": 56,
    "testa": [
-    "src/lib/nomeDaTela.ts"
+    "src/lib/nomeDaTela.ts",
+    "src/lib/routes.ts"
    ],
-   "casos": 4
+   "casos": 9
   },
   {
    "arquivo": "src/lib/ocorrencias/criticidade.test.ts",
@@ -3649,7 +3833,7 @@
   {
    "arquivo": "src/lib/prazoDespacho.test.ts",
    "tipo": "unit",
-   "linhas": 92,
+   "linhas": 94,
    "testa": [
     "src/lib/prazoDespacho.ts"
    ],
@@ -3751,6 +3935,15 @@
    "linhas": 61,
    "testa": [
     "src/lib/rascunhoFluxo.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/lib/registrarEventoSeguranca.test.ts",
+   "tipo": "unit",
+   "linhas": 113,
+   "testa": [
+    "src/lib/registrarEventoSeguranca.ts"
    ],
    "casos": 6
   },
@@ -4061,13 +4254,13 @@
   {
    "arquivo": "src/lib/routes.test.ts",
    "tipo": "unit",
-   "linhas": 188,
+   "linhas": 202,
    "testa": [
     "src/components/layout/menuSections.ts",
     "src/lib/rotasComElemento.ts",
     "src/lib/routes.ts"
    ],
-   "casos": 12
+   "casos": 13
   },
   {
    "arquivo": "src/lib/saudeTransportadoras.test.ts",
@@ -4170,6 +4363,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/lib/validations.mensagem.test.ts",
+   "tipo": "unit",
+   "linhas": 43,
+   "testa": [
+    "src/lib/validations.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/lib/validations.test.ts",
    "tipo": "unit",
    "linhas": 399,
@@ -4245,7 +4447,7 @@
   {
    "arquivo": "src/pages/__tests__/Coletas.estados.test.tsx",
    "tipo": "unit",
-   "linhas": 202,
+   "linhas": 204,
    "testa": [
     "src/pages/Coletas.tsx"
    ],
@@ -4342,6 +4544,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/pages/admin/BancoExterno.test.tsx",
+   "tipo": "unit",
+   "linhas": 142,
+   "testa": [
+    "src/pages/admin/BancoExterno.tsx"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/pages/admin/QualityGate.test.tsx",
    "tipo": "unit",
    "linhas": 90,
@@ -4376,6 +4587,15 @@
     "src/pages/Clientes.tsx"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/pages/Clientes.validacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 136,
+   "testa": [
+    "src/pages/Clientes.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/pages/ColetasEscritaSemEfeito.test.tsx",
@@ -4493,6 +4713,15 @@
     "src/pages/Despachos.tsx"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "src/pages/Envios.validacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 143,
+   "testa": [
+    "src/pages/Envios.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/pages/Fornecedores.escritaSilenciosa.test.tsx",
@@ -4987,6 +5216,21 @@
    "casos": 9
   },
   {
+   "arquivo": "supabase/functions/_shared/contracts/contracts.test.ts",
+   "tipo": "contrato",
+   "linhas": 309,
+   "testa": [
+    "supabase/functions/_shared/contracts/errors.ts",
+    "supabase/functions/_shared/contracts/parseBody.ts",
+    "supabase/functions/_shared/contracts/respond.ts",
+    "supabase/functions/_shared/contracts/schemas/common.ts",
+    "supabase/functions/_shared/contracts/version.ts",
+    "supabase/functions/_shared/contracts/withContract.ts",
+    "supabase/functions/_shared/webhookSignatureTimestamp.ts"
+   ],
+   "casos": 14
+  },
+  {
    "arquivo": "supabase/functions/_shared/cors.test.ts",
    "tipo": "unit",
    "linhas": 113,
@@ -5044,9 +5288,18 @@
   {
    "arquivo": "supabase/functions/_shared/edgeAuthContract.test.ts",
    "tipo": "unit",
-   "linhas": 164,
+   "linhas": 192,
    "testa": [],
    "casos": 6
+  },
+  {
+   "arquivo": "supabase/functions/_shared/eventosAdmin.test.ts",
+   "tipo": "unit",
+   "linhas": 199,
+   "testa": [
+    "supabase/functions/_shared/eventosAdmin.ts"
+   ],
+   "casos": 12
   },
   {
    "arquivo": "supabase/functions/_shared/featureFlags.test.ts",
@@ -5065,6 +5318,15 @@
     "supabase/functions/_shared/freightWebhookDispatch.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "supabase/functions/_shared/freteFinal.test.ts",
+   "tipo": "unit",
+   "linhas": 74,
+   "testa": [
+    "supabase/functions/_shared/freteFinal.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "supabase/functions/_shared/genericRestCarrierAdapter.test.ts",
@@ -5416,11 +5678,11 @@
   {
    "arquivo": "supabase/functions/braspress-sync/index_test.ts",
    "tipo": "unit",
-   "linhas": 37,
+   "linhas": 70,
    "testa": [
     "supabase/functions/braspress-sync/index.ts"
    ],
-   "casos": 3
+   "casos": 5
   },
   {
    "arquivo": "supabase/functions/carrier-webhook-receiver/gateway_test.ts",
@@ -5812,11 +6074,11 @@
   {
    "arquivo": "supabase/functions/secure-store/index_test.ts",
    "tipo": "unit",
-   "linhas": 56,
+   "linhas": 94,
    "testa": [
     "supabase/functions/_shared/smokeTarget.ts"
    ],
-   "casos": 1
+   "casos": 2
   },
   {
    "arquivo": "supabase/functions/send-cotacao-email/index_test.ts",
@@ -5934,6 +6196,13 @@
    "casos": 13
   },
   {
+   "arquivo": "tests/contracts/alerta-seguranca-remetente.spec.ts",
+   "tipo": "contrato",
+   "linhas": 71,
+   "testa": [],
+   "casos": 4
+  },
+  {
    "arquivo": "tests/contracts/analytics-janela-tracking.spec.ts",
    "tipo": "contrato",
    "linhas": 44,
@@ -5981,6 +6250,15 @@
    "testa": [
     "supabase/functions/_shared/braspressLimites.ts",
     "supabase/functions/_shared/carrierRegistry.ts"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "tests/contracts/braspress-tomador-do-frete.spec.ts",
+   "tipo": "contrato",
+   "linhas": 126,
+   "testa": [
+    "supabase/functions/_shared/carrierRastreioSync.ts"
    ],
    "casos": 10
   },
@@ -6244,6 +6522,13 @@
    "casos": 7
   },
   {
+   "arquivo": "tests/contracts/evento-seguranca-sem-insert-direto.spec.ts",
+   "tipo": "contrato",
+   "linhas": 54,
+   "testa": [],
+   "casos": 4
+  },
+  {
    "arquivo": "tests/contracts/evolution-whatsapp-envio.spec.ts",
    "tipo": "contrato",
    "linhas": 217,
@@ -6275,6 +6560,16 @@
    "linhas": 345,
    "testa": [],
    "casos": 0
+  },
+  {
+   "arquivo": "tests/contracts/fatos-do-sistema.spec.ts",
+   "tipo": "contrato",
+   "linhas": 90,
+   "testa": [
+    "src/lib/fatosDoSistema.ts",
+    "src/lib/routes.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "tests/contracts/fetch-with-timeout-comentario.spec.ts",
@@ -6806,6 +7101,16 @@
    "casos": 4
   },
   {
+   "arquivo": "tests/contracts/rodonaves-fator-cubagem.spec.ts",
+   "tipo": "contrato",
+   "linhas": 80,
+   "testa": [
+    "src/lib/rodonaves/taxableWeight.ts",
+    "supabase/functions/_shared/rodonaves-cubagem.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "tests/contracts/rodonaves-fim-rastreio.spec.ts",
    "tipo": "contrato",
    "linhas": 80,
@@ -7262,11 +7567,11 @@
   "src/components/automation/RuleExecutionLogs.tsx": 1,
   "src/components/coletas/NfAnexoUpload.tsx": 1,
   "src/components/coletas/PedidoDeColeta.tsx": 1,
-  "src/components/coletas/PickupConference.tsx": 2,
+  "src/components/coletas/PickupConference.tsx": 3,
   "src/components/coletas/PickupDetailsDialog.tsx": 5,
   "src/components/coletas/PickupDialog.tsx": 4,
   "src/components/coletas/PickupReceiptUpload.tsx": 1,
-  "src/components/coletas/types.ts": 9,
+  "src/components/coletas/types.ts": 10,
   "src/components/common/BotaoCopiarLink.tsx": 1,
   "src/components/common/BulkActions.tsx": 1,
   "src/components/common/CSVImporter.tsx": 1,
@@ -7302,13 +7607,14 @@
   "src/components/envios/AvisarClienteWhatsApp.tsx": 1,
   "src/components/freight/DespacharCotacao.tsx": 1,
   "src/components/freight/DespachoConcluido.tsx": 1,
-  "src/components/freight/FreightTableManager.tsx": 3,
+  "src/components/freight/FreightTableManager.tsx": 4,
   "src/components/freight/NegotiationAssistant.tsx": 1,
   "src/components/freight/QuickQuoteWidget.tsx": 1,
   "src/components/freight/QuotationForm.tsx": 2,
   "src/components/freight/RegrasPreferencia.tsx": 1,
   "src/components/freight/SimuladorReajuste.tsx": 1,
   "src/components/integrations/webhookEvents.ts": 1,
+  "src/components/itens/ItensDoRegistro.tsx": 1,
   "src/components/layout/AppSidebar.tsx": 1,
   "src/components/layout/Header.tsx": 1,
   "src/components/layout/MainLayout.tsx": 3,
@@ -7346,15 +7652,19 @@
   "src/components/rodonaves/RTERetiradaUnidade.tsx": 1,
   "src/components/rodonaves/RTETrackingPanel.tsx": 1,
   "src/components/search/GlobalSearch.tsx": 2,
+  "src/components/security/ConfigurarMfaDialog.tsx": 1,
   "src/components/security/GeoBlockingRulesList.tsx": 1,
   "src/components/security/IPAccessControl.tsx": 1,
   "src/components/security/MFAEnroll.tsx": 1,
   "src/components/security/PermissionGate.tsx": 1,
   "src/components/security/PermissionMatrix.tsx": 1,
   "src/components/security/SecureStorePanel.tsx": 2,
+  "src/components/security/TwoFactorSetup.tsx": 1,
+  "src/components/security/etapasMfa.ts": 1,
   "src/components/shipping/DeliveryReceiptUpload.tsx": 1,
   "src/components/shipping/ExpeditionDetailsDialog.tsx": 1,
   "src/components/shipping/RecebedorBaixaDialog.tsx": 1,
+  "src/components/sla/DesempenhoPrazoPanel.tsx": 1,
   "src/components/transportadoras/CredenciaisTransportadora.tsx": 1,
   "src/components/transportadoras/FreightWebhooks.tsx": 1,
   "src/components/transportadoras/NormalizationMapping.tsx": 1,
@@ -7365,7 +7675,6 @@
   "src/components/ui/command.tsx": 1,
   "src/components/ui/dialog.tsx": 2,
   "src/components/ui/dropdown-menu.tsx": 1,
-  "src/components/ui/index.ts": 1,
   "src/components/ui/input.tsx": 1,
   "src/components/ui/skeleton.tsx": 1,
   "src/components/ui/skeletons.tsx": 1,
@@ -7449,6 +7758,8 @@
   "src/hooks/logistics/logisticaReversaForm.ts": 1,
   "src/hooks/logistics/melhorEnvioStore.ts": 2,
   "src/hooks/logistics/useAccuracyMetaCycle.ts": 1,
+  "src/hooks/logistics/useApurarFreteFinal.ts": 1,
+  "src/hooks/logistics/useAtualizarRastreio.ts": 1,
   "src/hooks/logistics/useBiometricAnomalies.ts": 1,
   "src/hooks/logistics/useBoxManagement.tsx": 4,
   "src/hooks/logistics/useBusinessRuleEngine.tsx": 1,
@@ -7456,6 +7767,7 @@
   "src/hooks/logistics/useCarrierApiCalls.ts": 1,
   "src/hooks/logistics/useCarrierRankings.ts": 1,
   "src/hooks/logistics/useClimaAtual.ts": 1,
+  "src/hooks/logistics/useColetaEventos.ts": 1,
   "src/hooks/logistics/useConciliacao.tsx": 6,
   "src/hooks/logistics/useCostAlerts.tsx": 4,
   "src/hooks/logistics/useCotacoesMulticanal.tsx": 1,
@@ -7464,6 +7776,7 @@
   "src/hooks/logistics/useEditarAlertaCusto.ts": 1,
   "src/hooks/logistics/useExcluirOcorrencia.ts": 1,
   "src/hooks/logistics/useFreightQuotation.tsx": 1,
+  "src/hooks/logistics/useItensDoRegistro.ts": 1,
   "src/hooks/logistics/useLalamoveOrders.tsx": 1,
   "src/hooks/logistics/useLalamoveTracking.tsx": 1,
   "src/hooks/logistics/useLogisticaReversaReal.tsx": 5,
@@ -7472,16 +7785,19 @@
   "src/hooks/logistics/useMapWeatherSync.ts": 1,
   "src/hooks/logistics/useMelhorEnvio.tsx": 3,
   "src/hooks/logistics/useQuotationFlow.tsx": 2,
+  "src/hooks/logistics/useRastreioPublicoEventos.ts": 1,
   "src/hooks/logistics/useRodonavesTracking.tsx": 1,
   "src/hooks/logistics/useRuleExecutionLogs.ts": 2,
   "src/hooks/logistics/useRuleTriggers.ts": 1,
   "src/hooks/logistics/useSLAAlerts.tsx": 1,
   "src/hooks/logistics/useSLANotifications.tsx": 4,
+  "src/hooks/logistics/useSaudeDoSync.ts": 1,
   "src/hooks/logistics/useSmartAlerts.tsx": 3,
+  "src/hooks/logistics/useTaxaDevolucao.tsx": 1,
   "src/hooks/logistics/useTrackingAlerts.ts": 1,
   "src/hooks/logistics/useTrackingAnalytics.tsx": 2,
   "src/hooks/logistics/useTransportadoraRotas.tsx": 2,
-  "src/hooks/logistics/useUnifiedTracking.tsx": 6,
+  "src/hooks/logistics/useUnifiedTracking.tsx": 7,
   "src/hooks/notifications/slaPushEnvio.ts": 1,
   "src/hooks/notifications/useNotificationPreferences.tsx": 1,
   "src/hooks/notifications/useNotifications.tsx": 2,
@@ -7493,7 +7809,10 @@
   "src/hooks/security/useGeoBlockingRules.ts": 2,
   "src/hooks/security/useIntegrationValidation.tsx": 2,
   "src/hooks/security/useReceiptAudit.ts": 2,
+  "src/hooks/system/useBarramentoEventos.ts": 1,
   "src/hooks/system/useNexusHealth.ts": 1,
+  "src/hooks/system/useOrganizacoes.ts": 1,
+  "src/hooks/system/useParametrosDeNegocio.ts": 1,
   "src/hooks/ui/use-mobile.tsx": 1,
   "src/hooks/ui/use-toast.ts": 1,
   "src/hooks/ui/useAcoesDeListagem.ts": 1,
@@ -7512,17 +7831,19 @@
   "src/lib/conciliacaoImport.ts": 5,
   "src/lib/conflitoVersao.ts": 4,
   "src/lib/custosFrete.ts": 1,
+  "src/lib/desempenhoPrazo.ts": 1,
   "src/lib/destinos404.ts": 1,
   "src/lib/dossieRenegociacao.ts": 1,
-  "src/lib/drenarFila.ts": 1,
+  "src/lib/drenarFila.ts": 2,
   "src/lib/entregaRecebedor.ts": 1,
   "src/lib/estadosDeTela.ts": 1,
   "src/lib/excelImporter.ts": 1,
   "src/lib/execucaoRelatorioAgendado.ts": 1,
   "src/lib/exportUtils.ts": 1,
+  "src/lib/fatosDoSistema.ts": 1,
   "src/lib/faturas/fatura.ts": 1,
   "src/lib/featureFlagValue.ts": 2,
-  "src/lib/filaPendencias.ts": 5,
+  "src/lib/filaPendencias.ts": 7,
   "src/lib/fileSignature.ts": 1,
   "src/lib/filtroPostgrest.ts": 1,
   "src/lib/focoConteudo.ts": 3,
@@ -7532,6 +7853,7 @@
   "src/lib/gateMfa.ts": 1,
   "src/lib/gestosDoMapa.ts": 1,
   "src/lib/guardaSaida.ts": 1,
+  "src/lib/helloWeb.ts": 1,
   "src/lib/importacaoMassa.ts": 2,
   "src/lib/linkRastreio.ts": 1,
   "src/lib/mapFallback.ts": 1,
@@ -7557,6 +7879,7 @@
   "src/lib/rascunhoFluxo.ts": 5,
   "src/lib/rastreioPublico.ts": 1,
   "src/lib/redirecionamentos.ts": 2,
+  "src/lib/registrarEventoSeguranca.ts": 1,
   "src/lib/regrasPreferencia.ts": 2,
   "src/lib/requestId.ts": 2,
   "src/lib/rodonaves/acoesDaOcorrencia.ts": 1,
@@ -7584,10 +7907,10 @@
   "src/lib/rodonaves/situacaoDaRemessa.ts": 1,
   "src/lib/rodonaves/sloAlerts.ts": 1,
   "src/lib/rodonaves/sloReport.ts": 1,
-  "src/lib/rodonaves/taxableWeight.ts": 1,
+  "src/lib/rodonaves/taxableWeight.ts": 2,
   "src/lib/rodonaves/trackingTypes.ts": 2,
   "src/lib/rotasComElemento.ts": 3,
-  "src/lib/routes.ts": 2,
+  "src/lib/routes.ts": 4,
   "src/lib/saudeTransportadoras.ts": 1,
   "src/lib/schemas/common.ts": 1,
   "src/lib/simuladorReajuste.ts": 1,
@@ -7599,7 +7922,7 @@
   "src/lib/tagsEntrega.ts": 2,
   "src/lib/telefoneWhatsapp.ts": 1,
   "src/lib/telemetriaNavegacao.ts": 1,
-  "src/lib/validations.ts": 1,
+  "src/lib/validations.ts": 2,
   "src/lib/xmlCte.ts": 1,
   "src/lib/xmlNfe.ts": 1,
   "src/lib/zappWeb.ts": 1,
@@ -7608,7 +7931,7 @@
   "src/pages/AprovacaoResetSenha.tsx": 1,
   "src/pages/CalendarioLogistico.tsx": 1,
   "src/pages/CentralRastreamento.tsx": 1,
-  "src/pages/Clientes.tsx": 2,
+  "src/pages/Clientes.tsx": 3,
   "src/pages/Coletas.tsx": 2,
   "src/pages/ConciliacaoAutomatica.tsx": 1,
   "src/pages/ConciliacaoFinanceira.tsx": 1,
@@ -7617,7 +7940,7 @@
   "src/pages/CotacaoMultiCanal.tsx": 5,
   "src/pages/Despachos.tsx": 2,
   "src/pages/DossieRenegociacao.tsx": 1,
-  "src/pages/Envios.tsx": 1,
+  "src/pages/Envios.tsx": 2,
   "src/pages/Fornecedores.tsx": 2,
   "src/pages/FretesInternos.tsx": 1,
   "src/pages/GerenciamentoUsuarios.tsx": 1,
@@ -7636,6 +7959,7 @@
   "src/pages/TransportadorasForm.schema.ts": 2,
   "src/pages/TransportadorasForm.tsx": 1,
   "src/pages/TransportadorasHomologacaoField.tsx": 1,
+  "src/pages/admin/BancoExterno.tsx": 1,
   "src/pages/admin/QualityGate.tsx": 1,
   "src/pages/conciliacao/ConciliacaoList.tsx": 1,
   "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx": 1,
@@ -7658,7 +7982,7 @@
   "supabase/functions/_shared/carrierGateway.ts": 4,
   "supabase/functions/_shared/carrierIdempotency.ts": 1,
   "supabase/functions/_shared/carrierOcorrenciasSync.ts": 1,
-  "supabase/functions/_shared/carrierRastreioSync.ts": 1,
+  "supabase/functions/_shared/carrierRastreioSync.ts": 2,
   "supabase/functions/_shared/carrierRegistry.ts": 8,
   "supabase/functions/_shared/carrierRetry.ts": 2,
   "supabase/functions/_shared/carrierStatusCanonico.ts": 1,
@@ -7675,6 +7999,12 @@
   "supabase/functions/_shared/comprovantesPendentes.ts": 1,
   "supabase/functions/_shared/contaRte.ts": 1,
   "supabase/functions/_shared/contatoSac.ts": 1,
+  "supabase/functions/_shared/contracts/errors.ts": 1,
+  "supabase/functions/_shared/contracts/parseBody.ts": 1,
+  "supabase/functions/_shared/contracts/respond.ts": 1,
+  "supabase/functions/_shared/contracts/schemas/common.ts": 1,
+  "supabase/functions/_shared/contracts/version.ts": 1,
+  "supabase/functions/_shared/contracts/withContract.ts": 1,
   "supabase/functions/_shared/cors.ts": 2,
   "supabase/functions/_shared/cotacaoFechamento.ts": 1,
   "supabase/functions/_shared/crypto.ts": 1,
@@ -7682,8 +8012,10 @@
   "supabase/functions/_shared/diasUteis.ts": 1,
   "supabase/functions/_shared/documentoBr.ts": 1,
   "supabase/functions/_shared/eventKey.ts": 2,
+  "supabase/functions/_shared/eventosAdmin.ts": 1,
   "supabase/functions/_shared/featureFlags.ts": 2,
   "supabase/functions/_shared/freightWebhookDispatch.ts": 1,
+  "supabase/functions/_shared/freteFinal.ts": 1,
   "supabase/functions/_shared/genericRestCarrierAdapter.ts": 1,
   "supabase/functions/_shared/geoBloqueio.ts": 1,
   "supabase/functions/_shared/httpError.ts": 1,
@@ -7722,6 +8054,7 @@
   "supabase/functions/_shared/rodonaves-address.ts": 1,
   "supabase/functions/_shared/rodonaves-batch.ts": 3,
   "supabase/functions/_shared/rodonaves-coverage.ts": 1,
+  "supabase/functions/_shared/rodonaves-cubagem.ts": 1,
   "supabase/functions/_shared/rodonaves-errors.ts": 1,
   "supabase/functions/_shared/rodonaves-events.ts": 3,
   "supabase/functions/_shared/rodonaves-quotation.ts": 4,
@@ -7736,6 +8069,7 @@
   "supabase/functions/_shared/unidadeRetirada.ts": 1,
   "supabase/functions/_shared/validate.ts": 16,
   "supabase/functions/_shared/webhookSignature.ts": 1,
+  "supabase/functions/_shared/webhookSignatureTimestamp.ts": 1,
   "supabase/functions/_shared/zappAvisoInterno.ts": 1,
   "supabase/functions/_shared/zappMensagens.ts": 1,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,
@@ -7776,11 +8110,8 @@
  "sem_teste": {
   "telas": [],
   "hooks": [
-   "src/components/accessibility/index.ts",
    "src/components/accessibility/LiveRegion.tsx",
    "src/components/common/ConfirmDialog.tsx",
-   "src/components/common/index.ts",
-   "src/components/pwa/index.ts",
    "src/components/ui/form.tsx",
    "src/components/ui/sidebar.tsx",
    "src/components/ui/use-toast.ts",
@@ -7846,10 +8177,8 @@
    "src/hooks/common/useSearch.ts",
    "src/hooks/common/useTimezone.tsx",
    "src/hooks/data/useDeletedRecords.ts",
-   "src/hooks/data/useMemoizedQuery.ts",
    "src/hooks/data/useNotificacoesPage.ts",
    "src/hooks/data/useNotificacoesRealtime.ts",
-   "src/hooks/data/useResilientMutation.ts",
    "src/hooks/gamification/useAchievementNotifications.tsx",
    "src/hooks/gamification/useRewardPurchases.tsx",
    "src/hooks/integrations/useCotacaoEmail.tsx",
@@ -7859,6 +8188,7 @@
    "src/hooks/logistics/useCarrierAccuracy.ts",
    "src/hooks/logistics/useChannelHealth.ts",
    "src/hooks/logistics/useCotacoesFrete.tsx",
+   "src/hooks/logistics/useDesempenhoPrazo.ts",
    "src/hooks/logistics/useDespacharCotacao.ts",
    "src/hooks/logistics/useFreightIntelligence.tsx",
    "src/hooks/logistics/useFreteSobreNf.ts",
@@ -7874,7 +8204,6 @@
    "src/hooks/notifications/useAudioFeedback.tsx",
    "src/hooks/notifications/usePushNotifications.tsx",
    "src/hooks/notifications/useSecurityPushNotifications.tsx",
-   "src/hooks/rodonaves/index.ts",
    "src/hooks/rodonaves/useSLOTargets.ts",
    "src/hooks/security/useAuditLogs.tsx",
    "src/hooks/security/useEntityHistory.tsx",
@@ -7887,9 +8216,11 @@
    "src/hooks/ui/useVirtualTable.ts"
   ],
   "edges": [
+   "eventos-admin",
    "eventos-despachante",
    "eventos-inbox",
    "freight-webhook-dispatch",
+   "frete-final-apurar",
    "sync-risk-zones"
   ],
   "servicos": [

@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1842)",
-   "SQL (480)",
-   "Markdown (388)",
+   "TypeScript (1890)",
+   "SQL (1031)",
+   "Markdown (595)",
    "JavaScript (103)",
-   "JSON (45)",
-   "YAML (22)",
+   "JSON (50)",
+   "YAML (23)",
    "Shell (10)",
    "Python (8)"
   ],
@@ -565,6 +565,37 @@
    ]
   },
   {
+   "arquivo": ".github/workflows/quality-report-semanal.yml",
+   "nome": "Retrato do Quality Gate (semanal)",
+   "gatilhos": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "47 10 * * 1"
+   ],
+   "branches": [],
+   "jobs": [
+    "regerar"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/check-quality-report-fresh.mjs"
+   ],
+   "npm_scripts": [
+    "quality:report"
+   ],
+   "secrets": [],
+   "actions": [
+    "actions/checkout",
+    "actions/github-script",
+    "actions/setup-node",
+    "peter-evans/create-pull-request"
+   ]
+  },
+  {
    "arquivo": ".github/workflows/scripts-tests.yml",
    "nome": "Scripts Tests",
    "gatilhos": [
@@ -766,7 +797,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Loggi Flow V2",
-   "linhas": 171
+   "linhas": 174
   },
   {
    "arquivo": "CHANGELOG.md",
@@ -941,7 +972,7 @@
   {
    "arquivo": "docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md",
    "titulo": "Plano Braspress + Multitransportadora — 200 etapas",
-   "linhas": 683
+   "linhas": 752
   },
   {
    "arquivo": "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
@@ -966,7 +997,7 @@
   {
    "arquivo": "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
    "titulo": "Plano de UX de navegação — 200 etapas",
-   "linhas": 2082
+   "linhas": 2089
   },
   {
    "arquivo": "docs/POSTMORTEM_TEMPLATE.md",
@@ -1036,21 +1067,25 @@
   {
    "arquivo": "docs/prod-readiness.md",
    "titulo": "Prod Readiness — Loggi_Flow_V2",
-   "linhas": 89
+   "linhas": 91
   }
  ],
  "docs_em_subpastas": [
   {
+   "pasta": "docs/contexto",
+   "arquivos_md": 205
+  },
+  {
    "pasta": "docs/pendencias",
-   "arquivos_md": 171
+   "arquivos_md": 173
   },
   {
    "pasta": "docs/audit",
-   "arquivos_md": 91
+   "arquivos_md": 92
   },
   {
    "pasta": "docs/adr",
-   "arquivos_md": 24
+   "arquivos_md": 25
   },
   {
    "pasta": "docs/qa",
@@ -1059,10 +1094,6 @@
   {
    "pasta": "docs/agentes",
    "arquivos_md": 8
-  },
-  {
-   "pasta": "docs/contexto",
-   "arquivos_md": 2
   },
   {
    "pasta": "docs/integracoes",
@@ -1099,6 +1130,7 @@
    "ALLOWED_ORIGINS",
    "ALLOW_TEST_MODE",
    "APP_URL",
+   "BRASPRESS_CNPJ_TOMADOR",
    "EVOLUTION_ALLOWED_INSTANCES",
    "EVOLUTION_API_KEY",
    "EVOLUTION_API_URL",
@@ -1265,6 +1297,10 @@
     "arquivos": 1
    },
    {
+    "host": "app.zappweb.app.br",
+    "arquivos": 1
+   },
+   {
     "host": "basemaps.cartocdn.com",
     "arquivos": 1
    },
@@ -1274,6 +1310,10 @@
    },
    {
     "host": "dne-apigateway.rte.com.br",
+    "arquivos": 1
+   },
+   {
+    "host": "hello-v3.vercel.app",
     "arquivos": 1
    },
    {
@@ -1351,10 +1391,6 @@
    {
     "host": "www.openstreetmap.org",
     "arquivos": 1
-   },
-   {
-    "host": "zapp-web-v2.vercel.app",
-    "arquivos": 1
    }
   ],
   "env_de_integracao": [
@@ -1392,9 +1428,11 @@
    "log-security-event",
    "melhor-envio-api",
    "nexus-webhook-receiver",
+   "notify-client-status",
    "predict-delays-scheduled",
    "resend-email",
    "rodonaves-webhook",
+   "sync-risk-zones",
    "webhook-status"
   ],
   "realtime": [

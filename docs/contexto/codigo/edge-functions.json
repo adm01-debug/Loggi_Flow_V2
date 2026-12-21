@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 52,
+ "total": 54,
  "verify_jwt_false": [
   "braspress-sync",
   "carrier-webhook-receiver",
@@ -17,9 +17,11 @@
   "log-security-event",
   "melhor-envio-api",
   "nexus-webhook-receiver",
+  "notify-client-status",
   "predict-delays-scheduled",
   "resend-email",
   "rodonaves-webhook",
+  "sync-risk-zones",
   "webhook-status"
  ],
  "shared": [
@@ -77,6 +79,15 @@
   "supabase/functions/_shared/contatoSac.test.ts",
   "supabase/functions/_shared/contatoSac.ts",
   "supabase/functions/_shared/contract-validator.ts",
+  "supabase/functions/_shared/contracts/contracts.test.ts",
+  "supabase/functions/_shared/contracts/errorCodes.ts",
+  "supabase/functions/_shared/contracts/errors.ts",
+  "supabase/functions/_shared/contracts/parseBody.ts",
+  "supabase/functions/_shared/contracts/respond.ts",
+  "supabase/functions/_shared/contracts/schemas/common.ts",
+  "supabase/functions/_shared/contracts/version.ts",
+  "supabase/functions/_shared/contracts/webhookGuard.ts",
+  "supabase/functions/_shared/contracts/withContract.ts",
   "supabase/functions/_shared/cors.test.ts",
   "supabase/functions/_shared/cors.ts",
   "supabase/functions/_shared/cotacaoFechamento.test.ts",
@@ -91,11 +102,15 @@
   "supabase/functions/_shared/documentoBr.ts",
   "supabase/functions/_shared/edgeAuthContract.test.ts",
   "supabase/functions/_shared/eventKey.ts",
+  "supabase/functions/_shared/eventosAdmin.test.ts",
+  "supabase/functions/_shared/eventosAdmin.ts",
   "supabase/functions/_shared/featureFlags.test.ts",
   "supabase/functions/_shared/featureFlags.ts",
   "supabase/functions/_shared/fetch-with-timeout.ts",
   "supabase/functions/_shared/freightWebhookDispatch.test.ts",
   "supabase/functions/_shared/freightWebhookDispatch.ts",
+  "supabase/functions/_shared/freteFinal.test.ts",
+  "supabase/functions/_shared/freteFinal.ts",
   "supabase/functions/_shared/genericRestCarrierAdapter.test.ts",
   "supabase/functions/_shared/genericRestCarrierAdapter.ts",
   "supabase/functions/_shared/geoBloqueio.test.ts",
@@ -103,6 +118,7 @@
   "supabase/functions/_shared/httpError.ts",
   "supabase/functions/_shared/idempotency.test.ts",
   "supabase/functions/_shared/idempotency.ts",
+  "supabase/functions/_shared/idempotencyState.ts",
   "supabase/functions/_shared/invokeFunction.ts",
   "supabase/functions/_shared/ipCliente.ts",
   "supabase/functions/_shared/lalamoveAmbiente.test.ts",
@@ -164,6 +180,7 @@
   "supabase/functions/_shared/rodonaves-address.ts",
   "supabase/functions/_shared/rodonaves-batch.ts",
   "supabase/functions/_shared/rodonaves-coverage.ts",
+  "supabase/functions/_shared/rodonaves-cubagem.ts",
   "supabase/functions/_shared/rodonaves-errors.ts",
   "supabase/functions/_shared/rodonaves-events.ts",
   "supabase/functions/_shared/rodonaves-fretes-avulsos.ts",
@@ -188,6 +205,7 @@
   "supabase/functions/_shared/weather.ts",
   "supabase/functions/_shared/webhookSignature.test.ts",
   "supabase/functions/_shared/webhookSignature.ts",
+  "supabase/functions/_shared/webhookSignatureTimestamp.ts",
   "supabase/functions/_shared/zappAvisoInterno.ts",
   "supabase/functions/_shared/zappMensagens.ts"
  ],
@@ -331,10 +349,11 @@
    "nome": "braspress-sync",
    "entrada": "supabase/functions/braspress-sync/index.ts",
    "arquivos": 1,
-   "linhas": 543,
+   "linhas": 665,
    "verify_jwt": false,
    "metodos": [
-    "OPTIONS"
+    "OPTIONS",
+    "POST"
    ],
    "tabelas": [
     "envios_transportadora",
@@ -346,6 +365,7 @@
    ],
    "rpcs": [],
    "env": [
+    "BRASPRESS_CNPJ_TOMADOR",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -368,11 +388,14 @@
     "carrierStatusCanonico.ts",
     "cors.ts",
     "featureFlags.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimiter.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/hooks/logistics/useAtualizarRastreio.ts"
+   ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 1
   },
@@ -686,6 +709,44 @@
    "testes": 1
   },
   {
+   "nome": "eventos-admin",
+   "entrada": "supabase/functions/eventos-admin/index.ts",
+   "arquivos": 1,
+   "linhas": 132,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "env_via_shared": [
+    "ALLOWED_ORIGINS",
+    "INTERNAL_FN_SECRET",
+    "SUPABASE_ANON_KEY"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth.ts",
+    "cors.ts",
+    "eventosAdmin.ts",
+    "logger.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/hooks/system/useBarramentoEventos.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "eventos-despachante",
    "entrada": "supabase/functions/eventos-despachante/index.ts",
    "arquivos": 1,
@@ -942,6 +1003,44 @@
    ],
    "chamada_pelo_front": [
     "src/lib/webhooksFrete.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "frete-final-apurar",
+   "entrada": "supabase/functions/frete-final-apurar/index.ts",
+   "arquivos": 1,
+   "linhas": 90,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "env_via_shared": [
+    "ALLOWED_ORIGINS",
+    "INTERNAL_FN_SECRET",
+    "SUPABASE_ANON_KEY"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth.ts",
+    "cors.ts",
+    "freteFinal.ts",
+    "logger.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/hooks/logistics/useApurarFreteFinal.ts"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -1410,7 +1509,7 @@
    "nome": "log-security-event",
    "entrada": "supabase/functions/log-security-event/index.ts",
    "arquivos": 1,
-   "linhas": 222,
+   "linhas": 245,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1446,8 +1545,7 @@
     "secretConfig.ts"
    ],
    "chamada_pelo_front": [
-    "src/components/layout/Header.tsx",
-    "src/hooks/security/useSecurityEvents.ts"
+    "src/lib/registrarEventoSeguranca.ts"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -1695,7 +1793,7 @@
    "entrada": "supabase/functions/notify-client-status/index.ts",
    "arquivos": 1,
    "linhas": 288,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
@@ -1965,7 +2063,7 @@
    "nome": "rodonaves-api",
    "entrada": "supabase/functions/rodonaves-api/index.ts",
    "arquivos": 2,
-   "linhas": 4567,
+   "linhas": 4599,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2045,6 +2143,7 @@
     "rodonaves-address.ts",
     "rodonaves-batch.ts",
     "rodonaves-coverage.ts",
+    "rodonaves-cubagem.ts",
     "rodonaves-errors.ts",
     "rodonaves-fretes-avulsos.ts",
     "rodonaves-quotation.ts",
@@ -2350,7 +2449,7 @@
    "entrada": "supabase/functions/sync-risk-zones/index.ts",
    "arquivos": 1,
    "linhas": 184,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
