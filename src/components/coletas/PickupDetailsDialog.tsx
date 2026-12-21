@@ -1,7 +1,5 @@
 /* eslint-disable max-lines */
 import { useState, useEffect, useCallback } from "react";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
 import { ColetaStatus } from "./types";
 import { toast } from "sonner";
 import { buildZappConversaUrl } from "@/lib/zappWeb";
@@ -279,8 +277,12 @@ export function PickupDetailsDialog({
     }
   };
 
-  const generateManifestoPDF = () => {
+  const generateManifestoPDF = async () => {
     playSuccess();
+    const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
     const doc = new jsPDF();
 
     // Header
@@ -332,14 +334,14 @@ export function PickupDetailsDialog({
     doc.text(
       "NOTAS E OBSERVAÇÕES",
       20,
-      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+      (doc as InstanceType<typeof jsPDF> & { lastAutoTable: { finalY: number } }).lastAutoTable
         .finalY + 20,
     );
     doc.setFontSize(10);
     doc.text(
       pickup.observacoes || "Nenhuma observação registrada.",
       20,
-      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+      (doc as InstanceType<typeof jsPDF> & { lastAutoTable: { finalY: number } }).lastAutoTable
         .finalY + 30,
       { maxWidth: 170 },
     );

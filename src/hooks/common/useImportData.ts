@@ -9,7 +9,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { z } from 'zod';
 import Papa from 'papaparse';
-import * as XLSX from 'xlsx';
 import { toast } from 'sonner';
 
 // ============================================
@@ -78,6 +77,7 @@ export function useImportData<T>(options: UseImportDataOptions<T>) {
 
   // Parsear Excel
   const parseExcel = useCallback(async (file: File): Promise<unknown[]> => {
+    const XLSX = await import('xlsx');
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       

@@ -162,16 +162,16 @@ describe("useExport - JSON", () => {
 });
 
 describe("useExport - Excel", () => {
-  it("rejeita lista vazia sem gerar arquivo", () => {
+  it("rejeita lista vazia sem gerar arquivo", async () => {
     const { result } = renderHook(() => useExport());
-    result.current.exportToExcel([]);
+    await result.current.exportToExcel([]);
     expect(toast.error).toHaveBeenCalledWith("Nenhum dado para exportar");
     expect(XLSX.writeFile).not.toHaveBeenCalled();
   });
 
-  it("formata valores, nomeia a aba e grava o .xlsx do dia", () => {
+  it("formata valores, nomeia a aba e grava o .xlsx do dia", async () => {
     const { result } = renderHook(() => useExport());
-    result.current.exportToExcel(
+    await result.current.exportToExcel(
       [
         {
           ativo: true,
@@ -205,9 +205,9 @@ describe("useExport - Excel", () => {
     );
   });
 
-  it("limita a largura das colunas a 50 e usa a aba 'Dados' por padrão", () => {
+  it("limita a largura das colunas a 50 e usa a aba 'Dados' por padrão", async () => {
     const { result } = renderHook(() => useExport());
-    result.current.exportToExcel([{ longo: "x".repeat(200), c: "y" }]);
+    await result.current.exportToExcel([{ longo: "x".repeat(200), c: "y" }]);
     const [workbook, fileName] = vi.mocked(XLSX.writeFile).mock.calls[0];
     expect(fileName).toBe(`export_${TODAY}.xlsx`);
     expect(workbook.SheetNames).toEqual(["Dados"]);
@@ -216,9 +216,9 @@ describe("useExport - Excel", () => {
     expect(cols[1].wch).toBe(3);
   });
 
-  it("converte datas ISO para dd/mm/aaaa", () => {
+  it("converte datas ISO para dd/mm/aaaa", async () => {
     const { result } = renderHook(() => useExport());
-    result.current.exportToExcel([{ criado: "2026-03-15T10:00:00" }]);
+    await result.current.exportToExcel([{ criado: "2026-03-15T10:00:00" }]);
     const [workbook] = vi.mocked(XLSX.writeFile).mock.calls[0];
     const rows = XLSX.utils.sheet_to_json<Record<string, string>>(
       workbook.Sheets["Dados"],
@@ -226,28 +226,28 @@ describe("useExport - Excel", () => {
     expect(rows[0].criado).toBe("15/03/2026");
   });
 
-  it("informa o erro quando writeFile falha", () => {
+  it("informa o erro quando writeFile falha", async () => {
     vi.mocked(XLSX.writeFile).mockImplementationOnce(() => {
       throw new Error("disco cheio");
     });
     const { result } = renderHook(() => useExport());
-    result.current.exportToExcel([{ a: 1 }]);
+    await result.current.exportToExcel([{ a: 1 }]);
     expect(toast.error).toHaveBeenCalledWith("Erro ao exportar: disco cheio");
     expect(toast.success).not.toHaveBeenCalled();
   });
 });
 
 describe("useExport - PDF", () => {
-  it("rejeita lista vazia sem criar o documento", () => {
+  it("rejeita lista vazia sem criar o documento", async () => {
     const { result } = renderHook(() => useExport());
-    result.current.exportToPDF([]);
+    await result.current.exportToPDF([]);
     expect(toast.error).toHaveBeenCalledWith("Nenhum dado para exportar");
     expect(pdfMock.ctor).not.toHaveBeenCalled();
   });
 
-  it("monta documento A4 paisagem com título, subtítulo e tabela", () => {
+  it("monta documento A4 paisagem com título, subtítulo e tabela", async () => {
     const { result } = renderHook(() => useExport());
-    result.current.exportToPDF(
+    await result.current.exportToPDF(
       [
         { numero_coleta: 10, ativo: true },
         { numero_coleta: 20, ativo: false },
@@ -299,28 +299,28 @@ describe("useExport - PDF", () => {
     );
   });
 
-  it("usa título e subtítulo padrão com data de geração", () => {
+  it("usa título e subtítulo padrão com data de geração", async () => {
     const { result } = renderHook(() => useExport());
-    result.current.exportToPDF([{ a: 1 }]);
+    await result.current.exportToPDF([{ a: 1 }]);
     const textos = pdfMock.doc.text.mock.calls.map((c) => c[0]);
     expect(textos).toContain("Relatório");
     expect(textos.some((t) => String(t).startsWith("Gerado em: "))).toBe(true);
     expect(pdfMock.doc.save).toHaveBeenCalledWith(`export_${TODAY}.pdf`);
   });
 
-  it("não escreve o total quando a tabela termina no rodapé da página", () => {
+  it("não escreve o total quando a tabela termina no rodapé da página", async () => {
     pdfMock.doc.lastAutoTable = { finalY: 190 };
     const { result } = renderHook(() => useExport());
-    result.current.exportToPDF([{ a: 1 }]);
+    await result.current.exportToPDF([{ a: 1 }]);
     const textos = pdfMock.doc.text.mock.calls.map((c) => String(c[0]));
     expect(textos.some((t) => t.startsWith("Total de registros"))).toBe(false);
     expect(pdfMock.doc.save).toHaveBeenCalled();
   });
 
-  it("sem lastAutoTable assume finalY=35 e escreve o total em y=45", () => {
+  it("sem lastAutoTable assume finalY=35 e escreve o total em y=45", async () => {
     pdfMock.doc.lastAutoTable = undefined;
     const { result } = renderHook(() => useExport());
-    result.current.exportToPDF([{ a: 1 }]);
+    await result.current.exportToPDF([{ a: 1 }]);
     expect(pdfMock.doc.text).toHaveBeenCalledWith(
       "Total de registros: 1",
       10,
@@ -328,12 +328,12 @@ describe("useExport - PDF", () => {
     );
   });
 
-  it("informa o erro quando o salvamento falha", () => {
+  it("informa o erro quando o salvamento falha", async () => {
     pdfMock.doc.save.mockImplementationOnce(() => {
       throw new Error("pdf quebrou");
     });
     const { result } = renderHook(() => useExport());
-    result.current.exportToPDF([{ a: 1 }]);
+    await result.current.exportToPDF([{ a: 1 }]);
     expect(toast.error).toHaveBeenCalledWith("Erro ao exportar: pdf quebrou");
     expect(toast.success).not.toHaveBeenCalled();
   });

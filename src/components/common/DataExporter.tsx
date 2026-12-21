@@ -17,7 +17,7 @@ export function DataExporter<T extends Record<string, unknown>>({ data, filename
   };
 
   const handleExportCSV = () => { setIsExporting(true); try { exportToCSV(formatData(), { filename }); } finally { setIsExporting(false); } };
-  const handleExportExcel = () => { setIsExporting(true); try { exportToExcel(formatData(), filename); } finally { setIsExporting(false); } };
+  const handleExportExcel = async () => { setIsExporting(true); try { await exportToExcel(formatData(), filename); } finally { setIsExporting(false); } };
   const handleExportJSON = () => { setIsExporting(true); try { exportToJSON(data, { filename }); } finally { setIsExporting(false); } };
 
   return (

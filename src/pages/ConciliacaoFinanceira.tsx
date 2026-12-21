@@ -440,25 +440,25 @@ export default function ConciliacaoFinanceira() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
-                          onClick={() =>
-                            exportToPDF(
+                          onClick={() => {
+                            void exportToPDF(
                               selectedConciliacao,
                               itensImportados,
                               stats,
-                            )
-                          }
+                            );
+                          }}
                         >
                           <FileText className="w-4 h-4 mr-2" />
                           Exportar PDF
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() =>
-                            exportToExcel(
+                          onClick={() => {
+                            void exportToExcel(
                               selectedConciliacao,
                               itensImportados,
                               stats,
-                            )
-                          }
+                            );
+                          }}
                         >
                           <FileSpreadsheet className="w-4 h-4 mr-2" />
                           Exportar Excel

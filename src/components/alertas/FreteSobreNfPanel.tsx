@@ -31,8 +31,8 @@ export function FreteSobreNfPanel() {
   const criticos = alertas.filter((a) => a.severidade === "critico").length;
   const porMes = agruparFreteSobreNfPorMes(alertas);
 
-  const exportar = () => {
-    exportToPDF(
+  const exportar = async () => {
+    await exportToPDF(
       porMes.map((m) => ({
         Mes: m.mes,
         Ocorrencias: m.total,
