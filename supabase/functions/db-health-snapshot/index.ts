@@ -2,6 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 // Coleta métricas REAIS via RPC internal.collect_db_health() e opcionalmente persiste.
 // Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin).
@@ -30,6 +31,11 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
   }
+
+  // Etapa 074/075: estes endpoints nao leem corpo. Body com chave
+  // (typo, campo de versao antiga) era ignorado em silencio.
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     // Etapa 075: `persist` so aceita "true"/"false" (ou ausente). Antes

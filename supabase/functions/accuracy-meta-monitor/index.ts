@@ -11,6 +11,7 @@ import {
   DEFAULT_ESCALATION,
   HistoricalNotification,
 } from "./escalation.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 // Etapa 162 (achado B-05): as duas chamadas externas do monitor passam pelo
 // helper com tempo limite — sem ele um provedor lento segurava o cron inteiro.
@@ -56,6 +57,11 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
   }
+
+  // Etapa 074/075: estes endpoints nao leem corpo. Body com chave
+  // (typo, campo de versao antiga) era ignorado em silencio.
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     const supabase = createClient(
