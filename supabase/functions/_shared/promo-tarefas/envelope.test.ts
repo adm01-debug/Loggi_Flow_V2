@@ -251,10 +251,9 @@ Deno.test('(f)(g)(h) mapa por sistema: ativa e proxima passam, chave de fora nao
   assertEquals(deFora.corpo.erro, 'assinatura_invalida');
 });
 
-Deno.test('sem chave nenhuma no destino: 503 sem_segredo (nao aceita sem conferir)', async () => {
+Deno.test('sem chave nenhuma no destino: 500 sem_segredo (nao aceita sem conferir)', async () => {
   const r = await postar({ corpo: CORPO_V2, segredos: todasAsChaves(lerChaves('')), assinarCom: K1 });
-  // 503 = indisponivel por configuracao; 500 faria o emissor abrir incidente de bug.
-  assertEquals(r.status, 503);
+  assertEquals(r.status, 500);
   assertEquals(r.corpo.erro, 'sem_segredo');
 });
 

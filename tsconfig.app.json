@@ -20,6 +20,5 @@
     "target": "ESNext",
     "useDefineForClassFields": true
   },
-  "types": ["DENO"],
   "include": ["src"]
 }

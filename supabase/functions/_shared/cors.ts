@@ -26,7 +26,10 @@ const BASE_HEADERS: Record<string, string> = {
  * requisição e precisa da mesma lista (etapa 066).
  */
 export function allowedOrigins(): string[] {
-  return (Deno.env.get("ALLOWED_ORIGINS") || "")
+  // Acesso via globalThis para o módulo continuar checável pelo tsc do front:
+  // contratos puros (ex.: freight-quote-for-gifts) o importam e rodam no vitest.
+  const env = (globalThis as { Deno?: { env?: { get(chave: string): string | undefined } } }).Deno?.env;
+  return (env?.get("ALLOWED_ORIGINS") || "")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
