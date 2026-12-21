@@ -251,10 +251,11 @@ export function AIAssistant() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Limpar histórico da conversa"
                   className="h-8 w-8"
                   onClick={clearChat}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Limpar histórico</TooltipContent>
@@ -263,10 +264,11 @@ export function AIAssistant() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Minimizar assistente"
             className="h-8 w-8"
             onClick={() => setIsMinimized(true)}
           >
-            <PanelRightClose className="h-4 w-4" />
+            <PanelRightClose className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -401,9 +403,10 @@ export function AIAssistant() {
             onClick={() => sendMessage()}
             disabled={isLoading || !assistenteAtivo || !input.trim()}
             size="icon"
+            aria-label="Enviar mensagem"
             className="absolute right-1.5 top-1.5 h-8 w-8 rounded-lg transition-all"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
         {assistenteAtivo ? (
