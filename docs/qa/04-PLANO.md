@@ -9855,7 +9855,7 @@ documentos (comece por `DOCUMENTATION.md`, `AGENTS.md`, `docs/agentes/*.md`), ex
 isenção explícita por marca na própria linha (por exemplo `❌ não existe`), que é o que as etapas 246 e 261
 produzem — sem isso o gate reprova a correção que acabou de ser feita. Acrescente o script a
 `package.json` como `validate:doc-paths` e **só então** pendure-o num job. **Atalho tentador a evitar:**
-varrer `docs/**` inteiro de uma vez. Há dezenas de documentos históricos (`docs/PERFEICAO_10_10.md`,
+varrer `docs/**` inteiro de uma vez. Há dezenas de documentos históricos (`docs/audit/historico/PERFEICAO_10_10.md`,
 `docs/MELHORIAS.md`, os seis `docs/PLANO_*_ETAPAS.md`) cheios de caminhos planejados; o gate nasceria
 vermelho e seria desligado na semana seguinte. Lista declarada, crescendo uma entrada por vez.
 **Arquivos e objetos a tocar:** `scripts/ci/check-doc-paths.mjs` (novo), `package.json` (um script),
@@ -10265,9 +10265,9 @@ corretas e datadas.
 
 **Onda / Severidade / Camada:** 8 / Média / documentação
 **Achados resolvidos:** H-05
-**Problema hoje:** `docs/PERFEICAO_10_10.md:3` declara "Estado de **Perfeição Técnica Absoluta (10/10)**
+**Problema hoje:** `docs/audit/historico/PERFEICAO_10_10.md:3` declara "Estado de **Perfeição Técnica Absoluta (10/10)**
 atingido, sustentado e blindado end-to-end em todas as camadas" (o documento data de 2026-07-12, `:57`), e
-`docs/RELATORIO_PERFEICAO_FINAL.md:3` fala de "estado de arte definitivo", sem data nenhuma. As afirmações
+`docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md:3` fala de "estado de arte definitivo", sem data nenhuma. As afirmações
 **concretas** dos dois se sustentam (a rota `/admin/db-health` existe em `src/App.tsx:174`, as RPCs
 `get_top_queries_fast` e `get_cron_jobs_status` existem, o `RUNBOOK_DB_PERFORMANCE.md` e os ADRs 0009-0014
 existem) — nenhuma foi refutada. O problema é só o enquadramento: "perfeição absoluta" convive com
@@ -10280,7 +10280,7 @@ entregue naquelas sprints**, não o estado presente, (c) uma linha de contrapont
 higiene" — e (d) o ponteiro para `docs/qa/03-ACHADOS.md`. Mantenha o corpo intacto: ele é o registro do que
 foi feito. **Atalho tentador a evitar:** auditar as 33 sprints do documento para marcar item por item. Nada
 foi refutado; o que engana é o título e a primeira linha, e é só isso que esta etapa resolve.
-**Arquivos e objetos a tocar:** `docs/PERFEICAO_10_10.md` (após o título), `docs/RELATORIO_PERFEICAO_FINAL.md`
+**Arquivos e objetos a tocar:** `docs/audit/historico/PERFEICAO_10_10.md` (após o título), `docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md`
 (após o título)
 **Não tocar / armadilhas:** não apague nem renomeie os arquivos, e não altere `.warning-budget.json` aqui —
 quem mexe nele são as etapas 267-269 e a 299; alterar nas duas pontas gera conflito.
@@ -10290,7 +10290,7 @@ quem mexe nele são as etapas 267-269 e a 299; alterar nas duas pontas gera conf
 **Como verificar:**
 
 ```bash
-sed -n '1,10p' docs/PERFEICAO_10_10.md; sed -n '1,10p' docs/RELATORIO_PERFEICAO_FINAL.md
+sed -n '1,10p' docs/audit/historico/PERFEICAO_10_10.md; sed -n '1,10p' docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md
 node -e "console.log(require('./.warning-budget.json').lintWarnings)"
 ```
 
@@ -11764,7 +11764,7 @@ Esperado: a consulta nova tem `.limit(...)` explícito; lint e orçamento `[OK]`
 **Problema hoje:** são **28 cron jobs** ativos e nenhuma tabela de registro de execução no repositório
 (`cron_job_logs` não existe em lugar nenhum da árvore). O que existe é a RPC `get_cron_jobs_status`, já
 consumida por `src/features/db-observability/hooks/useCronJobs.ts:11` e exibida em `/admin/db-health`
-(`src/App.tsx:174`) — construída nas sprints do `docs/PERFEICAO_10_10.md`. Ou seja: há um lugar para olhar,
+(`src/App.tsx:174`) — construída nas sprints do `docs/audit/historico/PERFEICAO_10_10.md`. Ou seja: há um lugar para olhar,
 e o que falta é ele dizer **o que deu errado** em vez de só listar os jobs. E, se a etapa 287 encontrou
 `webhook_failures`/`cron_job_logs` existindo e vazias no banco, sobra decidir o que fazer com elas.
 **Causa raiz:** estado de cron exposto como lista, sem destaque de falha nem retenção de histórico.
@@ -12283,7 +12283,7 @@ evita a repetição: _documentação errada neste repositório é instrução er
 commit e sem o nome do banco custou mais que qualquer bug encontrado_ (H-01 a H-09).
 **Atalho tentador a evitar:** anexar a lista das 300 etapas. O dono não revisa diff nem executa passo manual
 (`AGENTS.md`); etapa é unidade de trabalho do agente, não informação de decisão. Igualmente a evitar:
-declarar "sistema 100% corrigido" — é o erro de enquadramento de `docs/PERFEICAO_10_10.md` (H-05), e esta
+declarar "sistema 100% corrigido" — é o erro de enquadramento de `docs/audit/historico/PERFEICAO_10_10.md` (H-05), e esta
 auditoria nasceu de documentos assim.
 **Arquivos e objetos a tocar:** `docs/qa/06-RELATORIO-FINAL.md` (novo)
 **Não tocar / armadilhas:** o arquivo deve **datar-se** e citar o commit da `main` no alto, mais o banco a

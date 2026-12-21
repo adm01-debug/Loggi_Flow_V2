@@ -1,6 +1,6 @@
 # 🚚 Loggi-Flow
 
-[![CI/CD](https://github.com/adm01-debug/loggi-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/adm01-debug/loggi-flow/actions/workflows/ci.yml)
+[![CI/CD](https://github.com/adm01-debug/Loggi_Flow_V2/actions/workflows/ci.yml/badge.svg)](https://github.com/adm01-debug/Loggi_Flow_V2/actions/workflows/ci.yml)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://reactjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8.svg)](https://tailwindcss.com/)
@@ -11,6 +11,7 @@ Sistema completo de gestão logística com gamificação, desenvolvido em React 
 ## ✨ Funcionalidades
 
 ### 📦 Gestão de Operações
+
 - **Coletas** - Gestão completa de coletas com status em tempo real
 - **Envios** - Controle de entregas com rastreamento
 - **Ocorrências** - Registro e acompanhamento de problemas
@@ -18,6 +19,7 @@ Sistema completo de gestão logística com gamificação, desenvolvido em React 
 - **Despachos** - Kanban para gestão de expedição
 
 ### 🏆 Gamificação
+
 - Sistema de XP e níveis
 - Conquistas desbloqueáveis
 - Ranking de operadores
@@ -25,12 +27,14 @@ Sistema completo de gestão logística com gamificação, desenvolvido em React 
 - Streak de dias consecutivos
 
 ### 📊 Analytics & IA
+
 - Dashboard em tempo real
 - Relatórios customizáveis
 - Previsão de atrasos com IA
 - Métricas de SLA
 
 ### 🔧 Funcionalidades Técnicas
+
 - ✅ Paginação avançada
 - ✅ Filtros dinâmicos
 - ✅ Ordenação multi-coluna
@@ -42,7 +46,7 @@ Sistema completo de gestão logística com gamificação, desenvolvido em React 
 
 ## 🚀 Tecnologias
 
-- **Frontend:** React 18, TypeScript, Vite
+- **Frontend:** React 18.3, TypeScript, Vite 6
 - **UI:** Tailwind CSS, Shadcn/UI, Framer Motion
 - **Backend:** Supabase (PostgreSQL, Auth, Realtime, Storage)
 - **State:** TanStack Query (React Query)
@@ -53,10 +57,10 @@ Sistema completo de gestão logística com gamificação, desenvolvido em React 
 
 ```bash
 # Clone o repositório
-git clone https://github.com/adm01-debug/loggi-flow.git
+git clone https://github.com/adm01-debug/Loggi_Flow_V2.git
 
 # Instale as dependências
-cd loggi-flow
+cd Loggi_Flow_V2
 npm install
 
 # Configure as variáveis de ambiente
@@ -87,13 +91,13 @@ src/
 │   ├── dashboard/   # KPIs, Charts, Rankings
 │   ├── layout/      # MainLayout, Header, Sidebar
 │   └── ui/          # Shadcn/UI components
-├── hooks/           # Custom hooks (48 hooks)
+├── hooks/           # Custom hooks (176 arquivos use*.ts(x), agrupados por domínio)
 │   ├── usePagination
 │   ├── useFilters
 │   ├── useSorting
 │   ├── useRealtime
 │   └── ...
-├── pages/           # Páginas da aplicação (30 páginas)
+├── pages/           # Páginas da aplicação (94 páginas)
 ├── integrations/    # Supabase client
 └── test/            # Testes unitários
 ```

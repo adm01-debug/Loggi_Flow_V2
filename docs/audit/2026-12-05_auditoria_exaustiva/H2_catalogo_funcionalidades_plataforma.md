@@ -16,7 +16,7 @@ regras de negócio automáticas, configurações e preferências, PWA/offline, o
   NÃO VERIFICADO (sem prova nesta rodada, com o motivo).
 - **"não planejada"** em "Planejada em" = existe no código e nenhum documento de plano a descreve.
 - **Siglas das fontes de plano:** INV = `docs/INVENTARIO_FUNCIONALIDADES.md`; README = `README.md`;
-  PM26 = `docs/PLANO_MELHORIAS_2026.md`; P10 = `docs/PERFEICAO_10_10.md`; RD = `docs/agentes/regras-dominio.md`;
+  PM26 = `docs/PLANO_MELHORIAS_2026.md`; P10 = `docs/audit/historico/PERFEICAO_10_10.md`; RD = `docs/agentes/regras-dominio.md`;
   RN = `docs/pendencias/_regras-de-negocio.md`; UX = `docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md`;
   GM = `docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md`; FR = `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md`;
   INT = `docs/agentes/integracoes.md`; LGPD = `docs/LGPD_COMPLIANCE.md`; 11-28 = `docs/audit/2026-11-28_auditoria_tecnica_20_dimensoes.md`;
