@@ -18,7 +18,6 @@ const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["vendor-pdf", ["jspdf", "jspdf-autotable"]],
   ["vendor-html2canvas", ["html2canvas"]],
   ["vendor-xlsx", ["xlsx"]],
-  ["vendor-purify", ["dompurify", "purify"]],
   ["vendor-dates", ["date-fns"]],
   ["vendor-carousel", ["embla-carousel"]],
   ["vendor-dnd", ["@dnd-kit"]],
