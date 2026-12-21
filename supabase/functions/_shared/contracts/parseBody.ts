@@ -7,7 +7,7 @@
  * `VALIDATION_FAILED` com a lista de `fields` — um formato so, para o cliente
  * tratar.
  */
-import type { ZodType } from "zod";
+import type { ZodType } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { ContractFailure } from "./errors.ts";
 
 export interface OpcoesDeParse {
