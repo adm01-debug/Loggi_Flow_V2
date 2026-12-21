@@ -13,6 +13,10 @@ export const ERROR_CODES = {
   METHOD_NOT_ALLOWED: 405,
   UNSUPPORTED_VERSION: 400,
   UNAUTHORIZED: 401,
+  /** O recurso do evento existe no payload, mas nao no nosso cadastro (etapa 044). */
+  NOT_FOUND: 404,
+  /** O evento e valido e enderecado a nos, mas o state atual nao permite processa-lo. */
+  CONFLICT: 409,
   RATE_LIMITED: 429,
   INVALID_SIGNATURE: 401,
   DUPLICATE_EVENT: 200,
