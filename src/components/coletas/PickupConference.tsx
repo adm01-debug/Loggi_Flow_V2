@@ -64,10 +64,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   const [scannerAberto, setScannerAberto] = useState(false);
   const [etiquetasLidas, setEtiquetasLidas] = useState<string[]>([]);
 
-  const abrirScanner = () => {
-    playAction();
-    setScannerAberto(true);
-  };
+  const abrirScanner = () => { playAction(); setScannerAberto(true); };
 
   const registrarEtiqueta = (texto: string) => {
     playAction();
