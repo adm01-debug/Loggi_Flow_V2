@@ -161,7 +161,9 @@
    "linhas": 124,
    "env": [],
    "npm_scripts": [],
-   "workflows": [],
+   "workflows": [
+    "quality-report-semanal.yml"
+   ],
    "orfao": false
   },
   {
@@ -301,7 +303,7 @@
   {
    "arquivo": "scripts/ci/check-root-files.mjs",
    "descricao": null,
-   "linhas": 109,
+   "linhas": 110,
    "env": [],
    "npm_scripts": [
     "validate:root-files"
@@ -783,7 +785,7 @@
   {
    "arquivo": "scripts/ops/set_missing_secrets.sh",
    "descricao": "Secrets das edge functions do projeto oficial — referencia dos NOMES esperados e envio dos que ainda estao com PLACEHOLDER_NEEDS_SETUP (cutover, etapa 83).",
-   "linhas": 292,
+   "linhas": 293,
    "env": [],
    "npm_scripts": [],
    "workflows": [

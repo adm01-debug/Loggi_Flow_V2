@@ -3,7 +3,6 @@
  "format_version": 2,
  "arestas": {
   "scripts/ai-context/cenarios.mjs": [
-   "src/components/ui/index.ts",
    "src/hooks/index.ts",
    "src/pages/Auth.tsx"
   ],
@@ -103,16 +102,8 @@
    "src/components/ui/button.tsx",
    "src/lib/utils.ts"
   ],
-  "src/components/accessibility/index.ts": [
-   "src/components/accessibility/LiveRegion.tsx",
-   "src/components/accessibility/ReducedMotion.tsx",
-   "src/components/accessibility/SkipLinks.tsx"
-  ],
   "src/components/achievements/AchievementNotification.tsx": [
    "src/hooks/gamification/useAchievementNotifications.tsx"
-  ],
-  "src/components/achievements/index.ts": [
-   "src/components/achievements/AchievementNotification.tsx"
   ],
   "src/components/admin/DORAMetrics.tsx": [
    "src/components/ui/badge.tsx",
@@ -166,9 +157,6 @@
    "src/lib/supabaseEnv.ts",
    "src/lib/utils.ts"
   ],
-  "src/components/ai/index.ts": [
-   "src/components/ai/AIAssistant.tsx"
-  ],
   "src/components/alertas/AlertasCustoRestrito.tsx": [
    "src/components/common/EmptyState.tsx"
   ],
@@ -217,9 +205,6 @@
    "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
   ],
-  "src/components/analytics/index.ts": [
-   "src/components/analytics/DrillDownModal.tsx"
-  ],
   "src/components/audit/AuditTrailViewer.tsx": [
    "src/components/common/BulkActions.tsx",
    "src/components/common/FilterBar.tsx",
@@ -247,9 +232,6 @@
    "src/hooks/security/useReceiptAudit.ts",
    "src/lib/formatters.ts"
   ],
-  "src/components/audit/index.ts": [
-   "src/components/audit/AuditTrailViewer.tsx"
-  ],
   "src/components/auth/PasswordStrengthIndicator.tsx": [
    "src/hooks/common/useDebounce.ts",
    "src/integrations/supabase/client.ts",
@@ -263,10 +245,6 @@
    "src/hooks/common/useNavigationHistory.tsx",
    "src/integrations/supabase/client.ts",
    "src/services/api/authService.ts"
-  ],
-  "src/components/auth/index.ts": [
-   "src/components/auth/PasswordStrengthIndicator.tsx",
-   "src/components/auth/ProtectedRoute.tsx"
   ],
   "src/components/automation/BusinessRulesManager.tsx": [
    "src/components/automation/RuleEditor.tsx",
@@ -304,9 +282,6 @@
    "src/hooks/logistics/useRuleExecutionLogs.ts",
    "src/lib/formatters.ts"
   ],
-  "src/components/automation/index.ts": [
-   "src/components/automation/BusinessRulesManager.tsx"
-  ],
   "src/components/box/BoxDetailModal.tsx": [
    "src/components/common/ActivityTimeline.tsx",
    "src/components/ui/badge.tsx",
@@ -323,10 +298,6 @@
    "src/components/ui/badge.tsx",
    "src/hooks/logistics/useBoxManagement.tsx",
    "src/lib/utils.ts"
-  ],
-  "src/components/box/index.ts": [
-   "src/components/box/BoxDetailModal.tsx",
-   "src/components/box/BoxGrid.tsx"
   ],
   "src/components/coletas/ConferenciaEtapas.tsx": [
    "src/components/common/StepProgress.tsx"
@@ -346,6 +317,7 @@
   "src/components/coletas/PickupConference.tsx": [
    "src/components/coletas/ConferenciaEtapas.tsx",
    "src/components/coletas/NfAnexoUpload.tsx",
+   "src/components/coletas/conferenciaDeColeta.ts",
    "src/components/coletas/types.ts",
    "src/components/scanner/QRScannerModal.tsx",
    "src/components/ui/alert.tsx",
@@ -363,7 +335,9 @@
    "src/components/coletas/PedidoDeColeta.tsx",
    "src/components/coletas/PickupConference.tsx",
    "src/components/coletas/PickupReceiptUpload.tsx",
+   "src/components/coletas/TrilhaDaColeta.tsx",
    "src/components/coletas/types.ts",
+   "src/components/itens/ItensDoRegistro.tsx",
    "src/components/rodonaves/RTEPickupActions.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -405,6 +379,18 @@
    "src/lib/conflitoVersao.ts",
    "src/lib/utils.ts",
    "src/services/api/storageService.ts"
+  ],
+  "src/components/coletas/TrilhaDaColeta.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/logistics/useColetaEventos.ts",
+   "src/lib/formatters.ts",
+   "src/lib/mensagensErro.ts"
+  ],
+  "src/components/coletas/conferenciaDeColeta.ts": [
+   "src/components/coletas/types.ts",
+   "src/lib/filaPendencias.ts"
   ],
   "src/components/common/ActivityTimeline.tsx": [
    "src/hooks/security/useAuditLogs.tsx",
@@ -640,39 +626,6 @@
    "src/components/ui/button.tsx",
    "src/integrations/supabase/client.ts"
   ],
-  "src/components/common/index.ts": [
-   "src/components/common/BotaoCopiarLink.tsx",
-   "src/components/common/Breadcrumbs.tsx",
-   "src/components/common/BulkActions.tsx",
-   "src/components/common/CSVImporter.tsx",
-   "src/components/common/CommentSection.tsx",
-   "src/components/common/ConfirmDialog.tsx",
-   "src/components/common/DataExporter.tsx",
-   "src/components/common/DateRangePicker.tsx",
-   "src/components/common/DeleteButton.tsx",
-   "src/components/common/DetailSheet.tsx",
-   "src/components/common/DocumentUploadField.tsx",
-   "src/components/common/EmptyState.tsx",
-   "src/components/common/EmptyStatePresets.tsx",
-   "src/components/common/ErrorBoundary.tsx",
-   "src/components/common/ExcelImporter.tsx",
-   "src/components/common/ExportButton.tsx",
-   "src/components/common/FilterBar.tsx",
-   "src/components/common/ImageUploader.tsx",
-   "src/components/common/InlineConfirm.tsx",
-   "src/components/common/KeyboardShortcutsHelp.tsx",
-   "src/components/common/LoadingSpinner.tsx",
-   "src/components/common/PageHeader.tsx",
-   "src/components/common/PageTransition.tsx",
-   "src/components/common/Pagination.tsx",
-   "src/components/common/ResponsiveTable.tsx",
-   "src/components/common/SearchInput.tsx",
-   "src/components/common/StatsCard.tsx",
-   "src/components/common/StatusBadge.tsx",
-   "src/components/common/StepProgress.tsx",
-   "src/components/common/Timeline.tsx",
-   "src/components/common/WidgetErrorBoundary.tsx"
-  ],
   "src/components/dashboard/AlertsPanel.tsx": [
    "src/components/dashboard/alertsFilter.ts",
    "src/components/ui/badge.tsx",
@@ -811,6 +764,37 @@
   "src/components/envios/AvisarClienteWhatsApp.tsx": [
    "src/components/ui/dropdown-menu.tsx",
    "src/hooks/notifications/useWhatsAppNotification.tsx"
+  ],
+  "src/components/eventos/EntradaDeEventosPanel.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/common/ResponsiveTable.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/system/useBarramentoEventos.ts",
+   "src/lib/formatters.ts",
+   "src/lib/mensagensErro.ts"
+  ],
+  "src/components/eventos/EntregasTravadasPanel.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/common/ResponsiveTable.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/system/useBarramentoEventos.ts",
+   "src/lib/formatters.ts",
+   "src/lib/mensagensErro.ts"
+  ],
+  "src/components/eventos/FilaDeEventosPanel.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/common/ResponsiveTable.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/system/useBarramentoEventos.ts",
+   "src/lib/mensagensErro.ts"
   ],
   "src/components/freight/AIFreightForecasting.tsx": [
    "src/components/ui/badge.tsx",
@@ -1056,6 +1040,13 @@
    "src/components/ui/tabs.tsx",
    "src/hooks/integrations/useClientWebhooks.tsx"
   ],
+  "src/components/itens/ItensDoRegistro.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/common/ResponsiveTable.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/logistics/useItensDoRegistro.ts",
+   "src/lib/mensagensErro.ts"
+  ],
   "src/components/labels/MaterialLabelPrinter.tsx": [
    "src/components/common/EmptyState.tsx",
    "src/components/common/ResponsiveTable.tsx",
@@ -1114,8 +1105,8 @@
    "src/hooks/auth/useAuth.tsx",
    "src/hooks/common/useNavigationHistory.tsx",
    "src/hooks/gamification/useGamification.ts",
-   "src/integrations/supabase/client.ts",
    "src/lib/atalhosTeclado.ts",
+   "src/lib/registrarEventoSeguranca.ts",
    "src/lib/utils.ts",
    "src/utils/haptics.ts"
   ],
@@ -1177,12 +1168,6 @@
    "src/components/ui/tooltip.tsx",
    "src/hooks/system/useNexusHealth.ts",
    "src/lib/utils.ts"
-  ],
-  "src/components/layout/index.ts": [
-   "src/components/layout/AppSidebar.tsx",
-   "src/components/layout/Header.tsx",
-   "src/components/layout/MainLayout.tsx",
-   "src/components/layout/MobileBottomNav.tsx"
   ],
   "src/components/logistics/CarrierCallSummary.tsx": [
    "src/hooks/logistics/useCarrierApiCalls.ts"
@@ -1469,14 +1454,9 @@
    "src/hooks/notifications/useNotifications.tsx",
    "src/lib/utils.ts"
   ],
-  "src/components/notifications/index.ts": [
-   "src/components/notifications/BrowserNotificationPrompt.tsx",
-   "src/components/notifications/NotificationCenter.tsx",
-   "src/components/notifications/SLANotificationSettings.tsx",
-   "src/components/notifications/UserNotificationCenter.tsx"
-  ],
   "src/components/ocorrencias/AcoesDeContato.tsx": [
    "src/components/ui/button.tsx",
+   "src/lib/helloWeb.ts",
    "src/lib/ocorrencias/acoes.ts",
    "src/lib/zappWeb.ts"
   ],
@@ -1507,18 +1487,6 @@
    "src/components/ui/dialog.tsx",
    "src/hooks/ui/useOnboarding.tsx",
    "src/lib/utils.ts"
-  ],
-  "src/components/onboarding/WelcomeModal.tsx": [
-   "src/components/ui/button.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/lib/utils.ts"
-  ],
-  "src/components/onboarding/index.ts": [
-   "src/components/onboarding/OnboardingChecklist.tsx",
-   "src/components/onboarding/OnboardingProgress.tsx",
-   "src/components/onboarding/OnboardingTooltip.tsx",
-   "src/components/onboarding/OnboardingWizard.tsx",
-   "src/components/onboarding/WelcomeModal.tsx"
   ],
   "src/components/predictions/AccuracyMetaAuditPanel.tsx": [
    "src/components/common/ResponsiveTable.tsx",
@@ -1646,14 +1614,6 @@
    "src/components/ui/button.tsx",
    "src/lib/predictions/whatIfScenarios.ts"
   ],
-  "src/components/predictions/index.ts": [
-   "src/components/predictions/CarrierAccuracyPanel.tsx",
-   "src/components/predictions/DelayPredictionPanel.tsx",
-   "src/components/predictions/DigestPreviewPanel.tsx",
-   "src/components/predictions/PredictionAccuracyTimeline.tsx",
-   "src/components/predictions/PredictionExplainability.tsx",
-   "src/components/predictions/RootCausePanel.tsx"
-  ],
   "src/components/pwa/DrenarFilaOffline.tsx": [
    "src/hooks/common/useOnlineStatus.tsx",
    "src/integrations/supabase/client.ts",
@@ -1674,11 +1634,6 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/lib/momentoSeguro.ts"
-  ],
-  "src/components/pwa/index.ts": [
-   "src/components/pwa/InstallPrompt.tsx",
-   "src/components/pwa/OfflineBanner.tsx",
-   "src/components/pwa/UpdatePrompt.tsx"
   ],
   "src/components/reports/ScheduledReportForm.tsx": [
    "src/components/reports/reportOptions.ts",
@@ -1702,9 +1657,6 @@
    "src/hooks/auth/useAuth.tsx",
    "src/hooks/common/useDirtyDialogGuard.ts",
    "src/lib/execucaoRelatorioAgendado.ts"
-  ],
-  "src/components/reports/index.ts": [
-   "src/components/reports/ScheduledReportsManager.tsx"
   ],
   "src/components/rewards/RewardDeliveryManager.tsx": [
    "src/components/ui/badge.tsx",
@@ -1991,24 +1943,6 @@
    "src/components/ui/label.tsx",
    "src/integrations/supabase/client.ts"
   ],
-  "src/components/rodonaves/index.ts": [
-   "src/components/rodonaves/RTEAdvancedPickup.tsx",
-   "src/components/rodonaves/RTEAdvancedQuotation.tsx",
-   "src/components/rodonaves/RTECepAutoFill.tsx",
-   "src/components/rodonaves/RTECustomerManager.tsx",
-   "src/components/rodonaves/RTECustomerSync.tsx",
-   "src/components/rodonaves/RTEDeliveryReceipts.tsx",
-   "src/components/rodonaves/RTEGatewayHealthPanel.tsx",
-   "src/components/rodonaves/RTEGatewaySLOPanel.tsx",
-   "src/components/rodonaves/RTELatencyTrendChart.tsx",
-   "src/components/rodonaves/RTEOrdersPanel.tsx",
-   "src/components/rodonaves/RTEPickupActions.tsx",
-   "src/components/rodonaves/RTESLOAlertsPanel.tsx",
-   "src/components/rodonaves/RTESLOHistoryPanel.tsx",
-   "src/components/rodonaves/RTESLOReportPanel.tsx",
-   "src/components/rodonaves/RTESelfAttendance.tsx",
-   "src/components/rodonaves/RTETrackingPanel.tsx"
-  ],
   "src/components/scanner/QRScannerModal.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -2022,10 +1956,6 @@
    "src/components/ui/tooltip.tsx",
    "src/hooks/ui/useQRScanner.tsx"
   ],
-  "src/components/scanner/index.ts": [
-   "src/components/scanner/QRScannerModal.tsx",
-   "src/components/scanner/ScannerButton.tsx"
-  ],
   "src/components/search/GlobalSearch.tsx": [
    "src/components/ui/command.tsx",
    "src/hooks/auth/useAuth.tsx",
@@ -2035,8 +1965,17 @@
    "src/lib/routes.ts",
    "src/lib/telemetriaNavegacao.ts"
   ],
-  "src/components/search/index.ts": [
-   "src/components/search/GlobalSearch.tsx"
+  "src/components/security/AvisoMfaIniciado.tsx": [
+   "src/components/ui/alert-dialog.tsx"
+  ],
+  "src/components/security/ConfigurarMfaDialog.tsx": [
+   "src/components/common/StepProgress.tsx",
+   "src/components/security/etapasMfa.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input-otp.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx"
   ],
   "src/components/security/DeviceManagement.tsx": [
    "src/components/ui/alert-dialog.tsx",
@@ -2222,34 +2161,28 @@
    "src/hooks/auth/useSessionTimeout.ts"
   ],
   "src/components/security/TwoFactorSetup.tsx": [
+   "src/components/common/StepProgress.tsx",
+   "src/components/security/AvisoMfaIniciado.tsx",
+   "src/components/security/ConfigurarMfaDialog.tsx",
+   "src/components/security/descartarFatorIniciadoMfa.ts",
+   "src/components/security/etapasMfa.ts",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/input-otp.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
    "src/hooks/ui/use-toast.ts",
    "src/integrations/supabase/client.ts"
   ],
-  "src/components/security/index.ts": [
-   "src/components/security/DeviceManagement.tsx",
-   "src/components/security/GeoBlockingPanel.tsx",
-   "src/components/security/IPAccessControl.tsx",
-   "src/components/security/LoginAttemptsLog.tsx",
-   "src/components/security/MFAEnroll.tsx",
-   "src/components/security/MFAVerify.tsx",
-   "src/components/security/NewDeviceDetector.tsx",
-   "src/components/security/PasskeyManager.tsx",
-   "src/components/security/PermissionGate.tsx",
-   "src/components/security/PermissionMatrix.tsx",
-   "src/components/security/RateLimitDashboardPanel.tsx",
-   "src/components/security/SecurityEventsPanel.tsx",
-   "src/components/security/SecurityNotificationSettings.tsx",
-   "src/components/security/SecurityOverviewPanel.tsx",
-   "src/components/security/SecurityPushNotificationProvider.tsx",
-   "src/components/security/SessionTimeoutWarning.tsx",
-   "src/components/security/TwoFactorSetup.tsx"
+  "src/components/security/descartarFatorIniciadoMfa.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/components/security/etapasMfa.ts": [
+   "src/components/common/StepProgress.tsx"
+  ],
+  "src/components/shipping/ApurarFreteFinal.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/hooks/logistics/useApurarFreteFinal.ts",
+   "src/lib/formatters.ts"
   ],
   "src/components/shipping/DeliveryReceiptUpload.tsx": [
    "src/components/ui/button.tsx",
@@ -2272,6 +2205,8 @@
    "src/lib/utils.ts"
   ],
   "src/components/shipping/ExpeditionDetailsDialog.tsx": [
+   "src/components/itens/ItensDoRegistro.tsx",
+   "src/components/shipping/ApurarFreteFinal.tsx",
    "src/components/shipping/DeliveryReceiptUpload.tsx",
    "src/components/shipping/DespachoLimitePanel.tsx",
    "src/components/shipping/ImportarXmlCte.tsx",
@@ -2313,8 +2248,15 @@
    "src/hooks/common/useDirtyDialogGuard.ts",
    "src/lib/entregaRecebedor.ts"
   ],
-  "src/components/shipping/index.ts": [
-   "src/components/shipping/DeliveryReceiptUpload.tsx"
+  "src/components/sla/DesempenhoPrazoPanel.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/common/ErrorState.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/logistics/useDesempenhoPrazo.ts",
+   "src/lib/desempenhoPrazo.ts",
+   "src/lib/utils.ts"
   ],
   "src/components/transportadoras/BulkRouteImport.tsx": [
    "src/components/ui/button.tsx",
@@ -2456,56 +2398,6 @@
   ],
   "src/components/ui/hover-card.tsx": [
    "src/lib/utils.ts"
-  ],
-  "src/components/ui/index.ts": [
-   "src/components/ui/accordion.tsx",
-   "src/components/ui/alert-dialog.tsx",
-   "src/components/ui/alert.tsx",
-   "src/components/ui/animated-number.tsx",
-   "src/components/ui/aspect-ratio.tsx",
-   "src/components/ui/avatar.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/breadcrumb.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/calendar.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/carousel.tsx",
-   "src/components/ui/chart.tsx",
-   "src/components/ui/checkbox.tsx",
-   "src/components/ui/collapsible.tsx",
-   "src/components/ui/command.tsx",
-   "src/components/ui/context-menu.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/drawer.tsx",
-   "src/components/ui/dropdown-menu.tsx",
-   "src/components/ui/form.tsx",
-   "src/components/ui/hover-card.tsx",
-   "src/components/ui/input-otp.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/menubar.tsx",
-   "src/components/ui/micro-interactions.tsx",
-   "src/components/ui/navigation-menu.tsx",
-   "src/components/ui/pagination.tsx",
-   "src/components/ui/popover.tsx",
-   "src/components/ui/progress.tsx",
-   "src/components/ui/radio-group.tsx",
-   "src/components/ui/resizable.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/ui/select.tsx",
-   "src/components/ui/separator.tsx",
-   "src/components/ui/sheet.tsx",
-   "src/components/ui/sidebar.tsx",
-   "src/components/ui/skeletons.tsx",
-   "src/components/ui/slider.tsx",
-   "src/components/ui/switch.tsx",
-   "src/components/ui/table.tsx",
-   "src/components/ui/tabs.tsx",
-   "src/components/ui/textarea.tsx",
-   "src/components/ui/toggle-group.tsx",
-   "src/components/ui/toggle.tsx",
-   "src/components/ui/tooltip.tsx",
-   "src/components/ui/use-toast.ts"
   ],
   "src/components/ui/input-otp.tsx": [
    "src/lib/utils.ts"
@@ -3284,7 +3176,8 @@
   ],
   "src/hooks/auth/useMFA.ts": [
    "src/hooks/auth/useAuth.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/registrarEventoSeguranca.ts"
   ],
   "src/hooks/auth/useMfaGate.tsx": [
    "src/hooks/auth/useAuth.tsx",
@@ -3316,7 +3209,8 @@
   "src/hooks/auth/useWebAuthn.tsx": [
    "src/hooks/auth/useAuth.tsx",
    "src/integrations/supabase/client.ts",
-   "src/lib/conflitoVersao.ts"
+   "src/lib/conflitoVersao.ts",
+   "src/lib/registrarEventoSeguranca.ts"
   ],
   "src/hooks/common/navigationContext.ts": [
    "src/lib/telemetriaNavegacao.ts"
@@ -3409,9 +3303,6 @@
   "src/hooks/data/useImageUpload.tsx": [
    "src/integrations/supabase/client.ts"
   ],
-  "src/hooks/data/useMemoizedQuery.ts": [
-   "src/lib/queryConfig.ts"
-  ],
   "src/hooks/data/useNotificacoesPage.ts": [
    "src/hooks/common/useServerPagination.ts",
    "src/integrations/supabase/client.ts"
@@ -3431,10 +3322,6 @@
   "src/hooks/data/useRenovarLinkDocumento.ts": [
    "src/lib/storageUrl.ts",
    "src/services/api/storageService.ts"
-  ],
-  "src/hooks/data/useResilientMutation.ts": [
-   "src/hooks/analytics/useTelemetry.ts",
-   "src/services/resilience/CircuitBreaker.ts"
   ],
   "src/hooks/data/useSoftDelete.ts": [
    "src/integrations/supabase/client.ts",
@@ -3509,10 +3396,8 @@
    "src/hooks/common/useUrlState.ts",
    "src/hooks/data/useDocumentUpload.ts",
    "src/hooks/data/useImageUpload.tsx",
-   "src/hooks/data/useMemoizedQuery.ts",
    "src/hooks/data/usePrefetch.ts",
    "src/hooks/data/useRealtime.tsx",
-   "src/hooks/data/useResilientMutation.ts",
    "src/hooks/data/useRevalidarAoVoltarParaAba.ts",
    "src/hooks/data/useSoftDelete.ts",
    "src/hooks/gamification/useAchievementNotifications.tsx",
@@ -3617,6 +3502,13 @@
   "src/hooks/logistics/useAccuracyMetaCycle.ts": [
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/logistics/useApurarFreteFinal.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/mensagensErro.ts"
+  ],
+  "src/hooks/logistics/useAtualizarRastreio.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/logistics/useBiometricAnomalies.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -3654,6 +3546,9 @@
    "supabase/functions/accuracy-meta-monitor/channelHealth.ts"
   ],
   "src/hooks/logistics/useClimaAtual.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/logistics/useColetaEventos.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/logistics/useConciliacao.tsx": [
@@ -3696,6 +3591,11 @@
    "src/lib/mapFallback.ts",
    "src/lib/queryConfig.ts"
   ],
+  "src/hooks/logistics/useDesempenhoPrazo.ts": [
+   "src/hooks/auth/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/desempenhoPrazo.ts"
+  ],
   "src/hooks/logistics/useDespacharCotacao.ts": [
    "src/lib/mensagensErro.ts",
    "src/services/api/logisticsService.ts"
@@ -3725,6 +3625,9 @@
    "src/hooks/auth/useAuth.tsx",
    "src/integrations/supabase/client.ts",
    "src/lib/freteSobreNf.ts"
+  ],
+  "src/hooks/logistics/useItensDoRegistro.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/logistics/useLalamoveOrders.tsx": [
    "src/hooks/security/useFeatureFlags.tsx",
@@ -3784,6 +3687,9 @@
    "src/hooks/logistics/useFreightQuotation.tsx",
    "src/hooks/logistics/useSmartCarrierSelection.tsx"
   ],
+  "src/hooks/logistics/useRastreioPublicoEventos.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/logistics/useRodonavesTracking.tsx": [
    "src/hooks/security/useFeatureFlags.tsx",
    "src/integrations/supabase/client.ts",
@@ -3821,6 +3727,10 @@
    "src/hooks/ui/use-toast.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/logistics/useSaudeDoSync.ts": [
+   "src/hooks/auth/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/logistics/useSaudeTransportadoras.ts": [
    "src/hooks/auth/useAuth.tsx",
    "src/integrations/supabase/client.ts",
@@ -3836,6 +3746,9 @@
    "src/hooks/analytics/useTelemetry.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/regrasPreferencia.ts"
+  ],
+  "src/hooks/logistics/useTaxaDevolucao.tsx": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/logistics/useTrackingAlerts.ts": [
    "src/hooks/common/useServerPagination.ts",
@@ -3857,7 +3770,8 @@
    "src/hooks/data/useRealtime.tsx",
    "src/hooks/security/useFeatureFlags.tsx",
    "src/integrations/supabase/client.ts",
-   "src/lib/featureFlagValue.ts"
+   "src/lib/featureFlagValue.ts",
+   "supabase/functions/_shared/carrierStatusCanonico.ts"
   ],
   "src/hooks/notifications/pushSubscriptionStore.ts": [
    "src/integrations/supabase/client.ts"
@@ -3899,11 +3813,6 @@
    "src/lib/mensagensErro.ts",
    "src/lib/predictions/mitigationRecommender.ts",
    "src/lib/predictions/rootCauseAnalyzer.ts"
-  ],
-  "src/hooks/rodonaves/index.ts": [
-   "src/hooks/rodonaves/useGatewayHealth.ts",
-   "src/hooks/rodonaves/useSLOSnapshots.ts",
-   "src/hooks/rodonaves/useSLOTargets.ts"
   ],
   "src/hooks/rodonaves/useGatewayHealth.ts": [
    "src/integrations/supabase/client.ts",
@@ -3953,7 +3862,8 @@
   ],
   "src/hooks/security/useSecurityEvents.ts": [
    "src/hooks/auth/useAuth.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/registrarEventoSeguranca.ts"
   ],
   "src/hooks/sla/useSLAMetas.ts": [
    "src/hooks/auth/useAuth.tsx",
@@ -3961,9 +3871,22 @@
    "src/lib/conflitoVersao.ts",
    "src/lib/queryConfig.ts"
   ],
+  "src/hooks/system/useBarramentoEventos.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/mensagensErro.ts"
+  ],
   "src/hooks/system/useNexusHealth.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/realtimeChannel.ts"
+  ],
+  "src/hooks/system/useOrganizacoes.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/mensagensErro.ts"
+  ],
+  "src/hooks/system/useParametrosDeNegocio.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/mensagensErro.ts"
   ],
   "src/hooks/ui/use-mobile.tsx": [
    "src/hooks/common/useMediaQuery.ts"
@@ -4022,6 +3945,9 @@
    "src/lib/csvImporter.ts",
    "src/lib/fileSignature.ts"
   ],
+  "src/lib/fatosDoSistema.ts": [
+   "src/lib/routes.ts"
+  ],
   "src/lib/faturas/fatura.ts": [
    "src/lib/faturas/planilhaImport.ts"
   ],
@@ -4031,23 +3957,11 @@
   "src/lib/freightForecast.ts": [
    "src/lib/formatters.ts"
   ],
+  "src/lib/helloWeb.ts": [
+   "src/lib/zappWeb.ts"
+  ],
   "src/lib/importacaoMassa.ts": [
    "src/lib/featureFlagValue.ts"
-  ],
-  "src/lib/index.ts": [
-   "src/lib/conflitoVersao.ts",
-   "src/lib/constants.ts",
-   "src/lib/csvImporter.ts",
-   "src/lib/excelImporter.ts",
-   "src/lib/formatters.ts",
-   "src/lib/queryConfig.ts",
-   "src/lib/statusTransitions.ts",
-   "src/lib/utils.ts",
-   "src/lib/validations.ts"
-  ],
-  "src/lib/maps/index.ts": [
-   "src/lib/maps/contrato.ts",
-   "src/lib/maps/licenca.ts"
   ],
   "src/lib/maps/licenca.ts": [
    "src/lib/maps/contrato.ts"
@@ -4056,7 +3970,7 @@
    "src/lib/saudeTransportadoras.ts"
   ],
   "src/lib/nomeDaTela.ts": [
-   "src/components/layout/menuSections.ts"
+   "src/lib/routes.ts"
   ],
   "src/lib/ocorrencias/acoes.ts": [
    "supabase/functions/_shared/contatoSac.ts",
@@ -4089,6 +4003,9 @@
   "src/lib/rascunhoArquivo.ts": [
    "src/lib/rascunhoFluxo.ts"
   ],
+  "src/lib/registrarEventoSeguranca.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/lib/registroDeTelas.ts": [
    "src/lib/routes.ts"
   ],
@@ -4111,9 +4028,6 @@
   "src/lib/rodonaves/coletaAutomatica.ts": [
    "supabase/functions/_shared/coletaAutomatica.ts"
   ],
-  "src/lib/rodonaves/coletaCriada.ts": [
-   "supabase/functions/_shared/coletaCriada.ts"
-  ],
   "src/lib/rodonaves/coletaFrustrada.ts": [
    "supabase/functions/_shared/coletaFrustrada.ts"
   ],
@@ -4125,9 +4039,6 @@
   ],
   "src/lib/rodonaves/comprovantePublico.ts": [
    "supabase/functions/_shared/linkComprovante.ts"
-  ],
-  "src/lib/rodonaves/comprovanteValidacao.ts": [
-   "supabase/functions/_shared/comprovanteValidacao.ts"
   ],
   "src/lib/rodonaves/comprovantesPendentes.ts": [
    "supabase/functions/_shared/comprovantesPendentes.ts"
@@ -4158,7 +4069,6 @@
    "src/lib/rodonaves/coberturaDados.ts",
    "src/lib/rodonaves/coberturaEstados.ts",
    "src/lib/rodonaves/coletaAutomatica.ts",
-   "src/lib/rodonaves/coletaCriada.ts",
    "src/lib/rodonaves/coletaFrustrada.ts",
    "src/lib/rodonaves/comprovanteHq.ts",
    "src/lib/rodonaves/comprovantesPendentes.ts",
@@ -4169,7 +4079,6 @@
    "src/lib/rodonaves/freightHealth.ts",
    "src/lib/rodonaves/gatewaySLO.ts",
    "src/lib/rodonaves/latencyTrend.ts",
-   "src/lib/rodonaves/malhaCep.ts",
    "src/lib/rodonaves/occurrencePhase.ts",
    "src/lib/rodonaves/passosDetalhados.ts",
    "src/lib/rodonaves/prazoRealista.ts",
@@ -4178,9 +4087,6 @@
    "src/lib/rodonaves/taxableWeight.ts",
    "src/lib/rodonaves/trackingTypes.ts",
    "src/lib/rodonaves/unidadeRetirada.ts"
-  ],
-  "src/lib/rodonaves/malhaCep.ts": [
-   "supabase/functions/_shared/malhaCep.ts"
   ],
   "src/lib/rodonaves/occurrencePhase.ts": [
    "src/lib/rodonaves/eventCodes.ts",
@@ -4272,7 +4178,11 @@
    "src/pages/SLADashboard.tsx",
    "src/pages/Seguranca.tsx",
    "src/pages/Transportadoras.tsx",
+   "src/pages/admin/BancoExterno.tsx",
+   "src/pages/admin/BarramentoEventos.tsx",
    "src/pages/admin/DbHealth.tsx",
+   "src/pages/admin/Organizacoes.tsx",
+   "src/pages/admin/ParametrosDeNegocio.tsx",
    "src/pages/admin/QualityGate.tsx"
   ],
   "src/lib/schemas/common.ts": [
@@ -4443,7 +4353,9 @@
    "src/components/ui/tabs.tsx",
    "src/hooks/common/usePaginacaoNaUrl.ts",
    "src/hooks/common/useUrlState.ts",
+   "src/hooks/logistics/useAtualizarRastreio.ts",
    "src/hooks/logistics/useDelayPrediction.tsx",
+   "src/hooks/logistics/useSaudeDoSync.ts",
    "src/hooks/logistics/useUnifiedTracking.tsx",
    "src/lib/estadosDeTela.ts",
    "src/lib/rodonaves/situacaoDaRemessa.ts",
@@ -4468,7 +4380,7 @@
    "src/components/ui/checkbox.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/dropdown-menu.tsx",
-   "src/components/ui/skeleton.tsx",
+   "src/components/ui/skeletons.tsx",
    "src/hooks/common/useDestaqueAlterado.ts",
    "src/hooks/common/useDialogQueryParam.ts",
    "src/hooks/common/useDirtyDialogGuard.ts",
@@ -4482,6 +4394,7 @@
    "src/lib/conflitoVersao.ts",
    "src/lib/rodonaves/destinatarioRte.ts",
    "src/lib/ufs.ts",
+   "src/lib/validations.ts",
    "src/pages/ClientesForm.schema.ts",
    "src/pages/ClientesForm.tsx"
   ],
@@ -4508,6 +4421,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/skeletons.tsx",
    "src/hooks/common/useDialogQueryParam.ts",
    "src/hooks/common/useExport.tsx",
    "src/hooks/common/useFilters.ts",
@@ -4762,6 +4676,7 @@
    "src/components/common/EmptyStateGuide.tsx",
    "src/components/common/ErrorState.tsx",
    "src/components/common/FilterBar.tsx",
+   "src/components/common/FormErrorAlert.tsx",
    "src/components/common/Pagination.tsx",
    "src/components/common/SortIcon.tsx",
    "src/components/entregas/LixeiraEnvios.tsx",
@@ -4786,6 +4701,7 @@
    "src/hooks/common/useDirtyDialogGuard.ts",
    "src/hooks/common/useFilters.ts",
    "src/hooks/common/useFiltersNaUrl.ts",
+   "src/hooks/common/useFocoPrimeiraFalha.ts",
    "src/hooks/common/useOrdenacaoNaUrl.ts",
    "src/hooks/common/usePaginacaoNaUrl.ts",
    "src/hooks/common/useSelection.ts",
@@ -4801,6 +4717,7 @@
    "src/lib/entregaRecebedor.ts",
    "src/lib/statusTransitions.ts",
    "src/lib/utils.ts",
+   "src/lib/validations.ts",
    "src/lib/webhooksFrete.ts"
   ],
   "src/pages/ExportacaoDados.tsx": [
@@ -4855,16 +4772,19 @@
    "src/components/ui/checkbox.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/dropdown-menu.tsx",
+   "src/components/ui/skeletons.tsx",
    "src/hooks/common/useDestaqueAlterado.ts",
    "src/hooks/common/useDialogQueryParam.ts",
    "src/hooks/common/useDirtyDialogGuard.ts",
    "src/hooks/common/useFilters.ts",
    "src/hooks/common/useFiltersNaUrl.ts",
+   "src/hooks/common/useFocoPrimeiraFalha.ts",
    "src/hooks/common/useOrdenacaoNaUrl.ts",
    "src/hooks/common/usePaginacaoNaUrl.ts",
    "src/hooks/common/useSelection.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/conflitoVersao.ts",
+   "src/lib/validations.ts",
    "src/pages/FornecedoresForm.schema.ts",
    "src/pages/FornecedoresForm.tsx"
   ],
@@ -4882,6 +4802,7 @@
    "src/components/common/EmptyStateGuide.tsx",
    "src/components/common/ErrorState.tsx",
    "src/components/common/FilterBar.tsx",
+   "src/components/common/FormErrorAlert.tsx",
    "src/components/common/PageHeader.tsx",
    "src/components/common/PageTransition.tsx",
    "src/components/common/Pagination.tsx",
@@ -4898,6 +4819,7 @@
    "src/hooks/common/useDialogQueryParam.ts",
    "src/hooks/common/useDirtyDialogGuard.ts",
    "src/hooks/common/useFilters.ts",
+   "src/hooks/common/useFocoPrimeiraFalha.ts",
    "src/hooks/common/useOrdenacaoNaUrl.ts",
    "src/hooks/common/usePaginacaoNaUrl.ts",
    "src/hooks/common/useSelection.ts",
@@ -4905,6 +4827,7 @@
    "src/integrations/supabase/client.ts",
    "src/lib/conflitoVersao.ts",
    "src/lib/utils.ts",
+   "src/lib/validations.ts",
    "src/pages/FretesInternosForm.schema.ts",
    "src/pages/FretesInternosForm.tsx"
   ],
@@ -5107,6 +5030,7 @@
    "src/hooks/index.ts",
    "src/hooks/logistics/logisticaReversaForm.ts",
    "src/hooks/logistics/useLogisticaReversaReal.tsx",
+   "src/hooks/logistics/useTaxaDevolucao.tsx",
    "src/hooks/ui/useAcoesDeListagem.ts"
   ],
   "src/pages/LojaRecompensas.tsx": [
@@ -5221,6 +5145,7 @@
    "src/components/ui/dropdown-menu.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
+   "src/components/ui/skeletons.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/ui/textarea.tsx",
    "src/hooks/auth/useAuth.tsx",
@@ -5266,6 +5191,7 @@
    "src/components/predictions/MitigationROIPanel.tsx",
    "src/components/predictions/PredictionAccuracyTimeline.tsx",
    "src/components/predictions/RootCausePanel.tsx",
+   "src/components/sla/DesempenhoPrazoPanel.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -5341,11 +5267,13 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
+   "src/hooks/logistics/useRastreioPublicoEventos.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/rastreioPublico.ts",
    "src/lib/rodonaves/comprovantePublico.ts",
    "src/lib/utils.ts",
-   "src/lib/zappWeb.ts"
+   "src/lib/zappWeb.ts",
+   "supabase/functions/_shared/carrierStatusCanonico.ts"
   ],
   "src/pages/RastreamentoRealTime.tsx": [
    "src/components/common/ErrorState.tsx",
@@ -5464,6 +5392,7 @@
    "src/components/ui/checkbox.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/dropdown-menu.tsx",
+   "src/components/ui/skeletons.tsx",
    "src/hooks/common/useDialogQueryParam.ts",
    "src/hooks/common/useDirtyDialogGuard.ts",
    "src/hooks/common/useExport.tsx",
@@ -5518,8 +5447,48 @@
    "src/components/ui/card.tsx",
    "src/pages/admin-telemetria/TelemetryStatsCards.tsx"
   ],
+  "src/pages/admin/BancoExterno.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/common/ErrorState.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/integrations/useExternalDbBridge.tsx"
+  ],
+  "src/pages/admin/BarramentoEventos.tsx": [
+   "src/components/eventos/EntradaDeEventosPanel.tsx",
+   "src/components/eventos/EntregasTravadasPanel.tsx",
+   "src/components/eventos/FilaDeEventosPanel.tsx"
+  ],
   "src/pages/admin/DbHealth.tsx": [
    "src/features/db-observability/index.ts"
+  ],
+  "src/pages/admin/Organizacoes.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/common/ResponsiveTable.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/hooks/system/useOrganizacoes.ts",
+   "src/lib/formatters.ts",
+   "src/lib/mensagensErro.ts"
+  ],
+  "src/pages/admin/ParametrosDeNegocio.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/system/useParametrosDeNegocio.ts",
+   "src/lib/formatters.ts",
+   "src/lib/mensagensErro.ts"
   ],
   "src/pages/admin/QualityGate.tsx": [
    "src/components/common/ResponsiveTable.tsx",
@@ -5561,7 +5530,8 @@
   "src/pages/auth/AuthHeroSection.tsx": [
    "src/components/ui/animated-number.tsx",
    "src/components/ui/button.tsx",
-   "src/components/ui/micro-interactions.tsx"
+   "src/components/ui/micro-interactions.tsx",
+   "src/lib/fatosDoSistema.ts"
   ],
   "src/pages/auth/SocialLoginButtons.tsx": [
    "src/components/ui/button.tsx",
@@ -5669,10 +5639,7 @@
   ],
   "src/services/resilience/CircuitBreaker.ts": [
    "src/features/incidents/types/index.ts",
-   "src/integrations/supabase/client.ts"
-  ],
-  "src/utils/index.ts": [
-   "src/utils/celebrationSounds.ts"
+   "src/lib/registrarEventoSeguranca.ts"
   ],
   "src/utils/systemTester.ts": [
    "src/integrations/supabase/client.ts"
@@ -5745,6 +5712,34 @@
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/validate.ts"
   ],
+  "supabase/functions/_shared/contracts/errors.ts": [
+   "supabase/functions/_shared/contracts/errorCodes.ts"
+  ],
+  "supabase/functions/_shared/contracts/parseBody.ts": [
+   "supabase/functions/_shared/contracts/errors.ts"
+  ],
+  "supabase/functions/_shared/contracts/respond.ts": [
+   "supabase/functions/_shared/contracts/errorCodes.ts",
+   "supabase/functions/_shared/contracts/errors.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/requestId.ts"
+  ],
+  "supabase/functions/_shared/contracts/webhookGuard.ts": [
+   "supabase/functions/_shared/contracts/errors.ts",
+   "supabase/functions/_shared/contracts/parseBody.ts",
+   "supabase/functions/_shared/idempotencyState.ts",
+   "supabase/functions/_shared/rateLimiter.ts",
+   "supabase/functions/_shared/webhookSignature.ts",
+   "supabase/functions/_shared/webhookSignatureTimestamp.ts"
+  ],
+  "supabase/functions/_shared/contracts/withContract.ts": [
+   "supabase/functions/_shared/contracts/errors.ts",
+   "supabase/functions/_shared/contracts/respond.ts",
+   "supabase/functions/_shared/contracts/version.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/requestId.ts"
+  ],
   "supabase/functions/_shared/cors.ts": [
    "supabase/functions/_shared/requestId.ts"
   ],
@@ -5757,6 +5752,9 @@
   ],
   "supabase/functions/_shared/idempotency.ts": [
    "supabase/functions/_shared/eventKey.ts",
+   "supabase/functions/_shared/logger.ts"
+  ],
+  "supabase/functions/_shared/idempotencyState.ts": [
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/_shared/invokeFunction.ts": [
@@ -5865,6 +5863,9 @@
   "supabase/functions/_shared/webhookSignature.ts": [
    "supabase/functions/_shared/logger.ts"
   ],
+  "supabase/functions/_shared/webhookSignatureTimestamp.ts": [
+   "supabase/functions/_shared/logger.ts"
+  ],
   "supabase/functions/_shared/zappAvisoInterno.ts": [
    "supabase/functions/_shared/zappMensagens.ts"
   ],
@@ -5907,7 +5908,8 @@
    "supabase/functions/_shared/carrierStatusCanonico.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/featureFlags.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/rateLimiter.ts"
   ],
   "supabase/functions/carrier-gateway/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -5966,6 +5968,12 @@
    "supabase/functions/_shared/featureFlags.ts",
    "supabase/functions/_shared/logger.ts"
   ],
+  "supabase/functions/eventos-admin/index.ts": [
+   "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/eventosAdmin.ts",
+   "supabase/functions/_shared/logger.ts"
+  ],
   "supabase/functions/eventos-despachante/index.ts": [
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/promo-tarefas/eventos.ts"
@@ -6015,6 +6023,12 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/freightWebhookDispatch.ts",
+   "supabase/functions/_shared/logger.ts"
+  ],
+  "supabase/functions/frete-final-apurar/index.ts": [
+   "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/freteFinal.ts",
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/geocode-address/index.ts": [
@@ -6253,6 +6267,7 @@
    "supabase/functions/_shared/rodonaves-address.ts",
    "supabase/functions/_shared/rodonaves-batch.ts",
    "supabase/functions/_shared/rodonaves-coverage.ts",
+   "supabase/functions/_shared/rodonaves-cubagem.ts",
    "supabase/functions/_shared/rodonaves-errors.ts",
    "supabase/functions/_shared/rodonaves-fretes-avulsos.ts",
    "supabase/functions/_shared/rodonaves-quotation.ts",

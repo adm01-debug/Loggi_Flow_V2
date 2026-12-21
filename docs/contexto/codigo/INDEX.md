@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `aa4f252cbb52b86d86597d2ee5224bfa6700762b` (2026-12-16T20:25:51-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1daa4d97aa8126146ccf88b7c0ae7c67ac831e21` (2026-12-21T16:15:27-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codig
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1842), SQL (480), Markdown (388), JavaScript (103), JSON (45), YAML (22), Shell (10), Python (8)
+- linguagens: TypeScript (1890), SQL (1031), Markdown (595), JavaScript (103), JSON (50), YAML (23), Shell (10), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,80 +34,77 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2917 |
-| arquivos_codigo | 1952 |
-| linhas_codigo | 332944 |
+| arquivos_total | 3730 |
+| arquivos_codigo | 2000 |
+| linhas_codigo | 343516 |
 | rotas | 1 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
-| itens_menu | 76 |
-| modulos | 85 |
-| componentes | 462 |
-| hooks | 226 |
-| edge_functions | 52 |
+| itens_menu | 80 |
+| modulos | 88 |
+| componentes | 474 |
+| hooks | 230 |
+| edge_functions | 54 |
 | tabelas | 171 |
-| migrations | 363 |
+| migrations | 372 |
 | cron_jobs | 41 |
-| testes | 803 |
-| workflows | 18 |
+| testes | 836 |
+| workflows | 19 |
 | scripts | 82 |
-| docs_md | 388 |
+| docs_md | 595 |
 
 ## Onde ficam as coisas
 - telas: src/pages (1)
-- componentes: src/components (316), src/pages (89), src/features (47)
-- hooks: src/hooks (165), src/features (47), src/components (14)
-- servicos_logica: src/lib (133), src/services (6), src/utils (4)
-- testes: co-localizado (*.test) (565), tests/ (164), outro (58)
+- componentes: src/components (324), src/pages (93), src/features (47)
+- hooks: src/hooks (173), src/features (47), src/components (10)
+- servicos_logica: src/lib (132), src/services (6), src/integrations (3)
+- testes: co-localizado (*.test) (593), tests/ (169), outro (58)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (20), scripts/db-audit (15), scripts/audit (5)
 - docs: docs (46), (raiz) (9), .github (1)
-- nomenclatura: {"componentes":"PascalCase (87%)","hooks":"use + PascalCase","servicos":"camelCase (99%)","edge_functions":"kebab-case (98%)","tabelas":"snake_case (89%)"}
+- nomenclatura: {"componentes":"PascalCase (88%)","hooks":"use + PascalCase","servicos":"camelCase (99%)","edge_functions":"kebab-case (98%)","tabelas":"snake_case (89%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
-| components/accessibility | 0 | 0 | 5 | 4 | 0 | 0 |
 | components/admin | 0 | 0 | 7 | 14 | 0 | 2 |
-| components/automation | 0 | 0 | 5 | 19 | 0 | 6 |
-| components/coletas | 0 | 0 | 8 | 17 | 3 | 16 |
-| components/common | 0 | 0 | 52 | 240 | 37 | 97 |
-| components/dashboard | 0 | 0 | 17 | 33 | 2 | 21 |
-| components/freight | 0 | 0 | 23 | 110 | 19 | 56 |
+| components/coletas | 0 | 0 | 10 | 30 | 3 | 17 |
+| components/common | 0 | 0 | 51 | 260 | 40 | 100 |
+| components/dashboard | 0 | 0 | 17 | 33 | 2 | 23 |
+| components/freight | 0 | 0 | 23 | 110 | 19 | 58 |
 | components/integrations | 0 | 0 | 5 | 18 | 1 | 9 |
-| components/layout | 0 | 0 | 11 | 47 | 5 | 21 |
+| components/layout | 0 | 0 | 10 | 47 | 5 | 22 |
 | components/logistics | 0 | 0 | 5 | 25 | 1 | 11 |
 | components/map | 0 | 0 | 8 | 7 | 0 | 2 |
 | components/melhorenvio | 0 | 0 | 18 | 23 | 1 | 4 |
-| components/notifications | 0 | 0 | 8 | 9 | 1 | 9 |
-| components/onboarding | 0 | 0 | 6 | 9 | 0 | 8 |
-| components/predictions | 0 | 0 | 16 | 30 | 2 | 14 |
-| components/pwa | 0 | 0 | 5 | 5 | 0 | 0 |
-| components/rodonaves | 0 | 0 | 31 | 25 | 2 | 15 |
-| components/security | 0 | 0 | 27 | 28 | 4 | 18 |
-| components/shipping | 0 | 0 | 7 | 10 | 1 | 8 |
+| components/notifications | 0 | 0 | 7 | 9 | 1 | 9 |
+| components/predictions | 0 | 0 | 15 | 30 | 2 | 14 |
+| components/rodonaves | 0 | 0 | 30 | 25 | 3 | 15 |
+| components/security | 0 | 0 | 30 | 28 | 4 | 18 |
+| components/shipping | 0 | 0 | 7 | 24 | 2 | 8 |
 | components/transportadoras | 0 | 0 | 8 | 5 | 1 | 6 |
-| components/ui | 0 | 0 | 53 | 9 | 0 | 0 |
+| components/ui | 0 | 0 | 52 | 9 | 0 | 0 |
 | features/db-observability | 0 | 0 | 88 | 62 | 1 | 8 |
 | features/preferences | 0 | 0 | 5 | 3 | 0 | 5 |
 | features/telemetria | 0 | 0 | 11 | 16 | 0 | 6 |
 | hooks/analytics | 0 | 0 | 12 | 14 | 1 | 14 |
-| hooks/auth | 0 | 0 | 12 | 12 | 2 | 9 |
+| hooks/auth | 0 | 0 | 12 | 12 | 3 | 9 |
 | hooks/common | 0 | 0 | 37 | 37 | 0 | 12 |
-| hooks/data | 0 | 0 | 13 | 12 | 0 | 12 |
+| hooks/data | 0 | 0 | 11 | 9 | 0 | 5 |
 | hooks/integrations | 0 | 0 | 8 | 7 | 5 | 9 |
-| hooks/logistics | 0 | 0 | 55 | 55 | 11 | 43 |
+| hooks/logistics | 0 | 0 | 63 | 64 | 14 | 46 |
 | hooks/notifications | 0 | 0 | 8 | 12 | 2 | 8 |
 | hooks/security | 0 | 0 | 8 | 15 | 6 | 11 |
 | hooks/ui | 0 | 0 | 11 | 31 | 0 | 10 |
-| lib | 0 | 0 | 74 | 238 | 37 | 97 |
+| lib | 0 | 0 | 77 | 258 | 40 | 100 |
 | lib/predictions | 0 | 0 | 7 | 0 | 0 | 0 |
-| lib/rodonaves | 0 | 0 | 42 | 8 | 0 | 7 |
-| pages | 0 | 1 | 75 | 195 | 36 | 94 |
+| lib/rodonaves | 0 | 0 | 39 | 8 | 0 | 9 |
+| pages | 0 | 1 | 75 | 204 | 38 | 95 |
+| pages/admin | 0 | 0 | 6 | 74 | 3 | 10 |
 | pages/auth | 0 | 0 | 5 | 2 | 3 | 1 |
-| pages/cotacao-multicanal | 0 | 0 | 6 | 108 | 18 | 55 |
+| pages/cotacao-multicanal | 0 | 0 | 6 | 108 | 18 | 57 |
 
 ## Rotas (url → arquivo)
 - `/*` [tela] → src/pages/NotFound.tsx
@@ -122,7 +119,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `accuracy-meta-monitor` — tabelas: notifications, prediction_accuracy_settings; chamada por 0 arquivo(s) do front, por SQL/cron
 - `accuracy-weekly-digest` — tabelas: notifications, prediction_accuracy_settings; chamada por 1 arquivo(s) do front, por SQL/cron
 - `ai-logistics-assistant` — tabelas: entregas, feature_flags, ocorrencias, transportadoras; chamada por 2 arquivo(s) do front
-- `braspress-sync` (verify_jwt=false) — tabelas: envios_transportadora, eventos_rastreio, feature_flags, logistica_reversa, ocorrencias, transportadoras; chamada por 0 arquivo(s) do front
+- `braspress-sync` (verify_jwt=false) — tabelas: envios_transportadora, eventos_rastreio, feature_flags, logistica_reversa, ocorrencias, transportadoras; chamada por 1 arquivo(s) do front, por SQL/cron
 - `carrier-gateway` — tabelas: feature_flags, transportadoras; chamada por 2 arquivo(s) do front
 - `carrier-webhook-receiver` (verify_jwt=false) — tabelas: automation_audit_logs, entregas, freight_integration_mappings, ocorrencias, transportadoras, webhook_inbound_failures; chamada por 1 arquivo(s) do front
 - `check-password-breach` — tabelas: -; chamada por 2 arquivo(s) do front
@@ -130,6 +127,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `db-health-snapshot` — tabelas: db_health_snapshots; chamada por 0 arquivo(s) do front, por SQL/cron
 - `db-health-weekly-report` — tabelas: db_slo_daily, profiles, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
 - `db-regression-monitor` — tabelas: feature_flags, nexus_tactical_logs, notifications, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
+- `eventos-admin` — tabelas: -; chamada por 1 arquivo(s) do front
 - `eventos-despachante` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `eventos-inbox` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `evolution-whatsapp` (verify_jwt=false) — tabelas: audit_logs; chamada por 1 arquivo(s) do front
@@ -137,6 +135,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `external-db-bridge` — tabelas: query_telemetry; chamada por 1 arquivo(s) do front
 - `freight-quote-for-gifts` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `freight-webhook-dispatch` — tabelas: freight_webhooks; chamada por 1 arquivo(s) do front
+- `frete-final-apurar` — tabelas: -; chamada por 1 arquivo(s) do front
 - `geocode-address` — tabelas: -; chamada por 4 arquivo(s) do front
 - `get-weather-data` — tabelas: -; chamada por 1 arquivo(s) do front
 - `health` (verify_jwt=false) — tabelas: profiles; chamada por 1 arquivo(s) do front, por SQL/cron
@@ -148,13 +147,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `lalamove-webhook` (verify_jwt=false) — tabelas: coletas, rastreamento_alertas, rastreamento_historico, webhook_events_processed; chamada por 0 arquivo(s) do front
 - `lgpd-erase-user` — tabelas: audit_logs, profiles, user_roles; chamada por 2 arquivo(s) do front
 - `log-login-attempt` — tabelas: login_attempts; chamada por 1 arquivo(s) do front
-- `log-security-event` (verify_jwt=false) — tabelas: security_events; chamada por 2 arquivo(s) do front
+- `log-security-event` (verify_jwt=false) — tabelas: security_events; chamada por 1 arquivo(s) do front
 - `melhor-envio-api` (verify_jwt=false) — tabelas: -; chamada por 3 arquivo(s) do front
 - `new-device-alert` — tabelas: security_events; chamada por 1 arquivo(s) do front
 - `nexus-auto-healing` — tabelas: audit_logs, coletas, entregas, system_integrity_logs; chamada por 1 arquivo(s) do front, por SQL/cron
 - `nexus-webhook-receiver` (verify_jwt=false) — tabelas: cotacoes_multicanal, freight_integration_mappings, idempotency_keys, transportadoras, webhook_inbound_failures; chamada por 1 arquivo(s) do front
 - `normalize-freight-response` — tabelas: cotacoes_multicanal, prediction_accuracy_settings, transportadoras, user_notification_preferences; chamada por 3 arquivo(s) do front
-- `notify-client-status` — tabelas: audit_logs, entregas, envios_transportadora, eventos_rastreio, feature_flags, notificacoes_envio; chamada por 0 arquivo(s) do front, por SQL/cron
+- `notify-client-status` (verify_jwt=false) — tabelas: audit_logs, entregas, envios_transportadora, eventos_rastreio, feature_flags, notificacoes_envio; chamada por 0 arquivo(s) do front, por SQL/cron
 - `ocr-receipt-processor` — tabelas: delivery_receipt_audit; chamada por 1 arquivo(s) do front
 - `predict-delays` — tabelas: ai_delay_predictions, coletas, delay_predictions_history, entregas, feature_flags, ocorrencias, prediction_accuracy_settings, user_notification_preferences; chamada por 2 arquivo(s) do front, por SQL/cron
 - `predict-delays-scheduled` (verify_jwt=false) — tabelas: delay_predictions_history, feature_flags, notifications, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
@@ -167,7 +166,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `send-cotacao-email` — tabelas: -; chamada por 1 arquivo(s) do front
 - `send-password-reset` — tabelas: password_reset_requests, user_roles; chamada por 2 arquivo(s) do front
 - `smart-carrier-selection` — tabelas: carrier_rankings, entregas, freight_decisions, freight_selection_rules, tabelas_frete; chamada por 2 arquivo(s) do front
-- `sync-risk-zones` — tabelas: entregas, feature_flags, risk_zones; chamada por 0 arquivo(s) do front, por SQL/cron
+- `sync-risk-zones` (verify_jwt=false) — tabelas: entregas, feature_flags, risk_zones; chamada por 0 arquivo(s) do front, por SQL/cron
 - `validate-login` — tabelas: geo_access_rules, geo_blocked_attempts, geo_blocking_rules, geo_blocking_settings, ip_access_rules, login_attempts; chamada por 1 arquivo(s) do front
 - `webhook-status` (verify_jwt=false) — tabelas: audit_logs, client_webhooks, webhook_deliveries; chamada por 2 arquivo(s) do front, por SQL/cron
 - `whatsapp-notification` — tabelas: audit_logs, coletas, entregas, feature_flags, malha_cep, notificacoes_envio; chamada por 1 arquivo(s) do front
@@ -217,8 +216,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, Upstash, react-query, zod
-- hosts mais citados: api.resend.com, viacep.com.br, loggi.gift.app.br, api.ipify.org, brasilapi.com.br, generativelanguage.googleapis.com, rest.lalamove.com, s3.amazonaws.com, api.openai.com, api.pwnedpasswords.com, basemaps.cartocdn.com, customer-apigateway.rte.com.br, dne-apigateway.rte.com.br, ip-api.com, ipapi.co
-- webhooks recebidos: braspress-sync, carrier-webhook-receiver, eventos-despachante, eventos-inbox, evolution-whatsapp, freight-quote-for-gifts, health, health-check, health-probe, lalamove-webhook, log-security-event, melhor-envio-api, nexus-webhook-receiver, predict-delays-scheduled, resend-email, rodonaves-webhook, webhook-status
+- hosts mais citados: api.resend.com, viacep.com.br, loggi.gift.app.br, api.ipify.org, brasilapi.com.br, generativelanguage.googleapis.com, rest.lalamove.com, s3.amazonaws.com, api.openai.com, api.pwnedpasswords.com, app.zappweb.app.br, basemaps.cartocdn.com, customer-apigateway.rte.com.br, dne-apigateway.rte.com.br, hello-v3.vercel.app
+- webhooks recebidos: braspress-sync, carrier-webhook-receiver, eventos-despachante, eventos-inbox, evolution-whatsapp, freight-quote-for-gifts, health, health-check, health-probe, lalamove-webhook, log-security-event, melhor-envio-api, nexus-webhook-receiver, notify-client-status, predict-delays-scheduled, resend-email, rodonaves-webhook, sync-risk-zones, webhook-status
 - env de integração (só nomes): EVOLUTION_ALLOWED_INSTANCES, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE_NAME, GOOGLE_API_KEY, INTERNAL_FN_SECRET, LALAMOVE_API_KEY, LALAMOVE_API_SECRET, MELHOR_ENVIO_TOKEN, OPENAI_API_KEY, OPENWEATHER_API_KEY, PROMO_EVENTOS_CRON_SECRET, PROMO_EVENTOS_WEBHOOK_SECRETS, RESEND_API_KEY, SECURITY_SLACK_WEBHOOK_URL, UPSTASH_REDIS_REST_TOKEN, UPSTASH_REDIS_REST_URL, VITE_SENTRY_DSN, WHATSAPP_OPERACIONAL_EXPEDICAO
 
 ## Permissões / papéis
@@ -230,7 +229,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Alertas (baseline.json → alertas)
 - rotas_sem_arquivo: 0
 - componentes_ambiguos: 0
-- menu_sem_destino: 76 — ex.: ADR -> /admin/adr, Alertas de Custo -> /alertas-custo, Análises -> /analises
+- menu_sem_destino: 80 — ex.: ADR -> /admin/adr, Alertas de Custo -> /alertas-custo, Análises -> /analises
 - edges_orfas: 1 — ex.: ingest-biosync
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 0
@@ -238,7 +237,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_usadas_sem_definicao: 0
 - tabelas_com_drift_migration_vs_types: 4 — ex.: business_rules_config, feature_flags, freight_integration_mappings
 - rpcs_sem_definicao: 3 — ex.: tarefas_api_atualizar, tarefas_api_listar, tarefas_processar_evento
-- componentes_orfaos: 1 — ex.: src/components/ui/toast.tsx
+- componentes_orfaos: 23 — ex.: src/components/common/DeleteButton.tsx, src/components/common/EmptyStatePresets.tsx, src/components/common/ExportButton.tsx
 - componentes_com_nome_duplicado: 7 — ex.: ConfirmProvider, FormFields, InlineConfirm
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 2 — ex.: MODE, NODE_ENV
@@ -246,27 +245,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 17507 nós · 42170 arestas · 1329 comunidades · grafo do commit `aa4f252c`
-- comunidades maiores: react (385), @tanstack/react-query (376), button.tsx (339), badge.tsx (277), ref_node_fs (253), vitest (232), cn (213), getCorsHeaders (197), ValidationError (185), renderWithQuery.tsx (152), usePaginacaoNaUrl (147), CotacaoMultiCanal.tsx (131)
-- símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), assertGravou() (src/lib/conflitoVersao.ts), makeQueryClient() (src/test/renderWithQuery.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), useConfirm() (src/components/common/ConfirmProvider.tsx), withFallback() (supabase/functions/rodonaves-api/fallback.ts), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py)
+- 21490 nós · 46271 arestas · 2080 comunidades · grafo do commit `1daa4d97`
+- comunidades maiores: Communities (1329 total, 625 thin omitted) (693), @tanstack/react-query (570), Envios.tsx (437), lucide-react (398), vitest (292), ref_node_fs (274), react (262), cn (242), date-fns (223), ValidationError (192), renderWithQuery.tsx (184), ref_node_child_process (172)
+- símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), assertGravou() (src/lib/conflitoVersao.ts), makeQueryClient() (src/test/renderWithQuery.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), useConfirm() (src/components/common/ConfirmProvider.tsx), withFallback() (supabase/functions/rodonaves-api/fallback.ts), textoDeFalha() (src/lib/mensagensErro.ts), .publish() (scripts/regras_negocio/test_publish.py), getCorsHeaders() (supabase/functions/_shared/cors.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md (38)
-- AGENTS.md (28)
+- AGENTS.md (30)
 - docs/audit/2026-12-05_auditoria_exaustiva/B_fichas_pendencias.md (28)
-- docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md (19)
+- docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md (15)
 - src/pages/CotacaoMultiCanal.tsx (15)
-- docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md (14)
-- src/integrations/supabase/types.ts (14)
-- supabase/functions/rodonaves-api/index.ts (13)
+- src/integrations/supabase/types.ts (13)
+- supabase/functions/rodonaves-api/index.ts (12)
+- docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md (11)
+- src/components/layout/menuSections.ts (11)
 - package.json (10)
 - package-lock.json (9)
-- src/components/layout/menuSections.ts (9)
+- src/pages/CotacaoFrete.tsx (9)
 - src/pages/Ocorrencias.tsx (9)
-- src/pages/RastreamentoRealTime.tsx (9)
-- supabase/functions/carrier-gateway/index.ts (9)
-- src/pages/Coletas.tsx (8)
+- scripts/ops/set_missing_secrets.sh (8)
+- src/lib/routes.ts (8)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -282,6 +281,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `e2e.yml` — E2E (pull_request, workflow_dispatch)
 - `inventario-estado-semanal.yml` — Inventário do estado real (semanal) (schedule, workflow_dispatch; cron 23 10 * * 1)
 - `notifica-falha-main.yml` — Notifica falha na main (workflow_run)
+- `quality-report-semanal.yml` — Retrato do Quality Gate (semanal) (schedule, workflow_dispatch; cron 47 10 * * 1)
 - `scripts-tests.yml` — Scripts Tests (pull_request, push, workflow_dispatch)
 - `security.yml` — Security Scan (pull_request, push, schedule; cron 0 0 * * 0)
 - `settings-guard.yml` — Settings Guard (schedule, workflow_dispatch; cron 15 7 * * *)
@@ -340,7 +340,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Documentos (raiz e docs/)
 - `.github/pull_request_template.md` — Resumo (10 linhas)
-- `AGENTS.md` — AGENTS.md — Loggi Flow V2 (171 linhas)
+- `AGENTS.md` — AGENTS.md — Loggi Flow V2 (174 linhas)
 - `CHANGELOG.md` — Changelog (118 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CONTRIBUTING.md` — Contribuindo para o Loggi-Flow (42 linhas)
@@ -375,12 +375,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/MIGRATION-GUIDE.md` — 🚀 Guia de Migração Mock → Produção (152 linhas)
 - `docs/ONBOARDING.md` — Onboarding do Desenvolvedor (LogiFlow 10/10) (18 linhas)
 - `docs/PERFEICAO_10_10.md` — CERTIFICADO DE PERFEIÇÃO 10/10 — LOGIFLOW (54 linhas)
-- `docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md` — Plano Braspress + Multitransportadora — 200 etapas (683 linhas)
+- `docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md` — Plano Braspress + Multitransportadora — 200 etapas (752 linhas)
 - `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md` — Plano Front‑End Sênior + Contratos de API — 190 etapas (537 linhas)
 - `docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md` — Plano Google Maps Platform — 150 etapas (1401 linhas)
 - `docs/PLANO_MELHORIAS_2026.md` — 📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026 (142 linhas)
 - `docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md` — Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora) (3454 linhas)
-- `docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md` — Plano de UX de navegação — 200 etapas (2082 linhas)
+- `docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md` — Plano de UX de navegação — 200 etapas (2089 linhas)
 - `docs/POSTMORTEM_TEMPLATE.md` — 📓 Post-Mortem de Incidentes (31 linhas)
 - `docs/README-CRUD.md` — 📚 Documentação CRUD - Loggi-Flow (131 linhas)
 - `docs/RELATORIO_PERFEICAO_FINAL.md` — 🏆 RELATÓRIO DE PERFEIÇÃO 10/10 — LogiFlow (49 linhas)
@@ -394,26 +394,26 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SRE_HANDBOOK.md` — 🚒 LOGIFLOW SRE & ON-CALL HANDBOOK (28 linhas)
 - `docs/ZERO_PERDA_AUDITORIA_2026_12_07.md` — Auditoria zero-perda — 07/12/2026 (200 linhas)
 - `docs/auditoria-recuperacao-branches.md` — Segunda varredura (2026-12-02) — 41 branches remotas (403 linhas)
-- `docs/prod-readiness.md` — Prod Readiness — Loggi_Flow_V2 (89 linhas)
-- subpastas de docs/: docs/pendencias (171), docs/audit (91), docs/adr (24), docs/qa (15), docs/agentes (8), docs/contexto (2), docs/integracoes (2), docs/data (1), docs/seguranca (1)
+- `docs/prod-readiness.md` — Prod Readiness — Loggi_Flow_V2 (91 linhas)
+- subpastas de docs/: docs/contexto (205), docs/pendencias (173), docs/audit (92), docs/adr (25), docs/qa (15), docs/agentes (8), docs/integracoes (2), docs/data (1), docs/seguranca (1)
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
-- 2026-12-16 `aa4f252` fix(promo-tarefas): logger com redacao de PII nas edges do kit (#1174)
-- 2026-12-16 `efef378` chore(deps): bump lucide-react from 1.77.0 to 1.91.0 (#1171)
-- 2026-12-16 `2d54715` chore(deps): bump github/codeql-action/init from 4.39.5 to 4.39.6 (#1167)
-- 2026-12-16 `2ef9058` chore(deps): bump github/codeql-action/analyze from 4.39.5 to 4.39.6 (#1168)
-- 2026-12-16 `4d01e11` chore(deps): bump @radix-ui/react-avatar from 1.3.1 to 1.3.4 (#1172)
-- 2026-12-16 `27fb153` fix(cors): origem fora da lista nao recebe mais o dominio do app (#1166)
-- 2026-12-16 `6ce25af` fix(deploy): link ao cliente aponta para o dominio de producao real (#1165)
-- 2026-12-16 `bc00301` docs(zapp): comentario aponta que o Zapp ainda nao le telefone/texto (#1164)
-- 2026-12-15 `9e76284` fix(testes): testes de acesso deixam de consultar tabela removida (#1163)
-- 2026-12-15 `1755123` fix(contato): SAC e pedido de coleta saem do wa.me e abrem o Zapp Web V2 (#1162)
-- 2026-12-15 `1a63c1d` fix(banco): migration do Bitrix solta o trigger da própria tabela + catálogo de credenciais (#1158)
-- 2026-12-15 `5eac4b3` fix(coletas): WhatsApp da coleta sai do wa.me e abre o Zapp Web V2 (#1161)
-- 2026-12-15 `c865094` fix(banco): catalogo de tipos passa a refletir o schema real de producao (#1160)
-- 2026-12-15 `474bc2e` docs(pendencias): atualiza fichas 05-01, 05-12 e 09-10 ao estado real de produção (#1159)
-- 2026-12-15 `abee76b` feat(rastreio): timeline do MissionDetail mostra o historico real de status (#1157)
+- 2026-12-21 `1daa4d9` fix(a11y): alt na foto de perfil e carregamento preguicoso das imagens (#156) (#1236)
+- 2026-12-21 `9c0bf0d` chore(bitrix): remove resíduos da integração descomissionada das docs e do .env.example (#1232)
+- 2026-12-21 `e682a6b` fix(docs): AGENTS.md acompanha a 372a migration (#1234)
+- 2026-12-21 `be99780` fix(scripts): catalogo de secrets acompanha BRASPRESS_CNPJ_TOMADOR lido pela edge (#1233)
+- 2026-12-21 `8538f62` feat(contratos): primitivas de contrato das edge functions (etapas 019-032) (#1205)
+- 2026-12-21 `7bfdfbb` feat(eventos): entrada de entregas e coletas pelo barramento (#1206)
+- 2026-12-21 `4b87b75` fix(edges): recupera os 3 residuos reais das PRs 591, 773 e 867 (#1226)
+- 2026-12-21 `550f4f9` fix(seguranca): gitleaks volta a ter regras; o Security Scan estava cego (#1225)
+- 2026-12-21 `a839238` chore: retrato do quality gate [auto] (#1229)
+- 2026-12-21 `9760463` chore: inventario do estado real [auto] (#1228)
+- 2026-12-21 `995cf04` docs(whatsapp): corrige o contrato real da porta do Zapp e mede o bloqueio (#1230)
+- 2026-12-18 `2858de6` feat(ocorrencias): botao Ligar abre a central do Hello V3 (#1224)
+- 2026-12-18 `96cf919` docs(deploy): registra producao congelada desde 07/12 por cota de deploy da Vercel (#1223)
+- 2026-12-18 `c8d25ed` fix(reversa): taxa de devolucao calculada, no lugar do 4.2% chumbado no JSX (#1216)
+- 2026-12-18 `06519da` fix(seguranca): alerta critico sai de dominio real e a recusa deixa rastro (#1215)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

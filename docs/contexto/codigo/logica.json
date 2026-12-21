@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 149,
+ "total": 147,
  "por_camada": {
   "integrations": 3,
-  "lib": 133,
+  "lib": 132,
   "python": 3,
   "services": 6,
-  "utils": 4
+  "utils": 3
  },
  "arquivos": [
   {
@@ -286,7 +286,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 251,
+   "usado_por": 262,
    "usado_por_modulos": [
     "components/admin",
     "components/analytics",
@@ -298,7 +298,6 @@
     "components/entregas",
     "components/freight",
     "components/labels",
-    "components/layout",
     "components/map",
     "components/predictions",
     "components/pwa",
@@ -330,7 +329,6 @@
     "pages",
     "pages/auth",
     "services/api",
-    "services/resilience",
     "utils"
    ],
    "coberto_por_testes": 4,
@@ -350,7 +348,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 8259,
+   "linhas": 8539,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -359,7 +357,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 23,
+   "usado_por": 24,
    "usado_por_modulos": [
     "components/coletas",
     "components/freight",
@@ -369,6 +367,7 @@
     "hooks/data",
     "hooks/logistics",
     "hooks/security",
+    "hooks/system",
     "integrations/supabase",
     "lib",
     "lib/schemas",
@@ -673,7 +672,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 55,
+   "usado_por": 54,
    "usado_por_modulos": [
     "components/coletas",
     "components/security",
@@ -689,7 +688,6 @@
     "hooks/predictions",
     "hooks/security",
     "hooks/sla",
-    "lib",
     "pages",
     "services/api"
    ],
@@ -724,10 +722,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
-    "components/freight",
-    "lib"
+    "components/freight"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -755,7 +752,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "usado_por_modulos": [
     "components/common",
     "lib"
@@ -794,6 +791,38 @@
     "hooks/logistics",
     "lib",
     "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/desempenhoPrazo.ts",
+   "camada": "lib",
+   "exports": [
+    "EntregaParaPrazo",
+    "FatiaDePrazo",
+    "contaParaPrazo",
+    "desempenhoGeral",
+    "desempenhoPorMes",
+    "desempenhoPorTransportadora",
+    "desempenhoPorUf",
+    "entregouAtrasada",
+    "mesDaEntrega"
+   ],
+   "export_default": null,
+   "linhas": 141,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/sla",
+    "hooks/logistics"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -860,7 +889,7 @@
     "drenarFila"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 124,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -874,7 +903,7 @@
     "components/pwa",
     "pages"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -949,10 +978,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "components/common",
-    "lib"
+    "components/common"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -1013,6 +1041,32 @@
     "components/alertas",
     "components/freight",
     "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/fatosDoSistema.ts",
+   "camada": "lib",
+   "exports": [
+    "COBERTURA_RLS_PORCENTO",
+    "EDGE_FUNCTIONS",
+    "PIPELINES_CI_CD",
+    "TELAS_DE_GESTAO"
+   ],
+   "export_default": null,
+   "linhas": 50,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages/auth"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -1137,7 +1191,7 @@
     "removerDaFila"
    ],
    "export_default": null,
-   "linhas": 91,
+   "linhas": 100,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1146,15 +1200,16 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_modulos": [
+    "components/coletas",
     "components/pwa",
     "hooks/common",
     "hooks/logistics",
     "lib",
     "pages"
    ],
-   "coberto_por_testes": 5,
+   "coberto_por_testes": 7,
    "orfao": false
   },
   {
@@ -1269,18 +1324,22 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 30,
+   "usado_por": 35,
    "usado_por_modulos": [
     "components/alertas",
     "components/audit",
     "components/automation",
+    "components/coletas",
+    "components/eventos",
     "components/freight",
     "components/integrations",
     "components/logistics",
+    "components/shipping",
     "components/transportadoras",
     "features/db-observability",
     "lib",
     "pages",
+    "pages/admin",
     "pages/conciliacao"
    ],
    "coberto_por_testes": 3,
@@ -1432,6 +1491,30 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/helloWeb.ts",
+   "camada": "lib",
+   "exports": [
+    "buildHelloChamadaUrl",
+    "helloBaseUrl"
+   ],
+   "export_default": null,
+   "linhas": 52,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/ocorrencias"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/importacaoMassa.ts",
    "camada": "lib",
    "exports": [
@@ -1457,83 +1540,6 @@
     "pages"
    ],
    "coberto_por_testes": 2,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/lib/index.ts",
-   "camada": "lib",
-   "exports": [
-    "ACHIEVEMENT_RARITIES",
-    "API_ENDPOINTS",
-    "APP_CONFIG",
-    "CHART_COLORS",
-    "DATE_FORMATS",
-    "ESTADOS_BR",
-    "EscritaSemEfeitoError",
-    "LEVEL_CONFIG",
-    "MENSAGEM_CONFLITO_VERSAO",
-    "PAGINATION",
-    "QUERY_REFETCH_INTERVAL",
-    "QUERY_STALE_TIME",
-    "SLA_CONFIG",
-    "TIPOS_FRETE",
-    "TIPOS_OCORRENCIA",
-    "TRANSICOES_COLETA",
-    "TRANSICOES_ENTREGA",
-    "UFS",
-    "XP_REWARDS",
-    "assertAtualizou",
-    "assertGravou",
-    "capitalize",
-    "clienteSchema",
-    "cn",
-    "coletaSchema",
-    "downloadCSV",
-    "entregaSchema",
-    "exportToExcel",
-    "formatCEP",
-    "formatCEPInput",
-    "formatCNPJ",
-    "formatCNPJInput",
-    "formatCPF",
-    "formatCurrency",
-    "formatDate",
-    "formatDateTime",
-    "formatDuration",
-    "formatFileSize",
-    "formatHours",
-    "formatNumber",
-    "formatPercent",
-    "formatPhone",
-    "formatPhoneInput",
-    "formatRelativeTime",
-    "fornecedorSchema",
-    "freteInternoSchema",
-    "generateCSVTemplate",
-    "importCSV",
-    "importExcel",
-    "ocorrenciaSchema",
-    "podeTransicionarColeta",
-    "podeTransicionarEntrega",
-    "slugify",
-    "transportadoraSchema",
-    "truncate",
-    "validateCNPJDigits",
-    "validateForm"
-   ],
-   "export_default": null,
-   "linhas": 91,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -1617,32 +1623,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "usado_por_modulos": [
     "hooks/integrations",
     "lib/maps",
     "pages"
    ],
    "coberto_por_testes": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/lib/maps/index.ts",
-   "camada": "lib",
-   "exports": [],
-   "export_default": null,
-   "linhas": 3,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -1665,9 +1652,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
-    "lib/maps",
     "pages"
    ],
    "coberto_por_testes": 1,
@@ -1757,9 +1743,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 20,
+   "usado_por": 31,
    "usado_por_modulos": [
     "components/coletas",
+    "components/eventos",
+    "components/itens",
     "components/predictions",
     "components/security",
     "components/transportadoras",
@@ -1769,7 +1757,9 @@
     "hooks/logistics",
     "hooks/predictions",
     "hooks/security",
-    "pages"
+    "hooks/system",
+    "pages",
+    "pages/admin"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -1836,7 +1826,7 @@
     "nomeDaTela"
    ],
    "export_default": null,
-   "linhas": 25,
+   "linhas": 37,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2211,7 +2201,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 22,
+   "usado_por": 20,
    "usado_por_modulos": [
     "features/preferences",
     "hooks/analytics",
@@ -2222,7 +2212,6 @@
     "hooks/notifications",
     "hooks/security",
     "hooks/sla",
-    "lib",
     "pages"
    ],
    "coberto_por_testes": 2,
@@ -2380,6 +2369,38 @@
    "usado_por_modulos": [],
    "coberto_por_testes": 2,
    "orfao": true
+  },
+  {
+   "arquivo": "src/lib/registrarEventoSeguranca.ts",
+   "camada": "lib",
+   "exports": [
+    "EventoSeguranca",
+    "ResultadoEventoSeguranca",
+    "registrarEventoSeguranca"
+   ],
+   "export_default": null,
+   "linhas": 84,
+   "tabelas": [
+    "security_events"
+   ],
+   "rpcs": [],
+   "edges": [
+    "log-security-event"
+   ],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 5,
+   "usado_por_modulos": [
+    "components/layout",
+    "hooks/auth",
+    "hooks/security",
+    "services/resilience"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/lib/registroDeTelas.ts",
@@ -2734,30 +2755,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/lib/rodonaves/coletaCriada.ts",
-   "camada": "lib",
-   "exports": [
-    "coletaCriadaUtil",
-    "dadosDaColetaCriada"
-   ],
-   "export_default": null,
-   "linhas": 7,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "lib/rodonaves"
-   ],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
    "arquivo": "src/lib/rodonaves/coletaFrustrada.ts",
    "camada": "lib",
    "exports": [
@@ -2936,29 +2933,6 @@
    ],
    "coberto_por_testes": 0,
    "orfao": false
-  },
-  {
-   "arquivo": "src/lib/rodonaves/comprovanteValidacao.ts",
-   "camada": "lib",
-   "exports": [
-    "compararRecebedor",
-    "descricaoDaValidacao",
-    "normalizarNome"
-   ],
-   "export_default": null,
-   "linhas": 11,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/lib/rodonaves/contaRte.ts",
@@ -3236,7 +3210,7 @@
    "camada": "lib",
    "exports": [],
    "export_default": null,
-   "linhas": 29,
+   "linhas": 27,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3308,34 +3282,6 @@
     "components/rodonaves"
    ],
    "coberto_por_testes": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/lib/rodonaves/malhaCep.ts",
-   "camada": "lib",
-   "exports": [
-    "DIAS_DE_VALIDADE_DA_MALHA",
-    "coberturaDoRegistro",
-    "faixaDoCep",
-    "malhaVencida",
-    "registroDaMalha",
-    "unidadeDaMalha"
-   ],
-   "export_default": null,
-   "linhas": 13,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "lib/rodonaves"
-   ],
-   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -3568,7 +3514,7 @@
     "components/freight",
     "lib/rodonaves"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -3629,7 +3575,7 @@
     "telas"
    ],
    "export_default": null,
-   "linhas": 243,
+   "linhas": 263,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3661,7 +3607,7 @@
     "routeSections"
    ],
    "export_default": null,
-   "linhas": 210,
+   "linhas": 222,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3670,13 +3616,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 5,
+   "usado_por": 7,
    "usado_por_modulos": [
     "components/search",
     "hooks/common",
     "lib"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -3800,9 +3746,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "usado_por_modulos": [
-    "lib",
     "pages"
    ],
    "coberto_por_testes": 1,
@@ -4072,7 +4017,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 176,
+   "usado_por": 175,
    "usado_por_modulos": [
     "components/accessibility",
     "components/admin",
@@ -4095,9 +4040,9 @@
     "components/predictions",
     "components/rodonaves",
     "components/shipping",
+    "components/sla",
     "components/ui",
     "features/preferences",
-    "lib",
     "pages",
     "pages/conciliacao",
     "pages/ranking"
@@ -4128,13 +4073,14 @@
     "freteInternoSchema",
     "isValidEmail",
     "isValidPhone",
+    "mensagemDeValidacao",
     "ocorrenciaSchema",
     "transportadoraSchema",
     "validateCNPJDigits",
     "validateForm"
    ],
    "export_default": null,
-   "linhas": 288,
+   "linhas": 328,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4145,14 +4091,14 @@
    "zod_schemas": 7,
    "flags": [],
    "papeis": [],
-   "usado_por": 8,
+   "usado_por": 11,
    "usado_por_modulos": [
     "components/freight",
     "components/melhorenvio",
     "components/ui",
-    "lib"
+    "pages"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -4247,7 +4193,7 @@
     "zappBaseUrl"
    ],
    "export_default": null,
-   "linhas": 65,
+   "linhas": 67,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4256,11 +4202,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_modulos": [
     "components/coletas",
     "components/ocorrencias",
     "components/transportadoras",
+    "lib",
     "pages"
    ],
    "coberto_por_testes": 1,
@@ -4420,10 +4367,8 @@
     "logisticsBreaker"
    ],
    "export_default": null,
-   "linhas": 99,
-   "tabelas": [
-    "security_events"
-   ],
+   "linhas": 106,
+   "tabelas": [],
    "rpcs": [],
    "edges": [],
    "env": [],
@@ -4431,9 +4376,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
-    "hooks/data",
     "services/base"
    ],
    "coberto_por_testes": 0,
@@ -4480,12 +4424,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "usado_por_modulos": [
     "hooks/common",
     "hooks/gamification",
-    "hooks/notifications",
-    "utils"
+    "hooks/notifications"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -4511,51 +4454,6 @@
     "components/layout",
     "features/preferences"
    ],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/utils/index.ts",
-   "camada": "utils",
-   "exports": [
-    "getVolume",
-    "isSoundEnabled",
-    "playAchievementSound",
-    "playCelebrationSound",
-    "playClickSound",
-    "playCoinSound",
-    "playCommonSound",
-    "playEpicSound",
-    "playErrorSound",
-    "playLegendarySound",
-    "playLevelUpSound",
-    "playMessageSound",
-    "playNotificationSound",
-    "playPopSound",
-    "playRareSound",
-    "playStreakSound",
-    "playSuccessSound",
-    "playToggleSound",
-    "playWarningSound",
-    "playWhooshSound",
-    "playXPGainSound",
-    "setMuted",
-    "setVolume",
-    "soundEffects",
-    "toggleMute"
-   ],
-   "export_default": null,
-   "linhas": 34,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
    "coberto_por_testes": 0,
    "orfao": false
   },

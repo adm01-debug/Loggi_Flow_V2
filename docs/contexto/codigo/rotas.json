@@ -5,7 +5,7 @@
   "urls": 1,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 76,
+  "itens_menu": 80,
   "lazy": 14
  },
  "urls": [
@@ -112,6 +112,24 @@
   {
    "rotulo": "Automação de Regras",
    "destino": "/automacao-regras",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Banco Externo",
+   "destino": "/admin/banco-externo",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Barramento de Eventos",
+   "destino": "/admin/barramento-eventos",
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
@@ -533,6 +551,15 @@
    "resolve_para": null
   },
   {
+   "rotulo": "Organizações",
+   "destino": "/admin/organizacoes",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
    "rotulo": "Painel OTIF",
    "destino": "/painel-otif",
    "grupo": null,
@@ -557,6 +584,15 @@
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Parâmetros de Negócio",
+   "destino": "/admin/parametros-negocio",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
    "resolve_para": null
   },
   {
