@@ -1,5 +1,6 @@
 /* eslint-disable max-lines, sonarjs/cognitive-complexity */
 import { useState, useRef, useCallback, useMemo } from "react";
+import { todayISO } from "@/lib/formatters";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -242,7 +243,7 @@ export function MaterialLabelPrinter() {
         doc.text(`QR: ${qrContent}`, 5, 14.6, { align: "center" });
       }
 
-      doc.save(`etiquetas-${new Date().toISOString().slice(0, 10)}.pdf`);
+      doc.save(`etiquetas-${todayISO()}.pdf`);
       toast.success(`PDF gerado com ${selectedLabels.length} etiqueta(s)!`);
     } catch {
       toast.error("Erro ao gerar PDF");

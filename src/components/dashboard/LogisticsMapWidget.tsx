@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import * as React from "react";
+import { todayISO } from "@/lib/formatters";
 import { CENTRO_DISTRIBUICAO } from "@/lib/centroDistribuicao";
 import Map, {
   Marker,
@@ -329,7 +330,7 @@ export function LogisticsMapWidget() {
                     link.setAttribute("href", encodedUri);
                     link.setAttribute(
                       "download",
-                      `nexus_tactical_log_${new Date().toISOString().slice(0, 10)}.csv`,
+                      `nexus_tactical_log_${todayISO()}.csv`,
                     );
                     document.body.appendChild(link);
                     link.click();
