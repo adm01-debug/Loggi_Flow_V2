@@ -182,7 +182,7 @@ export const handler = async (req: Request): Promise<Response> => {
   // Etapa 074: estes endpoints nao leem corpo. Body com qualquer chave
   // (typo, campo de versao antiga) era ignorado em silencio e o chamador
   // achava que a opcao tinha valido. Agora recusa, e o `{}` continua aceito.
-  const corpoRecusado = await recusarCorpoInesperado(req, headers);
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
   if (corpoRecusado) return corpoRecusado;
 
   try {
