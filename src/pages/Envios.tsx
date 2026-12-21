@@ -122,7 +122,7 @@ import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
-import { ACIONAVEL, FOCO_ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type EntregaStatus =
   | "aguardando_producao"

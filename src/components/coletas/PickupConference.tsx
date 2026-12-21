@@ -30,6 +30,7 @@ import {
 } from "./conferenciaDeColeta";
 import { ConferenciaEtapas } from "./ConferenciaEtapas";
 import { motion, AnimatePresence } from "framer-motion";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface PickupConferenceProps {
   pickup: Pickup;

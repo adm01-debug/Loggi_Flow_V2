@@ -47,6 +47,7 @@ import { useDrillDown } from "@/hooks/analytics/useDrillDown";
 import { ScheduledReportsManager } from "@/components/reports/ScheduledReportsManager";
 import { toast } from "sonner";
 import { useExport } from "@/hooks/common/useExport";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type Period = "7d" | "30d" | "90d" | "12m";
 
@@ -442,6 +443,15 @@ export default function Relatorios() {
                   stats.totalColetas,
                 )
               }
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.totalColetas} coletas`}
+              onKeyDown={onKeyDownAcionavel(() =>
+                handleKPIClick(
+                  "coletas",
+                  "Todas as Coletas",
+                  stats.totalColetas,
+                ),
+              )}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -464,6 +474,15 @@ export default function Relatorios() {
                   stats.totalEntregas,
                 )
               }
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.totalEntregas} entregas`}
+              onKeyDown={onKeyDownAcionavel(() =>
+                handleKPIClick(
+                  "entregas",
+                  "Todas as Entregas",
+                  stats.totalEntregas,
+                ),
+              )}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -486,6 +505,15 @@ export default function Relatorios() {
                   stats.totalFretes,
                 )
               }
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.totalFretes} fretes internos`}
+              onKeyDown={onKeyDownAcionavel(() =>
+                handleKPIClick(
+                  "fretes_internos",
+                  "Fretes Internos",
+                  stats.totalFretes,
+                ),
+              )}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -749,6 +777,16 @@ export default function Relatorios() {
                   value: stats.coletasConcluidas,
                 })
               }
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.coletasConcluidas} coletas finalizadas`}
+              onKeyDown={onKeyDownAcionavel(() =>
+                drillDown.openDrillDown({
+                  category: "coletas",
+                  filter: { status: "finalizada" },
+                  title: "Coletas Finalizadas",
+                  value: stats.coletasConcluidas,
+                }),
+              )}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
@@ -791,6 +829,16 @@ export default function Relatorios() {
                   value: stats.entregasConcluidas,
                 })
               }
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.entregasConcluidas} entregas concluídas`}
+              onKeyDown={onKeyDownAcionavel(() =>
+                drillDown.openDrillDown({
+                  category: "entregas",
+                  filter: { status: "entregue" },
+                  title: "Entregas Concluídas",
+                  value: stats.entregasConcluidas,
+                }),
+              )}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">

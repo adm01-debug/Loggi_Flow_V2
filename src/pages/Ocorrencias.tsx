@@ -92,7 +92,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { ListItemSkeleton } from "@/components/ui/skeletons";
-import { ACIONAVEL, FOCO_ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const SELECT_OCORRENCIA =
   "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf, transportadora_id, transportadoras(whatsapp_operacional))";

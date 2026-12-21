@@ -38,6 +38,7 @@ import {
   CarrierRecommendation,
 } from "@/hooks/logistics/useSmartCarrierSelection";
 import { motion, AnimatePresence } from "framer-motion";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const ESTADOS_BRASIL = [
   "AC",
@@ -314,7 +315,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                       }`}
                       onClick={() => onSelect?.(rec)}
                       {...ACIONAVEL}
-                      aria-label={`Selecionar transportadora ${rec.carrier?.nome ?? rec.rank}`}
+                      aria-label={`Selecionar transportadora ${rec.nome}`}
                       onKeyDown={onKeyDownAcionavel(() => onSelect?.(rec))}
                     >
                       {rec.rank === 1 && (

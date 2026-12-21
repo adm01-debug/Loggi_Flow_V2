@@ -29,6 +29,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { PushNotificationCard } from "@/components/notifications/PushNotificationCard";
 import { typeConfig, PAGE_SIZE_OPTIONS } from "@/components/notifications/typeConfig";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 
 export default function Notificacoes() {

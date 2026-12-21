@@ -60,6 +60,7 @@ type CoordenadaGeocodificada = {
   provedor?: ProvedorDeMapa;
 };
 import { TrackingPredictiveInsights } from "@/components/logistics/TrackingPredictiveInsights";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 function formatDate(date: string | null): string {
   if (!date) return "—";
@@ -119,6 +120,12 @@ export default function RastreamentoRealTime() {
         : "",
     [codigoPublico],
   );
+
+  const copiarCodigo = () => {
+    if (!shipment?.codigoRastreamento) return;
+    navigator.clipboard.writeText(shipment.codigoRastreamento);
+    toast.success("Código copiado!");
+  };
 
   const { data: history, isLoading: loadingHistory } = useRecordHistory(
     shipment?.id || "",

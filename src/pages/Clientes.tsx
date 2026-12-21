@@ -104,6 +104,7 @@ import { RTECustomerSync } from "@/components/rodonaves/RTECustomerSync";
 import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
 import { CardGridSkeleton } from "@/components/ui/skeletons";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const clienteCSVSchema = z.object({
   razao_social: z.string().min(1),

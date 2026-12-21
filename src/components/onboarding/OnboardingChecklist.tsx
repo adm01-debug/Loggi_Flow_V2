@@ -9,6 +9,7 @@ import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { useOnboarding } from "@/hooks/ui/useOnboarding";
 import { useNavigate } from 'react-router-dom';
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 export function OnboardingChecklist() {
   const [isExpanded, setIsExpanded] = useState(true);

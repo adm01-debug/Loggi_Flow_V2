@@ -31,6 +31,7 @@ import { usePredictionAccuracy } from "@/hooks/logistics/usePredictionAccuracy";
 import { PredictionExplainability } from "./PredictionExplainability";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 export function DelayPredictionPanel() {
   const {
