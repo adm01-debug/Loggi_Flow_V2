@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { registrarEventoSeguranca } from "@/lib/registrarEventoSeguranca";
 
 interface MFAFactor {
   id: string;
@@ -75,18 +76,27 @@ export function useMFA() {
   }, []);
 
   // Log security event helper
-  const logSecurityEvent = useCallback(async (eventType: string, description: string) => {
-    try {
-      await supabase.from("security_events").insert({
-        user_id: user?.id,
-        event_type: eventType,
-        description,
-        severity: "info",
-      });
-    } catch {
-      // Silent fail - security event logging is non-critical
-    }
-  }, [user?.id]);
+  //
+  // Passa pela edge `log-security-event` em vez de escrever direto na tabela:
+  // é ela que enriquece o registro com o IP real e que dispara alerta quando a
+  // severidade exige. O insert direto que havia aqui gravava a linha e não
+  // acionava nada (etapa 146 do plano de contratos).
+  const logSecurityEvent = useCallback(
+    async (eventType: string, description: string) => {
+      try {
+        await registrarEventoSeguranca({
+          event_type: eventType,
+          description,
+          severity: "info",
+          user_id: user?.id ?? null,
+        });
+      } catch {
+        // Registrar o evento é acessório: nunca pode derrubar a ativação ou a
+        // desativação do 2FA que o usuário acabou de fazer.
+      }
+    },
+    [user?.id],
+  );
 
   // Verify and complete enrollment
   const verifyEnrollment = useCallback(async (factorId: string, code: string) => {

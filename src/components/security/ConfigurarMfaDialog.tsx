@@ -15,6 +15,8 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { StepProgress } from "@/components/common/StepProgress";
+import { ETAPAS_MFA } from "@/components/security/etapasMfa";
 
 interface ConfigurarMfaDialogProps {
   open: boolean;
@@ -62,6 +64,9 @@ export function ConfigurarMfaDialog({
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Etapa 2 de 2: o card de `TwoFactorSetup` é a etapa 1. */}
+          <StepProgress steps={ETAPAS_MFA} currentStep={1} size="sm" />
+
           {qrCode && (
             <div className="flex justify-center p-4 bg-white rounded-lg">
               <img src={qrCode} alt="QR Code para 2FA" className="w-48 h-48" />

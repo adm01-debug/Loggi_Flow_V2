@@ -42,7 +42,8 @@ export function useGeoAccessRules(enabled = true) {
       const { data, error } = await supabase
         .from("geo_access_rules")
         .select("*")
-        .order("country_name");
+        .order("country_name")
+        .limit(500);
       if (error) throw error;
       return (data ?? []) as GeoAccessRule[];
     },

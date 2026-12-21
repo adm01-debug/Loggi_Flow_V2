@@ -152,6 +152,11 @@ import {
   normalizaCep,
   type EnderecoResolvido,
 } from "../_shared/rodonaves-address.ts";
+import {
+  fatorCubagemCadastrado,
+  fatorCubagemEfetivo,
+  notaDoFatorCubagem,
+} from "../_shared/rodonaves-cubagem.ts";
 import { log } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { telefoneValido } from "../_shared/telefone.ts";
@@ -2471,22 +2476,49 @@ async function updateQuotationInvoiceKey(p: Record<string, unknown>) {
   );
 }
 
+/**
+ * Divisor de cubagem contratado da RTE, de `transportadoras.fator_cubagem`
+ * (etapa 015). Best-effort: sem banco, sem linha ou com erro devolve `null` e
+ * quem chama cai no padrao de mercado.
+ */
+async function fatorCubagemDaRodonaves(): Promise<number | null> {
+  const supabase = clienteAdmin();
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from("transportadoras")
+      .select("fator_cubagem")
+      .eq("codigo_integracao", "rodonaves")
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (error) return null;
+    return fatorCubagemCadastrado(
+      (data as { fator_cubagem?: unknown } | null)?.fator_cubagem,
+    );
+  } catch {
+    return null;
+  }
+}
+
 async function getCubageFactor(taxId: string, companyId?: string) {
+  // O escopo de gestao da RTE responde 403 com o JWT da operacao (isMaster=N),
+  // entao na pratica o fator sai sempre daqui. Ate agora era a constante 300
+  // chumbada: a tela mostrava peso taxavel com divisor de mercado, nao com o
+  // contratado, e o operador so descobria a diferenca na fatura.
+  const cadastrado = await fatorCubagemDaRodonaves();
+  const fator = fatorCubagemEfetivo(cadastrado);
   return withFallback(
     () =>
       apiGet(QUOTATION_GATEWAY, "/api/v1/peso-cubado", {
         taxIdRegistration: taxId,
         companyId: companyId as string,
       }),
-    {
-      fallback: "local",
-      note: "peso-cubado responde 403: aplicado o fator padrão de mercado 300 kg/m³; confirme antes de faturar.",
-    },
+    { fallback: "local", note: notaDoFatorCubagem(cadastrado) },
     async () => ({
       // A UI de cotacao le CubingFactor/cubingFactor; os outros dois nomes
       // ficam por compatibilidade com consumidores antigos.
-      CubingFactor: 300,
-      CubageFactor: 300,
+      CubingFactor: fator,
+      CubageFactor: fator,
       TaxIdRegistration: taxId,
       CompanyId: companyId ?? null,
     }),

@@ -22,6 +22,12 @@ import { Coleta as Pickup, ColetaStatus } from "./types";
 import { NfAnexoUpload } from "./NfAnexoUpload";
 import { QRScannerModal } from "@/components/scanner/QRScannerModal";
 import { assertAtualizou } from "@/lib/conflitoVersao";
+import {
+  AVISO_GUARDADO_NO_APARELHO,
+  calcularDivergencia,
+  guardarConferenciaNoAparelho,
+  montarCamposDaConferencia,
+} from "./conferenciaDeColeta";
 import { ConferenciaEtapas } from "./ConferenciaEtapas";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -73,16 +79,14 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   } | null>(null);
   const { playSuccess, playError, playAction } = useAudioFeedback();
 
+  const tocarResultado = (houveDivergencia: boolean) =>
+    houveDivergencia ? playError() : playSuccess();
   const checkDivergences = () => {
-    const volDiv = Number(qtdRecebida) !== Number(pickup.qtd_volumes);
-    const pesoEsperado = Number(pickup.peso_estimado_kg);
-    const pesoVariacao = Math.abs(Number(pesoEfetivo) - pesoEsperado);
-    // Variação de peso superior a 5% ou absoluta > 2kg
-    const pesoDiv =
-      pesoVariacao > pesoEsperado * 0.05 ||
-      (pesoEsperado > 0 && pesoVariacao > 2);
-
-    const result = { volumes: volDiv, peso: pesoDiv };
+    const result = calcularDivergencia(
+      pickup,
+      Number(qtdRecebida),
+      Number(pesoEfetivo),
+    );
     setDivergencia(result);
     return result.volumes || result.peso;
   };
@@ -102,31 +106,32 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
       const hasDivergence = checkDivergences();
       const status = hasDivergence ? "divergencia" : "conferencia_ok";
 
+      const campos = montarCamposDaConferencia(pickup, {
+        qtdRecebida: Number(qtdRecebida),
+        pesoEfetivo: Number(pesoEfetivo),
+        status: status as ColetaStatus,
+        responsavel: profile?.full_name ?? user?.email ?? null,
+        nfFornecedor,
+        nfAnexoUrl,
+      });
+
+      // Sem rede vai para a fila do aparelho (ficha PWA-06); regras de negócio
+      // só rodam sobre mudança confirmada no banco, então não disparam aqui.
+      if (!navigator.onLine) {
+        guardarConferenciaNoAparelho(pickup.id, pickup.version, campos);
+        toast(AVISO_GUARDADO_NO_APARELHO);
+        tocarResultado(hasDivergence);
+        await Promise.resolve(onSuccess()).catch(() => undefined);
+        return;
+      }
+
       // Travamento otimista (ficha 01-05), mesmo padrao de PickupDialog: a
       // divergencia e calculada contra o peso esperado que esta tela leu, logo
       // gravar sem conferir a versao fecharia a conferencia sobre manifesto
       // velho. `version` nula (linha anterior a coluna) segue sem filtro.
       const consulta = supabase
         .from("coletas")
-        .update(
-          {
-            qtd_recebida: Number(qtdRecebida),
-            peso_efetivo: Number(pesoEfetivo),
-            status: status as ColetaStatus,
-            data_recebimento: new Date().toISOString(),
-            // Sem isto a conferência ficava sem dono: divergência de volume ou
-            // peso era registrada e não havia como saber quem recebeu.
-            responsavel_recebimento: profile?.full_name ?? user?.email ?? null,
-            nf_fornecedor: nfFornecedor.trim() || null,
-            nf_anexo_url: nfAnexoUrl,
-            divergencia_percentual: pickup.peso_estimado_kg
-              ? (Math.abs(Number(pesoEfetivo) - pickup.peso_estimado_kg) /
-                  pickup.peso_estimado_kg) *
-                100
-              : 0,
-          },
-          { count: "exact" },
-        )
+        .update(campos, { count: "exact" })
         .eq("id", pickup.id);
       const { error, count } =
         pickup.version == null
@@ -157,11 +162,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
         variant: hasDivergence ? "destructive" : "default",
       });
 
-      if (hasDivergence) {
-        playError();
-      } else {
-        playSuccess();
-      }
+      tocarResultado(hasDivergence);
 
       // A releitura do snapshot é do dono do estado; se ela falhar, a gravação
       // desta tela não deixou de acontecer — não vira "Erro na conferência".

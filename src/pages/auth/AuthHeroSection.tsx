@@ -20,6 +20,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Floating } from "@/components/ui/micro-interactions";
 import { AnimatedNumber } from "@/components/ui/animated-number";
+import {
+  COBERTURA_RLS_PORCENTO,
+  EDGE_FUNCTIONS,
+  PIPELINES_CI_CD,
+  TELAS_DE_GESTAO,
+} from "@/lib/fatosDoSistema";
 
 // Feature highlights for hero section
 const features = [
@@ -81,42 +87,49 @@ const testimonials = [
   },
 ];
 
+// Os números saem de `fatosDoSistema.ts`, que deriva o que dá para derivar e
+// tem teste de contrato reconferindo no disco o que não dá. Literal aqui
+// envelhece calado: a tela anunciava 43 edge functions (são 54) e 161 tabelas
+// com RLS (eram 124 na medição que o número copiou, são 159 hoje).
 const stats = [
   {
-    value: 43,
+    value: EDGE_FUNCTIONS,
     label: "Edge functions",
     prefix: "",
     suffix: "",
     decimals: undefined as number | undefined,
   },
   {
-    value: 78,
+    value: TELAS_DE_GESTAO,
     label: "Telas de gestão",
     prefix: "",
     suffix: "",
     decimals: undefined as number | undefined,
   },
   {
-    value: 161,
-    label: "Tabelas com RLS",
+    value: COBERTURA_RLS_PORCENTO,
+    label: "Cobertura de RLS",
     prefix: "",
-    suffix: "",
+    suffix: "%",
     decimals: undefined as number | undefined,
   },
   {
-    value: 17,
-    label: "Pipelines de deploy",
+    value: PIPELINES_CI_CD,
+    label: "Pipelines de CI/CD",
     prefix: "",
     suffix: "",
     decimals: undefined as number | undefined,
   },
 ];
 
+// O selo de plantão ininterrupto saiu: não existe atendimento contínuo
+// contratado, era promessa que a empresa não tem como cumprir. A trilha de
+// auditoria existe de verdade (`audit_logs`, particionada e com RLS).
 const trustBadges = [
-  { name: "RLS em 161 tabelas", icon: ShieldCheck },
+  { name: "RLS em todas as tabelas", icon: ShieldCheck },
   { name: "LGPD", icon: Shield },
   { name: "Edge isolation", icon: Globe },
-  { name: "Suporte 24/7", icon: Users },
+  { name: "Trilha de auditoria", icon: Users },
 ];
 
 export function AnimatedBackground() {
@@ -247,10 +260,15 @@ function StatCard({ stat, index }: { stat: (typeof stats)[0]; index: number }) {
             prefix={stat.prefix}
             suffix={stat.suffix}
             duration={1.5}
+            // `AnimatedNumber` ignora `prefix`/`suffix` quando recebe
+            // `formatValue` (animated-number.tsx:28), então eles precisam
+            // entrar aqui. Sem isso a cobertura de RLS apareceria como "100",
+            // sem o "%", e o espaço reservado abaixo (que já mostra o sufixo)
+            // discordaria do número que entra no lugar dele.
             formatValue={(v) =>
-              stat.decimals
-                ? v.toFixed(stat.decimals)
-                : v.toLocaleString("pt-BR")
+              `${stat.prefix}${
+                stat.decimals ? v.toFixed(stat.decimals) : v.toLocaleString("pt-BR")
+              }${stat.suffix}`
             }
           />
         ) : (

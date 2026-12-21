@@ -1,6 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import {
+  registrarEventoSeguranca,
+  type EventoSeguranca,
+} from "@/lib/registrarEventoSeguranca";
 import { toast } from "sonner";
 import { descreverFalha } from "@/lib/mensagensErro";
 
@@ -69,39 +73,17 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
 
   // Log a new security event via edge function
   const logEventMutation = useMutation({
-    mutationFn: async (event: {
-      event_type: string;
-      description: string;
-      severity?: string;
-      metadata?: Record<string, unknown>;
-    }) => {
-      // Try edge function first for enriched logging (IP detection, etc.)
-      const { data, error } = await supabase.functions.invoke('log-security-event', {
-        body: {
-          event_type: event.event_type,
-          description: event.description,
-          severity: event.severity || "info",
-          metadata: event.metadata || {},
-          user_agent: navigator.userAgent,
-        },
-      });
-
-      if (error) {
-        // Fallback to direct DB insert
-        const { error: dbError } = await supabase
-          .from("security_events")
-          .insert([{
-            event_type: event.event_type,
-            description: event.description,
-            severity: event.severity || "info",
-            metadata: (event.metadata || {}) as unknown as Record<string, never>,
-            ip_address: null,
-            user_agent: navigator.userAgent,
-          }]);
-        if (dbError) throw dbError;
+    // A mesma função que MFA, passkeys e circuit breaker usam
+    // (`src/lib/registrarEventoSeguranca.ts`): edge primeiro, porque é ela que
+    // enriquece o IP e dispara alerta, e escrita direta só como plano B. Antes
+    // essa lógica vivia duplicada aqui dentro, então quem não era componente
+    // React não tinha como reaproveitá-la.
+    mutationFn: async (event: EventoSeguranca) => {
+      const resultado = await registrarEventoSeguranca(event);
+      if (!resultado.ok) {
+        throw new Error(resultado.erro ?? "Falha ao registrar evento");
       }
-
-      return data;
+      return resultado;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["security-events"] });

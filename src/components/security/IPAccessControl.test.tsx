@@ -43,7 +43,7 @@ vi.mock("@/integrations/supabase/client", () => {
       mocks.deleteArgs.push(args);
       return { eq };
     };
-    const order = () => Promise.resolve({ data: [regra], error: null });
+    const order = () => ({ limit: () => Promise.resolve({ data: [regra], error: null }) });
     const select = () => ({ order });
     return { select, update, delete: del };
   };

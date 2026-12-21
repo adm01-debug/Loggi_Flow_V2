@@ -112,6 +112,7 @@ describe("useQuotationFlow estado inicial e dados derivados", () => {
       peso_max: 50,
       valor_kg: 3.5,
       prazo_dias: 2,
+      taxa_fixa: 0,
     });
     expect(result.current.tabelasList[1]).toMatchObject({
       transportadora_nome: "N/A",
@@ -119,6 +120,7 @@ describe("useQuotationFlow estado inicial e dados derivados", () => {
       peso_max: 100,
       valor_kg: 0,
       prazo_dias: 5,
+      taxa_fixa: 0,
     });
     expect(result.current.stats).toEqual({
       tabelas: 3,

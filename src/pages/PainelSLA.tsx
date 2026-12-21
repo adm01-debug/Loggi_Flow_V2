@@ -35,6 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { CarrierAccuracyPanel } from "@/components/predictions/CarrierAccuracyPanel";
+import { DesempenhoPrazoPanel } from "@/components/sla/DesempenhoPrazoPanel";
 import { PredictionAccuracyTimeline } from "@/components/predictions/PredictionAccuracyTimeline";
 import { AccuracyMetaCycleWidget } from "@/components/predictions/AccuracyMetaCycleWidget";
 import { AccuracyMetaAuditPanel } from "@/components/predictions/AccuracyMetaAuditPanel";
@@ -517,6 +518,8 @@ export default function PainelSLA() {
         </TabsContent>
       </Tabs>
 
+      {/* Etapa 092 do plano Braspress: % no prazo do que ja fechou. */}
+      <DesempenhoPrazoPanel />
       <PredictionAccuracyTimeline />
       <AccuracyMetaCycleWidget />
       <ChannelHealthPanel />

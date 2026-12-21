@@ -1,4 +1,4 @@
-import { Copy, Mail, MessageCircle, PackageCheck } from "lucide-react";
+import { Copy, Mail, MessageCircle, PackageCheck, PhoneCall } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +9,7 @@ import {
   montarPedidoDeComprovante,
   type DadosDeContato,
 } from "@/lib/ocorrencias/acoes";
+import { buildHelloChamadaUrl } from "@/lib/helloWeb";
 import { buildZappConversaUrl } from "@/lib/zappWeb";
 
 interface EntregasDoFrete {
@@ -71,6 +72,14 @@ export function AcoesDeContato({
     texto: whatsapp,
   });
 
+  // Ligar tambem sai pelo canal da empresa: o Hello preenche o softphone da
+  // central (fila, gravacao e historico) em vez de mandar o operador discar do
+  // celular dele. Mesmo numero operacional do WhatsApp; sem numero completo no
+  // cadastro, `null` e o botao nao aparece.
+  const helloChamadaUrl = buildHelloChamadaUrl(whatsappTransportadora, {
+    ref: transportadoraId,
+  });
+
   const copiar = async (texto: string, rotulo: string) => {
     try {
       await navigator.clipboard.writeText(texto);
@@ -105,6 +114,14 @@ export function AcoesDeContato({
             <a href={zappWhatsappUrl} target="_blank" rel="noreferrer">
               <MessageCircle className="w-4 h-4" />
               WhatsApp
+            </a>
+          </Button>
+        )}
+        {helloChamadaUrl && (
+          <Button size="sm" variant="outline" className="gap-1" asChild>
+            <a href={helloChamadaUrl} target="_blank" rel="noreferrer">
+              <PhoneCall className="w-4 h-4" />
+              Ligar
             </a>
           </Button>
         )}

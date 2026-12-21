@@ -107,6 +107,20 @@ describe("secao do registro alinhada a sidebar (etapa 047)", () => {
       );
     }
   });
+
+  // O laco inverso: sem ele, rota admin cujo item da sidebar esqueceu o
+  // `adminOnly` aparece no menu de quem nao pode abrir, e o usuario comum so
+  // descobre levando erro no clique. Era o caso de /integracoes-transportadoras.
+  it("rota que exige admin nao aparece na sidebar sem adminOnly", () => {
+    const exigemAdmin = new Set(
+      rotas.filter((rota) => rota.requiresAdmin).map((rota) => rota.path),
+    );
+    const semMarca = menuSections
+      .flatMap((secao) => secao.items)
+      .filter((item) => exigemAdmin.has(item.url) && !item.adminOnly)
+      .map((item) => item.url);
+    expect(semMarca).toEqual([]);
+  });
 });
 
 /**

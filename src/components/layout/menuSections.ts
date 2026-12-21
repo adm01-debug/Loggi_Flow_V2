@@ -170,6 +170,7 @@ export const menuSections: MenuSection[] = [
         title: "Integrações de Transportadoras",
         url: "/integracoes-transportadoras",
         icon: Cable,
+        adminOnly: true,
       },
       {
         title: "Matriz de Capacidades",

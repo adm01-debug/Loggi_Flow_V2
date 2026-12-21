@@ -18,7 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
-import { supabase } from "@/integrations/supabase/client";
+import { registrarEventoSeguranca } from "@/lib/registrarEventoSeguranca";
 import { hapticFeedback } from "@/utils/haptics";
 import { abrirAtalhos } from "@/lib/atalhosTeclado";
 
@@ -52,14 +52,14 @@ export const Header = memo(function Header() {
   const handleSignOut = async () => {
     try {
       // Etapa 146 do plano frontend/contratos: o IP e decidido no servidor
-      // (`log-security-event` le `x-forwarded-for`), nunca no navegador.
-      await supabase.functions.invoke('log-security-event', {
-        body: {
-          event_type: 'logout',
-          description: 'Logout manual realizado pelo usuário',
-          severity: 'info',
-          metadata: { timestamp: new Date().toISOString() },
-        },
+      // (`log-security-event` le `x-forwarded-for`), nunca no navegador. A
+      // chamada montada a mao virou `registrarEventoSeguranca`, o mesmo
+      // caminho que MFA, passkeys e circuit breaker usam.
+      await registrarEventoSeguranca({
+        event_type: 'logout',
+        description: 'Logout manual realizado pelo usuário',
+        severity: 'info',
+        metadata: { timestamp: new Date().toISOString() },
       });
       await signOut();
       navigate("/auth");
