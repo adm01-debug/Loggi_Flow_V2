@@ -251,6 +251,14 @@ export default {
         "ping-slow": {
           "75%, 100%": { transform: "scale(1.5)", opacity: "0" },
         },
+        "button-check": {
+          from: { strokeDashoffset: "24" },
+          to: { strokeDashoffset: "0" },
+        },
+        "button-ripple": {
+          "0%": { transform: "scale(0)", opacity: "0.3" },
+          "100%": { transform: "scale(1)", opacity: "0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -279,6 +287,8 @@ export default {
         "gradient-y": "gradient-y 3s ease infinite",
         sparkle: "sparkle 1.5s ease-in-out infinite",
         "ping-slow": "ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite",
+        "button-check": "button-check 0.3s ease-out forwards",
+        "button-ripple": "button-ripple 0.5s ease-out forwards",
       },
       transitionDuration: {
         "150": "150ms",

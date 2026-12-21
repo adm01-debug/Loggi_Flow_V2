@@ -1,39 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createRef, createElement, type ReactNode } from "react";
+import { createRef } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Button, buttonVariants } from "./button";
-
-// O framer-motion real adia a troca de conteudo (animacao de saida) e nao
-// avanca em jsdom; troca por elementos simples para testar a logica do Button.
-const PROPS_DE_ANIMACAO = new Set([
-  "initial",
-  "animate",
-  "exit",
-  "transition",
-  "variants",
-]);
-vi.mock("framer-motion", () => {
-  const passaDireto = (tag: string) => {
-    const Componente = ({
-      children,
-      ...props
-    }: Record<string, unknown> & { children?: ReactNode }) => {
-      const limpas = Object.fromEntries(
-        Object.entries(props).filter(([k]) => !PROPS_DE_ANIMACAO.has(k)),
-      );
-      return createElement(tag, limpas, children);
-    };
-    Componente.displayName = `motion.${tag}`;
-    return Componente;
-  };
-  return {
-    AnimatePresence: ({ children }: { children?: ReactNode }) => children,
-    motion: new Proxy(
-      {},
-      { get: (_alvo, tag: string) => passaDireto(tag) },
-    ) as Record<string, unknown>,
-  };
-});
 
 describe("buttonVariants", () => {
   it("usa variante e tamanho default sem argumentos", () => {
