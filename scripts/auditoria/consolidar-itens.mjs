@@ -115,7 +115,7 @@ const regressoes = [
   { id: "REG-01", item: "Webhook genérico grava \"não entregue\" como ENTREGUE", evidencia: "fab4ddc; supabase/functions/_shared/carrierStatusCanonico.ts:291-302,338-341 (corrigido depois pelo #1056, deploy bloqueado)", falta: "Confirmar o #1056 em produção quando o Vercel destravar" },
   { id: "REG-02", item: "Rastreio automático Rodonaves recebe 401 em toda rodada (jobs 116–118)", evidencia: "c873e74; supabase/migrations/20261212220000_rte_cron_sync_ocorrencia.sql:30,38,46; net._http_response 401 UNAUTHORIZED_NO_AUTH_HEADER (G2, DB-NEW-09)", falta: "Cron enviar segredo interno ou Authorization (migration)" },
   { id: "REG-03", item: "Duas migrations com a mesma versão 20261207023000", evidencia: "f2b5b16", falta: "Renumerar uma das migrations e conferir schema_migrations" },
-  { id: "REG-04", item: "Investimento novo em Bitrix24, contra a decisão de descomissionar", evidencia: "7e286dd, 5c277a8, cb8dc25", falta: "Decidir se reverte" },
+  { id: "REG-04", item: "Investimento novo em Bitrix24, contra a decisão de descomissionar", evidencia: "7e286dd, 5c277a8, cb8dc25", falta: "Decidido: não reverter — Bitrix24 descomissionado em 2026-12-15 (migration 20261215200000)" },
   { id: "REG-05", item: "CORS das edges fecha se o secret ALLOWED_ORIGINS faltar", evidencia: "383eba1", falta: "Conferir o secret em produção (NÃO VERIFICADO)" },
   { id: "REG-06", item: "Fila offline com tela, mas nada a alimenta", evidencia: "queueOperation em src/hooks/.../useOnlineStatus.tsx:138 sem chamador", falta: "Chamar queueOperation nas escritas offline" },
   { id: "REG-07", item: "Tela de geobloqueio grava regras que nenhum servidor lê", evidencia: "SEG-02 (J parte 01)", falta: "Aplicar as regras no validate-login/edge" },
