@@ -15,16 +15,28 @@ const segredoDe = (nome: string) => (nome.startsWith('PROMO_EVENTOS_') ? Deno.en
 // So le env quando chamada; importar o modulo continua sem exigir segredo.
 export function criarHandler(): (req: Request) => Promise<Response> {
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-    auth: { persistSession: false },
+    auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  return criarHandlerDespachante({
+  const responder = criarHandlerDespachante({
     segredoCron: Deno.env.get('PROMO_EVENTOS_CRON_SECRET'),
     fila: criarFilaSupabase(supabase),
     segredoDe,
     // Sem injecao o kit cai no registrador global cru; o logErro redige PII (logger.ts).
     logErro,
   });
+
+  // O kit responde 405 sem `Allow` (RFC 9110 §10.2.1 / contrato casosComuns);
+  // o corpo e o status sao os do kit, so o cabecalho e acrescentado.
+  return async (req: Request) => {
+    const resposta = await responder(req);
+    if (resposta.status === 405 && !resposta.headers.has('allow')) {
+      const headers = new Headers(resposta.headers);
+      headers.set('allow', 'POST');
+      return new Response(resposta.body, { status: 405, headers });
+    }
+    return resposta;
+  };
 }
 
 export const handler = (req: Request) => criarHandler()(req);
