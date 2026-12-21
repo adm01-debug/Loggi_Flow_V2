@@ -1,7 +1,13 @@
 {
+<<<<<<< HEAD
   "name": "Loggi Flow - Gestão Logística",
   "short_name": "Loggi Flow",
   "description": "Sistema avançado de gestão logística e rastreamento",
+=======
+  "name": "Loggi Flow",
+  "short_name": "Loggi Flow",
+  "description": "Sistema de gestão logística com gamificação",
+>>>>>>> 510cbb1d9 (feat(seo): metadados absolutos, og-image 1200x630 e marca unica Loggi Flow — etapa 171)
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

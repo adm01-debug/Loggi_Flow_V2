@@ -4,7 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { useNavigationHistory } from "./useNavigationHistory";
 
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { from: vi.fn(() => ({ insert: vi.fn().mockResolvedValue({ error: null }) })) },
+  supabase: {
+    from: vi.fn(() => ({ insert: vi.fn().mockResolvedValue({ error: null }) })),
+  },
 }));
 vi.mock("@/hooks/auth/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 
