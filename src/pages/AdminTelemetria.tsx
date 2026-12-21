@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { format } from "date-fns";
+import { todayISO } from "@/lib/formatters";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Info } from "lucide-react";
@@ -152,7 +152,7 @@ export default function AdminTelemetriaPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `telemetria_${format(new Date(), "yyyy-MM-dd")}_${timeFilter}.csv`;
+    link.download = `telemetria_${todayISO()}_${timeFilter}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     toast.success("CSV exportado!");
@@ -207,7 +207,7 @@ export default function AdminTelemetriaPage() {
         headStyles: { fillColor: [41, 37, 36] },
       });
       doc.save(
-        `telemetria_${format(new Date(), "yyyy-MM-dd")}_${timeFilter}.pdf`,
+        `telemetria_${todayISO()}_${timeFilter}.pdf`,
       );
       toast.success("PDF exportado!");
     } catch {

@@ -1,22 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { todayISO } from "./formatters";
 import {
   MOTIVOS_AJUSTE_DESPACHO,
   precisaMotivo,
   situacaoPrazo,
 } from "./prazoDespacho";
 
-const amanha = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
+const diaRelativo = (dias: number) => {
+  const [ano, mes, dia] = todayISO().split("-").map(Number);
+  return new Date(Date.UTC(ano, mes - 1, dia + dias)).toISOString().slice(0, 10);
 };
-const ontem = () => {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  // Fuso local, igual a hojeISO(): toISOString() aqui vira "hoje" local a partir das 21h em Brasília.
-  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
-};
+const amanha = () => diaRelativo(1);
+const ontem = () => diaRelativo(-1);
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("situacaoPrazo", () => {
   it("entrega sem prazo do pedido", () => {
@@ -50,6 +49,34 @@ describe("situacaoPrazo", () => {
           despacho_limite_sugerido: ontem(),
           despacho_limite: ontem(),
           despacho_limite_confirmado_em: new Date().toISOString(),
+        },
+        "nf_emitida",
+      ),
+    ).toBe("vencido");
+  });
+
+  it("as 22h em Brasilia o prazo de hoje ainda nao venceu", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-22T01:00:00Z")); // 22h de 21/12 em Brasilia
+    expect(
+      situacaoPrazo(
+        {
+          despacho_limite: "2026-12-21",
+          despacho_limite_confirmado_em: "2026-12-20T12:00:00Z",
+        },
+        "nf_emitida",
+      ),
+    ).toBe("confirmado");
+  });
+
+  it("as 22h em Brasilia o prazo de ontem ja venceu", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-22T01:00:00Z"));
+    expect(
+      situacaoPrazo(
+        {
+          despacho_limite: "2026-12-20",
+          despacho_limite_confirmado_em: "2026-12-19T12:00:00Z",
         },
         "nf_emitida",
       ),
