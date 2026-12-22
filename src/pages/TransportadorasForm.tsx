@@ -39,8 +39,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
       <TabsContent value="geral" className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-2">
-            <Label>Razão Social *</Label>
-            <Input
+            <Label htmlFor="transp-razao-social">Razão Social *</Label>
+            <Input id="transp-razao-social"
               value={form.razao_social}
               onChange={(e) =>
                 setForm({ ...form, razao_social: e.target.value })
@@ -48,8 +48,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
             />
           </div>
           <div className="grid gap-2">
-            <Label>Nome Fantasia *</Label>
-            <Input
+            <Label htmlFor="transp-nome-fantasia">Nome Fantasia *</Label>
+            <Input id="transp-nome-fantasia"
               value={form.nome_fantasia}
               onChange={(e) =>
                 setForm({ ...form, nome_fantasia: e.target.value })
@@ -59,16 +59,16 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-2">
-            <Label>CNPJ</Label>
-            <MaskedInput
+            <Label htmlFor="transp-cnpj">CNPJ</Label>
+            <MaskedInput id="transp-cnpj"
               maskType="cnpj"
               value={form.cnpj}
               onChange={(e) => setForm({ ...form, cnpj: e.target.value })}
             />
           </div>
           <div className="grid gap-2">
-            <Label>Contato Comercial</Label>
-            <Input
+            <Label htmlFor="transp-contato">Contato Comercial</Label>
+            <Input id="transp-contato"
               value={form.contato_comercial}
               onChange={(e) =>
                 setForm({ ...form, contato_comercial: e.target.value })
@@ -78,8 +78,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-2">
-            <Label>Email Comercial</Label>
-            <Input
+            <Label htmlFor="transp-email">Email Comercial</Label>
+            <Input id="transp-email"
               type="email"
               value={form.email_comercial}
               onChange={(e) =>
@@ -88,8 +88,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
             />
           </div>
           <div className="grid gap-2">
-            <Label>WhatsApp</Label>
-            <MaskedInput
+            <Label htmlFor="transp-whatsapp">WhatsApp</Label>
+            <MaskedInput id="transp-whatsapp"
               maskType="phone"
               value={form.whatsapp_operacional}
               onChange={(e) =>
@@ -99,8 +99,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
           </div>
         </div>
         <div className="grid gap-2">
-          <Label>URL Rastreamento</Label>
-          <Input
+          <Label htmlFor="transp-url-rastreamento">URL Rastreamento</Label>
+          <Input id="transp-url-rastreamento"
             value={form.url_rastreamento}
             onChange={(e) =>
               setForm({ ...form, url_rastreamento: e.target.value })
@@ -109,8 +109,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-2">
-            <Label>Nota de desempenho (0 a 100)</Label>
-            <Input
+            <Label htmlFor="transp-score">Nota de desempenho (0 a 100)</Label>
+            <Input id="transp-score"
               type="number"
               min={0}
               max={100}
@@ -125,8 +125,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
             </p>
           </div>
           <div className="grid gap-2">
-            <Label>Prazo médio (dias)</Label>
-            <Input
+            <Label htmlFor="transp-prazo-medio">Prazo médio (dias)</Label>
+            <Input id="transp-prazo-medio"
               type="number"
               min={0}
               value={form.prazo_medio_dias}
@@ -143,18 +143,20 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
         <HomologacaoField form={form} setForm={setForm} />
         <div className="flex items-center gap-2">
           <Switch
+            id="transp-api-propria"
             checked={form.api_disponivel}
             onCheckedChange={(v) => setForm({ ...form, api_disponivel: v })}
           />
-          <Label>Tem API própria de cotação</Label>
+          <Label htmlFor="transp-api-propria">Tem API própria de cotação</Label>
         </div>
         <p className="text-xs text-muted-foreground">
           Ligado, a cotação multicanal tenta a API desta transportadora;
           desligado, cai para WhatsApp ou e-mail.
         </p>
         <div className="grid gap-2">
-          <Label>Observações</Label>
+          <Label htmlFor="transp-observacoes">Observações</Label>
           <Textarea
+            id="transp-observacoes"
             value={form.observacoes}
             onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
           />
@@ -171,7 +173,7 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
       </TabsContent>
       <TabsContent value="automacao" className="space-y-4">
         <div className="grid gap-2">
-          <Label>Canal de Cotação</Label>
+          <Label htmlFor="transp-canal-cotacao">Canal de Cotação</Label>
           <Select
             value={form.non_api_config.type}
             onValueChange={(v: string) =>
@@ -184,7 +186,7 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
               })
             }
           >
-            <SelectTrigger>
+            <SelectTrigger id="transp-canal-cotacao">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -198,8 +200,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
         {form.non_api_config.type === "portal" ? (
           <>
             <div className="grid gap-2">
-              <Label>URL do Portal</Label>
-              <Input
+              <Label htmlFor="transp-portal-url">URL do Portal</Label>
+              <Input id="transp-portal-url"
                 value={form.non_api_config.portal_url}
                 onChange={(e) =>
                   setForm({
@@ -213,8 +215,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Usuário de Acesso</Label>
-              <Input
+              <Label htmlFor="transp-portal-user">Usuário de Acesso</Label>
+              <Input id="transp-portal-user"
                 value={form.non_api_config.portal_user}
                 onChange={(e) =>
                   setForm({
@@ -231,12 +233,12 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
         ) : (
           <>
             <div className="grid gap-2">
-              <Label>
+              <Label htmlFor="transp-destinatario">
                 {form.non_api_config.type === "whatsapp"
                   ? "Número WhatsApp"
                   : "E-mail de Destino"}
               </Label>
-              <Input
+              <Input id="transp-destinatario"
                 value={form.non_api_config.recipient}
                 onChange={(e) =>
                   setForm({
@@ -250,8 +252,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Template de Mensagem</Label>
-              <Textarea
+              <Label htmlFor="transp-template">Template de Mensagem</Label>
+              <Textarea id="transp-template"
                 placeholder="Olá, gostaria de cotar um frete..."
                 value={form.non_api_config.template}
                 onChange={(e) =>
@@ -286,8 +288,12 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
 
       <TabsContent value="cobertura" className="space-y-4">
         <div className="grid gap-2">
-          <Label>Estados Atendidos (UF)</Label>
-          <div className="flex flex-wrap gap-2 p-2 border rounded-md max-h-32 overflow-y-auto">
+          <Label id="transp-estados-label">Estados Atendidos (UF)</Label>
+          <div
+            role="group"
+            aria-labelledby="transp-estados-label"
+            className="flex flex-wrap gap-2 p-2 border rounded-md max-h-32 overflow-y-auto"
+          >
             {UFS.map((uf) => (
               <div
                 key={uf}
@@ -313,8 +319,8 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
           </div>
         </div>
         <div className="grid gap-2">
-          <Label>Cidades Específicas (Opcional)</Label>
-          <Textarea
+          <Label htmlFor="transp-cidades">Cidades Específicas (Opcional)</Label>
+          <Textarea id="transp-cidades"
             placeholder="Ex: São Paulo, Rio de Janeiro, Curitiba..."
             value={form.coverage_details.cities.join(", ")}
             onChange={(e) =>

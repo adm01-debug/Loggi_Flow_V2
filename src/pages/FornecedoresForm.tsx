@@ -21,16 +21,16 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
   return (
     <div className="grid gap-4 py-4">
       <div className="grid gap-2">
-        <Label>Razão Social *</Label>
-        <Input
+        <Label htmlFor="forn-razao-social">Razão Social *</Label>
+        <Input id="forn-razao-social"
           value={form.razao_social}
           onChange={(e) => setForm({ ...form, razao_social: e.target.value })}
         />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label>Nome Fantasia</Label>
-          <Input
+          <Label htmlFor="forn-nome-fantasia">Nome Fantasia</Label>
+          <Input id="forn-nome-fantasia"
             value={form.nome_fantasia}
             onChange={(e) =>
               setForm({ ...form, nome_fantasia: e.target.value })
@@ -38,8 +38,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
           />
         </div>
         <div className="grid gap-2">
-          <Label>CNPJ</Label>
-          <Input
+          <Label htmlFor="forn-cnpj">CNPJ</Label>
+          <Input id="forn-cnpj"
             inputMode="numeric"
             autoComplete="off"
             value={form.cnpj}
@@ -48,8 +48,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
         </div>
       </div>
       <div className="grid gap-2">
-        <Label>Endereço *</Label>
-        <Textarea
+        <Label htmlFor="forn-endereco">Endereço *</Label>
+        <Textarea id="forn-endereco"
           value={form.endereco_completo}
           onChange={(e) =>
             setForm({ ...form, endereco_completo: e.target.value })
@@ -58,19 +58,19 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
       </div>
       <div className="grid grid-cols-3 gap-4">
         <div className="grid gap-2">
-          <Label>Cidade</Label>
-          <Input
+          <Label htmlFor="forn-cidade">Cidade</Label>
+          <Input id="forn-cidade"
             value={form.cidade}
             onChange={(e) => setForm({ ...form, cidade: e.target.value })}
           />
         </div>
         <div className="grid gap-2">
-          <Label>UF</Label>
+          <Label htmlFor="forn-uf">UF</Label>
           <Select
             value={form.estado}
             onValueChange={(v) => setForm({ ...form, estado: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="forn-uf">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -83,8 +83,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label>CEP</Label>
-          <Input
+          <Label htmlFor="forn-cep">CEP</Label>
+          <Input id="forn-cep"
             inputMode="numeric"
             autoComplete="postal-code"
             value={form.cep}
@@ -96,8 +96,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
         <p className="text-sm font-medium mb-3">Contato</p>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label>Nome</Label>
-            <Input
+            <Label htmlFor="forn-contato-nome">Nome</Label>
+            <Input id="forn-contato-nome"
               value={form.contato_nome}
               onChange={(e) =>
                 setForm({ ...form, contato_nome: e.target.value })
@@ -106,8 +106,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label>Email</Label>
-              <Input
+              <Label htmlFor="forn-contato-email">Email</Label>
+              <Input id="forn-contato-email"
                 type="email"
                 value={form.contato_email}
                 onChange={(e) =>
@@ -116,8 +116,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Telefone</Label>
-              <Input
+              <Label htmlFor="forn-contato-telefone">Telefone</Label>
+              <Input id="forn-contato-telefone"
                 inputMode="tel"
                 autoComplete="tel"
                 value={form.contato_telefone}
