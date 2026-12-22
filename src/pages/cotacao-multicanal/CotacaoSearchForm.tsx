@@ -145,8 +145,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
             </div>
             <div className="grid grid-cols-1 gap-3">
               <div>
-                <Label>CEP</Label>
-                <Input
+                <Label htmlFor="cotacao-search-form-cep">CEP</Label>
+                <Input id="cotacao-search-form-cep"
                   value={origemCep}
                   onChange={(e) => setOrigemCep(e.target.value)}
                   placeholder="00000-000"
@@ -163,8 +163,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
                   />
                 </div>
                 <div>
-                  <Label>Cidade (opcional)</Label>
-                  <Input
+                  <Label htmlFor="cotacao-search-form-cidade-opcional">Cidade (opcional)</Label>
+                  <Input id="cotacao-search-form-cidade-opcional"
                     value={origemCidade}
                     onChange={(e) => setOrigemCidade(e.target.value)}
                     placeholder="Ex: São Paulo"
@@ -179,8 +179,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
             </div>
             <div className="grid grid-cols-1 gap-3">
               <div>
-                <Label>CEP</Label>
-                <Input
+                <Label htmlFor="cotacao-search-form-cep-2">CEP</Label>
+                <Input id="cotacao-search-form-cep-2"
                   value={destinoCep}
                   onChange={(e) => setDestinoCep(e.target.value)}
                   placeholder="00000-000"
@@ -197,8 +197,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
                   />
                 </div>
                 <div>
-                  <Label>Cidade (opcional)</Label>
-                  <Input
+                  <Label htmlFor="cotacao-search-form-cidade-opcional-2">Cidade (opcional)</Label>
+                  <Input id="cotacao-search-form-cidade-opcional-2"
                     value={destinoCidade}
                     onChange={(e) => setDestinoCidade(e.target.value)}
                     placeholder="Ex: Recife"
@@ -210,8 +210,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <Label>Peso (kg)</Label>
-            <Input
+            <Label htmlFor="cotacao-search-form-peso-kg">Peso (kg)</Label>
+            <Input id="cotacao-search-form-peso-kg"
               type="number"
               value={pesoKg}
               onChange={(e) => setPesoKg(e.target.value)}
@@ -219,8 +219,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
             />
           </div>
           <div>
-            <Label>Volumes</Label>
-            <Input
+            <Label htmlFor="cotacao-search-form-volumes">Volumes</Label>
+            <Input id="cotacao-search-form-volumes"
               type="number"
               value={volumes}
               onChange={(e) => setVolumes(e.target.value)}
@@ -228,8 +228,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
             />
           </div>
           <div>
-            <Label>Valor Mercadoria (R$)</Label>
-            <Input
+            <Label htmlFor="cotacao-search-form-valor-mercadoria-r">Valor Mercadoria (R$)</Label>
+            <Input id="cotacao-search-form-valor-mercadoria-r"
               type="number"
               value={valorMercadoria}
               onChange={(e) => setValorMercadoria(e.target.value)}
@@ -244,8 +244,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label>CPF/CNPJ do destinatário</Label>
-              <Input
+              <Label htmlFor="cotacao-search-form-cpf-cnpj-do-destinatario">CPF/CNPJ do destinatário</Label>
+              <Input id="cotacao-search-form-cpf-cnpj-do-destinatario"
                 inputMode="numeric"
                 value={destinatarioDoc}
                 onChange={(e) => setDestinatarioDoc(e.target.value)}
@@ -253,9 +253,9 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               />
             </div>
             <div>
-              <Label>Tipo de frete</Label>
+              <Label htmlFor="cotacao-search-form-tipo-de-frete">Tipo de frete</Label>
               <Select value={tipoFrete} onValueChange={setTipoFrete}>
-                <SelectTrigger>
+                <SelectTrigger id="cotacao-search-form-tipo-de-frete">
                   <SelectValue placeholder="CIF" />
                 </SelectTrigger>
                 <SelectContent>
@@ -270,9 +270,9 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               </Select>
             </div>
             <div>
-              <Label>Modal</Label>
+              <Label htmlFor="cotacao-search-form-modal">Modal</Label>
               <Select value={modal} onValueChange={setModal}>
-                <SelectTrigger>
+                <SelectTrigger id="cotacao-search-form-modal">
                   <SelectValue placeholder="Rodoviário" />
                 </SelectTrigger>
                 <SelectContent>
@@ -284,8 +284,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Comprimento (cm)</Label>
-              <Input
+              <Label htmlFor="cotacao-search-form-comprimento-cm">Comprimento (cm)</Label>
+              <Input id="cotacao-search-form-comprimento-cm"
                 type="number"
                 value={medidasCm.comprimento}
                 onChange={(e) => setMedidaCm("comprimento", e.target.value)}
@@ -293,8 +293,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               />
             </div>
             <div>
-              <Label>Largura (cm)</Label>
-              <Input
+              <Label htmlFor="cotacao-search-form-largura-cm">Largura (cm)</Label>
+              <Input id="cotacao-search-form-largura-cm"
                 type="number"
                 value={medidasCm.largura}
                 onChange={(e) => setMedidaCm("largura", e.target.value)}
@@ -302,8 +302,8 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               />
             </div>
             <div>
-              <Label>Altura (cm)</Label>
-              <Input
+              <Label htmlFor="cotacao-search-form-altura-cm">Altura (cm)</Label>
+              <Input id="cotacao-search-form-altura-cm"
                 type="number"
                 value={medidasCm.altura}
                 onChange={(e) => setMedidaCm("altura", e.target.value)}

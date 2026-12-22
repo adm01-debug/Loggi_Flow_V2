@@ -3,7 +3,6 @@ import { Loader2, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 
 /**
@@ -87,8 +86,8 @@ export function RTECoberturaCliente({
   const etiqueta = etiquetaDaCobertura(atende);
 
   return (
-    <div className="grid gap-2">
-      <Label>Cobertura Rodonaves</Label>
+    <div className="grid gap-2" role="group" aria-labelledby="rte-cobertura-rotulo">
+      <span id="rte-cobertura-rotulo" className="text-sm font-medium leading-none">Cobertura Rodonaves</span>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline" className={etiqueta.cor} data-testid="badge-cobertura-rte">
           {etiqueta.texto}

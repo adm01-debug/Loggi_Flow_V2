@@ -84,8 +84,8 @@ export function RTEHistoricoRastreio() {
     <div className="space-y-4">
       <div className="grid grid-cols-[1fr_auto] gap-3 items-end">
         <div>
-          <Label>NF-e</Label>
-          <Input
+          <Label htmlFor="rte-historico-nf-e">NF-e</Label>
+          <Input id="rte-historico-nf-e"
             value={nf}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               setNf(e.target.value)

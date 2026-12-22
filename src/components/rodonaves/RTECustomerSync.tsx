@@ -118,8 +118,8 @@ export function RTECustomerSync({
           <div className="space-y-4 py-2">
             <div className="flex gap-2">
               <div className="flex-1">
-                <Label>CNPJ</Label>
-                <Input
+                <Label htmlFor="rte-sync-clientes-cnpj">CNPJ</Label>
+                <Input id="rte-sync-clientes-cnpj"
                   value={searchCnpj}
                   onChange={(e) => setSearchCnpj(e.target.value)}
                   placeholder="00.000.000/0000-00"
