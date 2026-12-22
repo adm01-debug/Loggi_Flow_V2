@@ -96,9 +96,6 @@ export const useScheduledReports = () => {
         { action: "create", reportData },
         { headers: authHeaders },
       );
-      if (error) {
-        throw new Error(await mensagemDoErro(error, "Erro ao criar relatório"));
-      }
       return data;
     },
     onSuccess: () => {
@@ -124,11 +121,6 @@ export const useScheduledReports = () => {
         },
         { headers: authHeaders },
       );
-      if (error) {
-        throw new Error(
-          await mensagemDoErro(error, "Erro ao atualizar relatório"),
-        );
-      }
       return data;
     },
     onSuccess: () => {

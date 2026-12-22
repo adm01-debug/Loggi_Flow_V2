@@ -37,11 +37,6 @@ async function sendRuleEmail(
       `<p>A regra <strong>${rule.name}</strong> foi acionada para ` +
       `${rule.entity_type} <code>${entityId}</code>.</p>`,
   });
-  if (error) {
-    throw new Error(
-      `regra "${rule.name}": envio de e-mail falhou — ${error.message}`,
-    );
-  }
 }
 
 /**

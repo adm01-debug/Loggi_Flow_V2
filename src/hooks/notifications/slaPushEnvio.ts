@@ -31,10 +31,6 @@ export async function enviarAlertaSLAPush(params: {
       url: "/sla-dashboard",
       data: { tag: params.tag, origem: "sla" },
     });
-    if (error) {
-      console.warn("[sla-push] push-send recusou:", error.message);
-      return false;
-    }
     return typeof data?.sent === "number" && data.sent > 0;
   } catch (erro) {
     console.warn("[sla-push] falha inesperada:", erro);
