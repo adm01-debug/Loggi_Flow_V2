@@ -305,15 +305,16 @@ export const useCostAlerts = () => {
       const resumo = quantidade === 1 ? "1 notificação marcada como lida" : `${quantidade} notificações marcadas como lidas`;
       toast.success(resumo);
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações de custo como lidas")),
-});
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar como lidas")),
+  });
 
   // Generate notification for an alert
   const generateNotification = useMutation({
     mutationFn: async (result: CostCheckResult) => {
       if (result.status === "ok") return null;
 
-      let tipoNotificacao: "warning" | "critical" | "exceeded" = "warning", mensagem: string;
+      let tipoNotificacao: "warning" | "critical" | "exceeded" = "warning";
+      let mensagem: string;
 
       const nome = (() => {
         if (result.alerta.tipo === "transportadora")
@@ -349,21 +350,12 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data;
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações de custo como lidas")),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar a notificação")),
   });
   return {
-    alertas,
-    notificacoes,
-    transportadoras,
-    costCheckResults,
-    isLoadingAlertas,
-    isErrorAlertas,
-    checkCosts,
-    createAlerta,
-    updateAlerta,
-    deleteAlerta,
-    markAsRead,
-    markAllAsRead,
-    generateNotification,
+    alertas, notificacoes, transportadoras, costCheckResults,
+    isLoadingAlertas, isErrorAlertas,
+    checkCosts, createAlerta, updateAlerta, deleteAlerta,
+    markAsRead, markAllAsRead, generateNotification,
   };
 };

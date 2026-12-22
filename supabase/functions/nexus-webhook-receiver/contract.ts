@@ -55,6 +55,13 @@ export type GenericoInput = z.infer<typeof eventoGenerico>;
 export type Input = EvolutionInput | GenericoInput;
 
 /**
+ * Schema do corpo para o OpenAPI (`scripts/contracts/gen-openapi.mjs`): os dois
+ * ramos que o `superRefine` de `v1` escolhe. O `v1` e um objeto frouxo com
+ * `transform`, que `z.toJSONSchema` nao consegue descrever.
+ */
+export const v1OpenAPI = z.union([eventoEvolution, eventoGenerico]);
+
+/**
  * Escolhe o ramo antes de validar: `z.union` engoliria o caminho do erro e
  * devolveria so `invalid_union`.
  */

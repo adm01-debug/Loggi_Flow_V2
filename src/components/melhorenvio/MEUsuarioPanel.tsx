@@ -158,8 +158,8 @@ export function MEUsuarioPanel() {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Valor (R$)</Label>
-              <Input type="number" min="1" step="0.01" placeholder="50.00" value={balanceAmount} onChange={(e) => setBalanceAmount(e.target.value)} />
+              <Label htmlFor="m-e-usuario-panel-valor-r">Valor (R$)</Label>
+              <Input id="m-e-usuario-panel-valor-r" type="number" min="1" step="0.01" placeholder="50.00" value={balanceAmount} onChange={(e) => setBalanceAmount(e.target.value)} />
               <p className="text-xs text-muted-foreground mt-1">O valor será adicionado à sua carteira Melhor Envio via gateway de pagamento.</p>
             </div>
           </div>

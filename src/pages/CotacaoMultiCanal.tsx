@@ -1438,11 +1438,11 @@ export default function CotacaoMultiCanal() {
 
       <div className="flex flex-col md:flex-row gap-4 mb-4">
         <div className="flex-1 space-y-1">
-          <Label className="text-xs font-black uppercase mb-1.5 block text-muted-foreground">
+          <Label htmlFor="cotacao-multi-canal-estrategia-nexus-priorizacao">
             Estratégia Nexus (Priorização)
           </Label>
           <Select value={nexusStrategy} onValueChange={setNexusStrategy}>
-            <SelectTrigger className="h-10 border-primary/20 bg-primary/5">
+            <SelectTrigger id="cotacao-multi-canal-estrategia-nexus-priorizacao" className="h-10 border-primary/20 bg-primary/5">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1694,12 +1694,12 @@ export default function CotacaoMultiCanal() {
                 <>
                   {conexoesWhatsapp.length > 1 ? (
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Conexão usada no envio</Label>
+                      <Label htmlFor="cotacao-multi-canal-conexao-usada-no-envio">Conexão usada no envio</Label>
                       <Select
                         value={conexaoEscolhida}
                         onValueChange={setInstanciaWhatsapp}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="cotacao-multi-canal-conexao-usada-no-envio">
                           <SelectValue placeholder="Escolha a conexão" />
                         </SelectTrigger>
                         <SelectContent>
@@ -2061,8 +2061,8 @@ export default function CotacaoMultiCanal() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Valor do Frete (R$)</Label>
-              <Input
+              <Label htmlFor="cotacao-multi-canal-valor-do-frete-r">Valor do Frete (R$)</Label>
+              <Input id="cotacao-multi-canal-valor-do-frete-r"
                 type="number"
                 value={manualValor}
                 onChange={(e) => setManualValor(e.target.value)}
@@ -2070,8 +2070,8 @@ export default function CotacaoMultiCanal() {
               />
             </div>
             <div>
-              <Label>Prazo (dias)</Label>
-              <Input
+              <Label htmlFor="cotacao-multi-canal-prazo-dias">Prazo (dias)</Label>
+              <Input id="cotacao-multi-canal-prazo-dias"
                 type="number"
                 value={manualPrazo}
                 onChange={(e) => setManualPrazo(e.target.value)}
@@ -2079,8 +2079,8 @@ export default function CotacaoMultiCanal() {
               />
             </div>
             <div>
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="cotacao-multi-canal-observacoes">Observações</Label>
+              <Textarea id="cotacao-multi-canal-observacoes"
                 value={manualObs}
                 onChange={(e) => setManualObs(e.target.value)}
                 placeholder="Notas..."

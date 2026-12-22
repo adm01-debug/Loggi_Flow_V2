@@ -300,8 +300,8 @@ export default function AprovacaoResetSenha() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Motivo da Rejeição</Label>
-              <Textarea
+              <Label htmlFor="aprovacao-reset-senha-motivo-da-rejeicao">Motivo da Rejeição</Label>
+              <Textarea id="aprovacao-reset-senha-motivo-da-rejeicao"
                 placeholder="Descreva o motivo da rejeição..."
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
