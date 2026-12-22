@@ -41,6 +41,15 @@ import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
 import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import {
+  ariaDoCampoInvalido,
+  coletaSchema,
+  validateForm,
+  mensagemDeValidacao,
+  type ErroDeValidacao,
+} from "@/lib/validations";
 
 type ColetaInsert = Database["public"]["Tables"]["coletas"]["Insert"];
 type ColetaUpdate = Database["public"]["Tables"]["coletas"]["Update"];
@@ -89,6 +98,16 @@ export function PickupDialog({
   const [transportadoras, setTransportadoras] = useState<Transportadora[]>([]);
   const [isReverse, setIsReverse] = useState(pickup?.is_reverse || false);
   const [isUrgent, setIsUrgent] = useState(pickup?.is_urgent || false);
+  // `coletaSchema` (src/lib/validations.ts) existia sem consumidor: so o
+  // `required` do HTML barrava algo, e endereco curto ou coleta sem
+  // transportadora quando o tipo e "transportadora" entravam no banco.
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
+  const [camposInvalidos, setCamposInvalidos] = useState<
+    Record<string, string>
+  >({});
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
 
   const {
     register,
@@ -207,7 +226,29 @@ export function PickupDialog({
     if (trans) setTransportadoras(trans);
   };
 
+  const conferirColeta = (values: Partial<Pickup>) => {
+    const conferido = validateForm(coletaSchema, {
+      fornecedor_id: values.fornecedor_id || undefined,
+      endereco_coleta: values.endereco_coleta,
+      tipo_coleta: values.tipo_coleta,
+      transportadora_id: values.transportadora_id || undefined,
+      observacoes: values.observacoes || undefined,
+    });
+    if (conferido.success) {
+      setErroValidacao(null);
+      setCamposInvalidos({});
+      return true;
+    }
+    setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+    setCamposInvalidos(conferido.errors);
+    if (!focarPrimeiraFalha(document.getElementById("form-coleta"))) {
+      document.querySelector<HTMLElement>("#form-coleta input")?.focus();
+    }
+    return false;
+  };
+
   const onSubmit = async (values: Partial<Pickup>) => {
+    if (!conferirColeta(values)) return;
     setLoading(true);
     try {
       // O corpo da escrita sai de uma lista explicita das colunas que esta tela
@@ -369,7 +410,15 @@ export function PickupDialog({
           />
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+        <form
+          id="form-coleta"
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-8"
+        >
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar a coleta"
+          />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
               <Label
@@ -455,6 +504,7 @@ export function PickupDialog({
               <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
               <Input
                 id="endereco_coleta"
+                {...ariaDoCampoInvalido(camposInvalidos, "endereco_coleta")}
                 {...register("endereco_coleta", { required: true })}
                 placeholder="Rua, Número, Bairro, Cidade - UF"
                 className="h-14 pl-12 rounded-2xl bg-white/5 border-white/10 italic"

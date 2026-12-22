@@ -1,6 +1,11 @@
 /* eslint-disable max-lines */
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactElement } from "react";
 import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 
@@ -89,11 +94,11 @@ import { PickupDetailsDialog } from "./PickupDetailsDialog";
 const pickup: Coleta = {
   id: "11111111-1111-1111-1111-111111111111",
   numero_coleta: "COL-99",
-  fornecedor_id: "f1",
+  fornecedor_id: "11111111-1111-4111-8111-111111111111",
   endereco_coleta: "Rua das Coletas, 100 - Centro, Sao Paulo - SP",
   contato_coleta: null,
   tipo_coleta: "transportadora",
-  transportadora_id: "t1",
+  transportadora_id: "33333333-3333-4333-8333-333333333333",
   data_prevista_coleta: "2026-12-10T00:00:00.000Z",
   data_efetiva_coleta: "2026-12-01T10:00:00.000Z",
   qtd_volumes: 3,
