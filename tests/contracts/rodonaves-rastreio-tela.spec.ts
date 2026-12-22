@@ -41,7 +41,8 @@ describe("tela de rastreio unitario", () => {
   });
 
   it("o hook envia os parametros do rastreio e dos passos", () => {
-    expect(hook).toContain("invokeRodonaves('track', params)");
+    expect(hook).toContain('invokeEdge("rodonaves-api"');
+    expect(hook).toContain('action: "track"');
     expect(hook).toContain("'tracking-steps'");
   });
 
