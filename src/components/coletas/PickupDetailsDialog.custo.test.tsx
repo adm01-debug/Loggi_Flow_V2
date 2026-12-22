@@ -154,7 +154,7 @@ describe("PickupDetailsDialog — lançar custo real", () => {
       ["version", 5],
     ]);
     expect(mocks.toast.success).toHaveBeenCalledWith(
-      "Custo real salvo: R$ 1234.57",
+      "Custo real salvo: R$\u00a01.234,57",
     );
   });
 

@@ -187,7 +187,7 @@ describe("NormalizationMapping", () => {
     });
     clicarTestar();
 
-    expect(await screen.findByText("R$ 150.50")).toBeInTheDocument();
+    expect(await screen.findByText("R$ 150,50")).toBeInTheDocument();
     expect(screen.getByText("3 dias")).toBeInTheDocument();
     expect(invokeMock).not.toHaveBeenCalled();
     expect(toastSuccess).toHaveBeenCalledWith("Teste concluído!");
@@ -221,7 +221,7 @@ describe("NormalizationMapping", () => {
     });
     clicarTestar();
 
-    expect(await screen.findByText("R$ 99.90")).toBeInTheDocument();
+    expect(await screen.findByText("R$ 99,90")).toBeInTheDocument();
     expect(screen.getByText("5 dias")).toBeInTheDocument();
     expect(invokeMock).toHaveBeenCalledWith("normalize-freight-response", {
       body: { text: "texto livre", transportadora_id: CARRIER_ID },

@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { DataExporter } from '@/components/common/DataExporter';
 import { Clock, DollarSign, ShoppingCart } from 'lucide-react';
 import type { MEQuotationResult } from './types';
+import { formatCurrency } from '@/lib/formatters';
 
 interface MEQuoteResultsProps {
   results: MEQuotationResult[];
@@ -19,9 +20,9 @@ export function MEQuoteResults({ results, onClearHistory, onOpenCartDialog }: ME
 
   const exportData = results.map(r => ({
     name: `${r.company?.name || ''} - ${r.name}`,
-    price: `R$ ${parseFloat(r.custom_price || r.price || '0').toFixed(2)}`,
+    price: formatCurrency(parseFloat(r.custom_price || r.price || '0')),
     delivery_time: r.delivery_time || '-',
-    discount: r.discount ? `R$ ${r.discount}` : '-',
+    discount: r.discount ? formatCurrency(parseFloat(r.discount)) : '-',
   }));
 
   return (
@@ -55,7 +56,7 @@ export function MEQuoteResults({ results, onClearHistory, onOpenCartDialog }: ME
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-muted-foreground">Preço:</span>
-                    <span className="ml-1 font-bold text-primary">R$ {price.toFixed(2)}</span>
+                    <span className="ml-1 font-bold text-primary">{formatCurrency(price)}</span>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Prazo:</span>
@@ -64,7 +65,7 @@ export function MEQuoteResults({ results, onClearHistory, onOpenCartDialog }: ME
                   {r.discount && (
                     <div className="col-span-2">
                       <span className="text-muted-foreground">Desconto:</span>
-                      <span className="ml-1 text-accent-foreground">R$ {r.discount}</span>
+                      <span className="ml-1 text-accent-foreground">{formatCurrency(parseFloat(r.discount))}</span>
                     </div>
                   )}
                 </div>

@@ -28,7 +28,7 @@ describe("NegotiationAssistant — botoes com acao real", () => {
 
     expect(onNegotiate).toHaveBeenCalledTimes(1);
     const mensagem = onNegotiate.mock.calls[0][0] as string;
-    expect(mensagem).toContain("100.00");
+    expect(mensagem).toContain("100,00");
     expect(mensagem).toContain("17%");
   });
 

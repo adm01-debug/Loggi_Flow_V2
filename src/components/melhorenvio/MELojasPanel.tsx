@@ -12,7 +12,7 @@ import { TableSkeleton } from '@/components/ui/skeletons';
 import { EmptyState } from '@/components/common/EmptyState';
 import { MEErrorState } from './MEErrorState';
 import { MECepAutoFill } from './MECepAutoFill';
-import { formatCNPJ } from '@/lib/validations';
+import { maskCNPJ } from '@/lib/formatters';
 import type { MEStore, MEAddress } from './types';
 
 interface StorePhone {
@@ -149,7 +149,7 @@ export function MELojasPanel() {
           <DialogHeader><DialogTitle>Cadastrar Nova Loja</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div><Label>Nome *</Label><Input value={newStore.name} onChange={(e) => setNewStore({ ...newStore, name: e.target.value })} /></div>
-            <div><Label>CNPJ / CPF</Label><Input value={newStore.document} onChange={(e) => setNewStore({ ...newStore, document: formatCNPJ(e.target.value) })} placeholder="00.000.000/0000-00" /></div>
+            <div><Label>CNPJ / CPF</Label><Input value={newStore.document} onChange={(e) => setNewStore({ ...newStore, document: maskCNPJ(e.target.value) })} placeholder="00.000.000/0000-00" /></div>
             <div><Label>Email</Label><Input type="email" value={newStore.email} onChange={(e) => setNewStore({ ...newStore, email: e.target.value })} /></div>
             <div><Label>Descrição</Label><Input value={newStore.description} onChange={(e) => setNewStore({ ...newStore, description: e.target.value })} /></div>
           </div>

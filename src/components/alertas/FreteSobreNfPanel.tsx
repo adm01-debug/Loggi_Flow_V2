@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { todayISO } from "@/lib/formatters";
+import { formatCurrency, todayISO } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,12 +9,6 @@ import { Link } from "react-router-dom";
 import { useFreteSobreNf } from "@/hooks/logistics/useFreteSobreNf";
 import { agruparFreteSobreNfPorMes, type TipoFrete } from "@/lib/freteSobreNf";
 import { exportToPDF } from "@/lib/exportUtils";
-
-const brl = (v: number) =>
-  `R$ ${v.toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
 
 const TIPOS: Array<{ chave: TipoFrete; rotulo: string }> = [
   { chave: "cif", rotulo: "CIF" },
@@ -120,8 +114,8 @@ export function FreteSobreNfPanel() {
                     {a.numero_entrega}
                   </Link>
                   <p className="text-xs text-muted-foreground">
-                    {a.cliente_nome} · frete {brl(a.valor_frete)} sobre NF{" "}
-                    {brl(a.valor_nf)}
+                    {a.cliente_nome} · frete {formatCurrency(a.valor_frete)} sobre NF{" "}
+                    {formatCurrency(a.valor_nf)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

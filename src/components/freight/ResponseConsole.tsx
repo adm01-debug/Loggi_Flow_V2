@@ -16,6 +16,7 @@ import {
   useResponseConsole,
   type RawResponse,
 } from "@/hooks/freight/useResponseConsole";
+import { formatCurrency } from "@/lib/formatters";
 
 export function ResponseConsole() {
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
@@ -88,8 +89,8 @@ export function ResponseConsole() {
                       {res.processed ? (
                         <div className="flex gap-2">
                           <div className="flex items-center gap-1 text-[10px] font-black text-success">
-                            <CheckCircle2 className="w-3 h-3" /> R${" "}
-                            {res.extracted_data?.price?.toFixed(2) || "—"}
+                            <CheckCircle2 className="w-3 h-3" />{" "}
+                            {res.extracted_data?.price ? formatCurrency(res.extracted_data.price) : "—"}
                           </div>
                           <div className="flex items-center gap-1 text-[10px] font-black text-success">
                             <CheckCircle2 className="w-3 h-3" />{" "}

@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Clock, Star, Award } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { CotacaoMulticanal } from '@/hooks';
+import { formatCurrency } from "@/lib/formatters";
 
 function CanalBadge({ canal }: { canal: string }) {
   switch (canal) {
@@ -54,7 +55,7 @@ export function TrechoComparativo({ trechoGroups, onSelect }: TrechoComparativoP
                       {i === 0 && <Badge className="bg-success text-xs">Melhor</Badge>}
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold">R$ {c.valor_cotado?.toFixed(2)}</span>
+                      <span className="text-lg font-bold">{formatCurrency(c.valor_cotado)}</span>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Clock className="w-3 h-3" />{c.prazo_dias || '?'}d
                       </div>

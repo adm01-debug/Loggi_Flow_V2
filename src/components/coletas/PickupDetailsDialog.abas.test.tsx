@@ -220,8 +220,8 @@ describe("PickupDetailsDialog — abas", () => {
     expect(
       await screen.findByText("Gestão Financeira_Node"),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("R$ 55.50").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("R$ 40.00")).toBeInTheDocument();
+    expect(screen.getAllByText("R$ 55,50").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("R$ 40,00")).toBeInTheDocument();
   });
 
   it("aba de custos sem valores mostra traço e placeholder zerado", async () => {

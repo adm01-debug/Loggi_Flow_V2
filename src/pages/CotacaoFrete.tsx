@@ -128,9 +128,9 @@ export default function CotacaoFrete() {
   // Export data for results
   const exportData = flow.quotationResults.map((r) => ({
     transportadora: r.transportadora_nome,
-    valor_total: `R$ ${r.valor_total?.toFixed(2)}`,
-    preco_kg: `R$ ${r.preco_por_kg?.toFixed(2)}`,
-    taxa_fixa: `R$ ${r.taxa_fixa?.toFixed(2)}`,
+    valor_total: formatCurrency(r.valor_total),
+    preco_kg: formatCurrency(r.preco_por_kg),
+    taxa_fixa: formatCurrency(r.taxa_fixa),
     prazo_dias: r.prazo_dias,
     melhor_preco: r.melhor_preco ? "Sim" : "",
     melhor_prazo: r.melhor_prazo ? "Sim" : "",

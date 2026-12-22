@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  maskCEP,
+  maskCNPJ,
+  maskCPF,
+  maskCPFCNPJ,
+  maskPhone,
+} from "./formatters";
+import {
   clienteSchema,
   coletaSchema,
   entregaSchema,
-  formatCEP,
-  formatCNPJ,
-  formatCPF,
-  formatCPFCNPJ,
-  formatPhone,
   fornecedorSchema,
   freteInternoSchema,
   isValidEmail,
@@ -123,27 +125,27 @@ const pares = (tabela: string): Caso[] =>
 const MASCARAS: [string, (v: string) => string, string][] = [
   [
     "CNPJ",
-    formatCNPJ,
+    maskCNPJ,
     "12|12;123|12.3;12345|12.345;123456|12.345.6;12345678|12.345.678;" +
       "123456789|12.345.678/9;123456789012|12.345.678/9012;" +
       "12345678901234|12.345.678/9012-34;1234567890123456|12.345.678/9012-34",
   ],
   [
     "CPF",
-    formatCPF,
+    maskCPF,
     "123|123;1234|123.4;123456|123.456;1234567|123.456.7;" +
       "123456789|123.456.789;12345678901|123.456.789-01;" +
       "123456789012345|123.456.789-01",
   ],
   [
     "telefone",
-    formatPhone,
+    maskPhone,
     "1|(1;11|(11;119|(11) 9;119876|(11) 9876;1133334444|(11) 3333-4444;" +
       "11987654321|(11) 98765-4321;119876543210000|(11) 98765-4321",
   ],
   [
     "CEP",
-    formatCEP,
+    maskCEP,
     "013|013;01310|01310;013109|01310-9;01310930|01310-930;" +
       "013109301234|01310-930",
   ],
@@ -168,11 +170,11 @@ describe.each(MASCARAS)(
 );
 
 // Campo unico na tela: a escolha da mascara sai do tamanho digitado.
-it("formatCPFCNPJ usa CPF ate 11 digitos e CNPJ acima disso", () => {
-  expect(formatCPFCNPJ("12345678901")).toBe("123.456.789-01");
-  expect(formatCPFCNPJ("123456789012")).toBe("12.345.678/9012");
-  expect(formatCPFCNPJ(CNPJ_MASCARA)).toBe(CNPJ_MASCARA);
-  expect(formatCPFCNPJ("")).toBe("");
+it("maskCPFCNPJ usa CPF ate 11 digitos e CNPJ acima disso", () => {
+  expect(maskCPFCNPJ("12345678901")).toBe("123.456.789-01");
+  expect(maskCPFCNPJ("123456789012")).toBe("12.345.678/9012");
+  expect(maskCPFCNPJ(CNPJ_MASCARA)).toBe(CNPJ_MASCARA);
+  expect(maskCPFCNPJ("")).toBe("");
 });
 
 it("isValidPhone aceita 10 e 11 digitos e recusa 9 e 12", () => {

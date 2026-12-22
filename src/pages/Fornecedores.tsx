@@ -1,4 +1,5 @@
 /* eslint-disable max-lines */
+import { formatCNPJ } from "@/lib/formatters";
 import { FormFields } from "./FornecedoresForm";
 import { emptyForm } from "./FornecedoresForm.schema";
 import { useMemo, useState } from "react";
@@ -463,12 +464,6 @@ export default function Fornecedores() {
     pend: lista.filter((f) => (f.coletas_pendentes || 0) > 0).length,
     tot: lista.reduce((a, f) => a + (f.total_coletas || 0), 0),
   };
-  const fmtCNPJ = (c: string) => {
-    const n = c.replace(/\D/g, "");
-    return n.length === 14
-      ? n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5")
-      : c;
-  };
 
   if (error)
     return (
@@ -699,7 +694,7 @@ export default function Fornecedores() {
                   {f.cnpj && (
                     <div className="flex items-center gap-2">
                       <FileText className="w-4 h-4 text-muted-foreground" />
-                      <span className="font-mono">{fmtCNPJ(f.cnpj)}</span>
+                      <span className="font-mono">{formatCNPJ(f.cnpj)}</span>
                     </div>
                   )}
                   {f.contato_nome && (
@@ -884,7 +879,7 @@ export default function Fornecedores() {
               <p className="text-lg font-semibold">
                 {sel.nome_fantasia || sel.razao_social}
               </p>
-              {sel.cnpj && <p className="font-mono">{fmtCNPJ(sel.cnpj)}</p>}
+              {sel.cnpj && <p className="font-mono">{formatCNPJ(sel.cnpj)}</p>}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="text-muted-foreground">Endereço</p>

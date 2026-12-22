@@ -143,7 +143,7 @@ describe("FreightTableManager", () => {
     const precos = screen
       .getAllByText(/\/kg$/)
       .map((n) => n.textContent?.trim());
-    expect(precos[0]).toContain("9.90");
+    expect(precos[0]).toContain("9,90");
   });
 
   it("busca filtra a lista e resetar filtros devolve tudo", () => {

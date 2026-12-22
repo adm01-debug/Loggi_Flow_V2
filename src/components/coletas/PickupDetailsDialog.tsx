@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { ColetaStatus } from "./types";
 import { toast } from "sonner";
 import { buildZappConversaUrl } from "@/lib/zappWeb";
+import { formatCurrency } from "@/lib/formatters";
 import {
   Dialog,
   DialogContent,
@@ -241,7 +242,7 @@ export function PickupDetailsDialog({
     toast.success(
       emReais === null
         ? "Custo real apagado: a ficha volta a mostrar o estimado."
-        : `Custo real salvo: R$ ${emReais.toFixed(2)}`,
+        : `Custo real salvo: ${formatCurrency(emReais)}`,
     );
     await onStatusUpdate();
   };
@@ -784,7 +785,7 @@ export function PickupDetailsDialog({
                         </p>
                         <p className="text-3xl font-black italic tracking-tighter text-white">
                           {custoExibido != null
-                            ? `R$ ${custoExibido.toFixed(2)}`
+                            ? formatCurrency(custoExibido)
                             : "—"}
                         </p>
                       </div>
@@ -794,7 +795,7 @@ export function PickupDetailsDialog({
                         <span>Custo Estimado</span>
                         <span className="text-white">
                           {custoEstimado != null
-                            ? `R$ ${custoEstimado.toFixed(2)}`
+                            ? formatCurrency(custoEstimado)
                             : "—"}
                         </span>
                       </div>
@@ -802,7 +803,7 @@ export function PickupDetailsDialog({
                         <span>Custo Real</span>
                         <span className="text-white">
                           {custoReal != null
-                            ? `R$ ${custoReal.toFixed(2)}`
+                            ? formatCurrency(custoReal)
                             : "—"}
                         </span>
                       </div>
@@ -810,7 +811,7 @@ export function PickupDetailsDialog({
                         <span>TOTAL</span>
                         <span>
                           {custoExibido != null
-                            ? `R$ ${custoExibido.toFixed(2)}`
+                            ? formatCurrency(custoExibido)
                             : "—"}
                         </span>
                       </div>
