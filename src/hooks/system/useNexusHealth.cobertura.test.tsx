@@ -104,12 +104,9 @@ describe("useNexusHealth", () => {
 
   it("checks parcialmente ok resultam em degraded", async () => {
     h.invoke.mockResolvedValue({
-      data: {
         status: "degraded",
         checks: { database: true, storage: false, auth: true, ai: false },
         latency: lat,
-      },
-      error: null,
     });
     const { result } = renderHook(() => useNexusHealth());
     await flush();
@@ -118,12 +115,9 @@ describe("useNexusHealth", () => {
 
   it("todos os checks falhando resultam em unhealthy", async () => {
     h.invoke.mockResolvedValue({
-      data: {
         status: "degraded",
         checks: { database: false, storage: false, auth: false, ai: false },
         latency: lat,
-      },
-      error: null,
     });
     const { result } = renderHook(() => useNexusHealth());
     await flush();

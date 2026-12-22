@@ -105,12 +105,12 @@ describe("registrarEventoSeguranca", () => {
     expect(resultado).toEqual({ ok: false, via: "nenhum", erro: "rls" });
   });
 
-  it("exceção do cliente não sobe para quem chamou", async () => {
+  it("exceção do cliente não sobe: grava no banco e diz que não houve alerta", async () => {
     invoke.mockRejectedValue(new Error("sem rede"));
-    insert.mockResolvedValue({ error: { message: "rls" } });
+    insert.mockResolvedValue({ error: null });
 
     await expect(
       registrarEventoSeguranca({ event_type: "x", description: "y" }),
-    ).resolves.toEqual({ ok: false, via: "nenhum", erro: "sem rede" });
+    ).resolves.toEqual({ ok: true, via: "banco", erro: "sem rede" });
   });
 });
