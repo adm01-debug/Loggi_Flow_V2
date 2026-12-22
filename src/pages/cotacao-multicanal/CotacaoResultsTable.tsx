@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { CheckCircle2, Clock, AlertCircle, DollarSign, Globe, MessageCircle, Mail, Star } from "lucide-react";
 import type { CotacaoMulticanal } from "@/hooks/logistics/useCotacoesMulticanal";
+import { formatCurrency } from "@/lib/formatters";
 
 function canalBadge(canal: string) {
   switch (canal) {
@@ -85,7 +86,7 @@ export function CotacaoResultsTable({ cotacoes, melhorCotacao, onRegistrar, onEs
               header: "Valor",
               className: "font-semibold",
               render: (cot) =>
-                cot.valor_cotado !== null ? `R$ ${cot.valor_cotado.toFixed(2)}` : "-",
+                cot.valor_cotado !== null ? formatCurrency(cot.valor_cotado) : "-",
             },
             {
               key: "status",

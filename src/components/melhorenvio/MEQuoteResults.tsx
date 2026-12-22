@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { DataExporter } from '@/components/common/DataExporter';
 import { Clock, DollarSign, ShoppingCart } from 'lucide-react';
 import type { MEQuotationResult } from './types';
+import { formatCurrency } from '@/lib/formatters';
 
 interface MEQuoteResultsProps {
   results: MEQuotationResult[];
@@ -19,9 +20,9 @@ export function MEQuoteResults({ results, onClearHistory, onOpenCartDialog }: ME
 
   const exportData = results.map(r => ({
     name: `${r.company?.name || ''} - ${r.name}`,
-    price: `R$ ${parseFloat(r.custom_price || r.price || '0').toFixed(2)}`,
+    price: formatCurrency(parseFloat(r.custom_price || r.price || '0')),
     delivery_time: r.delivery_time || '-',
-    discount: r.discount ? `R$ ${r.discount}` : '-',
+    discount: r.discount ? formatCurrency(parseFloat(r.discount)) : '-',
   }));
 
   return (

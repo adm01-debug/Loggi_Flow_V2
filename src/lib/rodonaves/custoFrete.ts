@@ -30,10 +30,7 @@ export function custoPorPeso(
 /** Indicador em reais para a tela: `R$ 1,50/km` (ate 3 casas, sem centavos irrelevantes). */
 export function formatarIndicador(valor: number | undefined, sufixo: string): string | undefined {
   if (valor === undefined) return undefined;
-  // Etapa 141: o "R$" sai do formatador unico, com o mesmo espaco de sempre.
-  const numero = new Intl.NumberFormat('pt-BR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 3,
-  }).format(valor);
-  return `R$ ${numero}${sufixo}`;
+  // Etapa 141: o numero vem do formatador unico; o "R$" fica fora da funcao
+  // porque este indicador e um texto de tela com sufixo, nao um valor de campo.
+  return `R$ ${formatDecimalNumber(valor, 3)}${sufixo}`;
 }

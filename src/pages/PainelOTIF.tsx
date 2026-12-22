@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { ErrorState } from "@/components/common/ErrorState";
+import { formatCurrency } from "@/lib/formatters";
 import {
   Target,
   Truck,
@@ -441,7 +442,7 @@ export default function PainelOTIF() {
                   <XAxis dataKey="name" className="text-xs" />
                   <YAxis />
                   <Tooltip
-                    formatter={(val) => `R$ ${Number(val).toFixed(2)}`}
+                    formatter={(val) => formatCurrency(Number(val))}
                   />
                   <Bar
                     dataKey="custo_medio"

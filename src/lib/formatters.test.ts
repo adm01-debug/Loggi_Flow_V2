@@ -8,13 +8,20 @@ import {
   formatCurrency,
   formatDate,
   formatDateTime,
+  formatDecimalNumber,
   formatDuration,
   formatFileSize,
   formatHours,
+  formatMoneyAmount,
   formatNumber,
   formatPercent,
   formatPhone,
   formatRelativeTime,
+  maskCEP,
+  maskCNPJ,
+  maskCPF,
+  maskCPFCNPJ,
+  maskPhone,
   parseLocaleNumber,
   slugify,
   todayISO,
@@ -179,6 +186,14 @@ describe("formatMoneyAmount", () => {
   it("nao escreve NaN quando nao ha valor", () => {
     expect(formatMoneyAmount(null)).toBe("-");
     expect(formatMoneyAmount(Number.NaN)).toBe("-");
+  });
+
+  // Custo por km precisa de 3 casas para nao achatar a diferenca entre rotas.
+  it("formatDecimalNumber mostra no minimo 2 e no maximo as casas pedidas", () => {
+    expect(formatDecimalNumber(1.5)).toBe("1,50");
+    expect(formatDecimalNumber(1.2345)).toBe("1,234");
+    expect(formatDecimalNumber(-3)).toBe("-3,00");
+    expect(formatDecimalNumber(null)).toBe("-");
   });
 });
 

@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { formatCurrency } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -211,8 +212,8 @@ export default function Analytics() {
                 },
                 {
                   label: "Custo Médio",
-                  value: `R$ ${(summaryMetrics?.avgCost ?? 0).toFixed(2)}`,
-                  target: "R$ 15.00",
+                  value: formatCurrency(summaryMetrics?.avgCost ?? 0),
+                  target: formatCurrency(15),
                   status:
                     (summaryMetrics?.avgCost ?? 0) <= 15 ? "above" : "below",
                 },

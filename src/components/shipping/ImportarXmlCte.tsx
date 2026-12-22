@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { AlertTriangle, FileCheck2, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
@@ -152,7 +153,7 @@ export function ImportarXmlCte({
           </p>
           <p className="text-muted-foreground">
             {dados.emitente.nome ?? "Transportadora nao identificada"}
-            {dados.valor_frete === null ? "" : ` · R$ ${dados.valor_frete.toFixed(2)}`}
+            {dados.valor_frete === null ? "" : ` · ${formatCurrency(dados.valor_frete)}`}
             {dados.peso_kg === null ? "" : ` · ${dados.peso_kg} kg`}
           </p>
           {divergencias.length > 0 && (

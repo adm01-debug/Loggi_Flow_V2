@@ -155,7 +155,7 @@ describe("PickupDetailsDialog — lançamento do custo real", () => {
     expect(eqVersionMock).toHaveBeenCalledWith("version", 7);
     await waitFor(() =>
       expect(toastSonner.success).toHaveBeenCalledWith(
-        "Custo real salvo: R$ 1234.56",
+        "Custo real salvo: R$ 1.234,56",
       ),
     );
     expect(onStatusUpdateMock).toHaveBeenCalled();

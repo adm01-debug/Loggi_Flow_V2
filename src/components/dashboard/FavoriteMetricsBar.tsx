@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useMemo } from "react";
+import { formatCurrency } from "@/lib/formatters";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Package,
@@ -152,12 +153,12 @@ export function FavoriteMetricsBar() {
             : ("negative" as const),
       },
       "custo-mensal": {
-        value: `R$ ${costSummary?.total_spent?.toLocaleString("pt-BR") ?? "0"}`,
+        value: formatCurrency(costSummary?.total_spent ?? 0),
         change: undefined,
         changeType: "neutral" as const,
       },
       "economia-mes": {
-        value: `R$ ${(costSummary?.total_spent ? costSummary.total_spent * 0.05 : 0).toLocaleString("pt-BR")}`,
+        value: formatCurrency(costSummary?.total_spent ? costSummary.total_spent * 0.05 : 0),
         change: undefined,
         changeType: "positive" as const,
       },

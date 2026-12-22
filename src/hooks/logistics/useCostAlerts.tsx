@@ -7,6 +7,7 @@ import { startOfMonth, endOfMonth } from "date-fns";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { formatCurrency } from "@/lib/formatters";
 
 export interface AlertaCusto {
   id: string;
@@ -357,7 +358,7 @@ export const useCostAlerts = () => {
 
       if (result.status === "exceeded") {
         tipoNotificacao = "exceeded";
-        mensagem = `🚨 LIMITE EXCEDIDO: ${nome} atingiu ${result.percentual.toFixed(1)}% do limite mensal (R$ ${result.valor_atual.toFixed(2)} de R$ ${result.alerta.limite_mensal.toFixed(2)})`;
+        mensagem = `🚨 LIMITE EXCEDIDO: ${nome} atingiu ${result.percentual.toFixed(1)}% do limite mensal (${formatCurrency(result.valor_atual)} de ${formatCurrency(result.alerta.limite_mensal)})`;
       } else if (result.status === "critical") {
         tipoNotificacao = "critical";
         mensagem = `⚠️ ALERTA CRÍTICO: ${nome} está em ${result.percentual.toFixed(1)}% do limite mensal`;
