@@ -11,7 +11,10 @@ const { invokeMock, toastMock } = vi.hoisted(() => ({
   toastMock: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("@/lib/edgeClient", () => ({ invokeEdge: invokeMock }));
+vi.mock("@/lib/edgeClient", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/edgeClient")>()),
+  invokeEdge: invokeMock,
+}));
 vi.mock("sonner", () => ({ toast: toastMock }));
 
 import BancoExterno from "./BancoExterno";
