@@ -136,6 +136,36 @@ export const transportadoraSchema = z.object({
   ativa: z.boolean().default(true),
 });
 
+// Schema do cadastro de Transportadoras (tela Transportadoras.tsx). O
+// `transportadoraSchema` acima nasceu com nomes de campo que a tela nunca teve
+// (`nome`, `endereco`, `uf`, `telefone`, `website`), entao nenhum formulario o
+// conseguia usar. Este espelha os campos reais do formulario; nota e prazo
+// ficam de fora porque a tela normaliza e limita os dois antes de gravar.
+export const transportadoraCadastroSchema = z.object({
+  razao_social: z
+    .string()
+    .min(3, "Razão social deve ter no mínimo 3 caracteres"),
+  nome_fantasia: z.string().min(2, "Nome fantasia deve ter no mínimo 2 caracteres"),
+  cnpj: cnpjSchema.optional().or(z.literal("")),
+  contato_comercial: z.string().optional(),
+  email_comercial: z
+    .string()
+    .email("Email inválido")
+    .optional()
+    .or(z.literal("")),
+  whatsapp_operacional: z
+    .string()
+    .regex(phoneRegex, "Telefone inválido")
+    .optional()
+    .or(z.literal("")),
+  url_rastreamento: z
+    .string()
+    .url("URL inválida")
+    .optional()
+    .or(z.literal("")),
+  observacoes: z.string().optional(),
+});
+
 // Schema para Coleta
 export const coletaSchema = z.object({
   fornecedor_id: z.string().uuid("Selecione um fornecedor"),
@@ -183,6 +213,9 @@ export const freteInternoSchema = z.object({
 export type ClienteForm = z.infer<typeof clienteSchema>;
 export type FornecedorForm = z.infer<typeof fornecedorSchema>;
 export type TransportadoraForm = z.infer<typeof transportadoraSchema>;
+export type TransportadoraCadastroForm = z.infer<
+  typeof transportadoraCadastroSchema
+>;
 export type ColetaForm = z.infer<typeof coletaSchema>;
 export type EntregaForm = z.infer<typeof entregaSchema>;
 export type OcorrenciaForm = z.infer<typeof ocorrenciaSchema>;
@@ -264,6 +297,12 @@ const rotuloDoCampo: Record<string, string> = {
   endereco_entrega: "Endereço de entrega",
   transportadora_id: "Transportadora",
   tipo_frete: "Tipo de frete",
+  contato_comercial: "Contato comercial",
+  email_comercial: "Email comercial",
+  whatsapp_operacional: "WhatsApp",
+  url_rastreamento: "URL de rastreamento",
+  tipo_ocorrencia: "Tipo de ocorrência",
+  acao_tomada: "Ação tomada",
 };
 
 /**
