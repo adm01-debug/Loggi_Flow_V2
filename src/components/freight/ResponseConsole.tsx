@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,85 +11,21 @@ import {
   RefreshCw,
   Zap,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-
-interface RawResponse {
-  id: string;
-  source: "whatsapp" | "email";
-  carrier_id: string;
-  carrier_name: string;
-  raw_text: string;
-  processed: boolean;
-  extracted_data?: { price?: number | null; days?: number | null };
-  created_at: string;
-}
+import {
+  useResponseConsole,
+  type RawResponse,
+} from "@/hooks/freight/useResponseConsole";
 
 export function ResponseConsole() {
-  const [responses, setResponses] = useState<RawResponse[]>([]);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
-
-  // Carrega as respostas cruas; a leitura inicial e agendada (setState).
-  const fetchIncoming = useCallback(async () => {
-    // For demo/sim, we look at quotes that were responded to but might have raw logs
-    const { data } = await supabase
-      .from("cotacoes_multicanal")
-      .select("*, transportadora:transportadoras(nome_fantasia)")
-      .order("created_at", { ascending: false })
-      .limit(10);
-
-    if (data) {
-      const formatted = data.map((c) => ({
-        id: c.id,
-        source: c.canal as RawResponse["source"],
-        carrier_id: c.transportadora_id,
-        carrier_name: c.transportadora?.nome_fantasia || "N/A",
-        raw_text: c.observacoes || "Sem texto original",
-        processed: c.status === "respondido",
-        extracted_data: { price: c.valor_cotado, days: c.prazo_dias },
-        created_at: c.created_at,
-      }));
-      setResponses(formatted);
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      void fetchIncoming();
-    }, 0);
-    const channel = supabase
-      .channel("raw_responses")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "cotacoes_multicanal" },
-        () => {
-          fetchIncoming();
-        },
-      )
-      .subscribe();
-    return () => {
-      clearTimeout(timer);
-      supabase.removeChannel(channel);
-    };
-  }, [fetchIncoming]);
+  const { responses, normalizar } = useResponseConsole();
 
   const handleNormalize = async (res: RawResponse) => {
     setIsProcessing(res.id);
     try {
-      const { error } = await supabase.functions.invoke(
-        "normalize-freight-response",
-        {
-          body: {
-            text: res.raw_text,
-            transportadora_id: res.carrier_id,
-            cotacao_id: res.id,
-          },
-        },
-      );
-
-      if (error) throw error;
+      await normalizar(res);
       toast.success("Normalização concluída com sucesso!");
-      fetchIncoming();
     } catch (error) {
       toast.error(`Erro ao normalizar: ${(error as Error).message}`);
     } finally {
