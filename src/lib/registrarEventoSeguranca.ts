@@ -59,24 +59,26 @@ export async function registrarEventoSeguranca(
   } catch (erroEdge) {
     // Plano B: a edge pode estar fora do ar ou sem segredo configurado. Grava
     // a linha para o evento não sumir, sabendo que assim não há alerta.
-    const { error: erroBanco } = await supabase
-      .from("security_events")
-      .insert([
-        {
-          user_id: evento.user_id ?? undefined,
-          event_type: corpo.event_type,
-          description: corpo.description,
-          severity: corpo.severity,
-          metadata: corpo.metadata as unknown as Record<string, never>,
-          ip_address: null,
-          user_agent: corpo.user_agent ?? null,
-        },
-      ]);
-    if (erroBanco) {
-      return { ok: false, via: "nenhum", erro: erroBanco.message };
+    try {
+      const { error: erroBanco } = await supabase
+        .from("security_events")
+        .insert([
+          {
+            user_id: evento.user_id ?? undefined,
+            event_type: corpo.event_type,
+            description: corpo.description,
+            severity: corpo.severity,
+            metadata: corpo.metadata as unknown as Record<string, never>,
+            ip_address: null,
+            user_agent: corpo.user_agent ?? null,
+          },
+        ]);
+      if (erroBanco) {
+        return { ok: false, via: "nenhum", erro: erroBanco.message };
+      }
+      return { ok: true, via: "banco", erro: mensagem(erroEdge) };
+    } catch (erro) {
+      return { ok: false, via: "nenhum", erro: mensagem(erro) };
     }
-    return { ok: true, via: "banco", erro: mensagem(erroEdge) };
-  } catch (erro) {
-    return { ok: false, via: "nenhum", erro: mensagem(erro) };
   }
 }
