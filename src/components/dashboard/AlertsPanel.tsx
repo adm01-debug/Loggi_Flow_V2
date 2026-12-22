@@ -17,7 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { useNexusHealth } from "@/hooks/system/useNexusHealth";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { RecentAlert } from "@/hooks/analytics/useDashboardMetrics";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -270,7 +270,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
             {/* Main Content Area */}
             {alerts.length === 0 ? (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex flex-col items-center justify-center py-24 text-center bg-white/[0.02] rounded-[3rem] border-2 border-dashed border-white/5 relative group/empty overflow-hidden"
@@ -286,7 +286,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                   Todos os protocolos operando em conformidade total. Nenhuma
                   divergência detectada no perímetro Nexus.
                 </p>
-              </motion.div>
+              </m.div>
             ) : (
               <ScrollArea className="h-[480px] pr-8 -mr-4">
                 <AnimatePresence mode="popLayout">
@@ -297,7 +297,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                       alert.delta || (Number(alert.id.charCodeAt(0)) % 20) + 5;
 
                     return (
-                      <motion.div
+                      <m.div
                         key={alert.id}
                         initial={{ opacity: 0, x: -50 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -424,7 +424,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                             </Button>
                           )}
                         </div>
-                      </motion.div>
+                      </m.div>
                     );
                   })}
                 </AnimatePresence>

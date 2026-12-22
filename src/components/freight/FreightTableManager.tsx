@@ -420,14 +420,14 @@ export function FreightTableManager({
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div>
-                <Label>Transportadora</Label>
+                <Label htmlFor="tabela-transportadora">Transportadora</Label>
                 <Select
                   value={newForm.transportadora_id}
                   onValueChange={(v) =>
                     setNewForm({ ...newForm, transportadora_id: v })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="tabela-transportadora">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
@@ -440,14 +440,14 @@ export function FreightTableManager({
                 </Select>
               </div>
               <div>
-                <Label>Estado Destino</Label>
+                <Label htmlFor="tabela-estado">Estado Destino</Label>
                 <Select
                   value={newForm.estado_destino}
                   onValueChange={(v) =>
                     setNewForm({ ...newForm, estado_destino: v })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="tabela-estado">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -461,8 +461,9 @@ export function FreightTableManager({
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label>Peso Mín (kg)</Label>
+                  <Label htmlFor="tabela-peso-min">Peso Mín (kg)</Label>
                   <Input
+                    id="tabela-peso-min"
                     type="number"
                     value={newForm.peso_min}
                     onChange={(e) =>
@@ -474,8 +475,9 @@ export function FreightTableManager({
                   />
                 </div>
                 <div>
-                  <Label>Peso Máx (kg)</Label>
+                  <Label htmlFor="tabela-peso-max">Peso Máx (kg)</Label>
                   <Input
+                    id="tabela-peso-max"
                     type="number"
                     value={newForm.peso_max}
                     onChange={(e) =>
@@ -489,8 +491,9 @@ export function FreightTableManager({
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label>Valor/kg (R$)</Label>
+                  <Label htmlFor="tabela-valor-kg">Valor/kg (R$)</Label>
                   <Input
+                    id="tabela-valor-kg"
                     type="number"
                     step="0.01"
                     value={newForm.valor_kg}
@@ -503,8 +506,9 @@ export function FreightTableManager({
                   />
                 </div>
                 <div>
-                  <Label>Prazo (dias)</Label>
+                  <Label htmlFor="tabela-prazo">Prazo (dias)</Label>
                   <Input
+                    id="tabela-prazo"
                     type="number"
                     value={newForm.prazo_dias}
                     onChange={(e) =>

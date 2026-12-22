@@ -462,7 +462,10 @@ export function PickupDialog({
                 value={watch("status")}
                 onValueChange={(val: ColetaStatus) => setValue("status", val)}
               >
-                <SelectTrigger className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]">
+                <SelectTrigger
+                  id="status"
+                  className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]"
+                >
                   <SelectValue placeholder="Selecione o status" />
                 </SelectTrigger>
                 <SelectContent className="bg-black border-white/10 backdrop-blur-xl">
@@ -477,7 +480,10 @@ export function PickupDialog({
           </div>
 
           <div className="space-y-3">
-            <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+            <Label
+              htmlFor="coleta-fornecedor"
+              className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+            >
               Fornecedor_Target
             </Label>
             <Select
@@ -485,6 +491,7 @@ export function PickupDialog({
               onValueChange={(val) => setValue("fornecedor_id", val)}
             >
               <SelectTrigger
+                id="coleta-fornecedor"
                 data-campo-invalido={
                   camposInvalidos.fornecedor_id ? "true" : undefined
                 }
@@ -523,7 +530,10 @@ export function PickupDialog({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+              <Label
+                htmlFor="coleta-tipo"
+                className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+              >
                 Protocolo de Transporte
               </Label>
               <Select
@@ -532,7 +542,10 @@ export function PickupDialog({
                   setValue("tipo_coleta", val)
                 }
               >
-                <SelectTrigger className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]">
+                <SelectTrigger
+                  id="coleta-tipo"
+                  className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -547,14 +560,20 @@ export function PickupDialog({
             </div>
             {tipoColeta === "transportadora" && (
               <div className="space-y-3">
-                <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                <Label
+                  htmlFor="coleta-transportadora"
+                  className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                >
                   Transportadora_Node
                 </Label>
                 <Select
                   value={watch("transportadora_id") || ""}
                   onValueChange={(val) => setValue("transportadora_id", val)}
                 >
-                  <SelectTrigger className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]">
+                  <SelectTrigger
+                    id="coleta-transportadora"
+                    className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]"
+                  >
                     <SelectValue placeholder="Selecione a transportadora" />
                   </SelectTrigger>
                   <SelectContent>

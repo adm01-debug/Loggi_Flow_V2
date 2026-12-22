@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Truck, Globe, MessageCircle, Mail, Clock, DollarSign, Phone, Star, Plus, Send } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { TransportadoraComCanal } from "./types";
 import { formatCurrency } from "@/lib/formatters";
 
@@ -51,7 +51,7 @@ export function CotacaoCarrierList({ carriers, onCotarAPI, onCotarWhatsApp, onCo
         ) : (
           <div className="space-y-3">
             {carriers.map((carrier, idx) => (
-              <motion.div
+              <m.div
                 key={carrier.id}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -101,7 +101,7 @@ export function CotacaoCarrierList({ carriers, onCotarAPI, onCotarWhatsApp, onCo
                     <Plus className="w-4 h-4 mr-1" />Registrar
                   </Button>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         )}

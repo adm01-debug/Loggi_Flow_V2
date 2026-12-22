@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Brain, Zap, Clock, AlertCircle, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { DelayPrediction } from "@/hooks/logistics/useDelayPrediction";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface TrackingPredictiveInsightsProps {
@@ -54,7 +54,7 @@ export function TrackingPredictiveInsights({ prediction, isLoading }: TrackingPr
   };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       className="space-y-4"
@@ -127,6 +127,6 @@ export function TrackingPredictiveInsights({ prediction, isLoading }: TrackingPr
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </m.div>
   );
 }

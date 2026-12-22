@@ -139,8 +139,21 @@ vi.mock("./TransportadorasForm", () => ({
       >
         invalidos
       </button>
-      <button onClick={() => setForm({ ...form, cnpj: "12.345.678/0001-99" })}>
+      <button onClick={() => setForm({ ...form, cnpj: "12.345.678/0001-95" })}>
         cnpj
+      </button>
+      <button
+        onClick={() =>
+          setForm({
+            ...form,
+            cnpj: "12.345.678/0001-99",
+            email_comercial: "nao-e-email",
+            whatsapp_operacional: "123",
+            url_rastreamento: "nao-e-url",
+          })
+        }
+      >
+        invalidos-formato
       </button>
     </div>
   ),
@@ -156,7 +169,7 @@ const busca = () => screen.getByTestId("busca").textContent;
 const base = {
   razao_social: "Alfa Transportes SA",
   nome_fantasia: "Alfa Cargas",
-  cnpj: "11222333000144",
+  cnpj: "11222333000181",
   contato_comercial: "Maria",
   email_comercial: "m@alfa.com",
   whatsapp_operacional: "11999990000",
@@ -271,7 +284,7 @@ describe("Transportadoras — editar", () => {
       score_performance: "70",
       prazo_medio_dias: "5",
       api_disponivel: true,
-      cnpj: "11222333000144",
+      cnpj: "11222333000181",
     });
   });
 

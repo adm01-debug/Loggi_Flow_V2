@@ -15,7 +15,7 @@ import {
   Pie,
 } from "recharts";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Activity,
   Terminal,
@@ -407,7 +407,7 @@ const PerformanceChart = React.forwardRef<
     };
 
     return (
-      <motion.div
+      <m.div
         ref={(node) => {
           if (typeof ref === "function") ref(node);
           else if (ref)
@@ -437,7 +437,7 @@ const PerformanceChart = React.forwardRef<
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-16 gap-6 sm:gap-10">
           <div className="flex items-start gap-4 sm:gap-8">
-            <motion.div
+            <m.div
               whileHover={{ rotate: 180, scale: 1.15 }}
               transition={{ duration: 0.8, ease: "circOut" }}
               className="mt-2 p-3 sm:p-5 rounded-[1.25rem] sm:rounded-[2rem] bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/30 shadow-[0_0_30px_rgba(59,130,246,0.2)] relative group/icon"
@@ -445,7 +445,7 @@ const PerformanceChart = React.forwardRef<
               <Cpu className="w-7 h-7 sm:w-10 sm:h-10 text-primary group-hover/icon:text-white transition-colors duration-500" />
               <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary rounded-full animate-ping opacity-60" />
               <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-white rounded-full animate-pulse opacity-40" />
-            </motion.div>
+            </m.div>
             <div>
               <div className="flex items-center gap-4 mb-4">
                 <span className="text-[10px] font-black text-primary uppercase tracking-[0.6em] bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
@@ -524,7 +524,7 @@ const PerformanceChart = React.forwardRef<
 
         <div className="mt-16 flex flex-col lg:flex-row items-center justify-between border-t border-white/10 pt-10 gap-8">
           <div className="flex flex-wrap gap-10">
-            <motion.div
+            <m.div
               whileHover={{ x: 8 }}
               className="flex items-center gap-5 group/legend cursor-pointer"
             >
@@ -540,10 +540,10 @@ const PerformanceChart = React.forwardRef<
                   {dataKey}
                 </span>
               </div>
-            </motion.div>
+            </m.div>
 
             {secondaryDataKey && (
-              <motion.div
+              <m.div
                 whileHover={{ x: 8 }}
                 className="flex items-center gap-5 group/legend cursor-pointer"
               >
@@ -559,7 +559,7 @@ const PerformanceChart = React.forwardRef<
                     {secondaryDataKey}
                   </span>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </div>
 
@@ -581,7 +581,7 @@ const PerformanceChart = React.forwardRef<
 
         {/* Bottom Scanner FX */}
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-20 animate-pulse" />
-      </motion.div>
+      </m.div>
     );
   },
 );

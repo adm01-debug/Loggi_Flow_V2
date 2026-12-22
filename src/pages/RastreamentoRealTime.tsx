@@ -45,7 +45,7 @@ import { useDelayPrediction } from "@/hooks/logistics/useDelayPrediction";
 import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { MapboxMap, MapMarker } from "@/components/map/MapboxMap";
@@ -468,7 +468,7 @@ export default function RastreamentoRealTime() {
             </div>
           </div>
           <div className="relative h-4 bg-white/5 rounded-full overflow-hidden border border-white/5 p-[2px]">
-            <motion.div
+            <m.div
               initial={{ width: 0 }}
               animate={{ width: `${progressPercent}%` }}
               transition={{ duration: 1.5, ease: "easeOut" }}
@@ -478,7 +478,7 @@ export default function RastreamentoRealTime() {
               {progressPercent > 5 && (
                 <Zap className="w-2.5 h-2.5 text-white animate-pulse relative z-10" />
               )}
-            </motion.div>
+            </m.div>
           </div>
           <div className="grid grid-cols-4 gap-4">
             {[
@@ -630,7 +630,7 @@ export default function RastreamentoRealTime() {
                     return (
                       <div className="space-y-8 relative pl-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-1 before:bg-gradient-to-b before:from-primary/40 before:to-transparent">
                         {history.map((log, idx) => (
-                          <motion.div
+                          <m.div
                             key={log.id}
                             initial={{ opacity: 0, x: -10 }}
                             animate={{ opacity: 1, x: 0 }}
@@ -672,7 +672,7 @@ export default function RastreamentoRealTime() {
                                 )}
                               </div>
                             </div>
-                          </motion.div>
+                          </m.div>
                         ))}
                       </div>
                     );

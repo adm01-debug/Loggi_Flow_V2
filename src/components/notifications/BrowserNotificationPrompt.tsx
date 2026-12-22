@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Bell, BellOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
 
 export function BrowserNotificationPrompt() {
@@ -57,7 +57,7 @@ export function BrowserNotificationPrompt() {
 
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 50, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 50, scale: 0.9 }}
@@ -100,7 +100,7 @@ export function BrowserNotificationPrompt() {
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

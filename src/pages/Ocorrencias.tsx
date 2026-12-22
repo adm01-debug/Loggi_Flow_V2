@@ -3,12 +3,19 @@ import { useState, useEffect, useMemo } from "react";
 import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { useNavigate, useParams } from "react-router-dom";
 import { ErrorState } from "@/components/common/ErrorState";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import {
+  mensagemDeValidacao,
+  ocorrenciaSchema,
+  validateForm,
+} from "@/lib/validations";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { enfileirar } from "@/lib/filaPendencias";
@@ -169,6 +176,49 @@ export default function Ocorrencias() {
   const dlgEditar = useDialogQueryParam("ocorrencia");
   const dlgCreate = dlgNovo.isOpen;
   const dlgEdit = dlgEditar.isOpen;
+
+  // `ocorrenciaSchema` (src/lib/validations.ts) existia sem consumidor: so o
+  // botao desabilitado com o tipo vazio barrava algo. Agora o envio confere o
+  // schema inteiro (tipo obrigatorio e coleta/entrega com id valido), tambem
+  // antes de enfileirar offline.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const [erroValidacao, setErroValidacao] = useState<{
+    message: string;
+  } | null>(null);
+
+  const comValidacao = (caixaId: string, gravar: () => void) => {
+    const conferido = validateForm(ocorrenciaSchema, {
+      ...form,
+      coleta_id: form.coleta_id || undefined,
+      entrega_id: form.entrega_id || undefined,
+    });
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
+      return;
+    }
+    setErroValidacao(null);
+    gravar();
+  };
+
+  const salvarNovaOcorrencia = () =>
+    comValidacao("form-nova-ocorrencia", () =>
+      createMut.mutate({ ...form, fotos_urls: uploadedPhotos }),
+    );
+
+  const salvarEdicaoOcorrencia = () =>
+    comValidacao("form-editar-ocorrencia", () => {
+      if (!sel) return;
+      updateMut.mutate({
+        id: sel.id,
+        d: {
+          ...form,
+          fotos_urls: uploadedPhotos,
+          resolvida: sel.resolvida ?? false,
+        },
+      });
+    });
   const [sel, setSel] = useState<Ocorrencia | null>(null);
   // Etapa 070: a ficha da ocorrencia mora na URL (/ocorrencias/:id), entao o
   // link pode ser colado no chat e o Voltar fecha a ficha.
@@ -518,7 +568,7 @@ export default function Ocorrencias() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="p-6 rounded-[2.5rem] bg-gradient-to-br from-destructive/10 to-destructive/5 border border-destructive/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
@@ -540,9 +590,9 @@ export default function Ocorrencias() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-destructive/80">
             Total de Ocorrências
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.1 }}
@@ -565,9 +615,9 @@ export default function Ocorrencias() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500/80">
             Pendentes de Resolução
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2 }}
@@ -590,9 +640,9 @@ export default function Ocorrencias() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
             Ocorrências Sanadas
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
@@ -615,7 +665,7 @@ export default function Ocorrencias() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
             Novos Registros
           </p>
-        </motion.div>
+        </m.div>
       </div>
 
       <FilterBar
@@ -937,12 +987,17 @@ export default function Ocorrencias() {
         onOpenChange={(v) => (v ? dlgNovo.open() : dlgNovo.close())}
       >
         <DialogContent
+          id="form-nova-ocorrencia"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardNovo}
         >
           <DialogHeader>
             <DialogTitle>Nova Ocorrência</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de registrar"
+          />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label>Tipo *</Label>
@@ -1036,10 +1091,8 @@ export default function Ocorrencias() {
               Cancelar
             </Button>
             <Button
-              onClick={() =>
-                createMut.mutate({ ...form, fotos_urls: uploadedPhotos })
-              }
-              disabled={!form.tipo_ocorrencia || createMut.isPending}
+              onClick={salvarNovaOcorrencia}
+              disabled={createMut.isPending}
             >
               {createMut.isPending && (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -1055,12 +1108,17 @@ export default function Ocorrencias() {
         onOpenChange={(v) => (v ? dlgEditar.open() : dlgEditar.close())}
       >
         <DialogContent
+          id="form-editar-ocorrencia"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardEditar}
         >
           <DialogHeader>
             <DialogTitle>Editar Ocorrência</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label>Tipo *</Label>
@@ -1154,18 +1212,8 @@ export default function Ocorrencias() {
               Cancelar
             </Button>
             <Button
-              onClick={() =>
-                sel &&
-                updateMut.mutate({
-                  id: sel.id,
-                  d: {
-                    ...form,
-                    fotos_urls: uploadedPhotos,
-                    resolvida: sel.resolvida ?? false,
-                  },
-                })
-              }
-              disabled={!form.tipo_ocorrencia || updateMut.isPending}
+              onClick={salvarEdicaoOcorrencia}
+              disabled={updateMut.isPending}
             >
               {updateMut.isPending && (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
