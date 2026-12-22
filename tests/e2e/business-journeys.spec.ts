@@ -14,6 +14,11 @@ import { FALHA_CRITICA, abrirSessao, exigirCredenciais } from "./helpers";
  * externo da cotacao e uma chamada de leitura a RPC de calculo.
  */
 test.describe("jornadas de negocio", () => {
+  // O timeout padrao do Playwright (30 s) e igual ao do expect final da cotacao e menor que
+  // login (ate 20 s) + navegacao + expect (30 s): em runner lento o teste morria antes de o
+  // resultado aparecer (ele ja estava na tela quando o screenshot foi tirado).
+  test.describe.configure({ timeout: 90_000 });
+
   test("cotacao de frete calcula e devolve resultado ou vazio explicito", async ({
     page,
   }) => {
