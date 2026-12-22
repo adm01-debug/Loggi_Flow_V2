@@ -14,12 +14,28 @@ import { FALHA_CRITICA, abrirSessao, exigirCredenciais } from "./helpers";
  * externo da cotacao e uma chamada de leitura a RPC de calculo.
  */
 test.describe("jornadas de negocio", () => {
+  // O timeout padrao do Playwright (30 s) e igual ao do expect final da cotacao e menor que
+  // login (ate 20 s) + navegacao + expect (30 s): em runner lento o teste morria antes de o
+  // resultado aparecer (ele ja estava na tela quando o screenshot foi tirado).
+  test.describe.configure({ timeout: 90_000 });
+
   test("cotacao de frete calcula e devolve resultado ou vazio explicito", async ({
     page,
   }) => {
     exigirCredenciais();
     await abrirSessao(page);
 
+    // O formulario retoma rascunho explicito (etapas 090/093): sobra de outra
+    // execucao abre um banner de "retomar" entre o login e o formulario. Limpa
+    // as chaves de rascunho antes da primeira visita, senao a jornada mede o
+    // banner em vez da cotacao.
+    await page.addInitScript(() => {
+      for (const chave of Object.keys(window.localStorage)) {
+        if (chave.startsWith("loggi:rascunho")) {
+          window.localStorage.removeItem(chave);
+        }
+      }
+    });
     await page.goto("/cotacao-frete");
 
     // Aba "Cotacao" e a primeira; o formulario tem os 4 campos da tabela de frete.
@@ -64,8 +80,11 @@ test.describe("jornadas de negocio", () => {
     // erro silencioso ou spinner eterno.
     // `first()`: varias transportadoras devolvem preco; o matcher so precisa
     // de um elemento, nao de unicidade.
+    // O `Intl` do pt-BR escreve "R$" e o numero separados por ESPACO NAO
+    // SEPARAVEL (U+00A0), entao `/R\$ \d/` nunca casa e o teste reprovava
+    // mesmo com a lista de precos na tela. O `\s` cobre os dois espacos.
     const resultado = page
-      .getByText(/R\$ \d/)
+      .getByText(/R\$\s\d/)
       .or(page.getByText("Nenhuma cotação encontrada"))
       .first();
     await expect(resultado).toBeVisible({ timeout: 30_000 });
