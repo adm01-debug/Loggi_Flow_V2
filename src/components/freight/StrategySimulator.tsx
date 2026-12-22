@@ -117,12 +117,13 @@ export function StrategySimulator({
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <Label className="text-xs">Variação Volume</Label>
+              <Label htmlFor="estrategia-volume" className="text-xs">Variação Volume</Label>
               <Badge variant="secondary" className="text-[10px]">
                 {volumeChange}%
               </Badge>
             </div>
             <Slider
+              id="estrategia-volume"
               value={[volumeChange]}
               onValueChange={(v) => setVolumeChange(v[0])}
               min={-50}
@@ -132,13 +133,14 @@ export function StrategySimulator({
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <Label className="text-xs">Ajuste de Mercado (Taxas)</Label>
+              <Label htmlFor="estrategia-taxas" className="text-xs">Ajuste de Mercado (Taxas)</Label>
               <Badge variant="secondary" className="text-[10px]">
                 {rateChange > 0 ? "+" : ""}
                 {rateChange}%
               </Badge>
             </div>
             <Slider
+              id="estrategia-taxas"
               value={[rateChange]}
               onValueChange={(v) => setRateChange(v[0])}
               min={-30}
@@ -148,7 +150,7 @@ export function StrategySimulator({
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <Label className="text-xs">Meta de Negociação</Label>
+              <Label htmlFor="estrategia-meta" className="text-xs">Meta de Negociação</Label>
               <Badge
                 variant="outline"
                 className="text-[10px] text-success border-success/30"
@@ -157,6 +159,7 @@ export function StrategySimulator({
               </Badge>
             </div>
             <Slider
+              id="estrategia-meta"
               value={[negotiationTarget]}
               onValueChange={(v) => setNegotiationTarget(v[0])}
               min={0}
@@ -166,7 +169,7 @@ export function StrategySimulator({
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <Label className="text-xs">Nível de Consolidação</Label>
+              <Label htmlFor="estrategia-consolidacao" className="text-xs">Nível de Consolidação</Label>
               <Badge
                 variant="outline"
                 className="text-[10px] text-primary border-primary/30"
@@ -175,6 +178,7 @@ export function StrategySimulator({
               </Badge>
             </div>
             <Slider
+              id="estrategia-consolidacao"
               value={[consolidationLevel]}
               onValueChange={(v) => setConsolidationLevel(v[0])}
               min={0}
