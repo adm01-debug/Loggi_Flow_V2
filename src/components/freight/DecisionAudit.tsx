@@ -6,6 +6,8 @@ import { Brain, MapPin, Scale, Truck, AlertCircle } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 interface FreightDecision {
   id: string;
@@ -35,7 +37,7 @@ interface FreightDecision {
 
 export function DecisionAudit() {
   const { data: decisions, isLoading } = useQuery({
-    queryKey: ["freight-decisions"],
+    queryKey: [CHAVES_CONSULTA.DECISOES_DE_FRETE],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("freight_decisions")
@@ -45,7 +47,7 @@ export function DecisionAudit() {
       if (error) throw error;
       return data as unknown as FreightDecision[];
     },
-    refetchInterval: 30000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.DYNAMIC,
     refetchIntervalInBackground: false,
   });
 
