@@ -38,7 +38,15 @@ function escalar(bruto, linha) {
   if (t === 'false') return false;
   if (/^-?\d+$/.test(t)) return Number(t);
   if (/^-?\d+\.\d+$/.test(t)) return Number(t);
-  if ((t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"'))) {
+  if (t.startsWith('"') && t.endsWith('"') && t.length > 1) {
+    // O emissor usa JSON.stringify quando a string tem aspa simples dentro.
+    try {
+      return JSON.parse(t);
+    } catch {
+      return t.slice(1, -1);
+    }
+  }
+  if (t.startsWith("'") && t.endsWith("'") && t.length > 1) {
     return t.slice(1, -1);
   }
   if (t.startsWith('[') && t.endsWith(']')) {
@@ -152,7 +160,7 @@ export function lerYaml(texto) {
         const n = linhas[pos].n;
         pos++;
         if (resto === '') arr.push(no(primeiro.ind + 1));
-        else if (/^[^'"{\[][^:]*:(\s|$)/.test(resto)) {
+        else if (/^("(?:[^"]*)"|'(?:[^']*)'|[^'"{\[][^:]*):(\s|$)/.test(resto)) {
           // Item de lista que é mapa em várias linhas: `- chave: valor`.
           linhas.splice(pos, 0, { n, ind: primeiro.ind + 2, txt: resto, raw: ' '.repeat(primeiro.ind + 2) + resto });
           arr.push(no(primeiro.ind + 1));
@@ -182,4 +190,74 @@ export function lerYaml(texto) {
   const raiz = no(0);
   if (pos < linhas.length) throw new Error(`YAML linha ${linhas[pos].n}: indenta\u00e7\u00e3o inesperada`);
   return raiz;
+}
+
+
+const PALAVRA_SEGURA = /^[A-Za-z_][A-Za-z0-9_.\/-]*$/;
+const RESERVADAS = new Set(['true', 'false', 'null', 'yes', 'no', 'on', 'off', '~']);
+
+function comAspas(s) {
+  if (s.includes("'")) return JSON.stringify(s);
+  return `'${s}'`;
+}
+
+function escalarYaml(v) {
+  if (v === null || v === undefined) return 'null';
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (typeof v === 'number') return String(v);
+  const s = String(v);
+  if (s === '') return "''";
+  if (PALAVRA_SEGURA.test(s) && !RESERVADAS.has(s.toLowerCase())) return s;
+  return comAspas(s);
+}
+
+function emitirLinhas(valor, ind) {
+  const esp = ' '.repeat(ind);
+  if (Array.isArray(valor)) {
+    const out = [];
+    for (const item of valor) {
+      if (item !== null && typeof item === 'object' && Object.keys(item).length > 0) {
+        const sub = emitirLinhas(item, ind + 2);
+        out.push(`${esp}- ${sub[0].slice(ind + 2)}`, ...sub.slice(1));
+      } else if (Array.isArray(item)) {
+        out.push(`${esp}- ${item.length === 0 ? '[]' : ''}`, ...(item.length ? emitirLinhas(item, ind + 2).map((l) => l) : []));
+      } else if (item !== null && typeof item === 'object') {
+        out.push(`${esp}- {}`);
+      } else {
+        out.push(`${esp}- ${escalarYaml(item)}`);
+      }
+    }
+    return out;
+  }
+  const out = [];
+  for (const [k, v] of Object.entries(valor)) {
+    const chave = escalarYaml(k);
+    if (v !== null && typeof v === 'object') {
+      if (Array.isArray(v)) {
+        if (v.length === 0) out.push(`${esp}${chave}: []`);
+        else out.push(`${esp}${chave}:`, ...emitirLinhas(v, ind + 2));
+      } else if (Object.keys(v).length === 0) {
+        out.push(`${esp}${chave}: {}`);
+      } else {
+        out.push(`${esp}${chave}:`, ...emitirLinhas(v, ind + 2));
+      }
+    } else if (typeof v === 'string' && v.includes('\n')) {
+      const corpo = v.replace(/\n+$/, '').split('\n');
+      out.push(`${esp}${chave}: |`, ...corpo.map((l) => (l === '' ? '' : esp + '  ' + l)));
+    } else {
+      out.push(`${esp}${chave}: ${escalarYaml(v)}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * Serializa a arvore de volta para YAML (subset lido por `lerYaml`).
+ *
+ * Sai tudo em bloco, sem `{}`/`[]` em fluxo, exceto colecao vazia: e o formato
+ * que `lerYaml`, `yaml` e `js-yaml` leem igual, e evita o problema de virgula e
+ * aspas dentro de fluxo. String com quebra de linha vira bloco literal `|`.
+ */
+export function emitirYaml(valor) {
+  return emitirLinhas(valor, 0).join('\n') + '\n';
 }
