@@ -39,8 +39,17 @@ beforeAll(async () => {
 // não travar quem roda offline.
 describe("pré-condição", () => {
   it("o Supabase está alcançável (obrigatório na CI)", (ctx) => {
-    if (!online && !process.env.CI) {
-      ctx.skip();
+    if (!online) {
+      // Local sem rede: pular é aceitável. Na CI, inalcançável reprova — o
+      // gate nunca volta verde só porque o ambiente não respondeu.
+      if (!process.env.CI) {
+        ctx.skip();
+        return;
+      }
+      expect(
+        online,
+        "Supabase inalcançável na CI: o gate de RLS não pode passar verde sem verificar nada",
+      ).toBe(true);
       return;
     }
     expect(online).toBe(true);

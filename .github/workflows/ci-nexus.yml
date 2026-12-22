@@ -70,6 +70,10 @@ jobs:
       - name: Validate Doc Paths (documentacao de agentes)
         run: npm run validate:doc-paths
 
+      # docs/api/CONTRATOS_STATUS.md e gerado: contract/contract.test novo sem regenerar reprova (etapa 112)
+      - name: Validate Contracts Status (relatorio de contratos)
+        run: npm run contracts:check
+
       # Migration nova sem rollback reprova a CI (ficha 09-07, docs/agentes/banco.md)
       - name: Validate Rollbacks (migration com rollback)
         run: npm run validate:rollbacks
