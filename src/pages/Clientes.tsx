@@ -19,6 +19,7 @@ import {
   clienteSchema,
   validateForm,
   mensagemDeValidacao,
+  type ErroDeValidacao,
 } from "@/lib/validations";
 
 /** Regras de formato reaproveitadas do `clienteSchema`, sem redeclarar campo. */
@@ -320,9 +321,9 @@ export default function Clientes() {
   // `clienteSchema` existe em src/lib/validations.ts desde o inicio e nenhuma
   // tela o chamava: CNPJ com digito errado, e-mail e CEP invalidos entravam no
   // cadastro. Agora o envio passa por ele antes de gravar.
-  const [erroValidacao, setErroValidacao] = useState<{
-    message: string;
-  } | null>(null);
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
 
   const comValidacao = (
     caixaId: string,

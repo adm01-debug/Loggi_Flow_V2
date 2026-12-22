@@ -95,11 +95,11 @@ const props = () => ({
 const coleta: Coleta = {
   id: "col-1",
   numero_coleta: "COL-2026-0007",
-  fornecedor_id: "f1",
+  fornecedor_id: "11111111-1111-4111-8111-111111111111",
   endereco_coleta: "Rua Velha, 1",
   contato_coleta: null,
   tipo_coleta: "transportadora",
-  transportadora_id: "t1",
+  transportadora_id: "33333333-3333-4333-8333-333333333333",
   data_prevista_coleta: "2026-12-10T12:00:00.000Z",
   data_efetiva_coleta: null,
   qtd_volumes: 2,
@@ -137,13 +137,10 @@ beforeEach(() => {
   mocks.insert.mockResolvedValue({ error: null });
   mocks.onStatusChange.mockResolvedValue(undefined);
   mocks.fornecedores = [
-    { id: "f1", nome_fantasia: "Fornec Um", razao_social: "Fornecedor 1 SA" },
-    { id: "f2", nome_fantasia: null, razao_social: "Só Razão Ltda" },
+    { id: "11111111-1111-4111-8111-111111111111", nome_fantasia: "Fornec Um", razao_social: "Fornecedor 1 SA" },
+    { id: "22222222-2222-4222-8222-222222222222", nome_fantasia: null, razao_social: "Só Razão Ltda" },
   ];
-  mocks.transportadoras = [
-    { id: "t1", nome_fantasia: "Transp Alfa" },
-    { id: "t2", nome_fantasia: "Transp Beta" },
-  ];
+  mocks.transportadoras = [{ id: "33333333-3333-4333-8333-333333333333", nome_fantasia: "Transp Alfa" }, { id: "44444444-4444-4444-8444-444444444444", nome_fantasia: "Transp Beta" }];
 });
 
 const preencherEndereco = () =>
@@ -187,8 +184,8 @@ describe("PickupDialog — listas de apoio e selects", () => {
 
     await waitFor(() => expect(mocks.insert).toHaveBeenCalledTimes(1));
     expect(mocks.insert.mock.calls[0][0]).toMatchObject({
-      fornecedor_id: "f2",
-      transportadora_id: "t2",
+      fornecedor_id: "22222222-2222-4222-8222-222222222222",
+      transportadora_id: "44444444-4444-4444-8444-444444444444",
       status: "solicitada",
       endereco_coleta: "Rua Nova, 50",
       numero_coleta: null,
@@ -216,6 +213,7 @@ describe("PickupDialog — listas de apoio e selects", () => {
       triggerDe("Protocolo de Transporte"),
       /Lalamove \(Uber_Carga\)/,
     );
+    await escolher(triggerDe("Fornecedor_Target"), "Fornec Um");
     await waitFor(() =>
       expect(screen.queryByText("Transportadora_Node")).toBeNull(),
     );
