@@ -81,27 +81,39 @@ O despachante envia `POST` ao endpoint do parceiro com estes headers:
 | `X-Webhook-Signature-256` | O mesmo valor no formato `sha256=<hex>`                        |
 | `X-Webhook-Redelivery`    | Só no reenvio manual: id da entrega original                   |
 
-Corpo:
+Corpo (exemplo real, com `occurred_at` fixo para reproduzir a assinatura):
 
 ```json
 {
-  "event": "entrega.status_alterado",
+  "event": "entrega.status_changed",
   "version": "v1",
   "occurred_at": "2026-12-19T12:00:00.000Z",
   "timestamp": "2026-12-19T12:00:00.000Z",
-  "data": { "entrega_id": "…", "old_status": "…", "new_status": "…" }
+  "data": { "entrega_id": "e1", "numero_entrega": "N-1", "old_status": "coletada", "new_status": "em_transito", "codigo_rastreamento": "BR123" }
 }
 ```
 
 `occurred_at` é o nome de contrato; `timestamp` fica repetindo o mesmo valor porque é o campo que
-as integrações já publicadas leem. Para validar no parceiro:
+as integrações já publicadas leem. Os nomes de evento são `entrega.status_changed` e
+`coleta.status_changed`; para coleta o `data` traz `coleta_id`, `numero_coleta`, `old_status` e
+`new_status`. Campos opcionais sem valor são omitidos do JSON. O schema do contrato v1 vive em
+`supabase/functions/webhook-status/payload.ts` (`webhookStatusPayloadSchemaV1`) e é exercitado por
+`supabase/functions/_shared/harnessContrato/etapa106.test.ts`.
 
-1. Recompute `HMAC_SHA256(secret, timestamp + "." + corpo)` e compare em tempo constante com
-   `X-Webhook-Signature`.
+Para validar no parceiro (exemplo com o segredo de exemplo `segredo-de-exemplo`; o segredo real é
+o cadastrado em `client_webhooks.secret`, nunca este):
+
+1. Recompute `HMAC_SHA256(secret, timestamp + "." + corpo)` (corpo compacto, como enviado) e compare
+   em tempo constante com `X-Webhook-Signature`. Para o exemplo: o texto assinado é
+   `2026-12-19T12:00:00.000Z.` seguido do corpo acima em uma linha, e o HMAC-SHA256 em hex é
+   `638ba78384c5f6bd91391a5f643bfd0ec250668aedbda7d36cb73459010d1424`
+   (o mesmo valor vai em `X-Webhook-Signature-256` como `sha256=638ba783…`).
 2. Recuse carimbo fora da janela aceita (sugestão: 300 s), o que impede replay de um POST gravado.
 
 Quem preferir o formato só do corpo — sem o prefixo de timestamp — continua coberto: é o que
-`verifyWebhookHmac` faz. O `redeliver` assina do mesmo jeito, com timestamp novo a cada reenvio.
+`verifyWebhookHmac` faz. Para o mesmo exemplo, o HMAC do corpo puro é
+`65bfd52ab7e349a27631b2704649ce937173c0793c6a88a6b5b41ef095cde51c`. O `redeliver` assina do mesmo
+jeito, com timestamp novo a cada reenvio.
 
 ## Como testar
 

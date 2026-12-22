@@ -8,41 +8,10 @@ import {
 } from "../_shared/validate.ts";
 import { parseWebhookStatusInput } from "./parse.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-
-/** Versao do payload enviado aos parceiros (etapa 047). */
-const PAYLOAD_VERSION = "v1";
-
-/**
- * Assinatura HMAC-SHA256 do corpo JSON, em hex — contrato do `X-Webhook-Signature`.
- *
- * Etapa 047: com `timestamp`, o segredo assina `"<ts>.<corpo>"` e o parceiro
- * consegue recusar reenvio fora de janela (o atacante que gravar um POST nao
- * reusa a assinatura para sempre). Sem `timestamp`, assina so o corpo, que e o
- * que os parceiros ja integrados verificam — o header antigo continua igual.
- * Ver `docs/api/CONTRATOS.md`.
- */
-async function assinarPayload(
-  secret: string,
-  payload: unknown,
-  timestamp?: string,
-): Promise<string> {
-  const hmacKey = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const corpo = JSON.stringify(payload);
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    hmacKey,
-    new TextEncoder().encode(timestamp ? `${timestamp}.${corpo}` : corpo),
-  );
-  return Array.from(new Uint8Array(signature))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+import {
+  assinarPayload,
+  montarPayloadStatusChange,
+} from "./payload.ts";
 
 /**
  * Webhook Status Edge Function
@@ -129,28 +98,17 @@ export const handler = async (req: Request): Promise<Response> => {
         // Etapa 047: `version` e `occurred_at` fecham o payload que vai para o
         // parceiro. `timestamp` fica porque e o nome que a integracao ja le.
         const occurredAt = new Date().toISOString();
-        const payload = {
-          event: eventName,
-          version: PAYLOAD_VERSION,
-          occurred_at: occurredAt,
-          timestamp: occurredAt,
-          data:
-            entity === "coleta"
-              ? {
-                  coleta_id: coleta_id ?? entrega_id,
-                  numero_coleta,
-                  old_status,
-                  new_status,
-                }
-              : {
-                  entrega_id,
-                  numero_entrega,
-                  old_status,
-                  new_status,
-                  codigo_rastreamento,
-                },
-        };
-
+        const payload = montarPayloadStatusChange({
+          entity,
+          entregaId: entrega_id,
+          coletaId: coleta_id,
+          oldStatus: old_status,
+          newStatus: new_status,
+          numeroEntrega: numero_entrega,
+          numeroColeta: numero_coleta,
+          codigoRastreamento: codigo_rastreamento,
+          occurredAt,
+        });
         const results = [];
 
         for (const webhook of relevantWebhooks) {
