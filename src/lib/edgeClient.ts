@@ -238,6 +238,8 @@ function erroDeValidacao<T>(
 export interface OpcoesDeInvocacao<TEntrada, TSaida> {
   /** Cabecalhos extras (o `Authorization` costuma vir do cliente supabase). */
   headers?: Record<string, string>;
+  /** Verbo HTTP. Padrao `POST`; `GET` para funcoes de leitura como `health`. */
+  method?: "GET" | "POST";
   /** Valida o corpo que vai. Falha antes de gastar a chamada. */
   entrada?: EdgeSchema<TEntrada>;
   /** Valida a resposta. Falha com `VALIDATION_FAILED` em vez de tela vazia. */
@@ -266,6 +268,7 @@ export async function invokeEdge<TSaida = any, TEntrada = unknown>(
   try {
     resultado = await supabase.functions.invoke(nome, {
       body: envio as Record<string, unknown>,
+      ...(opcoes.method ? { method: opcoes.method } : {}),
       ...(opcoes.headers ? { headers: opcoes.headers } : {}),
     });
   } catch (erro) {

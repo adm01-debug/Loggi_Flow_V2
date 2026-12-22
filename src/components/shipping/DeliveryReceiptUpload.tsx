@@ -23,6 +23,7 @@ import {
   montarAvisoOcr,
   type AvisoOcr,
 } from "@/lib/ocrComprovante";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface ComprovanteAuditInfo {
   uploaded_at?: string | null;
@@ -56,11 +57,17 @@ export function DeliveryReceiptUpload({
   const processarOcr = async (filePath: string) => {
     setIsProcessingOCR(true);
     setAvisoOcr(null);
-    const { data, error: ocrError } = await supabase.functions.invoke(
-      "ocr-receipt-processor",
-      { body: { storage_path: filePath, delivery_id: entregaId } },
-    );
-    if (ocrError) console.error("OCR Error:", ocrError);
+    let data: unknown = null;
+    let ocrError: unknown = null;
+    try {
+      data = await invokeEdge("ocr-receipt-processor", {
+        storage_path: filePath,
+        delivery_id: entregaId,
+      });
+    } catch (erro) {
+      ocrError = erro;
+      console.error("OCR Error:", erro);
+    }
     const aviso = montarAvisoOcr(estadoOcrDaResposta(ocrError, data));
     setAvisoOcr(aviso);
     const mensagem = `${aviso.titulo}: ${aviso.detalhe}`;

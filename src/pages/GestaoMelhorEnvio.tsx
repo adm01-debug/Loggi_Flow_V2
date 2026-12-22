@@ -26,7 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { useKeyboardShortcut } from "@/hooks/common/useKeyboardShortcuts";
 import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { useState, useCallback, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeEdge } from "@/lib/edgeClient";
 
 const AMBIENTE_BADGE = {
   producao: "🚀 Produção",
@@ -56,15 +56,14 @@ export default function GestaoMelhorEnvio() {
 
   useEffect(() => {
     let ativo = true;
-    supabase.functions
-      .invoke("melhor-envio-api", { body: { action: "ambiente" } })
-      .then(({ data, error }) => {
+    invokeEdge<{ ambiente?: string }>("melhor-envio-api", {
+      action: "ambiente",
+    })
+      .then((data) => {
         if (!ativo) return;
-        const valor = (data as { ambiente?: string } | null)?.ambiente;
+        const valor = data?.ambiente;
         setAmbiente(
-          !error && (valor === "producao" || valor === "sandbox")
-            ? valor
-            : "desconhecido",
+          valor === "producao" || valor === "sandbox" ? valor : "desconhecido",
         );
       })
       .catch(() => {
