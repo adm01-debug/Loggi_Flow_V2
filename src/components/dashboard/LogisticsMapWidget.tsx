@@ -49,6 +49,7 @@ import {
   UnifiedShipment,
 } from "@/hooks/logistics/useUnifiedTracking";
 import { useBiometricAnomalies } from "@/hooks/logistics/useBiometricAnomalies";
+import { useExecuteProtocol } from "@/hooks/dashboard/useExecuteProtocol";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MissionDetail } from "./MissionDetail";
@@ -62,7 +63,6 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { PerformanceChart } from "./PerformanceChart";
-import { supabase } from "@/integrations/supabase/client";
 import { AnomalyList } from "../map/AnomalyList";
 import { TacticalTerminal } from "../map/TacticalTerminal";
 import { CinematicHUD } from "../map/CinematicHUD";
@@ -71,6 +71,7 @@ import { MapIntelligenceOverlay } from "../map/MapIntelligenceOverlay";
 export function LogisticsMapWidget() {
   const { allShipments: shipments, isLoading } = useUnifiedTracking();
   const { data: anomalies = [] } = useBiometricAnomalies();
+  const { executarProtocolo } = useExecuteProtocol();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   const [selectedShipment, setSelectedShipment] =
@@ -1093,23 +1094,16 @@ export function LogisticsMapWidget() {
                 );
                 return;
               }
-              {
-                const { error } = await supabase.functions.invoke(
-                  "execute-protocol",
-                  {
-                    body: {
-                      vehicle_id: anomaly.vehicle_id,
-                      protocol_name: "REBOOT_OBD_GATEWAY",
-                    },
-                  },
+              const error = await executarProtocolo(
+                anomaly.vehicle_id,
+                "REBOOT_OBD_GATEWAY",
+              );
+              if (error) {
+                toast.error("Erro ao executar protocolo: " + error.message);
+              } else {
+                toast.success(
+                  "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!",
                 );
-                if (error) {
-                  toast.error("Erro ao executar protocolo: " + error.message);
-                } else {
-                  toast.success(
-                    "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!",
-                  );
-                }
               }
             }}
           />
