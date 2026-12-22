@@ -100,7 +100,12 @@ export const handler = async (req: Request): Promise<Response> => {
 
     // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
     // POST sem assinatura em 500 — a recusa (401) nao depende de estado.
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    // `autoRefreshToken: false`: sem isso o supabase-js liga um setInterval de
+    // auto-refresh por request (o service_role nao tem sessao de usuario) e o
+    // timer fica pendurado no teste (deno 1.x acusa leak — etapa 108).
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
 
     // Contract Validation
     const { isValid, errors } = await validateContract(

@@ -220,7 +220,7 @@ async function registrarFalhaEntrada(
     const failureClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-      { auth: { persistSession: false } },
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
     const origem = payload?.event_id ?? payload?.id;
     await failureClient.from("webhook_inbound_failures").insert({
@@ -284,9 +284,13 @@ export const handler = async (req: Request): Promise<Response> => {
 
     // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
     // POST sem assinatura em 500 — a recusa (401) nao depende de estado.
+    // `autoRefreshToken: false`: sem isso o supabase-js liga um setInterval de
+    // auto-refresh por request (o service_role nao tem sessao de usuario) e o
+    // timer fica pendurado no teste (deno 1.x acusa leak — etapa 108).
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
     payload = JSON.parse(raw);
@@ -475,7 +479,7 @@ export const handler = async (req: Request): Promise<Response> => {
       const failureClient = createClient(
         Deno.env.get("SUPABASE_URL") ?? "",
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-        { auth: { persistSession: false } },
+        { auth: { autoRefreshToken: false, persistSession: false } },
       );
       const origem = payload?.event_id ?? payload?.id;
       await failureClient.from("webhook_inbound_failures").insert({
