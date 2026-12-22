@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { differenceInHours, parseISO, isPast } from "date-fns";
 import { DEFAULT_METAS, type SLAMetas } from "@/hooks/sla/useSLAMetas";
 import { descreverFalha } from "@/lib/mensagensErro";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
 
 export interface SLAAlertItem {
   id: string;
@@ -27,7 +28,7 @@ export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
 
   const { data: entregas, isLoading } = useQuery({
     // Mesma chave do Painel de SLA: a consulta e identica, uma busca serve as duas.
-    queryKey: ["painel-sla-entregas"],
+    queryKey: [CHAVES_CONSULTA.SLA_ENTREGAS],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("entregas")
@@ -48,7 +49,7 @@ export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
       return data;
     },
     enabled: !!user?.id,
-    refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
+    refetchInterval: QUERY_REFETCH_INTERVAL.SLA,
     refetchIntervalInBackground: false,
   });
 
