@@ -15,7 +15,10 @@ const FUNCOES: Record<string, { respostas: number; comHeaders: number }> = {
   "carrier-webhook-receiver": { respostas: 9, comHeaders: 8 },
   // +1: o 403 do gateway desligado (`respostaGatewayInativo`, ficha 09-10), usado nos dois
   // caminhos tratados (messages.upsert e generic_api) e com `...headers` espalhado.
-  "nexus-webhook-receiver": { respostas: 14, comHeaders: 8 },
+  // -4 em `respostas`: as quatro falhas de negocio (`No text or remoteJid`, telefone fora
+  // de E.164, `Carrier not found`, `No pending quote`) passaram a sair por `fail()` de
+  // `_shared/contracts/respond.ts`, que resolve o CORS dentro do helper (etapa 044).
+  "nexus-webhook-receiver": { respostas: 10, comHeaders: 7 },
   // +1 resposta / +1 header: 401 do requireUser (ficha 07-06)
   // +1: o 422 da coordenada fora da faixa
   "get-weather-data": { respostas: 5, comHeaders: 4 },
@@ -73,7 +76,9 @@ describe("B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga", (
       const trecho = src.slice(i, i + 160);
       // Desde a etapa 053 o preflight responde 204 sem corpo; os cabecalhos
       // resolvidos continuam nele (`{ status: 204, headers }`).
-      expect(trecho, fn).toMatch(/new Response\(\s*null,\s*\{\s*status: 204,\s*headers\s*\}\)/);
+      expect(trecho, fn).toMatch(
+        /new Response\(\s*null,\s*\{\s*status: 204,\s*headers\s*\}\)/,
+      );
       expect(trecho, fn).not.toContain("...headers");
     }
   });
