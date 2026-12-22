@@ -61,20 +61,20 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label>Nome Fantasia</Label>
+          <Label htmlFor="cli-nome-fantasia">Nome Fantasia</Label>
           <Input
-            value={form.nome_fantasia}
+            value={form.nome_fantasia} id="cli-nome-fantasia"
             onChange={(e) =>
               setForm({ ...form, nome_fantasia: e.target.value })
             }
           />
         </div>
         <div className="grid gap-2">
-          <Label>CNPJ</Label>
+          <Label htmlFor="cli-cnpj">CNPJ</Label>
           <Input
             inputMode="numeric"
             autoComplete="off"
-            value={form.cnpj}
+            value={form.cnpj} id="cli-cnpj"
             onChange={(e) => setForm({ ...form, cnpj: e.target.value })}
           />
         </div>
@@ -93,19 +93,19 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
       </div>
       <div className="grid grid-cols-3 gap-4">
         <div className="grid gap-2">
-          <Label>Cidade</Label>
+          <Label htmlFor="cli-cidade">Cidade</Label>
           <Input
-            value={form.cidade}
+            value={form.cidade} id="cli-cidade"
             onChange={(e) => setForm({ ...form, cidade: e.target.value })}
           />
         </div>
         <div className="grid gap-2">
-          <Label>UF</Label>
+          <Label htmlFor="cli-uf">UF</Label>
           <Select
             value={form.estado}
             onValueChange={(v) => setForm({ ...form, estado: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger> id="cli-uf"
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -118,10 +118,10 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label>CEP</Label>
+          <Label htmlFor="cli-cep">CEP</Label>
           <Input
             inputMode="numeric"
-            autoComplete="postal-code"
+            autoComplete="postal-code" id="cli-cep"
             value={form.cep}
             onChange={(e) => setForm({ ...form, cep: e.target.value })}
           />
@@ -143,9 +143,9 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
         <p className="text-sm font-medium mb-3">Contato</p>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label>Nome</Label>
+            <Label htmlFor="cli-contato-nome">Nome</Label>
             <Input
-              value={form.contato_nome}
+              value={form.contato_nome} id="cli-contato-nome"
               onChange={(e) =>
                 setForm({ ...form, contato_nome: e.target.value })
               }
@@ -153,8 +153,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label>Email</Label>
-              <Input
+              <Label htmlFor="cli-contato-email">Email</Label>
+              <Input id="cli-contato-email"
                 type="email"
                 value={form.contato_email}
                 onChange={(e) =>
@@ -163,8 +163,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Telefone</Label>
-              <Input
+              <Label htmlFor="cli-contato-telefone">Telefone</Label>
+              <Input id="cli-contato-telefone"
                 inputMode="tel"
                 autoComplete="tel"
                 value={form.contato_telefone}
@@ -180,8 +180,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
         <p className="text-sm font-medium mb-3">Preferências de Entrega</p>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label>Horário Preferencial</Label>
-            <Input
+            <Label htmlFor="cli-horario">Horário Preferencial</Label>
+            <Input id="cli-horario"
               placeholder="Ex: 08:00 às 17:00"
               value={form.horario_entrega}
               onChange={(e) =>
@@ -190,8 +190,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
             />
           </div>
           <div className="grid gap-2">
-            <Label>Restrições</Label>
-            <Textarea
+            <Label htmlFor="cli-restricoes">Restrições</Label>
+            <Textarea id="cli-restricoes"
               placeholder="Restrições ou observações para entrega"
               value={form.restricoes_entrega}
               onChange={(e) =>
