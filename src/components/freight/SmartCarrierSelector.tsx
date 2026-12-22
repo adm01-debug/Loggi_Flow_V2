@@ -163,14 +163,14 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
         <CardContent>
           <div className="grid gap-4 md:grid-cols-5">
             <div className="space-y-2">
-              <Label>Estado de Destino</Label>
+              <Label htmlFor="previsao-estado">Estado de Destino</Label>
               <Select
                 value={formData.estado_destino}
                 onValueChange={(v) =>
                   setFormData({ ...formData, estado_destino: v })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id="previsao-estado">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -184,8 +184,9 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Peso (kg)</Label>
+              <Label htmlFor="previsao-peso">Peso (kg)</Label>
               <Input
+                id="previsao-peso"
                 type="number"
                 min="0.1"
                 step="0.1"
@@ -198,14 +199,14 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Urgência</Label>
+              <Label htmlFor="previsao-urgencia">Urgência</Label>
               <Select
                 value={formData.urgencia}
                 onValueChange={(v: "baixa" | "normal" | "alta" | "urgente") =>
                   setFormData({ ...formData, urgencia: v })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id="previsao-urgencia">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -219,8 +220,9 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Tipo de Carga</Label>
+              <Label htmlFor="previsao-tipo-carga">Tipo de Carga</Label>
               <Input
+                id="previsao-tipo-carga"
                 placeholder="Ex: Eletrônicos"
                 value={formData.tipo_carga}
                 onChange={(e) =>
