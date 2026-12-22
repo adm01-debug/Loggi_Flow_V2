@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Clock, Star, Search, Loader2, Truck, Package, AlertTriangle, Database } from 'lucide-react';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { toast } from 'sonner';
-import { formatCEP } from '@/lib/validations';
+import { maskCEP } from '@/lib/formatters';
 import {
   resolveCubageFactor,
   resolveTaxableWeight,
@@ -15,6 +15,7 @@ import {
   custoPorPeso,
   formatarIndicador,
 } from '@/lib/rodonaves/custoFrete';
+import { formatCurrency } from "@/lib/formatters";
 
 /** Etapa 045: data de calendário da validade em pt-BR, tolerante a ISO inválido. */
 function dataCurta(iso?: string): string | undefined {
@@ -140,7 +141,7 @@ export function RodonavesQuotation() {
             <Label>CEP Origem</Label>
             <Input
               value={form.cepOrigem}
-              onChange={e => updateField('cepOrigem', formatCEP(e.target.value))}
+              onChange={e => updateField('cepOrigem', maskCEP(e.target.value))}
               placeholder="00000-000"
               maxLength={9}
             />
@@ -149,7 +150,7 @@ export function RodonavesQuotation() {
             <Label>CEP Destino</Label>
             <Input
               value={form.cepDestino}
-              onChange={e => updateField('cepDestino', formatCEP(e.target.value))}
+              onChange={e => updateField('cepDestino', maskCEP(e.target.value))}
               placeholder="00000-000"
               maxLength={9}
             />
@@ -209,9 +210,9 @@ export function RodonavesQuotation() {
                   )}
               </div>
               <div className="text-right">
-                <p className="text-2xl font-bold text-primary">R$ {rodonaves.quotationResult.data.Valor?.toFixed(2)}</p>
+                <p className="text-2xl font-bold text-primary">{formatCurrency(rodonaves.quotationResult.data.Valor)}</p>
                 <p className="text-xs text-muted-foreground">
-                  Frete: R$ {rodonaves.quotationResult.data.ValorFrete?.toFixed(2)} | Pedágio: R$ {rodonaves.quotationResult.data.ValorPedagio?.toFixed(2)}
+                  Frete: {formatCurrency(rodonaves.quotationResult.data.ValorFrete)} | Pedágio: {formatCurrency(rodonaves.quotationResult.data.ValorPedagio)}
                 </p>
                 {(indicadorKm || indicadorKg) && (
                   <p className="text-xs text-muted-foreground">
@@ -264,11 +265,11 @@ export function RodonavesQuotation() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>CEP Origem</Label>
-              <Input value={form.cepOrigem} onChange={e => updateField('cepOrigem', formatCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
+              <Input value={form.cepOrigem} onChange={e => updateField('cepOrigem', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
             </div>
             <div>
               <Label>CEP Destino</Label>
-              <Input value={form.cepDestino} onChange={e => updateField('cepDestino', formatCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
+              <Input value={form.cepDestino} onChange={e => updateField('cepDestino', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
             </div>
           </div>
           <Button className="w-full" size="sm" onClick={handleDeadline} disabled={rodonaves.isLoadingDeadline}>

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/common/EmptyState';
 import type { QuotationResult } from '@/hooks';
 import type { CargoData } from '@/hooks';
+import { formatCurrency } from "@/lib/formatters";
 
 interface HistoryEntry {
   data: CargoData;
@@ -42,7 +43,7 @@ export function QuotationHistory({ history, onReuse }: QuotationHistoryProps) {
               </div>
               {best && (
                 <p className="text-sm text-muted-foreground mt-1">
-                  Melhor: {best.transportadora_nome} — R$ {best.valor_total?.toFixed(2)}
+                  Melhor: {best.transportadora_nome} — {formatCurrency(best.valor_total)}
                 </p>
               )}
             </div>

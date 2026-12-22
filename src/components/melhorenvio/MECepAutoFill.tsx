@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, Loader2 } from 'lucide-react';
-import { formatCEP } from '@/lib/validations';
+import { maskCEP } from '@/lib/formatters';
 
 interface MECepAutoFillProps {
   value: string;
@@ -16,7 +16,7 @@ export function MECepAutoFill({ value, onChange, onAddressFound, label = 'CEP', 
   const [loading, setLoading] = useState(false);
 
   const handleChange = (raw: string) => {
-    onChange(formatCEP(raw));
+    onChange(maskCEP(raw));
   };
 
   const handleSearch = async () => {

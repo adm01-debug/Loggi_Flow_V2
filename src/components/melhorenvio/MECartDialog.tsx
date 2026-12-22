@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/formatters";
 import { useState } from "react";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
@@ -189,7 +190,7 @@ export function MECartDialog({
             <p>
               <span className="text-muted-foreground">Valor:</span>{" "}
               <span className="font-bold text-primary">
-                R$ {cartDialog.price}
+                {formatCurrency(parseFloat(cartDialog.price))}
               </span>
             </p>
           </div>

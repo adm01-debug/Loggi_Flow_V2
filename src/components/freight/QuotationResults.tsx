@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/utils';
 import { type QuotationResult } from "@/hooks";
 import { motion, AnimatePresence } from 'framer-motion';
+import { formatCurrency } from "@/lib/formatters";
 
 interface QuotationResultsProps {
   results: QuotationResult[];
@@ -49,7 +50,7 @@ export function QuotationResults({ results, hasSearched, onSelect }: QuotationRe
             <div>
               <p className="text-sm font-black uppercase tracking-widest text-success">Oportunidade de Lucro</p>
               <p className="text-xl font-black italic tracking-tighter">
-                Economia de <span className="text-success text-2xl">R$ {savings.toFixed(2)}</span> identificada
+                Economia de <span className="text-success text-2xl">{formatCurrency(savings)}</span> identificada
               </p>
             </div>
           </div>
@@ -84,12 +85,12 @@ export function QuotationResults({ results, hasSearched, onSelect }: QuotationRe
               </div>
               <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{r.prazo_dias} dias</span>
-                <span>R$ {r.preco_por_kg?.toFixed(2)}/kg</span>
-                <span className="text-xs">Taxa fixa: R$ {r.taxa_fixa?.toFixed(2)}</span>
+                <span>{formatCurrency(r.preco_por_kg)}/kg</span>
+                <span className="text-xs">Taxa fixa: {formatCurrency(r.taxa_fixa)}</span>
               </div>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-2xl font-bold text-primary">R$ {r.valor_total?.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-primary">{formatCurrency(r.valor_total)}</p>
             </div>
             <Button size="sm" onClick={() => onSelect?.(r)}>Selecionar</Button>
           </motion.div>

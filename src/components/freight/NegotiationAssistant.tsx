@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sparkles, MessageSquare, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/formatters";
 
 interface NegotiationAssistantProps {
   bestValue: number | null;
@@ -51,7 +52,7 @@ export function NegotiationAssistant({
   const handleArgumentos = () => {
     const texto =
       `Olá! Sobre a cotação com ${carrierName}: ` +
-      `o valor de R$ ${bestValue.toFixed(2)} ${comparisonText(bestValue, averageValue)} ` +
+      `o valor de ${formatCurrency(bestValue)} ${comparisonText(bestValue, averageValue)} ` +
       `Podemos fechar nesse valor?`;
     if (onNegotiate) {
       onNegotiate(texto);
@@ -72,7 +73,7 @@ export function NegotiationAssistant({
       return;
     }
     toast.info(
-      `Oferta de ${carrierName} (R$ ${bestValue.toFixed(2)}) registrada como escolhida`,
+      `Oferta de ${carrierName} (${formatCurrency(bestValue)}) registrada como escolhida`,
     );
   };
 
@@ -92,7 +93,7 @@ export function NegotiationAssistant({
           <p className="text-xs text-muted-foreground mt-1">
             Detectamos que o valor de{" "}
             <span className="text-foreground font-bold">
-              R$ {bestValue.toFixed(2)}
+              {formatCurrency(bestValue)}
             </span>{" "}
             ({carrierName}) {comparisonText(bestValue, averageValue)}
           </p>

@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Search, Loader2, Package, FileText } from 'lucide-react';
+import { formatCurrency } from "@/lib/formatters";
 
 export function RTEOrdersPanel() {
   const rte = useRodonavesTracking();
@@ -65,7 +66,7 @@ export function RTEOrdersPanel() {
               </div>
               {order.InvoiceNumber && <p className="text-xs text-muted-foreground flex items-center gap-1"><FileText className="w-3 h-3" />NF: {String(order.InvoiceNumber)}</p>}
               {order.RecipientName && <p className="text-xs text-muted-foreground">Destinatário: {String(order.RecipientName)}</p>}
-              {order.Value && <p className="text-xs text-muted-foreground">Valor: R$ {Number(order.Value).toFixed(2)}</p>}
+              {order.Value && <p className="text-xs text-muted-foreground">Valor: {formatCurrency(Number(order.Value))}</p>}
             </div>
           ))}
         </div>

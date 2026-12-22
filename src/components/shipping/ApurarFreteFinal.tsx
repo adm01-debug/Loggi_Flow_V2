@@ -8,10 +8,7 @@ import {
   useApurarFreteFinal,
   useFreteApurado,
 } from "@/hooks/logistics/useApurarFreteFinal";
-import { formatDateTime } from "@/lib/formatters";
-
-const brl = (v: number | null) =>
-  v === null ? "—" : `R$ ${v.toFixed(2).replace(".", ",")}`;
+import { formatCurrency, formatDateTime } from "@/lib/formatters";
 
 /**
  * Apura o frete real cobrado pela transportadora.
@@ -62,7 +59,7 @@ export function ApurarFreteFinal({
       <p className="text-xs text-muted-foreground">
         {isLoading
           ? "Carregando…"
-          : `Estimado ${brl(data?.freteEstimado ?? null)} · cobrado ${brl(data?.valorFrete ?? null)}`}
+          : `Estimado ${formatCurrency(data?.freteEstimado ?? null)} · cobrado ${formatCurrency(data?.valorFrete ?? null)}`}
       </p>
       {data?.apuradoEm && (
         <p className="text-xs text-emerald-300">

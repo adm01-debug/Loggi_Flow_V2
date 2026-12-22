@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ErrorState } from "@/components/common/ErrorState";
 import { escapeHtml } from "@/components/map/MapboxMap.helpers";
+import { formatCurrency } from "@/lib/formatters";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -711,7 +712,7 @@ export default function RastreamentoRealTime() {
                   </div>
                   <p className="font-black text-lg italic tracking-tighter text-success uppercase">
                     {shipment.valorFrete
-                      ? `R$ ${shipment.valorFrete.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
+                      ? formatCurrency(shipment.valorFrete)
                       : "—"}
                   </p>
                 </div>

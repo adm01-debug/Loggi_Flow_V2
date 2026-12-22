@@ -21,7 +21,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { parseLocaleNumber } from "@/lib/formatters";
+import { formatCurrency, parseLocaleNumber } from "@/lib/formatters";
 import { toast } from "sonner";
 
 export type NormalizationConfig = {
@@ -241,7 +241,7 @@ export function NormalizationMapping({
                 </p>
                 <p className="text-lg font-black text-primary">
                   {testResult.price
-                    ? `R$ ${testResult.price.toFixed(2)}`
+                    ? formatCurrency(testResult.price)
                     : "???"}
                 </p>
               </div>

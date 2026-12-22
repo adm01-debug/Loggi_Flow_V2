@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/ErrorState";
 import { PageHeader } from "@/components/common/PageHeader";
+import { formatCurrency } from "@/lib/formatters";
 import {
   Download,
   FileSpreadsheet,
@@ -219,7 +220,7 @@ export default function ExportacaoDados() {
       Transportadora: r.transportadora,
       Status: r.status,
       "Origem → Destino": r.origem_destino,
-      Valor: r.valor !== null ? `R$ ${r.valor.toFixed(2)}` : "—",
+      Valor: r.valor !== null ? formatCurrency(r.valor) : "—",
       Detalhes: r.extra,
     }));
   };
@@ -400,7 +401,7 @@ export default function ExportacaoDados() {
             {summary.total} registro(s)
             {summary.valor > 0 && (
               <span className="ml-4">
-                Total: <strong>R$ {summary.valor.toFixed(2)}</strong>
+                Total: <strong>{formatCurrency(summary.valor)}</strong>
               </span>
             )}
           </div>
@@ -465,7 +466,7 @@ export default function ExportacaoDados() {
                       headClassName: "text-right",
                       className: "text-right",
                       render: (r) =>
-                        r.valor !== null ? `R$ ${r.valor.toFixed(2)}` : "—",
+                        r.valor !== null ? formatCurrency(r.valor) : "—",
                     },
                   ]}
                 />

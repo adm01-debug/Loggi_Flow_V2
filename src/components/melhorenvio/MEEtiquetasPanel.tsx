@@ -18,6 +18,7 @@ import { DataExporter } from '@/components/common/DataExporter';
 import { usePagination } from "@/hooks/common/usePagination";
 import { Pagination } from '@/components/common/Pagination';
 import type { MEOrder } from './types';
+import { formatCurrency } from '@/lib/formatters';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'Todos' },
@@ -251,7 +252,7 @@ export function MEEtiquetasPanel() {
                     key: 'status', header: 'Status', priority: 1,
                     render: (o) => <Badge variant={statusColor(o.status || '')}>{o.status || '-'}</Badge>,
                   },
-                  { key: 'valor', header: 'Valor', priority: 2, mobileLabel: 'Valor', className: 'font-semibold', render: (o) => `R$ ${o.price || '-'}` },
+                  { key: 'valor', header: 'Valor', priority: 2, mobileLabel: 'Valor', className: 'font-semibold', render: (o) => (o.price ? formatCurrency(parseFloat(o.price)) : '-') },
                   { key: 'rastreio', header: 'Rastreio', priority: 2, mobileLabel: 'Rastreio', className: 'font-mono text-xs', render: (o) => o.tracking || '-' },
                   {
                     key: 'acoes', header: '', priority: 1, className: 'w-20', headClassName: 'w-20', mobileLabel: 'Ações',
