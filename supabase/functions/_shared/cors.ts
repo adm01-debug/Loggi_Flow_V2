@@ -28,12 +28,14 @@ const BASE_HEADERS: Record<string, string> = {
  * requisição e precisa da mesma lista (etapa 066).
  */
 export function allowedOrigins(): string[] {
-  // Acesso via globalThis para o módulo continuar checável pelo tsc do front:
-  // contratos puros (ex.: freight-quote-for-gifts) o importam e rodam no vitest.
-  // `Deno.env.get("ALLOWED_ORIGINS")` como literal, fora do alcance do `Deno?`:
-  // é o padrão que `scripts/ops/set-missing-secrets.unit.mjs` e o inventário de
-  // edges (`scripts/inventario/gerar-repo.mjs`) varrem para saber que secret a
-  // função lê. Fora do `?.` ele também roda no vitest, onde `Deno` não existe.
+  // `globalThis.Deno?.env` em vez de `Deno.env`: o módulo continua checável
+  // pelo tsc do front, que importa contratos puros (ex.: freight-quote-for-gifts)
+  // e os roda no vitest, onde `Deno` não existe. O nome literal do secret fica
+  // visível no código porque `scripts/ops/set-missing-secrets.unit.mjs` e o
+  // inventário de edges (`scripts/inventario/gerar-repo.mjs`) varrem
+  // `Deno.env.get("...")` para saber quais secrets cada função lê.
+  // Tipo local em vez de `globalThis.Deno`: o tsc do front não tem os tipos do
+  // Deno, e `globalThis.Deno` direto é `any` implícito (TS7017).
   const deno = (globalThis as { Deno?: { env?: { get(chave: string): string | undefined } } }).Deno;
   return (deno?.env?.get("ALLOWED_ORIGINS") || "")
     .split(",")
