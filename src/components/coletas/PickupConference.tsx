@@ -279,12 +279,13 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                  <Label htmlFor="conferencia-volumes" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
                     Volumes Contados
                   </Label>
                   <div className="relative group">
                     <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" />
                     <Input
+                      id="conferencia-volumes"
                       type="number"
                       value={qtdRecebida}
                       onChange={(e) =>
@@ -298,12 +299,13 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                   </div>
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                  <Label htmlFor="conferencia-peso" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
                     Peso Aferido (KG)
                   </Label>
                   <div className="relative group">
                     <Weight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" />
                     <Input
+                      id="conferencia-peso"
                       type="number"
                       step="0.01"
                       value={pesoEfetivo}
@@ -320,12 +322,13 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
               </div>
 
               <div className="space-y-3 mt-6">
-                <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                <Label htmlFor="conferencia-nf-fornecedor" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
                   NF do Fornecedor (opcional)
                 </Label>
                 <div className="relative group">
                   <FileText className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" />
                   <Input
+                    id="conferencia-nf-fornecedor"
                     value={nfFornecedor}
                     onChange={(e) => setNfFornecedor(e.target.value)}
                     placeholder="Número da nota"

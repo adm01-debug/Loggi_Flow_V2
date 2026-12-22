@@ -25,6 +25,17 @@ test.describe("jornadas de negocio", () => {
     exigirCredenciais();
     await abrirSessao(page);
 
+    // O formulario retoma rascunho explicito (etapas 090/093): sobra de outra
+    // execucao abre um banner de "retomar" entre o login e o formulario. Limpa
+    // as chaves de rascunho antes da primeira visita, senao a jornada mede o
+    // banner em vez da cotacao.
+    await page.addInitScript(() => {
+      for (const chave of Object.keys(window.localStorage)) {
+        if (chave.startsWith("rascunho:")) {
+          window.localStorage.removeItem(chave);
+        }
+      }
+    });
     await page.goto("/cotacao-frete");
 
     // Aba "Cotacao" e a primeira; o formulario tem os 4 campos da tabela de frete.

@@ -117,12 +117,14 @@ export function QuotationForm({
     return (
       <div className="flex items-end gap-3">
         <div className="w-24">
-          <Label className="text-xs">UF Destino</Label>
+          <Label htmlFor="cotacao-uf-compacto" className="text-xs">
+            UF Destino
+          </Label>
           <Select
             value={estadoDestino || undefined}
             onValueChange={setEstadoDestino}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="cotacao-uf-compacto" className="h-9">
               <SelectValue placeholder="UF" />
             </SelectTrigger>
             <SelectContent>
@@ -135,8 +137,11 @@ export function QuotationForm({
           </Select>
         </div>
         <div className="w-24">
-          <Label className="text-xs">Peso (kg)</Label>
+          <Label htmlFor="cotacao-peso-compacto" className="text-xs">
+            Peso (kg)
+          </Label>
           <Input
+            id="cotacao-peso-compacto"
             className="h-9"
             type="number"
             value={pesoKg}
@@ -170,12 +175,12 @@ export function QuotationForm({
       )}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <div>
-          <Label>Estado Destino</Label>
+          <Label htmlFor="cotacao-estado-destino">Estado Destino</Label>
           <Select
             value={estadoDestino || undefined}
             onValueChange={setEstadoDestino}
           >
-            <SelectTrigger>
+            <SelectTrigger id="cotacao-estado-destino">
               <SelectValue placeholder="Selecione" />
             </SelectTrigger>
             <SelectContent>
@@ -188,8 +193,9 @@ export function QuotationForm({
           </Select>
         </div>
         <div>
-          <Label>Peso (kg)</Label>
+          <Label htmlFor="cotacao-peso">Peso (kg)</Label>
           <Input
+            id="cotacao-peso"
             type="number"
             value={pesoKg}
             onChange={(e) => setPesoKg(e.target.value)}
@@ -198,8 +204,9 @@ export function QuotationForm({
           />
         </div>
         <div>
-          <Label>Volumes</Label>
+          <Label htmlFor="cotacao-volumes">Volumes</Label>
           <Input
+            id="cotacao-volumes"
             type="number"
             value={volumes}
             onChange={(e) => setVolumes(e.target.value)}
@@ -208,8 +215,11 @@ export function QuotationForm({
           />
         </div>
         <div>
-          <Label>Valor Mercadoria (R$)</Label>
+          <Label htmlFor="cotacao-valor-mercadoria">
+            Valor Mercadoria (R$)
+          </Label>
           <Input
+            id="cotacao-valor-mercadoria"
             type="number"
             value={valorMercadoria}
             onChange={(e) => setValorMercadoria(e.target.value)}
