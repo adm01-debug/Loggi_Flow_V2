@@ -69,8 +69,11 @@ test.describe("jornadas de negocio", () => {
     // erro silencioso ou spinner eterno.
     // `first()`: varias transportadoras devolvem preco; o matcher so precisa
     // de um elemento, nao de unicidade.
+    // O `Intl` do pt-BR escreve "R$" e o numero separados por ESPACO NAO
+    // SEPARAVEL (U+00A0), entao `/R\$ \d/` nunca casa e o teste reprovava
+    // mesmo com a lista de precos na tela. O `\s` cobre os dois espacos.
     const resultado = page
-      .getByText(/R\$ \d/)
+      .getByText(/R\$\s\d/)
       .or(page.getByText("Nenhuma cotação encontrada"))
       .first();
     await expect(resultado).toBeVisible({ timeout: 30_000 });
