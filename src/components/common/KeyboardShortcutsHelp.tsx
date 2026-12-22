@@ -28,8 +28,7 @@ export function KeyboardShortcutsHelp() {
         setOpen(true);
         return;
       }
-      // Shift+? — prometido em src/lib/constants.ts e nos docs, até aqui sem
-      // handler. Letra isolada: não pode roubar a tecla de quem está digitando.
+      // Letra isolada: não pode roubar a tecla de quem está digitando.
       if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (isTypingTarget(e.target)) return;
         e.preventDefault();

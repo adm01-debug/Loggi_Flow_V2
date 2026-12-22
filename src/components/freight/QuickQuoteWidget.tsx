@@ -14,7 +14,7 @@ import {
   QuotationResult,
 } from "@/hooks/logistics/useFreightQuotation";
 import { toast } from "sonner";
-import { UFS } from "@/lib/constants";
+import { UFS } from "@/lib/ufs";
 
 export function QuickQuoteWidget() {
   const { calculateQuotations } = useFreightQuotation();

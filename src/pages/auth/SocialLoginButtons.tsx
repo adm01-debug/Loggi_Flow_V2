@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/ui/use-toast";
-import { lovable } from "@/integrations/lovable/index";
+import { supabase } from "@/integrations/supabase/client";
 
 export function SocialLoginButtons({ isLoading }: { isLoading: boolean }) {
   const [socialLoading, setSocialLoading] = useState(false);
@@ -11,7 +11,7 @@ export function SocialLoginButtons({ isLoading }: { isLoading: boolean }) {
   const handleGoogleLogin = async () => {
     try {
       setSocialLoading(true);
-      const { error } = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+      const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
       if (error) {
         toast({ title: "Erro ao entrar com Google", description: error.message || "Tente novamente", variant: "destructive" });
       }
