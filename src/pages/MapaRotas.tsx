@@ -362,7 +362,7 @@ export default function MapaRotas() {
             <span className="text-cyan-500">Nexus</span>
             <span className="flex items-center gap-4">Tactical_Grid</span>
           </h1>
-          <p className="text-white/40 text-xs font-bold uppercase tracking-[0.4em] flex items-center gap-3">
+          <p className="text-muted-foreground text-xs font-bold uppercase tracking-[0.4em] flex items-center gap-3">
             <Globe className="w-3.5 h-3.5 text-cyan-500" /> SOBERANIA
             GEOESPACIAL 10/10
           </p>
@@ -370,13 +370,13 @@ export default function MapaRotas() {
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-cyan-500/10 transition-all hover:scale-105"
+            className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 font-black uppercase tracking-widest text-xs gap-2 hover:bg-cyan-500/10 transition-all hover:scale-105"
             onClick={() => setTimeTravelValue(100)}
           >
             <Zap
               className={cn(
                 "h-4 w-4",
-                isLiveData ? "text-cyan-500 animate-pulse" : "text-white/20",
+                isLiveData ? "text-cyan-500 animate-pulse" : "text-muted-foreground",
               )}
             />{" "}
             {isLiveData ? "LIVE_GRID_ACTIVE" : "RESTORE_LIVE_SYNC"}
@@ -400,14 +400,14 @@ export default function MapaRotas() {
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-cyan-500/5">
                 <div className="flex items-center gap-2">
                   <Navigation className="w-3.5 h-3.5 text-cyan-500" />
-                  <span className="text-[9px] font-black text-cyan-500 uppercase tracking-widest">
+                  <span className="text-xs font-black text-cyan-500 uppercase tracking-widest">
                     Rota Selecionada
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedRouteId(null)}
-                  className="p-1 rounded-lg hover:bg-white/10 transition-colors text-white/40 hover:text-white"
+                  className="p-1 rounded-lg hover:bg-white/10 transition-colors text-muted-foreground hover:text-white"
                   aria-label="Fechar detalhes da rota"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -415,7 +415,7 @@ export default function MapaRotas() {
               </div>
               <div className="p-4 space-y-3">
                 <div>
-                  <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                     Protocolo
                   </p>
                   <p className="text-sm font-black text-white uppercase italic">
@@ -423,31 +423,31 @@ export default function MapaRotas() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                     Destino
                   </p>
-                  <p className="text-[11px] text-white/80 font-bold leading-snug line-clamp-2 uppercase">
+                  <p className="text-xs text-white/80 font-bold leading-snug line-clamp-2 uppercase">
                     {selectedRoute.endereco_entrega}
                   </p>
                 </div>
                 {selectedRoute.cliente?.razao_social && (
                   <div>
-                    <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                    <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                       Cliente
                     </p>
-                    <p className="text-[11px] text-white/70 font-bold line-clamp-1 uppercase">
+                    <p className="text-xs text-white/70 font-bold line-clamp-1 uppercase">
                       {selectedRoute.cliente.razao_social}
                       {clienteLocalizacao}
                     </p>
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <span className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                     Status
                   </span>
                   <Badge
                     variant="outline"
-                    className="h-6 px-2 rounded-lg text-[8px] font-black uppercase border-white/10"
+                    className="h-6 px-2 rounded-lg text-xs font-black uppercase border-white/10"
                     style={{ color: getStatusColor(selectedRoute.status) }}
                   >
                     {getStatusLabel(selectedRoute.status)}
@@ -468,7 +468,7 @@ export default function MapaRotas() {
                 />
                 <Button
                   size="sm"
-                  className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px]"
+                  className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-xs"
                   onClick={() => navigate(`/entregas/${selectedRoute.id}`)}
                 >
                   <Navigation className="w-3.5 h-3.5" /> Abrir Tracking
@@ -477,7 +477,7 @@ export default function MapaRotas() {
                   size="sm"
                   variant="outline"
                   disabled={reGeocodingId === selectedRoute.id}
-                  className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px] border-white/10 text-white/80"
+                  className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-xs border-white/10 text-white/80"
                   onClick={() => void recalcularCoordenadas(selectedRoute.id)}
                 >
                   {reGeocodingId === selectedRoute.id ? (
@@ -500,10 +500,10 @@ export default function MapaRotas() {
                     <Clock className="w-4 h-4 text-cyan-500" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black text-cyan-500 uppercase tracking-widest">
+                    <p className="text-xs font-black text-cyan-500 uppercase tracking-widest">
                       Temporal_Shift
                     </p>
-                    <p className="text-xs text-white/40 font-bold uppercase">
+                    <p className="text-xs text-muted-foreground font-bold uppercase">
                       {isLiveData
                         ? "Tempo Real (Nexus_Prime)"
                         : "Restore_Point: " +
@@ -511,7 +511,7 @@ export default function MapaRotas() {
                     </p>
                   </div>
                 </div>
-                <Badge className="bg-cyan-500/10 text-cyan-500 border-cyan-500/20 font-black px-4 h-8 tracking-widest text-[10px]">
+                <Badge className="bg-cyan-500/10 text-cyan-500 border-cyan-500/20 font-black px-4 h-8 tracking-widest text-xs">
                   {timeTravelValue}%_SYNC
                 </Badge>
               </div>
@@ -538,7 +538,7 @@ export default function MapaRotas() {
                 </div>
                 <Badge
                   variant="outline"
-                  className="text-[9px] font-black border-white/10 uppercase"
+                  className="text-xs font-black border-white/10 uppercase"
                 >
                   {filteredLogs.length} LOGS
                 </Badge>
@@ -546,7 +546,7 @@ export default function MapaRotas() {
 
               <div className="flex gap-2">
                 <Select value={typeFilter} onValueChange={setTypeFilter}>
-                  <SelectTrigger className="h-8 bg-black/40 border-white/10 text-[9px] font-black uppercase tracking-widest">
+                  <SelectTrigger className="h-8 bg-black/40 border-white/10 text-xs font-black uppercase tracking-widest">
                     <SelectValue placeholder="TIPO" />
                   </SelectTrigger>
                   <SelectContent className="bg-black border-white/10">
@@ -558,7 +558,7 @@ export default function MapaRotas() {
                 </Select>
 
                 <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
-                  <SelectTrigger className="h-8 bg-black/40 border-white/10 text-[9px] font-black uppercase tracking-widest">
+                  <SelectTrigger className="h-8 bg-black/40 border-white/10 text-xs font-black uppercase tracking-widest">
                     <SelectValue placeholder="VEÍCULO" />
                   </SelectTrigger>
                   <SelectContent className="bg-black border-white/10">
@@ -600,13 +600,13 @@ export default function MapaRotas() {
                       />
                       <div className="flex-1 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-black text-white/40 uppercase tracking-tighter">
+                          <span className="text-xs font-black text-muted-foreground uppercase tracking-tighter">
                             {log.time}
                           </span>
                           {log.type === "crit" && (
                             <div className="flex items-center gap-1">
                               <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shadow-[0_0_8px_#f43f5e]" />
-                              <span className="text-[8px] font-black text-rose-500 uppercase">
+                              <span className="text-xs font-black text-rose-500 uppercase">
                                 Critical
                               </span>
                             </div>
@@ -618,7 +618,7 @@ export default function MapaRotas() {
                         <div className="flex items-center gap-2">
                           <Badge
                             variant="outline"
-                            className="text-[8px] font-black py-0 px-2 bg-white/5 border-white/10"
+                            className="text-xs font-black py-0 px-2 bg-white/5 border-white/10"
                           >
                             {log.vehicle || "GLOBAL"}
                           </Badge>
@@ -641,7 +641,7 @@ export default function MapaRotas() {
               onClick={handleExportCSV}
             >
               <Download className="w-4 h-4 text-cyan-500" />{" "}
-              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/60">
+              <span className="text-xs font-black uppercase tracking-[0.2em] text-white/60">
                 Export_CSV
               </span>
             </Button>
@@ -651,7 +651,7 @@ export default function MapaRotas() {
               onClick={handleExportPDF}
             >
               <FileText className="w-4 h-4 text-cyan-500" />{" "}
-              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/60">
+              <span className="text-xs font-black uppercase tracking-[0.2em] text-white/60">
                 Export_PDF
               </span>
             </Button>

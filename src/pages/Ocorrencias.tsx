@@ -579,7 +579,7 @@ export default function Ocorrencias() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-destructive border-destructive/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-destructive border-destructive/20 italic"
             >
               Ação Imediata
             </Badge>
@@ -587,7 +587,7 @@ export default function Ocorrencias() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {stats.total}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-destructive/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-destructive/80">
             Total de Ocorrências
           </p>
         </m.div>
@@ -604,7 +604,7 @@ export default function Ocorrencias() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-amber-500 border-amber-500/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-amber-500 border-amber-500/20 italic"
             >
               SLA em Risco
             </Badge>
@@ -612,7 +612,7 @@ export default function Ocorrencias() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {stats.pendentes}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-amber-500/80">
             Pendentes de Resolução
           </p>
         </m.div>
@@ -629,7 +629,7 @@ export default function Ocorrencias() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 italic"
             >
               Eficiência
             </Badge>
@@ -637,7 +637,7 @@ export default function Ocorrencias() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {stats.resolvidas}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-emerald-500/80">
             Ocorrências Sanadas
           </p>
         </m.div>
@@ -654,7 +654,7 @@ export default function Ocorrencias() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-primary border-primary/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-primary border-primary/20 italic"
             >
               New Today
             </Badge>
@@ -662,7 +662,7 @@ export default function Ocorrencias() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {stats.hoje}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-primary/80">
             Novos Registros
           </p>
         </m.div>

@@ -562,7 +562,7 @@ export function MapboxMap({
       )}
       <div ref={mapContainer} className="w-full h-full min-h-[400px]" />
       {!gestos.dragPan && (
-        <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">
+        <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded bg-background/70 px-2 py-1 text-xs text-muted-foreground">
           {avisoDoisDedos}
         </div>
       )}

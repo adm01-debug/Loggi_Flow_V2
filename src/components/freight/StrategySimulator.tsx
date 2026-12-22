@@ -107,7 +107,7 @@ export function StrategySimulator({
                 key={s.name}
                 variant="outline"
                 size="sm"
-                className="h-7 text-[10px] px-2"
+                className="h-7 text-xs px-2"
                 onClick={() => applyScenario(s)}
               >
                 {s.name}
@@ -118,7 +118,7 @@ export function StrategySimulator({
           <div className="space-y-2">
             <div className="flex justify-between">
               <Label id="estrategia-volume-label" className="text-xs">Variação Volume</Label>
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-xs">
                 {volumeChange}%
               </Badge>
             </div>
@@ -134,7 +134,7 @@ export function StrategySimulator({
           <div className="space-y-2">
             <div className="flex justify-between">
               <Label id="estrategia-taxas-label" className="text-xs">Ajuste de Mercado (Taxas)</Label>
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-xs">
                 {rateChange > 0 ? "+" : ""}
                 {rateChange}%
               </Badge>
@@ -153,7 +153,7 @@ export function StrategySimulator({
               <Label id="estrategia-meta-label" className="text-xs">Meta de Negociação</Label>
               <Badge
                 variant="outline"
-                className="text-[10px] text-success border-success/30"
+                className="text-xs text-success border-success/30"
               >
                 -{negotiationTarget}%
               </Badge>
@@ -172,7 +172,7 @@ export function StrategySimulator({
               <Label id="estrategia-consolidacao-label" className="text-xs">Nível de Consolidação</Label>
               <Badge
                 variant="outline"
-                className="text-[10px] text-primary border-primary/30"
+                className="text-xs text-primary border-primary/30"
               >
                 {consolidationLevel}%
               </Badge>
@@ -184,7 +184,7 @@ export function StrategySimulator({
               min={0}
               max={100}
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Volume direcionado para Hubs de consolidação
             </p>
           </div>

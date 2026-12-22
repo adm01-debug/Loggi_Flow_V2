@@ -176,7 +176,7 @@ export function MEWebhookPanel() {
                         <Badge
                           key={event}
                           variant="secondary"
-                          className="text-[10px]"
+                          className="text-xs"
                         >
                           {AVAILABLE_EVENTS.find((e) => e.value === event)
                             ?.label || event}

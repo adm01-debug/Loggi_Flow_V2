@@ -67,7 +67,7 @@ export function ResponseConsole() {
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="secondary"
-                        className="text-[10px] uppercase"
+                        className="text-xs uppercase"
                       >
                         {res.source}
                       </Badge>
@@ -75,12 +75,12 @@ export function ResponseConsole() {
                         {res.carrier_name}
                       </span>
                     </div>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {new Date(res.created_at).toLocaleTimeString()}
                     </span>
                   </div>
 
-                  <div className="bg-black/5 p-2 rounded text-[11px] font-mono mb-3 border border-dashed border-primary/10 italic">
+                  <div className="bg-black/5 p-2 rounded text-xs font-mono mb-3 border border-dashed border-primary/10 italic">
                     "{res.raw_text}"
                   </div>
 
@@ -88,17 +88,17 @@ export function ResponseConsole() {
                     <div className="flex gap-4">
                       {res.processed ? (
                         <div className="flex gap-2">
-                          <div className="flex items-center gap-1 text-[10px] font-black text-success">
+                          <div className="flex items-center gap-1 text-xs font-black text-success">
                             <CheckCircle2 className="w-3 h-3" />{" "}
                             {res.extracted_data?.price ? formatCurrency(res.extracted_data.price) : "—"}
                           </div>
-                          <div className="flex items-center gap-1 text-[10px] font-black text-success">
+                          <div className="flex items-center gap-1 text-xs font-black text-success">
                             <CheckCircle2 className="w-3 h-3" />{" "}
                             {res.extracted_data?.days || "—"} dias
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1 text-[10px] text-warning italic">
+                        <div className="flex items-center gap-1 text-xs text-warning italic">
                           <AlertTriangle className="w-3 h-3" /> Aguardando
                           normalização...
                         </div>
@@ -109,7 +109,7 @@ export function ResponseConsole() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 gap-2 text-[10px] hover:bg-primary/10 hover:text-primary"
+                        className="h-7 gap-2 text-xs hover:bg-primary/10 hover:text-primary"
                         onClick={() => handleNormalize(res)}
                         disabled={isProcessing === res.id}
                       >
@@ -127,7 +127,7 @@ export function ResponseConsole() {
             </div>
           )}
         </ScrollArea>
-        <div className="p-3 bg-primary/5 border-t text-[10px] text-muted-foreground flex items-center gap-2">
+        <div className="p-3 bg-primary/5 border-t text-xs text-muted-foreground flex items-center gap-2">
           <Zap className="w-3 h-3 text-warning" />O sistema utiliza GPT-4o para
           processar respostas complexas de WhatsApp e E-mail automaticamente.
         </div>

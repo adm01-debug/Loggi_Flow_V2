@@ -105,7 +105,7 @@ function ScoreMetric({
     <div className="rounded-lg border bg-card p-3 space-y-1">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span className="flex items-center gap-1">{icon} {label}</span>
-        <span className="text-[10px]">peso {weight}%</span>
+        <span className="text-xs">peso {weight}%</span>
       </div>
       <div className={`text-2xl font-semibold ${scoreColor(value)}`}>
         {Number(value).toFixed(1)}

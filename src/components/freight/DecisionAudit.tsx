@@ -150,7 +150,7 @@ export function DecisionAudit() {
                       </h4>
                       <div className="grid grid-cols-3 gap-2">
                         <div className="bg-muted/50 p-2 rounded text-center">
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             Preço
                           </p>
                           <p className="text-sm font-bold">
@@ -162,7 +162,7 @@ export function DecisionAudit() {
                           </p>
                         </div>
                         <div className="bg-muted/50 p-2 rounded text-center">
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             Prazo
                           </p>
                           <p className="text-sm font-bold">
@@ -174,7 +174,7 @@ export function DecisionAudit() {
                           </p>
                         </div>
                         <div className="bg-muted/50 p-2 rounded text-center">
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             Perf.
                           </p>
                           <p className="text-sm font-bold">
@@ -217,7 +217,7 @@ export function DecisionAudit() {
                                 </span>
                                 <Badge
                                   variant="outline"
-                                  className="text-[10px] py-0 h-4"
+                                  className="text-xs py-0 h-4"
                                 >
                                   {rec.score}
                                 </Badge>

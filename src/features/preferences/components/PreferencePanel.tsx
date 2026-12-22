@@ -99,7 +99,7 @@ export function PreferencePanel() {
                 <Button
                   key={d.id}
                   variant={preferences.density === d.id ? "default" : "outline"}
-                  className="flex-col h-20 gap-2 text-[10px] font-bold uppercase"
+                  className="flex-col h-20 gap-2 text-xs font-bold uppercase"
                   onClick={() => {
                     hapticFeedback("medium");
                     updatePreference("density", d.id as UIDensity);
@@ -131,7 +131,7 @@ export function PreferencePanel() {
               </div>
               <div className="space-y-0.5">
                 <p className="text-sm font-bold">Alto Contraste</p>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                <p className="text-xs text-muted-foreground uppercase tracking-tight">
                   Melhora visibilidade de textos
                 </p>
               </div>
@@ -149,7 +149,7 @@ export function PreferencePanel() {
               </div>
               <div className="space-y-0.5">
                 <p className="text-sm font-bold">Reduzir Movimento</p>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                <p className="text-xs text-muted-foreground uppercase tracking-tight">
                   Desativa animações intensas
                 </p>
               </div>
@@ -203,7 +203,7 @@ export function PreferencePanel() {
               </div>
               <div className="space-y-0.5">
                 <p className="text-sm font-bold">Efeitos de Partículas</p>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                <p className="text-xs text-muted-foreground uppercase tracking-tight">
                   Visual tático avançado
                 </p>
               </div>
@@ -221,7 +221,7 @@ export function PreferencePanel() {
               </div>
               <div className="space-y-0.5">
                 <p className="text-sm font-bold">Efeitos Sonoros</p>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                <p className="text-xs text-muted-foreground uppercase tracking-tight">
                   Feedback auditivo de conquistas
                 </p>
               </div>
@@ -239,7 +239,7 @@ export function PreferencePanel() {
               </div>
               <div className="space-y-0.5">
                 <p className="text-sm font-bold">Velocidade de Animação</p>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                <p className="text-xs text-muted-foreground uppercase tracking-tight">
                   Ritmo da interface Nexus
                 </p>
               </div>
@@ -251,25 +251,25 @@ export function PreferencePanel() {
                   updateGamification("animationSpeed", v as AnimationSpeed)
                 }
               >
-                <SelectTrigger className="h-8 text-[10px] font-black uppercase bg-background/50 border-white/10">
+                <SelectTrigger className="h-8 text-xs font-black uppercase bg-background/50 border-white/10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-black/90 border-white/10">
                   <SelectItem
                     value="fast"
-                    className="text-[10px] font-bold uppercase tracking-tighter"
+                    className="text-xs font-bold uppercase tracking-tighter"
                   >
                     Instantâneo
                   </SelectItem>
                   <SelectItem
                     value="normal"
-                    className="text-[10px] font-bold uppercase tracking-tighter"
+                    className="text-xs font-bold uppercase tracking-tighter"
                   >
                     Equilibrado
                   </SelectItem>
                   <SelectItem
                     value="smooth"
-                    className="text-[10px] font-bold uppercase tracking-tighter"
+                    className="text-xs font-bold uppercase tracking-tighter"
                   >
                     Cinematográfico
                   </SelectItem>
@@ -285,7 +285,7 @@ export function PreferencePanel() {
               </div>
               <div className="space-y-0.5">
                 <p className="text-sm font-bold">Intensidade Hática</p>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                <p className="text-xs text-muted-foreground uppercase tracking-tight">
                   Feedback tátil do sistema
                 </p>
               </div>
@@ -297,25 +297,25 @@ export function PreferencePanel() {
                   updateGamification("vibrationIntensity", v as VibrationIntensity)
                 }
               >
-                <SelectTrigger className="h-8 text-[10px] font-black uppercase bg-background/50 border-white/10">
+                <SelectTrigger className="h-8 text-xs font-black uppercase bg-background/50 border-white/10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-black/90 border-white/10">
                   <SelectItem
                     value="none"
-                    className="text-[10px] font-bold uppercase tracking-tighter"
+                    className="text-xs font-bold uppercase tracking-tighter"
                   >
                     Desativado
                   </SelectItem>
                   <SelectItem
                     value="low"
-                    className="text-[10px] font-bold uppercase tracking-tighter"
+                    className="text-xs font-bold uppercase tracking-tighter"
                   >
                     Sutil
                   </SelectItem>
                   <SelectItem
                     value="high"
-                    className="text-[10px] font-bold uppercase tracking-tighter"
+                    className="text-xs font-bold uppercase tracking-tighter"
                   >
                     Intenso
                   </SelectItem>

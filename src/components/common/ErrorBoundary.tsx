@@ -186,7 +186,7 @@ export class ErrorBoundary extends Component<Props, State> {
                     {this.state.error.toString()}
                   </p>
                   {this.state.errorInfo && (
-                    <pre className="font-mono text-[11px] text-zinc-500 whitespace-pre-wrap leading-relaxed">
+                    <pre className="font-mono text-xs text-zinc-500 whitespace-pre-wrap leading-relaxed">
                       {this.state.errorInfo.componentStack}
                     </pre>
                   )}

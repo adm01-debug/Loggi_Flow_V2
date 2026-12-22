@@ -69,7 +69,7 @@ export function CanalConfuso() {
           className="text-sm"
         />
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {comentario.length}/{MAX_CARACTERES}
           </span>
           <Button size="sm" onClick={() => void enviar()} disabled={enviando || comentario.trim().length === 0}>

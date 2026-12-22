@@ -139,13 +139,13 @@ export function AuthFormPanel({
               <TabsList className="grid w-full grid-cols-2 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
                 <TabsTrigger
                   value="login"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[11px] transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs transition-all"
                 >
                   Entrar
                 </TabsTrigger>
                 <TabsTrigger
                   value="signup"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[11px] transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs transition-all"
                 >
                   Criar Conta
                 </TabsTrigger>
@@ -187,7 +187,7 @@ export function AuthFormPanel({
                         <div className="space-y-3">
                           <Label
                             htmlFor="login-email"
-                            className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1"
+                            className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
                           >
                             Protocolo_Email
                           </Label>
@@ -204,7 +204,7 @@ export function AuthFormPanel({
                             />
                           </div>
                           {errors.login_email && (
-                            <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                            <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                               {errors.login_email}
                             </p>
                           )}
@@ -215,14 +215,14 @@ export function AuthFormPanel({
                           <div className="flex items-center justify-between px-1">
                             <Label
                               htmlFor="login-password"
-                              className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                              className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
                             >
                               Código_Acesso
                             </Label>
                             <Button
                               type="button"
                               variant="link"
-                              className="px-0 h-auto text-[10px] font-black uppercase tracking-widest text-primary hover:text-white transition-colors"
+                              className="px-0 h-auto text-xs font-black uppercase tracking-widest text-primary hover:text-white transition-colors"
                               onClick={onForgotPassword}
                             >
                               Resetar Hub
@@ -261,7 +261,7 @@ export function AuthFormPanel({
                             </Button>
                           </div>
                           {errors.login_password && (
-                            <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                            <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                               {errors.login_password}
                             </p>
                           )}
@@ -302,7 +302,7 @@ export function AuthFormPanel({
                     <div className="space-y-3">
                       <Label
                         htmlFor="signup-name"
-                        className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1"
+                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
                       >
                         Protocolo_Identidade
                       </Label>
@@ -318,7 +318,7 @@ export function AuthFormPanel({
                         />
                       </div>
                       {errors.signup_fullName && (
-                        <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                           {errors.signup_fullName}
                         </p>
                       )}
@@ -326,7 +326,7 @@ export function AuthFormPanel({
                     <div className="space-y-3">
                       <Label
                         htmlFor="signup-email"
-                        className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1"
+                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
                       >
                         Hub_Email
                       </Label>
@@ -343,7 +343,7 @@ export function AuthFormPanel({
                         />
                       </div>
                       {errors.signup_email && (
-                        <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                           {errors.signup_email}
                         </p>
                       )}
@@ -351,7 +351,7 @@ export function AuthFormPanel({
                     <div className="space-y-3">
                       <Label
                         htmlFor="signup-password"
-                        className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1"
+                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
                       >
                         Senha_Segurança
                       </Label>
@@ -388,7 +388,7 @@ export function AuthFormPanel({
                         </Button>
                       </div>
                       {errors.signup_password && (
-                        <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                           {errors.signup_password}
                         </p>
                       )}
@@ -425,7 +425,7 @@ export function AuthFormPanel({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1, duration: 1 }}
-          className="text-[11px] leading-relaxed text-muted-foreground/50 max-w-md mx-auto font-medium"
+          className="text-xs leading-relaxed text-muted-foreground/50 max-w-md mx-auto font-medium"
         >
           Este sistema é propriedade intelectual exclusiva da{" "}
           <span className="text-foreground/70 font-bold uppercase tracking-wider">
@@ -436,7 +436,7 @@ export function AuthFormPanel({
           Protegido pela Lei nº 9.609/98. Uso estritamente profissional e
           autorizado.
           <br />
-          <span className="font-black mt-2 inline-block text-[12px] text-primary/60 tracking-widest uppercase">
+          <span className="font-black mt-2 inline-block text-xs text-primary/60 tracking-widest uppercase">
             © 2026 Loggi Flow • Rumo à Excelência 10/10
           </span>
         </m.p>

@@ -80,7 +80,7 @@ export class WidgetErrorBoundary extends Component<Props, State> {
           <p className="text-sm text-destructive/80 mb-1 font-medium">
             {this.props.widgetName || "Widget"} — erro de processamento
           </p>
-          <p className="text-[10px] text-muted-foreground mb-4 text-center max-w-[200px]">
+          <p className="text-xs text-muted-foreground mb-4 text-center max-w-[200px]">
             O erro foi registrado automaticamente para nossa equipe técnica.
           </p>
           <div className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export class WidgetErrorBoundary extends Component<Props, State> {
               Tentar Recarregar
             </Button>
             {this.state.reported && (
-              <span className="flex items-center gap-1 text-[9px] text-success font-semibold uppercase tracking-tighter">
+              <span className="flex items-center gap-1 text-xs text-success font-semibold uppercase tracking-tighter">
                 <Send className="w-2.5 h-2.5" />
                 Reportado
               </span>

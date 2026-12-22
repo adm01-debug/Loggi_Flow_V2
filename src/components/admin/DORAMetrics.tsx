@@ -60,7 +60,7 @@ const DORAIndicator = ({
         <div className="flex items-end gap-2 mt-1">
           <span className="text-2xl font-black text-foreground">{value}</span>
           {trend && (
-            <span className="text-[10px] text-success font-bold mb-1 flex items-center">
+            <span className="text-xs text-success font-bold mb-1 flex items-center">
               <TrendingUp className="w-3 h-3 mr-0.5" /> {trend}
             </span>
           )}
@@ -281,7 +281,7 @@ export function DORAMetrics() {
               Nenhuma remediação pendente detectada no momento.
             </p>
           )}
-          <p className="mt-3 text-[10px] text-muted-foreground/70 uppercase tracking-widest">
+          <p className="mt-3 text-xs text-muted-foreground/70 uppercase tracking-widest">
             Capacidade de processamento: {capacityLabel}
           </p>
         </div>
@@ -301,7 +301,7 @@ export function DORAMetrics() {
           </div>
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-success" />
-            <span className="text-[10px] font-black text-muted-foreground uppercase">
+            <span className="text-xs font-black text-muted-foreground uppercase">
               {grade ? `Saúde do Sistema ${grade}` : "Saúde do Sistema"}
             </span>
           </div>

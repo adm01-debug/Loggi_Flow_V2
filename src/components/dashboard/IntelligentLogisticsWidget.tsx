@@ -82,7 +82,7 @@ export function IntelligentLogisticsWidget() {
                 <CardTitle className="text-3xl font-black italic tracking-tighter bg-gradient-to-r from-white via-white to-white/50 bg-clip-text text-transparent uppercase leading-tight">
                   Neural Core <span className="text-primary italic">X9</span>
                 </CardTitle>
-                <CardDescription className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/70 mt-1 flex items-center gap-2">
+                <CardDescription className="text-xs font-black uppercase tracking-[0.4em] text-primary/70 mt-1 flex items-center gap-2">
                   <Radio className="w-3 h-3 animate-ping" /> Sincronização
                   Bio-Digital Ativa
                 </CardDescription>
@@ -92,13 +92,13 @@ export function IntelligentLogisticsWidget() {
               <Badge
                 variant="outline"
                 className={cn(
-                  "font-black text-[10px] uppercase tracking-[0.2em] px-6 py-2.5 rounded-full border-2 transition-all duration-700",
+                  "font-black text-xs uppercase tracking-[0.2em] px-6 py-2.5 rounded-full border-2 transition-all duration-700",
                   getScoreColor(healthScore),
                 )}
               >
                 {getScoreLabel(healthScore)}
               </Badge>
-              <span className="text-[8px] font-black text-white/30 uppercase mt-2 tracking-widest flex items-center gap-1">
+              <span className="text-xs font-black text-muted-foreground uppercase mt-2 tracking-widest flex items-center gap-1">
                 <Cpu className="w-2 h-2" /> Kernel: 2.0.Nexus
               </span>
             </div>
@@ -118,7 +118,7 @@ export function IntelligentLogisticsWidget() {
                     <HeartPulse className="h-7 w-7 text-primary" />
                   </div>
                   <div>
-                    <span className="text-[11px] font-black uppercase tracking-[0.3em] text-white/80">
+                    <span className="text-xs font-black uppercase tracking-[0.3em] text-white/80">
                       Eficiência de Rede
                     </span>
                     <div className="flex items-center gap-2 mt-1">
@@ -135,7 +135,7 @@ export function IntelligentLogisticsWidget() {
                           />
                         ))}
                       </div>
-                      <p className="text-[10px] text-primary uppercase font-black tracking-tighter">
+                      <p className="text-xs text-primary uppercase font-black tracking-tighter">
                         OTIF • SLA • LATÊNCIA
                       </p>
                     </div>
@@ -154,7 +154,7 @@ export function IntelligentLogisticsWidget() {
               </div>
 
               <div className="relative pt-2">
-                <div className="flex justify-between text-[8px] font-black text-white/30 uppercase mb-2 tracking-widest px-1">
+                <div className="flex justify-between text-xs font-black text-muted-foreground uppercase mb-2 tracking-widest px-1">
                   <span>0%</span>
                   <span>Setor Operacional</span>
                   <span>100%</span>
@@ -182,7 +182,7 @@ export function IntelligentLogisticsWidget() {
                   Neural Insights
                 </div>
               </div>
-              <Badge className="bg-white/5 text-[8px] font-black text-white/40 border-white/10 uppercase py-1 px-3">
+              <Badge className="bg-white/5 text-xs font-black text-muted-foreground border-white/10 uppercase py-1 px-3">
                 {optimizations.length} Pendentes
               </Badge>
             </div>
@@ -217,7 +217,7 @@ export function IntelligentLogisticsWidget() {
                             </h4>
                             <Badge
                               className={cn(
-                                "text-[9px] h-6 px-4 uppercase font-black border-none tracking-widest",
+                                "text-xs h-6 px-4 uppercase font-black border-none tracking-widest",
                                 opt.impact === "Alta"
                                   ? "bg-primary text-white shadow-[0_0_20px_rgba(234,56,76,0.5)]"
                                   : "bg-white/10 text-white/60",
@@ -226,7 +226,7 @@ export function IntelligentLogisticsWidget() {
                               Impacto {opt.impact}
                             </Badge>
                           </div>
-                          <p className="text-[13px] text-white/50 leading-relaxed font-medium group-hover/opt:text-white/80 transition-colors">
+                          <p className="text-xs text-white/50 leading-relaxed font-medium group-hover/opt:text-white/80 transition-colors">
                             {opt.description}
                           </p>
                           <div className="mt-5 flex items-center justify-between">
@@ -236,13 +236,13 @@ export function IntelligentLogisticsWidget() {
                               onClick={() =>
                                 navigate(rotaPorTipo[opt.type] ?? "/despachos")
                               }
-                              className="h-10 px-6 text-[11px] font-black uppercase tracking-[0.2em] text-primary hover:bg-primary hover:text-white border-2 border-primary/20 rounded-full gap-3 transition-all active:scale-95"
+                              className="h-10 px-6 text-xs font-black uppercase tracking-[0.2em] text-primary hover:bg-primary hover:text-white border-2 border-primary/20 rounded-full gap-3 transition-all active:scale-95"
                             >
                               Iniciar Processamento{" "}
                               <ChevronRight className="h-4 w-4" />
                             </Button>
                             <div className="flex items-center gap-2 opacity-0 group-hover/opt:opacity-100 transition-opacity">
-                              <span className="text-[9px] font-black text-primary uppercase">
+                              <span className="text-xs font-black text-primary uppercase">
                                 Alpha 1.0
                               </span>
                             </div>

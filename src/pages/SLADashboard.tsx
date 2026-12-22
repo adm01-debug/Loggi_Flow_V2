@@ -149,7 +149,7 @@ export default function SLADashboard() {
             variant="outline"
             size="lg"
             onClick={() => refetch()}
-            className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-[11px] gap-2 hover:bg-success/5 transition-all shrink-0"
+            className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-xs gap-2 hover:bg-success/5 transition-all shrink-0"
           >
             <RefreshCw className="w-4 h-4" />
             Atualizar
@@ -166,7 +166,7 @@ export default function SLADashboard() {
               {stats.entregasNoPrazo}
             </p>
           </div>
-          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+          <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
             No Prazo
           </p>
         </div>
@@ -179,7 +179,7 @@ export default function SLADashboard() {
               {stats.entregasAtrasadas}
             </p>
           </div>
-          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+          <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
             Atrasados
           </p>
         </div>
@@ -193,7 +193,7 @@ export default function SLADashboard() {
               h
             </p>
           </div>
-          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+          <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
             Tempo Médio
           </p>
         </div>
@@ -206,7 +206,7 @@ export default function SLADashboard() {
               {slaRate}%
             </p>
           </div>
-          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+          <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
             Taxa SLA
           </p>
         </div>
@@ -229,19 +229,19 @@ export default function SLADashboard() {
         <TabsList className="grid w-full grid-cols-3 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-4">
           <TabsTrigger
             value="carriers"
-            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
           >
             Por Transportadora
           </TabsTrigger>
           <TabsTrigger
             value="ranking"
-            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
           >
             Ranking
           </TabsTrigger>
           <TabsTrigger
             value="trends"
-            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
           >
             Tendências
           </TabsTrigger>
@@ -276,7 +276,7 @@ export default function SLADashboard() {
                       <p className="font-black text-xl tracking-tighter uppercase italic">
                         {c.nome}
                       </p>
-                      <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5">
+                      <p className="text-xs text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5">
                         {c.totalEntregas} ENTREGAS_NODE
                       </p>
                     </div>
