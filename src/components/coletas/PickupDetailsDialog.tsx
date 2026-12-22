@@ -424,13 +424,14 @@ export function PickupDetailsDialog({
                   <Button
                     size="icon"
                     variant="ghost"
+                    aria-label="Editar coleta"
                     className="h-9 w-9 rounded-xl text-white/60 hover:text-white hover:bg-white/10"
                     onClick={() => {
                       onOpenChange(false);
                       onEdit(pickup);
                     }}
                   >
-                    <Pencil className="w-4 h-4" />
+                    <Pencil className="w-4 h-4" aria-hidden="true" />
                   </Button>
                 )}
               </div>

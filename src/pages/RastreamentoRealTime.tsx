@@ -325,6 +325,7 @@ export default function RastreamentoRealTime() {
           <Button
             variant="outline"
             size="icon"
+            aria-label="Voltar"
             onClick={() => goBack("pagina")}
             className="h-12 w-12 rounded-2xl border-2 hover:bg-primary/5"
           >
@@ -406,6 +407,7 @@ export default function RastreamentoRealTime() {
                           <Button
                             size="icon"
                             variant="ghost"
+                            aria-label="Copiar link público de rastreio"
                             className="h-8 w-8 hover:bg-primary/20"
                             onClick={() => {
                               navigator.clipboard.writeText(linkPublico);

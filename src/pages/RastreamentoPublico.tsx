@@ -384,18 +384,20 @@ export default function RastreamentoPublico() {
                     <Button
                       variant="secondary"
                       size="icon"
+                      aria-label="Copiar link de rastreio"
                       onClick={copyLink}
                       className="rounded-xl hover:bg-slate-100"
                     >
-                      <Copy className="w-4 h-4" />
+                      <Copy className="w-4 h-4" aria-hidden="true" />
                     </Button>
                     <Button
                       variant="secondary"
                       size="icon"
+                      aria-label="Compartilhar no WhatsApp"
                       onClick={shareWhatsApp}
                       className="rounded-xl text-green-600 hover:bg-green-50"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <MessageCircle className="w-4 h-4" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
