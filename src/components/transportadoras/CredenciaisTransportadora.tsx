@@ -97,14 +97,14 @@ export function CredenciaisTransportadora({
       {chaves.map((chave) => (
         <div key={chave} className="flex items-end gap-2">
           <div className="flex-1 space-y-2">
-            <Label className="flex items-center gap-2">
+            <Label htmlFor="credenciais-transportadora-definida">
               <Key className="h-3.5 w-3.5" />
               {chave}
               <Badge variant="secondary" className="text-[9px] uppercase">
                 definida
               </Badge>
             </Label>
-            <Input
+            <Input id="credenciais-transportadora-definida"
               type="password"
               placeholder="•••••• (deixe em branco para manter)"
               value={edicao[chave] ?? ""}
@@ -136,16 +136,16 @@ export function CredenciaisTransportadora({
 
       <div className="flex items-end gap-2 border-t pt-4">
         <div className="flex-1 space-y-2">
-          <Label>Nova chave</Label>
-          <Input
+          <Label htmlFor="credenciais-transportadora-nova-chave">Nova chave</Label>
+          <Input id="credenciais-transportadora-nova-chave"
             placeholder="usuario, senha, token, api_key…"
             value={novaChave}
             onChange={(e) => setNovaChave(e.target.value)}
           />
         </div>
         <div className="flex-1 space-y-2">
-          <Label>Valor</Label>
-          <Input
+          <Label htmlFor="credenciais-transportadora-valor">Valor</Label>
+          <Input id="credenciais-transportadora-valor"
             type="password"
             value={novoValor}
             onChange={(e) => setNovoValor(e.target.value)}

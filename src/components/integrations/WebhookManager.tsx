@@ -301,8 +301,8 @@ export function WebhookManager() {
         <DialogContent>
           <DialogHeader><DialogTitle>Novo Webhook</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
-            <div><Label>URL *</Label><Input value={formUrl} onChange={e => setFormUrl(e.target.value)} placeholder="https://..." /></div>
-            <div><Label>Descrição</Label><Input value={formDesc} onChange={e => setFormDesc(e.target.value)} placeholder="Descrição do webhook" /></div>
+            <div><Label htmlFor="webhook-manager-url">URL *</Label><Input id="webhook-manager-url" value={formUrl} onChange={e => setFormUrl(e.target.value)} placeholder="https://..." /></div>
+            <div><Label htmlFor="webhook-manager-descricao">Descrição</Label><Input id="webhook-manager-descricao" value={formDesc} onChange={e => setFormDesc(e.target.value)} placeholder="Descrição do webhook" /></div>
             <div>
               <Label className="mb-2 block">Eventos *</Label>
               <div className="grid grid-cols-2 gap-2">

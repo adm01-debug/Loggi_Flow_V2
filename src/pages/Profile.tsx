@@ -249,8 +249,8 @@ export default function Profile() {
             <TabsContent value="info" className="card-base p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Nome Completo</Label>
-                  <Input
+                  <Label htmlFor="profile-nome-completo">Nome Completo</Label>
+                  <Input id="profile-nome-completo"
                     value={form.full_name}
                     onChange={(e) =>
                       setForm({ ...form, full_name: e.target.value })
@@ -258,8 +258,8 @@ export default function Profile() {
                   />
                 </div>
                 <div>
-                  <Label>Telefone</Label>
-                  <Input
+                  <Label htmlFor="profile-telefone">Telefone</Label>
+                  <Input id="profile-telefone"
                     value={form.phone}
                     onChange={(e) =>
                       setForm({ ...form, phone: e.target.value })
@@ -269,8 +269,8 @@ export default function Profile() {
                 </div>
               </div>
               <div>
-                <Label>Email</Label>
-                <Input value={user?.email || ""} disabled />
+                <Label htmlFor="profile-email">Email</Label>
+                <Input id="profile-email" value={user?.email || ""} disabled />
               </div>
             </TabsContent>
             <TabsContent value="gamification" className="card-base p-6">

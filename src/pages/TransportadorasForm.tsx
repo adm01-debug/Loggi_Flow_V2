@@ -154,8 +154,9 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
           desligado, cai para WhatsApp ou e-mail.
         </p>
         <div className="grid gap-2">
-          <Label>Observações</Label>
+          <Label htmlFor="transp-observacoes">Observações</Label>
           <Textarea
+            id="transp-observacoes"
             value={form.observacoes}
             onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
           />

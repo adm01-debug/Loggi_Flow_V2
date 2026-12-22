@@ -27,9 +27,9 @@ export function CampoEstado({
 }: CampoEstadoProps) {
   return (
     <>
-      <Label>Estado</Label>
+      <Label htmlFor="campo-estado-estado">Estado</Label>
       <Select value={valor} onValueChange={onEscolher}>
-        <SelectTrigger
+        <SelectTrigger id="campo-estado-estado"
           ref={triggerRef}
           aria-invalid={Boolean(erro)}
           aria-describedby={erro ? erroId : undefined}

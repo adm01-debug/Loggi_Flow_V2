@@ -113,8 +113,8 @@ export function MEWebhookPanel() {
         <Card>
           <CardContent className="p-4 space-y-4">
             <div className="space-y-2">
-              <Label>URL do Webhook</Label>
-              <Input
+              <Label htmlFor="m-e-webhook-panel-url-do-webhook">URL do Webhook</Label>
+              <Input id="m-e-webhook-panel-url-do-webhook"
                 value={newUrl}
                 onChange={(e) => setNewUrl(e.target.value)}
                 placeholder="https://seu-servidor.com/webhook"

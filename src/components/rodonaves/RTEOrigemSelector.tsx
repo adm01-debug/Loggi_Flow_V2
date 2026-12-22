@@ -72,7 +72,7 @@ export function RTEOrigemSelector({
   return (
     <div className="flex flex-wrap items-end gap-2">
       <div className="flex-1 min-w-[220px]">
-        <Label>Origem da cotação</Label>
+        <Label htmlFor="rte-origem-origem-da-cotacao">Origem da cotação</Label>
         <Select
           value={selecionadaId}
           onValueChange={(valor) => {
@@ -80,7 +80,7 @@ export function RTEOrigemSelector({
             definirOrigemPadrao(valor);
           }}
         >
-          <SelectTrigger>
+          <SelectTrigger id="rte-origem-origem-da-cotacao">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -111,8 +111,8 @@ export function RTEOrigemSelector({
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>CEP de origem *</Label>
-              <Input
+              <Label htmlFor="rte-origem-cep-de-origem">CEP de origem *</Label>
+              <Input id="rte-origem-cep-de-origem"
                 inputMode="numeric"
                 value={form.cep}
                 onChange={(e) => setForm((p) => ({ ...p, cep: e.target.value }))}
@@ -120,8 +120,8 @@ export function RTEOrigemSelector({
               />
             </div>
             <div>
-              <Label>CNPJ remetente *</Label>
-              <Input
+              <Label htmlFor="rte-origem-cnpj-remetente">CNPJ remetente *</Label>
+              <Input id="rte-origem-cnpj-remetente"
                 inputMode="numeric"
                 value={form.cnpj}
                 onChange={(e) => setForm((p) => ({ ...p, cnpj: e.target.value }))}

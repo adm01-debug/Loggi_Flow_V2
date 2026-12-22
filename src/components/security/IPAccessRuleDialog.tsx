@@ -52,9 +52,9 @@ export function IPAccessRuleDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Tipo de Regra</Label>
+            <Label htmlFor="i-p-access-rule-dialog-tipo-de-regra">Tipo de Regra</Label>
             <Select value={newRule.rule_type} onValueChange={(value: "whitelist" | "blacklist") => setNewRule(prev => ({ ...prev, rule_type: value }))}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="i-p-access-rule-dialog-tipo-de-regra"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="whitelist">
                   <div className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" />Permitir (Whitelist)</div>
@@ -67,8 +67,8 @@ export function IPAccessRuleDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Descrição (opcional)</Label>
-            <Input
+            <Label htmlFor="i-p-access-rule-dialog-descricao-opcional">Descrição (opcional)</Label>
+            <Input id="i-p-access-rule-dialog-descricao-opcional"
               placeholder="Ex: Escritório principal"
               value={newRule.description}
               onChange={(e) => setNewRule(prev => ({ ...prev, description: e.target.value }))}

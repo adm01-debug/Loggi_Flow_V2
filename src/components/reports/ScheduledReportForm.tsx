@@ -59,8 +59,8 @@ export function ScheduledReportForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label>Nome do Relatório</Label>
-        <Input
+        <Label htmlFor="scheduled-report-form-nome-do-relatorio">Nome do Relatório</Label>
+        <Input id="scheduled-report-form-nome-do-relatorio"
           value={formData.name}
           onChange={(e) =>
             setFormData((prev) => ({ ...prev, name: e.target.value }))
@@ -72,14 +72,14 @@ export function ScheduledReportForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Tipo de Relatório</Label>
+          <Label htmlFor="scheduled-report-form-tipo-de-relatorio">Tipo de Relatório</Label>
           <Select
             value={formData.report_type}
             onValueChange={(v) =>
               setFormData((prev) => ({ ...prev, report_type: v }))
             }
           >
-            <SelectTrigger>
+            <SelectTrigger id="scheduled-report-form-tipo-de-relatorio">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -93,7 +93,7 @@ export function ScheduledReportForm({
         </div>
 
         <div className="space-y-2">
-          <Label>Frequência</Label>
+          <Label htmlFor="scheduled-report-form-frequencia">Frequência</Label>
           <Select
             value={formData.frequency}
             onValueChange={(v) =>
@@ -103,7 +103,7 @@ export function ScheduledReportForm({
               }))
             }
           >
-            <SelectTrigger>
+            <SelectTrigger id="scheduled-report-form-frequencia">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -119,7 +119,7 @@ export function ScheduledReportForm({
 
       {formData.frequency === "weekly" && (
         <div className="space-y-2">
-          <Label>Dia da Semana</Label>
+          <Label htmlFor="scheduled-report-form-dia-da-semana">Dia da Semana</Label>
           <Select
             value={String(formData.day_of_week)}
             onValueChange={(v) =>
@@ -129,7 +129,7 @@ export function ScheduledReportForm({
               }))
             }
           >
-            <SelectTrigger>
+            <SelectTrigger id="scheduled-report-form-dia-da-semana">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -145,8 +145,8 @@ export function ScheduledReportForm({
 
       {formData.frequency === "monthly" && (
         <div className="space-y-2">
-          <Label>Dia do Mês</Label>
-          <Input
+          <Label htmlFor="scheduled-report-form-dia-do-mes">Dia do Mês</Label>
+          <Input id="scheduled-report-form-dia-do-mes"
             type="number"
             min={1}
             max={28}
@@ -162,8 +162,8 @@ export function ScheduledReportForm({
       )}
 
       <div className="space-y-2">
-        <Label>Horário</Label>
-        <Input
+        <Label htmlFor="scheduled-report-form-horario">Horário</Label>
+        <Input id="scheduled-report-form-horario"
           type="time"
           value={formData.time_of_day}
           onChange={(e) =>

@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement, useId } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
@@ -30,13 +31,19 @@ export function MEFormField({
   disabled,
   maxLength,
 }: MEFormFieldProps) {
+  const fieldId = useId();
+  const control = isValidElement<{ id?: string }>(children)
+    ? cloneElement(children, { id: children.props.id ?? fieldId })
+    : children;
+
   return (
     <div className={cn('space-y-1', className)}>
-      <Label className={cn('text-sm', error && 'text-destructive')}>
+      <Label htmlFor={fieldId} className={cn('text-sm', error && 'text-destructive')}>
         {label}{required && ' *'}
       </Label>
-      {children || (
+      {control || (
         <Input
+          id={fieldId}
           type={type}
           value={value}
           onChange={onChange}
