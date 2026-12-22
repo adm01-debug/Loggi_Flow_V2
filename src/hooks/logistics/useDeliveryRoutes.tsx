@@ -84,7 +84,7 @@ const geocodeAddress = async (
   try {
     const data = await invokeEdge("geocode-address", { address });
 
-    if (error || !data?.coordinates) {
+    if (!data?.coordinates) {
       return null;
     }
 

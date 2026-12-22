@@ -62,11 +62,6 @@ export function useWhatsAppNotification() {
     try {
       const data = await invokeEdge("whatsapp-notification", options);
 
-      if (error) {
-        toast.error("Erro ao enviar notificação WhatsApp");
-        return { success: false, error: error.message };
-      }
-
       if (data?.success) {
         // Etapa 085: envio que a propria edge dispensou (ja avisado hoje, sem
         // coleta pendente) nao pode virar "enviada" no toast.

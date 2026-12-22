@@ -69,7 +69,6 @@ export function getSnapshot() {
  */
 export async function meApi(action: string, params: Record<string, unknown>) {
   const data = await invokeEdge("melhor-envio-api", { action, params });
-  if (error) throw new Error(error.message);
   assertCircuitoFechado(data, "Melhor Envio");
   if (data?.error) {
     if (

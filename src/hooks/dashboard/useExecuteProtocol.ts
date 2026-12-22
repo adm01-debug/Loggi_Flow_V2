@@ -13,7 +13,7 @@ export function useExecuteProtocol() {
         vehicle_id: vehicleId,
         protocol_name: protocolName,
       });
-      return error ?? null;
+      return null;
     },
     [],
   );

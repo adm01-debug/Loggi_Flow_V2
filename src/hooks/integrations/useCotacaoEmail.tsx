@@ -18,7 +18,7 @@ export const useCotacaoEmail = () => {
   const sendCotacaoEmail = useMutation({
     mutationFn: async (params: SendCotacaoEmailParams) => {
       const data = await invokeEdge("send-cotacao-email", params);
-      if (!data?.success) {
+      if (!data.success) {
         throw new Error(data?.error || "Erro ao enviar e-mail de cotação");
       }
       return data;

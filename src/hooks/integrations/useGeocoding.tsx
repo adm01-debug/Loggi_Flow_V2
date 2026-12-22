@@ -80,10 +80,6 @@ export const useGeocoding = () => {
       try {
         const data = await invokeEdge("geocode-address", { address });
 
-        if (error) {
-          return { coordinates: null };
-        }
-
         const result: GeocodingResult = {
           coordinates: data.coordinates,
           placeName: data.placeName,

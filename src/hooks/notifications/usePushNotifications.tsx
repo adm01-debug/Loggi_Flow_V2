@@ -26,7 +26,6 @@ interface PushSubscriptionData {
  */
 const buscarChaveVapid = async (): Promise<string | null> => {
   const data = await invokeEdge("push-send", { action: "public-key" });
-  if (error) return null;
   const chave = (data as { publicKey?: unknown } | null)?.publicKey;
   return typeof chave === "string" && chave.length > 0 ? chave : null;
 };

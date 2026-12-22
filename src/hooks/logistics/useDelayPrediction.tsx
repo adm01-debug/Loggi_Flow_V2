@@ -100,10 +100,6 @@ export function useDelayPrediction() {
       try {
         const data = await invokeEdge("predict-delays");
 
-        if (fnError) {
-          throw fnError;
-        }
-
         if (data.error) {
           throw new Error(data.error);
         }

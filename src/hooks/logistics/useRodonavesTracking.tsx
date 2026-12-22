@@ -136,7 +136,6 @@ export const RODONAVES_STATUS_MAP: Record<
 async function invokeRodonaves(action: string, params: object) {
   const data = await invokeEdge("rodonaves-api", { action, ...params });
 
-  if (error) throw new Error(error.message);
   if (!data?.success) throw new Error(data?.error || "Erro na API Rodonaves");
 
   // 403 da RTE e trocado por rota alternativa no gateway; o operador precisa

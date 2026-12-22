@@ -50,7 +50,7 @@ export function usePasswordBreachCheck(password: string) {
         const data = await invokeEdge("check-password-breach", { prefix });
 
         if (cancelled) return;
-        if (error || !data || data.unavailable) {
+        if (!data || data.unavailable) {
           setChecagemFalhou(true);
           setIsPwned(false);
           setPwnedCount(0);

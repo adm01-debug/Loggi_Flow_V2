@@ -55,7 +55,6 @@ async function mensagemDaEdge(erro: unknown): Promise<string> {
 
 async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
   const data = await invokeEdge("carrier-gateway");
-  if (error) throw new Error(await mensagemDaEdge(error));
   const corpo = data as {
     ok?: boolean;
     carriers?: CatalogoTransportadora[];
@@ -143,19 +142,6 @@ export function useSaudeTransportadoras() {
             },
           },
         );
-
-        if (error) {
-          const detalhe = await mensagemDaEdge(error);
-          setResultados((atual) => ({
-            ...atual,
-            [linha.slug]: {
-              estado: "indisponivel",
-              titulo: "Gateway recusou a chamada",
-              detalhe,
-            },
-          }));
-          return;
-        }
 
         if (!data || typeof data !== "object" || !("ok" in data)) {
           setResultados((atual) => ({
