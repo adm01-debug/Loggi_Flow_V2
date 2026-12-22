@@ -338,15 +338,19 @@ export const useCostAlerts = () => {
           : `${quantidade} notificações marcadas como lidas`,
       );
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações de custo como lidas")),
-});
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "marcar as notificações de custo como lidas"),
+      ),
+  });
 
   // Generate notification for an alert
   const generateNotification = useMutation({
     mutationFn: async (result: CostCheckResult) => {
       if (result.status === "ok") return null;
 
-      let tipoNotificacao: "warning" | "critical" | "exceeded" = "warning", mensagem: string;
+      let tipoNotificacao: "warning" | "critical" | "exceeded" = "warning";
+      let mensagem: string;
 
       const nome = (() => {
         if (result.alerta.tipo === "transportadora")

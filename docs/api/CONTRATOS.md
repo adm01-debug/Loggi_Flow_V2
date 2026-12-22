@@ -4,6 +4,11 @@ Documento da **etapa 036** do `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md`. O c
 está em `supabase/functions/_shared/contracts/`; a especificação de rotas fica em `openapi.yaml`,
 nesta mesma pasta.
 
+> **`openapi.yaml` é gerado (etapa 079).** A fonte manual é `openapi.manual.yaml` (resumo, respostas,
+> segurança, descrição); o `requestBody` de cada rota sai do `contract.ts` da função
+> (`z.toJSONSchema`, Zod 4). Regenerar: `npm run openapi:gen`. O gate `npm run openapi:check` reprova
+> a CI se o gerado divergir do manual + contratos — não edite `openapi.yaml` à mão.
+
 ## Por que existe
 
 Antes da camada de contratos cada função devolvia um formato próprio de erro (`{ error }`,
