@@ -149,7 +149,7 @@ function LinhasDaTabela({ resumo }: { resumo: ResumoRota[] }) {
         ...metricas.map((metric) => ({
           key: metric,
           header: metric,
-          priority: 2,
+          priority: 2 as const,
           mobileLabel: metric,
           render: (item: { linha: ResumoRota }) => (
             <span className="flex items-center gap-1.5">
@@ -163,7 +163,7 @@ function LinhasDaTabela({ resumo }: { resumo: ResumoRota[] }) {
         {
           key: "amostras",
           header: "Amostras",
-          priority: 3,
+          priority: 3 as const,
           mobileLabel: "Amostras",
           className: "text-xs tabular-nums",
           render: (item) =>
