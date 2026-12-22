@@ -70,7 +70,7 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
             value={form.estado}
             onValueChange={(v) => setForm({ ...form, estado: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="forn-uf">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

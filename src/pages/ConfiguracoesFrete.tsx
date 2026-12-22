@@ -557,7 +557,9 @@ export default function FreightConfig() {
 
                       <TabsContent value="malha" className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <Label>Cobertura de Regiões e Malha Tática</Label>
+                          <Label id="cobertura-titulo">
+                            Cobertura de Regiões e Malha Tática
+                          </Label>
                           <Button
                             size="sm"
                             variant="outline"
@@ -570,7 +572,10 @@ export default function FreightConfig() {
 
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label className="text-[10px] uppercase font-bold">
+                            <Label
+                              htmlFor="cobertura-tipo"
+                              className="text-[10px] uppercase font-bold"
+                            >
                               Tipo de Cobertura
                             </Label>
                             <Select
@@ -584,7 +589,7 @@ export default function FreightConfig() {
                               }
                               onValueChange={persistirCobertura}
                             >
-                              <SelectTrigger className="h-8 text-xs font-black uppercase">
+                              <SelectTrigger id="cobertura-tipo" className="h-8 text-xs font-black uppercase">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -601,10 +606,17 @@ export default function FreightConfig() {
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-[10px] uppercase font-bold">
+                            <Label
+                              id="malha-regioes-titulo"
+                              className="text-[10px] uppercase font-bold"
+                            >
                               Regiões na Malha
                             </Label>
-                            <div className="h-8 flex items-center gap-2 bg-muted/40 px-3 rounded">
+                            <div
+                              role="status"
+                              aria-labelledby="malha-regioes-titulo"
+                              className="h-8 flex items-center gap-2 bg-muted/40 px-3 rounded"
+                            >
                               <Zap className="h-3 w-3 text-warning" />
                               <span className="text-xs font-black">
                                 {selectedCarrier.regioes_atendidas?.length ?? 0}{" "}
@@ -615,10 +627,17 @@ export default function FreightConfig() {
                         </div>
 
                         <div className="space-y-2">
-                          <Label className="text-[10px] uppercase font-bold">
+                          <Label
+                            id="cobertura-zonas-titulo"
+                            className="text-[10px] uppercase font-bold"
+                          >
                             Zonas de Atuação
                           </Label>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                          <div
+                            role="group"
+                            aria-labelledby="cobertura-zonas-titulo"
+                            className="grid grid-cols-2 sm:grid-cols-3 gap-2"
+                          >
                             {Array.from(
                               new Set([
                                 ...zonasMalha,
@@ -658,10 +677,11 @@ export default function FreightConfig() {
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                           <div className="space-y-4">
                             <div className="space-y-2">
-                              <Label>
+                              <Label htmlFor="non-api-template">
                                 Template de Mensagem (WhatsApp/Email)
                               </Label>
                               <Textarea
+                                id="non-api-template"
                                 className="font-mono text-xs h-32"
                                 placeholder="Olá {{carrier}}, solicito cotação para o trecho {{origem}} -> {{destino}}..."
                                 value={
@@ -804,8 +824,9 @@ export default function FreightConfig() {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <div className="space-y-2">
-                        <Label>Nome do Evento / Tipo</Label>
+                        <Label htmlFor="regra-evento">Nome do Evento / Tipo</Label>
                         <Input
+                          id="regra-evento"
                           placeholder="Ex: Black Friday, Urgente"
                           value={editingRule.event_type}
                           onChange={(e) =>
@@ -821,8 +842,9 @@ export default function FreightConfig() {
                         </p>
                       </div>
                       <div className="space-y-2">
-                        <Label>SLA Máximo Permitido (Dias)</Label>
+                        <Label htmlFor="regra-sla-maximo">SLA Máximo Permitido (Dias)</Label>
                         <Input
+                          id="regra-sla-maximo"
                           type="number"
                           value={editingRule.max_sla_days}
                           onChange={(e) =>
@@ -836,6 +858,7 @@ export default function FreightConfig() {
                       <div className="flex items-end gap-2 pb-1">
                         <Switch
                           checked={editingRule.is_default}
+                          id="regra-padrao"
                           onCheckedChange={(checked) =>
                             setEditRule({
                               ...editingRule,
@@ -843,19 +866,19 @@ export default function FreightConfig() {
                             })
                           }
                         />
-                        <Label>Regra Padrão (Fallback)</Label>
+                        <Label htmlFor="regra-padrao">Regra Padrão (Fallback)</Label>
                       </div>
                     </div>
 
                     <div className="space-y-8 pt-4">
                       <div className="space-y-4">
                         <div className="flex justify-between items-center">
-                          <Label className="flex items-center gap-2">
+                          <Label id="peso-preco-label" className="flex items-center gap-2">
                             <Target className="h-4 w-4" /> Peso de Preço (
                             {(editingRule.price_weight * 100).toFixed(0)}%)
                           </Label>
                         </div>
-                        <Slider
+                        <Slider aria-labelledby="peso-preco-label"
                           value={[editingRule.price_weight * 100]}
                           onValueChange={(val) =>
                             setEditRule({
@@ -870,12 +893,12 @@ export default function FreightConfig() {
 
                       <div className="space-y-4">
                         <div className="flex justify-between items-center">
-                          <Label className="flex items-center gap-2">
+                          <Label id="peso-prazo-label" className="flex items-center gap-2">
                             <Clock className="h-4 w-4" /> Peso de Prazo (
                             {(editingRule.time_weight * 100).toFixed(0)}%)
                           </Label>
                         </div>
-                        <Slider
+                        <Slider aria-labelledby="peso-prazo-label"
                           value={[editingRule.time_weight * 100]}
                           onValueChange={(val) =>
                             setEditRule({
@@ -890,14 +913,14 @@ export default function FreightConfig() {
 
                       <div className="space-y-4">
                         <div className="flex justify-between items-center">
-                          <Label className="flex items-center gap-2">
+                          <Label id="peso-performance-label" className="flex items-center gap-2">
                             <TrendingUp className="h-4 w-4" /> Peso de
                             Performance/Score (
                             {(editingRule.performance_weight * 100).toFixed(0)}
                             %)
                           </Label>
                         </div>
-                        <Slider
+                        <Slider aria-labelledby="peso-performance-label"
                           value={[editingRule.performance_weight * 100]}
                           onValueChange={(val) =>
                             setEditRule({
@@ -1131,14 +1154,17 @@ export default function FreightConfig() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-[10px] uppercase font-bold">
+                  <Label
+                    htmlFor="parser-transportadora"
+                    className="text-[10px] uppercase font-bold"
+                  >
                     Transportadora (para configurar o parser)
                   </Label>
                   <Select
                     value={parserCarrierId}
                     onValueChange={(v) => setParserCarrierId(v)}
                   >
-                    <SelectTrigger className="h-9 text-xs">
+                    <SelectTrigger id="parser-transportadora" className="h-9 text-xs">
                       <SelectValue placeholder="Selecione uma transportadora..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -1311,10 +1337,14 @@ export default function FreightConfig() {
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
-            <Label className="text-[10px] uppercase font-bold">
+            <Label
+              htmlFor="nova-regiao"
+              className="text-[10px] uppercase font-bold"
+            >
               Nome da Região
             </Label>
             <Input
+              id="nova-regiao"
               value={novaRegiao}
               onChange={(e) => setNovaRegiao(e.target.value)}
               placeholder="ex.: Salvador - BA"
@@ -1354,14 +1384,17 @@ export default function FreightConfig() {
           </DialogHeader>
           <DialogBody className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-[10px] uppercase font-bold">
+              <Label
+                htmlFor="gateway-transportadora"
+                className="text-[10px] uppercase font-bold"
+              >
                 Transportadora
               </Label>
               <Select
                 value={novoGatewayTransp}
                 onValueChange={setNovoGatewayTransp}
               >
-                <SelectTrigger className="h-9 text-xs">
+                <SelectTrigger id="gateway-transportadora" className="h-9 text-xs">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -1374,10 +1407,14 @@ export default function FreightConfig() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] uppercase font-bold">
+              <Label
+                htmlFor="gateway-codigo"
+                className="text-[10px] uppercase font-bold"
+              >
                 Código da transportadora no webhook
               </Label>
               <Input
+                id="gateway-codigo"
                 value={novoGatewayCodigo}
                 onChange={(e) => setNovoGatewayCodigo(e.target.value)}
                 placeholder="RTE"
@@ -1390,10 +1427,14 @@ export default function FreightConfig() {
               </p>
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] uppercase font-bold">
+              <Label
+                htmlFor="gateway-url"
+                className="text-[10px] uppercase font-bold"
+              >
                 URL do Webhook (opcional)
               </Label>
               <Input
+                id="gateway-url"
                 value={novoGatewayUrl}
                 onChange={(e) => setNovoGatewayUrl(e.target.value)}
                 placeholder="/functions/v1/nexus-webhook-receiver"
