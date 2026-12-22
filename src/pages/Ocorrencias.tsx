@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { useNavigate, useParams } from "react-router-dom";
 import { ErrorState } from "@/components/common/ErrorState";
 import { SortIcon } from "@/components/common/SortIcon";
@@ -265,6 +266,10 @@ export default function Ocorrencias() {
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
+  const linhasOcorrencias = useMemo(
+    () => pagination.paginatedData.map((o) => [o] as const),
+    [pagination.paginatedData],
+  );
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
   const {
@@ -700,8 +705,12 @@ export default function Ocorrencias() {
       )}
 
       {!isLoading && (
-        <div className="space-y-3">
-          {pagination.paginatedData.map((o, i) => {
+        <VirtualizedList
+          items={linhasOcorrencias}
+          estimateSize={140}
+          className="max-h-[70vh] rounded-xl pr-2"
+          renderItem={(linha, i) => {
+            const o = linha[0];
             const tipoInfo = getTipoInfo(o.tipo_ocorrencia);
             const TipoIcon = tipoInfo.icon;
             const passo = passoDaOcorrencia(o.tipo_ocorrencia);
@@ -711,6 +720,7 @@ export default function Ocorrencias() {
               resolvidaEm: o.data_resolucao,
             });
             return (
+              <div className="pb-3">
               <div
                 key={o.id}
                 className={`card-interactive animate-fade-in ${isSelected(o.id) ? "ring-2 ring-primary" : ""}`}
@@ -881,9 +891,10 @@ export default function Ocorrencias() {
                   </DropdownMenu>
                 </div>
               </div>
+              </div>
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       {!isLoading && sortedData.length === 0 && (

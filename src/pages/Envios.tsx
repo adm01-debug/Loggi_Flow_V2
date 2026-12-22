@@ -120,6 +120,7 @@ import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
 import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { descreverFalha } from "@/lib/mensagensErro";
@@ -939,11 +940,15 @@ export default function Envios() {
       {isLoading && <SkeletonTable rows={5} cols={5} />}
 
       {!isLoading && (
-        <div className="grid grid-cols-1 gap-4">
-          {pagination.paginatedData.map((e, i) => {
+        <VirtualizedList
+          items={pagination.paginatedData}
+          estimateSize={180}
+          className="max-h-[70vh] rounded-xl pr-2"
+          renderItem={(e, i) => {
             const config = statusConfig[e.status];
             const StatusIcon = config.icon;
             return (
+              <div className="pb-4">
               <div
                 key={e.id}
                 data-envio-id={e.id}
@@ -1147,9 +1152,11 @@ export default function Envios() {
                   </div>
                 </div>
               </div>
+
+              </div>
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       {!isLoading && sortedData.length === 0 && (

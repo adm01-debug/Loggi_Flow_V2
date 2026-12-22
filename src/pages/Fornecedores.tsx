@@ -3,6 +3,8 @@ import { formatCNPJ } from "@/lib/formatters";
 import { FormFields } from "./FornecedoresForm";
 import { emptyForm } from "./FornecedoresForm.schema";
 import { useMemo, useState } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
+import { agruparEmLinhas } from "@/lib/agruparEmLinhas";
 import { SortIcon } from "@/components/common/SortIcon";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -246,6 +248,10 @@ export default function Fornecedores() {
     { defaultKey: "razao_social", defaultDirection: "asc" },
   );
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
+  const linhasFornecedores = useMemo(
+    () => agruparEmLinhas(pagination.paginatedData, 3),
+    [pagination.paginatedData],
+  );
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
 
@@ -629,8 +635,13 @@ export default function Fornecedores() {
       {isLoading && <CardGridSkeleton count={6} />}
 
       {!isLoading && (
-        <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {pagination.paginatedData.map((f, i) => (
+          <VirtualizedList
+            items={linhasFornecedores}
+            estimateSize={280}
+            className="max-h-[70vh] pr-2"
+            renderItem={(linha) => (
+              <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+                {linha.map((f, i) => (
             <StaggeredItem key={f.id}>
               <div
                 className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""} ${destacadoId === f.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
@@ -744,9 +755,11 @@ export default function Fornecedores() {
                 </div>
               </div>
             </StaggeredItem>
-          ))}
-        </StaggeredContent>
-      )}
+                ))}
+              </StaggeredContent>
+            )}
+          />
+        )}
 
       {!isLoading && sortedData.length === 0 && (
         <div className="card-base flex flex-col items-center py-12">

@@ -5,6 +5,8 @@ import { FormFields } from "./ClientesForm";
 import { emptyForm } from "./ClientesForm.schema";
 import { idDoClienteRte } from "@/lib/rodonaves/destinatarioRte";
 import { useMemo, useState } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
+import { agruparEmLinhas } from "@/lib/agruparEmLinhas";
 import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
@@ -303,6 +305,10 @@ export default function Clientes() {
   };
 
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
+  const linhasClientes = useMemo(
+    () => agruparEmLinhas(pagination.paginatedData, 3),
+    [pagination.paginatedData],
+  );
 
   // Hook de Seleção para Bulk Actions
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
@@ -773,8 +779,13 @@ export default function Clientes() {
         {isLoading && <CardGridSkeleton count={6} />}
 
         {!isLoading && (
-          <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pagination.paginatedData.map((c, i) => (
+          <VirtualizedList
+            items={linhasClientes}
+            estimateSize={280}
+            className="max-h-[70vh] pr-2"
+            renderItem={(linha) => (
+              <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+                {linha.map((c, i) => (
               <StaggeredItem key={c.id}>
                 <div
                   className={`card-interactive animate-fade-in ${isSelected(c.id) ? "ring-2 ring-primary" : ""} ${destacadoId === c.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
@@ -937,8 +948,10 @@ export default function Clientes() {
                   </div>
                 </div>
               </StaggeredItem>
-            ))}
-          </StaggeredContent>
+                ))}
+              </StaggeredContent>
+            )}
+          />
         )}
 
         {!isLoading && sortedData.length === 0 && (
