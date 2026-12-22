@@ -438,7 +438,7 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/BioSync'
       responses:
-        '200': { description: Leitura aceita (ou duplicada, por idempotência) }
+        '200': { description: 'Leitura aceita (ou duplicada, por idempotência)' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }

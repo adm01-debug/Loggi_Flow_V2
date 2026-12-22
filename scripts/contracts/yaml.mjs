@@ -63,44 +63,25 @@ function escalar(bruto, linha) {
   return t;
 }
 
-function posicaoDoSeparador(parte) {
-  // Chave pode vir entre aspas (`'200': {...}`) e o `:` separador vem DEPOIS
-  // da aspa de fechamento. Pula a chave inteira e devolve o próximo `:`.
-  const t = parte.trimStart();
-  const inicial = parte.length - t.length;
-  if (t.startsWith("'") || t.startsWith('"')) {
-    const aspa = t[0];
-    const fim = t.indexOf(aspa, 1);
-    if (fim < 0) return -1;
-    const pos = t.indexOf(':', fim + 1);
-    return pos < 0 ? -1 : inicial + pos;
-  }
-  return parte.indexOf(':');
-}
-
 function dividirFluxo(texto) {
   const partes = [];
   let atual = '';
-  let profundidade = 0;
   let dentro = null;
+  let profundidade = 0;
   for (const c of texto) {
     if (dentro) {
-      // A aspa de fechamento NAO entra: `escalar` espera o texto sem aspas e
-      // com `,`/`:` ainda protegidos. Manter a aspa aqui fazia o valor virar
-      // `"valor'` e o `:` interno da descricao ser lido como separador.
+      // Aspas: o conteudo entra literal (as aspas ficam, e `escalar` as tira).
+      atual += c;
       if (c === dentro) dentro = null;
-      else atual += c;
       continue;
     }
     if (c === '"' || c === "'") {
       dentro = c;
       atual += c;
-    } else if (c === '[' || c === '{') {
-      // Abertura no nível 0 pertence ao item atual: o `}`/`]` fecha o mesmo
-      // item, então a profundidade sobe e a vírgula ali dentro não divide.
+    } else if (c === '{' || c === '[') {
       profundidade++;
       atual += c;
-    } else if (c === ']' || c === '}') {
+    } else if (c === '}' || c === ']') {
       profundidade--;
       atual += c;
     } else if (c === ',' && profundidade === 0) {
@@ -110,8 +91,34 @@ function dividirFluxo(texto) {
       atual += c;
     }
   }
+  if (profundidade !== 0 || dentro) throw new Error('fluxo com chave/colchete/aspa sem par');
   if (atual.trim()) partes.push(atual.trim());
   return partes;
+}
+
+/**
+ * Posicao do `:` que separa chave e valor, ignorando os que estao dentro de
+ * aspas ou de um valor em fluxo (`{'200': { description: 'a: b' }}`).
+ *
+ * A chave pode chegar com ou sem aspas; as aspas so entram na conta para o
+ * `:` interno de `'a: b'` nao ser escolhido.
+ */
+function posicaoDoSeparador(parte) {
+  let achado = -1;
+  let dentro = null;
+  let profundidade = 0;
+  for (let i = 0; i < parte.length; i++) {
+    const c = parte[i];
+    if (dentro) {
+      if (c === dentro) dentro = null;
+      continue;
+    }
+    if (c === '"' || c === "'") dentro = c;
+    else if (c === '{' || c === '[') profundidade++;
+    else if (c === '}' || c === ']') profundidade--;
+    else if (c === ':' && profundidade === 0 && achado < 0) achado = i;
+  }
+  return achado;
 }
 
 export function lerYaml(texto) {
