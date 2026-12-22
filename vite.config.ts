@@ -20,7 +20,6 @@ const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
   // o Rollup o cola em `vendor-charts` e o entry passa a importar 454 KB de graficos.
   ["vendor-clsx", ["clsx"]],
   ["vendor-charts", ["recharts", "d3-"]],
-  ["vendor-motion", ["framer-motion"]],
   ["vendor-maplibre", ["maplibre-gl"]],
   ["vendor-pdf", ["jspdf", "jspdf-autotable"]],
   ["vendor-html2canvas", ["html2canvas"]],
