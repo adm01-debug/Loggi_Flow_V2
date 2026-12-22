@@ -28,3 +28,55 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # O `actionlint` e o `zizmor` estao pinados com SHA256 em
+  # `.github/toolchain.json` desde sempre e nenhum workflow os executava: pino
+  # sem execucao nao protege nada. Este job os roda, lendo versao e hash do
+  # proprio toolchain.json para nao criar uma segunda verdade.
+  #
+  # Nome novo de proposito: os 10 required checks sao por nome de job
+  # (`scripts/ci/github-settings-baseline.json`), entao `Workflow Lint` nao
+  # bloqueia PR. Transformar em obrigatorio e decisao do dono.
+  workflow-lint:
+    name: Workflow Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # Reprova o job: medido em 2026-12-18 com esta mesma versao e estes mesmos
+      # argumentos, os 19 workflows do repo passam limpos (0 achados).
+      - name: actionlint
+        run: |
+          VERSAO=$(jq -r '."actionlint-version"' .github/toolchain.json)
+          SHA=$(jq -r '."actionlint-sha256-linux-amd64"' .github/toolchain.json)
+          curl -fsSL -o actionlint.tgz \
+            "https://github.com/rhysd/actionlint/releases/download/v${VERSAO}/actionlint_${VERSAO}_linux_amd64.tar.gz"
+          echo "${SHA}  actionlint.tgz" | sha256sum -c -
+          tar xzf actionlint.tgz actionlint
+          # `-shellcheck=` desliga a integracao com shellcheck de proposito: o
+          # runner traz shellcheck instalado e isso acrescentaria achados que
+          # ninguem mediu ainda, deixando o gate vermelho por motivo diferente
+          # do que ele veio checar. O shellcheck tem pino proprio no
+          # toolchain.json e merece job proprio, quando o dono decidir.
+          ./actionlint -no-color -oneline -shellcheck= .github/workflows/*.yml
+          rm -f actionlint actionlint.tgz
+
+      # So relatorio, no resumo do job: medido em 2026-12-18 o zizmor acusa 117
+      # achados, 43 deles de severidade alta (41 `unpinned-uses` em 10
+      # workflows e 2 `template-injection`). Reprovar aqui deixaria toda PR
+      # vermelha por divida que ja existia. Vira bloqueante quando o dono
+      # mandar, depois de zerar os `unpinned-uses`.
+      - name: zizmor (relatório, não bloqueia)
+        continue-on-error: true
+        run: |
+          VERSAO=$(jq -r '.zizmor' .github/toolchain.json)
+          pip install --quiet "zizmor==${VERSAO}"
+          zizmor --offline --format plain --min-severity high .github/workflows/ \
+            > zizmor.txt 2>&1 || true
+          {
+            echo "### zizmor ${VERSAO} — achados de severidade alta (relatório)"
+            echo '```'
+            tail -c 60000 zizmor.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f zizmor.txt
