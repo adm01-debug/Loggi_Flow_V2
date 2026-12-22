@@ -8,43 +8,13 @@ import { assertGravou } from "@/lib/conflitoVersao";
 import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { formatCurrency } from "@/lib/formatters";
+import type {
+  AlertaCusto,
+  CostCheckResult,
+  NotificacaoCusto,
+} from "@/hooks/logistics/useCostAlerts.tipos";
 
-export interface AlertaCusto {
-  id: string;
-  tipo: "transportadora" | "rota" | "global";
-  transportadora_id: string | null;
-  estado_destino: string | null;
-  limite_mensal: number;
-  limite_por_entrega: number | null;
-  ativo: boolean;
-  notificar_percentual: number;
-  created_at: string;
-  updated_at: string;
-  created_by: string | null;
-  transportadora?: {
-    id: string;
-    nome_fantasia: string;
-  };
-}
-
-export interface NotificacaoCusto {
-  id: string;
-  alerta_id: string;
-  tipo_notificacao: "warning" | "critical" | "exceeded";
-  mensagem: string;
-  valor_atual: number;
-  limite: number;
-  percentual_atingido: number;
-  lida: boolean;
-  created_at: string;
-}
-
-export interface CostCheckResult {
-  alerta: AlertaCusto;
-  valor_atual: number;
-  percentual: number;
-  status: "ok" | "warning" | "critical" | "exceeded";
-}
+export type { AlertaCusto, CostCheckResult, NotificacaoCusto };
 
 export const useCostAlerts = () => {
   const queryClient = useQueryClient();
