@@ -18,11 +18,12 @@ export function HomologacaoField({ form, setForm }: Props) {
     <>
       <div className="flex items-center gap-2">
         <Switch
+          id="transportadora-homologacao"
           checked={form.homologada}
           disabled={!form.homologada}
           onCheckedChange={(v) => setForm({ ...form, homologada: v })}
         />
-        <Label>{form.homologada ? "Homologada" : "A validar"}</Label>
+        <Label htmlFor="transportadora-homologacao">{form.homologada ? "Homologada" : "A validar"}</Label>
       </div>
       <p className="text-xs text-muted-foreground">
         A homologação é feita no Singu, com checklist e avaliador da Logística.

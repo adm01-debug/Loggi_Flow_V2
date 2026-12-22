@@ -75,9 +75,9 @@ export function ConfigurarMfaDialog({
 
           {secret && (
             <div className="space-y-2">
-              <Label>Ou insira este código manualmente:</Label>
+              <Label htmlFor="configurar-mfa-segredo">Ou insira este código manualmente:</Label>
               <div className="flex items-center gap-2">
-                <Input value={secret} readOnly className="font-mono text-xs" />
+                <Input id="configurar-mfa-segredo" value={secret} readOnly className="font-mono text-xs" />
                 <Button variant="outline" size="icon" onClick={onCopiarSegredo}>
                   {copied ? (
                     <CheckCircle className="h-4 w-4 text-success" />
@@ -90,9 +90,9 @@ export function ConfigurarMfaDialog({
           )}
 
           <div className="space-y-2">
-            <Label>Digite o código de verificação:</Label>
+            <Label id="configurar-mfa-codigo-rotulo">Digite o código de verificação:</Label>
             <div className="flex justify-center">
-              <InputOTP maxLength={6} value={codigo} onChange={onCodigo}>
+              <InputOTP maxLength={6} value={codigo} onChange={onCodigo} aria-labelledby="configurar-mfa-codigo-rotulo">
                 <InputOTPGroup>
                   <InputOTPSlot index={0} />
                   <InputOTPSlot index={1} />

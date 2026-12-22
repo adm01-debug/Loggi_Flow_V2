@@ -298,12 +298,12 @@ export default function ExportacaoDados() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-2">
-            <Label>Tipo de dado</Label>
+            <Label htmlFor="exportacao-dados-tipo-de-dado">Tipo de dado</Label>
             <Select
               value={entidade}
               onValueChange={(v) => setEntidade(v as Entidade)}
             >
-              <SelectTrigger>
+              <SelectTrigger id="exportacao-dados-tipo-de-dado">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -314,29 +314,29 @@ export default function ExportacaoDados() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Data inicial</Label>
-            <Input
+            <Label htmlFor="exportacao-dados-data-inicial">Data inicial</Label>
+            <Input id="exportacao-dados-data-inicial"
               type="date"
               value={dataInicio}
               onChange={(e) => setDataInicio(e.target.value)}
             />
           </div>
           <div className="space-y-2">
-            <Label>Data final</Label>
-            <Input
+            <Label htmlFor="exportacao-dados-data-final">Data final</Label>
+            <Input id="exportacao-dados-data-final"
               type="date"
               value={dataFim}
               onChange={(e) => setDataFim(e.target.value)}
             />
           </div>
           <div className="space-y-2">
-            <Label>Transportadora</Label>
+            <Label htmlFor="exportacao-dados-transportadora">Transportadora</Label>
             <Select
               value={transportadoraId}
               onValueChange={setTransportadoraId}
               disabled={entidade === "fretes_internos"}
             >
-              <SelectTrigger>
+              <SelectTrigger id="exportacao-dados-transportadora">
                 <SelectValue placeholder="Todas" />
               </SelectTrigger>
               <SelectContent>
