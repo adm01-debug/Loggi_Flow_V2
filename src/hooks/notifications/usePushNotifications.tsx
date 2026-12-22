@@ -241,10 +241,6 @@ export const usePushNotifications = () => {
           userId: params.userId ?? null,
           url: params.url ?? null,
         });
-        if (error) {
-          console.error("[push-send] erro:", error);
-          return false;
-        }
         return data?.sent > 0;
       } catch (err) {
         console.error("[push-send] falha inesperada:", err);

@@ -51,10 +51,6 @@ export function useIntegrationValidation() {
     try {
       const data = await invokeEdge("lalamove-tracking", { action: "test" });
 
-      if (error) {
-        return { name: "Lalamove", status: "error", message: error.message };
-      }
-
       if (data?.circuitOpen) {
         return {
           name: "Lalamove",
@@ -80,10 +76,6 @@ export function useIntegrationValidation() {
         address: "Avenida Paulista, 1000, São Paulo, SP",
       });
 
-      if (error) {
-        return { name: "Mapa", status: "error", message: error.message };
-      }
-
       if (!data?.coordinates) {
         return {
           name: "Mapa",
@@ -105,8 +97,6 @@ export function useIntegrationValidation() {
           action: "cubage-factor",
           cnpjRemetente: "test",
         });
-        if (error)
-          return { name: "Rodonaves", status: "error", message: error.message };
         return {
           name: "Rodonaves",
           status: "connected",
@@ -125,12 +115,6 @@ export function useIntegrationValidation() {
     useCallback(async (): Promise<IntegrationStatus> => {
       try {
         await invokeEdge("melhor-envio-api", { action: "infoUsuario" });
-        if (error)
-          return {
-            name: "Melhor Envio",
-            status: "error",
-            message: error.message,
-          };
         return {
           name: "Melhor Envio",
           status: "connected",
