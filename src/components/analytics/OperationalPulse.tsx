@@ -11,6 +11,8 @@ import {
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 interface PulseEvent {
   id: string;
@@ -77,7 +79,7 @@ export function OperationalPulse() {
   const [agora, setAgora] = useState(() => new Date());
 
   const { data: recentDeliveries } = useQuery({
-    queryKey: ["pulse-deliveries"],
+    queryKey: [CHAVES_CONSULTA.PULSO_ENTREGAS],
     queryFn: async () => {
       const { data } = await supabase
         .from("entregas")
@@ -87,12 +89,12 @@ export function OperationalPulse() {
         .limit(5);
       return data || [];
     },
-    refetchInterval: 30000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.DYNAMIC,
     refetchIntervalInBackground: false,
   });
 
   const { data: recentOccurrences } = useQuery({
-    queryKey: ["pulse-occurrences"],
+    queryKey: [CHAVES_CONSULTA.PULSO_OCORRENCIAS],
     queryFn: async () => {
       const { data } = await supabase
         .from("ocorrencias")
@@ -101,7 +103,7 @@ export function OperationalPulse() {
         .limit(3);
       return data || [];
     },
-    refetchInterval: 30000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.DYNAMIC,
     refetchIntervalInBackground: false,
   });
 

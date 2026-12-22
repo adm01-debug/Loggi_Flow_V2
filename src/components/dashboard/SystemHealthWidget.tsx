@@ -10,6 +10,8 @@ import {
   summarizeHealth,
   type ServiceState,
 } from "@/lib/systemHealth";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 export function SystemHealthWidget() {
   const {
@@ -17,7 +19,7 @@ export function SystemHealthWidget() {
     isLoading,
     dataUpdatedAt,
   } = useQuery({
-    queryKey: ["system-heartbeat"],
+    queryKey: [CHAVES_CONSULTA.SAUDE_DO_SISTEMA],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("system_heartbeat")
@@ -27,7 +29,7 @@ export function SystemHealthWidget() {
       if (error) throw error;
       return data;
     },
-    refetchInterval: 30000, // Refresh every 30s
+    refetchInterval: QUERY_REFETCH_INTERVAL.DYNAMIC,
     refetchIntervalInBackground: false,
   });
 
