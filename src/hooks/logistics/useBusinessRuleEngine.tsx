@@ -133,6 +133,7 @@ async function acaoAlterarStatus(
         { count: "exact" },
       )
       .eq("id", entityId);
+    if (error) throw error;
     assertGravou(count, `Regra "${rule.name}": alterar o status da coleta`);
   } else if (table === "entregas") {
     const { error, count } = await supabase
@@ -144,6 +145,7 @@ async function acaoAlterarStatus(
         { count: "exact" },
       )
       .eq("id", entityId);
+    if (error) throw error;
     assertGravou(count, `Regra "${rule.name}": alterar o status da entrega`);
   } else {
     // ocorrencias nao tem coluna status: o estado e o booleano resolvida.
@@ -165,6 +167,7 @@ async function acaoAlterarStatus(
         { count: "exact" },
       )
       .eq("id", entityId);
+    if (error) throw error;
     assertGravou(count, `Regra "${rule.name}": alterar o status da ocorrência`);
   }
 }

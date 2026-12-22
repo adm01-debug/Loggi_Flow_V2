@@ -34,6 +34,7 @@ export function useAtualizarRastreio() {
     setEnvioEmAtualizacao(envioId);
     try {
 const data = await invokeEdge("braspress-sync", { envioId });
+      if (error) throw error;
 
       const resposta = (data ?? {}) as RespostaDoSync;
       if (resposta.ok === false) {

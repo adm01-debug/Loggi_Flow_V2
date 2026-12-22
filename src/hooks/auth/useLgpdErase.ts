@@ -25,6 +25,7 @@ export function useLgpdErase() {
 const data = await invokeEdge("lgpd-erase-user", { headers: session?.access_token
             ? { Authorization: `Bearer ${session.access_token}` }
             : undefined });
+      if (error) throw error;
       return data as { message?: string };
     },
     onSuccess: () => {

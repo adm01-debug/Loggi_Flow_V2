@@ -71,6 +71,7 @@ await invokeEdge("normalize-freight-response", {
             transportadora_id: res.carrier_id,
             cotacao_id: res.id,
           });
+      if (error) throw error;
       await fetchIncoming();
     },
     [fetchIncoming],

@@ -111,6 +111,7 @@ const saveCoordinatesToDB = async (
       .eq("id", deliveryId);
 
     // Erro ou zero linha (RLS filtrou o UPDATE) caem no catch -> false.
+    if (error) throw error;
     assertGravou(count, "Salvar as coordenadas da entrega");
     return true;
   } catch {
@@ -173,6 +174,7 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         .not("status", "in", '("entregue","finalizado")')
         .order("created_at", { ascending: false });
 
+      if (error) throw error;
 
       // Map deliveries with coordinates from DB or fallback
       return (data || []).map((entrega: EntregaRaw) => {

@@ -413,6 +413,7 @@ export function useRodonavesTracking() {
         .eq('status', 'pendente')
         .order('ultima_deteccao', { ascending: false })
         .limit(200);
+      if (error) throw error;
       return (data ?? []) as unknown as PendenciaFreteSemPedido[];
     },
     staleTime: QUERY_STALE_TIME.LOGS,
@@ -441,6 +442,7 @@ export function useRodonavesTracking() {
           { count: 'exact' },
         )
         .eq('id', p.id);
+      if (error) throw error;
       assertGravou(count, 'Atualizar a pendência de frete');
     },
     onSuccess: () => {

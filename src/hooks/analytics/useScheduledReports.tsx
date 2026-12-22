@@ -80,6 +80,7 @@ export const useScheduledReports = () => {
 
 const data = await invokeEdge("scheduled-reports", { action: "list" }, { headers: authHeaders });
 
+      if (error) throw error;
       return (data?.reports || []) as ScheduledReport[];
     },
     enabled: !!user?.id,
@@ -131,6 +132,7 @@ const data = await invokeEdge("scheduled-reports", {
   const deleteReport = useMutation({
     mutationFn: async (reportId: string) => {
 const data = await invokeEdge("scheduled-reports", { action: "delete", reportId }, { headers: authHeaders });
+      if (error) throw error;
       return data;
     },
     onSuccess: () => {
@@ -148,6 +150,7 @@ const data = await invokeEdge("scheduled-reports", { action: "delete", reportId 
       filters?: Record<string, unknown>;
     }) => {
 const data = await invokeEdge("scheduled-reports", { action: "generate", reportData }, { headers: authHeaders });
+      if (error) throw error;
       return data;
     },
       onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar o relatório")),

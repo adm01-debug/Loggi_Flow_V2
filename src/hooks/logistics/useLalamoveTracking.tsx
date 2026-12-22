@@ -299,6 +299,7 @@ export const useLalamoveTracking = (
         .eq("lalamove_order_id", orderId)
         .order("recorded_at", { ascending: true });
 
+      if (error) throw error;
 
       setSavedHistory(data || []);
     } catch {
@@ -313,6 +314,7 @@ export const useLalamoveTracking = (
     try {
 const data = await invokeEdge("lalamove-tracking", { action: "getOrderDetails", orderId });
 
+      if (error) throw error;
       assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const order = data.data;
@@ -364,6 +366,7 @@ const data = await invokeEdge("lalamove-tracking", {
             driverId: orderDetails.driverId,
           });
 
+      if (error) throw error;
       assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const driver = data.data;

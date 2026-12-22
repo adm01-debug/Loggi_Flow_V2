@@ -83,6 +83,7 @@ async function lerPainel<T>(
   extra: Record<string, unknown> = {},
 ): Promise<T[]> {
 const data = await invokeEdge("eventos-admin", { acao, ...extra });
+  if (error) throw error;
   const corpo = data as {
     success?: boolean;
     error?: string;
@@ -285,6 +286,7 @@ export function useAcaoDoBarramento() {
   return useMutation({
     mutationFn: async (pedido: AcaoDoBarramento): Promise<number> => {
 const data = await invokeEdge("eventos-admin", pedido);
+      if (error) throw error;
       const corpo = data as {
         success?: boolean;
         error?: string;

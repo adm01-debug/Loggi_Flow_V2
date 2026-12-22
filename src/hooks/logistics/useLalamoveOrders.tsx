@@ -54,6 +54,7 @@ const data = await invokeEdge("lalamove-api", {
           vehicleType: params.vehicleType || "MOTORCYCLE",
           stops: params.stops,
         });
+      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data as LalamoveQuotationResult;
     },
@@ -70,6 +71,7 @@ const data = await invokeEdge("lalamove-api", {
           method: "POST",
           ...orderData,
         });
+      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       const pedido = data as LalamoveOrderResult;
       // Ficha 05-02: sem isto o pedido só existia na resposta HTTP. O webhook
@@ -107,6 +109,7 @@ const data = await invokeEdge("lalamove-api", {
           path: `/orders/${orderId}`,
           method: "GET",
         });
+      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data;
     },
@@ -121,6 +124,7 @@ const data = await invokeEdge("lalamove-api", {
           path: `/orders/${orderId}/cancel`,
           method: "PUT",
         });
+      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data;
     },
