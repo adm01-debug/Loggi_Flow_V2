@@ -192,7 +192,8 @@ describe("formatMoneyAmount", () => {
   // Custo por km precisa de 3 casas para nao achatar a diferenca entre rotas.
   it("formatDecimalNumber mostra no minimo 2 e no maximo as casas pedidas", () => {
     expect(formatDecimalNumber(1.5)).toBe("1,50");
-    expect(formatDecimalNumber(1.2345)).toBe("1,234");
+    expect(formatDecimalNumber(1.2344)).toBe("1,234");
+    expect(formatDecimalNumber(1.2345)).toBe("1,235");
     expect(formatDecimalNumber(-3)).toBe("-3,00");
     expect(formatDecimalNumber(null)).toBe("-");
   });
