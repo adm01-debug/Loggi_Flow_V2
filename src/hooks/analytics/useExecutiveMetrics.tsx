@@ -117,6 +117,7 @@ export function useExecutiveMetrics() {
     },
     staleTime: QUERY_STALE_TIME.DASHBOARD * 5,
     refetchInterval: QUERY_REFETCH_INTERVAL.DASHBOARD * 2,
+    refetchIntervalInBackground: false,
     enabled: !!user?.id,
   });
 

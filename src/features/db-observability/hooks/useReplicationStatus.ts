@@ -29,5 +29,6 @@ export function useReplicationStatus() {
     },
     staleTime: 15 * 1000,
     refetchInterval: 30 * 1000,
+    refetchIntervalInBackground: false,
   });
 }

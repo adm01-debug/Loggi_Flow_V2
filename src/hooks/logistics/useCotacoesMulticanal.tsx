@@ -80,6 +80,7 @@ export const useCotacoesMulticanal = () => {
     },
     enabled: !!user?.id,
     refetchInterval: 30000, // Poll every 30s (table removed from Realtime for security)
+    refetchIntervalInBackground: false,
   });
 
   const createCotacao = useMutation({

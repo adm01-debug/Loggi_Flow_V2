@@ -53,6 +53,7 @@ export function useEventosNavegacao() {
     queryFn: carregarEventos,
     staleTime: 60_000,
     refetchInterval: INTERVALO_ATUALIZACAO_MS,
+    refetchIntervalInBackground: false,
   });
 
   return {

@@ -136,6 +136,7 @@ export function useDashboardMetrics() {
     },
     staleTime: QUERY_STALE_TIME.DASHBOARD,
     refetchInterval: QUERY_REFETCH_INTERVAL.DASHBOARD,
+    refetchIntervalInBackground: false,
     enabled: !!user?.id,
   });
 }
@@ -341,6 +342,7 @@ export function useRecentAlerts() {
     },
     staleTime: QUERY_STALE_TIME.DYNAMIC,
     refetchInterval: QUERY_REFETCH_INTERVAL.NOTIFICATIONS,
+    refetchIntervalInBackground: false,
     enabled: !!user?.id,
   });
 }

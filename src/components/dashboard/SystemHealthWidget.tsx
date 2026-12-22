@@ -28,6 +28,7 @@ export function SystemHealthWidget() {
       return data;
     },
     refetchInterval: 30000, // Refresh every 30s
+    refetchIntervalInBackground: false,
   });
 
   // Instante da ultima resposta da query (refetch a cada 30s), nao Date.now():
