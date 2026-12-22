@@ -150,19 +150,19 @@ export function MECotacaoPanel() {
           </div>
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
-              <Switch checked={receipt} onCheckedChange={setReceipt} />
-              <Label>Aviso de Recebimento</Label>
+              <Switch id="m-e-cotacao-panel-aviso-recebimento" checked={receipt} onCheckedChange={setReceipt} />
+              <Label htmlFor="m-e-cotacao-panel-aviso-recebimento">Aviso de Recebimento</Label>
             </div>
             <div className="flex items-center gap-2">
-              <Switch checked={ownHand} onCheckedChange={setOwnHand} />
-              <Label>Mão Própria</Label>
+              <Switch id="m-e-cotacao-panel-mao-propria" checked={ownHand} onCheckedChange={setOwnHand} />
+              <Label htmlFor="m-e-cotacao-panel-mao-propria">Mão Própria</Label>
             </div>
           </div>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-base font-semibold">
+              <span id="m-e-cotacao-panel-volumes" className="text-base font-semibold leading-none">
                 Volumes / Produtos
-              </Label>
+              </span>
               <Button variant="outline" size="sm" onClick={addVolume}>
                 <Plus className="w-4 h-4 mr-1" /> Adicionar
               </Button>

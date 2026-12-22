@@ -176,11 +176,12 @@ export function ScheduledReportForm({
       </div>
 
       <div className="space-y-2">
-        <Label>Destinatários</Label>
+        <span id="scheduled-report-form-destinatarios" className="text-sm font-medium leading-none">Destinatários</span>
         {formData.recipients.map((email, i) => (
-          <div key={i} className="flex gap-2">
+          <div key={i} className="flex gap-2" role="group" aria-labelledby="scheduled-report-form-destinatarios">
             <Input
               type="email"
+              aria-label={`Destinatário ${i + 1}`}
               value={email}
               onChange={(e) => updateRecipient(i, e.target.value)}
               placeholder="email@exemplo.com"
@@ -210,12 +211,13 @@ export function ScheduledReportForm({
 
       <div className="flex items-center gap-2">
         <Switch
+          id="scheduled-report-form-ativo"
           checked={formData.is_active}
           onCheckedChange={(checked) =>
             setFormData((prev) => ({ ...prev, is_active: checked }))
           }
         />
-        <Label>Ativo</Label>
+        <Label htmlFor="scheduled-report-form-ativo">Ativo</Label>
       </div>
 
       <div className="flex justify-end gap-2 pt-4">

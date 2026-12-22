@@ -36,9 +36,10 @@ export function IPAccessRuleDialog({
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Endereço IP ou Range</Label>
+            <Label htmlFor="ip-access-rule-pattern">Endereço IP ou Range</Label>
             <div className="flex gap-2">
               <Input
+                id="ip-access-rule-pattern"
                 placeholder="Ex: 192.168.1.1 ou 192.168.0.0/24"
                 value={newRule.ip_pattern}
                 onChange={(e) => setNewRule(prev => ({ ...prev, ip_pattern: e.target.value }))}

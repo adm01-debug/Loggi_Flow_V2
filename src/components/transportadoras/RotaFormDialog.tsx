@@ -357,12 +357,13 @@ export function RotaFormDialog({
           {/* Active toggle */}
           <div className="flex items-center gap-2">
             <Switch
+              id="rota-form-dialog-ativo"
               checked={formData.ativo}
               onCheckedChange={(checked) =>
                 setFormData({ ...formData, ativo: checked })
               }
             />
-            <Label>Rota ativa</Label>
+            <Label htmlFor="rota-form-dialog-ativo">Rota ativa</Label>
           </div>
 
           {/* Submit */}

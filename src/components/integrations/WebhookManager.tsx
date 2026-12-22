@@ -304,8 +304,8 @@ export function WebhookManager() {
             <div><Label htmlFor="webhook-manager-url">URL *</Label><Input id="webhook-manager-url" value={formUrl} onChange={e => setFormUrl(e.target.value)} placeholder="https://..." /></div>
             <div><Label htmlFor="webhook-manager-descricao">Descrição</Label><Input id="webhook-manager-descricao" value={formDesc} onChange={e => setFormDesc(e.target.value)} placeholder="Descrição do webhook" /></div>
             <div>
-              <Label className="mb-2 block">Eventos *</Label>
-              <div className="grid grid-cols-2 gap-2">
+              <span id="webhook-manager-eventos" className="mb-2 block text-sm font-medium leading-none">Eventos *</span>
+              <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="webhook-manager-eventos">
                 {AVAILABLE_EVENTS.map(ev => (
                   <div key={ev.value} className="flex items-center gap-2">
                     <Checkbox checked={formEvents.includes(ev.value)} onCheckedChange={() => toggleEvent(ev.value)} id={ev.value} />

@@ -7,7 +7,6 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { supabase } from "@/integrations/supabase/client";
@@ -102,9 +101,9 @@ export function BioSyncConfig() {
         <CardContent className="p-8 space-y-8">
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-black uppercase tracking-[0.2em] text-amber-500 flex items-center gap-2">
+              <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-amber-500 flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4" /> Alerta (BPM)
-              </Label>
+              </CardTitle>
               <Badge
                 variant="outline"
                 className="h-8 px-4 text-xl font-black italic border-amber-500/20 bg-amber-500/10 text-amber-500"
@@ -127,9 +126,9 @@ export function BioSyncConfig() {
 
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-black uppercase tracking-[0.2em] text-rose-500 flex items-center gap-2">
+              <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-rose-500 flex items-center gap-2">
                 <Zap className="w-4 h-4 animate-pulse" /> Crítico (BPM)
-              </Label>
+              </CardTitle>
               <Badge
                 variant="outline"
                 className="h-8 px-4 text-xl font-black italic border-rose-500/20 bg-rose-500/10 text-rose-500"
@@ -171,9 +170,9 @@ export function BioSyncConfig() {
           </CardHeader>
           <CardContent className="p-8 space-y-6">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-black uppercase tracking-[0.2em] text-cyan-500">
+              <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-cyan-500">
                 Minutos de Espera
-              </Label>
+              </CardTitle>
               <Badge
                 variant="outline"
                 className="h-8 px-4 text-xl font-black italic border-cyan-500/20 bg-cyan-500/10 text-cyan-500"

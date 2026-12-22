@@ -1009,8 +1009,8 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label>Fotos</Label>
+            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-1">
+              <span id="ocorrencias-fotos-1" className="text-sm font-medium leading-none">Fotos</span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}
@@ -1127,8 +1127,8 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label>Fotos</Label>
+            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-2">
+              <span id="ocorrencias-fotos-2" className="text-sm font-medium leading-none">Fotos</span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}

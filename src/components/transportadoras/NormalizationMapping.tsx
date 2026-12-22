@@ -208,11 +208,12 @@ export function NormalizationMapping({
         </div>
 
         <div className="space-y-4 pt-4 border-t">
-          <Label className="text-sm font-semibold">
+          <Label htmlFor="normalization-mapping-simular-resposta" className="text-sm font-semibold">
             Simular Resposta (WhatsApp/Email)
           </Label>
           <div className="flex gap-2">
             <Textarea
+              id="normalization-mapping-simular-resposta"
               placeholder="Cole aqui a resposta da transportadora para testar o mapeamento..."
               value={testText}
               onChange={(e) => setTestText(e.target.value)}

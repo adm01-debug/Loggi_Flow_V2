@@ -122,8 +122,8 @@ export function MEWebhookPanel() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Eventos</Label>
-              <div className="flex flex-wrap gap-2">
+              <span id="m-e-webhook-panel-eventos" className="text-sm font-medium leading-none">Eventos</span>
+              <div className="flex flex-wrap gap-2" role="group" aria-labelledby="m-e-webhook-panel-eventos">
                 {AVAILABLE_EVENTS.map((event) => (
                   <Badge
                     key={event.value}
