@@ -32,9 +32,7 @@ export interface EdgeFieldError {
 
 /** Validacao minima — o que o zod e qualquer validador compativel ja expoem. */
 export interface EdgeSchema<T> {
-  safeParse(
-    dados: unknown,
-  ):
+  safeParse(dados: unknown):
     | { success: true; data: T }
     | {
         success: false;
