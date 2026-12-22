@@ -84,9 +84,15 @@ export function useWhatsAppNotification() {
 
       toast.error(data?.error || "Erro desconhecido");
       return { success: false, error: data?.error };
-    } catch {
-      toast.error("Erro ao enviar notificação WhatsApp");
-      return { success: false, error: "Unexpected error" };
+    } catch (err) {
+      // Antes o motivo do `{ data, error }` do supabase era repassado ao
+      // chamador; com o invokeEdge o erro chega aqui como excecao.
+      const motivo =
+        err instanceof Error && err.message
+          ? err.message
+          : "Erro ao enviar notificação WhatsApp";
+      toast.error(motivo);
+      return { success: false, error: motivo };
     } finally {
       setIsSending(false);
     }
