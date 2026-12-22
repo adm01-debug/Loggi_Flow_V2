@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
@@ -34,6 +35,11 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
   }
+
+  // Etapa 074/075: estes endpoints nao leem corpo. Body com chave
+  // (typo, campo de versao antiga) era ignorado em silencio.
+  const corpoRecusado = await recusarCorpoInesperado(req, headers);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     const supabaseAdmin = createClient(
