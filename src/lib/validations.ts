@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { z } from "zod";
 
 // Validadores comuns
@@ -272,12 +273,43 @@ const rotuloDoCampo: Record<string, string> = {
  * formulario os chamava: as telas so conferiam se dois campos estavam vazios, e
  * CNPJ com digito errado ou e-mail invalido entravam no banco.
  */
-export function mensagemDeValidacao(errors: Record<string, string>): string {
-  return Object.entries(errors)
-    .map(([campo, mensagem]) =>
-      campo === "_geral"
-        ? mensagem
-        : `${rotuloDoCampo[campo] ?? campo}: ${mensagem}`,
-    )
-    .join(" · ");
+export function mensagemDeValidacao(
+  errors: Record<string, string>,
+  rotulosNaTela = false,
+): string | ReactElement {
+  const frases = Object.entries(errors).map(([campo, mensagem]) =>
+    campo === "_geral" ? (
+      mensagem
+    ) : rotulosNaTela ? (
+      <span key={campo} data-campo={campo}>
+        {rotuloDoCampo[campo] ?? campo}: {mensagem}
+      </span>
+    ) : (
+      `${rotuloDoCampo[campo] ?? campo}: ${mensagem}`
+    ),
+  );
+  if (!rotulosNaTela) return frases.join(" \u00b7 ");
+  return (
+    <>
+      {frases.map((frase, i) => [
+        i === 0 ? null : (
+          <span key={`sep-${i}`} aria-hidden="true">
+            {" \u00b7 "}
+          </span>
+        ),
+        frase,
+      ])}
+    </>
+  );
+}
+
+/**
+ * Marca os campos recusados com `aria-invalid`, para `useFocoPrimeiraFalha`
+ * achar a caixa invalida e levar o foco ao campo. Sem o atributo o hook cai no
+ * primeiro campo do formulario, que pode nao ser o que faltou.
+ */
+export function marcarCamposInvalidos(
+  errors: Record<string, string>,
+): (campo: string) => boolean {
+  return (campo) => Object.hasOwn(errors, campo);
 }
