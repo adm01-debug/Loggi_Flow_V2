@@ -110,16 +110,15 @@ describe("Banco Externo: ponte com a edge function", () => {
     const erro = Object.assign(
       new Error("Edge Function returned a non-2xx status code"),
       {
-        context: {
-          clone: () => ({
-            json: async () => ({
-              error: "Validation error",
-              field: "table",
-              message:
-                "EXTERNAL_DB_ALLOWED_TABLES nao configurado: nenhuma tabela e permitida",
-            }),
+        context: new Response(
+          JSON.stringify({
+            error: "Validation error",
+            field: "table",
+            message:
+              "EXTERNAL_DB_ALLOWED_TABLES nao configurado: nenhuma tabela e permitida",
           }),
-        },
+          { status: 422, headers: { "content-type": "application/json" } },
+        ),
       },
     );
     invokeMock.mockRejectedValue(erro);
