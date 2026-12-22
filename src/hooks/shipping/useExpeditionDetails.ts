@@ -79,7 +79,9 @@ export function useExpeditionDetails(
     const { data: profiles } = await supabase
       .from("profiles")
       .select("id, full_name, avatar_url")
-      .in("id", userIds);
+      .in("id", userIds)
+      // Um perfil por id da lista de eventos: o teto é o tamanho da lista.
+      .limit(userIds.length);
     const profileMap = new Map((profiles || []).map((pr) => [pr.id, pr]));
     setTimeline(
       events.map((e) => ({
