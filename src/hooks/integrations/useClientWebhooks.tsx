@@ -122,6 +122,7 @@ export function useClientWebhooks() {
         .from("client_webhooks")
         .update({ active }, { count: "exact" })
         .eq("id", id);
+      if (error) throw error;
       assertGravou(count, "Alterar o webhook");
     },
     onSuccess: () => {
@@ -138,6 +139,7 @@ export function useClientWebhooks() {
         .from("client_webhooks")
         .delete({ count: "exact" })
         .eq("id", id);
+      if (error) throw error;
       assertGravou(count, "Remover o webhook");
     },
     onSuccess: () => {

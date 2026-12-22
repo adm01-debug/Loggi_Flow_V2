@@ -50,12 +50,17 @@ vi.mock("@/integrations/supabase/client", () => ({
       }),
       update: (payload: Record<string, unknown>) => {
         mocks.update(payload);
-        return { eq: () => mocks.update.mock.results[mocks.update.mock.results.length - 1]?.value };
+        return {
+          eq: () =>
+            mocks.update.mock.results[mocks.update.mock.results.length - 1]
+              ?.value,
+        };
       },
     }),
-    functions: { invoke: mocks.invoke },
   },
 }));
+
+vi.mock("@/lib/edgeClient", () => ({ invokeEdge: mocks.invoke }));
 
 import { useDeliveryRoutes } from "./useDeliveryRoutes";
 
@@ -75,10 +80,7 @@ describe("useDeliveryRoutes.reGeocodeDelivery", () => {
   });
 
   it("grava latitude e longitude e devolve sucesso", async () => {
-    mocks.invoke.mockResolvedValue({
-      data: { coordinates: { lat: -23.5, lng: -46.6 } },
-      error: null,
-    });
+    mocks.invoke.mockResolvedValue({ coordinates: { lat: -23.5, lng: -46.6 } });
     mocks.update.mockReturnValue(Promise.resolve({ error: null }));
 
     const { result } = montar();
@@ -96,10 +98,7 @@ describe("useDeliveryRoutes.reGeocodeDelivery", () => {
   });
 
   it("devolve falha quando o UPDATE em entregas e negado", async () => {
-    mocks.invoke.mockResolvedValue({
-      data: { coordinates: { lat: -23.5, lng: -46.6 } },
-      error: null,
-    });
+    mocks.invoke.mockResolvedValue({ coordinates: { lat: -23.5, lng: -46.6 } });
     mocks.update.mockReturnValue(
       Promise.resolve({ error: { message: "permission denied" } }),
     );
@@ -116,10 +115,7 @@ describe("useDeliveryRoutes.reGeocodeDelivery", () => {
   });
 
   it("devolve falha quando o UPDATE casa com zero linhas (RLS filtrou)", async () => {
-    mocks.invoke.mockResolvedValue({
-      data: { coordinates: { lat: -23.5, lng: -46.6 } },
-      error: null,
-    });
+    mocks.invoke.mockResolvedValue({ coordinates: { lat: -23.5, lng: -46.6 } });
     mocks.update.mockReturnValue(Promise.resolve({ error: null, count: 0 }));
 
     const { result } = montar();
@@ -134,7 +130,7 @@ describe("useDeliveryRoutes.reGeocodeDelivery", () => {
   });
 
   it("devolve falha quando o endereco nao geocodifica", async () => {
-    mocks.invoke.mockResolvedValue({ data: null, error: { message: "nada" } });
+    mocks.invoke.mockResolvedValue(null);
     mocks.update.mockReturnValue(Promise.resolve({ error: null }));
 
     const { result } = montar();

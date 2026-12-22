@@ -111,6 +111,7 @@ const saveCoordinatesToDB = async (
       .eq("id", deliveryId);
 
     // Erro ou zero linha (RLS filtrou o UPDATE) caem no catch -> false.
+    if (error) throw error;
     assertGravou(count, "Salvar as coordenadas da entrega");
     return true;
   } catch {
