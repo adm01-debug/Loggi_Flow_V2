@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Clock, Star, Search, Loader2, Truck, Package, AlertTriangle, Database } from 'lucide-react';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { toast } from 'sonner';
-import { formatCEP } from '@/lib/validations';
+import { maskCEP } from '@/lib/formatters';
 import {
   resolveCubageFactor,
   resolveTaxableWeight,
@@ -140,7 +140,7 @@ export function RodonavesQuotation() {
             <Label>CEP Origem</Label>
             <Input
               value={form.cepOrigem}
-              onChange={e => updateField('cepOrigem', formatCEP(e.target.value))}
+              onChange={e => updateField('cepOrigem', maskCEP(e.target.value))}
               placeholder="00000-000"
               maxLength={9}
             />
@@ -149,7 +149,7 @@ export function RodonavesQuotation() {
             <Label>CEP Destino</Label>
             <Input
               value={form.cepDestino}
-              onChange={e => updateField('cepDestino', formatCEP(e.target.value))}
+              onChange={e => updateField('cepDestino', maskCEP(e.target.value))}
               placeholder="00000-000"
               maxLength={9}
             />
@@ -264,11 +264,11 @@ export function RodonavesQuotation() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>CEP Origem</Label>
-              <Input value={form.cepOrigem} onChange={e => updateField('cepOrigem', formatCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
+              <Input value={form.cepOrigem} onChange={e => updateField('cepOrigem', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
             </div>
             <div>
               <Label>CEP Destino</Label>
-              <Input value={form.cepDestino} onChange={e => updateField('cepDestino', formatCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
+              <Input value={form.cepDestino} onChange={e => updateField('cepDestino', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
             </div>
           </div>
           <Button className="w-full" size="sm" onClick={handleDeadline} disabled={rodonaves.isLoadingDeadline}>

@@ -218,52 +218,8 @@ export function validateForm<T>(
   return { success: false, errors };
 }
 
-// Helper para formatar CNPJ
-export function formatCNPJ(value: string): string {
-  const numbers = value.replace(/\D/g, "");
-  if (numbers.length <= 2) return numbers;
-  if (numbers.length <= 5) return `${numbers.slice(0, 2)}.${numbers.slice(2)}`;
-  if (numbers.length <= 8)
-    return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5)}`;
-  if (numbers.length <= 12)
-    return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8)}`;
-  return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8, 12)}-${numbers.slice(12, 14)}`;
-}
-
-// Helper para formatar CPF
-export function formatCPF(value: string): string {
-  const numbers = value.replace(/\D/g, "");
-  if (numbers.length <= 3) return numbers;
-  if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
-  if (numbers.length <= 9)
-    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
-  return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9, 11)}`;
-}
-
-// Helper para formatar CPF ou CNPJ baseado no tamanho
-export function formatCPFCNPJ(value: string): string {
-  const numbers = value.replace(/\D/g, "");
-  if (numbers.length <= 11) return formatCPF(numbers);
-  return formatCNPJ(numbers);
-}
-
-// Helper para formatar telefone
-export function formatPhone(value: string): string {
-  const numbers = value.replace(/\D/g, "");
-  if (numbers.length <= 2) return numbers.length > 0 ? `(${numbers}` : "";
-  if (numbers.length <= 6)
-    return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
-  if (numbers.length <= 10)
-    return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
-  return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
-}
-
-// Helper para formatar CEP
-export function formatCEP(value: string): string {
-  const numbers = value.replace(/\D/g, "");
-  if (numbers.length <= 5) return numbers;
-  return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
-}
+// Os formatadores/mascaras (CNPJ, CPF, telefone, CEP) vivem em
+// src/lib/formatters.ts (etapa 141: fonte unica). Aqui so validacao.
 
 // Helper para validar email
 export function isValidEmail(email: string): boolean {

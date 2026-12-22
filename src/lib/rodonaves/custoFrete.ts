@@ -3,6 +3,8 @@
  * cotacao. Serve para comparar transportadoras na mesma rota (fase 14) - sem
  * distancia ou sem peso o indicador simplesmente nao existe, nunca e estimado.
  */
+import { formatDecimalNumber } from "@/lib/formatters";
+
 export function custoPorDistancia(
   valor: number | null | undefined,
   distanciaKm: number | null | undefined,
@@ -25,11 +27,13 @@ export function custoPorPeso(
   return preco / peso;
 }
 
-/** Indicador em reais para a tela: `R$ 1,234/km` (3 casas, sem centavos irrelevantes). */
+/** Indicador em reais para a tela: `R$ 1,50/km` (ate 3 casas, sem centavos irrelevantes). */
 export function formatarIndicador(valor: number | undefined, sufixo: string): string | undefined {
   if (valor === undefined) return undefined;
-  return `R$ ${valor.toLocaleString('pt-BR', {
+  // Etapa 141: o "R$" sai do formatador unico, com o mesmo espaco de sempre.
+  const numero = new Intl.NumberFormat('pt-BR', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 3,
-  })}${sufixo}`;
+  }).format(valor);
+  return `R$ ${numero}${sufixo}`;
 }

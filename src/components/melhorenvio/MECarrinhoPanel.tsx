@@ -34,7 +34,7 @@ import { MECepAutoFill } from "./MECepAutoFill";
 import { MEFormField } from "./MEFormField";
 import { usePagination } from "@/hooks/common/usePagination";
 import { Pagination } from "@/components/common/Pagination";
-import { formatPhone } from "@/lib/validations";
+import { maskPhone } from "@/lib/formatters";
 import type { MECartItem } from "./types";
 
 export function MECarrinhoPanel() {
@@ -456,7 +456,7 @@ export function MECarrinhoPanel() {
                     onChange={(e) =>
                       setReverseForm((p) => ({
                         ...p,
-                        from_phone: formatPhone(e.target.value),
+                        from_phone: maskPhone(e.target.value),
                       }))
                     }
                     placeholder="(99) 99999-9999"
@@ -630,7 +630,7 @@ export function MECarrinhoPanel() {
                     onChange={(e) =>
                       setReverseForm((p) => ({
                         ...p,
-                        to_phone: formatPhone(e.target.value),
+                        to_phone: maskPhone(e.target.value),
                       }))
                     }
                     placeholder="(99) 99999-9999"

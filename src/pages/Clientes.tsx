@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import { UFS } from "@/lib/ufs";
+import { formatCNPJ } from "@/lib/formatters";
 import { FormFields } from "./ClientesForm";
 import { emptyForm } from "./ClientesForm.schema";
 import { idDoClienteRte } from "@/lib/rodonaves/destinatarioRte";
@@ -548,12 +549,6 @@ export default function Clientes() {
     pend: list_.filter((c) => (c.entregas_pendentes || 0) > 0).length,
     tot: list_.reduce((a, c) => a + (c.total_entregas || 0), 0),
   };
-  const fmtCNPJ = (c: string) => {
-    const n = c.replace(/\D/g, "");
-    return n.length === 14
-      ? n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5")
-      : c;
-  };
 
   if (error)
     return (
@@ -875,14 +870,14 @@ export default function Clientes() {
                     {c.cnpj && (
                       <div
                         className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() => copiarTexto(c.cnpj!, `CNPJ ${fmtCNPJ(c.cnpj!)}`)}
+                        onClick={() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`)}
                         {...ACIONAVEL}
-                        aria-label={`Copiar CNPJ ${fmtCNPJ(c.cnpj!)}`}
-                        onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.cnpj!, `CNPJ ${fmtCNPJ(c.cnpj!)}`))}
+                        aria-label={`Copiar CNPJ ${formatCNPJ(c.cnpj!)}`}
+                        onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`))}
                         title="Copiar CNPJ"
                       >
                         <FileText className="w-4 h-4 text-muted-foreground" />
-                        <span className="font-mono">{fmtCNPJ(c.cnpj)}</span>
+                        <span className="font-mono">{formatCNPJ(c.cnpj)}</span>
                         <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
                       </div>
                     )}
@@ -1080,7 +1075,7 @@ export default function Clientes() {
                 {sel.cnpj && (
                   <div>
                     <p className="text-sm text-muted-foreground">CNPJ</p>
-                    <p className="font-mono">{fmtCNPJ(sel.cnpj)}</p>
+                    <p className="font-mono">{formatCNPJ(sel.cnpj)}</p>
                   </div>
                 )}
               </div>

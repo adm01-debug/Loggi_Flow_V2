@@ -61,6 +61,23 @@ export function formatCurrency(value: NumberInput): string {
   }).format(value);
 }
 
+/**
+ * Dinheiro dentro de um texto corrido (PDF, mensagem de WhatsApp, tooltip).
+ * `formatCurrency` poe espaco depois do simbolo e usa NBSP; texto que ja tem
+ * "R$" escrito continua igual e so o numero e formatado aqui.
+ */
+export function formatMoneyAmount(
+  value: NumberInput,
+  decimals: number = 2,
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "-";
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
+}
+
 export function formatNumber(value: NumberInput, decimals: number = 0): string {
   if (value === null || value === undefined || !Number.isFinite(value))
     return "-";
@@ -152,6 +169,66 @@ export function formatCEP(value: StringInput): string {
   const n = value.replace(/\D/g, "");
   if (n.length !== 8) return value;
   return n.replace(/(\d{5})(\d{3})/, "$1-$2");
+}
+
+// ===== INPUT MASKS (progressivos, enquanto o usuario digita) =====
+// Diferente dos formatadores de exibicao acima (que so formatam valor
+// completo e devolvem o cru se faltar digito), estas mascaras pontuam a cada
+// tecla e descartam o excedente. Fonte unica: validations.ts nao duplica mais.
+
+export function maskCNPJ(value: string): string {
+  const numbers = value.replace(/\D/g, "");
+  if (numbers.length <= 2) return numbers;
+  if (numbers.length <= 5) return `${numbers.slice(0, 2)}.${numbers.slice(2)}`;
+  if (numbers.length <= 8)
+    return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5)}`;
+  if (numbers.length <= 12)
+    return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8)}`;
+  return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8, 12)}-${numbers.slice(12, 14)}`;
+}
+
+export function maskCPF(value: string): string {
+  const numbers = value.replace(/\D/g, "");
+  if (numbers.length <= 3) return numbers;
+  if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
+  if (numbers.length <= 9)
+    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+  return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9, 11)}`;
+}
+
+export function maskCPFCNPJ(value: string): string {
+  const numbers = value.replace(/\D/g, "");
+  if (numbers.length <= 11) return maskCPF(numbers);
+  return maskCNPJ(numbers);
+}
+
+export function maskPhone(value: string): string {
+  const numbers = value.replace(/\D/g, "");
+  if (numbers.length <= 2) return numbers.length > 0 ? `(${numbers}` : "";
+  if (numbers.length <= 6)
+    return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+  if (numbers.length <= 10)
+    return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
+  return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
+}
+
+export function maskCEP(value: string): string {
+  const numbers = value.replace(/\D/g, "");
+  if (numbers.length <= 5) return numbers;
+  return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
+}
+
+/**
+ * Numero ja formatado em pt-BR com ate `maximo` casas (minimo 2), para
+ * indicadores como custo por km que precisam de uma terceira casa.
+ */
+export function formatDecimalNumber(value: NumberInput, maximo: number = 3): string {
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "-";
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: maximo,
+  }).format(value);
 }
 
 // ===== TEXT FORMATTERS =====

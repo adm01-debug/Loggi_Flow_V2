@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { formatCPFCNPJ, formatPhone } from "@/lib/validations";
+import { maskCPFCNPJ, maskPhone } from "@/lib/formatters";
 import { MECepAutoFill } from "./MECepAutoFill";
 import { MEFormField } from "./MEFormField";
 import type { AddressFormValues } from "./MECartValidation";
@@ -55,7 +55,7 @@ export function MEAddressBlock({
         <MEFormField label="CPF/CNPJ" required error={err("document")}>
           <Input
             value={form.document}
-            onChange={(e) => set("document", formatCPFCNPJ(e.target.value))}
+            onChange={(e) => set("document", maskCPFCNPJ(e.target.value))}
             placeholder="000.000.000-00"
             className={errClass(!!err("document"))}
           />
@@ -63,7 +63,7 @@ export function MEAddressBlock({
         <MEFormField label="Telefone" error={err("phone")}>
           <Input
             value={form.phone}
-            onChange={(e) => set("phone", formatPhone(e.target.value))}
+            onChange={(e) => set("phone", maskPhone(e.target.value))}
             placeholder="(99) 99999-9999"
             className={errClass(!!err("phone"))}
           />
