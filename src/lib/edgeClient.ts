@@ -252,7 +252,7 @@ export interface OpcoesDeInvocacao<TEntrada, TSaida> {
  * Em caso de recusa, lanca `EdgeContractError` com `code`, `fields` e
  * `requestId` — o chamador decide entre mostrar o campo errado ou um toast.
  */
-export async function invokeEdge<TEntrada = unknown, TSaida = unknown>(
+export async function invokeEdge<TSaida = any, TEntrada = unknown>(
   nome: string,
   corpo?: TEntrada,
   opcoes: OpcoesDeInvocacao<TEntrada, TSaida> = {},
