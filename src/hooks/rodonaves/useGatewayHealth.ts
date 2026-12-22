@@ -4,6 +4,7 @@ import { gatewayDescontinuado } from "@/lib/rodonaves/capabilities";
 import { toast } from "sonner";
 import { descreverFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /** Resultado bruto de uma verificação de gateway retornado pela edge function. */
 export interface GatewayCheck {
@@ -134,7 +135,6 @@ export function useGatewayHealth(hours = 24) {
           window_hours: 2,
         },
       );
-      if (error) throw error;
       return (data ?? []) as GatewayDowntime[];
     },
     staleTime: QUERY_STALE_TIME.DASHBOARD,
@@ -154,7 +154,6 @@ export function useGatewayHealth(hours = 24) {
         .order("checked_at", { ascending: false })
         .limit(2000);
 
-      if (error) throw error;
       return (data ?? []) as GatewayHealthRow[];
     },
     staleTime: QUERY_STALE_TIME.DASHBOARD,
@@ -163,10 +162,10 @@ export function useGatewayHealth(hours = 24) {
 
   const runCheck = useMutation({
     mutationFn: async (): Promise<GatewayHealthResult> => {
-      const { data, error } = await supabase.functions.invoke("rodonaves-api", {
-        body: { action: "health-all", persist: true },
+      const data = await invokeEdge("rodonaves-api", {
+        action: "health-all",
+        persist: true,
       });
-      if (error) throw error;
       const payload = data as {
         success?: boolean;
         data?: GatewayHealthResult;
@@ -178,8 +177,11 @@ export function useGatewayHealth(hours = 24) {
       return payload.data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: HISTORY_KEY }),
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar a saúde dos gateways")),
-});
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "verificar a saúde dos gateways"),
+      ),
+  });
 
   const { ativos, descontinuados } = separarDescontinuados(history.data ?? []);
 

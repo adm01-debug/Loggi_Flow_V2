@@ -7,6 +7,7 @@ import {
   type ProvedorDeMapa,
   type ResultadoDoProvedor,
 } from "@/lib/maps/contrato";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface GeocodingResult {
   coordinates: { lat: number; lng: number } | null;
@@ -68,21 +69,16 @@ export const useGeocoding = () => {
       const emCache = geocodingCache[cacheKey];
       // Entrada sem a trilha do contrato (cache antigo ou adulterado no
       // localStorage) nao vale como verdade: cai na consulta a edge.
-      if (emCache && resultadoTemTrilha(emCache) && !resultadoExpirado(emCache)) {
+      if (
+        emCache &&
+        resultadoTemTrilha(emCache) &&
+        !resultadoExpirado(emCache)
+      ) {
         return { ...emCache.dados, provedor: emCache.provedor };
       }
 
       try {
-        const { data, error } = await supabase.functions.invoke(
-          "geocode-address",
-          {
-            body: { address },
-          },
-        );
-
-        if (error) {
-          return { coordinates: null };
-        }
+        const data = await invokeEdge("geocode-address", { address });
 
         const result: GeocodingResult = {
           coordinates: data.coordinates,

@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Barramento de eventos (outbox/inbox) na UI.
@@ -81,10 +82,7 @@ async function lerPainel<T>(
   acao: string,
   extra: Record<string, unknown> = {},
 ): Promise<T[]> {
-  const { data, error } = await supabase.functions.invoke("eventos-admin", {
-    body: { acao, ...extra },
-  });
-  if (error) throw error;
+  const data = await invokeEdge("eventos-admin", { acao, ...extra });
   const corpo = data as {
     success?: boolean;
     error?: string;
@@ -286,10 +284,7 @@ export function useAcaoDoBarramento() {
 
   return useMutation({
     mutationFn: async (pedido: AcaoDoBarramento): Promise<number> => {
-      const { data, error } = await supabase.functions.invoke("eventos-admin", {
-        body: pedido,
-      });
-      if (error) throw error;
+      const data = await invokeEdge("eventos-admin", pedido);
       const corpo = data as {
         success?: boolean;
         error?: string;

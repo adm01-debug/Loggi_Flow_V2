@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { descreverFalha } from "@/lib/mensagensErro";
+import { invokeEdge } from "@/lib/edgeClient";
 
 export interface ScheduledReport {
   id: string;
@@ -77,15 +78,12 @@ export const useScheduledReports = () => {
     queryFn: async () => {
       if (!user?.id) return [];
 
-      const { data, error } = await supabase.functions.invoke(
+      const data = await invokeEdge(
         "scheduled-reports",
-        {
-          body: { action: "list" },
-          headers: authHeaders,
-        },
+        { action: "list" },
+        { headers: authHeaders },
       );
 
-      if (error) throw error;
       return (data?.reports || []) as ScheduledReport[];
     },
     enabled: !!user?.id,
@@ -93,12 +91,10 @@ export const useScheduledReports = () => {
 
   const createReport = useMutation({
     mutationFn: async (reportData: ScheduledReportFormData) => {
-      const { data, error } = await supabase.functions.invoke(
+      const data = await invokeEdge(
         "scheduled-reports",
-        {
-          body: { action: "create", reportData },
-          headers: authHeaders,
-        },
+        { action: "create", reportData },
+        { headers: authHeaders },
       );
       if (error) {
         throw new Error(await mensagemDoErro(error, "Erro ao criar relatório"));
@@ -119,16 +115,14 @@ export const useScheduledReports = () => {
       id,
       ...reportData
     }: ScheduledReportFormData & { id: string }) => {
-      const { data, error } = await supabase.functions.invoke(
+      const data = await invokeEdge(
         "scheduled-reports",
         {
-          body: {
-            action: "update",
-            reportId: id,
-            reportData,
-          },
-          headers: authHeaders,
+          action: "update",
+          reportId: id,
+          reportData,
         },
+        { headers: authHeaders },
       );
       if (error) {
         throw new Error(
@@ -148,14 +142,11 @@ export const useScheduledReports = () => {
 
   const deleteReport = useMutation({
     mutationFn: async (reportId: string) => {
-      const { data, error } = await supabase.functions.invoke(
+      const data = await invokeEdge(
         "scheduled-reports",
-        {
-          body: { action: "delete", reportId },
-          headers: authHeaders,
-        },
+        { action: "delete", reportId },
+        { headers: authHeaders },
       );
-      if (error) throw error;
       return data;
     },
     onSuccess: () => {
@@ -172,18 +163,16 @@ export const useScheduledReports = () => {
       report_type: string;
       filters?: Record<string, unknown>;
     }) => {
-      const { data, error } = await supabase.functions.invoke(
+      const data = await invokeEdge(
         "scheduled-reports",
-        {
-          body: { action: "generate", reportData },
-          headers: authHeaders,
-        },
+        { action: "generate", reportData },
+        { headers: authHeaders },
       );
-      if (error) throw error;
       return data;
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar o relatório")),
-});
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "gerar o relatório")),
+  });
 
   return {
     reports: reports || [],
