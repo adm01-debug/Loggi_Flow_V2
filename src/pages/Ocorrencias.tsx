@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { useNavigate, useParams } from "react-router-dom";
 import { ErrorState } from "@/components/common/ErrorState";
 import { SortIcon } from "@/components/common/SortIcon";
@@ -265,6 +266,10 @@ export default function Ocorrencias() {
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
+  const linhasOcorrencias = useMemo(
+    () => pagination.paginatedData.map((o) => [o] as const),
+    [pagination.paginatedData],
+  );
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
   const {
@@ -700,8 +705,12 @@ export default function Ocorrencias() {
       )}
 
       {!isLoading && (
-        <div className="space-y-3">
-          {pagination.paginatedData.map((o, i) => {
+        <VirtualizedList
+          items={linhasOcorrencias}
+          estimateSize={140}
+          className="max-h-[70vh] rounded-xl pr-2"
+          renderItem={(linha, i) => {
+            const o = linha[0];
             const tipoInfo = getTipoInfo(o.tipo_ocorrencia);
             const TipoIcon = tipoInfo.icon;
             const passo = passoDaOcorrencia(o.tipo_ocorrencia);
@@ -711,179 +720,181 @@ export default function Ocorrencias() {
               resolvidaEm: o.data_resolucao,
             });
             return (
-              <div
-                key={o.id}
-                className={`card-interactive animate-fade-in ${isSelected(o.id) ? "ring-2 ring-primary" : ""}`}
-                style={{ animationDelay: `${i * 50}ms` }}
-              >
-                <div className="flex items-start gap-3">
-                  <Checkbox
-                    checked={isSelected(o.id)}
-                    onCheckedChange={() => toggle(o.id)}
-                    className="mt-1"
-                  />
-                  <div
-                    className={cn(
-                      "p-2 rounded-lg",
-                      o.resolvida ? "bg-success/10" : "bg-warning/10",
-                    )}
-                  >
-                    <TipoIcon
-                      className={cn(
-                        "w-5 h-5",
-                        o.resolvida ? "text-success" : "text-warning",
-                      )}
+              <div className="pb-3">
+                <div
+                  key={o.id}
+                  className={`card-interactive animate-fade-in ${isSelected(o.id) ? "ring-2 ring-primary" : ""}`}
+                  style={{ animationDelay: `${i * 50}ms` }}
+                >
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      checked={isSelected(o.id)}
+                      onCheckedChange={() => toggle(o.id)}
+                      className="mt-1"
                     />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <p className="font-semibold">{tipoInfo.label}</p>
-                      {ehCritica(o.acao_tomada) && !o.resolvida && (
-                        <Badge variant="destructive" className="gap-1">
-                          <AlertTriangle className="w-3 h-3" />
-                          Crítico
-                        </Badge>
+                    <div
+                      className={cn(
+                        "p-2 rounded-lg",
+                        o.resolvida ? "bg-success/10" : "bg-warning/10",
                       )}
-                      <Badge
-                        variant={o.resolvida ? "default" : "secondary"}
-                        className={
-                          o.resolvida ? "bg-success/20 text-success" : ""
-                        }
-                      >
-                        {o.resolvida ? "Resolvida" : "Pendente"}
-                      </Badge>
-                      {!o.resolvida && sac?.vencida && (
-                        <Badge
-                          variant="outline"
-                          className="gap-1 border-destructive/40 text-destructive"
-                          title="O prazo de resposta da transportadora venceu."
-                        >
-                          <Timer className="w-3 h-3" />
-                          SAC vencido
-                        </Badge>
-                      )}
-                      {o.resolvida &&
-                        (o.acao_tomada ?? "").startsWith(MARCA_FECHAMENTO) && (
-                          <Badge
-                            variant="outline"
-                            className="gap-1"
-                            title="O frete voltou a andar e a ocorrência fechou sozinha."
-                          >
-                            <CheckCircle2 className="w-3 h-3" />
-                            Fechada sozinha
+                    >
+                      <TipoIcon
+                        className={cn(
+                          "w-5 h-5",
+                          o.resolvida ? "text-success" : "text-warning",
+                        )}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="font-semibold">{tipoInfo.label}</p>
+                        {ehCritica(o.acao_tomada) && !o.resolvida && (
+                          <Badge variant="destructive" className="gap-1">
+                            <AlertTriangle className="w-3 h-3" />
+                            Crítico
                           </Badge>
                         )}
-                      {o.fotos_urls && o.fotos_urls.length > 0 && (
-                        <Badge variant="outline" className="gap-1">
-                          <Camera className="w-3 h-3" />
-                          {o.fotos_urls.length}
+                        <Badge
+                          variant={o.resolvida ? "default" : "secondary"}
+                          className={
+                            o.resolvida ? "bg-success/20 text-success" : ""
+                          }
+                        >
+                          {o.resolvida ? "Resolvida" : "Pendente"}
                         </Badge>
+                        {!o.resolvida && sac?.vencida && (
+                          <Badge
+                            variant="outline"
+                            className="gap-1 border-destructive/40 text-destructive"
+                            title="O prazo de resposta da transportadora venceu."
+                          >
+                            <Timer className="w-3 h-3" />
+                            SAC vencido
+                          </Badge>
+                        )}
+                        {o.resolvida &&
+                          (o.acao_tomada ?? "").startsWith(MARCA_FECHAMENTO) && (
+                            <Badge
+                              variant="outline"
+                              className="gap-1"
+                              title="O frete voltou a andar e a ocorrência fechou sozinha."
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              Fechada sozinha
+                            </Badge>
+                          )}
+                        {o.fotos_urls && o.fotos_urls.length > 0 && (
+                          <Badge variant="outline" className="gap-1">
+                            <Camera className="w-3 h-3" />
+                            {o.fotos_urls.length}
+                          </Badge>
+                        )}
+                      </div>
+                      {o.descricao && (
+                        <p className="text-sm text-muted-foreground line-clamp-2">
+                          {o.descricao}
+                        </p>
                       )}
-                    </div>
-                    {o.descricao && (
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {o.descricao}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                      <span>
-                        {format(new Date(o.created_at), "dd/MM/yy HH:mm", {
-                          locale: ptBR,
-                        })}
-                      </span>
-                      {o.coleta && (
-                        <span className="flex items-center gap-1">
-                          <Package className="w-3 h-3" />
-                          {o.coleta.numero_coleta}
+                      <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                        <span>
+                          {format(new Date(o.created_at), "dd/MM/yy HH:mm", {
+                            locale: ptBR,
+                          })}
                         </span>
-                      )}
-                      {o.entrega && (
-                        <span className="flex items-center gap-1">
-                          <Send className="w-3 h-3" />
-                          {o.entrega.numero_entrega}
-                        </span>
-                      )}
+                        {o.coleta && (
+                          <span className="flex items-center gap-1">
+                            <Package className="w-3 h-3" />
+                            {o.coleta.numero_coleta}
+                          </span>
+                        )}
+                        {o.entrega && (
+                          <span className="flex items-center gap-1">
+                            <Send className="w-3 h-3" />
+                            {o.entrega.numero_entrega}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  {!o.resolvida && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1 shrink-0"
-                      title={passo.motivo}
-                      onClick={() => executarProximoPasso(o)}
-                    >
-                      {passo.rotulo}
-                      <ArrowRight className="w-3 h-3" />
-                    </Button>
-                  )}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
+                    {!o.resolvida && (
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Ações da ocorrência"
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 shrink-0"
+                        title={passo.motivo}
+                        onClick={() => executarProximoPasso(o)}
                       >
-                        <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                        {passo.rotulo}
+                        <ArrowRight className="w-3 h-3" />
                       </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setSel(o);
-                          navigate(`/ocorrencias/${o.id}`);
-                        }}
-                      >
-                        <Eye className="w-4 h-4 mr-2" />
-                        Ver
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => openEdit(o)}>
-                        <Edit className="w-4 h-4 mr-2" />
-                        Editar
-                      </DropdownMenuItem>
-                      {!o.resolvida && (
-                        <>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            onClick={() => resolveMut.mutate(o.id)}
-                          >
-                            <CheckCircle2 className="w-4 h-4 mr-2" />
-                            Resolver
-                          </DropdownMenuItem>
-                        </>
-                      )}
-                      {isAdmin && (
-                        <>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            onClick={() =>
-                              confirm({
-                                type: "danger",
-                                title: "Excluir ocorrência?",
-                                description:
-                                  "Isto apaga a ocorrência, sem volta. Use só para registro feito por engano.",
-                                verb: "Excluir",
-                                onConfirm: async () => {
-                                  await excluirMut
-                                    .mutateAsync(o.id)
-                                    .catch(() => undefined);
-                                },
-                              })
-                            }
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Excluir
-                          </DropdownMenuItem>
-                        </>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                    )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Ações da ocorrência"
+                        >
+                          <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setSel(o);
+                            navigate(`/ocorrencias/${o.id}`);
+                          }}
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          Ver
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(o)}>
+                          <Edit className="w-4 h-4 mr-2" />
+                          Editar
+                        </DropdownMenuItem>
+                        {!o.resolvida && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => resolveMut.mutate(o.id)}
+                            >
+                              <CheckCircle2 className="w-4 h-4 mr-2" />
+                              Resolver
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {isAdmin && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onClick={() =>
+                                confirm({
+                                  type: "danger",
+                                  title: "Excluir ocorrência?",
+                                  description:
+                                    "Isto apaga a ocorrência, sem volta. Use só para registro feito por engano.",
+                                  verb: "Excluir",
+                                  onConfirm: async () => {
+                                    await excluirMut
+                                      .mutateAsync(o.id)
+                                      .catch(() => undefined);
+                                  },
+                                })
+                              }
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Excluir
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
               </div>
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       {!isLoading && sortedData.length === 0 && (
