@@ -146,7 +146,11 @@ export const transportadoraSchema = z.object({
 
 // Schema para Coleta
 export const coletaSchema = z.object({
-  fornecedor_id: z.string().uuid("Selecione um fornecedor"),
+  // A mensagem tambem vale para o campo ausente: em Zod 4 o `.uuid(msg)` so
+  // cobre string invalida, e undefined saia com o texto tecnico do Zod.
+  fornecedor_id: z
+    .string({ error: "Selecione um fornecedor" })
+    .uuid("Selecione um fornecedor"),
   endereco_coleta: z
     .string()
     .min(10, "Endereço deve ter no mínimo 10 caracteres"),

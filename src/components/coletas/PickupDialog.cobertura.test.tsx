@@ -29,9 +29,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // Etapa 091: duplo de auth (o rascunho da coleta le o usuario logado).
-vi.mock("@/hooks/auth/useAuth", () => ({
-  useAuth: () => ({ user: { id: "u-teste" } }),
-}));
+vi.mock("@/hooks/auth/useAuth", () => ({ useAuth: () => ({ user: { id: "u-teste" } }) }));
 vi.mock("@/integrations/supabase/client", () => {
   const apoio = (tabela: string, dados: () => unknown[]) => ({
     select: (...sel: unknown[]) => ({
@@ -94,19 +92,14 @@ const props = () => ({
   onSuccess: vi.fn(),
 });
 
-const UUID_F1 = "11111111-1111-4111-8111-111111111111";
-const UUID_F2 = "22222222-2222-4222-8222-222222222222";
-const UUID_T1 = "33333333-3333-4333-8333-333333333333";
-const UUID_T2 = "44444444-4444-4444-8444-444444444444";
-
 const coleta: Coleta = {
   id: "col-1",
   numero_coleta: "COL-2026-0007",
-  fornecedor_id: UUID_F1,
+  fornecedor_id: "11111111-1111-4111-8111-111111111111",
   endereco_coleta: "Rua Velha, 1",
   contato_coleta: null,
   tipo_coleta: "transportadora",
-  transportadora_id: UUID_T1,
+  transportadora_id: "33333333-3333-4333-8333-333333333333",
   data_prevista_coleta: "2026-12-10T12:00:00.000Z",
   data_efetiva_coleta: null,
   qtd_volumes: 2,
@@ -144,17 +137,10 @@ beforeEach(() => {
   mocks.insert.mockResolvedValue({ error: null });
   mocks.onStatusChange.mockResolvedValue(undefined);
   mocks.fornecedores = [
-    {
-      id: UUID_F1,
-      nome_fantasia: "Fornec Um",
-      razao_social: "Fornecedor 1 SA",
-    },
-    { id: UUID_F2, nome_fantasia: null, razao_social: "Só Razão Ltda" },
+    { id: "11111111-1111-4111-8111-111111111111", nome_fantasia: "Fornec Um", razao_social: "Fornecedor 1 SA" },
+    { id: "22222222-2222-4222-8222-222222222222", nome_fantasia: null, razao_social: "Só Razão Ltda" },
   ];
-  mocks.transportadoras = [
-    { id: UUID_T1, nome_fantasia: "Transp Alfa" },
-    { id: UUID_T2, nome_fantasia: "Transp Beta" },
-  ];
+  mocks.transportadoras = [{ id: "33333333-3333-4333-8333-333333333333", nome_fantasia: "Transp Alfa" }, { id: "44444444-4444-4444-8444-444444444444", nome_fantasia: "Transp Beta" }];
 });
 
 const preencherEndereco = () =>
@@ -198,8 +184,8 @@ describe("PickupDialog — listas de apoio e selects", () => {
 
     await waitFor(() => expect(mocks.insert).toHaveBeenCalledTimes(1));
     expect(mocks.insert.mock.calls[0][0]).toMatchObject({
-      fornecedor_id: UUID_F2,
-      transportadora_id: UUID_T2,
+      fornecedor_id: "22222222-2222-4222-8222-222222222222",
+      transportadora_id: "44444444-4444-4444-8444-444444444444",
       status: "solicitada",
       endereco_coleta: "Rua Nova, 50",
       numero_coleta: null,

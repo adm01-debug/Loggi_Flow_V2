@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeAll, beforeEach } from "vitest";
 import {
   fireEvent,
   render as rtlRender,
@@ -106,6 +106,10 @@ async function preencher(
   fireEvent.click(
     await screen.findByRole("option", { name: "Fornecedor Teste" }),
   );
+  // O Radix devolve o foco ao gatilho num timer depois de fechar a lista; sem
+  // esperar, esse timer roubava o foco do campo que o schema recusou.
+  await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
+  await waitFor(() => expect(trigger).toHaveFocus());
 }
 
 const submit = () =>
@@ -114,13 +118,12 @@ const submit = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   insertMock.mockResolvedValue({ error: null });
-  fromMock.mockImplementation((tabela: string) =>
-    tabela === "coletas"
-      ? { insert: insertMock, update: dropdowns.update }
-      : tabela === "fornecedores"
-        ? fornecedoresMock
-        : dropdowns,
-  );
+  fromMock.mockImplementation((tabela: string) => {
+    if (tabela === "coletas")
+      return { insert: insertMock, update: dropdowns.update };
+    if (tabela === "fornecedores") return fornecedoresMock;
+    return dropdowns;
+  });
 });
 
 describe("PickupDialog — criar coleta", () => {
@@ -173,9 +176,32 @@ describe("PickupDialog — criar coleta", () => {
     ).toBeInTheDocument();
     const campo = screen.getByLabelText("Endereço de Origem");
     expect(campo).toHaveAttribute("aria-invalid", "true");
+    expect(campo).toHaveAttribute(
+      "aria-describedby",
+      "erro-validacao-formulario",
+    );
     await waitFor(() => expect(campo).toHaveFocus());
     expect(insertMock).not.toHaveBeenCalled();
     expect(p.onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("sem fornecedor: recusa, aponta o Select e leva o foco até ele", async () => {
+    const p = props();
+    render(<PickupDialog {...p} />);
+    fireEvent.change(screen.getByLabelText("Endereço de Origem"), {
+      target: { value: "Rua das Coletas, 100 - Centro, Sao Paulo - SP" },
+    });
+    fireEvent.click(submit());
+
+    expect(
+      await screen.findByText(/Selecione um fornecedor/),
+    ).toBeInTheDocument();
+    const gatilho = screen
+      .getByText("Fornecedor_Target")
+      .closest("div")!
+      .querySelector("button")!;
+    await waitFor(() => expect(gatilho).toHaveFocus());
+    expect(insertMock).not.toHaveBeenCalled();
   });
 
   it("sem fornecedor: o schema recusa com a mensagem do campo", async () => {

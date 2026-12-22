@@ -64,6 +64,12 @@ const comPrefixoReversa = (observacoes?: string | null) => {
     : `${PREFIXO_REVERSA} ${texto}`.trimEnd();
 };
 
+// Fora do `onSubmit` para nao somar complexidade ao handler (limite do ESLint).
+const observacaoDaColeta = (
+  observacoes: string | undefined | null,
+  isReverse: boolean,
+) => (isReverse ? comPrefixoReversa(observacoes) : observacoes);
+
 interface Fornecedor {
   id: string;
   nome_fantasia: string | null;
@@ -269,9 +275,7 @@ export function PickupDialog({
         data_prevista_coleta: values.data_prevista_coleta || null,
         is_reverse: isReverse,
         is_urgent: isUrgent,
-        observacoes: isReverse
-          ? comPrefixoReversa(values.observacoes)
-          : values.observacoes,
+        observacoes: observacaoDaColeta(values.observacoes, isReverse) ?? null,
       };
 
       let error;
@@ -480,7 +484,12 @@ export function PickupDialog({
               value={watch("fornecedor_id") || ""}
               onValueChange={(val) => setValue("fornecedor_id", val)}
             >
-              <SelectTrigger className="h-14 rounded-2xl bg-white/5 border-white/10 font-bold uppercase tracking-widest text-xs">
+              <SelectTrigger
+                data-campo-invalido={
+                  camposInvalidos.fornecedor_id ? "true" : undefined
+                }
+                className="h-14 rounded-2xl bg-white/5 border-white/10 font-bold uppercase tracking-widest text-xs"
+              >
                 <SelectValue placeholder="Selecione o fornecedor na rede" />
               </SelectTrigger>
               <SelectContent>
