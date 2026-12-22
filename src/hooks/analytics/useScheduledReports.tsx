@@ -78,9 +78,8 @@ export const useScheduledReports = () => {
     queryFn: async () => {
       if (!user?.id) return [];
 
-const data = await invokeEdge("scheduled-reports", { action: "list" }, { headers: authHeaders });
+const data = await invokeEdge("scheduled-reports", { action: "list" }, { headers: authHeaders });;
 
-      if (error) throw error;
       return (data?.reports || []) as ScheduledReport[];
     },
     enabled: !!user?.id,
@@ -88,7 +87,7 @@ const data = await invokeEdge("scheduled-reports", { action: "list" }, { headers
 
   const createReport = useMutation({
     mutationFn: async (reportData: ScheduledReportFormData) => {
-const data = await invokeEdge("scheduled-reports", { action: "create", reportData }, { headers: authHeaders });
+const data = await invokeEdge("scheduled-reports", { action: "create", reportData }, { headers: authHeaders });;
       if (error) {
         throw new Error(await mensagemDoErro(error, "Erro ao criar relatório"));
       }
@@ -112,7 +111,7 @@ const data = await invokeEdge("scheduled-reports", {
             action: "update",
             reportId: id,
             reportData,
-          }, { headers: authHeaders });
+          }, { headers: authHeaders });;
       if (error) {
         throw new Error(
           await mensagemDoErro(error, "Erro ao atualizar relatório"),
@@ -131,8 +130,7 @@ const data = await invokeEdge("scheduled-reports", {
 
   const deleteReport = useMutation({
     mutationFn: async (reportId: string) => {
-const data = await invokeEdge("scheduled-reports", { action: "delete", reportId }, { headers: authHeaders });
-      if (error) throw error;
+const data = await invokeEdge("scheduled-reports", { action: "delete", reportId }, { headers: authHeaders });;
       return data;
     },
     onSuccess: () => {
@@ -149,8 +147,7 @@ const data = await invokeEdge("scheduled-reports", { action: "delete", reportId 
       report_type: string;
       filters?: Record<string, unknown>;
     }) => {
-const data = await invokeEdge("scheduled-reports", { action: "generate", reportData }, { headers: authHeaders });
-      if (error) throw error;
+const data = await invokeEdge("scheduled-reports", { action: "generate", reportData }, { headers: authHeaders });;
       return data;
     },
       onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar o relatório")),

@@ -32,8 +32,7 @@ export function useRealtimeHealth() {
 
 export function useNexusAutoHealing() {
   const executar = useCallback(async () => {
-const data = await invokeEdge("nexus-auto-healing");
-    if (error) throw error;
+const data = await invokeEdge("nexus-auto-healing");;
     return data as { message?: string } | null;
   }, []);
 

@@ -70,8 +70,7 @@ await invokeEdge("normalize-freight-response", {
             text: res.raw_text,
             transportadora_id: res.carrier_id,
             cotacao_id: res.id,
-          });
-      if (error) throw error;
+          });;
       await fetchIncoming();
     },
     [fetchIncoming],

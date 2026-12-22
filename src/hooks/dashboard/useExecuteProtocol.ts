@@ -12,7 +12,7 @@ export function useExecuteProtocol() {
 await invokeEdge("execute-protocol", {
           vehicle_id: vehicleId,
           protocol_name: protocolName,
-        });
+        });;
       return error ?? null;
     },
     [],

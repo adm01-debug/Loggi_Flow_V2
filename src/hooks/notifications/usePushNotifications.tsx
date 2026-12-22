@@ -25,7 +25,7 @@ interface PushSubscriptionData {
  * inscreve, em vez de criar inscricao que nunca recebe nada.
  */
 const buscarChaveVapid = async (): Promise<string | null> => {
-const data = await invokeEdge("push-send", { action: "public-key" });
+const data = await invokeEdge("push-send", { action: "public-key" });;
   if (error) return null;
   const chave = (data as { publicKey?: unknown } | null)?.publicKey;
   return typeof chave === "string" && chave.length > 0 ? chave : null;
@@ -241,7 +241,7 @@ const data = await invokeEdge("push-send", {
             body: params.body,
             userId: params.userId ?? null,
             url: params.url ?? null,
-          });
+          });;
         if (error) {
           console.error("[push-send] erro:", error);
           return false;

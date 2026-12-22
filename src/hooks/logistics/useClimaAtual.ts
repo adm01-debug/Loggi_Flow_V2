@@ -52,8 +52,7 @@ export function useClimaAtual(
     enabled: valida,
     staleTime: 10 * 60 * 1000,
     queryFn: async (): Promise<ClimaAtual> => {
-const data = await invokeEdge("get-weather-data", { lat, lon });
-      if (error) throw error;
+const data = await invokeEdge("get-weather-data", { lat, lon });;
       if (!data || typeof data.available !== "boolean") {
         throw new Error("Resposta inválida do serviço de clima");
       }

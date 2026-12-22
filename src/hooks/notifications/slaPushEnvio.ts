@@ -30,7 +30,7 @@ const data = await invokeEdge("push-send", {
         body: params.message,
         url: "/sla-dashboard",
         data: { tag: params.tag, origem: "sla" },
-      });
+      });;
     if (error) {
       console.warn("[sla-push] push-send recusou:", error.message);
       return false;

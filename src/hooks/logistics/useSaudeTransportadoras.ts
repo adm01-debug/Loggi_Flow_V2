@@ -54,7 +54,7 @@ async function mensagemDaEdge(erro: unknown): Promise<string> {
 }
 
 async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
-const data = await invokeEdge("carrier-gateway");
+const data = await invokeEdge("carrier-gateway");;
   if (error) throw new Error(await mensagemDaEdge(error));
   const corpo = data as {
     ok?: boolean;
@@ -136,7 +136,7 @@ const data = await invokeEdge("carrier-gateway", {
               ),
             }, { headers: {
               Authorization: `Bearer ${session?.access_token ?? ""}`,
-            } });
+            } });;
 
         if (error) {
           const detalhe = await mensagemDaEdge(error);

@@ -149,7 +149,7 @@ export function useNewDeviceDetection() {
                 ip_address: ipAddress,
               },
               login_time: new Date().toISOString(),
-            }, { headers: { Authorization: `Bearer ${accessToken ?? ""}` } });
+            }, { headers: { Authorization: `Bearer ${accessToken ?? ""}` } });;
 
         if (!emailError) {
           // A edge devolve email_sent=false quando o provedor recusa o envio.

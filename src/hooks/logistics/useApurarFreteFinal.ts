@@ -47,7 +47,6 @@ export function useFreteApurado(entregaId: string) {
         .select("valor_frete, frete_estimado, frete_final_apurado_em")
         .eq("id", entregaId)
         .maybeSingle();
-      if (error) throw error;
       return {
         valorFrete: data?.valor_frete ?? null,
         freteEstimado: data?.frete_estimado ?? null,
@@ -95,8 +94,7 @@ const data = await invokeEdge("frete-final-apurar", {
             entrega_id: apuracao.entregaId,
             frete_real: apuracao.freteReal,
             frete_estimado: apuracao.freteEstimado ?? null,
-          });
-      if (error) throw error;
+          });;
       const corpo = data as { success?: boolean; error?: string } | null;
       if (!corpo?.success) throw new Error(corpo?.error ?? "RPC_FALHOU");
     },

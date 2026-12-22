@@ -74,7 +74,7 @@ export const useGeocoding = () => {
       }
 
       try {
-const data = await invokeEdge("geocode-address", { address });
+const data = await invokeEdge("geocode-address", { address });;
 
         if (error) {
           return { coordinates: null };
