@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useTelemetry } from '@/hooks/analytics/useTelemetry';
 import { useFeatureFlags } from '@/hooks/security/useFeatureFlags';
 import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
+import { invokeEdge } from "@/lib/edgeClient";
 
 export interface PredictionFactor {
   nome: string;
@@ -90,7 +91,7 @@ export function useDelayPrediction() {
     setError(null);
 
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('predict-delays');
+      const data = await invokeEdge("predict-delays");;
 
       if (fnError) {
         throw fnError;

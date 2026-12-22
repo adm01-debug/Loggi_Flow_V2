@@ -19,6 +19,7 @@ import { textoDeFalha } from "@/lib/mensagensErro";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { canDispatch, dispatchBlockReason } from "@/lib/rodonaves";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { invokeEdge } from "@/lib/edgeClient";
 
 // ==========================================
 // TYPES
@@ -130,8 +131,7 @@ export const RODONAVES_STATUS_MAP: Record<number, { label: string; severity: 'in
 };
 
 async function invokeRodonaves(action: string, params: object) {
-  const { data, error } = await supabase.functions.invoke('rodonaves-api', {
-    body: { action, ...params },
+  const data = await invokeEdge("rodonaves-api", { action, ...params },
   });
 
   if (error) throw new Error(error.message);
@@ -414,7 +414,6 @@ export function useRodonavesTracking() {
         .eq('status', 'pendente')
         .order('ultima_deteccao', { ascending: false })
         .limit(200);
-      if (error) throw error;
       return (data ?? []) as unknown as PendenciaFreteSemPedido[];
     },
     staleTime: QUERY_STALE_TIME.LOGS,
@@ -443,7 +442,6 @@ export function useRodonavesTracking() {
           { count: 'exact' },
         )
         .eq('id', p.id);
-      if (error) throw error;
       assertGravou(count, 'Atualizar a pendência de frete');
     },
     onSuccess: () => {

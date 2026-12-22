@@ -2,6 +2,7 @@ import { useState, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTelemetry } from '@/hooks/analytics/useTelemetry';
+import { invokeEdge } from "@/lib/edgeClient";
 
 export interface CarrierRecommendation {
   id: string;
@@ -85,8 +86,7 @@ export const useSmartCarrierSelection = () => {
     setResult(null);
 
     try {
-      const { data, error } = await supabase.functions.invoke('smart-carrier-selection', {
-        body: request,
+      const data = await invokeEdge("smart-carrier-selection", request,
       });
 
       if (error) {

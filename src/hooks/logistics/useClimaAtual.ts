@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /** Resposta da edge function `get-weather-data` (coordenadas + `WeatherSnapshot`). */
 export interface ClimaAtual {
@@ -51,11 +52,8 @@ export function useClimaAtual(
     enabled: valida,
     staleTime: 10 * 60 * 1000,
     queryFn: async (): Promise<ClimaAtual> => {
-      const { data, error } = await supabase.functions.invoke<ClimaAtual>(
-        "get-weather-data",
-        { body: { lat, lon } },
+      const data = await invokeEdge("get-weather-data", { lat, lon } },
       );
-      if (error) throw error;
       if (!data || typeof data.available !== "boolean") {
         throw new Error("Resposta inválida do serviço de clima");
       }

@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { descreverFalha } from "@/lib/mensagensErro";
+import { invokeEdge } from "@/lib/edgeClient";
 
 export interface ScheduledReport {
   id: string;
@@ -77,27 +78,17 @@ export const useScheduledReports = () => {
     queryFn: async () => {
       if (!user?.id) return [];
 
-      const { data, error } = await supabase.functions.invoke(
-        "scheduled-reports",
-        {
-          body: { action: "list" },
-          headers: authHeaders,
+      const data = await invokeEdge("scheduled-reports", { action: "list" }, { headers: authHeaders,
         },
       );
-
-      if (error) throw error;
       return (data?.reports || []) as ScheduledReport[];
     },
     enabled: !!user?.id,
-  });
+  } });
 
   const createReport = useMutation({
     mutationFn: async (reportData: ScheduledReportFormData) => {
-      const { data, error } = await supabase.functions.invoke(
-        "scheduled-reports",
-        {
-          body: { action: "create", reportData },
-          headers: authHeaders,
+      const data = await invokeEdge("scheduled-reports", { action: "create", reportData }, { headers: authHeaders,
         },
       );
       if (error) {
@@ -106,7 +97,7 @@ export const useScheduledReports = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["scheduled-reports"] });
+      queryClient.invalidateQueries({ queryKey: ["scheduled-reports"] } });
       toast.success("Relatório agendado criado!");
     },
     onError: (erro) => {
@@ -119,15 +110,11 @@ export const useScheduledReports = () => {
       id,
       ...reportData
     }: ScheduledReportFormData & { id: string }) => {
-      const { data, error } = await supabase.functions.invoke(
-        "scheduled-reports",
-        {
-          body: {
+      const data = await invokeEdge("scheduled-reports", {
             action: "update",
             reportId: id,
             reportData,
-          },
-          headers: authHeaders,
+          }, { headers: authHeaders,
         },
       );
       if (error) {
@@ -138,7 +125,7 @@ export const useScheduledReports = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["scheduled-reports"] });
+      queryClient.invalidateQueries({ queryKey: ["scheduled-reports"] } });
       toast.success("Relatório atualizado!");
     },
     onError: (erro) => {
@@ -148,18 +135,13 @@ export const useScheduledReports = () => {
 
   const deleteReport = useMutation({
     mutationFn: async (reportId: string) => {
-      const { data, error } = await supabase.functions.invoke(
-        "scheduled-reports",
-        {
-          body: { action: "delete", reportId },
-          headers: authHeaders,
+      const data = await invokeEdge("scheduled-reports", { action: "delete", reportId }, { headers: authHeaders,
         },
       );
-      if (error) throw error;
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["scheduled-reports"] });
+      queryClient.invalidateQueries({ queryKey: ["scheduled-reports"] } });
       toast.success("Relatório removido!");
     },
     onError: () => {
@@ -172,18 +154,13 @@ export const useScheduledReports = () => {
       report_type: string;
       filters?: Record<string, unknown>;
     }) => {
-      const { data, error } = await supabase.functions.invoke(
-        "scheduled-reports",
-        {
-          body: { action: "generate", reportData },
-          headers: authHeaders,
+      const data = await invokeEdge("scheduled-reports", { action: "generate", reportData }, { headers: authHeaders,
         },
       );
-      if (error) throw error;
       return data;
     },
       onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar o relatório")),
-});
+} });
 
   return {
     reports: reports || [],

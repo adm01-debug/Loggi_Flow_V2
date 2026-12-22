@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Ponte com a edge function `external-db-bridge`, que consulta o banco externo
@@ -65,11 +66,8 @@ async function motivoDoErro(erro: unknown): Promise<string> {
 export function useExternalDbBridge() {
   const query = useMutation<RespostaBancoExterno, Error, ConsultaBancoExterno>({
     mutationFn: async (params) => {
-      const { data, error } = await supabase.functions.invoke(
-        "external-db-bridge",
-        { body: params },
+      const data = await invokeEdge("external-db-bridge", params },
       );
-      if (error) throw new Error(await motivoDoErro(error));
       return data as RespostaBancoExterno;
     },
     onError: (e: Error) => toast.error(`Erro no banco externo: ${e.message}`),

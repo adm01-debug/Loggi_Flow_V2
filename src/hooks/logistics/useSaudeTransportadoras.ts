@@ -16,6 +16,7 @@ import {
   type ResultadoDoTeste,
 } from "@/lib/saudeTransportadoras";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /** Colunas de `transportadoras` que a tela usa; credencial nunca vem junto. */
 const CAMPOS_CADASTRO = [
@@ -53,9 +54,7 @@ async function mensagemDaEdge(erro: unknown): Promise<string> {
 }
 
 async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
-  const { data, error } = await supabase.functions.invoke("carrier-gateway", {
-    method: "GET",
-  });
+  const data = await invokeEdge("carrier-gateway");;
   if (error) throw new Error(await mensagemDaEdge(error));
   const corpo = data as {
     ok?: boolean;
@@ -127,10 +126,7 @@ export function useSaudeTransportadoras() {
       setTestando(linha.slug);
       setErroTeste(null);
       try {
-        const { data, error } = await supabase.functions.invoke(
-          "carrier-gateway",
-          {
-            body: {
+        const data = await invokeEdge("carrier-gateway", {
               carrier: linha.slug,
               operation: operacao,
               payload: payloadDeTeste(
@@ -138,12 +134,10 @@ export function useSaudeTransportadoras() {
                 cep,
                 lerOrigens().find(origemCompleta) ?? null,
               ),
-            },
-            headers: {
+            }, { headers: {
               Authorization: `Bearer ${session?.access_token ?? ""}`,
             },
-          },
-        );
+          }, });;
 
         if (error) {
           const detalhe = await mensagemDaEdge(error);

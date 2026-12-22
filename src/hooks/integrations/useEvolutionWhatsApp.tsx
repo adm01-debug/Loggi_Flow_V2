@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { descreverFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface SendCotacaoParams {
   instance: string;
@@ -24,10 +25,8 @@ interface SendTextParams {
 export const useEvolutionWhatsApp = () => {
   const sendText = useMutation({
     mutationFn: async (params: SendTextParams) => {
-      const { data, error } = await supabase.functions.invoke('evolution-whatsapp', {
-        body: { action: 'send_text', data: params },
+      const data = await invokeEdge("evolution-whatsapp", { action: 'send_text', data: params },
       });
-      if (error) throw error;
       if (data?.circuitOpen) throw new Error('Serviço WhatsApp temporariamente indisponível (Circuit Breaker)');
       if (!data?.success) throw new Error(data?.error || 'Erro ao enviar mensagem');
       return data;
@@ -42,10 +41,8 @@ export const useEvolutionWhatsApp = () => {
 
   const sendCotacao = useMutation({
     mutationFn: async (params: SendCotacaoParams) => {
-      const { data, error } = await supabase.functions.invoke('evolution-whatsapp', {
-        body: { action: 'send_cotacao', data: params },
+      const data = await invokeEdge("evolution-whatsapp", { action: 'send_cotacao', data: params },
       });
-      if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'Erro ao enviar cotação');
       return data;
     },
@@ -64,10 +61,8 @@ export const useEvolutionWhatsApp = () => {
   const instancias = useQuery({
     queryKey: ['evolution-instancias'],
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke('evolution-whatsapp', {
-        body: { action: 'list_instances' },
+      const data = await invokeEdge("evolution-whatsapp", { action: 'list_instances' },
       });
-      if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'Erro ao listar conexões do WhatsApp');
       return (data.instances ?? []) as string[];
     },
@@ -77,10 +72,8 @@ export const useEvolutionWhatsApp = () => {
 
   const checkStatus = useMutation({
     mutationFn: async (instance: string) => {
-      const { data, error } = await supabase.functions.invoke('evolution-whatsapp', {
-        body: { action: 'check_status', data: { instance } },
+      const data = await invokeEdge("evolution-whatsapp", { action: 'check_status', data: { instance } },
       });
-      if (error) throw error;
       return data;
     },
       onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar o status da conexão WhatsApp")),

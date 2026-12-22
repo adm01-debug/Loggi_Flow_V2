@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { invokeEdge } from "@/lib/edgeClient";
 
 type WhatsAppAction =
   | "send_status_update"
@@ -57,8 +58,7 @@ export function useWhatsAppNotification() {
     }
     setIsSending(true);
     try {
-      const { data, error } = await supabase.functions.invoke("whatsapp-notification", {
-        body: options,
+      const data = await invokeEdge("whatsapp-notification", options,
       });
 
       if (error) {
