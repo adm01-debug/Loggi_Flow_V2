@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Caminho único do front para registrar evento de segurança.
@@ -53,10 +54,10 @@ export async function registrarEventoSeguranca(
   };
 
   try {
-    const { error } = await supabase.functions.invoke("log-security-event", {
-      body: corpo,
-    });
-    if (!error) return { ok: true, via: "edge" };
+    await invokeEdge("log-security-event", corpo);
+    return { ok: true, via: "edge" };
+  } catch {
+    try {
 
     // Plano B: a edge pode estar fora do ar ou sem segredo configurado. Grava
     // a linha para o evento não sumir, sabendo que assim não há alerta.

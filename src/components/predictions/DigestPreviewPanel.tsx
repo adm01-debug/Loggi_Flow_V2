@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Mail, Eye, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface PreviewResponse {
   ok: boolean;
@@ -30,11 +31,9 @@ export function DigestPreviewPanel() {
 
   const mutation = useMutation({
     mutationFn: async (): Promise<PreviewResponse> => {
-      const { data, error } = await supabase.functions.invoke("accuracy-weekly-digest", {
-        body: { preview: true },
+      return await invokeEdge<PreviewResponse>("accuracy-weekly-digest", {
+        preview: true,
       });
-      if (error) throw new Error(error.message);
-      return data as PreviewResponse;
     },
     onSuccess: (data) => {
       setPreview(data);

@@ -27,6 +27,7 @@ import {
   fallbackNoticeMessage,
   isBlockedResponse,
 } from "@/lib/rodonaves/fallbackNotice";
+import { invokeEdge } from "@/lib/edgeClient";
 
 type Row = Record<string, unknown>;
 
@@ -225,10 +226,10 @@ export function RTECustomerManager() {
   const invoke = async (action: string, body: Record<string, unknown>) => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("rodonaves-api", {
-        body: { action, ...body },
-      });
-      if (error) throw error;
+      const data = await invokeEdge<{
+        success?: boolean;
+        error?: unknown;
+      }>("rodonaves-api", { action, ...body });
       if (!data?.success)
         throw new Error(str(data?.error) || "Erro na API Rodonaves");
 

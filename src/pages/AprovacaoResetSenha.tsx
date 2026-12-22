@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { ResetRequestsTable } from "./aprovacao-reset/ResetRequestsTable";
 import { StepProgress, type Step } from "@/components/common/StepProgress";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface PasswordResetRequest {
   id: string;
@@ -94,11 +95,10 @@ export default function AprovacaoResetSenha() {
 
   const approveMutation = useMutation({
     mutationFn: async (requestId: string) => {
-      const { data, error } = await supabase.functions.invoke(
+      const data = await invokeEdge<{ error?: string }>(
         "send-password-reset",
-        { body: { requestId } },
+        { requestId },
       );
-      if (error) throw error;
       if (data?.error) throw new Error(data.error);
       return data;
     },
