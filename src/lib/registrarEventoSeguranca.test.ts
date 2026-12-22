@@ -46,7 +46,7 @@ describe("registrarEventoSeguranca", () => {
   });
 
   it("não manda user_id para a edge, que decide o autor pelo token", async () => {
-    invoke.mockResolvedValue({ data: null, error: null });
+    invoke.mockResolvedValue({ ok: true });
 
     await registrarEventoSeguranca({
       event_type: "passkey_deleted",
@@ -54,28 +54,28 @@ describe("registrarEventoSeguranca", () => {
       user_id: "outra-pessoa",
     });
 
-    const [, opcoes] = invoke.mock.calls[0] as [
+    const [, corpo] = invoke.mock.calls[0] as [
       string,
-      { body: Record<string, unknown> },
+      Record<string, unknown>,
     ];
-    expect(opcoes.body).not.toHaveProperty("user_id");
+    expect(corpo).not.toHaveProperty("user_id");
   });
 
   it("severidade ausente vira info, e não indefinida", async () => {
-    invoke.mockResolvedValue({ data: null, error: null });
+    invoke.mockResolvedValue({ ok: true });
 
     await registrarEventoSeguranca({ event_type: "x", description: "y" });
 
-    const [, opcoes] = invoke.mock.calls[0] as [
+    const [, corpo] = invoke.mock.calls[0] as [
       string,
-      { body: Record<string, unknown> },
+      Record<string, unknown>,
     ];
-    expect(opcoes.body.severity).toBe("info");
-    expect(opcoes.body.metadata).toEqual({});
+    expect(corpo.severity).toBe("info");
+    expect(corpo.metadata).toEqual({});
   });
 
   it("edge fora do ar: grava direto e diz que não houve alerta", async () => {
-    invoke.mockResolvedValue({ data: null, error: new Error("boom") });
+    invoke.mockRejectedValue(new Error("boom"));
     insert.mockResolvedValue({ error: null });
 
     const resultado = await registrarEventoSeguranca({
@@ -94,7 +94,7 @@ describe("registrarEventoSeguranca", () => {
   });
 
   it("falhando os dois caminhos, devolve erro em vez de lançar", async () => {
-    invoke.mockResolvedValue({ data: null, error: new Error("edge off") });
+    invoke.mockRejectedValue(new Error("edge off"));
     insert.mockResolvedValue({ error: { message: "rls" } });
 
     const resultado = await registrarEventoSeguranca({
@@ -107,6 +107,7 @@ describe("registrarEventoSeguranca", () => {
 
   it("exceção do cliente não sobe para quem chamou", async () => {
     invoke.mockRejectedValue(new Error("sem rede"));
+    insert.mockResolvedValue({ error: { message: "rls" } });
 
     await expect(
       registrarEventoSeguranca({ event_type: "x", description: "y" }),
