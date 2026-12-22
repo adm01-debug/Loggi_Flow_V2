@@ -74,6 +74,10 @@ jobs:
       - name: Validate Contracts Status (relatorio de contratos)
         run: npm run contracts:check
 
+      # Etapa 080: openapi.yaml tem que refletir o openapi.manual.yaml + contract.ts
+      - name: OpenAPI em dia com os schemas
+        run: npm run openapi:check
+
       # Migration nova sem rollback reprova a CI (ficha 09-07, docs/agentes/banco.md)
       - name: Validate Rollbacks (migration com rollback)
         run: npm run validate:rollbacks

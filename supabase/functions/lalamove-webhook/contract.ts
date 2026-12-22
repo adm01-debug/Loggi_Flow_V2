@@ -129,3 +129,10 @@ const naoTratado = z.object({
   .transform((corpo) => corpo as Input);
 
 export type Input = z.infer<typeof tratados> | z.infer<typeof naoTratado>;
+
+/**
+ * Schema do corpo para o OpenAPI (`scripts/contracts/gen-openapi.mjs`): os dois
+ * ramos que o `superRefine` de `v1` escolhe. O `v1` e um objeto frouxo com
+ * `transform`, que `z.toJSONSchema` nao consegue descrever.
+ */
+export const v1OpenAPI = z.union([tratados, naoTratado]);
