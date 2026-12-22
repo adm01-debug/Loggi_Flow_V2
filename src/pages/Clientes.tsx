@@ -17,6 +17,7 @@ import {
   clienteSchema,
   validateForm,
   mensagemDeValidacao,
+  type ErroDeValidacao,
 } from "@/lib/validations";
 
 /** Regras de formato reaproveitadas do `clienteSchema`, sem redeclarar campo. */
@@ -314,9 +315,9 @@ export default function Clientes() {
   // `clienteSchema` existe em src/lib/validations.ts desde o inicio e nenhuma
   // tela o chamava: CNPJ com digito errado, e-mail e CEP invalidos entravam no
   // cadastro. Agora o envio passa por ele antes de gravar.
-  const [erroValidacao, setErroValidacao] = useState<{
-    message: string;
-  } | null>(null);
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
 
   const comValidacao = (
     caixaId: string,
@@ -789,10 +790,20 @@ export default function Clientes() {
                     <div className="flex-1 min-w-0">
                       <p
                         className="font-semibold text-lg truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
-                        onClick={() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado")}
+                        onClick={() =>
+                          copiarTexto(
+                            c.nome_fantasia || c.razao_social,
+                            "Copiado",
+                          )
+                        }
                         {...ACIONAVEL}
                         aria-label={`Copiar nome de ${c.nome_fantasia || c.razao_social}`}
-                        onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado"))}
+                        onKeyDown={onKeyDownAcionavel(() =>
+                          copiarTexto(
+                            c.nome_fantasia || c.razao_social,
+                            "Copiado",
+                          ),
+                        )}
                         title="Clique para copiar"
                       >
                         {c.nome_fantasia || c.razao_social}
@@ -870,10 +881,14 @@ export default function Clientes() {
                     {c.cnpj && (
                       <div
                         className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`)}
+                        onClick={() =>
+                          copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`)
+                        }
                         {...ACIONAVEL}
                         aria-label={`Copiar CNPJ ${formatCNPJ(c.cnpj!)}`}
-                        onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`))}
+                        onKeyDown={onKeyDownAcionavel(() =>
+                          copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`),
+                        )}
                         title="Copiar CNPJ"
                       >
                         <FileText className="w-4 h-4 text-muted-foreground" />
@@ -897,10 +912,14 @@ export default function Clientes() {
                       <MapPin className="w-4 h-4 mt-0.5" />
                       <div
                         className="cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() => copiarTexto(c.endereco_completo, "Endereço copiado")}
+                        onClick={() =>
+                          copiarTexto(c.endereco_completo, "Endereço copiado")
+                        }
                         {...ACIONAVEL}
                         aria-label="Copiar endereço do cliente"
-                        onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.endereco_completo, "Endereço copiado"))}
+                        onKeyDown={onKeyDownAcionavel(() =>
+                          copiarTexto(c.endereco_completo, "Endereço copiado"),
+                        )}
                         title="Copiar endereço"
                       >
                         <p className="line-clamp-2">{c.endereco_completo}</p>

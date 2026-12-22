@@ -1,5 +1,12 @@
-import type { ReactElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { z } from "zod";
+
+/** O que `mensagemDeValidacao` devolve quando pedem os rotulos na tela. */
+type ValidacaoJsx = ReactElement;
+
+export interface ErroDeValidacao {
+  message: string | ValidacaoJsx;
+}
 
 // Validadores comuns
 const cnpjRegex = /^\d{14}$|^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/;
@@ -276,40 +283,46 @@ const rotuloDoCampo: Record<string, string> = {
 export function mensagemDeValidacao(
   errors: Record<string, string>,
   rotulosNaTela = false,
-): string | ReactElement {
-  const frases = Object.entries(errors).map(([campo, mensagem]) =>
-    campo === "_geral" ? (
-      mensagem
-    ) : rotulosNaTela ? (
-      <span key={campo} data-campo={campo}>
-        {rotuloDoCampo[campo] ?? campo}: {mensagem}
-      </span>
-    ) : (
-      `${rotuloDoCampo[campo] ?? campo}: ${mensagem}`
-    ),
-  );
-  if (!rotulosNaTela) return frases.join(" \u00b7 ");
-  return (
-    <>
-      {frases.map((frase, i) => [
-        i === 0 ? null : (
-          <span key={`sep-${i}`} aria-hidden="true">
-            {" \u00b7 "}
-          </span>
-        ),
-        frase,
-      ])}
-    </>
+): string | ValidacaoJsx {
+  const entradas = Object.entries(errors);
+  const rotulo = (campo: string, mensagem: string) =>
+    campo === "_geral"
+      ? mensagem
+      : `${rotuloDoCampo[campo] ?? campo}: ${mensagem}`;
+  if (!rotulosNaTela) {
+    return entradas
+      .map(([campo, mensagem]) => rotulo(campo, mensagem))
+      .join(" \u00b7 ");
+  }
+  // O no e montado por `createElement` (e nao por JSX) porque este modulo e
+  // `.ts`: os schemas sao importados por scripts e testes que nao compilam JSX.
+  const [campo, mensagem] = entradas[0] ?? ["_geral", ""];
+  return createElement(
+    "span",
+    {
+      key: campo,
+      id: ID_MENSAGEM_VALIDACAO,
+      "data-campo": campo,
+    },
+    rotulo(campo, mensagem),
   );
 }
 
+/** Id fixo: a mensagem de validacao e unica dentro do dialogo aberto. */
+export const ID_MENSAGEM_VALIDACAO = "erro-validacao-formulario";
+
 /**
- * Marca os campos recusados com `aria-invalid`, para `useFocoPrimeiraFalha`
- * achar a caixa invalida e levar o foco ao campo. Sem o atributo o hook cai no
- * primeiro campo do formulario, que pode nao ser o que faltou.
+ * Atributos para o campo recusado pelo schema: `aria-invalid` faz
+ * `useFocoPrimeiraFalha` achar a caixa certa, e o `aria-describedby` liga o
+ * campo a mensagem unica.
  */
-export function marcarCamposInvalidos(
+export function ariaDoCampoInvalido(
   errors: Record<string, string>,
-): (campo: string) => boolean {
-  return (campo) => Object.hasOwn(errors, campo);
+  campo: string,
+): { "aria-invalid"?: true; "aria-describedby"?: string } {
+  if (!Object.prototype.hasOwnProperty.call(errors, campo)) return {};
+  return {
+    "aria-invalid": true,
+    "aria-describedby": ID_MENSAGEM_VALIDACAO,
+  };
 }

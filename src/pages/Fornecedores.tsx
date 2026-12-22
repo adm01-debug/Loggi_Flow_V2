@@ -13,6 +13,7 @@ import {
   fornecedorSchema,
   validateForm,
   mensagemDeValidacao,
+  type ErroDeValidacao,
 } from "@/lib/validations";
 
 /** Regras de formato reaproveitadas do `fornecedorSchema`, sem redeclarar campo. */
@@ -253,9 +254,9 @@ export default function Fornecedores() {
   // producao: a tela so conferia dois campos vazios e aceitava CNPJ com digito
   // errado, e-mail e CEP invalidos. Agora o envio passa por ele.
   const focarPrimeiraFalha = useFocoPrimeiraFalha();
-  const [erroValidacao, setErroValidacao] = useState<{
-    message: string;
-  } | null>(null);
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
 
   const comValidacao = (
     caixaId: string,
