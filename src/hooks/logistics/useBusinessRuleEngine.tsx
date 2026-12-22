@@ -30,13 +30,13 @@ async function sendRuleEmail(
     String(action.config.subject ?? "").trim() ||
     `Regra "${rule.name}" acionada`;
 
-await invokeEdge("resend-email", {
-      to,
-      subject,
-      html:
-        `<p>A regra <strong>${rule.name}</strong> foi acionada para ` +
-        `${rule.entity_type} <code>${entityId}</code>.</p>`,
-    });;
+  await invokeEdge("resend-email", {
+    to,
+    subject,
+    html:
+      `<p>A regra <strong>${rule.name}</strong> foi acionada para ` +
+      `${rule.entity_type} <code>${entityId}</code>.</p>`,
+  });
   if (error) {
     throw new Error(
       `regra "${rule.name}": envio de e-mail falhou — ${error.message}`,

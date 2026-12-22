@@ -66,11 +66,11 @@ export function useResponseConsole() {
 
   const normalizar = useCallback(
     async (res: RawResponse) => {
-await invokeEdge("normalize-freight-response", {
-            text: res.raw_text,
-            transportadora_id: res.carrier_id,
-            cotacao_id: res.id,
-          });;
+      await invokeEdge("normalize-freight-response", {
+        text: res.raw_text,
+        transportadora_id: res.carrier_id,
+        cotacao_id: res.id,
+      });
       await fetchIncoming();
     },
     [fetchIncoming],

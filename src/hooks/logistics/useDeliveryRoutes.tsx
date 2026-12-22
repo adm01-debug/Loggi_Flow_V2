@@ -82,7 +82,7 @@ const geocodeAddress = async (
   address: string,
 ): Promise<{ lat: number; lng: number } | null> => {
   try {
-const data = await invokeEdge("geocode-address", { address });;
+    const data = await invokeEdge("geocode-address", { address });
 
     if (error || !data?.coordinates) {
       return null;
@@ -172,7 +172,6 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         )
         .not("status", "in", '("entregue","finalizado")')
         .order("created_at", { ascending: false });
-
 
       // Map deliveries with coordinates from DB or fallback
       return (data || []).map((entrega: EntregaRaw) => {

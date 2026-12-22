@@ -128,7 +128,8 @@ export function useClientWebhooks() {
       queryClient.invalidateQueries({ queryKey: ["client-webhooks"] });
       toast.success("Webhook atualizado!");
     },
-    onError: (e: Error) => toast.error(textoDeFalha("ativar ou desativar o webhook", e)),
+    onError: (e: Error) =>
+      toast.error(textoDeFalha("ativar ou desativar o webhook", e)),
   });
 
   const deleteWebhook = useMutation({
@@ -150,7 +151,10 @@ export function useClientWebhooks() {
     // Etapa 176: reenvio de uma tentativa anterior. O dispatcher assina de novo
     // (HMAC) e grava a nova tentativa em `webhook_deliveries`, preservando o historico.
     mutationFn: async (deliveryId: string) => {
-const data = await invokeEdge("webhook-status", { action: "redeliver", data: { delivery_id: deliveryId } });;
+      const data = await invokeEdge("webhook-status", {
+        action: "redeliver",
+        data: { delivery_id: deliveryId },
+      });
       const resposta = data as { success?: boolean; status?: number } | null;
       if (!resposta?.success) {
         throw new Error(

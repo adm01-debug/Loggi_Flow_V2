@@ -69,12 +69,16 @@ export const useGeocoding = () => {
       const emCache = geocodingCache[cacheKey];
       // Entrada sem a trilha do contrato (cache antigo ou adulterado no
       // localStorage) nao vale como verdade: cai na consulta a edge.
-      if (emCache && resultadoTemTrilha(emCache) && !resultadoExpirado(emCache)) {
+      if (
+        emCache &&
+        resultadoTemTrilha(emCache) &&
+        !resultadoExpirado(emCache)
+      ) {
         return { ...emCache.dados, provedor: emCache.provedor };
       }
 
       try {
-const data = await invokeEdge("geocode-address", { address });;
+        const data = await invokeEdge("geocode-address", { address });
 
         if (error) {
           return { coordinates: null };

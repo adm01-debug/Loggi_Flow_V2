@@ -33,7 +33,11 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
   const { isAdmin, user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: events = [], isLoading, refetch } = useQuery({
+  const {
+    data: events = [],
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["security-events", filters],
     queryFn: async () => {
       let query = supabase
@@ -89,7 +93,10 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["security-events"] });
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "registrar o evento de segurança")),
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "registrar o evento de segurança"),
+      ),
   });
 
   // Check rate limit status.
@@ -100,7 +107,7 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
   // hook mandava `action`/`identifier`, entao toda chamada morria em 400.
   const checkRateLimit = useMutation({
     mutationFn: async (params: { ip_address: string; endpoint: string }) => {
-const data = await invokeEdge("check-rate-limit", params);;
+      const data = await invokeEdge("check-rate-limit", params);
       return data as {
         allowed: boolean;
         current_count?: number;
@@ -109,7 +116,10 @@ const data = await invokeEdge("check-rate-limit", params);;
         retry_after?: number;
       };
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar o limite de requisições")),
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "verificar o limite de requisições"),
+      ),
   });
 
   // Get event statistics

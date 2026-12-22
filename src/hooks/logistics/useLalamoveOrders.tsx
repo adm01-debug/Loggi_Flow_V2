@@ -48,12 +48,12 @@ export function useLalamoveOrders() {
       stops: LalamoveStop[];
     }) => {
       exigirIntegracaoAtiva();
-const data = await invokeEdge("lalamove-api", {
-          path: "/quotations",
-          method: "POST",
-          vehicleType: params.vehicleType || "MOTORCYCLE",
-          stops: params.stops,
-        });;
+      const data = await invokeEdge("lalamove-api", {
+        path: "/quotations",
+        method: "POST",
+        vehicleType: params.vehicleType || "MOTORCYCLE",
+        stops: params.stops,
+      });
       assertCircuitoFechado(data, "Lalamove");
       return data as LalamoveQuotationResult;
     },
@@ -65,11 +65,11 @@ const data = await invokeEdge("lalamove-api", {
   const createOrder = useMutation({
     mutationFn: async (orderData: Record<string, unknown>) => {
       exigirIntegracaoAtiva();
-const data = await invokeEdge("lalamove-api", {
-          path: "/orders",
-          method: "POST",
-          ...orderData,
-        });;
+      const data = await invokeEdge("lalamove-api", {
+        path: "/orders",
+        method: "POST",
+        ...orderData,
+      });
       assertCircuitoFechado(data, "Lalamove");
       const pedido = data as LalamoveOrderResult;
       // Ficha 05-02: sem isto o pedido só existia na resposta HTTP. O webhook
@@ -103,10 +103,10 @@ const data = await invokeEdge("lalamove-api", {
   const getOrder = useMutation({
     mutationFn: async (orderId: string) => {
       exigirIntegracaoAtiva();
-const data = await invokeEdge("lalamove-api", {
-          path: `/orders/${orderId}`,
-          method: "GET",
-        });;
+      const data = await invokeEdge("lalamove-api", {
+        path: `/orders/${orderId}`,
+        method: "GET",
+      });
       assertCircuitoFechado(data, "Lalamove");
       return data;
     },
@@ -117,10 +117,10 @@ const data = await invokeEdge("lalamove-api", {
   const cancelOrder = useMutation({
     mutationFn: async (orderId: string) => {
       exigirIntegracaoAtiva();
-const data = await invokeEdge("lalamove-api", {
-          path: `/orders/${orderId}/cancel`,
-          method: "PUT",
-        });;
+      const data = await invokeEdge("lalamove-api", {
+        path: `/orders/${orderId}/cancel`,
+        method: "PUT",
+      });
       assertCircuitoFechado(data, "Lalamove");
       return data;
     },

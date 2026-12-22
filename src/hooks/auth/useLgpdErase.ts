@@ -22,14 +22,17 @@ export function useLgpdErase() {
 
   return useMutation({
     mutationFn: async (userId: string) => {
-const data = await invokeEdge("lgpd-erase-user", { headers: session?.access_token
-            ? { Authorization: `Bearer ${session.access_token}` }
-            : undefined });;
+      const data = await invokeEdge("lgpd-erase-user", {
+        headers: session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : undefined,
+      });
       return data as { message?: string };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users-with-roles"] });
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "apagar os dados do titular")),
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "apagar os dados do titular")),
   });
 }

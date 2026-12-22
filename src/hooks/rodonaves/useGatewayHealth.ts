@@ -162,7 +162,10 @@ export function useGatewayHealth(hours = 24) {
 
   const runCheck = useMutation({
     mutationFn: async (): Promise<GatewayHealthResult> => {
-const data = await invokeEdge("rodonaves-api", { action: "health-all", persist: true });;
+      const data = await invokeEdge("rodonaves-api", {
+        action: "health-all",
+        persist: true,
+      });
       const payload = data as {
         success?: boolean;
         data?: GatewayHealthResult;
@@ -174,8 +177,11 @@ const data = await invokeEdge("rodonaves-api", { action: "health-all", persist: 
       return payload.data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: HISTORY_KEY }),
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar a saúde dos gateways")),
-});
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "verificar a saúde dos gateways"),
+      ),
+  });
 
   const { ativos, descontinuados } = separarDescontinuados(history.data ?? []);
 

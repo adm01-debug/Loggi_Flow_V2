@@ -33,7 +33,7 @@ export function useAtualizarRastreio() {
   const atualizarAgora = async (envioId: string) => {
     setEnvioEmAtualizacao(envioId);
     try {
-const data = await invokeEdge("braspress-sync", { envioId });;
+      const data = await invokeEdge("braspress-sync", { envioId });
 
       const resposta = (data ?? {}) as RespostaDoSync;
       if (resposta.ok === false) {
