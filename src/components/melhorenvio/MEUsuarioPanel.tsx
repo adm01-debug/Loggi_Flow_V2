@@ -18,6 +18,10 @@ export function MEUsuarioPanel() {
   const [showAddBalance, setShowAddBalance] = useState(false);
   const [balanceAmount, setBalanceAmount] = useState('');
 
+  // A API do Melhor Envio devolve o saldo como numero ou como string pt-BR.
+  const saldoBruto = saldoUsuario.data?.balance;
+  const saldoValor = Number.parseFloat(String(saldoBruto ?? "").replace(",", "."));
+
   const usuario = infoUsuario.data as MEUserInfo | undefined;
   const rawEnderecos = enderecosUsuario.data;
   const enderecos: MEAddress[] = (() => {
@@ -109,13 +113,7 @@ export function MEUsuarioPanel() {
           {saldo ? (
             <div className="text-center py-4">
               <p className="text-4xl font-bold text-primary">
-                {formatCurrency(
-                  typeof saldo.balance === "number"
-                    ? saldo.balance
-                    : typeof saldo.balance === "string"
-                      ? parseFloat(saldo.balance.replace(",", "."))
-                      : null,
-                )}
+                {formatCurrency(saldoValor)}
               </p>
               <p className="text-sm text-muted-foreground mt-2">Saldo disponível para compras</p>
             </div>
