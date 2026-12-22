@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { textoDeFalha } from "@/lib/mensagensErro";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { invokeEdge } from "@/lib/edgeClient";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Barramento de eventos (outbox/inbox) na UI.
@@ -82,7 +82,7 @@ async function lerPainel<T>(
   acao: string,
   extra: Record<string, unknown> = {},
 ): Promise<T[]> {
-const data = await invokeEdge("eventos-admin");;
+const data = await invokeEdge("eventos-admin", { acao, ...extra });;
   if (error) throw error;
   const corpo = data as {
     success?: boolean;
@@ -285,7 +285,7 @@ export function useAcaoDoBarramento() {
 
   return useMutation({
     mutationFn: async (pedido: AcaoDoBarramento): Promise<number> => {
-const data = await invokeEdge("eventos-admin");;
+const data = await invokeEdge("eventos-admin", pedido);;
       if (error) throw error;
       const corpo = data as {
         success?: boolean;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { invokeEdge } from "@/lib/edgeClient";
+import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Etapa 132 do plano de contratos: o canal de saude e a chamada ao

@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
-import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { invokeEdge } from "@/lib/edgeClient";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 interface LalamoveStop {
   lat: number;
@@ -48,7 +48,12 @@ export function useLalamoveOrders() {
       stops: LalamoveStop[];
     }) => {
       exigirIntegracaoAtiva();
-const data = await invokeEdge("lalamove-api");;
+const data = await invokeEdge("lalamove-api", {
+          path: "/quotations",
+          method: "POST",
+          vehicleType: params.vehicleType || "MOTORCYCLE",
+          stops: params.stops,
+        });;
       if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data as LalamoveQuotationResult;
@@ -61,7 +66,11 @@ const data = await invokeEdge("lalamove-api");;
   const createOrder = useMutation({
     mutationFn: async (orderData: Record<string, unknown>) => {
       exigirIntegracaoAtiva();
-const data = await invokeEdge("lalamove-api");;
+const data = await invokeEdge("lalamove-api", {
+          path: "/orders",
+          method: "POST",
+          ...orderData,
+        });;
       if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       const pedido = data as LalamoveOrderResult;
@@ -96,7 +105,10 @@ const data = await invokeEdge("lalamove-api");;
   const getOrder = useMutation({
     mutationFn: async (orderId: string) => {
       exigirIntegracaoAtiva();
-const data = await invokeEdge("lalamove-api");;
+const data = await invokeEdge("lalamove-api", {
+          path: `/orders/${orderId}`,
+          method: "GET",
+        });;
       if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data;
@@ -108,7 +120,10 @@ const data = await invokeEdge("lalamove-api");;
   const cancelOrder = useMutation({
     mutationFn: async (orderId: string) => {
       exigirIntegracaoAtiva();
-const data = await invokeEdge("lalamove-api");;
+const data = await invokeEdge("lalamove-api", {
+          path: `/orders/${orderId}/cancel`,
+          method: "PUT",
+        });;
       if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data;

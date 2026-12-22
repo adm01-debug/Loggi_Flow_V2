@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { invokeEdge } from "@/lib/edgeClient";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface RawResponse {
   id: string;
@@ -66,7 +66,11 @@ export function useResponseConsole() {
 
   const normalizar = useCallback(
     async (res: RawResponse) => {
-await invokeEdge("normalize-freight-response");;
+await invokeEdge("normalize-freight-response", {
+            text: res.raw_text,
+            transportadora_id: res.carrier_id,
+            cotacao_id: res.id,
+          });;
       if (error) throw error;
       await fetchIncoming();
     },

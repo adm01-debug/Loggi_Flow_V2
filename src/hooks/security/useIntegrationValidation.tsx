@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import { invokeEdge } from "@/lib/edgeClient";
+import { toast } from "sonner";
 
 export interface IntegrationStatus {
   name: string;
@@ -49,7 +49,7 @@ export function useIntegrationValidation() {
 
   const validateLalamove = useCallback(async (): Promise<IntegrationStatus> => {
     try {
-const data = await invokeEdge("lalamove-tracking");;
+const data = await invokeEdge("lalamove-tracking", { action: "test" });;
 
       if (error) {
         return { name: "Lalamove", status: "error", message: error.message };
@@ -76,7 +76,7 @@ const data = await invokeEdge("lalamove-tracking");;
   const validateMapa = useCallback(async (): Promise<IntegrationStatus> => {
     try {
       // Geocodificacao por OpenStreetMap: sem token, validada por uma busca real.
-const data = await invokeEdge("geocode-address");;
+const data = await invokeEdge("geocode-address", { address: "Avenida Paulista, 1000, São Paulo, SP" });;
 
       if (error) {
         return { name: "Mapa", status: "error", message: error.message };
@@ -99,7 +99,7 @@ const data = await invokeEdge("geocode-address");;
   const validateRodonaves =
     useCallback(async (): Promise<IntegrationStatus> => {
       try {
-await invokeEdge("rodonaves-api");;
+await invokeEdge("rodonaves-api", { action: "cubage-factor", cnpjRemetente: "test" });;
         if (error)
           return { name: "Rodonaves", status: "error", message: error.message };
         return {
@@ -119,7 +119,7 @@ await invokeEdge("rodonaves-api");;
   const validateMelhorEnvio =
     useCallback(async (): Promise<IntegrationStatus> => {
       try {
-await invokeEdge("melhor-envio-api");;
+await invokeEdge("melhor-envio-api", { action: "infoUsuario" });;
         if (error)
           return {
             name: "Melhor Envio",

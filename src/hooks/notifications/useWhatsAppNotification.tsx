@@ -2,8 +2,8 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
-import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { invokeEdge } from "@/lib/edgeClient";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 type WhatsAppAction =
   | "send_status_update"
@@ -58,7 +58,7 @@ export function useWhatsAppNotification() {
     }
     setIsSending(true);
     try {
-const data = await invokeEdge("whatsapp-notification");;
+const data = await invokeEdge("whatsapp-notification", options);;
 
       if (error) {
         toast.error("Erro ao enviar notificação WhatsApp");

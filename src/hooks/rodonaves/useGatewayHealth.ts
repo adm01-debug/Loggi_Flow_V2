@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { gatewayDescontinuado } from "@/lib/rodonaves/capabilities";
 import { toast } from "sonner";
 import { descreverFalha } from "@/lib/mensagensErro";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { invokeEdge } from "@/lib/edgeClient";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /** Resultado bruto de uma verificação de gateway retornado pela edge function. */
 export interface GatewayCheck {
@@ -164,7 +164,7 @@ export function useGatewayHealth(hours = 24) {
 
   const runCheck = useMutation({
     mutationFn: async (): Promise<GatewayHealthResult> => {
-const data = await invokeEdge("rodonaves-api");;
+const data = await invokeEdge("rodonaves-api", { action: "health-all", persist: true });;
       if (error) throw error;
       const payload = data as {
         success?: boolean;

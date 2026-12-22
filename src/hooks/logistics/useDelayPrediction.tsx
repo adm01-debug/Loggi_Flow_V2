@@ -4,8 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTelemetry } from '@/hooks/analytics/useTelemetry';
 import { useFeatureFlags } from '@/hooks/security/useFeatureFlags';
-import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
 import { invokeEdge } from "@/lib/edgeClient";
+import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
 
 export interface PredictionFactor {
   nome: string;

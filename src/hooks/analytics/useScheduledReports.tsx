@@ -2,8 +2,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
-import { descreverFalha } from "@/lib/mensagensErro";
 import { invokeEdge } from "@/lib/edgeClient";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface ScheduledReport {
   id: string;
@@ -78,7 +78,7 @@ export const useScheduledReports = () => {
     queryFn: async () => {
       if (!user?.id) return [];
 
-const data = await invokeEdge("scheduled-reports");;
+const data = await invokeEdge("scheduled-reports", { action: "list" }, { headers: authHeaders });;
 
       if (error) throw error;
       return (data?.reports || []) as ScheduledReport[];
@@ -88,7 +88,7 @@ const data = await invokeEdge("scheduled-reports");;
 
   const createReport = useMutation({
     mutationFn: async (reportData: ScheduledReportFormData) => {
-const data = await invokeEdge("scheduled-reports");;
+const data = await invokeEdge("scheduled-reports", { action: "create", reportData }, { headers: authHeaders });;
       if (error) {
         throw new Error(await mensagemDoErro(error, "Erro ao criar relatório"));
       }
@@ -108,7 +108,11 @@ const data = await invokeEdge("scheduled-reports");;
       id,
       ...reportData
     }: ScheduledReportFormData & { id: string }) => {
-const data = await invokeEdge("scheduled-reports");;
+const data = await invokeEdge("scheduled-reports", {
+            action: "update",
+            reportId: id,
+            reportData,
+          }, { headers: authHeaders });;
       if (error) {
         throw new Error(
           await mensagemDoErro(error, "Erro ao atualizar relatório"),
@@ -127,7 +131,7 @@ const data = await invokeEdge("scheduled-reports");;
 
   const deleteReport = useMutation({
     mutationFn: async (reportId: string) => {
-const data = await invokeEdge("scheduled-reports");;
+const data = await invokeEdge("scheduled-reports", { action: "delete", reportId }, { headers: authHeaders });;
       if (error) throw error;
       return data;
     },
@@ -145,7 +149,7 @@ const data = await invokeEdge("scheduled-reports");;
       report_type: string;
       filters?: Record<string, unknown>;
     }) => {
-const data = await invokeEdge("scheduled-reports");;
+const data = await invokeEdge("scheduled-reports", { action: "generate", reportData }, { headers: authHeaders });;
       if (error) throw error;
       return data;
     },

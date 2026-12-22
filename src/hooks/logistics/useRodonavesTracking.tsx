@@ -18,8 +18,8 @@ import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { canDispatch, dispatchBlockReason } from "@/lib/rodonaves";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { invokeEdge } from "@/lib/edgeClient";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 // ==========================================
 // TYPES
@@ -131,7 +131,7 @@ export const RODONAVES_STATUS_MAP: Record<number, { label: string; severity: 'in
 };
 
 async function invokeRodonaves(action: string, params: object) {
-const data = await invokeEdge("rodonaves-api");;
+const data = await invokeEdge("rodonaves-api", { action, ...params });;
 
   if (error) throw new Error(error.message);
   if (!data?.success) throw new Error(data?.error || 'Erro na API Rodonaves');

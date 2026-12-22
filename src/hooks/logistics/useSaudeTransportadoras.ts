@@ -15,8 +15,8 @@ import {
   type OperacaoTransportadora,
   type ResultadoDoTeste,
 } from "@/lib/saudeTransportadoras";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { invokeEdge } from "@/lib/edgeClient";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /** Colunas de `transportadoras` que a tela usa; credencial nunca vem junto. */
 const CAMPOS_CADASTRO = [
@@ -126,7 +126,17 @@ export function useSaudeTransportadoras() {
       setTestando(linha.slug);
       setErroTeste(null);
       try {
-const data = await invokeEdge("carrier-gateway");;
+const data = await invokeEdge("carrier-gateway", {
+              carrier: linha.slug,
+              operation: operacao,
+              payload: payloadDeTeste(
+                linha.slug,
+                cep,
+                lerOrigens().find(origemCompleta) ?? null,
+              ),
+            }, { headers: {
+              Authorization: `Bearer ${session?.access_token ?? ""}`,
+            } });;
 
         if (error) {
           const detalhe = await mensagemDaEdge(error);

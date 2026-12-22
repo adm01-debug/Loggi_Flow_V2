@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
-import { descreverFalha } from "@/lib/mensagensErro";
 import { invokeEdge } from "@/lib/edgeClient";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 /**
  * Direito ao esquecimento (LGPD, art. 18, VI).
@@ -22,7 +22,9 @@ export function useLgpdErase() {
 
   return useMutation({
     mutationFn: async (userId: string) => {
-const data = await invokeEdge("lgpd-erase-user");;
+const data = await invokeEdge("lgpd-erase-user", { headers: session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : undefined });;
       if (error) throw error;
       return data as { message?: string };
     },

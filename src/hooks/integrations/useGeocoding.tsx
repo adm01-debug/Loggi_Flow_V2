@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import {
 import { invokeEdge } from "@/lib/edgeClient";
+import {
   criarResultado,
   resultadoExpirado,
   resultadoTemTrilha,
@@ -74,7 +74,7 @@ export const useGeocoding = () => {
       }
 
       try {
-const data = await invokeEdge("geocode-address");;
+const data = await invokeEdge("geocode-address", { address });;
 
         if (error) {
           return { coordinates: null };

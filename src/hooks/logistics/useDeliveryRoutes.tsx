@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { useCallback, useEffect, useState } from "react";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { deslocamentoEstavel } from "@/lib/mapFallback";
-import { assertGravou } from "@/lib/conflitoVersao";
 import { invokeEdge } from "@/lib/edgeClient";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export { getStatusColor, getStatusLabel } from "./deliveryStatus";
 
@@ -82,7 +82,7 @@ const geocodeAddress = async (
   address: string,
 ): Promise<{ lat: number; lng: number } | null> => {
   try {
-const data = await invokeEdge("geocode-address");;
+const data = await invokeEdge("geocode-address", { address });;
 
     if (error || !data?.coordinates) {
       return null;

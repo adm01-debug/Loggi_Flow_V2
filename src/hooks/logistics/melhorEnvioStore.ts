@@ -8,8 +8,8 @@
  * refazer o teste a cada navegação.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 import { invokeEdge } from "@/lib/edgeClient";
+import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 
 const CHAVE_SESSAO = "me-available";
 
@@ -68,7 +68,7 @@ export function getSnapshot() {
  * servidor (etapa 008), nunca do corpo da request.
  */
 export async function meApi(action: string, params: Record<string, unknown>) {
-const data = await invokeEdge("melhor-envio-api");;
+const data = await invokeEdge("melhor-envio-api", { action, params });;
   if (error) throw new Error(error.message);
   assertCircuitoFechado(data, "Melhor Envio");
   if (data?.error) {

@@ -2,8 +2,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { descreverFalha } from "@/lib/mensagensErro";
-import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { invokeEdge } from "@/lib/edgeClient";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 interface SendCotacaoParams {
   instance: string;
@@ -25,7 +25,7 @@ interface SendTextParams {
 export const useEvolutionWhatsApp = () => {
   const sendText = useMutation({
     mutationFn: async (params: SendTextParams) => {
-const data = await invokeEdge("evolution-whatsapp");;
+const data = await invokeEdge("evolution-whatsapp", { action: 'send_text', data: params });;
       if (error) throw error;
       if (data?.circuitOpen) throw new Error('Serviço WhatsApp temporariamente indisponível (Circuit Breaker)');
       if (!data?.success) throw new Error(data?.error || 'Erro ao enviar mensagem');
@@ -41,7 +41,7 @@ const data = await invokeEdge("evolution-whatsapp");;
 
   const sendCotacao = useMutation({
     mutationFn: async (params: SendCotacaoParams) => {
-const data = await invokeEdge("evolution-whatsapp");;
+const data = await invokeEdge("evolution-whatsapp", { action: 'send_cotacao', data: params });;
       if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'Erro ao enviar cotação');
       return data;
@@ -61,7 +61,7 @@ const data = await invokeEdge("evolution-whatsapp");;
   const instancias = useQuery({
     queryKey: ['evolution-instancias'],
     queryFn: async () => {
-const data = await invokeEdge("evolution-whatsapp");;
+const data = await invokeEdge("evolution-whatsapp", { action: 'list_instances' });;
       if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'Erro ao listar conexões do WhatsApp');
       return (data.instances ?? []) as string[];
@@ -72,7 +72,7 @@ const data = await invokeEdge("evolution-whatsapp");;
 
   const checkStatus = useMutation({
     mutationFn: async (instance: string) => {
-const data = await invokeEdge("evolution-whatsapp");;
+const data = await invokeEdge("evolution-whatsapp", { action: 'check_status', data: { instance } });;
       if (error) throw error;
       return data;
     },

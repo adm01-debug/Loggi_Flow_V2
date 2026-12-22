@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { salvarAssinaturaNoBanco } from "./pushSubscriptionStore";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import { invokeEdge } from "@/lib/edgeClient";
+import { toast } from "sonner";
 
 interface PushSubscriptionData {
   endpoint: string;
@@ -25,7 +25,7 @@ interface PushSubscriptionData {
  * inscreve, em vez de criar inscricao que nunca recebe nada.
  */
 const buscarChaveVapid = async (): Promise<string | null> => {
-const data = await invokeEdge("push-send");;
+const data = await invokeEdge("push-send", { action: "public-key" });;
   if (error) return null;
   const chave = (data as { publicKey?: unknown } | null)?.publicKey;
   return typeof chave === "string" && chave.length > 0 ? chave : null;
@@ -236,7 +236,12 @@ export const usePushNotifications = () => {
       url?: string;
     }): Promise<boolean> => {
       try {
-const data = await invokeEdge("push-send");;
+const data = await invokeEdge("push-send", {
+            title: params.title,
+            body: params.body,
+            userId: params.userId ?? null,
+            url: params.url ?? null,
+          });;
         if (error) {
           console.error("[push-send] erro:", error);
           return false;
