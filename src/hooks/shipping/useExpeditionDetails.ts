@@ -79,7 +79,9 @@ export function useExpeditionDetails(
     const { data: profiles } = await supabase
       .from("profiles")
       .select("id, full_name, avatar_url")
-      .in("id", userIds);
+      .in("id", userIds)
+      // `userIds` já sai dos eventos (teto de 100), então este é o teto real.
+      .limit(100);
     const profileMap = new Map((profiles || []).map((pr) => [pr.id, pr]));
     setTimeline(
       events.map((e) => ({
