@@ -338,10 +338,7 @@ export const useCostAlerts = () => {
           : `${quantidade} notificações marcadas como lidas`,
       );
     },
-    onError: (e) =>
-      toast.error(
-        "Erro: " + descreverFalha(e, "marcar as notificações de custo como lidas"),
-      ),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar como lidas")),
   });
 
   // Generate notification for an alert
@@ -386,8 +383,9 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data;
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações de custo como lidas")),
-});
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar a notificação")),
+  });
+
   return {
     alertas,
     notificacoes,
