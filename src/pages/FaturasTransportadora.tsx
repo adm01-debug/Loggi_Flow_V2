@@ -8,7 +8,6 @@
  * alerta vencimento e gera a contestacao para a transportadora.
  */
 import { useMemo, useRef, useState } from "react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ErrorState } from "@/components/common/ErrorState";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -634,12 +633,10 @@ export default function FaturasTransportadora() {
 
   if (isError) {
     return (
-      <MainLayout>
         <ErrorState
           title="Nao foi possivel carregar as faturas"
           description="Tente novamente em instantes."
         />
-      </MainLayout>
     );
   }
 
@@ -773,7 +770,7 @@ export default function FaturasTransportadora() {
   };
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="Faturas das Transportadoras"
@@ -1406,6 +1403,6 @@ export default function FaturasTransportadora() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </MainLayout>
+    </>
   );
 }
