@@ -2,6 +2,7 @@
 // contrato trocado (`operation` em vez de `action`, `filters` como objeto), de
 // modo que qualquer chamada voltaria 422 da edge function. Estes casos provam o
 // corpo que a tela envia e os tres estados do resultado.
+import { EdgeContractError } from "@/lib/edgeClient";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -11,8 +12,9 @@ const { invokeMock, toastMock } = vi.hoisted(() => ({
   toastMock: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { functions: { invoke: invokeMock } },
+vi.mock("@/lib/edgeClient", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/edgeClient")>()),
+  invokeEdge: invokeMock,
 }));
 vi.mock("sonner", () => ({ toast: toastMock }));
 
@@ -50,25 +52,23 @@ describe("Banco Externo: ponte com a edge function", () => {
   });
 
   it("envia o corpo no contrato que a function exige", async () => {
-    invokeMock.mockResolvedValue({ data: { data: [] }, error: null });
+    invokeMock.mockResolvedValue({ data: [] });
     renderizar();
     consultar("pedidos");
 
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
     expect(invokeMock).toHaveBeenCalledWith("external-db-bridge", {
-      body: {
-        action: "select",
-        table: "pedidos",
-        selectColumns: "*",
-        limit: 50,
-        filters: [],
-        countMode: "exact",
-      },
+      action: "select",
+      table: "pedidos",
+      selectColumns: "*",
+      limit: 50,
+      filters: [],
+      countMode: "exact",
     });
   });
 
   it("monta o filtro como array de coluna, operador e valor", async () => {
-    invokeMock.mockResolvedValue({ data: { data: [] }, error: null });
+    invokeMock.mockResolvedValue({ data: [] });
     renderizar();
     fireEvent.change(screen.getByLabelText(/filtro: coluna/i), {
       target: { value: "status" },
@@ -84,19 +84,16 @@ describe("Banco Externo: ponte com a edge function", () => {
     consultar("pedidos");
 
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
-    expect(invokeMock.mock.calls[0][1].body.filters).toEqual([
+    expect(invokeMock.mock.calls[0][1].filters).toEqual([
       { column: "status", operator: "eq", value: "pago" },
     ]);
   });
 
   it("mostra as linhas devolvidas", async () => {
     invokeMock.mockResolvedValue({
-      data: {
-        data: [{ id: 1, status: "pago" }],
-        count: 1,
-        duration_ms: 12,
-      },
-      error: null,
+      data: [{ id: 1, status: "pago" }],
+      count: 1,
+      duration_ms: 12,
     });
     renderizar();
     consultar("pedidos");
@@ -106,7 +103,7 @@ describe("Banco Externo: ponte com a edge function", () => {
   });
 
   it("avisa quando a consulta volta sem registros", async () => {
-    invokeMock.mockResolvedValue({ data: { data: [] }, error: null });
+    invokeMock.mockResolvedValue({ data: [] });
     renderizar();
     consultar("pedidos");
 
@@ -114,22 +111,14 @@ describe("Banco Externo: ponte com a edge function", () => {
   });
 
   it("mostra o motivo que a function devolveu no corpo do erro", async () => {
-    const erro = Object.assign(
-      new Error("Edge Function returned a non-2xx status code"),
-      {
-        context: {
-          clone: () => ({
-            json: async () => ({
-              error: "Validation error",
-              field: "table",
-              message:
-                "EXTERNAL_DB_ALLOWED_TABLES nao configurado: nenhuma tabela e permitida",
-            }),
-          }),
-        },
-      },
+    invokeMock.mockRejectedValue(
+      new EdgeContractError({
+        message:
+          "EXTERNAL_DB_ALLOWED_TABLES nao configurado: nenhuma tabela e permitida",
+        code: "VALIDATION_FAILED",
+        status: 422,
+      }),
     );
-    invokeMock.mockResolvedValue({ data: null, error: erro });
     renderizar();
     consultar("pedidos");
 

@@ -1,6 +1,6 @@
 /* eslint-disable no-empty, no-useless-escape */
-import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
+import { invokeEdge } from "@/lib/edgeClient";
 
 // O IP do login nao e mais buscado no navegador: api.ipify.org era um terceiro
 // recebendo o IP do usuario a cada abertura da tela e, pior, o valor ia no corpo
@@ -20,11 +20,11 @@ export async function validateLoginIP(
   email: string,
 ): Promise<ValidateLoginResult> {
   try {
-    const { data, error } = await supabase.functions.invoke("validate-login", {
-      body: { email, user_agent: navigator.userAgent },
+    const data = await invokeEdge<ValidateLoginResult>("validate-login", {
+      email,
+      user_agent: navigator.userAgent,
     });
-    if (error) return { allowed: true };
-    return data as ValidateLoginResult;
+    return data;
   } catch {
     return { allowed: true };
   }
@@ -36,13 +36,11 @@ export async function logLoginAttempt(
   failureReason?: string,
 ): Promise<void> {
   try {
-    await supabase.functions.invoke("log-login-attempt", {
-      body: {
-        email,
-        user_agent: navigator.userAgent,
-        success,
-        failure_reason: failureReason,
-      },
+    await invokeEdge("log-login-attempt", {
+      email,
+      user_agent: navigator.userAgent,
+      success,
+      failure_reason: failureReason,
     });
   } catch {}
 }
