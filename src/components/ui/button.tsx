@@ -2,7 +2,6 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 transform-gpu touch-manipulation select-none",
@@ -130,12 +129,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const renderContent = () => {
       if (isLoading) {
         return (
-          <motion.span
+          <span
             key="loading"
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 animate-slide-up"
           >
             <svg
               className="animate-spin h-4 w-4"
@@ -158,18 +154,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
               ></path>
             </svg>
             <span>{loadingText}</span>
-          </motion.span>
+          </span>
         );
       }
 
       if (isSuccess) {
         return (
-          <motion.span
+          <span
             key="success"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            className="flex items-center gap-2 text-success"
+            className="flex items-center gap-2 text-success animate-scale-in"
           >
             <svg
               className="h-4 w-4"
@@ -178,28 +171,24 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
               stroke="currentColor"
               strokeWidth="3"
             >
-              <motion.path
+              <path
                 d="M5 12l5 5L20 7"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.3 }}
+                className="animate-button-check"
+                style={{ strokeDasharray: 24, strokeDashoffset: 24 }}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
             <span>{successText}</span>
-          </motion.span>
+          </span>
         );
       }
 
       if (isError) {
         return (
-          <motion.span
+          <span
             key="error"
-            initial={{ opacity: 0, x: -5 }}
-            animate={{ opacity: 1, x: [0, -3, 3, -3, 3, 0] }}
-            exit={{ opacity: 0 }}
-            className="flex items-center gap-2 text-destructive"
+            className="flex items-center gap-2 text-destructive animate-shake"
           >
             <svg
               className="h-4 w-4"
@@ -215,22 +204,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
               />
             </svg>
             <span>{errorText}</span>
-          </motion.span>
+          </span>
         );
       }
 
       return (
-        <motion.span
-          key="content"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="flex items-center gap-2"
-        >
+        <span key="content" className="flex items-center gap-2 animate-fade-in">
           {iconLeft}
           {children}
           {iconRight}
-        </motion.span>
+        </span>
       );
     };
 
@@ -267,25 +250,19 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         onMouseDown={createRipple}
         {...props}
       >
-        <AnimatePresence mode="wait">{renderContent()}</AnimatePresence>
-        <AnimatePresence>
-          {ripples.map((ripple) => (
-            <motion.span
-              key={ripple.id}
-              initial={{ scale: 0, opacity: 0.3 }}
-              animate={{ scale: 1, opacity: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="absolute rounded-full bg-white/30 pointer-events-none"
-              style={{
-                left: ripple.x,
-                top: ripple.y,
-                width: ripple.size,
-                height: ripple.size,
-              }}
-            />
-          ))}
-        </AnimatePresence>
+        {renderContent()}
+        {ripples.map((ripple) => (
+          <span
+            key={ripple.id}
+            className="absolute rounded-full bg-white/30 pointer-events-none animate-button-ripple"
+            style={{
+              left: ripple.x,
+              top: ripple.y,
+              width: ripple.size,
+              height: ripple.size,
+            }}
+          />
+        ))}
       </Comp>
     );
   },
