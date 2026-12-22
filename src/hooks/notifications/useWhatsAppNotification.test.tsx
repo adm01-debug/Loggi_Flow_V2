@@ -20,9 +20,7 @@ vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { functions: { invoke: invokeMock } },
-}));
+vi.mock("@/lib/edgeClient", () => ({ invokeEdge: invokeMock }));
 
 describe("useWhatsAppNotification", () => {
   beforeEach(() => {
@@ -31,10 +29,7 @@ describe("useWhatsAppNotification", () => {
       { key: "whatsapp_notifications_enabled", is_enabled: true },
     ];
     flags.carregando = false;
-    invokeMock.mockResolvedValue({
-      data: { success: true, messageId: "m-1" },
-      error: null,
-    });
+    invokeMock.mockResolvedValue({ success: true, messageId: "m-1" });
   });
 
   it("alerta de coleta manda coleta_id para a edge function", async () => {
@@ -44,11 +39,9 @@ describe("useWhatsAppNotification", () => {
       retorno = await result.current.sendCollectionAlert("41999998888", "c-1");
     });
     expect(invokeMock).toHaveBeenCalledWith("whatsapp-notification", {
-      body: {
-        action: "send_collection_alert",
-        phone: "41999998888",
-        coleta_id: "c-1",
-      },
+      action: "send_collection_alert",
+      phone: "41999998888",
+      coleta_id: "c-1",
     });
     expect(retorno).toEqual({ success: true, messageId: "m-1" });
     expect(toast.success).toHaveBeenCalled();
@@ -62,20 +55,15 @@ describe("useWhatsAppNotification", () => {
       });
     });
     expect(invokeMock).toHaveBeenCalledWith("whatsapp-notification", {
-      body: {
-        action: "send_custom",
-        phone: "41999998888",
-        template: "aviso",
-        variables: { message: "oi" },
-      },
+      action: "send_custom",
+      phone: "41999998888",
+      template: "aviso",
+      variables: { message: "oi" },
     });
   });
 
   it("erro de transporte volta como falha e avisa na tela", async () => {
-    invokeMock.mockResolvedValue({
-      data: null,
-      error: { message: "boom" },
-    });
+    invokeMock.mockRejectedValue(new Error("boom"));
     const { result } = renderHook(() => useWhatsAppNotification());
     let retorno;
     await act(async () => {
@@ -87,10 +75,7 @@ describe("useWhatsAppNotification", () => {
   });
 
   it("edge function que responde success=false repassa o motivo", async () => {
-    invokeMock.mockResolvedValue({
-      data: { success: false, error: "sem instancia" },
-      error: null,
-    });
+    invokeMock.mockResolvedValue({ success: false, error: "sem instancia" });
     const { result } = renderHook(() => useWhatsAppNotification());
     let retorno;
     await act(async () => {
@@ -107,7 +92,7 @@ describe("useWhatsAppNotification", () => {
     await act(async () => {
       retorno = await result.current.sendStatusUpdate("4199", "e-3");
     });
-    expect(retorno).toEqual({ success: false, error: "Unexpected error" });
+    expect(retorno).toEqual({ success: false, error: "rede caiu" });
     expect(result.current.isSending).toBe(false);
   });
 

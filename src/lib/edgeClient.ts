@@ -32,9 +32,7 @@ export interface EdgeFieldError {
 
 /** Validacao minima — o que o zod e qualquer validador compativel ja expoem. */
 export interface EdgeSchema<T> {
-  safeParse(
-    dados: unknown,
-  ):
+  safeParse(dados: unknown):
     | { success: true; data: T }
     | {
         success: false;
@@ -252,7 +250,7 @@ export interface OpcoesDeInvocacao<TEntrada, TSaida> {
  * Em caso de recusa, lanca `EdgeContractError` com `code`, `fields` e
  * `requestId` — o chamador decide entre mostrar o campo errado ou um toast.
  */
-export async function invokeEdge<TSaida = unknown, TEntrada = unknown>(
+export async function invokeEdge<TSaida = any, TEntrada = unknown>(
   nome: string,
   corpo?: TEntrada,
   opcoes: OpcoesDeInvocacao<TEntrada, TSaida> = {},
