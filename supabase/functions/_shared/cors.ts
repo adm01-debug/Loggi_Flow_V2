@@ -30,8 +30,12 @@ const BASE_HEADERS: Record<string, string> = {
 export function allowedOrigins(): string[] {
   // Acesso via globalThis para o módulo continuar checável pelo tsc do front:
   // contratos puros (ex.: freight-quote-for-gifts) o importam e rodam no vitest.
-  const env = (globalThis as { Deno?: { env?: { get(chave: string): string | undefined } } }).Deno?.env;
-  return (env?.get("ALLOWED_ORIGINS") || "")
+  // `Deno.env.get("ALLOWED_ORIGINS")` como literal, fora do alcance do `Deno?`:
+  // é o padrão que `scripts/ops/set-missing-secrets.unit.mjs` e o inventário de
+  // edges (`scripts/inventario/gerar-repo.mjs`) varrem para saber que secret a
+  // função lê. Fora do `?.` ele também roda no vitest, onde `Deno` não existe.
+  const deno = (globalThis as { Deno?: { env?: { get(chave: string): string | undefined } } }).Deno;
+  return (deno?.env?.get("ALLOWED_ORIGINS") || "")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
