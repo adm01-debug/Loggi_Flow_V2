@@ -11,9 +11,7 @@ const { invokeMock, toastMock } = vi.hoisted(() => ({
   toastMock: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { functions: { invoke: invokeMock } },
-}));
+vi.mock("@/lib/edgeClient", () => ({ invokeEdge: invokeMock }));
 vi.mock("sonner", () => ({ toast: toastMock }));
 
 import BancoExterno from "./BancoExterno";
@@ -50,25 +48,23 @@ describe("Banco Externo: ponte com a edge function", () => {
   });
 
   it("envia o corpo no contrato que a function exige", async () => {
-    invokeMock.mockResolvedValue({ data: { data: [] }, error: null });
+    invokeMock.mockResolvedValue({ data: [] });
     renderizar();
     consultar("pedidos");
 
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
     expect(invokeMock).toHaveBeenCalledWith("external-db-bridge", {
-      body: {
-        action: "select",
-        table: "pedidos",
-        selectColumns: "*",
-        limit: 50,
-        filters: [],
-        countMode: "exact",
-      },
+      action: "select",
+      table: "pedidos",
+      selectColumns: "*",
+      limit: 50,
+      filters: [],
+      countMode: "exact",
     });
   });
 
   it("monta o filtro como array de coluna, operador e valor", async () => {
-    invokeMock.mockResolvedValue({ data: { data: [] }, error: null });
+    invokeMock.mockResolvedValue({ data: [] });
     renderizar();
     fireEvent.change(screen.getByLabelText(/filtro: coluna/i), {
       target: { value: "status" },
@@ -84,19 +80,16 @@ describe("Banco Externo: ponte com a edge function", () => {
     consultar("pedidos");
 
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
-    expect(invokeMock.mock.calls[0][1].body.filters).toEqual([
+    expect(invokeMock.mock.calls[0][1].filters).toEqual([
       { column: "status", operator: "eq", value: "pago" },
     ]);
   });
 
   it("mostra as linhas devolvidas", async () => {
     invokeMock.mockResolvedValue({
-      data: {
-        data: [{ id: 1, status: "pago" }],
-        count: 1,
-        duration_ms: 12,
-      },
-      error: null,
+      data: [{ id: 1, status: "pago" }],
+      count: 1,
+      duration_ms: 12,
     });
     renderizar();
     consultar("pedidos");
@@ -106,7 +99,7 @@ describe("Banco Externo: ponte com a edge function", () => {
   });
 
   it("avisa quando a consulta volta sem registros", async () => {
-    invokeMock.mockResolvedValue({ data: { data: [] }, error: null });
+    invokeMock.mockResolvedValue({ data: [] });
     renderizar();
     consultar("pedidos");
 
@@ -129,7 +122,7 @@ describe("Banco Externo: ponte com a edge function", () => {
         },
       },
     );
-    invokeMock.mockResolvedValue({ data: null, error: erro });
+    invokeMock.mockRejectedValue(erro);
     renderizar();
     consultar("pedidos");
 
