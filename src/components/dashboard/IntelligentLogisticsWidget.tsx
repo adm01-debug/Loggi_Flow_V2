@@ -19,7 +19,7 @@ import {
   Cpu,
   Radio,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useLogisticsIntelligence } from "@/hooks/logistics/useLogisticsIntelligence";
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { cn } from "@/lib/utils";
@@ -160,14 +160,14 @@ export function IntelligentLogisticsWidget() {
                   <span>100%</span>
                 </div>
                 <div className="h-4 w-full bg-black/40 rounded-full border border-white/10 p-[2px] relative overflow-hidden">
-                  <motion.div
+                  <m.div
                     initial={{ width: 0 }}
                     animate={{ width: `${nexusScore}%` }}
                     transition={{ duration: 1.5, ease: "circOut" }}
                     className="h-full rounded-full bg-gradient-to-r from-primary/40 via-primary to-primary/60 relative"
                   >
                     <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.2)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.2)_50%,rgba(255,255,255,0.2)_75%,transparent_75%,transparent)] bg-[length:20px_20px] animate-[pulse_2s_linear_infinite]" />
-                  </motion.div>
+                  </m.div>
                 </div>
               </div>
             </div>
@@ -192,7 +192,7 @@ export function IntelligentLogisticsWidget() {
                 {optimizations.map((opt, i) => {
                   const Icon = iconMap[opt.icon] || Zap;
                   return (
-                    <motion.div
+                    <m.div
                       key={opt.id}
                       initial={{ opacity: 0, x: -30 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -249,7 +249,7 @@ export function IntelligentLogisticsWidget() {
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </m.div>
                   );
                 })}
               </AnimatePresence>

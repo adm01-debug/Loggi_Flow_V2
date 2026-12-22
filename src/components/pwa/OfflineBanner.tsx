@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useOnlineStatus } from "@/hooks/common/useOnlineStatus";
 import { useFilaPendencias } from "@/hooks/common/useFilaPendencias";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 /**
  * Etapa 123 do plano de UX: antes o aviso so dizia "algumas funcionalidades
@@ -26,7 +26,7 @@ export function OfflineBanner() {
       : `${total} operações aguardando conexão.`;
 
   return (
-    <motion.div
+    <m.div
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       className="fixed top-0 left-0 right-0 z-50 bg-warning text-warning-foreground"
@@ -59,7 +59,7 @@ export function OfflineBanner() {
           </Button>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -70,13 +70,13 @@ export function OfflineIndicator() {
   if (isOnline) return null;
 
   return (
-    <motion.div
+    <m.div
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
       className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-warning/20 text-warning text-xs font-medium"
     >
       <CloudOff className="w-3 h-3" />
       <span>Offline</span>
-    </motion.div>
+    </m.div>
   );
 }

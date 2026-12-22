@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { CheckCircle2, Clock, Package, Truck, AlertCircle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -88,7 +88,7 @@ export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps)
       <div className="absolute left-[15px] top-4 bottom-4 w-px bg-border z-0" />
 
       {logs.map((log, index) => (
-        <motion.div
+        <m.div
           key={log.id}
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
@@ -122,7 +122,7 @@ export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps)
               </div>
             )}
           </div>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

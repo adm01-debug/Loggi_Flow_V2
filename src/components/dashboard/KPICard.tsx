@@ -1,7 +1,7 @@
 import * as React from "react";
 import { LucideIcon, Cpu, Activity, Zap, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion, animate, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { m, animate, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { useEffect, useState, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 
@@ -62,7 +62,7 @@ function TacticalSparkline({ data, color }: { data: number[]; color: string }) {
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
-        <motion.path
+        <m.path
           initial={{ pathLength: 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
           transition={{ duration: 2, ease: "circOut" }}
@@ -70,7 +70,7 @@ function TacticalSparkline({ data, color }: { data: number[]; color: string }) {
           fill={`url(#spark-grad-${color})`}
           className="pointer-events-none"
         />
-        <motion.polyline
+        <m.polyline
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
           transition={{ duration: 2, ease: "circOut" }}
@@ -81,7 +81,7 @@ function TacticalSparkline({ data, color }: { data: number[]; color: string }) {
           strokeLinejoin="round"
           points={points}
         />
-        <motion.circle
+        <m.circle
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 1.5, type: "spring", stiffness: 100 }}
@@ -178,7 +178,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
     }
 
     return (
-      <motion.div
+      <m.div
         ref={ref}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
@@ -194,7 +194,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
         )}
       >
         {/* Dynamic Spotlight Glow */}
-        <motion.div
+        <m.div
           className="pointer-events-none absolute -inset-px rounded-[1.5rem] sm:rounded-[2.5rem] opacity-0 transition duration-500 group-hover:opacity-100"
           style={{
             background: useTransform(
@@ -215,7 +215,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
 
         <div className="relative z-10 flex flex-col h-full">
           <div className="flex items-start justify-between mb-10">
-            <motion.div 
+            <m.div 
               whileHover={{ rotate: 360, scale: 1.1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className={cn(
@@ -224,7 +224,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
               )}
             >
               <Icon className="w-6 h-6 sm:w-8 sm:h-8 animate-pulse" />
-            </motion.div>
+            </m.div>
             
             <div className="flex flex-col items-end gap-4">
               {sparklineData && (
@@ -243,7 +243,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                 else if (trend === 'down') TrendIcon = <Activity className="w-3 h-3 rotate-180" />;
                 else TrendIcon = <Zap className="w-3 h-3" />;
                 return (
-                  <motion.div
+                  <m.div
                     initial={{ x: 20, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     className={cn(
@@ -253,7 +253,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                   >
                     {TrendIcon}
                     <span>{trendValue || `${changePercent}%`} Delta</span>
-                  </motion.div>
+                  </m.div>
                 );
               })()}
             </div>
@@ -266,11 +266,11 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
             </div>
             
             <div className="flex items-baseline gap-3">
-              <motion.span 
+              <m.span 
                 className="text-4xl sm:text-6xl font-display font-black tracking-tighter tabular-nums bg-gradient-to-br from-white via-white to-white/40 bg-clip-text text-transparent italic"
               >
                 {typeof value === 'string' && (value.includes('R$') || value.includes('%')) ? value : animatedValue}
-              </motion.span>
+              </m.span>
               {status !== 'neutral' && (() => {
                 const statusPulseClass = {
                   success: 'text-success bg-success',
@@ -310,7 +310,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                 </Badge>
               </div>
               <div className="h-3 bg-white/5 rounded-full overflow-hidden p-[2px] border-2 border-white/10 relative shadow-inner">
-                <motion.div
+                <m.div
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercent}%` }}
                   transition={{ duration: 2.5, ease: "circOut" }}
@@ -320,13 +320,13 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                   )}
                 >
                   <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.3)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.3)_50%,rgba(255,255,255,0.3)_75%,transparent_75%,transparent)] bg-[length:20px_20px] animate-[pulse_2s_linear_infinite]" />
-                </motion.div>
+                </m.div>
               </div>
             </div>
           )}
 
           {performanceMode && (
-            <motion.div 
+            <m.div 
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               className="mt-6 p-4 rounded-2xl bg-primary/10 border border-primary/20 backdrop-blur-md"
@@ -339,13 +339,13 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </div>
         
         {/* Corner Decoration */}
         <div className="absolute -bottom-1 -right-1 w-12 h-12 border-r-2 border-b-2 border-primary/20 rounded-br-[2.5rem]" />
-      </motion.div>
+      </m.div>
     );
   }
 );

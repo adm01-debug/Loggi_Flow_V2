@@ -1,4 +1,4 @@
-import { motion, AnimatePresence, Variants } from "framer-motion";
+import { m, AnimatePresence, Variants } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { ReactNode, useMemo } from "react";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
@@ -77,7 +77,7 @@ export function PageTransition({
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      <motion.div
+      <m.div
         key={location.pathname}
         initial="initial"
         animate="animate"
@@ -91,7 +91,7 @@ export function PageTransition({
         className="w-full h-full"
       >
         {children}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }
@@ -108,7 +108,7 @@ export function RouteTransition({ children }: { children: ReactNode }) {
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      <motion.div
+      <m.div
         key={location.pathname}
         initial="initial"
         animate="animate"
@@ -120,7 +120,7 @@ export function RouteTransition({ children }: { children: ReactNode }) {
         className="w-full h-full"
       >
         {children}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }
@@ -130,13 +130,13 @@ export function AnimatedPage({ children }: { children: ReactNode }) {
   // Etapa 119: com menos movimento, so o desvanecer (sem deslocamento).
   const { motionEnabled } = useReducedMotion();
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: motionEnabled ? 10 : 0 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: motionEnabled ? 0.3 : 0.12, ease: "easeOut" }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -152,7 +152,7 @@ export function StaggeredContent({
   // movimento, todos aparecem juntos.
   const { motionEnabled } = useReducedMotion();
   return (
-    <motion.div
+    <m.div
       className={className}
       initial="hidden"
       animate="visible"
@@ -167,7 +167,7 @@ export function StaggeredContent({
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -180,7 +180,7 @@ export function StaggeredItem({
 }) {
   const { motionEnabled } = useReducedMotion();
   return (
-    <motion.div
+    <m.div
       className={className}
       variants={{
         hidden: { opacity: 0, y: motionEnabled ? 20 : 0 },
@@ -194,6 +194,6 @@ export function StaggeredItem({
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { typeConfig } from "./ConfirmProvider";
 
@@ -58,7 +58,7 @@ export function ConfirmDialog({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
         >
@@ -94,7 +94,7 @@ export function ConfirmDialog({
               {confirmText}
             </AlertDialogAction>
           </AlertDialogFooter>
-        </motion.div>
+        </m.div>
       </AlertDialogContent>
     </AlertDialog>
   );

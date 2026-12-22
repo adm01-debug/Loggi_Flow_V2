@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Truck,
   Package,
@@ -135,7 +135,7 @@ const trustBadges = [
 export function AnimatedBackground() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      <motion.div
+      <m.div
         className="absolute w-[800px] h-[800px] rounded-full opacity-30 blur-[120px]"
         style={{
           background:
@@ -146,7 +146,7 @@ export function AnimatedBackground() {
         animate={{ scale: [1, 1.2, 1], x: [0, 40, 0], y: [0, -40, 0] }}
         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
       />
-      <motion.div
+      <m.div
         className="absolute w-[700px] h-[700px] rounded-full opacity-20 blur-[100px]"
         style={{
           background:
@@ -159,7 +159,7 @@ export function AnimatedBackground() {
       />
       {[...Array(12)].map((_, i) => (
         <Floating key={i} duration={3 + i * 0.4} distance={30 + i * 5}>
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.12 }}
             transition={{ delay: i * 0.1 }}
@@ -178,7 +178,7 @@ export function AnimatedBackground() {
             {i % 4 === 3 && (
               <Zap className="w-9 h-9 text-primary drop-shadow-[0_0_15px_rgba(var(--primary-rgb),0.5)]" />
             )}
-          </motion.div>
+          </m.div>
         </Floating>
       ))}
       <div
@@ -201,17 +201,17 @@ function TestimonialCard({
   isActive?: boolean;
 }) {
   return (
-    <motion.div
+    <m.div
       whileHover={{ scale: 1.02, y: -5 }}
       className={`bg-card/60 backdrop-blur-md border rounded-2xl p-6 transition-all duration-300 h-full ${isActive ? "border-primary/50 shadow-lg shadow-primary/10" : "border-border/50 hover:border-primary/30"}`}
     >
       <div className="flex items-start gap-4 mb-4">
-        <motion.div
+        <m.div
           whileHover={{ scale: 1.1, rotate: 5 }}
           className="w-12 h-12 rounded-full bg-gradient-to-br from-primary via-primary/80 to-primary/60 flex items-center justify-center text-primary-foreground font-bold text-sm shadow-lg"
         >
           {testimonial.avatar}
-        </motion.div>
+        </m.div>
         <div className="flex-1">
           <p className="font-semibold">{testimonial.name}</p>
           <p className="text-sm text-muted-foreground">{testimonial.role}</p>
@@ -225,17 +225,17 @@ function TestimonialCard({
       </p>
       <div className="flex gap-1">
         {[...Array(testimonial.rating)].map((_, i) => (
-          <motion.div
+          <m.div
             key={i}
             initial={{ scale: 0, rotate: -180 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ delay: i * 0.1, type: "spring" }}
           >
             <Star className="w-4 h-4 fill-warning text-warning" />
-          </motion.div>
+          </m.div>
         ))}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -246,7 +246,7 @@ function StatCard({ stat, index }: { stat: (typeof stats)[0]; index: number }) {
     return () => clearTimeout(timer);
   }, [index]);
   return (
-    <motion.div
+    <m.div
       className="text-center group"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -280,7 +280,7 @@ function StatCard({ stat, index }: { stat: (typeof stats)[0]; index: number }) {
       <p className="text-xs text-muted-foreground mt-1 group-hover:text-foreground transition-colors">
         {stat.label}
       </p>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -297,19 +297,19 @@ export function AuthHeroSection() {
 
   return (
     <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] flex-col justify-between p-8 xl:p-12 relative z-10">
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
         <div className="flex items-center gap-4 mb-4">
-          <motion.div
+          <m.div
             whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
             transition={{ duration: 0.5, type: "spring" }}
             className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-primary/40 flex items-center justify-center shadow-[0_10px_30px_rgba(var(--primary-rgb),0.5)] border border-white/20"
           >
             <Truck className="w-8 h-8 text-white animate-pulse" />
-          </motion.div>
+          </m.div>
           <div>
             <span className="font-display text-3xl font-black tracking-tighter uppercase italic">
               Loggi Flow
@@ -321,10 +321,10 @@ export function AuthHeroSection() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </m.div>
 
       <div className="flex-1 flex flex-col justify-center max-w-xl">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
@@ -341,7 +341,7 @@ export function AuthHeroSection() {
           </p>
           <div className="grid grid-cols-2 gap-4 pt-4">
             {features.map((feature, i) => (
-              <motion.div
+              <m.div
                 key={feature.title}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -358,12 +358,12 @@ export function AuthHeroSection() {
                     {feature.description}
                   </p>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </div>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
@@ -372,16 +372,16 @@ export function AuthHeroSection() {
           {stats.map((stat, i) => (
             <StatCard key={stat.label} stat={stat} index={i} />
           ))}
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.4 }}
           className="flex flex-wrap gap-2 pt-8"
         >
           {trustBadges.map((badge, i) => (
-            <motion.div
+            <m.div
               key={badge.name}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -391,12 +391,12 @@ export function AuthHeroSection() {
             >
               <badge.icon className="w-3.5 h-3.5 text-primary" />
               <span>{badge.name}</span>
-            </motion.div>
+            </m.div>
           ))}
-        </motion.div>
+        </m.div>
       </div>
 
-      <motion.div
+      <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2 }}
@@ -419,7 +419,7 @@ export function AuthHeroSection() {
         </div>
         <div className="relative overflow-hidden">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={currentTestimonial}
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
@@ -431,7 +431,7 @@ export function AuthHeroSection() {
                 testimonial={testimonials[currentTestimonial]}
                 isActive={true}
               />
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
         <div className="flex justify-center gap-2 pt-2">
@@ -461,7 +461,7 @@ export function AuthHeroSection() {
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

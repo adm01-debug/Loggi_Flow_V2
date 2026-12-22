@@ -8,7 +8,7 @@ import {
   Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 
 interface XPProgressBarProps {
@@ -27,7 +27,7 @@ export function XPProgressBar({
   const progress = nextLevelXP > 0 ? (currentXP / nextLevelXP) * 100 : 0;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
@@ -95,14 +95,14 @@ export function XPProgressBar({
             <span>100% Evolução</span>
           </div>
           <div className="h-6 w-full bg-black/60 rounded-full border-2 border-white/10 overflow-hidden p-[3px] relative shadow-inner">
-            <motion.div
+            <m.div
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 2, ease: "circOut" }}
               className="h-full rounded-full relative overflow-hidden bg-gradient-to-r from-primary/50 to-primary shadow-[0_0_30px_rgba(234,56,76,0.6)]"
             >
               <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.3)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.3)_50%,rgba(255,255,255,0.3)_75%,transparent_75%,transparent)] bg-[length:30px_30px] animate-[shimmer_2s_linear_infinite]" />
-            </motion.div>
+            </m.div>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4 bg-white/5 px-6 py-2.5 rounded-2xl border border-white/10 group-hover:border-primary/30 transition-all duration-500">
@@ -124,6 +124,6 @@ export function XPProgressBar({
           </div>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

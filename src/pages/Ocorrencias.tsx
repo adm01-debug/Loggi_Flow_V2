@@ -14,7 +14,7 @@ import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { enfileirar } from "@/lib/filaPendencias";
@@ -563,7 +563,7 @@ export default function Ocorrencias() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="p-6 rounded-[2.5rem] bg-gradient-to-br from-destructive/10 to-destructive/5 border border-destructive/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
@@ -585,9 +585,9 @@ export default function Ocorrencias() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-destructive/80">
             Total de Ocorrências
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.1 }}
@@ -610,9 +610,9 @@ export default function Ocorrencias() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500/80">
             Pendentes de Resolução
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2 }}
@@ -635,9 +635,9 @@ export default function Ocorrencias() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
             Ocorrências Sanadas
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
@@ -660,7 +660,7 @@ export default function Ocorrencias() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
             Novos Registros
           </p>
-        </motion.div>
+        </m.div>
       </div>
 
       <FilterBar

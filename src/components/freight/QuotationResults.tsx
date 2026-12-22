@@ -5,7 +5,7 @@ import { Clock, Star, Package, TrendingDown, Award } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/utils';
 import { type QuotationResult } from "@/hooks";
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from "framer-motion";
 import { formatCurrency } from "@/lib/formatters";
 
 interface QuotationResultsProps {
@@ -38,7 +38,7 @@ export function QuotationResults({ results, hasSearched, onSelect }: QuotationRe
     <div className="space-y-4">
       {/* Savings Banner */}
       {savings > 0 && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-success/20 to-success/5 border-2 border-success/30 shadow-lg shadow-success/10"
@@ -55,12 +55,12 @@ export function QuotationResults({ results, hasSearched, onSelect }: QuotationRe
             </div>
           </div>
           <Badge className="bg-success text-white px-4 py-1 rounded-full animate-pulse">Custo Reduzido</Badge>
-        </motion.div>
+        </m.div>
       )}
 
       <AnimatePresence>
         {results.map((r, i) => (
-          <motion.div
+          <m.div
             key={`${r.transportadora_id}-${i}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -93,7 +93,7 @@ export function QuotationResults({ results, hasSearched, onSelect }: QuotationRe
               <p className="text-2xl font-bold text-primary">{formatCurrency(r.valor_total)}</p>
             </div>
             <Button size="sm" onClick={() => onSelect?.(r)}>Selecionar</Button>
-          </motion.div>
+          </m.div>
         ))}
       </AnimatePresence>
     </div>

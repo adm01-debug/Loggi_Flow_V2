@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Medal, Crown, Award, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,7 @@ export function RankingPodium({ top3 }: RankingPodiumProps) {
   if (top3.length === 0) return null;
 
   return (
-    <motion.div
+    <m.div
       className="relative overflow-hidden rounded-2xl border bg-gradient-to-b from-background to-muted/20 p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -37,7 +37,7 @@ export function RankingPodium({ top3 }: RankingPodiumProps) {
           if (!user) return null;
           const Icon = podiumIcons[pos];
           return (
-            <motion.div
+            <m.div
               key={pos}
               className={cn("text-center", pos === 0 && "order-2", pos === 1 && "order-1", pos === 2 && "order-3")}
               initial={{ opacity: 0, y: 30 }}
@@ -67,10 +67,10 @@ export function RankingPodium({ top3 }: RankingPodiumProps) {
               <div className={cn("w-20 mx-auto mt-3 rounded-t-xl flex items-center justify-center text-white font-bold text-xl shadow-lg", podiumHeights[pos], podiumBg[pos])}>
                 {pos + 1}º
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
       </div>
-    </motion.div>
+    </m.div>
   );
 }

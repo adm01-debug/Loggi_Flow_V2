@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Wifi, WifiOff, Loader2, RefreshCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -78,7 +78,7 @@ export function RealtimeBadge({ isSyncing = false, className }: RealtimeBadgePro
       <div className="relative">
         <Icon className={cn("w-3 h-3", config.iconColor)} />
         {status === 'SUBSCRIBED' && pulse && (
-          <motion.div
+          <m.div
             initial={{ scale: 1, opacity: 0.5 }}
             animate={{ scale: 2.5, opacity: 0 }}
             transition={{ duration: 1, repeat: 1 }}
