@@ -45,8 +45,14 @@ test('virgula em escalar plano de fluxo divide (igual ao yaml/js-yaml)', () => {
   // `openapi.yaml` tinha `{ description: Leitura aceita (ou duplicada, por idempotencia) }`
   // e o `yaml`/`js-yaml` liam isso como DUAS chaves. O parser replica o
   // comportamento real de proposito; o arquivo foi corrigido com aspas.
-  const y = lerYaml("r: { description: Leitura aceita (ou duplicada, por idempotencia) }");
-  assert.deepEqual(Object.keys(y.r), ['description', 'por idempotencia)']);
+  assert.throws(
+    () => lerYaml("r: { description: Leitura aceita (ou duplicada, por idempotencia) }"),
+    /sem ':'/,
+    'sem aspas, o texto com virgula e lido como chave invalida (como no yaml/js-yaml)',
+  );
+  assert.deepEqual(lerYaml("r: { description: 'Leitura aceita (ou duplicada, por idempotencia)' }"), {
+    r: { description: 'Leitura aceita (ou duplicada, por idempotencia)' },
+  });
 });
 
 test('round-trip: ler -> emitir -> ler preserva a arvore do openapi real', () => {

@@ -142,8 +142,12 @@ export function lerYaml(texto) {
   let pos = 0;
   function blocoLiteral(indentPai, sinal) {
     const partes = [];
+    let anterior = linhas[pos - 1].n;
     while (pos < linhas.length && linhas[pos].ind > indentPai) {
-      partes.push(linhas[pos].raw.slice(indentPai + 2));
+      // Linhas em branco no meio do bloco fazem parte do texto (paragrafo).
+      for (let k = anterior + 1; k < linhas[pos].n; k++) partes.push('');
+      partes.push(linhas[pos].raw.slice(indentPai + 2).trimEnd());
+      anterior = linhas[pos].n;
       pos++;
     }
     return sinal === '>' ? partes.join(' ').trim() : partes.join('\n') + '\n';

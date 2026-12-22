@@ -520,7 +520,7 @@ paths:
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' }, '403': { description: 'Papel insuficiente' } }
   /push-send:
     post:
-      summary: Envio de notificação web-push (VAPID) para as inscrições de um usuário (ou todos com `topic: all`)
+      summary: 'Envio de notificação web-push (VAPID) para as inscrições de um usuário (ou todos com `topic: all`)'
       security: [{ ApiKey: [], BearerAuth: [] }]
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' }, '422': { $ref: '#/components/responses/UnprocessableEntity' } }
   /secure-store:
