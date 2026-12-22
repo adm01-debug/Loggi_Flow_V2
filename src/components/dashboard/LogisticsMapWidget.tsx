@@ -60,7 +60,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { PerformanceChart } from "./PerformanceChart";
 import { AnomalyList } from "../map/AnomalyList";
@@ -406,7 +406,7 @@ export function LogisticsMapWidget() {
         <CardContent className="p-4 flex-1 flex flex-col md:flex-row gap-4 relative overflow-hidden">
           <AnimatePresence>
             {showPerformance && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -510,11 +510,11 @@ export function LogisticsMapWidget() {
                     className="border-none bg-transparent p-0 shadow-none rounded-none"
                   />
                 </div>
-              </motion.div>
+              </m.div>
             )}
 
             {showLayers && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -615,7 +615,7 @@ export function LogisticsMapWidget() {
                     </button>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 

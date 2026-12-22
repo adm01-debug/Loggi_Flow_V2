@@ -1,6 +1,6 @@
 import { LucideIcon, SearchX, Database, Truck, Bell, Users, AlertCircle, Inbox, Calendar, Plus, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export type EmptyStateVariant = "search" | "data" | "delivery" | "notifications" | "users" | "error" | "inbox" | "calendar" | "default" | "location";
@@ -62,7 +62,7 @@ export function EmptyState({
   };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       className={cn(
@@ -98,6 +98,6 @@ export function EmptyState({
           {action.label}
         </Button>
       )}
-    </motion.div>
+    </m.div>
   );
 }

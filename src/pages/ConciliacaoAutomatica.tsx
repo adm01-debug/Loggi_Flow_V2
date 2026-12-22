@@ -19,7 +19,7 @@ import {
   Package,
   Eye,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -319,7 +319,7 @@ export default function ConciliacaoAutomatica() {
       {/* KPIs */}
       {showResults && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
@@ -345,9 +345,9 @@ export default function ConciliacaoAutomatica() {
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -373,9 +373,9 @@ export default function ConciliacaoAutomatica() {
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
@@ -401,9 +401,9 @@ export default function ConciliacaoAutomatica() {
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
@@ -429,7 +429,7 @@ export default function ConciliacaoAutomatica() {
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         </div>
       )}
 

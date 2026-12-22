@@ -56,7 +56,7 @@ import {
   type FeatureFlagRow,
 } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { CotacaoSearchForm } from "./cotacao-multicanal/CotacaoSearchForm";
 import { CotacaoCarrierList } from "./cotacao-multicanal/CotacaoCarrierList";
 import { CotacaoResultsTable } from "./cotacao-multicanal/CotacaoResultsTable";
@@ -1494,7 +1494,7 @@ export default function CotacaoMultiCanal() {
       {/* Nexus Blast Control */}
       <AnimatePresence>
         {carriers.length > 0 && !isBlasting && currentStep === 1 && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
@@ -1515,7 +1515,7 @@ export default function CotacaoMultiCanal() {
                 transportadoras mapeadas para este trecho.
               </AlertDescription>
             </Alert>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -1770,7 +1770,7 @@ export default function CotacaoMultiCanal() {
         <div className="lg:col-span-2 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {savings > 0 && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 className="flex items-center gap-3 p-3 rounded-lg bg-success/10 border border-success/20"
@@ -1782,10 +1782,10 @@ export default function CotacaoMultiCanal() {
                     {formatCurrency(savings)}
                   </p>
                 </div>
-              </motion.div>
+              </m.div>
             )}
             {melhorCotacao && negociacaoIaAtiva && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
               >
@@ -1809,14 +1809,14 @@ export default function CotacaoMultiCanal() {
                   }}
                   onAccept={() => handleEscolherCotacao(melhorCotacao.id)}
                 />
-              </motion.div>
+              </m.div>
             )}
           </div>
 
           {/* Smart Recommendations */}
           <AnimatePresence>
             {respondidas.length > 0 && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="grid grid-cols-1 md:grid-cols-3 gap-4"
@@ -1899,7 +1899,7 @@ export default function CotacaoMultiCanal() {
                     </CardContent>
                   </Card>
                 )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
@@ -1943,7 +1943,7 @@ export default function CotacaoMultiCanal() {
             )}
 
             {hasSearched && erroBusca === null && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-6"
@@ -2042,7 +2042,7 @@ export default function CotacaoMultiCanal() {
                     </CardContent>
                   </Card>
                 )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>

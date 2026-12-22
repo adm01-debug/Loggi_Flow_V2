@@ -12,7 +12,7 @@ import {
   Loader2,
   PackageCheck,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useGlobalHealthScore } from "@/features/db-observability/hooks/useGlobalHealthScore";
 import { useRemediationMttr } from "@/features/db-observability/hooks/useRemediationMttr";
 import { useRemediationSuggestions } from "@/features/db-observability/hooks/useRemediationSuggestions";
@@ -40,7 +40,7 @@ const DORAIndicator = ({
   };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="p-4 rounded-xl border border-white/5 bg-white/5 space-y-3"
@@ -66,7 +66,7 @@ const DORAIndicator = ({
           )}
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 

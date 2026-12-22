@@ -7,7 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { QRScannerModal } from "@/components/scanner/QRScannerModal";
 import { toast } from "sonner";
@@ -94,7 +94,7 @@ export const MobileQuickActions = () => {
       <AnimatePresence>
         {isOpen && (
           <>
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -107,7 +107,7 @@ export const MobileQuickActions = () => {
             />
             <div className="flex flex-col-reverse items-end gap-4 mb-5">
               {actions.map((action, i) => (
-                <motion.div
+                <m.div
                   key={i}
                   initial={{ opacity: 0, scale: 0.5, x: 20, y: 20 }}
                   animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
@@ -142,14 +142,14 @@ export const MobileQuickActions = () => {
                       {action.label}
                     </span>
                   </Button>
-                </motion.div>
+                </m.div>
               ))}
             </div>
           </>
         )}
       </AnimatePresence>
 
-      <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.9 }}>
+      <m.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.9 }}>
         <Button
           size="icon"
           className={cn(
@@ -168,18 +168,18 @@ export const MobileQuickActions = () => {
             ) : (
               <>
                 <Plus className="w-9 h-9" />
-                <motion.div
+                <m.div
                   animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
                   transition={{ repeat: Infinity, duration: 2 }}
                   className="absolute -top-3 -right-3 bg-xp text-white p-1 rounded-full border-2 border-background shadow-lg"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                </motion.div>
+                </m.div>
               </>
             )}
           </div>
         </Button>
-      </motion.div>
+      </m.div>
 
       <QRScannerModal
         open={isScannerOpen}

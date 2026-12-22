@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useMemo } from "react";
 import { formatCurrency } from "@/lib/formatters";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Package,
   Truck,
@@ -246,7 +246,7 @@ export function FavoriteMetricsBar() {
             <div className="flex items-center gap-3">
               <AnimatePresence>
                 {isEditMode && (
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
@@ -350,7 +350,7 @@ export function FavoriteMetricsBar() {
                         </div>
                       </PopoverContent>
                     </Popover>
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
 
@@ -400,7 +400,7 @@ export function FavoriteMetricsBar() {
                 };
 
                 return (
-                  <motion.div
+                  <m.div
                     key={metric.id}
                     layout
                     initial={{ opacity: 0, scale: 0.8, y: 20 }}
@@ -489,7 +489,7 @@ export function FavoriteMetricsBar() {
 
                           {/* Detail Bar */}
                           <div className="mt-4 h-[2px] w-full bg-white/5 rounded-full overflow-hidden">
-                            <motion.div
+                            <m.div
                               initial={{ width: 0 }}
                               animate={{ width: "100%" }}
                               transition={{ duration: 1.5, delay: idx * 0.1 }}
@@ -511,7 +511,7 @@ export function FavoriteMetricsBar() {
                         </div>
                       </TooltipContent>
                     </Tooltip>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </AnimatePresence>
@@ -519,7 +519,7 @@ export function FavoriteMetricsBar() {
             {isEditMode && favorites.length < 12 && (
               <Popover>
                 <PopoverTrigger asChild>
-                  <motion.button
+                  <m.button
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     whileHover={{ scale: 1.05 }}
@@ -531,7 +531,7 @@ export function FavoriteMetricsBar() {
                     <span className="text-[10px] font-black uppercase tracking-widest text-primary/60 group-hover/add:text-primary transition-colors">
                       Fixar Métrica
                     </span>
-                  </motion.button>
+                  </m.button>
                 </PopoverTrigger>
                 <PopoverContent
                   className="w-80 bg-black/95 border-primary/20 backdrop-blur-2xl p-6 rounded-3xl shadow-2xl"

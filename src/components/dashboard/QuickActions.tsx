@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { m, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 const actions = [
   {
@@ -104,7 +104,7 @@ const ActionButton = ({
   }
 
   return (
-    <motion.button
+    <m.button
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -124,7 +124,7 @@ const ActionButton = ({
       )}
     >
       {/* Dynamic Spotlight */}
-      <motion.div
+      <m.div
         className="absolute inset-0 z-0 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-500 pointer-events-none"
         style={{
           background: useTransform(
@@ -199,7 +199,7 @@ const ActionButton = ({
       <div className="absolute top-0 right-0 p-4 opacity-10 group-hover/btn:opacity-30 transition-opacity">
         <MousePointer2 className="w-4 h-4 text-white rotate-12" />
       </div>
-    </motion.button>
+    </m.button>
   );
 };
 

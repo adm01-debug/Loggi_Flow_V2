@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Info, ArrowRight, ShieldAlert, X, Activity } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export function AnomalyList({
   onAction,
 }: AnomalyListProps) {
   return (
-    <motion.div
+    <m.div
       initial={{ x: "100%" }}
       animate={{ x: 0 }}
       exit={{ x: "100%" }}
@@ -58,7 +58,7 @@ export function AnomalyList({
       <ScrollArea className="flex-1 p-6">
         <div className="space-y-6">
           {anomalies.map((anomaly, idx) => (
-            <motion.div
+            <m.div
               key={anomaly.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -165,7 +165,7 @@ export function AnomalyList({
                   <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
                 </Button>
               </div>
-            </motion.div>
+            </m.div>
           ))}
 
           {anomalies.length === 0 && (
@@ -183,6 +183,6 @@ export function AnomalyList({
           )}
         </div>
       </ScrollArea>
-    </motion.div>
+    </m.div>
   );
 }

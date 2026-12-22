@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Trophy, Star, X, Coins } from "lucide-react";
 import { useAchievementNotifications } from "@/hooks/gamification/useAchievementNotifications";
 import { LazyConfetti } from "@/components/common/LazyConfetti";
@@ -67,7 +67,7 @@ export function AchievementNotificationContainer() {
           const config = rarityConfig[notification.rarity];
 
           return (
-            <motion.div
+            <m.div
               key={notification.timestamp}
               initial={{ opacity: 0, x: 100, scale: 0.8 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -81,7 +81,7 @@ export function AchievementNotificationContainer() {
                 {/* Animated background particles */}
                 <div className="absolute inset-0 overflow-hidden">
                   {[...Array(6)].map((_, i) => (
-                    <motion.div
+                    <m.div
                       key={i}
                       className="absolute w-1 h-1 rounded-full bg-xp/60"
                       initial={{
@@ -107,12 +107,12 @@ export function AchievementNotificationContainer() {
                   {/* Header */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <motion.div
+                      <m.div
                         animate={{ rotate: [0, 10, -10, 0] }}
                         transition={{ duration: 0.5, repeat: 3 }}
                       >
                         <Trophy className="w-5 h-5 text-xp" />
-                      </motion.div>
+                      </m.div>
                       <span className="text-xs font-semibold text-xp uppercase tracking-wider">
                         Conquista Desbloqueada!
                       </span>
@@ -127,14 +127,14 @@ export function AchievementNotificationContainer() {
 
                   {/* Achievement Info */}
                   <div className="flex items-center gap-3">
-                    <motion.div
+                    <m.div
                       className="w-12 h-12 rounded-lg bg-card/50 flex items-center justify-center text-2xl"
                       initial={{ scale: 0 }}
                       animate={{ scale: [0, 1.2, 1] }}
                       transition={{ duration: 0.5, delay: 0.2 }}
                     >
                       {notification.icon}
-                    </motion.div>
+                    </m.div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-bold text-foreground truncate">
                         {notification.name}
@@ -146,7 +146,7 @@ export function AchievementNotificationContainer() {
                   </div>
 
                   {/* Rewards */}
-                  <motion.div
+                  <m.div
                     className="flex items-center gap-4 mt-3 pt-3 border-t border-border/50"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -170,18 +170,18 @@ export function AchievementNotificationContainer() {
                         label={config.label}
                       />
                     </div>
-                  </motion.div>
+                  </m.div>
                 </div>
 
                 {/* Progress bar animation */}
-                <motion.div
+                <m.div
                   className="h-1 bg-xp/50"
                   initial={{ width: "100%" }}
                   animate={{ width: "0%" }}
                   transition={{ duration: 5, ease: "linear" }}
                 />
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
       </AnimatePresence>

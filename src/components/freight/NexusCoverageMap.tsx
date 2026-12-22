@@ -13,7 +13,7 @@ import {
   Loader2,
   AlertTriangle,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
@@ -207,7 +207,7 @@ export function NexusCoverageMap() {
         <div className="bg-muted/30 rounded-lg p-4 border relative overflow-hidden">
           <AnimatePresence mode="wait">
             {selected ? (
-              <motion.div
+              <m.div
                 key={selected.estado}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -237,7 +237,7 @@ export function NexusCoverageMap() {
                     transportadoras={selected.transportadoras}
                   />
                 </div>
-              </motion.div>
+              </m.div>
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-center space-y-4 py-12">
                 <MapIcon className="w-12 h-12 text-muted/50" />

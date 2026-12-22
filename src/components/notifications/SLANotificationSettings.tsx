@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Bell,
   BellOff,
@@ -71,7 +71,7 @@ export function SLANotificationSettings() {
           {config.enabled &&
             permission === "granted" &&
             config.criticalAlerts && (
-              <motion.span
+              <m.span
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
                 className="absolute top-1 right-1 w-2 h-2 rounded-full bg-success"
@@ -148,7 +148,7 @@ export function SLANotificationSettings() {
 
             <AnimatePresence>
               {config.enabled && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
@@ -223,7 +223,7 @@ export function SLANotificationSettings() {
                       }
                     />
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
