@@ -382,7 +382,7 @@ export default function Index() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     {greeting}! Operação em escala.
                   </span>
                 </div>

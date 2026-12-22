@@ -86,7 +86,7 @@ export function PedidoDeColeta({ coleta }: PedidoDeColetaProps) {
   return (
     <div className="rounded-2xl border-2 border-primary/20 bg-primary/5 p-4 space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
-        <p className="text-sm font-black uppercase tracking-widest text-[11px]">
+        <p className="text-sm font-black uppercase tracking-widest text-xs">
           Pedido de coleta
         </p>
         {alerta.alerta && (

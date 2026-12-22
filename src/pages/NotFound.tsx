@@ -71,7 +71,7 @@ const NotFound = () => {
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           <m.span
-            className="text-[120px] sm:text-[180px] md:text-[240px] font-bold leading-none bg-gradient-to-br from-primary via-primary/70 to-primary/40 bg-clip-text text-transparent select-none"
+            className="text-xs sm:text-xs md:text-xs font-bold leading-none bg-gradient-to-br from-primary via-primary/70 to-primary/40 bg-clip-text text-transparent select-none"
             animate={{ 
               backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
             }}

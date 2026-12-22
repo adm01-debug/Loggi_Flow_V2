@@ -30,7 +30,7 @@ export function Metric({
   else color = "text-muted-foreground";
   return (
     <div className="rounded border bg-muted/20 p-2">
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
       <p className={cn("font-semibold tabular-nums", color)}>
@@ -51,15 +51,15 @@ export function CatList({
 }) {
   return (
     <div className="rounded border bg-muted/10 p-2">
-      <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+      <p className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">
         {title}
       </p>
       {items.length === 0 ? (
-        <p className="text-[11px] text-muted-foreground">—</p>
+        <p className="text-xs text-muted-foreground">—</p>
       ) : (
         <div className="flex flex-wrap gap-1">
           {items.map((c) => (
-            <Badge key={c} variant="outline" className="text-[10px]">
+            <Badge key={c} variant="outline" className="text-xs">
               {ROOT_CAUSE_LABELS[c]}
             </Badge>
           ))}

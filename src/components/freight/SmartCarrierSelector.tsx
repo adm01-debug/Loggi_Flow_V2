@@ -343,7 +343,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                           {rec.fonte === "tabela" && (
                             <Badge
                               variant="outline"
-                              className="text-[11px] font-normal"
+                              className="text-xs font-normal"
                               title="Preco de tabela: a cotacao real desta transportadora nao respondeu"
                             >
                               tabela
@@ -379,7 +379,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                               {rec.prazoRealMedio != null &&
                                 rec.prazoRealMedio !== rec.prazoDias && (
                                   <p
-                                    className={`text-[11px] ${
+                                    className={`text-xs ${
                                       rec.prazoRealMedio > rec.prazoDias
                                         ? "text-destructive"
                                         : "text-success"

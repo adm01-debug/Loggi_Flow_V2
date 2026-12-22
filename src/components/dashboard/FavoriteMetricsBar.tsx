@@ -187,7 +187,7 @@ export function FavoriteMetricsBar() {
               <h3 className="text-xl font-black italic uppercase tracking-widest text-white">
                 Nenhum Registro Fixado
               </h3>
-              <p className="text-sm text-white/40 font-bold uppercase tracking-[0.2em] max-w-xs mx-auto leading-relaxed">
+              <p className="text-sm text-muted-foreground font-bold uppercase tracking-[0.2em] max-w-xs mx-auto leading-relaxed">
                 Configure seu painel de comando fixando as métricas críticas de
                 sua operação.
               </p>
@@ -230,14 +230,14 @@ export function FavoriteMetricsBar() {
                 </span>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-success animate-ping" />
-                  <p className="text-[9px] font-black text-white/30 uppercase tracking-[0.4em]">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                     Grid_Telemetry_Active
                   </p>
                 </div>
               </div>
               <Badge
                 variant="outline"
-                className="text-[10px] font-black bg-white/5 text-primary border-primary/30 px-3 rounded-lg h-6"
+                className="text-xs font-black bg-white/5 text-primary border-primary/30 px-3 rounded-lg h-6"
               >
                 {favorites.length} ATIVAS
               </Badge>
@@ -260,7 +260,7 @@ export function FavoriteMetricsBar() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-10 px-6 text-[11px] font-black uppercase tracking-widest bg-primary/10 border-primary/30 text-primary hover:bg-primary hover:text-white rounded-xl transition-all shadow-lg"
+                          className="h-10 px-6 text-xs font-black uppercase tracking-widest bg-primary/10 border-primary/30 text-primary hover:bg-primary hover:text-white rounded-xl transition-all shadow-lg"
                         >
                           <Plus className="h-4 w-4 mr-2" />
                           INJETAR DADO
@@ -277,7 +277,7 @@ export function FavoriteMetricsBar() {
                             </h4>
                             <Badge
                               variant="outline"
-                              className="text-[9px] font-black border-primary/30 text-primary"
+                              className="text-xs font-black border-primary/30 text-primary"
                             >
                               SELECT_CORE
                             </Badge>
@@ -285,7 +285,7 @@ export function FavoriteMetricsBar() {
                           {Object.entries(metricsByCategory).map(
                             ([category, metrics]) => (
                               <div key={category} className="space-y-3">
-                                <div className="text-[10px] font-black text-white/30 uppercase tracking-[0.3em] px-1">
+                                <div className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em] px-1">
                                   {categoryLabels[category] || category}
                                 </div>
                                 <div className="grid gap-2">
@@ -341,7 +341,7 @@ export function FavoriteMetricsBar() {
                           )}
                           <Button
                             variant="ghost"
-                            className="w-full h-10 text-[10px] font-black text-white/40 hover:text-white"
+                            className="w-full h-10 text-xs font-black text-muted-foreground hover:text-white"
                             onClick={resetFavorites}
                           >
                             <RotateCcw className="h-3 w-3 mr-2" /> RESETAR
@@ -358,7 +358,7 @@ export function FavoriteMetricsBar() {
                 variant={isEditMode ? "default" : "ghost"}
                 size="sm"
                 className={cn(
-                  "h-10 px-6 text-[11px] font-black uppercase tracking-widest rounded-xl transition-all duration-500",
+                  "h-10 px-6 text-xs font-black uppercase tracking-widest rounded-xl transition-all duration-500",
                   isEditMode
                     ? "bg-primary text-white shadow-[0_0_20px_rgba(234,56,76,0.5)] scale-105 border-b-[4px] border-black/40"
                     : "bg-white/5 text-white/60 hover:text-primary hover:bg-primary/10 border border-white/5",
@@ -451,10 +451,10 @@ export function FavoriteMetricsBar() {
                               )}
                             </div>
                             <div className="flex flex-col min-w-0">
-                              <span className="text-[10px] font-black uppercase tracking-widest text-white/40 group-hover/metric:text-primary transition-colors truncate">
+                              <span className="text-xs font-black uppercase tracking-widest text-muted-foreground group-hover/metric:text-primary transition-colors truncate">
                                 {metric.label}
                               </span>
-                              <span className="text-[7px] font-black text-white/20 uppercase tracking-[0.2em] group-hover/metric:text-white/40 transition-colors">
+                              <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em] group-hover/metric:text-muted-foreground transition-colors">
                                 Sensor_Active
                               </span>
                             </div>
@@ -467,7 +467,7 @@ export function FavoriteMetricsBar() {
                             {data.change !== undefined && (
                               <div
                                 className={cn(
-                                  "flex items-center text-[10px] font-black tracking-widest px-2 py-0.5 rounded-full bg-black/40 border border-white/5",
+                                  "flex items-center text-xs font-black tracking-widest px-2 py-0.5 rounded-full bg-black/40 border border-white/5",
                                   data.changeType === ("positive" as string) &&
                                     "text-success border-success/30",
                                   data.changeType === ("negative" as string) &&
@@ -503,7 +503,7 @@ export function FavoriteMetricsBar() {
                       </TooltipTrigger>
                       <TooltipContent
                         side="top"
-                        className="bg-black/95 border-primary/30 backdrop-blur-xl px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest"
+                        className="bg-black/95 border-primary/30 backdrop-blur-xl px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest"
                       >
                         <div className="flex items-center gap-2">
                           <Cpu className="w-3 h-3 text-primary" />
@@ -528,7 +528,7 @@ export function FavoriteMetricsBar() {
                     <div className="p-3 rounded-full bg-black border border-primary/20 group-hover/add:border-primary/40 transition-colors shadow-lg">
                       <Plus className="h-6 w-6 text-primary" />
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-primary/60 group-hover/add:text-primary transition-colors">
+                    <span className="text-xs font-black uppercase tracking-widest text-primary/60 group-hover/add:text-primary transition-colors">
                       Fixar Métrica
                     </span>
                   </m.button>

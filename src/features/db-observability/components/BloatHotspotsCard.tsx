@@ -86,11 +86,11 @@ export function BloatHotspotsCard() {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <Badge variant={severityVariant[row.severity]} className="uppercase text-[10px]">
+                    <Badge variant={severityVariant[row.severity]} className="uppercase text-xs">
                       {row.severity}
                     </Badge>
                     <span className="truncate font-mono text-sm">{row.table_name}</span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       {row.dead_pct}% dead
                     </Badge>
                   </div>

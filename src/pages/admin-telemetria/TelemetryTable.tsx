@@ -31,13 +31,13 @@ function formatTime(iso: string) {
 function getSeverityBadge(severity: string) {
   switch (severity) {
     case "very_slow":
-      return <Badge className="bg-destructive/20 text-destructive border-destructive/30 text-[10px]">🔴 Muito Lenta</Badge>;
+      return <Badge className="bg-destructive/20 text-destructive border-destructive/30 text-xs">🔴 Muito Lenta</Badge>;
     case "slow":
-      return <Badge className="bg-warning/20 text-warning border-warning/30 text-[10px]">🟡 Lenta</Badge>;
+      return <Badge className="bg-warning/20 text-warning border-warning/30 text-xs">🟡 Lenta</Badge>;
     case "error":
-      return <Badge className="bg-destructive/20 text-destructive border-destructive/30 text-[10px]">❌ Erro</Badge>;
+      return <Badge className="bg-destructive/20 text-destructive border-destructive/30 text-xs">❌ Erro</Badge>;
     default:
-      return <Badge variant="secondary" className="text-[10px]">{severity}</Badge>;
+      return <Badge variant="secondary" className="text-xs">{severity}</Badge>;
   }
 }
 
@@ -76,7 +76,7 @@ export function TelemetryTable({ rows, isLoading }: TelemetryTableProps) {
             ariaLabel="Queries lentas registradas"
             columns={[
               { key: "quando", header: "Quando", priority: 2, mobileLabel: "Quando", className: "text-xs text-muted-foreground whitespace-nowrap font-mono", render: (row) => <>{formatTime(row.created_at)}</> },
-              { key: "operacao", header: "Operação", priority: 2, mobileLabel: "Operação", render: (row) => <Badge variant="outline" className="text-[10px] font-mono">{row.operation}</Badge> },
+              { key: "operacao", header: "Operação", priority: 2, mobileLabel: "Operação", render: (row) => <Badge variant="outline" className="text-xs font-mono">{row.operation}</Badge> },
               { key: "tabela", header: "Tabela/RPC", priority: 1, className: "font-mono text-xs font-medium", render: (row) => <>{row.rpc_name || row.table_name || "-"}</> },
               {
                 key: "duracao", header: "Duração", priority: 1, headClassName: "text-right", className: "text-right font-mono font-bold tabular-nums",

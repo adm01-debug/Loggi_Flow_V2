@@ -141,7 +141,7 @@ export function RTEUnidadesPanel() {
             className="rounded-xl border border-border/60 bg-card p-3 space-y-2"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-xs">
                 {unidade.codigo}
               </Badge>
               <span className="text-sm font-medium">
@@ -152,7 +152,7 @@ export function RTEUnidadesPanel() {
               </span>
               <Badge
                 variant={completo ? "secondary" : "destructive"}
-                className="text-[10px] ml-auto"
+                className="text-xs ml-auto"
               >
                 {completo ? "Endereco completo" : "Falta endereco"}
               </Badge>
@@ -162,7 +162,7 @@ export function RTEUnidadesPanel() {
                 <div key={campo.chave} className="space-y-1">
                   <Label
                     htmlFor={`unidade-${unidade.id}-${campo.chave}`}
-                    className="text-[11px]"
+                    className="text-xs"
                   >
                     {campo.rotulo}
                   </Label>

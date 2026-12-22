@@ -106,17 +106,17 @@ export function PickupReceiptUpload({
             <FileText className="w-4 h-4 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.2em]">
+            <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em]">
               Comprovante da Coleta
             </p>
-            <p className="text-[10px] font-black text-white uppercase tracking-widest">
+            <p className="text-xs font-black text-white uppercase tracking-widest">
               Arquivo anexado
             </p>
           </div>
           <Button
             size="sm"
             variant="secondary"
-            className="rounded-xl font-black text-[10px] uppercase tracking-widest gap-2"
+            className="rounded-xl font-black text-xs uppercase tracking-widest gap-2"
             asChild
           >
             <a href={arquivo} target="_blank" rel="noopener noreferrer">
@@ -126,7 +126,7 @@ export function PickupReceiptUpload({
           <Button
             size="sm"
             variant="destructive"
-            className="rounded-xl font-black text-[10px] uppercase tracking-widest gap-2"
+            className="rounded-xl font-black text-xs uppercase tracking-widest gap-2"
             onClick={() => {
               void remover();
             }}
@@ -162,7 +162,7 @@ export function PickupReceiptUpload({
           <span className="text-xs font-bold text-primary uppercase tracking-wider">
             Anexar Comprovante da Coleta
           </span>
-          <span className="text-[10px] text-muted-foreground mt-1">
+          <span className="text-xs text-muted-foreground mt-1">
             JPG, PNG ou PDF
           </span>
         </>

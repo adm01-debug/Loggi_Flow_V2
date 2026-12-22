@@ -91,7 +91,7 @@ export function PostMortemDashboard() {
                     <span className="text-xs font-mono text-muted-foreground">
                       {incident.id.slice(0, 8)}
                     </span>
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-xs">
                       {statusLabel[incident.status] ?? incident.status}
                     </Badge>
                   </div>

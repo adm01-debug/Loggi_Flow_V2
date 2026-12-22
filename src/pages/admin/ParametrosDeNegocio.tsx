@@ -60,7 +60,7 @@ function LinhaDoParametro({
             {parametro.descricao ?? "Sem descrição"}
           </p>
         </div>
-        <p className="whitespace-nowrap text-[11px] text-muted-foreground">
+        <p className="whitespace-nowrap text-xs text-muted-foreground">
           Alterado em {formatDateTime(parametro.atualizadoEm)}
         </p>
       </div>

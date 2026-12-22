@@ -443,13 +443,13 @@ export function RTETrackingPanel() {
           <li key={`${passo.codigo}-${passo.data}-${i}`} className="ml-4">
             <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full bg-info" />
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-xs">
                 {passo.codigo} · {passo.fase}
               </Badge>
               {passo.tipoUnidade ? (
                 <Badge
                   variant="outline"
-                  className="text-[10px]"
+                  className="text-xs"
                   title={passo.tipoUnidadeRotulo ?? undefined}
                 >
                   {passo.tipoUnidade}
