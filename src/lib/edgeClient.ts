@@ -107,6 +107,32 @@ function camposDoCorpo(corpo: unknown): EdgeFieldError[] {
     }));
 }
 
+/** Codigo de catalogo para um status HTTP sem `code` no corpo. */
+const CODIGO_POR_STATUS: Record<number, string> = {
+  400: "INTERNAL_ERROR",
+  401: "UNAUTHORIZED",
+  404: "NOT_FOUND",
+  409: "CONFLICT",
+  422: "VALIDATION_FAILED",
+  429: "RATE_LIMITED",
+};
+
+function codigoDoStatus(status: number): string {
+  if (status >= 500) return "UPSTREAM_ERROR";
+  return CODIGO_POR_STATUS[status] ?? "INTERNAL_ERROR";
+}
+
+/** Texto que a edge escreveu, na ordem em que as edges o escrevem. */
+function textoDoCorpo(corpo: unknown): string {
+  if (typeof corpo === "string") return corpo.trim();
+  const objeto = (corpo ?? {}) as Record<string, unknown>;
+  for (const chave of ["message", "error"]) {
+    const valor = objeto[chave];
+    if (typeof valor === "string" && valor.trim()) return valor.trim();
+  }
+  return "";
+}
+
 /**
  * Monta o `EdgeContractError` a partir do corpo que a edge devolveu.
  * Aceita o envelope de contrato, o legado `{ error, field, message }` das
@@ -115,19 +141,16 @@ function camposDoCorpo(corpo: unknown): EdgeFieldError[] {
 export function erroDeCorpo(
   corpo: unknown,
   status: number,
-  contexto: { requestId?: string | null; version?: string | null; retryAfter?: number | null } = {},
+  contexto: {
+    requestId?: string | null;
+    version?: string | null;
+    retryAfter?: number | null;
+  } = {},
 ): EdgeContractError {
   const objeto = (corpo ?? {}) as Record<string, unknown>;
-  const texto =
-    typeof corpo === "string"
-      ? corpo.trim()
-      : typeof objeto.message === "string"
-        ? objeto.message
-        : typeof objeto.error === "string"
-          ? objeto.error
-          : "";
-
+  const texto = textoDoCorpo(corpo);
   const campos = camposDoCorpo(corpo);
+
   const campoLegado = objeto.field;
   if (campos.length === 0 && typeof campoLegado === "string" && campoLegado) {
     campos.push({
@@ -137,27 +160,15 @@ export function erroDeCorpo(
     });
   }
 
-  const codigo = typeof objeto.code === "string" && objeto.code
-    ? objeto.code
-    : status === 422
-      ? "VALIDATION_FAILED"
-      : status === 401
-        ? "UNAUTHORIZED"
-        : status === 404
-          ? "NOT_FOUND"
-          : status === 429
-            ? "RATE_LIMITED"
-            : status >= 500
-              ? "UPSTREAM_ERROR"
-              : "INTERNAL_ERROR";
+  const doCorpo = typeof objeto.code === "string" ? objeto.code : "";
+  const padrao =
+    status === 0
+      ? "Nao foi possivel falar com o servidor. Verifique a conexao."
+      : `A funcao respondeu ${status}.`;
 
   return new EdgeContractError({
-    message:
-      texto ||
-      (status === 0
-        ? "Nao foi possivel falar com o servidor. Verifique a conexao."
-        : `A funcao respondeu ${status}.`),
-    code: codigo,
+    message: texto || padrao,
+    code: doCorpo || codigoDoStatus(status),
     status,
     fields: campos,
     requestId:
