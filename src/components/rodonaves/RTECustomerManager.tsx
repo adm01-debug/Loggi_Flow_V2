@@ -243,7 +243,11 @@ export function RTECustomerManager() {
     setLoading(true);
     try {
       const data = await invokeEdge<
-        Record<string, unknown> & { success?: boolean; error?: unknown }
+        Record<string, unknown> & {
+          success?: boolean;
+          error?: unknown;
+          data?: unknown;
+        }
       >("rodonaves-api", { action, ...body });
       if (!data?.success)
         throw new Error(str(data?.error) || "Erro na API Rodonaves");
