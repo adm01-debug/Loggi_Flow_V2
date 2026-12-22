@@ -121,7 +121,15 @@ describe("Banco Externo: ponte com a edge function", () => {
         ),
       },
     );
-    invokeMock.mockRejectedValue(erro);
+    const { EdgeContractError } = await import("@/lib/edgeClient");
+    invokeMock.mockRejectedValue(
+      new EdgeContractError({
+        message:
+          "EXTERNAL_DB_ALLOWED_TABLES nao configurado: nenhuma tabela e permitida",
+        code: "VALIDATION_FAILED",
+        status: 422,
+      }),
+    );
     renderizar();
     consultar("pedidos");
 
