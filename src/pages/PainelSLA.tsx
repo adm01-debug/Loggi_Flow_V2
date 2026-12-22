@@ -44,6 +44,8 @@ import { DigestPreviewPanel } from "@/components/predictions/DigestPreviewPanel"
 import { RootCausePanel } from "@/components/predictions/RootCausePanel";
 import { MitigationHistoryPanel } from "@/components/predictions/MitigationHistoryPanel";
 import { MitigationROIPanel } from "@/components/predictions/MitigationROIPanel";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 type Risco = "critico" | "alto" | "medio" | "ok";
 
@@ -131,7 +133,7 @@ export default function PainelSLA() {
     isError: isErrorEntregas,
     error: errorEntregas,
   } = useQuery({
-    queryKey: ["painel-sla-entregas"],
+    queryKey: [CHAVES_CONSULTA.SLA_ENTREGAS],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("entregas")
@@ -149,7 +151,7 @@ export default function PainelSLA() {
       return data ?? [];
     },
     enabled: !!user?.id,
-    refetchInterval: 5 * 60 * 1000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.SLA,
     refetchIntervalInBackground: false,
   });
 
@@ -159,7 +161,7 @@ export default function PainelSLA() {
     isError: isErrorColetas,
     error: errorColetas,
   } = useQuery({
-    queryKey: ["painel-sla-coletas"],
+    queryKey: [CHAVES_CONSULTA.SLA_COLETAS],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("coletas")
@@ -176,7 +178,7 @@ export default function PainelSLA() {
       return data ?? [];
     },
     enabled: !!user?.id,
-    refetchInterval: 5 * 60 * 1000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.SLA,
     refetchIntervalInBackground: false,
   });
 
