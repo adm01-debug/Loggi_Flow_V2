@@ -1,4 +1,12 @@
+import { createElement, type ReactElement } from "react";
 import { z } from "zod";
+
+/** O que `mensagemDeValidacao` devolve quando pedem os rotulos na tela. */
+type ValidacaoJsx = ReactElement;
+
+export interface ErroDeValidacao {
+  message: string | ValidacaoJsx;
+}
 
 // Validadores comuns
 const cnpjRegex = /^\d{14}$|^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/;
@@ -166,7 +174,11 @@ export const transportadoraCadastroSchema = z.object({
 
 // Schema para Coleta
 export const coletaSchema = z.object({
-  fornecedor_id: z.string().uuid("Selecione um fornecedor"),
+  // A mensagem tambem vale para o campo ausente: em Zod 4 o `.uuid(msg)` so
+  // cobre string invalida, e undefined saia com o texto tecnico do Zod.
+  fornecedor_id: z
+    .string({ error: "Selecione um fornecedor" })
+    .uuid("Selecione um fornecedor"),
   endereco_coleta: z
     .string()
     .min(10, "Endereço deve ter no mínimo 10 caracteres"),
@@ -309,12 +321,60 @@ const rotuloDoCampo: Record<string, string> = {
  * formulario os chamava: as telas so conferiam se dois campos estavam vazios, e
  * CNPJ com digito errado ou e-mail invalido entravam no banco.
  */
-export function mensagemDeValidacao(errors: Record<string, string>): string {
-  return Object.entries(errors)
-    .map(([campo, mensagem]) =>
-      campo === "_geral"
-        ? mensagem
-        : `${rotuloDoCampo[campo] ?? campo}: ${mensagem}`,
-    )
-    .join(" · ");
+export function mensagemDeValidacao(
+  errors: Record<string, string>,
+): string;
+export function mensagemDeValidacao(
+  errors: Record<string, string>,
+  rotulosNaTela: true,
+): ValidacaoJsx;
+export function mensagemDeValidacao(
+  errors: Record<string, string>,
+  rotulosNaTela?: false,
+): string;
+export function mensagemDeValidacao(
+  errors: Record<string, string>,
+  rotulosNaTela = false,
+): string | ValidacaoJsx {
+  const entradas = Object.entries(errors);
+  const rotulo = (campo: string, mensagem: string) =>
+    campo === "_geral"
+      ? mensagem
+      : `${rotuloDoCampo[campo] ?? campo}: ${mensagem}`;
+  if (!rotulosNaTela) {
+    return entradas
+      .map(([campo, mensagem]) => rotulo(campo, mensagem))
+      .join(" \u00b7 ");
+  }
+  // O no e montado por `createElement` (e nao por JSX) porque este modulo e
+  // `.ts`: os schemas sao importados por scripts e testes que nao compilam JSX.
+  const [campo, mensagem] = entradas[0] ?? ["_geral", ""];
+  return createElement(
+    "span",
+    {
+      key: campo,
+      id: ID_MENSAGEM_VALIDACAO,
+      "data-campo": campo,
+    },
+    rotulo(campo, mensagem),
+  );
+}
+
+/** Id fixo: a mensagem de validacao e unica dentro do dialogo aberto. */
+export const ID_MENSAGEM_VALIDACAO = "erro-validacao-formulario";
+
+/**
+ * Atributos para o campo recusado pelo schema: `aria-invalid` faz
+ * `useFocoPrimeiraFalha` achar a caixa certa, e o `aria-describedby` liga o
+ * campo a mensagem unica.
+ */
+export function ariaDoCampoInvalido(
+  errors: Record<string, string>,
+  campo: string,
+): { "aria-invalid"?: true; "aria-describedby"?: string } {
+  if (!Object.prototype.hasOwnProperty.call(errors, campo)) return {};
+  return {
+    "aria-invalid": true,
+    "aria-describedby": ID_MENSAGEM_VALIDACAO,
+  };
 }

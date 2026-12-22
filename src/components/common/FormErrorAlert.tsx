@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface FormErrorAlertProps {
   /** Erro da mutation de salvamento; `null` esconde o aviso. */
-  error: { message: string } | null | undefined;
+  error: { message: ReactNode } | null | undefined;
   /** Texto curto dizendo o que falhou ("N\u00e3o foi poss\u00edvel salvar o cliente"). */
   title?: string;
   /** Repete o envio com o que o usu\u00e1rio digitou, sem fechar o di\u00e1logo. */
@@ -42,7 +43,8 @@ export function FormErrorAlert({
         <p className="font-medium text-destructive">{title}</p>
         <p className="break-words text-muted-foreground">{error.message}</p>
         <p className="text-xs text-muted-foreground">
-          O que voc\u00ea digitou continua aqui. Corrija o campo ou tente de novo.
+          O que voc\u00ea digitou continua aqui. Corrija o campo ou tente de
+          novo.
         </p>
       </div>
       {onRetry && (
@@ -54,7 +56,9 @@ export function FormErrorAlert({
           onClick={onRetry}
           disabled={retrying}
         >
-          <RefreshCw className={cn("h-3.5 w-3.5", retrying && "animate-spin")} />
+          <RefreshCw
+            className={cn("h-3.5 w-3.5", retrying && "animate-spin")}
+          />
           Tentar de novo
         </Button>
       )}

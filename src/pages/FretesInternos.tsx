@@ -8,6 +8,7 @@ import {
   freteInternoSchema,
   validateForm,
   mensagemDeValidacao,
+  type ErroDeValidacao,
 } from "@/lib/validations";
 
 /** Regras de faixa reaproveitadas do `freteInternoSchema`, sem redeclarar campo. */
@@ -228,9 +229,9 @@ export default function FretesInternos() {
   // a tela so conferia origem e destino vazios e aceitava quantidade de itens
   // zero ou negativa. Agora o envio passa por ele.
   const focarPrimeiraFalha = useFocoPrimeiraFalha();
-  const [erroValidacao, setErroValidacao] = useState<{
-    message: string;
-  } | null>(null);
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
 
   const comValidacao = (
     caixaId: string,
