@@ -145,7 +145,9 @@ export const transportadoraCadastroSchema = z.object({
   razao_social: z
     .string()
     .min(3, "Razão social deve ter no mínimo 3 caracteres"),
-  nome_fantasia: z.string().min(2, "Nome fantasia deve ter no mínimo 2 caracteres"),
+  nome_fantasia: z
+    .string()
+    .min(2, "Nome fantasia deve ter no mínimo 2 caracteres"),
   cnpj: cnpjSchema.optional().or(z.literal("")),
   contato_comercial: z.string().optional(),
   email_comercial: z
@@ -158,11 +160,7 @@ export const transportadoraCadastroSchema = z.object({
     .regex(phoneRegex, "Telefone inválido")
     .optional()
     .or(z.literal("")),
-  url_rastreamento: z
-    .string()
-    .url("URL inválida")
-    .optional()
-    .or(z.literal("")),
+  url_rastreamento: z.string().url("URL inválida").optional().or(z.literal("")),
   observacoes: z.string().optional(),
 });
 
