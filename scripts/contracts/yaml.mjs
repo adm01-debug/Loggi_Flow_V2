@@ -50,7 +50,10 @@ function escalar(bruto, linha) {
     const obj = {};
     if (dentro) {
       for (const parte of dividirFluxo(dentro)) {
-        const pos = parte.indexOf(':');
+        // O `:` separador é o primeiro FORA de aspas: a descrição
+        // `{ description: Leitura aceita (ou duplicada, por idempotência) }`
+        // tem dois-pontos nenhum, mas `{'200': { description: 'a: b' }}` tem.
+        const pos = posicaoDoSeparador(parte);
         if (pos < 0) throw new Error(`YAML linha ${linha}: mapa em fluxo sem ':': ${parte}`);
         obj[escalar(parte.slice(0, pos), linha)] = escalar(parte.slice(pos + 1), linha);
       }
@@ -58,6 +61,21 @@ function escalar(bruto, linha) {
     return obj;
   }
   return t;
+}
+
+function posicaoDoSeparador(parte) {
+  // Chave pode vir entre aspas (`'200': {...}`) e o `:` separador vem DEPOIS
+  // da aspa de fechamento. Pula a chave inteira e devolve o próximo `:`.
+  const t = parte.trimStart();
+  const inicial = parte.length - t.length;
+  if (t.startsWith("'") || t.startsWith('"')) {
+    const aspa = t[0];
+    const fim = t.indexOf(aspa, 1);
+    if (fim < 0) return -1;
+    const pos = t.indexOf(':', fim + 1);
+    return pos < 0 ? -1 : inicial + pos;
+  }
+  return parte.indexOf(':');
 }
 
 function dividirFluxo(texto) {
@@ -78,6 +96,8 @@ function dividirFluxo(texto) {
       dentro = c;
       atual += c;
     } else if (c === '[' || c === '{') {
+      // Abertura no nível 0 pertence ao item atual: o `}`/`]` fecha o mesmo
+      // item, então a profundidade sobe e a vírgula ali dentro não divide.
       profundidade++;
       atual += c;
     } else if (c === ']' || c === '}') {
