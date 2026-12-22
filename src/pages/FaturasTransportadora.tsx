@@ -76,6 +76,7 @@ import {
   type StatusItem,
 } from "@/lib/faturas/fatura";
 import { cn } from "@/lib/utils";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface ItemFatura {
   id: string;
@@ -672,6 +673,9 @@ export default function FaturasTransportadora() {
                 alerta.nivel === "vencida" && "border-destructive/60",
               )}
               onClick={() => setFaturaAberta(fatura.id)}
+              {...ACIONAVEL}
+              aria-label={`Abrir fatura ${fatura.numero}`}
+              onKeyDown={onKeyDownAcionavel(() => setFaturaAberta(fatura.id))}
             >
               <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div className="min-w-[220px] space-y-1">

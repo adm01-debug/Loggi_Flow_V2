@@ -105,6 +105,7 @@ import { RTECustomerSync } from "@/components/rodonaves/RTECustomerSync";
 import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
 import { CardGridSkeleton } from "@/components/ui/skeletons";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const clienteCSVSchema = z.object({
   razao_social: z.string().min(1),
@@ -295,6 +296,11 @@ export default function Clientes() {
   );
 
   // Hook de Paginação
+  const copiarTexto = (texto: string, rotulo: string) => {
+    navigator.clipboard.writeText(texto);
+    toast.success(`${rotulo}: ${texto}`);
+  };
+
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
 
   // Hook de Seleção para Bulk Actions
@@ -788,11 +794,10 @@ export default function Clientes() {
                     <div className="flex-1 min-w-0">
                       <p
                         className="font-semibold text-lg truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
-                        onClick={() => {
-                          const text = c.nome_fantasia || c.razao_social;
-                          navigator.clipboard.writeText(text);
-                          toast.success(`Copiado: ${text}`);
-                        }}
+                        onClick={() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado")}
+                        {...ACIONAVEL}
+                        aria-label={`Copiar nome de ${c.nome_fantasia || c.razao_social}`}
+                        onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado"))}
                         title="Clique para copiar"
                       >
                         {c.nome_fantasia || c.razao_social}
@@ -863,10 +868,10 @@ export default function Clientes() {
                     {c.cnpj && (
                       <div
                         className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() => {
-                          navigator.clipboard.writeText(c.cnpj!);
-                          toast.success(`CNPJ ${fmtCNPJ(c.cnpj!)} copiado`);
-                        }}
+                        onClick={() => copiarTexto(c.cnpj!, `CNPJ ${fmtCNPJ(c.cnpj!)}`)}
+                        {...ACIONAVEL}
+                        aria-label={`Copiar CNPJ ${fmtCNPJ(c.cnpj!)}`}
+                        onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.cnpj!, `CNPJ ${fmtCNPJ(c.cnpj!)}`))}
                         title="Copiar CNPJ"
                       >
                         <FileText className="w-4 h-4 text-muted-foreground" />
@@ -890,10 +895,10 @@ export default function Clientes() {
                       <MapPin className="w-4 h-4 mt-0.5" />
                       <div
                         className="cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() => {
-                          navigator.clipboard.writeText(c.endereco_completo);
-                          toast.success("Endereço copiado");
-                        }}
+                        onClick={() => copiarTexto(c.endereco_completo, "Endereço copiado")}
+                        {...ACIONAVEL}
+                        aria-label="Copiar endereço do cliente"
+                        onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.endereco_completo, "Endereço copiado"))}
                         title="Copiar endereço"
                       >
                         <p className="line-clamp-2">{c.endereco_completo}</p>

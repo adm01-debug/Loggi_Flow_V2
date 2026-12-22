@@ -3,6 +3,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Conciliacao } from "@/hooks";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const TIPOS_CONCILIACAO = [
   { value: "faturas_entregas", label: "Faturas x Entregas" },
@@ -41,6 +42,9 @@ export function ConciliacaoList({ conciliacoes, isLoading, selectedId, onSelect,
               <div
                 key={c.id}
                 onClick={() => onSelect(c)}
+                {...ACIONAVEL}
+                aria-label={`Selecionar conciliação ${c.nome}`}
+                onKeyDown={onKeyDownAcionavel(() => onSelect(c))}
                 className={cn(
                   "p-3 rounded-lg cursor-pointer transition-all border",
                   selectedId === c.id

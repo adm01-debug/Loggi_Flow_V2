@@ -60,6 +60,7 @@ type CoordenadaGeocodificada = {
   provedor?: ProvedorDeMapa;
 };
 import { TrackingPredictiveInsights } from "@/components/logistics/TrackingPredictiveInsights";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 function formatDate(date: string | null): string {
   if (!date) return "—";
@@ -119,6 +120,12 @@ export default function RastreamentoRealTime() {
         : "",
     [codigoPublico],
   );
+
+  const copiarCodigo = () => {
+    if (!shipment?.codigoRastreamento) return;
+    navigator.clipboard.writeText(shipment.codigoRastreamento);
+    toast.success("Código copiado!");
+  };
 
   const { data: history, isLoading: loadingHistory } = useRecordHistory(
     shipment?.id || "",
@@ -713,14 +720,10 @@ export default function RastreamentoRealTime() {
                 </p>
                 <div
                   className="flex items-center gap-3 group cursor-pointer"
-                  onClick={() => {
-                    if (shipment.codigoRastreamento) {
-                      navigator.clipboard.writeText(
-                        shipment.codigoRastreamento,
-                      );
-                      toast.success("Código copiado!");
-                    }
-                  }}
+                  onClick={copiarCodigo}
+                  {...ACIONAVEL}
+                  aria-label="Copiar código de rastreamento"
+                  onKeyDown={onKeyDownAcionavel(copiarCodigo)}
                 >
                   <div className="p-2.5 rounded-xl bg-warning/10 text-warning group-hover:scale-110 transition-transform">
                     <Zap className="w-4 h-4" />

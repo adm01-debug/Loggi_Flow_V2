@@ -72,6 +72,7 @@ import { Coleta, ColetaStatus } from "@/components/coletas/types";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { motion, AnimatePresence } from "framer-motion";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const statusConfig: Record<
   ColetaStatus,
@@ -202,6 +203,13 @@ export default function Coletas() {
   // ficha esta aberta, e a ficha busca a coleta quando chega por link direto.
   const { id: idColeta } = useParams<{ id: string }>();
   const navigate = useNavigate();
+
+  /** Etapa 154: mesma abertura por clique e por Enter/Espaço no cartão. */
+  const abrirColeta = (coleta: Coleta) => {
+    playAction();
+    setSelectedPickup(coleta);
+    navigate(`/coletas/${coleta.id}`);
+  };
   const [pickupToDelete, setPickupToDelete] = useState<Coleta | null>(null);
   const { playAction } = useAudioFeedback();
   const [activeView, setActiveView] = useState("grid");
@@ -1007,11 +1015,10 @@ export default function Coletas() {
                           c.is_reverse &&
                             "border-l-purple-500 shadow-purple-500/10",
                         )}
-                        onClick={() => {
-                          playAction();
-                          setSelectedPickup(c);
-                          navigate(`/coletas/${c.id}`);
-                        }}
+                        onClick={() => abrirColeta(c)}
+                        {...ACIONAVEL}
+                        aria-label={`Abrir coleta ${c.numero_coleta ?? c.id}`}
+                        onKeyDown={onKeyDownAcionavel(() => abrirColeta(c))}
                       >
                         <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
                           <div className="flex items-center gap-5 flex-1">

@@ -123,6 +123,7 @@ import { useRealtime } from "@/hooks/data/useRealtime";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { descreverFalha } from "@/lib/mensagensErro";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type EntregaStatus =
   | "aguardando_producao"
@@ -975,6 +976,12 @@ export default function Envios() {
                             navigator.clipboard.writeText(e.numero_entrega);
                             toast.success(`Copiado: ${e.numero_entrega}`);
                           }}
+                          {...ACIONAVEL}
+                          aria-label={`Copiar número da entrega ${e.numero_entrega}`}
+                          onKeyDown={onKeyDownAcionavel(() => {
+                            navigator.clipboard.writeText(e.numero_entrega);
+                            toast.success(`Copiado: ${e.numero_entrega}`);
+                          })}
                         >
                           {e.numero_entrega}
                           <Copy className="w-4 h-4 opacity-0 group-hover/code:opacity-100 transition-opacity" />
@@ -1036,6 +1043,12 @@ export default function Envios() {
                           navigator.clipboard.writeText(e.nf_remessa!);
                           toast.success(`NF ${e.nf_remessa} copiada`);
                         }}
+                        {...ACIONAVEL}
+                        aria-label={`Copiar NF de remessa ${e.nf_remessa}`}
+                        onKeyDown={onKeyDownAcionavel(() => {
+                          navigator.clipboard.writeText(e.nf_remessa!);
+                          toast.success(`NF ${e.nf_remessa} copiada`);
+                        })}
                       >
                         <div className="p-2 rounded-lg bg-primary/10 shadow-sm">
                           <FileText className="w-4 h-4" />

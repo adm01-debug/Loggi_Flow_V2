@@ -142,10 +142,14 @@ export function ResponsiveTable<T>({
   const navegavel = Boolean(onRowClick || onSelecionar);
   const propsDa = (item: T) =>
     navegavel
-      ? propsLinha({
-          onAbrir: onRowClick ? () => onRowClick(item) : undefined,
-          onSelecionar: onSelecionar ? () => onSelecionar(item) : undefined,
-        })
+      ? {
+          ...propsLinha({
+            onAbrir: onRowClick ? () => onRowClick(item) : undefined,
+            onSelecionar: onSelecionar ? () => onSelecionar(item) : undefined,
+          }),
+          // Etapa 154: role de botao so no modo tabela; no celular a linha e
+          // um cartao dentro da lista (<li>), que precisa continuar listitem.
+        }
       : {};
 
   if (isMobile) {

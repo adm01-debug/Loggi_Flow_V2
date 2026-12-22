@@ -3,16 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  Package,
-  AlertTriangle,
-  Loader2,
-  Weight,
-  Camera,
-  ShieldCheck,
-  Zap,
-  FileText,
-} from "lucide-react";
+import { Package, AlertTriangle, Loader2, Weight, Camera, ShieldCheck, Zap, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -30,6 +21,7 @@ import {
 } from "./conferenciaDeColeta";
 import { ConferenciaEtapas } from "./ConferenciaEtapas";
 import { motion, AnimatePresence } from "framer-motion";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface PickupConferenceProps {
   pickup: Pickup;
@@ -62,6 +54,8 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   // lido conta como um volume recebido; a contagem cai no campo de volumes.
   const [scannerAberto, setScannerAberto] = useState(false);
   const [etiquetasLidas, setEtiquetasLidas] = useState<string[]>([]);
+
+  const abrirScanner = () => { playAction(); setScannerAberto(true); };
 
   const registrarEtiqueta = (texto: string) => {
     playAction();
@@ -217,10 +211,10 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
           >
             <div
               className="bg-primary/5 p-8 rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center text-center gap-4 group cursor-pointer hover:bg-primary/10 transition-all"
-              onClick={() => {
-                playAction();
-                setScannerAberto(true);
-              }}
+              onClick={abrirScanner}
+              {...ACIONAVEL}
+              aria-label="Abrir leitor de QR para conferir a coleta"
+              onKeyDown={onKeyDownAcionavel(abrirScanner)}
             >
               <div className="p-4 rounded-full bg-primary/20 group-hover:scale-110 transition-transform">
                 <Camera className="w-10 h-10 text-primary" />
