@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { Truck, Globe, MessageCircle, Mail, Clock, DollarSign, Phone, Star, Plus, Send } from "lucide-react";
 import { motion } from "framer-motion";
 import type { TransportadoraComCanal } from "./types";
+import { formatCurrency } from "@/lib/formatters";
 
 function canalBadge(canal: string) {
   switch (canal) {
@@ -69,7 +70,7 @@ export function CotacaoCarrierList({ carriers, onCotarAPI, onCotarWhatsApp, onCo
                   </div>
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {carrier.prazo_dias} dias</span>
-                    <span className="flex items-center gap-1"><DollarSign className="w-3 h-3" /> R$ {carrier.preco_por_kg?.toFixed(2)}/kg</span>
+                    <span className="flex items-center gap-1"><DollarSign className="w-3 h-3" /> {formatCurrency(carrier.preco_por_kg)}/kg</span>
                     {carrier.whatsapp && <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {carrier.whatsapp}</span>}
                     {carrier.email && <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {carrier.email}</span>}
                   </div>

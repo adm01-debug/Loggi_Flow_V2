@@ -535,7 +535,7 @@ export default function ConciliacaoAutomatica() {
                   header: "Valor Fatura",
                   headClassName: "text-right",
                   className: "text-right",
-                  render: (r) => `R$ ${r.fatura.valor_fatura.toFixed(2)}`,
+                  render: (r) => formatCurrency(r.fatura.valor_fatura),
                 },
                 {
                   key: "entrega",
@@ -551,7 +551,7 @@ export default function ConciliacaoAutomatica() {
                   headClassName: "text-right",
                   className: "text-right",
                   render: (r) =>
-                    r.valor_sistema ? `R$ ${r.valor_sistema.toFixed(2)}` : "—",
+                    r.valor_sistema ? formatCurrency(r.valor_sistema) : "—",
                 },
                 {
                   key: "diferenca",
@@ -564,7 +564,7 @@ export default function ConciliacaoAutomatica() {
                         r.diferenca > 0.01 ? "text-destructive" : "text-primary"
                       }
                     >
-                      R$ {r.diferenca.toFixed(2)}
+                      {formatCurrency(r.diferenca)}
                     </span>
                   ),
                 },

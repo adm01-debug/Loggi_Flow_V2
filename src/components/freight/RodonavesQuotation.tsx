@@ -15,6 +15,7 @@ import {
   custoPorPeso,
   formatarIndicador,
 } from '@/lib/rodonaves/custoFrete';
+import { formatCurrency } from "@/lib/formatters";
 
 /** Etapa 045: data de calendário da validade em pt-BR, tolerante a ISO inválido. */
 function dataCurta(iso?: string): string | undefined {
@@ -209,9 +210,9 @@ export function RodonavesQuotation() {
                   )}
               </div>
               <div className="text-right">
-                <p className="text-2xl font-bold text-primary">R$ {rodonaves.quotationResult.data.Valor?.toFixed(2)}</p>
+                <p className="text-2xl font-bold text-primary">{formatCurrency(rodonaves.quotationResult.data.Valor)}</p>
                 <p className="text-xs text-muted-foreground">
-                  Frete: R$ {rodonaves.quotationResult.data.ValorFrete?.toFixed(2)} | Pedágio: R$ {rodonaves.quotationResult.data.ValorPedagio?.toFixed(2)}
+                  Frete: {formatCurrency(rodonaves.quotationResult.data.ValorFrete)} | Pedágio: {formatCurrency(rodonaves.quotationResult.data.ValorPedagio)}
                 </p>
                 {(indicadorKm || indicadorKg) && (
                   <p className="text-xs text-muted-foreground">

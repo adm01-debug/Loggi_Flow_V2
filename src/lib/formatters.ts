@@ -50,6 +50,9 @@ export function formatRelativeTime(date: DateInput): string {
 
 // ===== NUMBER FORMATTERS =====
 
+/** Simbolo da moeda para composicao em textos com sufixo (ex.: `R$ 1,50/km`). */
+export const SIMBOLO_MOEDA = "R$";
+
 export function formatCurrency(value: NumberInput): string {
   // NaN e Infinity precisam do mesmo traco do vazio: uma divisao por zero em
   // qualquer KPI fazia o card mostrar "R$ NaN" para o usuario.

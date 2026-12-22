@@ -3,7 +3,7 @@
  * cotacao. Serve para comparar transportadoras na mesma rota (fase 14) - sem
  * distancia ou sem peso o indicador simplesmente nao existe, nunca e estimado.
  */
-import { formatDecimalNumber } from "@/lib/formatters";
+import { formatDecimalNumber, SIMBOLO_MOEDA } from "@/lib/formatters";
 
 export function custoPorDistancia(
   valor: number | null | undefined,
@@ -32,5 +32,5 @@ export function formatarIndicador(valor: number | undefined, sufixo: string): st
   if (valor === undefined) return undefined;
   // Etapa 141: o numero vem do formatador unico; o "R$" fica fora da funcao
   // porque este indicador e um texto de tela com sufixo, nao um valor de campo.
-  return `R$ ${formatDecimalNumber(valor, 3)}${sufixo}`;
+  return `${SIMBOLO_MOEDA} ${formatDecimalNumber(valor, 3)}${sufixo}`;
 }

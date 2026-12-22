@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatMoneyAmount } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -174,7 +174,7 @@ export default function Analytics() {
         <div className="stat-card text-center p-3 sm:p-4">
           <DollarSign className="w-5 h-5 text-success mx-auto mb-2" />
           <p className="text-xl sm:text-2xl font-bold">
-            R$ {(stats.totalRevenue / 1000).toFixed(0)}k
+            R$ {formatMoneyAmount(stats.totalRevenue / 1000, 0)}k
           </p>
           <p className="text-[10px] sm:text-xs text-muted-foreground">
             Receita

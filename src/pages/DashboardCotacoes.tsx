@@ -439,7 +439,7 @@ export default function DashboardCotacoes() {
                   render: (cotacao) =>
                     cotacao.valor_cotado ? (
                       <span className="font-semibold">
-                        R$ {cotacao.valor_cotado.toFixed(2)}
+                        {formatCurrency(cotacao.valor_cotado)}
                       </span>
                     ) : (
                       <span className="text-muted-foreground">—</span>

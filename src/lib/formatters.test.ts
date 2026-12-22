@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+/* eslint-disable max-lines */
 
 import {
   capitalize,

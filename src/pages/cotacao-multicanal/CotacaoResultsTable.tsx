@@ -52,8 +52,7 @@ export function CotacaoResultsTable({ cotacoes, melhorCotacao, onRegistrar, onEs
         </CardTitle>
         {melhorCotacao && (
           <CardDescription>
-            🏆 Melhor cotação: <strong>{nomeTransportadora(melhorCotacao)}</strong> — R${" "}
-            {melhorCotacao.valor_cotado?.toFixed(2)}
+            🏆 Melhor cotação: <strong>{nomeTransportadora(melhorCotacao)}</strong> — {formatCurrency(melhorCotacao.valor_cotado)}
           </CardDescription>
         )}
       </CardHeader>

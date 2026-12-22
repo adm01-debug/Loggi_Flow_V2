@@ -349,7 +349,7 @@ export default function PainelOTIF() {
             </Badge>
           </div>
           <p className="text-4xl font-black tracking-tighter italic text-white">
-            R$ {custoMedioGlobal.toFixed(0)}
+            {formatCurrency(custoMedioGlobal)}
           </p>
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
             Custo Médio por Entrega

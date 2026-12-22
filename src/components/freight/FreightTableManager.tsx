@@ -40,6 +40,7 @@ import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/formatters";
 
 const ESTADOS_BRASIL = [
   "AC",
@@ -647,7 +648,7 @@ export function FreightTableManager({
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold">R$ {t.valor_kg?.toFixed(2)}/kg</p>
+                  <p className="font-bold">{formatCurrency(t.valor_kg)}/kg</p>
                   <p className="text-sm text-muted-foreground">
                     {t.prazo_dias} dias
                   </p>

@@ -54,6 +54,7 @@ import { useSelection } from "@/hooks/common/useSelection";
 import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
+import { formatCurrency } from "@/lib/formatters";
 
 const ESTADOS_BRASIL = [
   "AC",
@@ -551,7 +552,7 @@ export default function AlertasCusto() {
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-lg">
-                    R$ {a.valor_limite.toFixed(2)}
+                    {formatCurrency(a.valor_limite)}
                   </p>
                   <Badge variant={a.ativo ? "default" : "secondary"}>
                     {a.ativo ? "Ativo" : "Inativo"}

@@ -11,6 +11,7 @@ import { CardSkeleton } from '@/components/ui/skeletons';
 import { EmptyState } from '@/components/common/EmptyState';
 import { MEErrorState } from './MEErrorState';
 import type { MEUserInfo, MEBalance, MEAddress } from './types';
+import { formatCurrency } from "@/lib/formatters";
 
 export function MEUsuarioPanel() {
   const { infoUsuario, enderecosUsuario, saldoUsuario, inserirSaldo } = useMelhorEnvio();
@@ -108,7 +109,13 @@ export function MEUsuarioPanel() {
           {saldo ? (
             <div className="text-center py-4">
               <p className="text-4xl font-bold text-primary">
-                R$ {typeof saldo.balance === 'number' ? saldo.balance.toFixed(2) : saldo.balance || '0,00'}
+                {formatCurrency(
+                  typeof saldo.balance === "number"
+                    ? saldo.balance
+                    : typeof saldo.balance === "string"
+                      ? parseFloat(saldo.balance.replace(",", "."))
+                      : null,
+                )}
               </p>
               <p className="text-sm text-muted-foreground mt-2">Saldo disponível para compras</p>
             </div>

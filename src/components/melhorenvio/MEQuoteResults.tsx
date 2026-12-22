@@ -56,7 +56,7 @@ export function MEQuoteResults({ results, onClearHistory, onOpenCartDialog }: ME
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-muted-foreground">Preço:</span>
-                    <span className="ml-1 font-bold text-primary">R$ {price.toFixed(2)}</span>
+                    <span className="ml-1 font-bold text-primary">{formatCurrency(price)}</span>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Prazo:</span>
@@ -65,7 +65,7 @@ export function MEQuoteResults({ results, onClearHistory, onOpenCartDialog }: ME
                   {r.discount && (
                     <div className="col-span-2">
                       <span className="text-muted-foreground">Desconto:</span>
-                      <span className="ml-1 text-accent-foreground">R$ {r.discount}</span>
+                      <span className="ml-1 text-accent-foreground">{formatCurrency(parseFloat(r.discount))}</span>
                     </div>
                   )}
                 </div>

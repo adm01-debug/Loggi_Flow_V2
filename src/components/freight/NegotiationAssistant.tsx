@@ -93,7 +93,7 @@ export function NegotiationAssistant({
           <p className="text-xs text-muted-foreground mt-1">
             Detectamos que o valor de{" "}
             <span className="text-foreground font-bold">
-              R$ {bestValue.toFixed(2)}
+              {formatCurrency(bestValue)}
             </span>{" "}
             ({carrierName}) {comparisonText(bestValue, averageValue)}
           </p>
