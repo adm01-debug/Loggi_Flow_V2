@@ -14,18 +14,20 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     channel: h.channel,
     removeChannel: h.removeChannel,
+    functions: { invoke: h.invoke },
   },
 }));
-
-vi.mock("@/lib/edgeClient", () => ({ invokeEdge: h.invoke }));
 
 const ok = { database: true, storage: true, auth: true, ai: false };
 const lat = { database: 12, storage: 34, auth: 56, ai: null };
 const resposta = (checks: typeof ok, iaConfigurado = true) => ({
-  status: "healthy",
-  checks,
-  latency: lat,
-  ia_configured: iaConfigurado,
+  data: {
+    status: "healthy",
+    checks,
+    latency: lat,
+    ia_configured: iaConfigurado,
+  },
+  error: null,
 });
 
 async function flush() {
@@ -104,9 +106,12 @@ describe("useNexusHealth", () => {
 
   it("checks parcialmente ok resultam em degraded", async () => {
     h.invoke.mockResolvedValue({
+      data: {
         status: "degraded",
         checks: { database: true, storage: false, auth: true, ai: false },
         latency: lat,
+      },
+      error: null,
     });
     const { result } = renderHook(() => useNexusHealth());
     await flush();
@@ -115,9 +120,12 @@ describe("useNexusHealth", () => {
 
   it("todos os checks falhando resultam em unhealthy", async () => {
     h.invoke.mockResolvedValue({
+      data: {
         status: "degraded",
         checks: { database: false, storage: false, auth: false, ai: false },
         latency: lat,
+      },
+      error: null,
     });
     const { result } = renderHook(() => useNexusHealth());
     await flush();

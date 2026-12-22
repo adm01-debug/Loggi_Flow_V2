@@ -20,9 +20,9 @@ import {
   Play,
   Loader2,
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency, parseLocaleNumber } from "@/lib/formatters";
 import { toast } from "sonner";
-import { invokeEdge } from "@/lib/edgeClient";
 
 export type NormalizationConfig = {
   price_pattern?: string;
@@ -91,13 +91,17 @@ export function NormalizationMapping({
 
       // If missing data and AI enabled, call the edge function
       if ((!price || !days) && config.fallback_strategy !== "regex") {
-        const data = await invokeEdge(
+        const { data, error } = await supabase.functions.invoke(
           "normalize-freight-response",
           {
-            text: testText,
-            transportadora_id: carrierId === "new" ? undefined : carrierId,
+            body: {
+              text: testText,
+              transportadora_id: carrierId === "new" ? undefined : carrierId,
+            },
           },
         );
+
+        if (error) throw error;
         price = data.price;
         days = data.days;
       }

@@ -3,12 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const invoke = vi.fn();
 const insert = vi.fn();
 
-vi.mock("@/lib/edgeClient", () => ({
-  invokeEdge: (...args: unknown[]) => invoke(...args),
-}));
-
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    functions: { invoke: (...args: unknown[]) => invoke(...args) },
     from: () => ({ insert: (...args: unknown[]) => insert(...args) }),
   },
 }));
@@ -22,7 +19,7 @@ beforeEach(() => {
 
 describe("registrarEventoSeguranca", () => {
   it("usa a edge, que é quem alerta e enriquece o IP", async () => {
-    invoke.mockResolvedValue({ ok: true });
+    invoke.mockResolvedValue({ data: { ok: true }, error: null });
 
     const resultado = await registrarEventoSeguranca({
       event_type: "resilience_event",
@@ -33,12 +30,12 @@ describe("registrarEventoSeguranca", () => {
 
     expect(resultado).toEqual({ ok: true, via: "edge" });
     expect(insert).not.toHaveBeenCalled();
-    const [nome, corpo] = invoke.mock.calls[0] as [
+    const [nome, opcoes] = invoke.mock.calls[0] as [
       string,
-      Record<string, unknown>,
+      { body: Record<string, unknown> },
     ];
     expect(nome).toBe("log-security-event");
-    expect(corpo).toMatchObject({
+    expect(opcoes.body).toMatchObject({
       event_type: "resilience_event",
       severity: "critical",
       metadata: { failures: 5 },
@@ -46,7 +43,7 @@ describe("registrarEventoSeguranca", () => {
   });
 
   it("não manda user_id para a edge, que decide o autor pelo token", async () => {
-    invoke.mockResolvedValue({ ok: true });
+    invoke.mockResolvedValue({ data: null, error: null });
 
     await registrarEventoSeguranca({
       event_type: "passkey_deleted",
@@ -54,28 +51,28 @@ describe("registrarEventoSeguranca", () => {
       user_id: "outra-pessoa",
     });
 
-    const [, corpo] = invoke.mock.calls[0] as [
+    const [, opcoes] = invoke.mock.calls[0] as [
       string,
-      Record<string, unknown>,
+      { body: Record<string, unknown> },
     ];
-    expect(corpo).not.toHaveProperty("user_id");
+    expect(opcoes.body).not.toHaveProperty("user_id");
   });
 
   it("severidade ausente vira info, e não indefinida", async () => {
-    invoke.mockResolvedValue({ ok: true });
+    invoke.mockResolvedValue({ data: null, error: null });
 
     await registrarEventoSeguranca({ event_type: "x", description: "y" });
 
-    const [, corpo] = invoke.mock.calls[0] as [
+    const [, opcoes] = invoke.mock.calls[0] as [
       string,
-      Record<string, unknown>,
+      { body: Record<string, unknown> },
     ];
-    expect(corpo.severity).toBe("info");
-    expect(corpo.metadata).toEqual({});
+    expect(opcoes.body.severity).toBe("info");
+    expect(opcoes.body.metadata).toEqual({});
   });
 
   it("edge fora do ar: grava direto e diz que não houve alerta", async () => {
-    invoke.mockRejectedValue(new Error("boom"));
+    invoke.mockResolvedValue({ data: null, error: new Error("boom") });
     insert.mockResolvedValue({ error: null });
 
     const resultado = await registrarEventoSeguranca({
@@ -94,7 +91,7 @@ describe("registrarEventoSeguranca", () => {
   });
 
   it("falhando os dois caminhos, devolve erro em vez de lançar", async () => {
-    invoke.mockRejectedValue(new Error("edge off"));
+    invoke.mockResolvedValue({ data: null, error: new Error("edge off") });
     insert.mockResolvedValue({ error: { message: "rls" } });
 
     const resultado = await registrarEventoSeguranca({
@@ -105,12 +102,11 @@ describe("registrarEventoSeguranca", () => {
     expect(resultado).toEqual({ ok: false, via: "nenhum", erro: "rls" });
   });
 
-  it("exceção do cliente não sobe: grava no banco e diz que não houve alerta", async () => {
+  it("exceção do cliente não sobe para quem chamou", async () => {
     invoke.mockRejectedValue(new Error("sem rede"));
-    insert.mockResolvedValue({ error: null });
 
     await expect(
       registrarEventoSeguranca({ event_type: "x", description: "y" }),
-    ).resolves.toEqual({ ok: true, via: "banco", erro: "sem rede" });
+    ).resolves.toEqual({ ok: false, via: "nenhum", erro: "sem rede" });
   });
 });

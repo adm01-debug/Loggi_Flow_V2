@@ -46,7 +46,7 @@ describe("evolution-whatsapp: list_instances", () => {
 
 describe("useEvolutionWhatsApp: conexões disponíveis", () => {
   it("consulta list_instances e expõe o resultado", () => {
-    expect(hook).toContain('action: "list_instances"');
+    expect(hook).toContain("action: 'list_instances'");
     expect(hook).toContain("instancias,");
   });
 });

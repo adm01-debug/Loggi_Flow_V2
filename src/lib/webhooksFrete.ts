@@ -1,4 +1,4 @@
-import { invokeEdge } from "@/lib/edgeClient";
+import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Dispara os webhooks de frete cadastrados na aba "Webhooks" da transportadora.
@@ -21,10 +21,12 @@ export async function dispararWebhooksFrete(
   transportadoraId?: string | null,
 ): Promise<void> {
   try {
-    await invokeEdge("freight-webhook-dispatch", {
-      event_type: eventType,
-      transportadora_id: transportadoraId ?? null,
-      payload,
+    await supabase.functions.invoke("freight-webhook-dispatch", {
+      body: {
+        event_type: eventType,
+        transportadora_id: transportadoraId ?? null,
+        payload,
+      },
     });
   } catch {
     // Endpoint do cliente fora do ar não é erro do fluxo que gerou o evento.

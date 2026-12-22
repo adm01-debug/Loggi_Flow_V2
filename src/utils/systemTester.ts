@@ -1,6 +1,5 @@
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Enterprise System Auditor & Multi-Scenario Tester
@@ -27,8 +26,8 @@ export const runSystemSanityChecks = async () => {
       name: "Edge Functions (Deep Health)", 
       fn: async () => { 
         try {
-          const data = await invokeEdge<{ status?: string; checks?: { database?: boolean } }>('health-check'); 
-          return data?.status === 'healthy' && data?.checks?.database === true; 
+          const { data, error } = await supabase.functions.invoke('health-check'); 
+          return !error && data?.status === 'healthy' && data?.checks?.database === true; 
         } catch { return false; }
       } 
     },

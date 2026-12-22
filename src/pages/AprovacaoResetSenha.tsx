@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { invokeEdge } from "@/lib/edgeClient";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -95,10 +94,11 @@ export default function AprovacaoResetSenha() {
 
   const approveMutation = useMutation({
     mutationFn: async (requestId: string) => {
-      const data = await invokeEdge<{ error?: string }>(
+      const { data, error } = await supabase.functions.invoke(
         "send-password-reset",
-        { requestId },
+        { body: { requestId } },
       );
+      if (error) throw error;
       if (data?.error) throw new Error(data.error);
       return data;
     },

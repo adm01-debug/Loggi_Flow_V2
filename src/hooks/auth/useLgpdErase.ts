@@ -21,7 +21,7 @@ export function useLgpdErase() {
 
   return useMutation({
     mutationFn: async (userId: string) => {
-      const data = await invokeEdge("lgpd-erase-user", { userId }, {
+      const data = await invokeEdge("lgpd-erase-user", {
         headers: session?.access_token
           ? { Authorization: `Bearer ${session.access_token}` }
           : undefined,

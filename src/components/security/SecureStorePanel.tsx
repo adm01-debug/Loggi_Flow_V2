@@ -16,9 +16,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Lock, Copy } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { mensagemDaFalha } from "./mensagemFalhaCriptografia";
-import { invokeEdge } from "@/lib/edgeClient";
 
 type AcaoCriptografia = "encrypt" | "decrypt";
 
@@ -36,10 +36,10 @@ export function SecureStorePanel() {
     setEnviando(true);
     setResultado("");
     try {
-      const data = await invokeEdge("secure-store", {
-        action: acao,
-        value: valor,
+      const { data, error } = await supabase.functions.invoke("secure-store", {
+        body: { action: acao, value: valor },
       });
+      if (error) throw error;
       const saida =
         acao === "encrypt"
           ? (data as { ciphertext?: string })?.ciphertext

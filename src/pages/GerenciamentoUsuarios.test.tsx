@@ -45,10 +45,8 @@ vi.mock("@/integrations/supabase/client", () => {
     }
     return { select: papeis, upsert: () => Promise.resolve({ error: null }) };
   };
-  return { supabase: { from } };
+  return { supabase: { from, functions: { invoke: invokeMock } } };
 });
-
-vi.mock("@/lib/edgeClient", () => ({ invokeEdge: invokeMock }));
 
 vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => ({
@@ -77,7 +75,7 @@ function renderPagina() {
 describe("GerenciamentoUsuarios — apagamento LGPD", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    invokeMock.mockResolvedValue({ message: "ok" });
+    invokeMock.mockResolvedValue({ data: { message: "ok" }, error: null });
   });
 
   it("so chama a edge depois do e-mail do titular ser digitado", async () => {
@@ -107,7 +105,9 @@ describe("GerenciamentoUsuarios — apagamento LGPD", () => {
 
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
     expect(invokeMock.mock.calls[0][0]).toBe("lgpd-erase-user");
-    expect(invokeMock.mock.calls[0][1]).toMatchObject({ userId: "u-2" });
+    expect(invokeMock.mock.calls[0][1]).toMatchObject({
+      body: { userId: "u-2" },
+    });
   });
 
   it("nao deixa o admin apagar os proprios dados", async () => {

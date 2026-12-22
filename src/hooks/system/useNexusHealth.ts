@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { invokeEdge } from "@/lib/edgeClient";
 import { uniqueChannelName } from "@/lib/realtimeChannel";
 
 export interface NexusHealthChecks {
@@ -95,14 +94,16 @@ export function useNexusHealth(refreshMs = 30_000) {
     try {
       const [ms, invoke] = await Promise.all([
         measureLatency(),
-        invokeEdge<{
-          checks?: NexusHealthChecks;
-          latency?: NexusHealthLatencies;
-          ia_configured?: boolean;
-        }>("health-check", {})
+        supabase.functions
+          .invoke("health-check", {})
           // A edge responde { status, checks }: sem desembrulhar, o objeto
           // inteiro era lido como checks e todo servico dava offline (OBS-04).
-          .then((payload) => {
+          .then((res) => {
+            const payload = res.data as {
+              checks?: NexusHealthChecks;
+              latency?: NexusHealthLatencies;
+              ia_configured?: boolean;
+            } | null;
             setLatencies(payload?.latency ?? SEM_LATENCIA);
             setIaConfigured(payload?.ia_configured === true);
             return payload?.checks ?? null;

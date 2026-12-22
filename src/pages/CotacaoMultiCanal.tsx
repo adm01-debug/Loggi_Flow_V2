@@ -73,11 +73,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
 import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
 import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
+import { supabase } from "@/integrations/supabase/client";
 import {
   dispararWebhooksFrete,
   EVENTO_COTACAO_SOLICITADA,
 } from "@/lib/webhooksFrete";
-import { invokeEdge } from "@/lib/edgeClient";
 import {
   FATOR_CUBAGEM_POR_MODAL,
   montarPayloadCotacao,
@@ -564,15 +564,18 @@ export default function CotacaoMultiCanal() {
       throw new Error(`Braspress: ${montado.erros.join("; ")}`);
     }
 
-    const data = await invokeEdge("carrier-gateway", {
-      carrier: "braspress",
-      operation: "quote",
-      payload: montado.payload,
-    }).catch((error: Error) => {
+    const { data, error } = await supabase.functions.invoke("carrier-gateway", {
+      body: {
+        carrier: "braspress",
+        operation: "quote",
+        payload: montado.payload,
+      },
+    });
+    if (error) {
       throw new Error(
         `Gateway de transportadoras recusou a cotação Braspress: ${error.message}`,
       );
-    });
+    }
     const envelope = data as { ok?: boolean; error?: { message?: string } };
     if (!envelope?.ok) {
       throw new Error(
