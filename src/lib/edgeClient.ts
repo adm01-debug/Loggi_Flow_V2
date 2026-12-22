@@ -283,7 +283,7 @@ export async function invokeEdge<TEntrada = unknown, TSaida = unknown>(
     if (!analise.success) throw erroDeValidacao(nome, analise);
     return analise.data;
   }
-  return saida as unknown as TSaida;
+  return saida as TSaida;
 }
 
 /** `true` quando o erro veio do contrato (e nao de rede ou bug do chamador). */
