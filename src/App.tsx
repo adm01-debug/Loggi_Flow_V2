@@ -13,6 +13,7 @@ import { NavigationProgressBar } from "@/components/common/NavigationProgressBar
 import { useRouteAnnouncer } from "@/components/accessibility/LiveRegion";
 import { nomeDaTela } from "@/lib/nomeDaTela";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
+import { MotionRoot } from "@/components/accessibility/MotionSeguro";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { useRevalidarAoVoltarParaAba } from "@/hooks/data/useRevalidarAoVoltarParaAba";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
@@ -126,6 +127,7 @@ const App = () => (
         {/* O portao de 2FA fica ACIMA do roteador: dentro dele o portao seria
             reavaliado por rota - spinner de tela cheia em cada clique. */}
         <MfaGateProvider>
+          <MotionRoot>
           {/* Etapa 071 do plano de UX: o ConfirmProvider existia completo
               (confirm/confirmDelete/confirmCritical, com digitacao e contagem
               regressiva) mas nunca era montado, e useConfirm lanca excecao sem
@@ -154,6 +156,7 @@ const App = () => (
               </BrowserRouter>
             </TooltipProvider>
           </ConfirmProvider>
+          </MotionRoot>
         </MfaGateProvider>
       </AuthProvider>
     </QueryClientProvider>

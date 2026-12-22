@@ -1,27 +1,25 @@
-import { Component, ReactNode, lazy, Suspense } from "react";
-import { MotionConfig } from "framer-motion";
+import { ReactNode } from "react";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import { useReducedMotion } from "./ReducedMotion";
 
 /**
- * Etapa 162: o framer-motion completo entrava no chunk inicial (as paginas com
- * animacao carregam sob demanda). O `LazyMotion` sobe o motor de recursos sob
- * demanda e libera os componentes `m.*` sem o custo do bundle inteiro —
- * `domMax` e obrigatorio porque o menu inferior usa `layoutId`.
+ * Etapa 162: o framer-motion completo entrava no chunk inicial. O `LazyMotion`
+ * carrega o motor de animacao sob demanda e libera os `m.*` sem o custo do
+ * bundle inteiro. `domMax` (e nao `domAnimation`) porque o menu inferior usa
+ * `layoutId`, que precisa das animacoes de layout.
  */
-const carregarRecursos = () =>
-  import("framer-motion").then((mod) => mod.domMax);
+const carregarRecursos = () => import("framer-motion").then((mod) => mod.domMax);
 
-const LazyMotion = lazy(() =>
-  import("framer-motion").then((mod) => ({ default: mod.LazyMotion })),
-);
-
-function Carregador({ children }: { children: ReactNode }) {
+/**
+ * Fica acima de tudo que usa `m.*` (inclusive ConfirmProvider e RouteTransition,
+ * montados antes do LazyProviders): `m` sem `LazyMotion` renderiza o estado
+ * inicial e trava ali, sem animar.
+ */
+export function MotionRoot({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={children}>
-      <LazyMotion features={carregarRecursos} strict>
-        {children}
-      </LazyMotion>
-    </Suspense>
+    <LazyMotion features={carregarRecursos} strict>
+      {children}
+    </LazyMotion>
   );
 }
 
@@ -38,7 +36,7 @@ export function MotionSeguro({ children }: { children: ReactNode }) {
 
   return (
     <MotionConfig reducedMotion={motionEnabled ? "user" : "always"}>
-      <Carregador>{children}</Carregador>
+      {children}
     </MotionConfig>
   );
 }
