@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { invokeEdge } from "@/lib/edgeClient";
 import { useDebounce } from "@/hooks/common/useDebounce";
+import { invokeEdge } from "@/lib/edgeClient";
 
 async function sha1Hex(input: string): Promise<string> {
   const data = new TextEncoder().encode(input);
@@ -47,7 +47,7 @@ export function usePasswordBreachCheck(password: string) {
         const prefix = fullHash.slice(0, 5);
         const suffix = fullHash.slice(5);
 
-const data = await invokeEdge("check-password-breach", { prefix });;
+const data = await invokeEdge("check-password-breach", { prefix });
 
         if (cancelled) return;
         if (error || !data || data.unavailable) {

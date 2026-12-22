@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { invokeEdge } from "@/lib/edgeClient";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Etapa 090 do PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS: rastreio
@@ -33,8 +33,7 @@ export function useAtualizarRastreio() {
   const atualizarAgora = async (envioId: string) => {
     setEnvioEmAtualizacao(envioId);
     try {
-const data = await invokeEdge("braspress-sync", { envioId });;
-      if (error) throw error;
+const data = await invokeEdge("braspress-sync", { envioId });
 
       const resposta = (data ?? {}) as RespostaDoSync;
       if (resposta.ok === false) {

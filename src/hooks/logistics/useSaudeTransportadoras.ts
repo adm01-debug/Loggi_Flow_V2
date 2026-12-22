@@ -15,8 +15,8 @@ import {
   type OperacaoTransportadora,
   type ResultadoDoTeste,
 } from "@/lib/saudeTransportadoras";
-import { invokeEdge } from "@/lib/edgeClient";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /** Colunas de `transportadoras` que a tela usa; credencial nunca vem junto. */
 const CAMPOS_CADASTRO = [
@@ -54,7 +54,7 @@ async function mensagemDaEdge(erro: unknown): Promise<string> {
 }
 
 async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
-const data = await invokeEdge("carrier-gateway");;
+const data = await invokeEdge("carrier-gateway");
   if (error) throw new Error(await mensagemDaEdge(error));
   const corpo = data as {
     ok?: boolean;
@@ -136,7 +136,7 @@ const data = await invokeEdge("carrier-gateway", {
               ),
             }, { headers: {
               Authorization: `Bearer ${session?.access_token ?? ""}`,
-            } });;
+            } });
 
         if (error) {
           const detalhe = await mensagemDaEdge(error);

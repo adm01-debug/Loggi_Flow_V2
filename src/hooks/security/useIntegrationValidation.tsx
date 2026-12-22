@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { invokeEdge } from "@/lib/edgeClient";
 import { toast } from "sonner";
+import { invokeEdge } from "@/lib/edgeClient";
 
 export interface IntegrationStatus {
   name: string;
@@ -49,7 +49,7 @@ export function useIntegrationValidation() {
 
   const validateLalamove = useCallback(async (): Promise<IntegrationStatus> => {
     try {
-const data = await invokeEdge("lalamove-tracking", { action: "test" });;
+const data = await invokeEdge("lalamove-tracking", { action: "test" });
 
       if (error) {
         return { name: "Lalamove", status: "error", message: error.message };
@@ -76,7 +76,7 @@ const data = await invokeEdge("lalamove-tracking", { action: "test" });;
   const validateMapa = useCallback(async (): Promise<IntegrationStatus> => {
     try {
       // Geocodificacao por OpenStreetMap: sem token, validada por uma busca real.
-const data = await invokeEdge("geocode-address", { address: "Avenida Paulista, 1000, São Paulo, SP" });;
+const data = await invokeEdge("geocode-address", { address: "Avenida Paulista, 1000, São Paulo, SP" });
 
       if (error) {
         return { name: "Mapa", status: "error", message: error.message };
@@ -99,7 +99,7 @@ const data = await invokeEdge("geocode-address", { address: "Avenida Paulista, 1
   const validateRodonaves =
     useCallback(async (): Promise<IntegrationStatus> => {
       try {
-await invokeEdge("rodonaves-api", { action: "cubage-factor", cnpjRemetente: "test" });;
+await invokeEdge("rodonaves-api", { action: "cubage-factor", cnpjRemetente: "test" });
         if (error)
           return { name: "Rodonaves", status: "error", message: error.message };
         return {
@@ -119,7 +119,7 @@ await invokeEdge("rodonaves-api", { action: "cubage-factor", cnpjRemetente: "tes
   const validateMelhorEnvio =
     useCallback(async (): Promise<IntegrationStatus> => {
       try {
-await invokeEdge("melhor-envio-api", { action: "infoUsuario" });;
+await invokeEdge("melhor-envio-api", { action: "infoUsuario" });
         if (error)
           return {
             name: "Melhor Envio",

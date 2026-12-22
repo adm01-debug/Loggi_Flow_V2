@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { invokeEdge } from "@/lib/edgeClient";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Etapa 132 do plano de contratos: o canal de saude e a chamada ao
@@ -32,8 +32,7 @@ export function useRealtimeHealth() {
 
 export function useNexusAutoHealing() {
   const executar = useCallback(async () => {
-const data = await invokeEdge("nexus-auto-healing");;
-    if (error) throw error;
+const data = await invokeEdge("nexus-auto-healing");
     return data as { message?: string } | null;
   }, []);
 

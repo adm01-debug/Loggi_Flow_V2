@@ -7,8 +7,8 @@ import {
 } from "@/hooks/logistics/useBusinessRules";
 import { Database, Json } from "@/integrations/supabase/types";
 import { useTelemetry } from "@/hooks/analytics/useTelemetry";
-import { invokeEdge } from "@/lib/edgeClient";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Envia o e-mail da acao `send_email` pela edge function `resend-email`
@@ -36,7 +36,7 @@ await invokeEdge("resend-email", {
       html:
         `<p>A regra <strong>${rule.name}</strong> foi acionada para ` +
         `${rule.entity_type} <code>${entityId}</code>.</p>`,
-    });;
+    });
   if (error) {
     throw new Error(
       `regra "${rule.name}": envio de e-mail falhou — ${error.message}`,
@@ -133,7 +133,6 @@ async function acaoAlterarStatus(
         { count: "exact" },
       )
       .eq("id", entityId);
-    if (error) throw error;
     assertGravou(count, `Regra "${rule.name}": alterar o status da coleta`);
   } else if (table === "entregas") {
     const { error, count } = await supabase
@@ -145,7 +144,6 @@ async function acaoAlterarStatus(
         { count: "exact" },
       )
       .eq("id", entityId);
-    if (error) throw error;
     assertGravou(count, `Regra "${rule.name}": alterar o status da entrega`);
   } else {
     // ocorrencias nao tem coluna status: o estado e o booleano resolvida.
@@ -167,7 +165,6 @@ async function acaoAlterarStatus(
         { count: "exact" },
       )
       .eq("id", entityId);
-    if (error) throw error;
     assertGravou(count, `Regra "${rule.name}": alterar o status da ocorrência`);
   }
 }

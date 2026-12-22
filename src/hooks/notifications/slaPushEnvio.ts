@@ -1,5 +1,5 @@
-import { invokeEdge } from "@/lib/edgeClient";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Dispara o alerta de SLA como push do navegador.
@@ -30,7 +30,7 @@ const data = await invokeEdge("push-send", {
         body: params.message,
         url: "/sla-dashboard",
         data: { tag: params.tag, origem: "sla" },
-      });;
+      });
     if (error) {
       console.warn("[sla-push] push-send recusou:", error.message);
       return false;

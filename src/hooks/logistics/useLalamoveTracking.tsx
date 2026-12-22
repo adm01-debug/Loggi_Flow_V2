@@ -4,8 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
-import { invokeEdge } from "@/lib/edgeClient";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface DriverLocation {
   driverId: string;
@@ -299,7 +299,6 @@ export const useLalamoveTracking = (
         .eq("lalamove_order_id", orderId)
         .order("recorded_at", { ascending: true });
 
-      if (error) throw error;
 
       setSavedHistory(data || []);
     } catch {
@@ -312,9 +311,8 @@ export const useLalamoveTracking = (
     if (!orderId) return null;
 
     try {
-const data = await invokeEdge("lalamove-tracking", { action: "getOrderDetails", orderId });;
+const data = await invokeEdge("lalamove-tracking", { action: "getOrderDetails", orderId });
 
-      if (error) throw error;
       assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const order = data.data;
@@ -364,9 +362,8 @@ const data = await invokeEdge("lalamove-tracking", {
             action: "getDriverLocation",
             orderId,
             driverId: orderDetails.driverId,
-          });;
+          });
 
-      if (error) throw error;
       assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const driver = data.data;

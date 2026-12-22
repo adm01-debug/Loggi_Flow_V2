@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
-import { invokeEdge } from "@/lib/edgeClient";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { invokeEdge } from "@/lib/edgeClient";
 
 export interface ClientWebhook {
   id: string;
@@ -56,7 +56,6 @@ export function useClientWebhooks() {
         .from("client_webhooks")
         .select("*")
         .order("created_at", { ascending: false });
-      if (error) throw error;
       return data as ClientWebhook[];
     },
     enabled: !!user?.id,
@@ -75,7 +74,6 @@ export function useClientWebhooks() {
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100);
-      if (error) throw error;
       return data as WebhookDelivery[];
     },
     enabled: !!user?.id,
@@ -93,7 +91,6 @@ export function useClientWebhooks() {
         .select("*")
         .order("created_at", { ascending: false })
         .limit(50);
-      if (error) throw error;
       return data as WebhookInboundFailure[];
     },
     enabled: !!user?.id,
@@ -111,7 +108,6 @@ export function useClientWebhooks() {
         events: data.events,
         created_by: user?.id,
       });
-      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["client-webhooks"] });
@@ -126,7 +122,6 @@ export function useClientWebhooks() {
         .from("client_webhooks")
         .update({ active }, { count: "exact" })
         .eq("id", id);
-      if (error) throw error;
       assertGravou(count, "Alterar o webhook");
     },
     onSuccess: () => {
@@ -142,7 +137,6 @@ export function useClientWebhooks() {
         .from("client_webhooks")
         .delete({ count: "exact" })
         .eq("id", id);
-      if (error) throw error;
       assertGravou(count, "Remover o webhook");
     },
     onSuccess: () => {
@@ -156,8 +150,7 @@ export function useClientWebhooks() {
     // Etapa 176: reenvio de uma tentativa anterior. O dispatcher assina de novo
     // (HMAC) e grava a nova tentativa em `webhook_deliveries`, preservando o historico.
     mutationFn: async (deliveryId: string) => {
-const data = await invokeEdge("webhook-status", { action: "redeliver", data: { delivery_id: deliveryId } });;
-      if (error) throw error;
+const data = await invokeEdge("webhook-status", { action: "redeliver", data: { delivery_id: deliveryId } });
       const resposta = data as { success?: boolean; status?: number } | null;
       if (!resposta?.success) {
         throw new Error(

@@ -1,8 +1,8 @@
 import { useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { invokeEdge } from "@/lib/edgeClient";
 import { toast } from "sonner";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface DeviceInfo {
   browser: string;
@@ -141,7 +141,7 @@ export function useNewDeviceDetection() {
       // If not first device, send email alert
       if (!isFirstDevice) {
         const { data: respostaAlerta, error: emailError } =
-          await invokeEdge("new-device-alert", {
+          const data = await invokeEdge("new-device-alert", {
               device_info: {
                 browser: deviceInfo.browser,
                 os: deviceInfo.os,
