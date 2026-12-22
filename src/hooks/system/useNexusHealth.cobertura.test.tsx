@@ -14,20 +14,18 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     channel: h.channel,
     removeChannel: h.removeChannel,
-    functions: { invoke: h.invoke },
   },
 }));
+
+vi.mock("@/lib/edgeClient", () => ({ invokeEdge: h.invoke }));
 
 const ok = { database: true, storage: true, auth: true, ai: false };
 const lat = { database: 12, storage: 34, auth: 56, ai: null };
 const resposta = (checks: typeof ok, iaConfigurado = true) => ({
-  data: {
-    status: "healthy",
-    checks,
-    latency: lat,
-    ia_configured: iaConfigurado,
-  },
-  error: null,
+  status: "healthy",
+  checks,
+  latency: lat,
+  ia_configured: iaConfigurado,
 });
 
 async function flush() {

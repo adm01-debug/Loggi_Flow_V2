@@ -3,9 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const invoke = vi.fn();
 const insert = vi.fn();
 
+vi.mock("@/lib/edgeClient", () => ({
+  invokeEdge: (...args: unknown[]) => invoke(...args),
+}));
+
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    functions: { invoke: (...args: unknown[]) => invoke(...args) },
     from: () => ({ insert: (...args: unknown[]) => insert(...args) }),
   },
 }));
@@ -19,7 +22,7 @@ beforeEach(() => {
 
 describe("registrarEventoSeguranca", () => {
   it("usa a edge, que é quem alerta e enriquece o IP", async () => {
-    invoke.mockResolvedValue({ data: { ok: true }, error: null });
+    invoke.mockResolvedValue({ ok: true });
 
     const resultado = await registrarEventoSeguranca({
       event_type: "resilience_event",
@@ -30,12 +33,12 @@ describe("registrarEventoSeguranca", () => {
 
     expect(resultado).toEqual({ ok: true, via: "edge" });
     expect(insert).not.toHaveBeenCalled();
-    const [nome, opcoes] = invoke.mock.calls[0] as [
+    const [nome, corpo] = invoke.mock.calls[0] as [
       string,
-      { body: Record<string, unknown> },
+      Record<string, unknown>,
     ];
     expect(nome).toBe("log-security-event");
-    expect(opcoes.body).toMatchObject({
+    expect(corpo).toMatchObject({
       event_type: "resilience_event",
       severity: "critical",
       metadata: { failures: 5 },
