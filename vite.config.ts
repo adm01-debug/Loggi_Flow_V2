@@ -97,6 +97,8 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // Etapa 081: tipos compartilhados front<->edge.
+      "@contracts": path.resolve(__dirname, "./supabase/functions/_shared/contracts"),
     },
   },
   build: {

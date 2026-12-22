@@ -21,6 +21,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@contracts/*": [
+        "./supabase/functions/_shared/contracts/*"
       ]
     },
     "noImplicitAny": true,
