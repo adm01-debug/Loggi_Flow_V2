@@ -73,7 +73,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
 import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
 import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
-import { supabase } from "@/integrations/supabase/client";
 import {
   dispararWebhooksFrete,
   EVENTO_COTACAO_SOLICITADA,
@@ -573,7 +572,7 @@ export default function CotacaoMultiCanal() {
       throw new Error(
         `Gateway de transportadoras recusou a cotação Braspress: ${error.message}`,
       );
-    }
+    });
     const envelope = data as { ok?: boolean; error?: { message?: string } };
     if (!envelope?.ok) {
       throw new Error(

@@ -56,9 +56,7 @@ export async function registrarEventoSeguranca(
   try {
     await invokeEdge("log-security-event", corpo);
     return { ok: true, via: "edge" };
-  } catch {
-    try {
-
+  } catch (erroEdge) {
     // Plano B: a edge pode estar fora do ar ou sem segredo configurado. Grava
     // a linha para o evento não sumir, sabendo que assim não há alerta.
     const { error: erroBanco } = await supabase
@@ -77,7 +75,7 @@ export async function registrarEventoSeguranca(
     if (erroBanco) {
       return { ok: false, via: "nenhum", erro: erroBanco.message };
     }
-    return { ok: true, via: "banco", erro: error.message };
+    return { ok: true, via: "banco", erro: mensagem(erroEdge) };
   } catch (erro) {
     return { ok: false, via: "nenhum", erro: mensagem(erro) };
   }

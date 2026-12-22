@@ -16,7 +16,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Lock, Copy } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { mensagemDaFalha } from "./mensagemFalhaCriptografia";
 import { invokeEdge } from "@/lib/edgeClient";
