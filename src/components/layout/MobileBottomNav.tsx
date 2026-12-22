@@ -181,7 +181,7 @@ export function MobileBottomNav() {
             </m.div>
             <span
               className={cn(
-                "text-[11px] mt-1 font-bold uppercase tracking-tight",
+                "text-xs mt-1 font-bold uppercase tracking-tight",
                 location.pathname === "/" && !canGoBack ? "text-primary" : "text-nav-foreground",
               )}
             >
@@ -208,7 +208,7 @@ export function MobileBottomNav() {
                   aria-label="Buscar em todo o sistema"
                 >
                   <Search className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-[11px] mt-1 font-bold uppercase tracking-tight text-nav-foreground">
+                  <span className="text-xs mt-1 font-bold uppercase tracking-tight text-nav-foreground">
                     {item.label}
                   </span>
                 </button>
@@ -265,7 +265,7 @@ export function MobileBottomNav() {
                   className={cn(
                     // Etapa 129: 10 px com 46% de luminosidade nao passava no
                     // contraste minimo; 11 px e --nav-foreground legivel.
-                    "text-[11px] mt-1 font-bold uppercase tracking-tight transition-colors",
+                    "text-xs mt-1 font-bold uppercase tracking-tight transition-colors",
                     active ? "text-primary" : "text-nav-foreground",
                   )}
                 >
@@ -273,7 +273,7 @@ export function MobileBottomNav() {
                 </span>
 
                 {item.badge && item.badge > 0 && (
-                  <span className="absolute top-1 right-1/4 w-4 h-4 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute top-1 right-1/4 w-4 h-4 bg-destructive text-destructive-foreground text-xs font-bold rounded-full flex items-center justify-center">
                     {item.badge > 9 ? "9+" : item.badge}
                   </span>
                 )}
@@ -306,7 +306,7 @@ export function MobileBottomNav() {
                 </m.div>
                 <span
                   className={cn(
-                    "text-[11px] mt-1 font-bold uppercase tracking-tight",
+                    "text-xs mt-1 font-bold uppercase tracking-tight",
                     isMoreOpen ? "text-primary" : "text-nav-foreground",
                   )}
                 >

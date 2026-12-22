@@ -431,10 +431,10 @@ export default function RastreamentoPublico() {
                     })}
                   </div>
                   <div className="flex justify-between mt-4">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                    <span className="text-xs font-black text-slate-400 uppercase tracking-tighter">
                       Início
                     </span>
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                    <span className="text-xs font-black text-slate-400 uppercase tracking-tighter">
                       Destino
                     </span>
                   </div>

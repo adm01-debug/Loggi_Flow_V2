@@ -83,25 +83,25 @@ function PendingDeliveryCard({
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
           <GripVertical className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-primary/50" />
-          <span className="font-mono text-[10px] font-bold text-primary">
+          <span className="font-mono text-xs font-bold text-primary">
             {delivery.numero_entrega}
           </span>
         </div>
         {delivery.isUrgent && (
           <Badge
             variant="destructive"
-            className="h-4 px-1 text-[8px] animate-pulse"
+            className="h-4 px-1 text-xs animate-pulse"
           >
             URGENTE
           </Badge>
         )}
       </div>
-      <p className="text-[11px] font-medium truncate">
+      <p className="text-xs font-medium truncate">
         {delivery.cliente?.razao_social}
       </p>
       <div className="flex items-center gap-1.5 mt-2">
         <Package className="w-3 h-3 text-muted-foreground/50" />
-        <span className="text-[9px] text-muted-foreground truncate">
+        <span className="text-xs text-muted-foreground truncate">
           {delivery.endereco_entrega}
         </span>
       </div>
@@ -249,11 +249,11 @@ export default function GestaoBox() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Warehouse_Intelligence
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   ALOCAÇÃO INTELIGENTE • CROSS-DOCKING
                 </span>
               </div>
@@ -330,7 +330,7 @@ export default function GestaoBox() {
               <p className={cn("text-2xl font-black", stat.color)}>
                 {stat.val}
               </p>
-              <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+              <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
                 {stat.label}
               </p>
             </CardContent>
@@ -356,7 +356,7 @@ export default function GestaoBox() {
                 {pendingDeliveries.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-10 opacity-30 text-center">
                     <CheckCircle2 className="w-8 h-8 mb-2" />
-                    <p className="text-[10px] uppercase font-bold">
+                    <p className="text-xs uppercase font-bold">
                       Tudo alocado
                     </p>
                   </div>
@@ -368,7 +368,7 @@ export default function GestaoBox() {
               </div>
             </ScrollArea>
             <div className="p-3 bg-primary/5 text-center">
-              <p className="text-[9px] text-primary/70 font-medium">
+              <p className="text-xs text-primary/70 font-medium">
                 Arraste para um box livre
               </p>
             </div>

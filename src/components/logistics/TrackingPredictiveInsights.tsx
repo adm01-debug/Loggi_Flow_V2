@@ -70,7 +70,7 @@ export function TrackingPredictiveInsights({ prediction, isLoading }: TrackingPr
               <Zap className="w-4 h-4 animate-pulse" />
               IA Predictive Insights
             </CardTitle>
-            <Badge className={cn("rounded-full px-3 py-0.5 text-[10px] font-black uppercase tracking-widest border-none", getRiskBg(prediction.risco), getRiskColor(prediction.risco))}>
+            <Badge className={cn("rounded-full px-3 py-0.5 text-xs font-black uppercase tracking-widest border-none", getRiskBg(prediction.risco), getRiskColor(prediction.risco))}>
               Risco: {prediction.risco}
             </Badge>
           </div>
@@ -79,7 +79,7 @@ export function TrackingPredictiveInsights({ prediction, isLoading }: TrackingPr
         <CardContent className="space-y-6 pt-2">
           <div className="space-y-2">
             <div className="flex justify-between items-end">
-              <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Probabilidade de Atraso_SLA</p>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Probabilidade de Atraso_SLA</p>
               <p className="text-xl font-black italic tracking-tighter text-white">{prediction.probabilidade_atraso}%</p>
             </div>
             <Progress value={prediction.probabilidade_atraso} className="h-1.5 bg-white/5" />
@@ -87,14 +87,14 @@ export function TrackingPredictiveInsights({ prediction, isLoading }: TrackingPr
 
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-white/5 p-3 rounded-2xl border border-white/5">
-              <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em] mb-1">Deltas Estimados</p>
+              <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] mb-1">Deltas Estimados</p>
               <p className="text-sm font-black text-white flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-primary" />
                 +{prediction.horas_estimadas_atraso}h
               </p>
             </div>
             <div className="bg-white/5 p-3 rounded-2xl border border-white/5">
-              <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em] mb-1">Status Protocolo</p>
+              <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] mb-1">Status Protocolo</p>
               <p className="text-sm font-black text-white flex items-center gap-2">
                 <ShieldCheck className="w-3.5 h-3.5 text-success" />
                 Protegido
@@ -103,13 +103,13 @@ export function TrackingPredictiveInsights({ prediction, isLoading }: TrackingPr
           </div>
 
           <div className="space-y-3">
-            <p className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
+            <p className="text-xs font-black text-primary uppercase tracking-widest flex items-center gap-2">
               <AlertCircle className="w-3.5 h-3.5" />
               Motivos Identificados
             </p>
             <div className="flex flex-wrap gap-2">
               {prediction.motivos.map((motivo, i) => (
-                <span key={i} className="px-3 py-1 bg-white/5 rounded-full text-[10px] font-medium text-white/60 border border-white/5">
+                <span key={i} className="px-3 py-1 bg-white/5 rounded-full text-xs font-medium text-white/60 border border-white/5">
                   • {motivo}
                 </span>
               ))}
@@ -117,11 +117,11 @@ export function TrackingPredictiveInsights({ prediction, isLoading }: TrackingPr
           </div>
 
           <div className="bg-primary/10 p-4 rounded-2xl border border-primary/20 space-y-2 group cursor-pointer hover:bg-primary/20 transition-all">
-            <p className="text-[9px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
+            <p className="text-xs font-black text-primary uppercase tracking-widest flex items-center gap-2">
               <ArrowUpRight className="w-3.5 h-3.5" />
               Ações Recomendadas_Nexus
             </p>
-            <p className="text-[11px] text-white/70 font-medium italic leading-relaxed">
+            <p className="text-xs text-white/70 font-medium italic leading-relaxed">
               {prediction.recomendacoes[0] || 'Nenhuma ação crítica necessária no momento.'}
             </p>
           </div>

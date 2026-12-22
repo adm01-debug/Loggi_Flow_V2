@@ -208,7 +208,7 @@ export function LogisticsMapWidget() {
                 <CardTitle className="text-2xl md:text-3xl font-black italic tracking-tighter bg-gradient-to-br from-white via-white to-white/60 bg-clip-text text-transparent uppercase leading-none">
                   Nexus Tracking Core
                 </CardTitle>
-                <CardDescription className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 mt-2 flex items-center gap-2">
+                <CardDescription className="text-xs font-black uppercase tracking-[0.3em] text-primary/60 mt-2 flex items-center gap-2">
                   <Activity className="w-3 h-3" /> Monitoramento Global em Tempo
                   Real
                 </CardDescription>
@@ -228,10 +228,10 @@ export function LogisticsMapWidget() {
                     key={f.id}
                     onClick={() => setStatusFilter(f.id)}
                     className={cn(
-                      "flex items-center gap-2 px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest transition-all",
+                      "flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest transition-all",
                       statusFilter === f.id
                         ? "bg-primary text-white shadow-lg"
-                        : "text-white/40 hover:text-white/70",
+                        : "text-muted-foreground hover:text-white/70",
                     )}
                   >
                     <f.icon className="w-3 h-3" />
@@ -241,12 +241,12 @@ export function LogisticsMapWidget() {
               </div>
 
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                 <Input
                   placeholder="BUSCAR REMESSA..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-9 w-40 md:w-48 bg-white/5 border-white/10 rounded-full pl-9 text-[10px] font-black tracking-widest uppercase placeholder:text-white/20 focus:ring-primary/50"
+                  className="h-9 w-40 md:w-48 bg-white/5 border-white/10 rounded-full pl-9 text-xs font-black tracking-widest uppercase placeholder:text-muted-foreground focus:ring-primary/50"
                 />
               </div>
 
@@ -258,7 +258,7 @@ export function LogisticsMapWidget() {
                     prev === "dark" ? "satellite" : "dark",
                   )
                 }
-                className="h-9 rounded-full bg-white/5 border-white/10 text-white hover:bg-white/10 gap-2 font-black text-[10px] uppercase tracking-widest px-4 border-2"
+                className="h-9 rounded-full bg-white/5 border-white/10 text-white hover:bg-white/10 gap-2 font-black text-xs uppercase tracking-widest px-4 border-2"
               >
                 {mapStyle === "dark" ? (
                   <Satellite className="w-3 h-3 text-primary" />
@@ -276,7 +276,7 @@ export function LogisticsMapWidget() {
                     "Otimização automática de rotas requer integração com provedor de roteirização.",
                   )
                 }
-                className="h-9 rounded-full bg-primary/10 border-primary/20 text-primary gap-2 font-black text-[10px] uppercase tracking-widest px-4 border-2 transition-all"
+                className="h-9 rounded-full bg-primary/10 border-primary/20 text-primary gap-2 font-black text-xs uppercase tracking-widest px-4 border-2 transition-all"
               >
                 <Zap className="w-3 h-3" />
                 Auto-Otimizar
@@ -287,7 +287,7 @@ export function LogisticsMapWidget() {
                 size="sm"
                 onClick={() => setShowPerformance(!showPerformance)}
                 className={cn(
-                  "h-9 rounded-full border-white/10 text-white gap-2 font-black text-[10px] uppercase tracking-widest px-4 border-2 transition-all",
+                  "h-9 rounded-full border-white/10 text-white gap-2 font-black text-xs uppercase tracking-widest px-4 border-2 transition-all",
                   showPerformance
                     ? "bg-primary border-primary shadow-[0_0_15px_rgba(var(--primary-rgb),0.4)]"
                     : "bg-white/5",
@@ -340,7 +340,7 @@ export function LogisticsMapWidget() {
                   }, 1500);
                 }}
                 disabled={isExporting}
-                className="h-9 rounded-full bg-white/5 border-white/10 text-white gap-2 font-black text-[10px] uppercase tracking-widest px-4 border-2"
+                className="h-9 rounded-full bg-white/5 border-white/10 text-white gap-2 font-black text-xs uppercase tracking-widest px-4 border-2"
               >
                 {isExporting ? (
                   <RefreshCw className="w-3 h-3 animate-spin" />
@@ -355,7 +355,7 @@ export function LogisticsMapWidget() {
                 size="sm"
                 onClick={() => setShowAnomalies(true)}
                 className={cn(
-                  "h-9 rounded-full border-white/10 text-white gap-2 font-black text-[10px] uppercase tracking-widest px-4 border-2 transition-all",
+                  "h-9 rounded-full border-white/10 text-white gap-2 font-black text-xs uppercase tracking-widest px-4 border-2 transition-all",
                   anomalies.some((a) => a.level === "crit")
                     ? "bg-red-500/20 border-red-500 animate-pulse"
                     : "bg-white/5",
@@ -370,7 +370,7 @@ export function LogisticsMapWidget() {
                 size="sm"
                 onClick={() => setShowLayers(!showLayers)}
                 className={cn(
-                  "h-9 rounded-full border-white/10 text-white gap-2 font-black text-[10px] uppercase tracking-widest px-4 border-2 transition-all",
+                  "h-9 rounded-full border-white/10 text-white gap-2 font-black text-xs uppercase tracking-widest px-4 border-2 transition-all",
                   showLayers
                     ? "bg-primary border-primary shadow-[0_0_15px_rgba(var(--primary-rgb),0.4)]"
                     : "bg-white/5",
@@ -382,7 +382,7 @@ export function LogisticsMapWidget() {
             </div>
 
             <div className="flex bg-white/5 p-2 rounded-2xl border border-white/10 w-full md:w-64 flex-col gap-2">
-              <div className="flex justify-between text-[8px] font-black text-white/40 uppercase tracking-widest">
+              <div className="flex justify-between text-xs font-black text-muted-foreground uppercase tracking-widest">
                 <span>Time-Travel</span>
                 <span>
                   {timeTravelRange[0]}h - {timeTravelRange[1]}h
@@ -417,7 +417,7 @@ export function LogisticsMapWidget() {
                     <h3 className="text-3xl font-black text-white italic tracking-tighter uppercase">
                       Nexus Performance Engine
                     </h3>
-                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-2">
+                    <p className="text-xs font-black text-primary uppercase tracking-[0.4em] mt-2">
                       Métricas táticas em tempo real
                     </p>
                   </div>
@@ -425,7 +425,7 @@ export function LogisticsMapWidget() {
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowPerformance(false)}
-                    className="rounded-full text-white/40 hover:text-white"
+                    className="rounded-full text-muted-foreground hover:text-white"
                   >
                     <X className="w-6 h-6" />
                   </Button>
@@ -435,21 +435,21 @@ export function LogisticsMapWidget() {
                   <div className="bg-white/5 p-6 rounded-3xl border border-white/10">
                     <div className="flex items-center gap-3 mb-4 text-primary">
                       <Zap className="w-5 h-5" />
-                      <span className="text-[10px] font-black uppercase tracking-widest">
+                      <span className="text-xs font-black uppercase tracking-widest">
                         Operações no Paniel
                       </span>
                     </div>
                     <p className="text-4xl font-black text-white italic tracking-tighter">
                       {shipments.length}
                     </p>
-                    <p className="text-[10px] font-bold text-success uppercase mt-2">
+                    <p className="text-xs font-bold text-success uppercase mt-2">
                       carregamentos reais
                     </p>
                   </div>
                   <div className="bg-white/5 p-6 rounded-3xl border border-white/10">
                     <div className="flex items-center gap-3 mb-4 text-primary">
                       <CheckCircle2 className="w-5 h-5" />
-                      <span className="text-[10px] font-black uppercase tracking-widest">
+                      <span className="text-xs font-black uppercase tracking-widest">
                         Taxa de Conclusão
                       </span>
                     </div>
@@ -469,7 +469,7 @@ export function LogisticsMapWidget() {
                           )}%`
                         : "—"}
                     </p>
-                    <p className="text-[10px] font-bold text-success uppercase mt-2">
+                    <p className="text-xs font-bold text-success uppercase mt-2">
                       {
                         shipments.filter((s) =>
                           [
@@ -486,14 +486,14 @@ export function LogisticsMapWidget() {
                   <div className="bg-white/5 p-6 rounded-3xl border border-white/10">
                     <div className="flex items-center gap-3 mb-4 text-primary">
                       <Clock className="w-5 h-5" />
-                      <span className="text-[10px] font-black uppercase tracking-widest">
+                      <span className="text-xs font-black uppercase tracking-widest">
                         Atrasos
                       </span>
                     </div>
                     <p className="text-4xl font-black text-white italic tracking-tighter">
                       {shipments.filter((s) => s.atrasado).length}
                     </p>
-                    <p className="text-[10px] font-bold text-white/40 uppercase mt-2">
+                    <p className="text-xs font-bold text-muted-foreground uppercase mt-2">
                       operações fora do prazo
                     </p>
                   </div>
@@ -521,12 +521,12 @@ export function LogisticsMapWidget() {
                 className="absolute top-20 right-6 z-50 w-64 bg-black/90 backdrop-blur-3xl border border-white/10 rounded-3xl p-6 shadow-2xl space-y-6"
               >
                 <div className="flex justify-between items-center">
-                  <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <h4 className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Nexus Layer Engine
                   </h4>
                   <button
                     onClick={() => setShowLayers(false)}
-                    className="text-white/40 hover:text-white"
+                    className="text-muted-foreground hover:text-white"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -534,7 +534,7 @@ export function LogisticsMapWidget() {
 
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <p className="text-[8px] font-bold text-white/40 uppercase tracking-widest">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       Tipo de Fluxo
                     </p>
                     <div className="grid grid-cols-3 gap-2">
@@ -545,10 +545,10 @@ export function LogisticsMapWidget() {
                             setTypeFilter(type as "all" | "entrega" | "coleta")
                           }
                           className={cn(
-                            "h-8 rounded-xl border text-[8px] font-black uppercase transition-all",
+                            "h-8 rounded-xl border text-xs font-black uppercase transition-all",
                             typeFilter === type
                               ? "bg-primary/20 border-primary text-primary"
-                              : "bg-white/5 border-white/5 text-white/40 hover:text-white/60",
+                              : "bg-white/5 border-white/5 text-muted-foreground hover:text-white/60",
                           )}
                         >
                           {type === "all" ? "Tudo" : type}
@@ -558,7 +558,7 @@ export function LogisticsMapWidget() {
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-[8px] font-bold text-white/40 uppercase tracking-widest">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       Filtros Táticos
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -583,10 +583,10 @@ export function LogisticsMapWidget() {
                           key={f.id}
                           onClick={() => setStatusFilter(f.id)}
                           className={cn(
-                            "flex items-center gap-2 p-2 rounded-xl border text-[8px] font-black uppercase transition-all",
+                            "flex items-center gap-2 p-2 rounded-xl border text-xs font-black uppercase transition-all",
                             statusFilter === f.id
                               ? "bg-primary/20 border-primary text-primary"
-                              : "bg-white/5 border-white/5 text-white/40 hover:text-white/60",
+                              : "bg-white/5 border-white/5 text-muted-foreground hover:text-white/60",
                           )}
                         >
                           <f.icon className="w-3 h-3" />
@@ -597,17 +597,17 @@ export function LogisticsMapWidget() {
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-[8px] font-bold text-white/40 uppercase tracking-widest">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       Camadas de Mapa
                     </p>
                     <button
                       onClick={() => setShowHeatmap(!showHeatmap)}
                       aria-pressed={showHeatmap}
                       className={cn(
-                        "w-full flex items-center gap-2 p-2 rounded-xl border text-[8px] font-black uppercase transition-all",
+                        "w-full flex items-center gap-2 p-2 rounded-xl border text-xs font-black uppercase transition-all",
                         showHeatmap
                           ? "bg-primary/20 border-primary text-primary"
-                          : "bg-white/5 border-white/5 text-white/40 hover:text-white/60",
+                          : "bg-white/5 border-white/5 text-muted-foreground hover:text-white/60",
                       )}
                     >
                       <Activity className="w-3 h-3" />
@@ -622,12 +622,12 @@ export function LogisticsMapWidget() {
           {/* Sidebar Info */}
           <div className="w-full md:w-72 flex flex-col gap-3 z-10">
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
-              <p className="text-[10px] font-black uppercase text-primary tracking-widest mb-3 flex items-center gap-2">
+              <p className="text-xs font-black uppercase text-primary tracking-widest mb-3 flex items-center gap-2">
                 <Truck className="w-3 h-3" /> Status da Frota
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-black/40 p-2.5 rounded-xl border border-white/5">
-                  <p className="text-[8px] font-bold text-white/40 uppercase tracking-tighter">
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">
                     Ativos
                   </p>
                   <p className="text-xl font-black text-white italic">
@@ -635,7 +635,7 @@ export function LogisticsMapWidget() {
                   </p>
                 </div>
                 <div className="bg-black/40 p-2.5 rounded-xl border border-white/5">
-                  <p className="text-[8px] font-bold text-white/40 uppercase tracking-tighter">
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">
                     Filtrados
                   </p>
                   <p className="text-xl font-black text-primary italic">
@@ -658,7 +658,7 @@ export function LogisticsMapWidget() {
                   )}
                 >
                   <div className="flex justify-between items-start mb-1">
-                    <span className="text-[10px] font-black text-white uppercase tracking-tighter">
+                    <span className="text-xs font-black text-white uppercase tracking-tighter">
                       {s.numero}
                     </span>
                     <div
@@ -668,13 +668,13 @@ export function LogisticsMapWidget() {
                       )}
                     />
                   </div>
-                  <p className="text-[9px] font-medium text-white/60 truncate uppercase">
+                  <p className="text-xs font-medium text-white/60 truncate uppercase">
                     {s.cliente || s.transportadora}
                   </p>
                   <div className="mt-2 flex items-center justify-between">
                     <Badge
                       className={cn(
-                        "text-[7px] font-black uppercase tracking-tighter h-4",
+                        "text-xs font-black uppercase tracking-tighter h-4",
                         s.atrasado ? "bg-destructive" : "bg-primary",
                       )}
                     >
@@ -684,7 +684,7 @@ export function LogisticsMapWidget() {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-6 w-6 text-white/40 hover:text-primary transition-colors"
+                        className="h-6 w-6 text-muted-foreground hover:text-primary transition-colors"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedShipment(s);
@@ -693,7 +693,7 @@ export function LogisticsMapWidget() {
                       >
                         <Info className="w-3.5 h-3.5" />
                       </Button>
-                      <span className="text-[8px] font-bold text-white/40 italic">
+                      <span className="text-xs font-bold text-muted-foreground italic">
                         {s.tipo === "entrega" ? "ENT" : "COL"}
                       </span>
                     </div>
@@ -703,7 +703,7 @@ export function LogisticsMapWidget() {
               {filteredShipments.length === 0 && (
                 <div className="text-center py-8 opacity-40">
                   <Package className="w-8 h-8 mx-auto mb-2 text-white" />
-                  <p className="text-[10px] font-black uppercase tracking-widest text-white">
+                  <p className="text-xs font-black uppercase tracking-widest text-white">
                     Nenhuma remessa encontrada
                   </p>
                 </div>
@@ -941,17 +941,17 @@ export function LogisticsMapWidget() {
                       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-4 opacity-0 group-hover/marker:opacity-100 transition-opacity pointer-events-none z-50">
                         <div className="bg-black/90 border-2 border-primary/30 backdrop-blur-xl p-4 rounded-2xl shadow-[0_0_30px_rgba(var(--primary-rgb),0.3)] min-w-[220px]">
                           <div className="flex justify-between items-start mb-2">
-                            <p className="text-[10px] font-black uppercase text-primary tracking-widest">
+                            <p className="text-xs font-black uppercase text-primary tracking-widest">
                               {s.numero}
                             </p>
                             <div className="flex gap-1">
                               {s.atrasado && (
-                                <Badge className="bg-destructive text-[8px] font-black px-1 h-4 animate-bounce uppercase">
+                                <Badge className="bg-destructive text-xs font-black px-1 h-4 animate-bounce uppercase">
                                   Atraso
                                 </Badge>
                               )}
                               {s.valorFrete && s.valorFrete > 500 && (
-                                <Badge className="bg-primary text-[8px] font-black px-1 h-4 animate-pulse uppercase">
+                                <Badge className="bg-primary text-xs font-black px-1 h-4 animate-pulse uppercase">
                                   Variação
                                 </Badge>
                               )}
@@ -960,7 +960,7 @@ export function LogisticsMapWidget() {
                           <p className="text-sm font-black text-white mb-1 uppercase tracking-tighter italic">
                             {s.cliente || "CLIENTE NÃO INFORMADO"}
                           </p>
-                          <p className="text-[9px] font-bold text-white/50 mb-3 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-white/50 mb-3 uppercase tracking-widest">
                             {s.transportadora}
                           </p>
 
@@ -969,14 +969,14 @@ export function LogisticsMapWidget() {
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5">
                               <Activity className="w-3 h-3 text-primary" />
-                              <span className="text-[8px] font-black text-white uppercase">
+                              <span className="text-xs font-black text-white uppercase">
                                 {s.statusLabel}
                               </span>
                             </div>
                             <div className="flex items-center gap-1">
                               <Button
                                 size="sm"
-                                className="h-6 px-3 bg-primary text-[8px] font-black uppercase rounded-lg pointer-events-auto"
+                                className="h-6 px-3 bg-primary text-xs font-black uppercase rounded-lg pointer-events-auto"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setSelectedShipment(s);
@@ -1035,7 +1035,7 @@ export function LogisticsMapWidget() {
               <div className="bg-black/60 backdrop-blur-xl border-2 border-white/10 p-5 rounded-[2rem] shadow-2xl pointer-events-auto">
                 <div className="flex items-center gap-4 mb-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black uppercase text-white/70 tracking-[0.3em]">
+                  <span className="text-xs font-black uppercase text-white/70 tracking-[0.3em]">
                     Nexus Intelligence Grid
                   </span>
                 </div>
@@ -1043,7 +1043,7 @@ export function LogisticsMapWidget() {
                   <span className="text-4xl font-black text-white italic tracking-tighter">
                     {activeShipments.length}
                   </span>
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.2em]">
                     Fluxos em Trânsito
                   </span>
                 </div>
@@ -1056,7 +1056,7 @@ export function LogisticsMapWidget() {
                       <Truck className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-[9px] font-black text-white/40 uppercase tracking-widest">
+                      <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                         Tracking Selecionado
                       </p>
                       <p className="text-xs font-black text-white tracking-tighter">
@@ -1067,7 +1067,7 @@ export function LogisticsMapWidget() {
                   <Button
                     size="sm"
                     onClick={() => setSelectedShipment(null)}
-                    className="w-full h-8 bg-primary hover:bg-primary/80 text-[10px] font-black uppercase tracking-widest rounded-xl"
+                    className="w-full h-8 bg-primary hover:bg-primary/80 text-xs font-black uppercase tracking-widest rounded-xl"
                   >
                     Limpar Foco
                   </Button>
@@ -1130,7 +1130,7 @@ export function LogisticsMapWidget() {
                   <SheetTitle className="text-3xl font-black text-white italic tracking-tighter uppercase leading-none">
                     Dossiê de Missão
                   </SheetTitle>
-                  <SheetDescription className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-2">
+                  <SheetDescription className="text-xs font-black text-primary uppercase tracking-[0.4em] mt-2">
                     Célula de Inteligência Nexus Protocolo{" "}
                     {selectedShipment?.numero}
                   </SheetDescription>

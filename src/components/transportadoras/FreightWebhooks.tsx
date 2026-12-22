@@ -183,7 +183,7 @@ export function FreightWebhooksTab({
           >
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{w.endpoint_url}</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {w.event_type} ·{" "}
                 {w.last_called_at
                   ? `último disparo ${new Date(w.last_called_at).toLocaleString("pt-BR")}`
@@ -221,12 +221,12 @@ export function FreightWebhooksTab({
         <p>
           Endpoint que recebe os eventos desta transportadora. A URL precisa ser
           HTTPS pública. Quando há segredo, o corpo é assinado e o header{" "}
-          <code className="text-[10px]">x-loggi-signature</code> traz{" "}
-          <code className="text-[10px]">
+          <code className="text-xs">x-loggi-signature</code> traz{" "}
+          <code className="text-xs">
             sha256=&lt;hmac-sha256 do corpo&gt;
           </code>
           . O evento também vem no header{" "}
-          <code className="text-[10px]">x-loggi-event</code>.
+          <code className="text-xs">x-loggi-event</code>.
         </p>
       </div>
 

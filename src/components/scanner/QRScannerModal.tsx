@@ -120,7 +120,7 @@ export function QRScannerModal({
               <DialogTitle className="font-black text-2xl tracking-tighter uppercase italic text-white leading-none">
                 {title}
               </DialogTitle>
-              <p className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/70 mt-1">
+              <p className="text-xs font-black uppercase tracking-[0.4em] text-primary/70 mt-1">
                 {description}
               </p>
             </div>
@@ -239,7 +239,7 @@ export function QRScannerModal({
             <div className="flex items-center gap-2">
               {availableCameras.length > 1 && (
                 <Select value={selectedCamera} onValueChange={switchCamera}>
-                  <SelectTrigger className="h-12 rounded-xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px] w-48">
+                  <SelectTrigger className="h-12 rounded-xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-xs w-48">
                     <SwitchCamera className="h-4 w-4 mr-2" />
                     <SelectValue placeholder="Câmera_Node" />
                   </SelectTrigger>
@@ -257,7 +257,7 @@ export function QRScannerModal({
               <Button
                 variant={isScanning ? "destructive" : "default"}
                 onClick={isScanning ? stopScanning : startScanning}
-                className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px] shadow-xl hover:scale-[1.03] transition-all"
+                className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs shadow-xl hover:scale-[1.03] transition-all"
               >
                 {isScanning ? (
                   <>

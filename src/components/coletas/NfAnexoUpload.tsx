@@ -76,7 +76,7 @@ export function NfAnexoUpload({ coletaId, onUploaded }: NfAnexoUploadProps) {
         variant="outline"
         disabled={enviando}
         onClick={() => document.getElementById("nf-anexo-input")?.click()}
-        className="h-12 rounded-2xl font-black uppercase text-[10px] tracking-widest"
+        className="h-12 rounded-2xl font-black uppercase text-xs tracking-widest"
       >
         {enviando ? (
           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -86,7 +86,7 @@ export function NfAnexoUpload({ coletaId, onUploaded }: NfAnexoUploadProps) {
         {nomeArquivo ? "Trocar arquivo da NF" : "Anexar arquivo da NF"}
       </Button>
       {nomeArquivo && (
-        <span className="flex items-center gap-2 text-[11px] font-bold text-success truncate">
+        <span className="flex items-center gap-2 text-xs font-bold text-success truncate">
           <Check className="w-4 h-4" />
           {nomeArquivo}
         </span>

@@ -209,7 +209,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
 
         {/* Tech Corner Labels */}
         <div className="absolute top-4 right-8 flex items-center gap-2 opacity-30 group-hover:opacity-60 transition-opacity">
-          <span className="text-[7px] font-black text-white uppercase tracking-[0.4em]">Nexus_Protocol_{config.tag}</span>
+          <span className="text-xs font-black text-white uppercase tracking-[0.4em]">Nexus_Protocol_{config.tag}</span>
           <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
         </div>
 
@@ -247,7 +247,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                     initial={{ x: 20, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     className={cn(
-                      "flex items-center gap-2 text-[10px] font-black px-4 py-2 rounded-full border-2 shadow-2xl tracking-[0.2em] uppercase",
+                      "flex items-center gap-2 text-xs font-black px-4 py-2 rounded-full border-2 shadow-2xl tracking-[0.2em] uppercase",
                       trendClass
                     )}
                   >
@@ -262,7 +262,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
           <div className="mt-auto space-y-2">
             <div className="flex items-center gap-3 mb-2">
               <div className={cn("w-4 h-1 rounded-full", config.accent, "shadow-[0_0_10px_currentColor]")} />
-              <span className="text-[11px] font-black text-white/50 tracking-[0.4em] uppercase italic italic">{title}</span>
+              <span className="text-xs font-black text-white/50 tracking-[0.4em] uppercase italic italic">{title}</span>
             </div>
             
             <div className="flex items-baseline gap-3">
@@ -286,7 +286,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
             {subtitle && (
               <div className="flex items-center gap-2">
                 <Cpu className="w-3 h-3 text-primary/40" />
-                <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em] group-hover:text-primary/60 transition-colors">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em] group-hover:text-primary/60 transition-colors">
                   {subtitle}
                 </p>
               </div>
@@ -299,13 +299,13 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-3 h-3 text-success/60" />
-                    <span className="text-[9px] font-black text-white/40 uppercase tracking-[0.2em]">Efficiency Grid Matrix</span>
+                    <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em]">Efficiency Grid Matrix</span>
                   </div>
                   <span className="text-sm font-black text-white tracking-tighter tabular-nums">
-                    {progressPercent.toFixed(1)}% <span className="text-[10px] text-primary/60 uppercase ml-1">Threshold</span>
+                    {progressPercent.toFixed(1)}% <span className="text-xs text-primary/60 uppercase ml-1">Threshold</span>
                   </span>
                 </div>
-                <Badge variant="outline" className="bg-white/5 border-white/10 text-[9px] font-black tracking-widest uppercase py-1 px-3 rounded-lg">
+                <Badge variant="outline" className="bg-white/5 border-white/10 text-xs font-black tracking-widest uppercase py-1 px-3 rounded-lg">
                   OBJETIVO: {target}
                 </Badge>
               </div>
@@ -332,7 +332,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
               className="mt-6 p-4 rounded-2xl bg-primary/10 border border-primary/20 backdrop-blur-md"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[8px] font-black text-primary uppercase tracking-[0.2em]">Real-time Flow Velocity</span>
+                <span className="text-xs font-black text-primary uppercase tracking-[0.2em]">Real-time Flow Velocity</span>
                 <div className="flex gap-1">
                   {[1, 2, 3].map(i => (
                     <div key={i} className="w-1 h-3 bg-primary/40 rounded-full animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />

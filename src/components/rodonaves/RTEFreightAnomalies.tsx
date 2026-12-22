@@ -148,7 +148,7 @@ export function RTEFreightAnomalies() {
               value={expectedDays}
               onChange={(e) => setExpectedDays(Number(e.target.value) || 5)}
             />
-            <p className="text-[10px] text-muted-foreground">dias úteis</p>
+            <p className="text-xs text-muted-foreground">dias úteis</p>
           </div>
           <div>
             <Label htmlFor="anomaly-stalled">Parado após</Label>
@@ -159,7 +159,7 @@ export function RTEFreightAnomalies() {
               value={stalledHours}
               onChange={(e) => setStalledHours(Number(e.target.value) || 48)}
             />
-            <p className="text-[10px] text-muted-foreground">horas</p>
+            <p className="text-xs text-muted-foreground">horas</p>
           </div>
         </div>
       </div>

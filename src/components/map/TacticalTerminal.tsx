@@ -84,7 +84,7 @@ export function TacticalTerminal() {
             <div className="px-4 py-2 border-b border-white/5 bg-white/5 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Terminal className="w-3 h-3 text-cyan-500" />
-                <span className="text-[9px] font-black text-white/40 uppercase tracking-[0.3em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">
                   Nexus_Tactical_Terminal
                 </span>
               </div>
@@ -97,11 +97,11 @@ export function TacticalTerminal() {
 
             <div
               ref={scrollRef}
-              className="flex-1 p-4 font-mono text-[9px] overflow-y-auto space-y-1 custom-scrollbar"
+              className="flex-1 p-4 font-mono text-xs overflow-y-auto space-y-1 custom-scrollbar"
             >
               {entries.map((entry) => (
                 <div key={entry.id} className="flex gap-3 leading-tight group">
-                  <span className="text-white/20 shrink-0">
+                  <span className="text-muted-foreground shrink-0">
                     [{entry.timestamp}]
                   </span>
                   <span

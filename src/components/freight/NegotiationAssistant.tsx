@@ -86,7 +86,7 @@ export function NegotiationAssistant({
         <div className="flex-1 text-center sm:text-left">
           <h4 className="font-bold text-sm flex items-center justify-center sm:justify-start gap-2">
             Assistente de Negociação Loggi Flow
-            <Badge variant="outline" className="text-[10px] bg-background">
+            <Badge variant="outline" className="text-xs bg-background">
               IA Ativa
             </Badge>
           </h4>
@@ -102,14 +102,14 @@ export function NegotiationAssistant({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 text-[11px] gap-2"
+            className="h-8 text-xs gap-2"
             onClick={handleArgumentos}
           >
             <MessageSquare className="w-3.5 h-3.5" /> Argumentos
           </Button>
           <Button
             size="sm"
-            className="h-8 text-[11px] gap-2"
+            className="h-8 text-xs gap-2"
             onClick={handleAceitar}
           >
             <ShieldCheck className="w-3.5 h-3.5" /> Aceitar Oferta

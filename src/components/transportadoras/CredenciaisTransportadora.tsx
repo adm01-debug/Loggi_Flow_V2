@@ -85,7 +85,7 @@ export function CredenciaisTransportadora({
 
   return (
     <div className="space-y-4">
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Os valores ficam cifrados no servidor e nunca voltam para a tela. Para trocar, digite
         o novo valor e salve; para apagar, use a lixeira.
       </p>
@@ -100,7 +100,7 @@ export function CredenciaisTransportadora({
             <Label htmlFor="credenciais-transportadora-definida">
               <Key className="h-3.5 w-3.5" />
               {chave}
-              <Badge variant="secondary" className="text-[9px] uppercase">
+              <Badge variant="secondary" className="text-xs uppercase">
                 definida
               </Badge>
             </Label>

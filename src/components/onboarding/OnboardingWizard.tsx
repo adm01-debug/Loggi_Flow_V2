@@ -96,7 +96,7 @@ function StepCard({
             <Badge
               variant={isCompleted ? "outline" : "secondary"}
               className={cn(
-                "text-[10px] font-black uppercase tracking-widest px-2 py-0.5",
+                "text-xs font-black uppercase tracking-widest px-2 py-0.5",
                 !isCompleted &&
                   "bg-amber-500/10 text-amber-600 border-amber-500/20",
               )}
@@ -119,7 +119,7 @@ function StepCard({
                 onComplete();
               }}
               className={cn(
-                "shrink-0 font-black text-[10px] uppercase tracking-widest h-8 rounded-xl",
+                "shrink-0 font-black text-xs uppercase tracking-widest h-8 rounded-xl",
                 isCurrent && "shadow-lg shadow-primary/25",
               )}
             >
@@ -229,7 +229,7 @@ export function OnboardingWizard() {
                     <div className="text-3xl font-black text-primary">
                       {steps.length}
                     </div>
-                    <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                    <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">
                       Módulos
                     </div>
                   </div>
@@ -237,7 +237,7 @@ export function OnboardingWizard() {
                     <div className="text-3xl font-black text-amber-500">
                       {steps.reduce((acc, s) => acc + s.xpReward, 0)}
                     </div>
-                    <div className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mt-1">
+                    <div className="text-xs font-bold text-amber-600 uppercase tracking-widest mt-1">
                       XP Bonus
                     </div>
                   </div>
@@ -245,7 +245,7 @@ export function OnboardingWizard() {
                     <div className="text-3xl font-black text-primary">
                       ~5min
                     </div>
-                    <div className="text-[10px] font-bold text-primary/70 uppercase tracking-widest mt-1">
+                    <div className="text-xs font-bold text-primary/70 uppercase tracking-widest mt-1">
                       Setup
                     </div>
                   </div>
@@ -345,14 +345,14 @@ export function OnboardingWizard() {
                 <Button
                   variant="ghost"
                   onClick={() => setCurrentView("welcome")}
-                  className="font-black text-[10px] uppercase tracking-widest h-10 px-6"
+                  className="font-black text-xs uppercase tracking-widest h-10 px-6"
                 >
                   <ChevronLeft className="w-4 h-4 mr-2" /> Voltar
                 </Button>
                 <div className="flex items-center gap-4 px-6 py-2 bg-background/50 rounded-2xl border border-border/50">
                   <div className="flex items-center gap-2">
                     <Award className="w-5 h-5 text-amber-500" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                       XP Total Acumulado
                     </span>
                   </div>

@@ -226,7 +226,7 @@ export default function CentralRastreamento() {
             Última sincronização automática: {formatDate(saude.ultimaEm)}
           </span>
           {saude.emAlerta && (
-            <Badge variant="destructive" className="text-[10px]">
+            <Badge variant="destructive" className="text-xs">
               {saude.falhasSeguidas} falhas seguidas na transportadora
             </Badge>
           )}
@@ -285,7 +285,7 @@ export default function CentralRastreamento() {
                       key={situacao}
                       variant="outline"
                       className={cn(
-                        "text-[10px] cursor-pointer",
+                        "text-xs cursor-pointer",
                         ROTULO_SITUACAO[situacao].classe,
                       )}
                       onClick={() => gravarSituacao(situacao)}
@@ -414,7 +414,7 @@ export default function CentralRastreamento() {
                 <tab.icon className="w-3.5 h-3.5" />
                 {tab.label}
                 {tab.value === "atrasados" && summary.atrasados > 0 && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold">
+                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground text-xs font-bold">
                     {summary.atrasados}
                   </span>
                 )}
@@ -467,7 +467,7 @@ export default function CentralRastreamento() {
                     priority: 1,
                     headClassName: "w-20",
                     render: (s) => (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         {s.tipo === "entrega" ? "📦 Entrega" : "🚚 Coleta"}
                       </Badge>
                     ),
@@ -514,7 +514,7 @@ export default function CentralRastreamento() {
                     render: (s) => (
                       <Badge
                         variant="outline"
-                        className="text-[10px]"
+                        className="text-xs"
                         style={{
                           borderColor: s.statusColor,
                           color: s.statusColor,
@@ -535,7 +535,7 @@ export default function CentralRastreamento() {
                         <Badge
                           variant="outline"
                           className={cn(
-                            "text-[10px]",
+                            "text-xs",
                             ROTULO_SITUACAO[situacao].classe,
                           )}
                         >
@@ -559,7 +559,7 @@ export default function CentralRastreamento() {
                     headClassName: "text-center",
                     render: (s) =>
                       s.atrasado ? (
-                        <Badge variant="destructive" className="text-[10px]">
+                        <Badge variant="destructive" className="text-xs">
                           {s.diasAtraso}d
                         </Badge>
                       ) : (

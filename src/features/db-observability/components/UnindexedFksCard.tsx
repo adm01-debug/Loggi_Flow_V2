@@ -72,7 +72,7 @@ export function UnindexedFksCard() {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={severityVariant[row.severity]} className="uppercase text-[10px]">
+                    <Badge variant={severityVariant[row.severity]} className="uppercase text-xs">
                       {row.severity}
                     </Badge>
                     <span className="font-mono text-sm">{row.table_name}</span>
