@@ -25,8 +25,8 @@ interface SendTextParams {
 export const useEvolutionWhatsApp = () => {
   const sendText = useMutation({
     mutationFn: async (params: SendTextParams) => {
-      const data = await invokeEdge("evolution-whatsapp", { action: 'send_text', data: params },
-      });
+const data = await invokeEdge("evolution-whatsapp");;
+      if (error) throw error;
       if (data?.circuitOpen) throw new Error('Serviço WhatsApp temporariamente indisponível (Circuit Breaker)');
       if (!data?.success) throw new Error(data?.error || 'Erro ao enviar mensagem');
       return data;
@@ -41,8 +41,8 @@ export const useEvolutionWhatsApp = () => {
 
   const sendCotacao = useMutation({
     mutationFn: async (params: SendCotacaoParams) => {
-      const data = await invokeEdge("evolution-whatsapp", { action: 'send_cotacao', data: params },
-      });
+const data = await invokeEdge("evolution-whatsapp");;
+      if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'Erro ao enviar cotação');
       return data;
     },
@@ -61,8 +61,8 @@ export const useEvolutionWhatsApp = () => {
   const instancias = useQuery({
     queryKey: ['evolution-instancias'],
     queryFn: async () => {
-      const data = await invokeEdge("evolution-whatsapp", { action: 'list_instances' },
-      });
+const data = await invokeEdge("evolution-whatsapp");;
+      if (error) throw error;
       if (!data?.success) throw new Error(data?.error || 'Erro ao listar conexões do WhatsApp');
       return (data.instances ?? []) as string[];
     },
@@ -72,8 +72,8 @@ export const useEvolutionWhatsApp = () => {
 
   const checkStatus = useMutation({
     mutationFn: async (instance: string) => {
-      const data = await invokeEdge("evolution-whatsapp", { action: 'check_status', data: { instance } },
-      });
+const data = await invokeEdge("evolution-whatsapp");;
+      if (error) throw error;
       return data;
     },
       onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar o status da conexão WhatsApp")),

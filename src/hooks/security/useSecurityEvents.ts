@@ -64,6 +64,8 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
       query = query.limit(filters?.limit || 100);
 
       const { data, error } = await query;
+
+      if (error) throw error;
       return data as SecurityEvent[];
     },
     enabled: !!user?.id,
@@ -99,8 +101,8 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
   // hook mandava `action`/`identifier`, entao toda chamada morria em 400.
   const checkRateLimit = useMutation({
     mutationFn: async (params: { ip_address: string; endpoint: string }) => {
-      const data = await invokeEdge("check-rate-limit", params,
-      });
+const data = await invokeEdge("check-rate-limit");;
+      if (error) throw error;
       return data as {
         allowed: boolean;
         current_count?: number;

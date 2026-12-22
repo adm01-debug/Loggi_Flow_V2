@@ -131,8 +131,7 @@ export const RODONAVES_STATUS_MAP: Record<number, { label: string; severity: 'in
 };
 
 async function invokeRodonaves(action: string, params: object) {
-  const data = await invokeEdge("rodonaves-api", { action, ...params },
-  });
+const data = await invokeEdge("rodonaves-api");;
 
   if (error) throw new Error(error.message);
   if (!data?.success) throw new Error(data?.error || 'Erro na API Rodonaves');
@@ -414,6 +413,7 @@ export function useRodonavesTracking() {
         .eq('status', 'pendente')
         .order('ultima_deteccao', { ascending: false })
         .limit(200);
+      if (error) throw error;
       return (data ?? []) as unknown as PendenciaFreteSemPedido[];
     },
     staleTime: QUERY_STALE_TIME.LOGS,
@@ -442,6 +442,7 @@ export function useRodonavesTracking() {
           { count: 'exact' },
         )
         .eq('id', p.id);
+      if (error) throw error;
       assertGravou(count, 'Atualizar a pendência de frete');
     },
     onSuccess: () => {

@@ -91,7 +91,7 @@ export function useDelayPrediction() {
     setError(null);
 
     try {
-      const data = await invokeEdge("predict-delays");;
+const data = await invokeEdge("predict-delays");;
 
       if (fnError) {
         throw fnError;

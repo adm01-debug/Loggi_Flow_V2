@@ -86,8 +86,7 @@ export const useSmartCarrierSelection = () => {
     setResult(null);
 
     try {
-      const data = await invokeEdge("smart-carrier-selection", request,
-      });
+const data = await invokeEdge("smart-carrier-selection");;
 
       if (error) {
         toast.error('Erro ao analisar transportadoras');

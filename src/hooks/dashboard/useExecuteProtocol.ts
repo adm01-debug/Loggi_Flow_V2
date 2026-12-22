@@ -9,11 +9,7 @@ import { invokeEdge } from "@/lib/edgeClient";
 export function useExecuteProtocol() {
   const executarProtocolo = useCallback(
     async (vehicleId: string, protocolName: string) => {
-      await invokeEdge("execute-protocol", {
-          vehicle_id: vehicleId,
-          protocol_name: protocolName,
-        },
-      });;
+await invokeEdge("execute-protocol");;
       return error ?? null;
     },
     [],

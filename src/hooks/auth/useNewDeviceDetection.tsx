@@ -141,16 +141,7 @@ export function useNewDeviceDetection() {
       // If not first device, send email alert
       if (!isFirstDevice) {
         const { data: respostaAlerta, error: emailError } =
-          await await invokeEdge("new-device-alert", {
-              device_info: {
-                browser: deviceInfo.browser,
-                os: deviceInfo.os,
-                device_type: deviceInfo.device_type,
-                ip_address: ipAddress,
-              },
-              login_time: new Date().toISOString(),
-            },
-          });
+          await invokeEdge("new-device-alert");
 
         if (!emailError) {
           // A edge devolve email_sent=false quando o provedor recusa o envio.

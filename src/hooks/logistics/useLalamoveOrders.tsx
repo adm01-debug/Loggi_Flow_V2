@@ -48,13 +48,8 @@ export function useLalamoveOrders() {
       stops: LalamoveStop[];
     }) => {
       exigirIntegracaoAtiva();
-      const data = await invokeEdge("lalamove-api", {
-          path: "/quotations",
-          method: "POST",
-          vehicleType: params.vehicleType || "MOTORCYCLE",
-          stops: params.stops,
-        },
-      });
+const data = await invokeEdge("lalamove-api");;
+      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data as LalamoveQuotationResult;
     },
@@ -66,12 +61,8 @@ export function useLalamoveOrders() {
   const createOrder = useMutation({
     mutationFn: async (orderData: Record<string, unknown>) => {
       exigirIntegracaoAtiva();
-      const data = await invokeEdge("lalamove-api", {
-          path: "/orders",
-          method: "POST",
-          ...orderData,
-        },
-      });
+const data = await invokeEdge("lalamove-api");;
+      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       const pedido = data as LalamoveOrderResult;
       // Ficha 05-02: sem isto o pedido só existia na resposta HTTP. O webhook
@@ -105,11 +96,8 @@ export function useLalamoveOrders() {
   const getOrder = useMutation({
     mutationFn: async (orderId: string) => {
       exigirIntegracaoAtiva();
-      const data = await invokeEdge("lalamove-api", {
-          path: `/orders/${orderId}`,
-          method: "GET",
-        },
-      });
+const data = await invokeEdge("lalamove-api");;
+      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data;
     },
@@ -120,11 +108,8 @@ export function useLalamoveOrders() {
   const cancelOrder = useMutation({
     mutationFn: async (orderId: string) => {
       exigirIntegracaoAtiva();
-      const data = await invokeEdge("lalamove-api", {
-          path: `/orders/${orderId}/cancel`,
-          method: "PUT",
-        },
-      });
+const data = await invokeEdge("lalamove-api");;
+      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data;
     },

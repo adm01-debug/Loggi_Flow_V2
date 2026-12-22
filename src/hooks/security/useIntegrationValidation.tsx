@@ -49,9 +49,7 @@ export function useIntegrationValidation() {
 
   const validateLalamove = useCallback(async (): Promise<IntegrationStatus> => {
     try {
-      const data = await invokeEdge("lalamove-tracking", { action: "test" },
-        },
-      );
+const data = await invokeEdge("lalamove-tracking");;
 
       if (error) {
         return { name: "Lalamove", status: "error", message: error.message };
@@ -78,8 +76,7 @@ export function useIntegrationValidation() {
   const validateMapa = useCallback(async (): Promise<IntegrationStatus> => {
     try {
       // Geocodificacao por OpenStreetMap: sem token, validada por uma busca real.
-      const data = await invokeEdge("geocode-address", { address: "Avenida Paulista, 1000, São Paulo, SP" },
-        });;
+const data = await invokeEdge("geocode-address");;
 
       if (error) {
         return { name: "Mapa", status: "error", message: error.message };
@@ -102,8 +99,7 @@ export function useIntegrationValidation() {
   const validateRodonaves =
     useCallback(async (): Promise<IntegrationStatus> => {
       try {
-        await invokeEdge("rodonaves-api", { action: "cubage-factor", cnpjRemetente: "test" }, // cubage is a safe test call
-        });;
+await invokeEdge("rodonaves-api");;
         if (error)
           return { name: "Rodonaves", status: "error", message: error.message };
         return {
@@ -123,8 +119,7 @@ export function useIntegrationValidation() {
   const validateMelhorEnvio =
     useCallback(async (): Promise<IntegrationStatus> => {
       try {
-        await invokeEdge("melhor-envio-api", { action: "infoUsuario" },
-        });;
+await invokeEdge("melhor-envio-api");;
         if (error)
           return {
             name: "Melhor Envio",

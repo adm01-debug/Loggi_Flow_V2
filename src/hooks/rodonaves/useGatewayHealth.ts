@@ -135,6 +135,7 @@ export function useGatewayHealth(hours = 24) {
           window_hours: 2,
         },
       );
+      if (error) throw error;
       return (data ?? []) as GatewayDowntime[];
     },
     staleTime: QUERY_STALE_TIME.DASHBOARD,
@@ -153,6 +154,8 @@ export function useGatewayHealth(hours = 24) {
         .gte("checked_at", since)
         .order("checked_at", { ascending: false })
         .limit(2000);
+
+      if (error) throw error;
       return (data ?? []) as GatewayHealthRow[];
     },
     staleTime: QUERY_STALE_TIME.DASHBOARD,
@@ -161,8 +164,8 @@ export function useGatewayHealth(hours = 24) {
 
   const runCheck = useMutation({
     mutationFn: async (): Promise<GatewayHealthResult> => {
-      const data = await invokeEdge("rodonaves-api", { action: "health-all", persist: true },
-      });
+const data = await invokeEdge("rodonaves-api");;
+      if (error) throw error;
       const payload = data as {
         success?: boolean;
         data?: GatewayHealthResult;

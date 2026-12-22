@@ -25,13 +25,7 @@ export async function enviarAlertaSLAPush(params: {
   tag: string;
 }): Promise<boolean> {
   try {
-    const data = await invokeEdge("push-send", {
-        title: params.title,
-        body: params.message,
-        url: "/sla-dashboard",
-        data: { tag: params.tag, origem: "sla" },
-      },
-    });
+const data = await invokeEdge("push-send");;
     if (error) {
       console.warn("[sla-push] push-send recusou:", error.message);
       return false;

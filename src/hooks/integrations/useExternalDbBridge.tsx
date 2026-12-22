@@ -66,8 +66,8 @@ async function motivoDoErro(erro: unknown): Promise<string> {
 export function useExternalDbBridge() {
   const query = useMutation<RespostaBancoExterno, Error, ConsultaBancoExterno>({
     mutationFn: async (params) => {
-      const data = await invokeEdge("external-db-bridge", params },
-      );
+const data = await invokeEdge("external-db-bridge");;
+      if (error) throw new Error(await motivoDoErro(error));
       return data as RespostaBancoExterno;
     },
     onError: (e: Error) => toast.error(`Erro no banco externo: ${e.message}`),

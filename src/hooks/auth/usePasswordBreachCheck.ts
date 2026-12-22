@@ -47,7 +47,7 @@ export function usePasswordBreachCheck(password: string) {
         const prefix = fullHash.slice(0, 5);
         const suffix = fullHash.slice(5);
 
-        const data = await invokeEdge("check-password-breach", { prefix } });;
+const data = await invokeEdge("check-password-breach");;
 
         if (cancelled) return;
         if (error || !data || data.unavailable) {

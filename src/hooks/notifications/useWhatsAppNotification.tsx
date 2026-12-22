@@ -58,8 +58,7 @@ export function useWhatsAppNotification() {
     }
     setIsSending(true);
     try {
-      const data = await invokeEdge("whatsapp-notification", options,
-      });
+const data = await invokeEdge("whatsapp-notification");;
 
       if (error) {
         toast.error("Erro ao enviar notificação WhatsApp");
