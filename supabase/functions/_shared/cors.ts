@@ -28,10 +28,13 @@ const BASE_HEADERS: Record<string, string> = {
  * requisição e precisa da mesma lista (etapa 066).
  */
 export function allowedOrigins(): string[] {
-  // Acesso via globalThis para o módulo continuar checável pelo tsc do front:
-  // contratos puros (ex.: freight-quote-for-gifts) o importam e rodam no vitest.
-  const env = (globalThis as { Deno?: { env?: { get(chave: string): string | undefined } } }).Deno?.env;
-  return (env?.get("ALLOWED_ORIGINS") || "")
+  // `globalThis.Deno?.env` em vez de `Deno.env`: o módulo continua checável
+  // pelo tsc do front, que importa contratos puros (ex.: freight-quote-for-gifts)
+  // e os roda no vitest, onde `Deno` não existe. O nome literal do secret fica
+  // visível no código porque `scripts/ops/set-missing-secrets.unit.mjs` e o
+  // inventário de edges (`scripts/inventario/gerar-repo.mjs`) varrem
+  // `Deno.env.get("...")` para saber quais secrets cada função lê.
+  return (globalThis.Deno?.env?.get("ALLOWED_ORIGINS") || "")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
