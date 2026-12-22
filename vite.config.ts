@@ -20,7 +20,11 @@ const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
   // o Rollup o cola em `vendor-charts` e o entry passa a importar 454 KB de graficos.
   ["vendor-clsx", ["clsx"]],
   ["vendor-charts", ["recharts", "d3-"]],
-  ["vendor-motion", ["framer-motion"]],
+  // Etapa 162: NAO crie chunk para `framer-motion` aqui. O motor de animacao
+  // carrega sob demanda (`LazyMotion` em `MotionRoot`, src/App.tsx); com a entrada
+  // de manualChunk o chunk fica pendurado em TODA rota (inclusive a home publica)
+  // e a home passou a ficar em tela branca em 2026-12-22, enquanto sem a entrada
+  // o framer sai em chunks proprios e o `index.html` nao o pre-carrega.
   ["vendor-maplibre", ["maplibre-gl"]],
   ["vendor-pdf", ["jspdf", "jspdf-autotable"]],
   ["vendor-html2canvas", ["html2canvas"]],

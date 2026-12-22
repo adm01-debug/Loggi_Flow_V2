@@ -9,8 +9,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 // linha responde sucesso com zero linhas e a tela avisava "Resolvida!" / "Ocorrência
 // atualizada!" sem ter gravado nada.
 
-const { updateMock, toastSuccess, toastError } = vi.hoisted(() => ({
+const { updateMock, insertMock, toastSuccess, toastError } = vi.hoisted(() => ({
   updateMock: vi.fn(),
+  insertMock: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -41,7 +42,7 @@ vi.mock("@/integrations/supabase/client", () => {
     }
     leitura.limit = resposta;
     leitura.maybeSingle = () => Promise.resolve({ data: null, error: null });
-    return { ...leitura, update: updateMock };
+    return { ...leitura, update: updateMock, insert: insertMock };
   };
   return { supabase: { from } };
 });
@@ -88,11 +89,11 @@ function montarUpdate(resultado: { error?: unknown; count?: number | null }) {
   return { eq, emLote };
 }
 
-function renderPagina() {
+function renderPagina(entrada = "/ocorrencias") {
   return render(
     <QueryClientProvider client={makeQueryClient()}>
       <TooltipProvider>
-        <MemoryRouter initialEntries={["/ocorrencias"]}>
+        <MemoryRouter initialEntries={[entrada]}>
           <Ocorrencias />
         </MemoryRouter>
       </TooltipProvider>
@@ -195,5 +196,17 @@ describe("Ocorrencias — escrita sem efeito", () => {
       expect(toastSuccess).toHaveBeenCalledWith("Ocorrência atualizada!"),
     );
     expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it("Registrar sem tipo mostra o erro do schema e nao chama o banco", async () => {
+    renderPagina("/ocorrencias?nova-ocorrencia=1");
+    expect(await screen.findByText("Nova Ocorrência")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /registrar/i }));
+    expect(
+      await screen.findByText(/Tipo de ocorrência: Selecione um tipo/),
+    ).toBeInTheDocument();
+    expect(insertMock).not.toHaveBeenCalled();
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(screen.getByText("Nova Ocorrência")).toBeInTheDocument();
   });
 });

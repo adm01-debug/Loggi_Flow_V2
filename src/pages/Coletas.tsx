@@ -70,7 +70,7 @@ import { toast } from "sonner";
 
 import { Coleta, ColetaStatus } from "@/components/coletas/types";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
@@ -517,7 +517,7 @@ export default function Coletas() {
     <>
       <div className="space-y-8 pb-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="flex-1 min-w-0"
@@ -538,9 +538,9 @@ export default function Coletas() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             className="flex flex-wrap gap-3"
@@ -587,7 +587,7 @@ export default function Coletas() {
             >
               <Plus className="w-5 h-5" /> Nova Coleta
             </Button>
-          </motion.div>
+          </m.div>
         </div>
 
         {alertasDeColeta.length > 0 && (
@@ -624,7 +624,7 @@ export default function Coletas() {
         <AnimatePresence mode="wait">
           {activeView === "insights" ? (
             <div className="space-y-6">
-              <motion.div
+              <m.div
                 key="insights"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -647,7 +647,7 @@ export default function Coletas() {
                     OTIF Global_Node
                   </p>
                   <div className="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                    <motion.div
+                    <m.div
                       initial={{ width: 0 }}
                       animate={{ width: `${stats.otif}%` }}
                       className="h-full bg-primary"
@@ -692,7 +692,7 @@ export default function Coletas() {
                   </p>
                   <div className="mt-4 flex gap-1">
                     {stats.diasSemana.map((d, i) => (
-                      <motion.div
+                      <m.div
                         key={i}
                         initial={{ height: 0 }}
                         animate={{ height: `${d.divergencia}%` }}
@@ -722,9 +722,9 @@ export default function Coletas() {
                     Ciclo completo de logística_REVERSE
                   </p>
                 </Card>
-              </motion.div>
+              </m.div>
 
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="grid grid-cols-1 lg:grid-cols-3 gap-6"
@@ -869,10 +869,10 @@ export default function Coletas() {
                     </ResponsiveContainer>
                   </div>
                 </Card>
-              </motion.div>
+              </m.div>
             </div>
           ) : (
-            <motion.div
+            <m.div
               key="stats"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -931,7 +931,7 @@ export default function Coletas() {
                   Finalizadas
                 </p>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
@@ -998,7 +998,7 @@ export default function Coletas() {
                     new Date(c.data_prevista_coleta) < new Date();
 
                   return (
-                    <motion.div
+                    <m.div
                       layout
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -1146,7 +1146,7 @@ export default function Coletas() {
                           </div>
                         </CardContent>
                       </Card>
-                    </motion.div>
+                    </m.div>
                   );
                 }}
               />

@@ -33,12 +33,14 @@ vi.mock("framer-motion", () => {
     Componente.displayName = `motion.${tag}`;
     return Componente;
   };
+  const passaProxy = new Proxy(
+    {},
+    { get: (_alvo, tag: string) => passaDireto(tag) },
+  ) as Record<string, unknown>;
   return {
     AnimatePresence: ({ children }: { children?: ReactNode }) => children,
-    motion: new Proxy(
-      {},
-      { get: (_alvo, tag: string) => passaDireto(tag) },
-    ) as Record<string, unknown>,
+    motion: passaProxy,
+    m: passaProxy,
   };
 });
 

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { BoxData } from "@/hooks/logistics/useBoxManagement";
 import { Package, AlertTriangle, ArrowRightLeft } from "lucide-react";
@@ -69,7 +69,7 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
         }
 
         return (
-          <motion.div
+          <m.div
             key={box.number}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -108,7 +108,7 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
                     return <Package className="w-6 h-6 text-warning" />;
                   })()}
                   {box.isUrgent && (
-                    <motion.div
+                    <m.div
                       animate={{ scale: [1, 1.2, 1] }}
                       transition={{ duration: 1, repeat: Infinity }}
                       className="absolute -top-1 -right-1 w-2 h-2 bg-destructive rounded-full"
@@ -128,15 +128,15 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
 
             {/* Selection Overlay */}
             {isDragOver && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="absolute inset-0 bg-primary/20 rounded-xl flex items-center justify-center"
               >
                 <Package className="w-8 h-8 text-primary" />
-              </motion.div>
+              </m.div>
             )}
-          </motion.div>
+          </m.div>
         );
       })}
     </div>

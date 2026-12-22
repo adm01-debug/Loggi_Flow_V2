@@ -13,7 +13,7 @@ import { useRemediationActions } from "@/features/db-observability/hooks/useReme
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 const severityColors: Record<string, string> = {
   low: "bg-blue-500/10 text-blue-500",
@@ -70,7 +70,7 @@ export function PostMortemDashboard() {
       <div className="grid gap-4">
         <AnimatePresence>
           {incidents.map((incident) => (
-            <motion.div
+            <m.div
               key={incident.id}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -129,7 +129,7 @@ export function PostMortemDashboard() {
                   "{incident.recommended_action ?? incident.detail}"
                 </p>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </AnimatePresence>
       </div>

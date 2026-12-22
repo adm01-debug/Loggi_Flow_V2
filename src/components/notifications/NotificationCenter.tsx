@@ -21,7 +21,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useSmartAlerts, SystemAlert } from "@/hooks/logistics/useSmartAlerts";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -139,14 +139,14 @@ export function NotificationCenter() {
                 />
                 <AnimatePresence>
                   {unreadCount > 0 && (
-                    <motion.span
+                    <m.span
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
                       className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black bg-destructive text-destructive-foreground rounded-full ring-2 ring-background z-10"
                     >
                       {unreadCount > 9 ? "9+" : unreadCount}
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </Button>
@@ -230,7 +230,7 @@ export function NotificationCenter() {
                   const styles = getSeverityStyles(alert.severity);
 
                   return (
-                    <motion.div
+                    <m.div
                       key={alert.id}
                       layout
                       initial={{ opacity: 0, x: -20 }}
@@ -323,7 +323,7 @@ export function NotificationCenter() {
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </m.div>
                   );
                 })}
               </AnimatePresence>

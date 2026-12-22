@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { COLUMNS } from "./KanbanEntregas.colunas";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
 import { format, isValid } from "date-fns";
@@ -38,12 +38,12 @@ import {
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
-  closestCorners,
   useDraggable,
   useDroppable,
   useSensor,
   useSensors,
   type Announcements,
+  type ClientRect,
   type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
@@ -285,7 +285,9 @@ const colisaoPorColuna: CollisionDetection = ({
     }
   }
   if (!escolhida) return [];
-  const alvo = droppableContainers.get(escolhida.id);
+  const alvo = droppableContainers.find(
+    (container) => String(container.id) === escolhida?.id,
+  );
   if (!alvo) return [];
   return [
     {
@@ -302,17 +304,12 @@ const coordenadaPorColuna: KeyboardCoordinateGetter = (
 ) => {
   if (event.code !== "ArrowLeft" && event.code !== "ArrowRight") return;
   const largura = context.collisionRect?.width ?? 0;
-  const colunas = COLUMNS.map((coluna) => ({
-    id: coluna.id,
-    rect: context.droppableRects.get(coluna.id),
-  }))
-    .filter(
-      (
-        coluna,
-      ): coluna is { id: string; rect: NonNullable<typeof coluna.rect> } =>
-        Boolean(coluna.rect),
-    )
-    .sort((a, b) => a.rect.left - b.rect.left);
+  const colunas: Array<{ id: string; rect: ClientRect }> = [];
+  for (const coluna of COLUMNS) {
+    const rect = context.droppableRects.get(coluna.id);
+    if (rect) colunas.push({ id: coluna.id, rect });
+  }
+  colunas.sort((a, b) => a.rect.left - b.rect.left);
   if (colunas.length === 0) return;
 
   const centroAtual = currentCoordinates.x + largura / 2;
@@ -346,7 +343,7 @@ function ColunaKanban({
   const Icon = coluna.icon;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: indice * 0.1 }}
@@ -381,7 +378,7 @@ function ColunaKanban({
         >
           <AnimatePresence mode="popLayout">
             {entregas.map((entrega) => (
-              <motion.div
+              <m.div
                 key={entrega.id}
                 layout
                 initial={{ scale: 0.9, opacity: 0 }}
@@ -390,7 +387,7 @@ function ColunaKanban({
                 transition={{ type: "spring", stiffness: 300, damping: 25 }}
               >
                 <EntregaCard entrega={entrega} />
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
           {entregas.length === 0 && !isOver && (
@@ -403,7 +400,7 @@ function ColunaKanban({
           )}
         </div>
       </ScrollArea>
-    </motion.div>
+    </m.div>
   );
 }
 
