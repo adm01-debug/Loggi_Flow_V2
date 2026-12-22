@@ -5,6 +5,8 @@ import { FormFields } from "./ClientesForm";
 import { emptyForm } from "./ClientesForm.schema";
 import { idDoClienteRte } from "@/lib/rodonaves/destinatarioRte";
 import { useMemo, useState } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
+import { agruparEmLinhas } from "@/lib/agruparEmLinhas";
 import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
@@ -304,6 +306,10 @@ export default function Clientes() {
   };
 
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
+  const linhasClientes = useMemo(
+    () => agruparEmLinhas(pagination.paginatedData, 3),
+    [pagination.paginatedData],
+  );
 
   // Hook de Seleção para Bulk Actions
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
@@ -774,190 +780,179 @@ export default function Clientes() {
         {isLoading && <CardGridSkeleton count={6} />}
 
         {!isLoading && (
-          <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pagination.paginatedData.map((c, i) => (
-              <StaggeredItem key={c.id}>
-                <div
-                  className={`card-interactive animate-fade-in ${isSelected(c.id) ? "ring-2 ring-primary" : ""} ${destacadoId === c.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
-                  <div className="flex items-start gap-3 mb-4">
-                    <Checkbox
-                      checked={isSelected(c.id)}
-                      onCheckedChange={() => toggle(c.id)}
-                      className="mt-1"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="font-semibold text-lg truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
-                        onClick={() =>
-                          copiarTexto(
-                            c.nome_fantasia || c.razao_social,
-                            "Copiado",
-                          )
-                        }
-                        {...ACIONAVEL}
-                        aria-label={`Copiar nome de ${c.nome_fantasia || c.razao_social}`}
-                        onKeyDown={onKeyDownAcionavel(() =>
-                          copiarTexto(
-                            c.nome_fantasia || c.razao_social,
-                            "Copiado",
-                          ),
-                        )}
-                        title="Clique para copiar"
-                      >
-                        {c.nome_fantasia || c.razao_social}
-                        <Copy className="w-3 h-3 opacity-50" />
-                      </p>
-                      {c.nome_fantasia && (
-                        <p className="text-xs text-muted-foreground truncate">
-                          {c.razao_social}
-                        </p>
-                      )}
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Ações de ${c.nome_fantasia || c.razao_social}`}
-                        >
-                          <MoreVertical
-                            className="w-4 h-4"
-                            aria-hidden="true"
-                          />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setSel(c);
-                            setDlgView(true);
-                          }}
-                        >
-                          <Eye className="w-4 h-4 mr-2" />
-                          Ver
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => openEdit(c)}>
-                          <Edit className="w-4 h-4 mr-2" />
-                          Editar
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          className="text-destructive"
-                          onClick={() => {
-                            setSel(c);
-                            setDlgDel(true);
-                          }}
-                        >
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Excluir
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                  <div className="space-y-2 text-sm">
-                    {/* Etapa 092: cobertura da Rodonaves no cartao do cliente. */}
-                    {c.rodonaves_atende !== null &&
-                      c.rodonaves_atende !== undefined && (
-                        <div
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${
-                            c.rodonaves_atende
-                              ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/30"
-                              : "bg-red-500/15 text-red-600 border-red-500/30"
-                          }`}
-                          title={
-                            c.rodonaves_unidade
-                              ? `Unidade: ${c.rodonaves_unidade}`
-                              : undefined
-                          }
-                        >
-                          <MapPin className="w-3 h-3" />
-                          {c.rodonaves_atende
-                            ? "Rodonaves atende"
-                            : "Fora da malha RTE"}
-                        </div>
-                      )}
-                    {c.cnpj && (
-                      <div
-                        className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() =>
-                          copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`)
-                        }
-                        {...ACIONAVEL}
-                        aria-label={`Copiar CNPJ ${formatCNPJ(c.cnpj!)}`}
-                        onKeyDown={onKeyDownAcionavel(() =>
-                          copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`),
-                        )}
-                        title="Copiar CNPJ"
-                      >
-                        <FileText className="w-4 h-4 text-muted-foreground" />
-                        <span className="font-mono">{formatCNPJ(c.cnpj)}</span>
-                        <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
-                      </div>
-                    )}
-                    {c.contato_nome && (
-                      <div className="flex items-center gap-2">
-                        <User className="w-4 h-4 text-muted-foreground" />
-                        {c.contato_nome}
-                      </div>
-                    )}
-                    {c.contato_telefone && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Phone className="w-4 h-4" />
-                        {c.contato_telefone}
-                      </div>
-                    )}
-                    <div className="flex items-start gap-2 text-muted-foreground">
-                      <MapPin className="w-4 h-4 mt-0.5" />
-                      <div
-                        className="cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() =>
-                          copiarTexto(c.endereco_completo, "Endereço copiado")
-                        }
-                        {...ACIONAVEL}
-                        aria-label="Copiar endereço do cliente"
-                        onKeyDown={onKeyDownAcionavel(() =>
-                          copiarTexto(c.endereco_completo, "Endereço copiado"),
-                        )}
-                        title="Copiar endereço"
-                      >
-                        <p className="line-clamp-2">{c.endereco_completo}</p>
-                        {c.cidade && (
-                          <p className="font-medium text-foreground flex items-center gap-1">
-                            {c.cidade} - {c.estado}{" "}
-                            <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+          <VirtualizedList
+            items={linhasClientes}
+            estimateSize={280}
+            className="max-h-[70vh] pr-2"
+            renderItem={(linha) => (
+              <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+                {linha.map((c, i) => (
+                  <StaggeredItem key={c.id}>
+                    <div
+                      className={`card-interactive animate-fade-in ${isSelected(c.id) ? "ring-2 ring-primary" : ""} ${destacadoId === c.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
+                      style={{ animationDelay: `${i * 50}ms` }}
+                    >
+                      <div className="flex items-start gap-3 mb-4">
+                        <Checkbox
+                          checked={isSelected(c.id)}
+                          onCheckedChange={() => toggle(c.id)}
+                          className="mt-1"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className="font-semibold text-lg truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
+                            onClick={() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado")}
+                            {...ACIONAVEL}
+                            aria-label={`Copiar nome de ${c.nome_fantasia || c.razao_social}`}
+                            onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado"))}
+                            title="Clique para copiar"
+                          >
+                            {c.nome_fantasia || c.razao_social}
+                            <Copy className="w-3 h-3 opacity-50" />
                           </p>
+                          {c.nome_fantasia && (
+                            <p className="text-xs text-muted-foreground truncate">
+                              {c.razao_social}
+                            </p>
+                          )}
+                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Ações de ${c.nome_fantasia || c.razao_social}`}
+                            >
+                              <MoreVertical
+                                className="w-4 h-4"
+                                aria-hidden="true"
+                              />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSel(c);
+                                setDlgView(true);
+                              }}
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              Ver
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEdit(c)}>
+                              <Edit className="w-4 h-4 mr-2" />
+                              Editar
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-destructive"
+                              onClick={() => {
+                                setSel(c);
+                                setDlgDel(true);
+                              }}
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Excluir
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                      <div className="space-y-2 text-sm">
+                        {/* Etapa 092: cobertura da Rodonaves no cartao do cliente. */}
+                        {c.rodonaves_atende !== null &&
+                          c.rodonaves_atende !== undefined && (
+                            <div
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${
+                                c.rodonaves_atende
+                                  ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/30"
+                                  : "bg-red-500/15 text-red-600 border-red-500/30"
+                          }`}
+                              title={
+                                c.rodonaves_unidade
+                                  ? `Unidade: ${c.rodonaves_unidade}`
+                                  : undefined
+                              }
+                            >
+                              <MapPin className="w-3 h-3" />
+                              {c.rodonaves_atende
+                                ? "Rodonaves atende"
+                                : "Fora da malha RTE"}
+                            </div>
+                          )}
+                        {c.cnpj && (
+                          <div
+                            className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"
+                            onClick={() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`)}
+                            {...ACIONAVEL}
+                            aria-label={`Copiar CNPJ ${formatCNPJ(c.cnpj!)}`}
+                            onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`))}
+                            title="Copiar CNPJ"
+                          >
+                            <FileText className="w-4 h-4 text-muted-foreground" />
+                            <span className="font-mono">{formatCNPJ(c.cnpj)}</span>
+                            <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+                          </div>
+                        )}
+                        {c.contato_nome && (
+                          <div className="flex items-center gap-2">
+                            <User className="w-4 h-4 text-muted-foreground" />
+                            {c.contato_nome}
+                          </div>
+                        )}
+                        {c.contato_telefone && (
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Phone className="w-4 h-4" />
+                            {c.contato_telefone}
+                          </div>
+                        )}
+                        <div className="flex items-start gap-2 text-muted-foreground">
+                          <MapPin className="w-4 h-4 mt-0.5" />
+                          <div
+                            className="cursor-pointer hover:text-primary transition-colors group"
+                            onClick={() => copiarTexto(c.endereco_completo, "Endereço copiado")}
+                            {...ACIONAVEL}
+                            aria-label="Copiar endereço do cliente"
+                            onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.endereco_completo, "Endereço copiado"))}
+                            title="Copiar endereço"
+                          >
+                            <p className="line-clamp-2">{c.endereco_completo}</p>
+                            {c.cidade && (
+                              <p className="font-medium text-foreground flex items-center gap-1">
+                                {c.cidade} - {c.estado}{" "}
+                                <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        {c.horario_entrega && (
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Calendar className="w-4 h-4" />
+                            <span>{c.horario_entrega}</span>
+                          </div>
                         )}
                       </div>
-                    </div>
-                    {c.horario_entrega && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Calendar className="w-4 h-4" />
-                        <span>{c.horario_entrega}</span>
+                      <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                        <div className="flex items-center gap-2">
+                          <Package className="w-4 h-4 text-muted-foreground" />
+                          <span className="font-medium">
+                            {c.total_entregas || 0}
+                          </span>
+                          {(c.entregas_pendentes || 0) > 0 && (
+                            <Badge
+                              variant="outline"
+                              className="bg-warning/10 text-warning"
+                            >
+                              {c.entregas_pendentes} pend.
+                            </Badge>
+                          )}
+                        </div>
                       </div>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                    <div className="flex items-center gap-2">
-                      <Package className="w-4 h-4 text-muted-foreground" />
-                      <span className="font-medium">
-                        {c.total_entregas || 0}
-                      </span>
-                      {(c.entregas_pendentes || 0) > 0 && (
-                        <Badge
-                          variant="outline"
-                          className="bg-warning/10 text-warning"
-                        >
-                          {c.entregas_pendentes} pend.
-                        </Badge>
-                      )}
                     </div>
-                  </div>
-                </div>
-              </StaggeredItem>
-            ))}
-          </StaggeredContent>
+                  </StaggeredItem>
+                ))}
+              </StaggeredContent>
+            )}
+          />
         )}
 
         {!isLoading && sortedData.length === 0 && (

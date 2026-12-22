@@ -3,6 +3,8 @@ import { formatCNPJ } from "@/lib/formatters";
 import { FormFields } from "./FornecedoresForm";
 import { emptyForm } from "./FornecedoresForm.schema";
 import { useMemo, useState } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
+import { agruparEmLinhas } from "@/lib/agruparEmLinhas";
 import { SortIcon } from "@/components/common/SortIcon";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -247,6 +249,10 @@ export default function Fornecedores() {
     { defaultKey: "razao_social", defaultDirection: "asc" },
   );
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
+  const linhasFornecedores = useMemo(
+    () => agruparEmLinhas(pagination.paginatedData, 3),
+    [pagination.paginatedData],
+  );
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
 
@@ -630,124 +636,131 @@ export default function Fornecedores() {
       {isLoading && <CardGridSkeleton count={6} />}
 
       {!isLoading && (
-        <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {pagination.paginatedData.map((f, i) => (
-            <StaggeredItem key={f.id}>
-              <div
-                className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""} ${destacadoId === f.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
-                style={{ animationDelay: `${i * 50}ms` }}
-              >
-                <div className="flex items-start gap-3 mb-4">
-                  <Checkbox
-                    checked={isSelected(f.id)}
-                    onCheckedChange={() => toggle(f.id)}
-                    className="mt-1"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-lg truncate">
-                      {f.nome_fantasia || f.razao_social}
-                    </p>
-                    {f.nome_fantasia && (
-                      <p className="text-xs text-muted-foreground truncate">
-                        {f.razao_social}
-                      </p>
-                    )}
-                  </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Ações de ${f.nome_fantasia || f.razao_social}`}
-                      >
-                        <MoreVertical className="w-4 h-4" aria-hidden="true" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setSel(f);
-                          setDlgView(true);
-                        }}
-                      >
-                        <Eye className="w-4 h-4 mr-2" />
-                        Ver
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => openEdit(f)}>
-                        <Edit className="w-4 h-4 mr-2" />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => {
-                          setSel(f);
-                          setDlgDel(true);
-                        }}
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Excluir
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-                <div className="space-y-2 text-sm">
-                  {f.cnpj && (
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-muted-foreground" />
-                      <span className="font-mono">{formatCNPJ(f.cnpj)}</span>
-                    </div>
-                  )}
-                  {f.contato_nome && (
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-muted-foreground" />
-                      {f.contato_nome}
-                    </div>
-                  )}
-                  {f.contato_telefone && (
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Phone className="w-4 h-4" />
-                      {f.contato_telefone}
-                    </div>
-                  )}
-                  <div className="flex items-start gap-2 text-muted-foreground">
-                    <MapPin className="w-4 h-4 mt-0.5" />
-                    <div>
-                      <p className="line-clamp-2">{f.endereco_completo}</p>
-                      {f.cidade && (
-                        <p className="font-medium text-foreground">
-                          {f.cidade} - {f.estado}
+          <VirtualizedList
+            items={linhasFornecedores}
+            estimateSize={280}
+            className="max-h-[70vh] pr-2"
+            renderItem={(linha) => (
+              <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+                {linha.map((f, i) => (
+                <StaggeredItem key={f.id}>
+                  <div
+                    className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""} ${destacadoId === f.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
+                    style={{ animationDelay: `${i * 50}ms` }}
+                  >
+                    <div className="flex items-start gap-3 mb-4">
+                      <Checkbox
+                        checked={isSelected(f.id)}
+                        onCheckedChange={() => toggle(f.id)}
+                        className="mt-1"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-lg truncate">
+                          {f.nome_fantasia || f.razao_social}
                         </p>
+                        {f.nome_fantasia && (
+                          <p className="text-xs text-muted-foreground truncate">
+                            {f.razao_social}
+                          </p>
+                        )}
+                      </div>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Ações de ${f.nome_fantasia || f.razao_social}`}
+                          >
+                            <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setSel(f);
+                              setDlgView(true);
+                            }}
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            Ver
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => openEdit(f)}>
+                            <Edit className="w-4 h-4 mr-2" />
+                            Editar
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => {
+                              setSel(f);
+                              setDlgDel(true);
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Excluir
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                    <div className="space-y-2 text-sm">
+                      {f.cnpj && (
+                        <div className="flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-muted-foreground" />
+                          <span className="font-mono">{formatCNPJ(f.cnpj)}</span>
+                        </div>
+                      )}
+                      {f.contato_nome && (
+                        <div className="flex items-center gap-2">
+                          <User className="w-4 h-4 text-muted-foreground" />
+                          {f.contato_nome}
+                        </div>
+                      )}
+                      {f.contato_telefone && (
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                          <Phone className="w-4 h-4" />
+                          {f.contato_telefone}
+                        </div>
+                      )}
+                      <div className="flex items-start gap-2 text-muted-foreground">
+                        <MapPin className="w-4 h-4 mt-0.5" />
+                        <div>
+                          <p className="line-clamp-2">{f.endereco_completo}</p>
+                          {f.cidade && (
+                            <p className="font-medium text-foreground">
+                              {f.cidade} - {f.estado}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                      <div className="flex items-center gap-2">
+                        <Package className="w-4 h-4 text-muted-foreground" />
+                        <span className="font-medium">{f.total_coletas || 0}</span>
+                        {(f.coletas_pendentes || 0) > 0 && (
+                          <Badge
+                            variant="outline"
+                            className="bg-warning/10 text-warning"
+                          >
+                            {f.coletas_pendentes} pend.
+                          </Badge>
+                        )}
+                      </div>
+                      {f.ultima_coleta && (
+                        <span className="text-xs text-muted-foreground">
+                          {format(new Date(f.ultima_coleta), "dd/MM/yy", {
+                            locale: ptBR,
+                          })}
+                        </span>
                       )}
                     </div>
                   </div>
-                </div>
-                <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                  <div className="flex items-center gap-2">
-                    <Package className="w-4 h-4 text-muted-foreground" />
-                    <span className="font-medium">{f.total_coletas || 0}</span>
-                    {(f.coletas_pendentes || 0) > 0 && (
-                      <Badge
-                        variant="outline"
-                        className="bg-warning/10 text-warning"
-                      >
-                        {f.coletas_pendentes} pend.
-                      </Badge>
-                    )}
-                  </div>
-                  {f.ultima_coleta && (
-                    <span className="text-xs text-muted-foreground">
-                      {format(new Date(f.ultima_coleta), "dd/MM/yy", {
-                        locale: ptBR,
-                      })}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </StaggeredItem>
-          ))}
-        </StaggeredContent>
-      )}
+                </StaggeredItem>
+                ))}
+              </StaggeredContent>
+            )}
+          />
+        )}
 
       {!isLoading && sortedData.length === 0 && (
         <div className="card-base flex flex-col items-center py-12">

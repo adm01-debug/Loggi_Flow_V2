@@ -110,3 +110,40 @@ Deno.test("corsHeaders estático libera tudo quando a lista é *", () => {
     "*",
   );
 });
+
+Deno.test("origem local é liberada quando a lista já libera alguma origem local", () => {
+  comEnv("https://loggi.gift.app.br,http://localhost:5173", () => {
+    const headers = getCorsHeaders(
+      req({ origin: "http://127.0.0.1:8099" }),
+    );
+    assertEquals(
+      headers["Access-Control-Allow-Origin"],
+      "http://127.0.0.1:8099",
+    );
+  });
+});
+
+Deno.test("origem local não é liberada quando a lista só tem produção", () => {
+  comEnv("https://loggi.gift.app.br", () => {
+    const headers = getCorsHeaders(
+      req({ origin: "http://127.0.0.1:8099" }),
+    );
+    assertEquals(headers["Access-Control-Allow-Origin"], undefined);
+  });
+});
+
+Deno.test("domínio que só imita localhost não ganha a brecha de origem local", () => {
+  comEnv("https://loggi.gift.app.br,http://localhost:5173", () => {
+    for (const origem of [
+      "http://localhost.malicioso.test",
+      "http://127.0.0.1.malicioso.test",
+      "https://127.0.0.1:8099.malicioso.test",
+    ]) {
+      assertEquals(
+        getCorsHeaders(req({ origin: origem }))["Access-Control-Allow-Origin"],
+        undefined,
+        origem,
+      );
+    }
+  });
+});
