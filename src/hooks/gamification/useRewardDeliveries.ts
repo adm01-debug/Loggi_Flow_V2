@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /** purchase_reward grava 'purchased'; 'pending' é o default da coluna. */
 export const STATUS_PENDENTES_ENTREGA = ["purchased", "pending"] as const;
@@ -40,7 +41,7 @@ export function useRewardDeliveries(enabled: boolean) {
   const query = useQuery({
     queryKey: REWARD_DELIVERIES_KEY,
     enabled,
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
     queryFn: async (): Promise<RewardDelivery[]> => {
       const { data, error } = await supabase
         .from("reward_purchases")

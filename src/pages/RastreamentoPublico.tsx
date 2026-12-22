@@ -50,6 +50,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 interface PublicTracking {
   numero_entrega: string;
@@ -175,7 +176,7 @@ export default function RastreamentoPublico() {
       if (error) throw error;
       return data === true;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const aviso = avisoRastreioPublico(consultaHabilitada);

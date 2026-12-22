@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface IndexRoiSummary {
   total_proposed: number;
@@ -27,6 +28,6 @@ export function useIndexRoi() {
       const rows = data as IndexRoiSummary[] | null;
       return rows && rows.length > 0 ? rows[0] : null;
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }

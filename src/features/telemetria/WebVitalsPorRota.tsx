@@ -22,6 +22,7 @@ import {
   type Classificacao,
   type ResumoRota,
 } from "@/lib/webVitalsResumo";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 const CATEGORIAS: Record<WebVitalMetric, string> = {
   LCP: "performance_lcp",
@@ -181,7 +182,7 @@ export function WebVitalsPorRota() {
   const historico = useQuery({
     queryKey: ["web-vitals", dias],
     queryFn: () => buscarHistorico(dias),
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     refetchOnWindowFocus: false,
   });
 

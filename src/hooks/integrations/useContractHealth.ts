@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Saúde da validação de contrato das integrações (`contract_test_logs`).
@@ -97,7 +98,7 @@ export function useContractHealth(dias = 90) {
       if (error) throw error;
       return ((data ?? []) as unknown as LinhaResumo[]).map(mapearResumo);
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }
 

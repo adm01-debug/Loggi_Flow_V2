@@ -14,6 +14,7 @@ import {
 } from "@/hooks/logistics/melhorEnvioStore";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useMelhorEnvio() {
   const queryClient = useQueryClient();
@@ -128,7 +129,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("listarCarrinho"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 30 * 1000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 
   const exibirItemCarrinho = useMutation({
@@ -193,7 +194,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("listarEtiquetas", { per_page: "50" }),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 60 * 1000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 
   const infoEtiqueta = useMutation({
@@ -266,7 +267,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("infoUsuario"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const enderecosUsuario = useQuery({
@@ -274,7 +275,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("enderecosUsuario"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const saldoUsuario = useQuery({
@@ -282,7 +283,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("saldoUsuario"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 60 * 1000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 
   const inserirSaldo = useMutation({
@@ -301,7 +302,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("listarLojas"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const cadastrarLoja = useMutation({

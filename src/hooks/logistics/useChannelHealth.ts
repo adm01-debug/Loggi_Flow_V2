@@ -6,6 +6,7 @@ import {
   type ChannelName,
   type ChannelRecord,
 } from "../../../supabase/functions/accuracy-meta-monitor/channelHealth";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 interface Meta {
   source?: string;
@@ -46,6 +47,6 @@ export function useChannelHealth(limit = 200) {
 
       return aggregateChannelHealth(records, { sampleLimit: 15 });
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 }

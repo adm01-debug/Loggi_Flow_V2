@@ -6,6 +6,7 @@ import {
   type EntregaParaCotacao,
   type NovaCotacaoFrete,
 } from "@/services/api/logisticsService";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Etapa 086: alimenta o passo "despachar" do fluxo de cotacao. Lista as
@@ -23,7 +24,7 @@ export function useDespacharCotacao() {
   } = useQuery({
     queryKey: ["entregas-para-cotacao"],
     queryFn: () => logisticsService.fetchEntregasParaCotacao(),
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 
   const confirmar = useMutation({

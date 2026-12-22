@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { gatewayDescontinuado } from "@/lib/rodonaves/capabilities";
 import { toast } from "sonner";
 import { descreverFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /** Resultado bruto de uma verificação de gateway retornado pela edge function. */
 export interface GatewayCheck {
@@ -136,7 +137,7 @@ export function useGatewayHealth(hours = 24) {
       if (error) throw error;
       return (data ?? []) as GatewayDowntime[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     gcTime: 300_000,
   });
 
@@ -156,7 +157,7 @@ export function useGatewayHealth(hours = 24) {
       if (error) throw error;
       return (data ?? []) as GatewayHealthRow[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     gcTime: 300_000,
   });
 

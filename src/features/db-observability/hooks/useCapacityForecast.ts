@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { CapacityForecast } from "../types";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useCapacityForecast(hoursAhead = 168) {
   return useQuery({
@@ -16,7 +17,7 @@ export function useCapacityForecast(hoursAhead = 168) {
       if (error) throw error as Error;
       return (data ?? []) as CapacityForecast[];
     },
-    staleTime: 5 * 60_000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     refetchInterval: 5 * 60_000,
     refetchIntervalInBackground: false,
   });
