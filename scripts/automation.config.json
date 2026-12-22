@@ -1844,6 +1844,44 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: vercel.json. O dispatcher não executa esta operação."
+    },
+
+    {
+      "id": "contratos-relatorio",
+      "kind": "legacy",
+      "files": [
+        "scripts/contracts/report.mjs",
+        "scripts/contracts/report.unit.mjs",
+        "scripts/contracts/yaml.mjs",
+        "scripts/contracts/yaml.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/contracts/report.mjs",
+        "--check"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Relatório de contratos e testes de unidade do gerador; acionados por npm run contracts:check e npm run test:contracts (package.json) e pelo job de contratos em .github/workflows/ci-nexus.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "contratos-openapi",
+      "kind": "legacy",
+      "files": [
+        "scripts/contracts/check-openapi-fresh.mjs",
+        "scripts/contracts/gen-openapi.mjs",
+        "scripts/contracts/gen-openapi.unit.mjs",
+        "scripts/contracts/zod-hook.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/contracts/check-openapi-fresh.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gerador do OpenAPI, hook do Zod e gate de frescor; acionados por npm run openapi:gen, npm run openapi:check e npm run test:contracts (package.json) e pelo job de contratos em .github/workflows/ci-nexus.yml. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
