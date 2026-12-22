@@ -43,10 +43,12 @@ describe("contraste dos elementos de navegacao (etapa 129)", () => {
     expect(ler("src/components/common/PageBackButton.tsx")).toContain("text-nav-foreground");
   });
 
-  it("o rotulo do bottom nav subiu de 10 para 11 px", () => {
+  it("o rotulo do bottom nav subiu de 10 para 11 px ou mais", () => {
     const nav = ler("src/components/layout/MobileBottomNav.tsx");
-    expect(nav).toContain("text-[11px]");
-    // O unico 10 px que resta e o numero do sinalizador dentro do circulo.
-    expect(nav.match(/text-\[10px\]/g)?.length).toBe(1);
+    // A etapa 157 trocou o 11 px por `text-xs` (12 px): a assercao antiga
+    // (`toContain("text-[11px]")`) reprovava a propria melhoria de acessibilidade.
+    expect(nav).toContain("text-xs");
+    // Nenhum rotulo desce de 12 px.
+    expect(nav.match(/text-\[(?:[6-9]|1[01])px\]/g) ?? []).toEqual([]);
   });
 });
