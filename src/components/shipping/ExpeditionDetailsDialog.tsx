@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -30,7 +30,6 @@ import {
   Tag,
 } from "lucide-react";
 import { DeliveryReceiptUpload } from "./DeliveryReceiptUpload";
-import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -42,43 +41,10 @@ import { ImportarXmlNfe } from "@/components/shipping/ImportarXmlNfe";
 import { ImportarXmlCte } from "@/components/shipping/ImportarXmlCte";
 import { ApurarFreteFinal } from "@/components/shipping/ApurarFreteFinal";
 import { DespachoLimitePanel } from "@/components/shipping/DespachoLimitePanel";
-import { assertGravou } from "@/lib/conflitoVersao";
 import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
+import { useExpeditionDetails } from "@/hooks/shipping/useExpeditionDetails";
 
 type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
-
-/**
- * Mensagem de falha de um UPDATE em `entregas`, ou null se gravou. A policy de
- * UPDATE exige admin: quando o RLS filtra, o PostgREST devolve `error: null`
- * com zero linhas, e a tela avisava sucesso sem ter salvado.
- */
-function erroDeEscrita(
-  error: { message: string } | null,
-  count: number | null,
-  acao: string,
-): string | null {
-  if (error) return error.message;
-  try {
-    assertGravou(count, acao);
-    return null;
-  } catch (e) {
-    return e instanceof Error ? e.message : String(e);
-  }
-}
-
-interface TimelineEvent {
-  id: string;
-  delivery_id: string;
-  from_status: string | null;
-  to_status: string;
-  notes: string | null;
-  created_at: string;
-  action_by?: string;
-  action_by_user?: {
-    full_name: string | null;
-    avatar_url: string | null;
-  };
-}
 
 export interface ExpeditionDelivery {
   id: string;
@@ -130,8 +96,6 @@ export function ExpeditionDetailsDialog({
   statusConfig,
   onStatusUpdate,
 }: ExpeditionDetailsDialogProps) {
-  const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
-  const [loadingTimeline, setLoadingTimeline] = useState(false);
   const [activeTab, setActiveTab] = useState("detalhes");
   // Estado derivado em vez de useEffect: trocar de entrega no modal nao pode
   // arrastar o texto digitado na anterior (`react-hooks/set-state-in-effect`).
@@ -143,57 +107,15 @@ export function ExpeditionDetailsDialog({
   const [salvandoTag, setSalvandoTag] = useState<string | null>(null);
   const { user } = useAuth();
   const { playSuccess, playWhoosh } = useAudioFeedback();
+  const {
+    timeline,
+    loadingTimeline,
+    recarregarTimeline,
+    salvarLinkRastreio: gravarLinkRastreio,
+    salvarTags: gravarTags,
+    atualizarStatus,
+  } = useExpeditionDetails(delivery?.id, open && !!delivery);
 
-  const fetchTimeline = useCallback(async () => {
-    if (!delivery) return;
-    setLoadingTimeline(true);
-    const { data, error } = await supabase
-      .from("kanban_history")
-      .select("*")
-      .eq("delivery_id", delivery.id)
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (error) {
-      setTimeline([]);
-      setLoadingTimeline(false);
-      return;
-    }
-
-    const events = data as (TimelineEvent & { action_by?: string })[] | null;
-    if (!events) {
-      setTimeline([]);
-      setLoadingTimeline(false);
-      return;
-    }
-
-    const userIds = Array.from(
-      new Set(events.map((e) => e.action_by).filter(Boolean) as string[]),
-    );
-    if (userIds.length === 0) {
-      setTimeline(events as TimelineEvent[]);
-      setLoadingTimeline(false);
-      return;
-    }
-
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name, avatar_url")
-      .in("id", userIds);
-    const profileMap = new Map((profiles || []).map((pr) => [pr.id, pr]));
-    setTimeline(
-      events.map((e) => ({
-        ...e,
-        action_by_user: e.action_by
-          ? {
-              full_name: profileMap.get(e.action_by)?.full_name ?? null,
-              avatar_url: profileMap.get(e.action_by)?.avatar_url ?? null,
-            }
-          : undefined,
-      })),
-    );
-    setLoadingTimeline(false);
-  }, [delivery]);
 
   // Ao abrir outra entrega a aba volta para "detalhes"; o efeito so agenda o
   // fetch, que roda depois do render.
@@ -202,12 +124,6 @@ export function ExpeditionDetailsDialog({
     setEntregaAnterior(delivery);
     if (delivery) setActiveTab("detalhes");
   }
-  useEffect(() => {
-    if (!open || !delivery) return;
-    const timer = setTimeout(fetchTimeline, 0);
-    return () => clearTimeout(timer);
-  }, [open, delivery, fetchTimeline]);
-
   if (!delivery) return null;
 
   const chaveLink = `${delivery.id}:${delivery.link_rastreamento ?? ""}`;
@@ -226,19 +142,8 @@ export function ExpeditionDetailsDialog({
     const valor = normalizado.valor;
 
     setSalvandoLink(true);
-    const { error, count } = await supabase
-      .from("entregas")
-      .update(
-        {
-          link_rastreamento: valor,
-          updated_at: new Date().toISOString(),
-        },
-        { count: "exact" },
-      )
-      .eq("id", delivery.id);
+    const falha = await gravarLinkRastreio(valor);
     setSalvandoLink(false);
-
-    const falha = erroDeEscrita(error, count, "Salvar o link de rastreio");
     if (falha) {
       toast.error("Erro ao salvar o rastreio: " + falha);
       return;
@@ -258,16 +163,8 @@ export function ExpeditionDetailsDialog({
   const alternarEtiqueta = async (tag: string) => {
     const proximas = alternarTag(delivery.tags, tag);
     setSalvandoTag(tag);
-    const { error, count } = await supabase
-      .from("entregas")
-      .update(
-        { tags: proximas, updated_at: new Date().toISOString() },
-        { count: "exact" },
-      )
-      .eq("id", delivery.id);
+    const falha = await gravarTags(proximas);
     setSalvandoTag(null);
-
-    const falha = erroDeEscrita(error, count, "Salvar a etiqueta");
     if (falha) {
       toast.error("Erro ao salvar a etiqueta: " + falha);
       return;
@@ -284,41 +181,15 @@ export function ExpeditionDetailsDialog({
   const updateStatus = async (newStatus: EntregaStatus) => {
     if (!delivery) return;
 
-    const updates: {
-      status: EntregaStatus;
-      updated_at: string;
-      data_despacho?: string;
-    } = {
-      status: newStatus,
-      updated_at: new Date().toISOString(),
-    };
-
-    if (newStatus === "despachado") {
-      updates.data_despacho = new Date().toISOString();
-    }
-
-    const { error: erroUpdate, count } = await supabase
-      .from("entregas")
-      .update(updates, { count: "exact" })
-      .eq("id", delivery.id);
-    const falha = erroDeEscrita(erroUpdate, count, "Atualizar o status");
+    const falha = await atualizarStatus(delivery.status, newStatus, user?.id);
 
     if (!falha) {
-      // Record history
-      await supabase.from("kanban_history").insert({
-        delivery_id: delivery.id,
-        from_status: delivery.status,
-        to_status: newStatus,
-        action_by: user?.id,
-        notes: `Transição via modal: ${delivery.status} -> ${newStatus}`,
-      });
-
       playSuccess();
       toast.success(
         `Status atualizado para ${statusConfig[newStatus]?.label || newStatus}`,
       );
       onStatusUpdate();
-      fetchTimeline();
+      recarregarTimeline();
     } else {
       toast.error("Erro ao atualizar status: " + falha);
     }

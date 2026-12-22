@@ -9,6 +9,7 @@ import { TAGS_ENTREGA } from "../../src/lib/tagsEntrega";
 const raiz = process.cwd();
 const fonte = (rel: string) => readFileSync(join(raiz, rel), "utf8");
 const modal = fonte("src/components/shipping/ExpeditionDetailsDialog.tsx");
+const hook = fonte("src/hooks/shipping/useExpeditionDetails.ts");
 const despachos = fonte("src/pages/Despachos.tsx");
 
 describe("editor de etiquetas no modal de despachos", () => {
@@ -19,8 +20,10 @@ describe("editor de etiquetas no modal de despachos", () => {
   });
 
   it("grava o array na entrega aberta", () => {
-    expect(modal).toContain("tags: proximas");
-    expect(modal).toContain('.eq("id", delivery.id)');
+    // Etapa 132: a escrita saiu do componente e mora no hook.
+    expect(modal).toContain("gravarTags(proximas)");
+    expect(hook).toContain("{ tags, updated_at: new Date().toISOString() }");
+    expect(hook).toContain('.eq("id", deliveryId)');
   });
 
   it("o botão informa estado ligado/desligado para leitor de tela", () => {
