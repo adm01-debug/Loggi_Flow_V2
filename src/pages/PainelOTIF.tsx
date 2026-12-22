@@ -264,11 +264,11 @@ export default function PainelOTIF() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Operational_Elite
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   ON TIME • IN FULL • AT COST
                 </span>
               </div>
@@ -291,7 +291,7 @@ export default function PainelOTIF() {
             <Badge
               variant="outline"
               className={cn(
-                "text-[10px] font-black uppercase tracking-widest italic border-current",
+                "text-xs font-black uppercase tracking-widest italic border-current",
                 globalOTIF >= 95 ? "text-emerald-500" : "text-amber-500",
               )}
             >
@@ -301,7 +301,7 @@ export default function PainelOTIF() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {globalOTIF.toFixed(1)}%
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-primary/80">
             OTIF Global do Ecossistema
           </p>
         </m.div>
@@ -318,7 +318,7 @@ export default function PainelOTIF() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-indigo-500 border-indigo-500/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-indigo-500 border-indigo-500/20 italic"
             >
               Malha Ativa
             </Badge>
@@ -326,7 +326,7 @@ export default function PainelOTIF() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {transportadoraStats.length}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-500/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-indigo-500/80">
             Transportadoras Monitoradas
           </p>
         </m.div>
@@ -343,7 +343,7 @@ export default function PainelOTIF() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 italic"
             >
               Ticket Médio
             </Badge>
@@ -351,7 +351,7 @@ export default function PainelOTIF() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {formatCurrency(custoMedioGlobal)}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-emerald-500/80">
             Custo Médio por Entrega
           </p>
         </m.div>
@@ -368,7 +368,7 @@ export default function PainelOTIF() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-sky-500 border-sky-500/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-sky-500 border-sky-500/20 italic"
             >
               Fluxo Total
             </Badge>
@@ -376,7 +376,7 @@ export default function PainelOTIF() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {transportadoraStats.reduce((s, t) => s + t.total_entregas, 0)}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-sky-500/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-sky-500/80">
             Entregas Processadas
           </p>
         </m.div>

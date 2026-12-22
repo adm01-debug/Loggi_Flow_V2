@@ -55,11 +55,11 @@ export function XPProgressBar({
               <div className="flex items-center gap-3 mb-2">
                 <Badge
                   variant="outline"
-                  className="bg-primary/10 text-primary border-primary/30 text-[9px] font-black uppercase tracking-widest px-3"
+                  className="bg-primary/10 text-primary border-primary/30 text-xs font-black uppercase tracking-widest px-3"
                 >
                   Elite_Level_Alpha
                 </Badge>
-                <span className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em] flex items-center gap-1.5">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-1.5">
                   <Activity className="w-2.5 h-2.5" /> Frequência de Rede Ativa
                 </span>
               </div>
@@ -80,7 +80,7 @@ export function XPProgressBar({
               </span>
               <span className="text-xl font-black text-primary italic">XP</span>
             </div>
-            <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em] flex items-center gap-2">
+            <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-2">
               Sincronização em curso <ArrowUpRight className="w-3 h-3" />
               <span className="text-white/60">
                 META: {nextLevelXP.toLocaleString()}
@@ -90,7 +90,7 @@ export function XPProgressBar({
         </div>
 
         <div className="space-y-4 relative z-10">
-          <div className="flex justify-between text-[10px] font-black text-white/30 uppercase tracking-[0.3em] px-2 mb-1">
+          <div className="flex justify-between text-xs font-black text-muted-foreground uppercase tracking-[0.3em] px-2 mb-1">
             <span>0% Estabilidade</span>
             <span>100% Evolução</span>
           </div>

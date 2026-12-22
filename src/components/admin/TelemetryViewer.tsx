@@ -178,7 +178,7 @@ export function TelemetryViewer() {
             priority: 2,
             mobileLabel: "Categoria",
             render: (log) => (
-              <Badge variant="outline" className="font-mono text-[10px] uppercase">
+              <Badge variant="outline" className="font-mono text-xs uppercase">
                 {log.category}
               </Badge>
             ),
@@ -195,7 +195,7 @@ export function TelemetryViewer() {
                     {log.message}
                   </div>
                   {log.url && (
-                    <div className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                    <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                       <ExternalLink className="w-2.5 h-2.5" />
                       {log.url}
                     </div>

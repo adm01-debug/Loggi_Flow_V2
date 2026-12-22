@@ -74,7 +74,7 @@ export function KeyboardShortcutsHelp() {
                       <span className="text-sm">
                         {shortcut.description}
                         {shortcut.conflito && (
-                          <span className="mt-0.5 block max-w-[15rem] text-[11px] leading-snug text-muted-foreground">
+                          <span className="mt-0.5 block max-w-[15rem] text-xs leading-snug text-muted-foreground">
                             {shortcut.conflito}
                           </span>
                         )}

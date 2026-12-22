@@ -93,7 +93,7 @@ export function SystemHealthWidget() {
                 summary.allHealthy ? "bg-success animate-ping" : "bg-warning",
               )}
             />
-            <span className="text-[9px] font-black uppercase tracking-widest">
+            <span className="text-xs font-black uppercase tracking-widest">
               {summary.allHealthy ? "Shield_Active" : "Atenção"}
             </span>
           </div>
@@ -126,10 +126,10 @@ export function SystemHealthWidget() {
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-white">
+                      <p className="text-xs font-black uppercase tracking-widest text-white">
                         {service.service_name}
                       </p>
-                      <p className="text-[8px] font-bold text-white/30 uppercase tracking-tighter">
+                      <p className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">
                         v{service.version || "1.0.0"} · medido há{" "}
                         {formatAge(age)}
                       </p>
@@ -138,13 +138,13 @@ export function SystemHealthWidget() {
                   <div className="text-right">
                     <p
                       className={cn(
-                        "text-[10px] font-black uppercase tracking-tighter italic",
+                        "text-xs font-black uppercase tracking-tighter italic",
                         getStatusColor(state),
                       )}
                     >
                       {STATE_LABEL[state]}
                     </p>
-                    <p className="text-[8px] font-bold text-white/20 uppercase tracking-widest">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       {service.latency_ms ? `${service.latency_ms}ms` : "--"}
                     </p>
                   </div>
@@ -152,7 +152,7 @@ export function SystemHealthWidget() {
               );
             })}
             {heartbeats.length === 0 && (
-              <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 text-center py-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground text-center py-4">
                 Nenhum serviço registrado em system_heartbeat.
               </p>
             )}
@@ -163,7 +163,7 @@ export function SystemHealthWidget() {
           <div className="p-2 rounded-xl bg-primary/20">
             <Zap className="w-4 h-4 text-primary animate-pulse" />
           </div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-primary/80 leading-relaxed">
+          <p className="text-xs font-black uppercase tracking-widest text-primary/80 leading-relaxed">
             Auto-Healing Protocol <span className="text-white">Enabled</span>.
             Serviços operacionais:{" "}
             <span

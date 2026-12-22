@@ -550,7 +550,7 @@ export default function Coletas() {
                 variant={activeView === "grid" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("grid")}
-                className="h-9 px-3 rounded-lg text-[10px] font-black uppercase tracking-widest gap-2"
+                className="h-9 px-3 rounded-lg text-xs font-black uppercase tracking-widest gap-2"
               >
                 <Filter className="w-3.5 h-3.5" /> Grid
               </Button>
@@ -558,7 +558,7 @@ export default function Coletas() {
                 variant={activeView === "insights" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("insights")}
-                className="h-9 px-3 rounded-lg text-[10px] font-black uppercase tracking-widest gap-2"
+                className="h-9 px-3 rounded-lg text-xs font-black uppercase tracking-widest gap-2"
               >
                 <TrendingUp className="w-3.5 h-3.5" /> Insights
               </Button>
@@ -572,7 +572,7 @@ export default function Coletas() {
                   filename: "coletas",
                 })
               }
-              className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-[11px] gap-2 hover:bg-primary/5 transition-all"
+              className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-xs gap-2 hover:bg-primary/5 transition-all"
             >
               <Download className="w-4 h-4" />{" "}
               <span className="hidden sm:inline">Exportar</span>
@@ -583,7 +583,7 @@ export default function Coletas() {
                 setSelectedPickup(null);
                 abrirDialogo("nova");
               }}
-              className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
+              className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
             >
               <Plus className="w-5 h-5" /> Nova Coleta
             </Button>
@@ -643,7 +643,7 @@ export default function Coletas() {
                   <p className="text-3xl font-black tracking-tighter text-white">
                     {stats.otif}%
                   </p>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mt-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mt-1">
                     OTIF Global_Node
                   </p>
                   <div className="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
@@ -667,10 +667,10 @@ export default function Coletas() {
                   <p className="text-3xl font-black tracking-tighter text-white">
                     {stats.leadTime}
                   </p>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mt-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mt-1">
                     Lead Time Médio
                   </p>
-                  <p className="text-[9px] text-white/20 mt-2 italic">
+                  <p className="text-xs text-muted-foreground mt-2 italic">
                     Coleta ➔ Recebimento_GRID
                   </p>
                 </Card>
@@ -687,7 +687,7 @@ export default function Coletas() {
                   <p className="text-3xl font-black tracking-tighter text-white">
                     {stats.taxaDivergencia}%
                   </p>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mt-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mt-1">
                     Taxa Divergência
                   </p>
                   <div className="mt-4 flex gap-1">
@@ -715,10 +715,10 @@ export default function Coletas() {
                   <p className="text-3xl font-black tracking-tighter text-white">
                     {stats.finalizadas}
                   </p>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mt-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mt-1">
                     Protocolos Finalizados
                   </p>
-                  <p className="text-[9px] text-white/20 mt-2 italic">
+                  <p className="text-xs text-muted-foreground mt-2 italic">
                     Ciclo completo de logística_REVERSE
                   </p>
                 </Card>
@@ -735,13 +735,13 @@ export default function Coletas() {
                       <h3 className="text-sm font-black uppercase tracking-[0.4em] text-primary mb-1 italic">
                         Performance_Nexus OTIF
                       </h3>
-                      <p className="text-[10px] text-white/30 font-bold uppercase tracking-widest">
+                      <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">
                         Sincronização de Fluxo Global em Tempo Real
                       </p>
                     </div>
                     <div className="flex gap-2">
                       <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                      <span className="text-[9px] font-black text-white/40 uppercase tracking-widest">
+                      <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                         Live_Feed
                       </span>
                     </div>
@@ -888,7 +888,7 @@ export default function Coletas() {
                     {stats.total}
                   </p>
                 </div>
-                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
                   Total Geral
                 </p>
               </div>
@@ -901,7 +901,7 @@ export default function Coletas() {
                     {stats.aguardando}
                   </p>
                 </div>
-                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
                   Aguardando
                 </p>
               </div>
@@ -914,7 +914,7 @@ export default function Coletas() {
                     {stats.transito}
                   </p>
                 </div>
-                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
                   Em Trânsito
                 </p>
               </div>
@@ -927,7 +927,7 @@ export default function Coletas() {
                     {stats.finalizadas}
                   </p>
                 </div>
-                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
                   Finalizadas
                 </p>
               </div>
@@ -1037,24 +1037,24 @@ export default function Coletas() {
                                 </p>
                                 <Badge
                                   variant="secondary"
-                                  className="text-[10px] h-5 font-black uppercase tracking-widest px-2 bg-primary/5 text-primary border-primary/10"
+                                  className="text-xs h-5 font-black uppercase tracking-widest px-2 bg-primary/5 text-primary border-primary/10"
                                 >
                                   {c.tipo_coleta}
                                 </Badge>
                                 {c.is_reverse && (
-                                  <Badge className="bg-purple-500/10 text-purple-500 border-purple-500/20 h-5 text-[9px] font-black uppercase tracking-widest px-2">
+                                  <Badge className="bg-purple-500/10 text-purple-500 border-purple-500/20 h-5 text-xs font-black uppercase tracking-widest px-2">
                                     REVERSA
                                   </Badge>
                                 )}
                                 {c.is_urgent && (
-                                  <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/20 h-5 text-[9px] font-black uppercase tracking-widest px-2 animate-pulse">
+                                  <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/20 h-5 text-xs font-black uppercase tracking-widest px-2 animate-pulse">
                                     URGENTE
                                   </Badge>
                                 )}
                                 {isAtrasado && (
                                   <Badge
                                     variant="destructive"
-                                    className="animate-pulse h-5 text-[9px] font-black uppercase tracking-widest px-2"
+                                    className="animate-pulse h-5 text-xs font-black uppercase tracking-widest px-2"
                                   >
                                     ATRASO_SLA
                                   </Badge>
@@ -1072,7 +1072,7 @@ export default function Coletas() {
                               <div className="p-2 rounded-lg bg-background shadow-sm">
                                 <MapPin className="w-4 h-4 text-primary" />
                               </div>
-                              <span className="truncate max-w-[150px] uppercase text-[11px] tracking-tight">
+                              <span className="truncate max-w-[150px] uppercase text-xs tracking-tight">
                                 {c.endereco_coleta}
                               </span>
                             </div>
@@ -1082,7 +1082,7 @@ export default function Coletas() {
                               </div>
                               <span
                                 className={cn(
-                                  "uppercase text-[11px] tracking-tight",
+                                  "uppercase text-xs tracking-tight",
                                   isAtrasado && "text-destructive font-black",
                                 )}
                               >
@@ -1100,7 +1100,7 @@ export default function Coletas() {
                               <div className="p-2 rounded-lg bg-background shadow-sm">
                                 <Package className="w-4 h-4 text-primary" />
                               </div>
-                              <span className="uppercase text-[11px] tracking-tight">
+                              <span className="uppercase text-xs tracking-tight">
                                 {c.qtd_volumes} VOLUMES
                               </span>
                             </div>
@@ -1109,7 +1109,7 @@ export default function Coletas() {
                           <div className="flex items-center gap-2">
                             <Badge
                               className={cn(
-                                "px-4 py-1.5 font-black uppercase tracking-widest text-[10px] rounded-xl shadow-sm",
+                                "px-4 py-1.5 font-black uppercase tracking-widest text-xs rounded-xl shadow-sm",
                                 statusConfig[c.status]?.color,
                               )}
                             >

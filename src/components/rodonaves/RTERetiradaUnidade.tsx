@@ -125,7 +125,7 @@ export function RTERetiradaUnidade({
       <div className="flex items-center gap-2">
         <MapPin className="w-4 h-4 text-primary" />
         <span className="text-sm font-semibold">{titulo}</span>
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           {local.unidade.nome ?? local.unidade.codigo}
         </Badge>
       </div>
@@ -182,7 +182,7 @@ export function RTERetiradaUnidade({
           <MessageCircle className="w-4 h-4 mr-1" />
           {isSending ? "Enviando..." : "Enviar no WhatsApp"}
         </Button>
-        <span className="text-[11px] text-muted-foreground">Pedido {numeroEntrega}</span>
+        <span className="text-xs text-muted-foreground">Pedido {numeroEntrega}</span>
       </div>
     </div>
   );

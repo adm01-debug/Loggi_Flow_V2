@@ -106,14 +106,14 @@ export function LevelUpModal() {
                   <div className="bg-primary/5 p-4 rounded-2xl border border-primary/10">
                     <Zap className="w-5 h-5 text-primary mx-auto mb-1" />
                     <p className="text-xl font-bold">{userLevel.total_xp}</p>
-                    <p className="text-[10px] text-muted-foreground font-bold uppercase">
+                    <p className="text-xs text-muted-foreground font-bold uppercase">
                       XP Total
                     </p>
                   </div>
                   <div className="bg-warning/5 p-4 rounded-2xl border border-warning/10">
                     <Coins className="w-5 h-5 text-warning mx-auto mb-1" />
                     <p className="text-xl font-bold">{userLevel.coins}</p>
-                    <p className="text-[10px] text-muted-foreground font-bold uppercase">
+                    <p className="text-xs text-muted-foreground font-bold uppercase">
                       Moedas
                     </p>
                   </div>

@@ -41,7 +41,7 @@ export function CinematicHUD({
       >
         <div className="flex items-center gap-2">
           <Satellite className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-cyan-500 animate-pulse" />
-          <span className="text-[8px] sm:text-[9px] font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">
+          <span className="text-xs sm:text-xs font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">
             {isLiveData ? "GPS_ATIVO" : "SINAL_PARADO"}
           </span>
         </div>
@@ -53,7 +53,7 @@ export function CinematicHUD({
             fixos, sem nada medir sinal. Agora ele so informa o que o widget
             sabe de fato: se ha dado ao vivo e quando foi a ultima sincronia.
           */}
-          <span className="text-[8px] sm:text-[9px] font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">
+          <span className="text-xs sm:text-xs font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">
             {rotuloDeSync(isLiveData, lastSync)}
           </span>
         </div>
@@ -67,7 +67,7 @@ export function CinematicHUD({
                   isLiveData ? "text-success" : "text-muted-foreground",
                 )}
               />
-              <span className="text-[9px] font-black text-white uppercase tracking-[0.2em]">
+              <span className="text-xs font-black text-white uppercase tracking-[0.2em]">
                 {isLiveData ? "DADO AO VIVO" : "SEM DADO AO VIVO"}
               </span>
             </div>
@@ -80,11 +80,11 @@ export function CinematicHUD({
         <div className="absolute bottom-32 left-12 flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <Crosshair className="w-4 h-4 text-cyan-500" />
-            <span className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em]">
+            <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">
               POSIÇÃO_ATUAL
             </span>
           </div>
-          <div className="font-mono text-[14px] font-black text-cyan-500/50 flex flex-col">
+          <div className="font-mono text-xs font-black text-cyan-500/50 flex flex-col">
             <span>Coordenadas exibidas no mapa</span>
           </div>
         </div>
@@ -102,7 +102,7 @@ export function CinematicHUD({
                   className="w-full bg-cyan-500/40"
                 />
               </div>
-              <span className="text-[7px] font-black text-white/10 uppercase tracking-widest">
+              <span className="text-xs font-black text-white/10 uppercase tracking-widest">
                 S_{i}
               </span>
             </div>

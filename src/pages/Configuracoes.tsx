@@ -192,11 +192,11 @@ export default function Configuracoes() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Core_System_Admin
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   GOVERNANÇA • INTEGRAÇÕES • SEGURANÇA
                 </span>
               </div>
@@ -216,7 +216,7 @@ export default function Configuracoes() {
             size="lg"
             onClick={handleSave}
             disabled={saving || !isDirty}
-            className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
+            className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -240,35 +240,35 @@ export default function Configuracoes() {
               <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
                 <TabsTrigger
                   value="integrations"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Link className="w-4 h-4" />
                   Integrações
                 </TabsTrigger>
                 <TabsTrigger
                   value="preferences"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Palette className="w-4 h-4" />
                   Personalização
                 </TabsTrigger>
                 <TabsTrigger
                   value="automation"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Zap className="w-4 h-4" />
                   Automações
                 </TabsTrigger>
                 <TabsTrigger
                   value="notifications"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Bell className="w-4 h-4" />
                   Notificações
                 </TabsTrigger>
                 <TabsTrigger
                   value="security"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Shield className="w-4 h-4" />
                   Segurança
@@ -281,7 +281,7 @@ export default function Configuracoes() {
                     size="sm"
                     onClick={handleValidateAll}
                     disabled={isValidating}
-                    className="h-10 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-[10px] gap-2"
+                    className="h-10 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-xs gap-2"
                   >
                     <RefreshCw
                       className={cn(
@@ -345,7 +345,7 @@ export default function Configuracoes() {
                             <p className="font-black text-xl tracking-tighter uppercase italic">
                               {int.name}
                             </p>
-                            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5">
+                            <p className="text-xs text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5">
                               ID_NODE: {int.id}
                             </p>
                           </div>
@@ -356,7 +356,7 @@ export default function Configuracoes() {
                               {badgeContent}
                             </Badge>
                             {integrationData?.lastCheck && (
-                              <p className="text-[10px] text-muted-foreground">
+                              <p className="text-xs text-muted-foreground">
                                 Check:{" "}
                                 {format(
                                   new Date(integrationData.lastCheck),
@@ -370,7 +370,7 @@ export default function Configuracoes() {
                             size="sm"
                             onClick={() => handleValidateIntegration(int.id)}
                             disabled={isValidating}
-                            className="h-10 px-6 rounded-xl border-2 font-black uppercase tracking-widest text-[10px] hover:bg-primary/5"
+                            className="h-10 px-6 rounded-xl border-2 font-black uppercase tracking-widest text-xs hover:bg-primary/5"
                           >
                             Testar
                           </Button>

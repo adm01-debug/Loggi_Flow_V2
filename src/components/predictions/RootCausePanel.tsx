@@ -283,7 +283,7 @@ function MitigationList({ report, currentOtif }: MitigationListProps) {
       <div className="flex items-center gap-2">
         <Lightbulb className="h-4 w-4 text-primary" />
         <h3 className="text-sm font-semibold">Ações recomendadas</h3>
-        <Badge variant="outline" className="ml-auto text-[10px]">
+        <Badge variant="outline" className="ml-auto text-xs">
           Reordenado por ROI histórico ({roiReport.totalMeasured} medidas)
         </Badge>
       </div>
@@ -306,7 +306,7 @@ function MitigationList({ report, currentOtif }: MitigationListProps) {
             </div>
             {s.roiMeasured > 0 && s.roiAdjustment !== 0 ? (
               <p
-                className={`mt-1 text-[11px] font-medium ${s.roiAdjustment > 0 ? "text-success" : "text-destructive"}`}
+                className={`mt-1 text-xs font-medium ${s.roiAdjustment > 0 ? "text-success" : "text-destructive"}`}
               >
                 {s.roiAdjustment > 0 ? "▲" : "▼"} ROI histórico: Δ{" "}
                 {s.roiAvgDelta?.toFixed(1)}% ({s.roiAdjustment > 0 ? "+" : ""}

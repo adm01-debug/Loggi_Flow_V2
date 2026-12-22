@@ -71,7 +71,7 @@ export function RealtimeBadge({ isSyncing = false, className }: RealtimeBadgePro
 
   return (
     <div className={cn(
-      "flex items-center gap-2 px-2 py-1 rounded-full text-[10px] font-semibold border transition-all shadow-sm",
+      "flex items-center gap-2 px-2 py-1 rounded-full text-xs font-semibold border transition-all shadow-sm",
       config.color,
       className
     )}>

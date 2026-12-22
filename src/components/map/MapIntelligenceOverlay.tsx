@@ -20,7 +20,7 @@ function rotuloConexao(isLoading: boolean, isError: boolean) {
 
 function rotuloSla(slaPercent: number | null) {
   if (slaPercent === null)
-    return { texto: "SEM_BASE", classe: "text-white/40" };
+    return { texto: "SEM_BASE", classe: "text-muted-foreground" };
   if (slaPercent >= 95) return { texto: "OK", classe: "text-success" };
   if (slaPercent >= 85) return { texto: "ATENCAO", classe: "text-amber-500" };
   return { texto: "CRITICO", classe: "text-rose-500" };
@@ -44,12 +44,12 @@ export function MapIntelligenceOverlay() {
         <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-cyan-500 via-blue-500 to-cyan-500 animate-pulse" />
 
         <CardHeader className="p-5 pb-2">
-          <CardTitle className="text-[10px] font-black uppercase tracking-[0.4em] text-cyan-500 flex items-center justify-between">
+          <CardTitle className="text-xs font-black uppercase tracking-[0.4em] text-cyan-500 flex items-center justify-between">
             <span className="flex items-center gap-2 italic">
               <Brain className="w-4 h-4 animate-pulse" />
               Nexus_Core_AI
             </span>
-            <Badge className="bg-cyan-500/10 text-cyan-400 text-[8px] font-black border-cyan-500/20">
+            <Badge className="bg-cyan-500/10 text-cyan-400 text-xs font-black border-cyan-500/20">
               {rotuloConexao(isLoading, isError)}
             </Badge>
           </CardTitle>
@@ -60,7 +60,7 @@ export function MapIntelligenceOverlay() {
           <div className="space-y-3">
             <div className="flex justify-between items-end">
               <div>
-                <span className="text-[9px] font-bold text-white/30 uppercase tracking-widest block mb-1">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest block mb-1">
                   SLA_30d
                 </span>
                 <span className="text-2xl font-black text-white italic leading-none tracking-tighter">
@@ -92,7 +92,7 @@ export function MapIntelligenceOverlay() {
                 className="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.5)]"
               />
             </div>
-            <p className="text-[7px] font-bold text-white/20 uppercase tracking-widest">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
               {data
                 ? `${data.finalizadasComPrazo} entregas com prazo apurado`
                 : "carregando base"}
@@ -101,7 +101,7 @@ export function MapIntelligenceOverlay() {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-white/5 p-4 rounded-[1.5rem] border border-white/5 hover:bg-white/10 transition-all group/stat">
-              <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-2 flex items-center gap-2">
+              <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                 <TrendingUp className="w-3 h-3 text-cyan-500" /> Latência
               </p>
               <div className="flex items-center justify-between">
@@ -116,7 +116,7 @@ export function MapIntelligenceOverlay() {
               </div>
             </div>
             <div className="bg-white/5 p-4 rounded-[1.5rem] border border-white/5 hover:bg-white/10 transition-all group/stat">
-              <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-2 flex items-center gap-2">
+              <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                 <Activity className="w-3 h-3 text-rose-500" /> Em rota
               </p>
               <div className="flex items-center justify-between">
@@ -136,18 +136,18 @@ export function MapIntelligenceOverlay() {
                 <>
                   <div className="flex items-center gap-2 text-amber-500">
                     <AlertTriangle className="w-3.5 h-3.5 animate-bounce" />
-                    <span className="text-[8px] font-black uppercase tracking-widest">
+                    <span className="text-xs font-black uppercase tracking-widest">
                       Atraso na entrega {data.rotaAtencao.numero}
                     </span>
                   </div>
-                  <span className="text-[8px] font-bold text-white/20 tracking-tighter">
+                  <span className="text-xs font-bold text-muted-foreground tracking-tighter">
                     {data.rotaAtencao.atrasoHoras}h
                   </span>
                 </>
               ) : (
                 <div className="flex items-center gap-2 text-success">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span className="text-[8px] font-black uppercase tracking-widest">
+                  <span className="text-xs font-black uppercase tracking-widest">
                     {data ? "Nenhuma rota em atraso" : "Apurando rotas"}
                   </span>
                 </div>
@@ -155,7 +155,7 @@ export function MapIntelligenceOverlay() {
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center text-[7px] font-black text-white/20 uppercase tracking-widest">
+              <div className="flex justify-between items-center text-xs font-black text-muted-foreground uppercase tracking-widest">
                 <span>Ocorrências abertas</span>
                 <span
                   className={
@@ -179,7 +179,7 @@ export function MapIntelligenceOverlay() {
 
             <div className="flex items-center gap-2 text-cyan-500">
               <Zap className="w-3.5 h-3.5" />
-              <span className="text-[8px] font-black uppercase tracking-widest">
+              <span className="text-xs font-black uppercase tracking-widest">
                 {data
                   ? `${data.atrasadas} entregas fora do prazo`
                   : "Lendo base"}
@@ -198,7 +198,7 @@ export function MapIntelligenceOverlay() {
                 <ShieldCheck className="w-5 h-5 text-success animate-pulse" />
               </div>
               <div>
-                <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.2em] mb-0.5">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em] mb-0.5">
                   SLA_Integrity
                 </p>
                 <p
@@ -210,7 +210,7 @@ export function MapIntelligenceOverlay() {
             </div>
             <Badge
               variant="outline"
-              className={`bg-success/5 border-success/20 text-[9px] font-black italic tracking-widest px-3 ${status.classe}`}
+              className={`bg-success/5 border-success/20 text-xs font-black italic tracking-widest px-3 ${status.classe}`}
             >
               {sla === null ? "--" : `${slaTexto}%`}
             </Badge>

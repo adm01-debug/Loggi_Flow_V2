@@ -34,7 +34,7 @@ export function WhatIfScenarioList({
                 {new Date(s.createdAt).toLocaleString("pt-BR")} ·{" "}
                 {s.categories.length} mitigação(ões)
               </p>
-              <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
+              <div className="mt-1 flex flex-wrap gap-1 text-xs">
                 <Badge variant="outline">
                   Base {s.baselineOtif.toFixed(1)}%
                 </Badge>

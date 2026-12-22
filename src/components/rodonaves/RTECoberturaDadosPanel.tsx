@@ -98,7 +98,7 @@ export function RTECoberturaDadosPanel() {
         <CardTitle className="text-base flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-primary" />
           Cobertura de dados
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-xs">
             {resumo.total} envios
           </Badge>
         </CardTitle>
@@ -115,13 +115,13 @@ export function RTECoberturaDadosPanel() {
                 const valor = resumo.percentuais[indicador];
                 return (
                   <div key={indicador} className="rounded-lg border border-border/60 p-3">
-                    <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground">
                       {ROTULO_COBERTURA[indicador]}
                     </p>
                     <p className="text-xl font-semibold">
                       {valor === null ? "—" : `${valor}%`}
                     </p>
-                    <Badge variant="outline" className={`text-[10px] ${corDoPercentual(valor, indicador)}`}>
+                    <Badge variant="outline" className={`text-xs ${corDoPercentual(valor, indicador)}`}>
                       meta {METAS_COBERTURA[indicador]}%
                     </Badge>
                   </div>
@@ -157,7 +157,7 @@ export function RTECoberturaDadosPanel() {
                     return (
                       <Badge
                         variant="outline"
-                        className={`text-[10px] tabular-nums ${corDoPercentual(valor, indicador)}`}
+                        className={`text-xs tabular-nums ${corDoPercentual(valor, indicador)}`}
                       >
                         {valor === null ? "—" : `${valor}%`}
                       </Badge>
@@ -166,7 +166,7 @@ export function RTECoberturaDadosPanel() {
                 })),
               ]}
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Base: envios nao cancelados (ultimos {LIMITE_ENVIOS}). Frete cobrado so conta valor acima de zero.
             </p>
           </>
