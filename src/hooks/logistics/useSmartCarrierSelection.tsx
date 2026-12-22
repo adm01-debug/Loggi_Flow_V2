@@ -137,7 +137,6 @@ export const useSmartCarrierSelection = () => {
       } finally {
         setIsLoading(false);
       }
-       
     },
     [logTelemetry],
   );

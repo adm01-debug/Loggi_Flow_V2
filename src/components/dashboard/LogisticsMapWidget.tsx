@@ -1104,8 +1104,7 @@ export function LogisticsMapWidget() {
                 );
               } catch (erro) {
                 toast.error(
-                  "Erro ao executar protocolo: " +
-                    (erro as Error).message,
+                  "Erro ao executar protocolo: " + (erro as Error).message,
                 );
               }
             }}
@@ -1143,9 +1142,7 @@ export function LogisticsMapWidget() {
             </SheetHeader>
             <div className="p-8 pt-0">
               {selectedShipment && (
-                <MissionDetail
-                  shipment={selectedShipment}
-                />
+                <MissionDetail shipment={selectedShipment} />
               )}
             </div>
           </ScrollArea>

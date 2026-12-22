@@ -154,7 +154,7 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         } | null;
       }
 
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("entregas")
         .select(
           `

@@ -49,7 +49,10 @@ export function useExternalDbBridge() {
     mutationFn: async (params) => {
       // `invokeEdge` ja le o corpo da recusa: a mensagem util (tabela fora da
       // allowlist, allowlist nao configurada) chega em `EdgeContractError`.
-      return await invokeEdge<RespostaBancoExterno>("external-db-bridge", params);
+      return await invokeEdge<RespostaBancoExterno>(
+        "external-db-bridge",
+        params,
+      );
     },
     onError: (e: Error) => toast.error(`Erro no banco externo: ${e.message}`),
   });

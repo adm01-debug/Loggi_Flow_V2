@@ -67,7 +67,7 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
 
       query = query.limit(filters?.limit || 100);
 
-      const { data, error } = await query;
+      const { data } = await query;
 
       return data as SecurityEvent[];
     },

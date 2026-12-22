@@ -52,7 +52,7 @@ export function useClientWebhooks() {
   } = useQuery({
     queryKey: ["client-webhooks"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("client_webhooks")
         .select("*")
         .order("created_at", { ascending: false });
@@ -69,7 +69,7 @@ export function useClientWebhooks() {
   } = useQuery({
     queryKey: ["webhook-deliveries"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("webhook_deliveries")
         .select("*")
         .order("created_at", { ascending: false })
@@ -86,7 +86,7 @@ export function useClientWebhooks() {
   } = useQuery({
     queryKey: ["webhook-inbound-failures"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("webhook_inbound_failures")
         .select("*")
         .order("created_at", { ascending: false })
@@ -102,12 +102,15 @@ export function useClientWebhooks() {
       description: string;
       events: string[];
     }) => {
+      // Sem `error: throw` a policy de INSERT negada devolvia sucesso e o
+      // toast dizia "Webhook criado!" sem nada gravado.
       const { error } = await supabase.from("client_webhooks").insert({
         url: data.url,
         description: data.description,
         events: data.events,
         created_by: user?.id,
       });
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["client-webhooks"] });

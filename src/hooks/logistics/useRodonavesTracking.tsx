@@ -559,7 +559,7 @@ export function useRodonavesTracking() {
   } = useQuery({
     queryKey: ["rodonaves", "fretes-sem-pedido"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("fretes_sem_pedido")
         .select(
           "id, chave, numero_cte, protocolo, nf, destinatario_documento, destinatario_nome, cidade, uf, ocorrido_em, sugestao_entrega_id, sugestao_motivo, ultima_deteccao, sugestao:entregas!sugestao_entrega_id(numero_entrega, nf_remessa)",
@@ -583,7 +583,7 @@ export function useRodonavesTracking() {
         throw new Error("Informe a entrega ou marque como ignorado");
       }
       const { data: sessao } = await supabase.auth.getUser();
-      const { error, count } = await supabase
+      const { count } = await supabase
         .from("fretes_sem_pedido")
         .update(
           {

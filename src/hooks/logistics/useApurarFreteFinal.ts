@@ -42,7 +42,7 @@ export function useFreteApurado(entregaId: string) {
   return useQuery({
     queryKey: ["frete-apurado", entregaId],
     queryFn: async (): Promise<FreteApurado> => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("entregas")
         .select("valor_frete, frete_estimado, frete_final_apurado_em")
         .eq("id", entregaId)

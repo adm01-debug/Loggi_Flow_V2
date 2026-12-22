@@ -293,7 +293,7 @@ export const useLalamoveTracking = (
     if (!orderId) return;
 
     try {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("rastreamento_historico")
         .select("*")
         .eq("lalamove_order_id", orderId)

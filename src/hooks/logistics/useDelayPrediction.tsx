@@ -179,7 +179,6 @@ export function useDelayPrediction() {
       } finally {
         setIsLoading(false);
       }
-       
     },
     [previsaoAtiva, carregandoFlags],
   );

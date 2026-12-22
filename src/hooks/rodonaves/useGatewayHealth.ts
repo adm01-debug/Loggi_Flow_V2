@@ -129,12 +129,9 @@ export function useGatewayHealth(hours = 24) {
   const downtime = useQuery({
     queryKey: [...HISTORY_KEY, "downtime"],
     queryFn: async (): Promise<GatewayDowntime[]> => {
-      const { data, error } = await supabase.rpc(
-        "rte_gateway_sustained_downtime",
-        {
-          window_hours: 2,
-        },
-      );
+      const { data } = await supabase.rpc("rte_gateway_sustained_downtime", {
+        window_hours: 2,
+      });
       return (data ?? []) as GatewayDowntime[];
     },
     staleTime: QUERY_STALE_TIME.DASHBOARD,
@@ -145,7 +142,7 @@ export function useGatewayHealth(hours = 24) {
     queryKey: [...HISTORY_KEY, hours],
     queryFn: async (): Promise<GatewayHealthRow[]> => {
       const since = new Date(Date.now() - hours * 3_600_000).toISOString();
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("rte_gateway_health")
         .select(
           "id, gateway, online, http_status, latency_ms, error_message, checked_at",
