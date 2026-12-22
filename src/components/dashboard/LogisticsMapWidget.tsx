@@ -1094,15 +1094,17 @@ export function LogisticsMapWidget() {
                 );
                 return;
               }
-              const error = await executarProtocolo(
-                anomaly.vehicle_id,
-                "REBOOT_OBD_GATEWAY",
-              );
-              if (error) {
-                toast.error("Erro ao executar protocolo: " + error.message);
-              } else {
+              try {
+                await executarProtocolo(
+                  anomaly.vehicle_id,
+                  "REBOOT_OBD_GATEWAY",
+                );
                 toast.success(
                   "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!",
+                );
+              } catch (erro) {
+                toast.error(
+                  "Erro ao executar protocolo: " + (erro as Error).message,
                 );
               }
             }}
@@ -1140,9 +1142,7 @@ export function LogisticsMapWidget() {
             </SheetHeader>
             <div className="p-8 pt-0">
               {selectedShipment && (
-                <MissionDetail
-                  shipment={selectedShipment}
-                />
+                <MissionDetail shipment={selectedShipment} />
               )}
             </div>
           </ScrollArea>

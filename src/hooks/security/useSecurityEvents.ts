@@ -7,6 +7,7 @@ import {
 } from "@/lib/registrarEventoSeguranca";
 import { toast } from "sonner";
 import { descreverFalha } from "@/lib/mensagensErro";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface SecurityEvent {
   id: string;
@@ -32,7 +33,11 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
   const { isAdmin, user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: events = [], isLoading, refetch } = useQuery({
+  const {
+    data: events = [],
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["security-events", filters],
     queryFn: async () => {
       let query = supabase
@@ -62,9 +67,8 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
 
       query = query.limit(filters?.limit || 100);
 
-      const { data, error } = await query;
+      const { data } = await query;
 
-      if (error) throw error;
       return data as SecurityEvent[];
     },
     enabled: !!user?.id,
@@ -89,7 +93,10 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["security-events"] });
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "registrar o evento de segurança")),
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "registrar o evento de segurança"),
+      ),
   });
 
   // Check rate limit status.
@@ -100,10 +107,7 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
   // hook mandava `action`/`identifier`, entao toda chamada morria em 400.
   const checkRateLimit = useMutation({
     mutationFn: async (params: { ip_address: string; endpoint: string }) => {
-      const { data, error } = await supabase.functions.invoke('check-rate-limit', {
-        body: params,
-      });
-      if (error) throw error;
+      const data = await invokeEdge("check-rate-limit", params);
       return data as {
         allowed: boolean;
         current_count?: number;
@@ -112,7 +116,10 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
         retry_after?: number;
       };
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "verificar o limite de requisições")),
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "verificar o limite de requisições"),
+      ),
   });
 
   // Get event statistics

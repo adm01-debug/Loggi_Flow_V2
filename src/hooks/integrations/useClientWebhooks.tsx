@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { invokeEdge } from "@/lib/edgeClient";
 
 export interface ClientWebhook {
   id: string;
@@ -51,11 +52,10 @@ export function useClientWebhooks() {
   } = useQuery({
     queryKey: ["client-webhooks"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("client_webhooks")
         .select("*")
         .order("created_at", { ascending: false });
-      if (error) throw error;
       return data as ClientWebhook[];
     },
     enabled: !!user?.id,
@@ -69,12 +69,11 @@ export function useClientWebhooks() {
   } = useQuery({
     queryKey: ["webhook-deliveries"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("webhook_deliveries")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100);
-      if (error) throw error;
       return data as WebhookDelivery[];
     },
     enabled: !!user?.id,
@@ -87,12 +86,11 @@ export function useClientWebhooks() {
   } = useQuery({
     queryKey: ["webhook-inbound-failures"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("webhook_inbound_failures")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(50);
-      if (error) throw error;
       return data as WebhookInboundFailure[];
     },
     enabled: !!user?.id,
@@ -104,6 +102,8 @@ export function useClientWebhooks() {
       description: string;
       events: string[];
     }) => {
+      // Sem `error: throw` a policy de INSERT negada devolvia sucesso e o
+      // toast dizia "Webhook criado!" sem nada gravado.
       const { error } = await supabase.from("client_webhooks").insert({
         url: data.url,
         description: data.description,
@@ -132,7 +132,8 @@ export function useClientWebhooks() {
       queryClient.invalidateQueries({ queryKey: ["client-webhooks"] });
       toast.success("Webhook atualizado!");
     },
-    onError: (e: Error) => toast.error(textoDeFalha("ativar ou desativar o webhook", e)),
+    onError: (e: Error) =>
+      toast.error(textoDeFalha("ativar ou desativar o webhook", e)),
   });
 
   const deleteWebhook = useMutation({
@@ -155,10 +156,10 @@ export function useClientWebhooks() {
     // Etapa 176: reenvio de uma tentativa anterior. O dispatcher assina de novo
     // (HMAC) e grava a nova tentativa em `webhook_deliveries`, preservando o historico.
     mutationFn: async (deliveryId: string) => {
-      const { data, error } = await supabase.functions.invoke("webhook-status", {
-        body: { action: "redeliver", data: { delivery_id: deliveryId } },
+      const data = await invokeEdge("webhook-status", {
+        action: "redeliver",
+        data: { delivery_id: deliveryId },
       });
-      if (error) throw error;
       const resposta = data as { success?: boolean; status?: number } | null;
       if (!resposta?.success) {
         throw new Error(

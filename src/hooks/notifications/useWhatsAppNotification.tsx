@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { invokeEdge } from "@/lib/edgeClient";
 
 type WhatsAppAction =
   | "send_status_update"
@@ -45,7 +45,9 @@ export function useWhatsAppNotification() {
       "whatsapp_notifications_enabled",
     );
 
-  const sendNotification = async (options: SendOptions): Promise<SendResult> => {
+  const sendNotification = async (
+    options: SendOptions,
+  ): Promise<SendResult> => {
     if (
       isFlagDisabled(
         flags as FeatureFlagRow[],
@@ -57,14 +59,7 @@ export function useWhatsAppNotification() {
     }
     setIsSending(true);
     try {
-      const { data, error } = await supabase.functions.invoke("whatsapp-notification", {
-        body: options,
-      });
-
-      if (error) {
-        toast.error("Erro ao enviar notificação WhatsApp");
-        return { success: false, error: error.message };
-      }
+      const data = await invokeEdge("whatsapp-notification", options);
 
       if (data?.success) {
         // Etapa 085: envio que a propria edge dispensou (ja avisado hoje, sem
@@ -78,7 +73,9 @@ export function useWhatsAppNotification() {
           return { success: true, skipped: data.skipped };
         }
         if (data.skipped === "limite_de_avisos") {
-          toast.info("Limite de avisos de reagendamento atingido para este envio.");
+          toast.info(
+            "Limite de avisos de reagendamento atingido para este envio.",
+          );
           return { success: true, skipped: data.skipped };
         }
         toast.success("Notificação WhatsApp enviada!");
@@ -87,34 +84,60 @@ export function useWhatsAppNotification() {
 
       toast.error(data?.error || "Erro desconhecido");
       return { success: false, error: data?.error };
-    } catch {
-      toast.error("Erro ao enviar notificação WhatsApp");
-      return { success: false, error: "Unexpected error" };
+    } catch (err) {
+      // Antes o motivo do `{ data, error }` do supabase era repassado ao
+      // chamador; com o invokeEdge o erro chega aqui como excecao.
+      const motivo =
+        err instanceof Error && err.message
+          ? err.message
+          : "Erro ao enviar notificação WhatsApp";
+      toast.error(motivo);
+      return { success: false, error: motivo };
     } finally {
       setIsSending(false);
     }
   };
 
   const sendStatusUpdate = (phone: string, entregaId: string) =>
-    sendNotification({ action: "send_status_update", phone, entrega_id: entregaId });
+    sendNotification({
+      action: "send_status_update",
+      phone,
+      entrega_id: entregaId,
+    });
 
   // Etapa 068: comprovante enviado ao cliente sob pedido.
   const sendDeliveryReceipt = (phone: string, entregaId: string) =>
-    sendNotification({ action: "send_delivery_receipt", phone, entrega_id: entregaId });
+    sendNotification({
+      action: "send_delivery_receipt",
+      phone,
+      entrega_id: entregaId,
+    });
 
   // Etapa 096: endereco da filial quando o cliente precisa retirar a carga.
   const sendPickupInstructions = (phone: string, entregaId: string) =>
-    sendNotification({ action: "send_pickup_instructions", phone, entrega_id: entregaId });
+    sendNotification({
+      action: "send_pickup_instructions",
+      phone,
+      entrega_id: entregaId,
+    });
 
   const sendDeliveryConfirmation = (phone: string, entregaId: string) =>
-    sendNotification({ action: "send_delivery_notification", phone, entrega_id: entregaId });
+    sendNotification({
+      action: "send_delivery_notification",
+      phone,
+      entrega_id: entregaId,
+    });
 
   // Etapa 166: a data nova do reagendamento precisa chegar ao cliente antes
   // dele sair para o endereco na data antiga.
   const sendRescheduleNotice = (
     phone: string,
     entregaId: string,
-    variables?: { previsao_nova?: string; previsao_anterior?: string; motivo?: string },
+    variables?: {
+      previsao_nova?: string;
+      previsao_anterior?: string;
+      motivo?: string;
+    },
   ) =>
     sendNotification({
       action: "send_reschedule_notice",
@@ -130,10 +153,17 @@ export function useWhatsAppNotification() {
     sendNotification({ action: "send_carrier_pickup_alert", phone });
 
   const sendCollectionAlert = (phone: string, coletaId: string) =>
-    sendNotification({ action: "send_collection_alert", phone, coleta_id: coletaId });
+    sendNotification({
+      action: "send_collection_alert",
+      phone,
+      coleta_id: coletaId,
+    });
 
-  const sendCustomMessage = (phone: string, template: string, variables?: Record<string, string>) =>
-    sendNotification({ action: "send_custom", phone, template, variables });
+  const sendCustomMessage = (
+    phone: string,
+    template: string,
+    variables?: Record<string, string>,
+  ) => sendNotification({ action: "send_custom", phone, template, variables });
 
   return {
     isSending,
