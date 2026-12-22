@@ -28,7 +28,7 @@ describe("MapaSite (etapa 061)", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Opera\u00e7\u00f5es")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /^envios \/envios$/i }),
+      screen.getByRole("link", { name: /^envios\s*\/envios$/i }),
     ).toHaveAttribute("href", "/envios");
   });
 
@@ -41,7 +41,7 @@ describe("MapaSite (etapa 061)", () => {
       screen.getByRole("link", { name: /cotação frete/i }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: /^envios \/envios$/i }),
+      screen.queryByRole("link", { name: /^envios\s*\/envios$/i }),
     ).not.toBeInTheDocument();
   });
 
