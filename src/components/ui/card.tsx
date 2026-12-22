@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { m, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 const cardVariants = cva(
   "rounded-xl text-card-foreground transition-all duration-300",
@@ -253,7 +253,7 @@ const MagneticCard = ({
   };
 
   return (
-    <motion.div
+    <m.div
       ref={cardRef}
       className={cn(
         "relative rounded-xl bg-card border border-border shadow-lg overflow-hidden",
@@ -271,7 +271,7 @@ const MagneticCard = ({
     >
       {/* Glare overlay */}
       {glare && (
-        <motion.div
+        <m.div
           className="absolute inset-0 pointer-events-none z-10"
           style={{
             background: `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.15) 0%, transparent 50%)`,
@@ -283,7 +283,7 @@ const MagneticCard = ({
       <div style={{ transform: "translateZ(50px)" }} className="relative z-0">
         {children}
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 MagneticCard.displayName = "MagneticCard";

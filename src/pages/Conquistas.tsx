@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useMemo } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Zap,
   Trophy,
@@ -164,7 +164,7 @@ function OnboardingAchievementCard({
   const rarity = achievement.rarity as keyof typeof rarityColors;
 
   return (
-    <motion.div
+    <m.div
       className={cn(
         "relative overflow-hidden rounded-xl border transition-all duration-300",
         isUnlocked
@@ -219,7 +219,7 @@ function OnboardingAchievementCard({
       {isUnlocked && (
         <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-bl from-success/20 to-transparent" />
       )}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -535,7 +535,7 @@ export default function Conquistas() {
           {pagination.paginatedData.map((a, i) => {
             const Icon = a.icon;
             return (
-              <motion.div
+              <m.div
                 key={a.id}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -594,7 +594,7 @@ export default function Conquistas() {
                     </Badge>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>

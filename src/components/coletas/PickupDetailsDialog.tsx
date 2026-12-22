@@ -50,7 +50,7 @@ import { assertAtualizou } from "@/lib/conflitoVersao";
 import { PickupConference } from "./PickupConference";
 import { PickupReceiptUpload } from "./PickupReceiptUpload";
 import { RTEPickupActions } from "@/components/rodonaves/RTEPickupActions";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { textoDeFalha } from "@/lib/mensagensErro";
 
 interface TimelineEvent {
@@ -376,12 +376,12 @@ export function PickupDetailsDialog({
         <DialogHeader className="p-8 pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
-              <motion.div
+              <m.div
                 whileHover={{ rotate: 5, scale: 1.05 }}
                 className="p-4 rounded-[1.5rem] bg-primary/10 border border-primary/20 shadow-inner"
               >
                 <Package className="w-10 h-10 text-primary animate-pulse" />
-              </motion.div>
+              </m.div>
               <div>
                 <DialogTitle className="text-3xl font-black italic tracking-tighter uppercase text-white flex items-center gap-3">
                   {pickup.numero_coleta}
@@ -902,7 +902,7 @@ export function PickupDetailsDialog({
                   {!loadingTimeline && timeline.length > 0 && (
                     <div className="relative pl-8 space-y-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-1 before:bg-gradient-to-b before:from-primary/40 before:to-transparent">
                       {timeline.map((event, idx) => (
-                        <motion.div
+                        <m.div
                           key={event.id}
                           initial={{ opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -954,7 +954,7 @@ export function PickupDetailsDialog({
                               </p>
                             </div>
                           </div>
-                        </motion.div>
+                        </m.div>
                       ))}
                     </div>
                   )}

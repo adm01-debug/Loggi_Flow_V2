@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useMemo, useCallback } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -252,7 +252,7 @@ export default function Ranking() {
             label: "Sua Posição",
           },
         ].map((stat, i) => (
-          <motion.div
+          <m.div
             key={i}
             className="stat-card text-center p-3 sm:p-4"
             initial={{ opacity: 0, y: 20 }}
@@ -264,13 +264,13 @@ export default function Ranking() {
             <p className="text-[10px] sm:text-xs text-muted-foreground">
               {stat.label}
             </p>
-          </motion.div>
+          </m.div>
         ))}
       </div>
 
       {/* Current User */}
       {currentUserRank && (
-        <motion.div
+        <m.div
           className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 via-background to-primary/5 p-4"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -327,7 +327,7 @@ export default function Ranking() {
               </p>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
 
       {isLoading ? (
@@ -399,7 +399,7 @@ export default function Ranking() {
         {pagination.paginatedData.map((rankUser, i) => {
           const isCurrentUser = user?.id === rankUser.id;
           return (
-            <motion.div
+            <m.div
               key={rankUser.id}
               className={cn(
                 "card-interactive flex items-center gap-4 transition-all",
@@ -484,7 +484,7 @@ export default function Ranking() {
                   {rankUser.coins.toLocaleString()}
                 </p>
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
       </div>

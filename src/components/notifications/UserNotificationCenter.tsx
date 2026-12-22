@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   useNotifications,
   Notification,
@@ -140,7 +140,7 @@ export function UserNotificationCenter() {
     const styles = getTypeStyles(notification.type);
 
     return (
-      <motion.div
+      <m.div
         key={notification.id}
         layout
         initial={{ opacity: 0, y: 10 }}
@@ -227,7 +227,7 @@ export function UserNotificationCenter() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </m.div>
     );
   };
 
@@ -256,14 +256,14 @@ export function UserNotificationCenter() {
                 />
                 <AnimatePresence>
                   {unreadCount > 0 && (
-                    <motion.span
+                    <m.span
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
                       className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black bg-primary text-primary-foreground rounded-full ring-2 ring-background z-10"
                     >
                       {unreadCount > 99 ? "99+" : unreadCount}
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </Button>

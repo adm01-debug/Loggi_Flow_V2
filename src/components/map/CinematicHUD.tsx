@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Satellite, Navigation, Crosshair, Wifi } from "lucide-react";
 import { useIsMobile } from "@/hooks/common/useMediaQuery";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ export function CinematicHUD({
       )}
 
       {/* Top Center Metrics */}
-      <motion.div
+      <m.div
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         className="absolute top-4 sm:top-8 left-1/2 -translate-x-1/2 flex items-center gap-3 sm:gap-8 bg-black/40 backdrop-blur-3xl px-4 sm:px-8 py-2 sm:py-3 rounded-full border border-white/5 shadow-2xl"
@@ -73,7 +73,7 @@ export function CinematicHUD({
             </div>
           </>
         )}
-      </motion.div>
+      </m.div>
 
       {/* Floating Coordinates */}
       {!isMobile && (
@@ -96,7 +96,7 @@ export function CinematicHUD({
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="flex items-center gap-2">
               <div className="w-1 h-8 bg-white/5 rounded-full overflow-hidden">
-                <motion.div
+                <m.div
                   animate={{ height: ["20%", "80%", "40%"] }}
                   transition={{ duration: 2, repeat: Infinity, delay: i * 0.2 }}
                   className="w-full bg-cyan-500/40"

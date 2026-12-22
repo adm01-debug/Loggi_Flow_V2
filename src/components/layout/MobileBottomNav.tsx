@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   LayoutDashboard,
@@ -160,7 +160,7 @@ export function MobileBottomNav() {
                 : "text-nav-foreground",
             )}
           >
-            <motion.div
+            <m.div
               animate={{
                 scale: location.pathname === "/" ? 1.1 : 1,
               }}
@@ -178,7 +178,7 @@ export function MobileBottomNav() {
                   )}
                 />
               )}
-            </motion.div>
+            </m.div>
             <span
               className={cn(
                 "text-[11px] mt-1 font-bold uppercase tracking-tight",
@@ -231,7 +231,7 @@ export function MobileBottomNav() {
               >
                 <AnimatePresence>
                   {active && (
-                    <motion.div
+                    <m.div
                       layoutId="bottomNavIndicator"
                       className="absolute inset-x-2 top-0 h-1 bg-gradient-to-r from-primary to-primary-glow rounded-full shadow-[0_0_10px_rgba(var(--primary-rgb),0.5)]"
                       initial={{ opacity: 0, scaleX: 0 }}
@@ -246,7 +246,7 @@ export function MobileBottomNav() {
                   )}
                 </AnimatePresence>
 
-                <motion.div
+                <m.div
                   animate={{
                     scale: active ? 1.1 : 1,
                     y: active ? -2 : 0,
@@ -259,7 +259,7 @@ export function MobileBottomNav() {
                       active ? "text-primary" : "text-muted-foreground",
                     )}
                   />
-                </motion.div>
+                </m.div>
 
                 <span
                   className={cn(
@@ -294,7 +294,7 @@ export function MobileBottomNav() {
                 aria-label="Mais opções"
                 aria-expanded={isMoreOpen}
               >
-                <motion.div
+                <m.div
                   animate={{ rotate: isMoreOpen ? 90 : 0 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
@@ -303,7 +303,7 @@ export function MobileBottomNav() {
                   ) : (
                     <Menu className="w-5 h-5 text-nav-foreground" />
                   )}
-                </motion.div>
+                </m.div>
                 <span
                   className={cn(
                     "text-[11px] mt-1 font-bold uppercase tracking-tight",

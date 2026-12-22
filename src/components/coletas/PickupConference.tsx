@@ -20,7 +20,7 @@ import {
   montarCamposDaConferencia,
 } from "./conferenciaDeColeta";
 import { ConferenciaEtapas } from "./ConferenciaEtapas";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface PickupConferenceProps {
@@ -202,7 +202,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
       />
       <AnimatePresence mode="wait">
         {step === "scan" ? (
-          <motion.div
+          <m.div
             key="scan"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -257,9 +257,9 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             <QRScannerModal open={scannerAberto} onOpenChange={setScannerAberto} continuous
               title="Ler etiquetas da coleta" description="Cada QR lido conta como um volume recebido."
               onScan={(resultado) => registrarEtiqueta(resultado.text)} />
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="entry"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -386,7 +386,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                 FINALIZAR_CONFERÊNCIA_BLINDADA
               </Button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

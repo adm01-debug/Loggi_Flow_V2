@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { COLUMNS } from "./KanbanEntregas.colunas";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
 import { format, isValid } from "date-fns";
@@ -469,7 +469,7 @@ export default function KanbanEntregas() {
                 const Icon = column.icon;
 
                 return (
-                  <motion.div
+                  <m.div
                     key={column.id}
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -513,7 +513,7 @@ export default function KanbanEntregas() {
                           >
                             <AnimatePresence mode="popLayout">
                               {columnItems.map((entrega, index) => (
-                                <motion.div
+                                <m.div
                                   key={entrega.id}
                                   layout
                                   initial={{ scale: 0.9, opacity: 0 }}
@@ -529,7 +529,7 @@ export default function KanbanEntregas() {
                                     entrega={entrega}
                                     index={index}
                                   />
-                                </motion.div>
+                                </m.div>
                               ))}
                             </AnimatePresence>
                             {provided.placeholder}
@@ -546,7 +546,7 @@ export default function KanbanEntregas() {
                         </ScrollArea>
                       )}
                     </Droppable>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </div>
