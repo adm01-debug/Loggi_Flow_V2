@@ -189,8 +189,9 @@ export function BulkActions({
           size="icon"
           onClick={onClearSelection}
           className="h-8 w-8"
+          aria-label="Limpar seleção"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
     </div>

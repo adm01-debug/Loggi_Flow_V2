@@ -126,8 +126,9 @@ export function CommentSection({
                   className="h-6 w-6 opacity-0 group-hover:opacity-100 hover:text-destructive"
                   onClick={() => onDelete(comment.id)}
                   disabled={isDeleting}
+                  aria-label="Excluir comentário"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 className="h-3 w-3" aria-hidden="true" />
                 </Button>
               )}
             </div>
