@@ -34,7 +34,10 @@ export function allowedOrigins(): string[] {
   // visível no código porque `scripts/ops/set-missing-secrets.unit.mjs` e o
   // inventário de edges (`scripts/inventario/gerar-repo.mjs`) varrem
   // `Deno.env.get("...")` para saber quais secrets cada função lê.
-  return (globalThis.Deno?.env?.get("ALLOWED_ORIGINS") || "")
+  // Tipo local em vez de `globalThis.Deno`: o tsc do front não tem os tipos do
+  // Deno, e `globalThis.Deno` direto é `any` implícito (TS7017).
+  const deno = (globalThis as { Deno?: { env?: { get(chave: string): string | undefined } } }).Deno;
+  return (deno?.env?.get("ALLOWED_ORIGINS") || "")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
