@@ -29,6 +29,12 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useExport } from "@/hooks/common/useExport";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import {
+  mensagemDeValidacao,
+  transportadoraCadastroSchema,
+  validateForm,
+} from "@/lib/validations";
 import {
   Dialog,
   DialogContent,
@@ -258,6 +264,39 @@ export default function Transportadoras() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["transportadoras-list"] });
+
+  // `transportadoraSchema` (src/lib/validations.ts) tem nomes de campo que esta
+  // tela nunca teve; o formulario aceitava CNPJ com digito errado, e-mail,
+  // WhatsApp e URL invalidos sem nenhum aviso. O envio agora passa pelo
+  // `transportadoraCadastroSchema` antes de gravar.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const [erroValidacao, setErroValidacao] = useState<{
+    message: string;
+  } | null>(null);
+
+  const comValidacao = (caixaId: string, gravar: () => void) => {
+    const conferido = validateForm(transportadoraCadastroSchema, form);
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
+      return;
+    }
+    setErroValidacao(null);
+    gravar();
+  };
+
+  const salvarNovaTransportadora = () =>
+    comValidacao("form-nova-transportadora", () => insertMutation.mutate());
+
+  const salvarEdicaoTransportadora = () =>
+    selected
+      ? comValidacao("form-editar-transportadora", () =>
+          updateMutation.mutate(),
+        )
+      : // Sem transportadora carregada o erro real e a falta de selecao, que o
+        // proprio mutation avisa; validar o formulario vazio esconderia isso.
+        updateMutation.mutate();
 
   // `score_performance`, `prazo_medio_dias` e `api_disponivel` decidem a
   // recomendacao de transportadora e o canal da cotacao, e nenhuma tela os
@@ -598,6 +637,7 @@ export default function Transportadoras() {
                 </Button>
               </DialogTrigger>
               <DialogContent
+                id="form-nova-transportadora"
                 {...guardNova}
                 onCloseAutoFocus={(event) => {
                   event.preventDefault();
@@ -610,6 +650,10 @@ export default function Transportadoras() {
                     Nova Transportadora
                   </DialogTitle>
                 </DialogHeader>
+                <FormErrorAlert
+                  error={erroValidacao}
+                  title="Corrija os campos antes de cadastrar"
+                />
                 <FormFields form={form} setForm={setForm} selected={selected} />
                 <DialogFooter>
                   <Button
@@ -620,7 +664,7 @@ export default function Transportadoras() {
                     Cancelar
                   </Button>
                   <Button
-                    onClick={() => insertMutation.mutate()}
+                    onClick={salvarNovaTransportadora}
                     disabled={
                       !form.razao_social ||
                       !form.nome_fantasia ||
@@ -990,12 +1034,17 @@ export default function Transportadoras() {
         }
       >
         <DialogContent
+          id="form-editar-transportadora"
           className="max-w-2xl max-h-[90vh] overflow-y-auto"
           {...guardEditar}
         >
           <DialogHeader>
             <DialogTitle>Editar Transportadora</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
           <FormErrorAlert
             error={updateMutation.error}
             title="Não foi possível salvar a transportadora"
@@ -1008,7 +1057,7 @@ export default function Transportadoras() {
               Cancelar
             </Button>
             <Button
-              onClick={() => updateMutation.mutate()}
+              onClick={salvarEdicaoTransportadora}
               disabled={updateMutation.isPending}
             >
               {updateMutation.isPending ? (
