@@ -14770,7 +14770,7 @@
         "id": "FRONT-189",
         "titulo": "Docs que mentem",
         "verdict": "NAO_IMPLEMENTADO",
-        "evidencia": "`docs/PERFEICAO_10_10.md` e `docs/RELATORIO_PERFEICAO_FINAL.md` continuam em `docs/` (não movidos para `docs/audit/historico/`); `ESTADO_ATUAL.md` continua na raiz do repositório; `grep -rl \"10/10\" docs/` ainda encontra docs/AUDITORIA_BACKEND_SENIOR_2026.md, docs/PERFEICAO_10_10.md, docs/MELHORIAS.md, docs/INVENTARIO_FUNCIONALIDADES.md e outros",
+        "evidencia": "`docs/audit/historico/PERFEICAO_10_10.md` e `docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md` continuam em `docs/` (não movidos para `docs/audit/historico/`); `ESTADO_ATUAL.md` continua na raiz do repositório; `grep -rl \"10/10\" docs/` ainda encontra docs/AUDITORIA_BACKEND_SENIOR_2026.md, docs/audit/historico/PERFEICAO_10_10.md, docs/MELHORIAS.md, docs/INVENTARIO_FUNCIONALIDADES.md e outros",
         "falta": "Mover os 3 arquivos citados para docs/audit/historico/ com banner \"retrato datado\"; atualizar docs/agentes/mapa-repo.md e README para não afirmarem mais \"10/10\""
       },
       "skeptic": {
@@ -14778,7 +14778,7 @@
         "titulo": "Docs que mentem",
         "concorda": true,
         "verdict_final": "NAO_IMPLEMENTADO",
-        "evidencia": "`ls docs/PERFEICAO_10_10.md docs/RELATORIO_PERFEICAO_FINAL.md ESTADO_ATUAL.md` — os três existem nos caminhos antigos; `ls docs/audit/historico/` → 'No such file or directory', a pasta de destino nem existe. `grep -rl \"10/10\" docs/` retorna 19 arquivos, incluindo docs/AUDITORIA_BACKEND_SENIOR_2026.md, docs/PERFEICAO_10_10.md, docs/MELHORIAS.md, docs/INVENTARIO_FUNCIONALIDADES.md e outros.",
+        "evidencia": "`ls docs/audit/historico/PERFEICAO_10_10.md docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md ESTADO_ATUAL.md` — os três existem nos caminhos antigos; `ls docs/audit/historico/` → 'No such file or directory', a pasta de destino nem existe. `grep -rl \"10/10\" docs/` retorna 19 arquivos, incluindo docs/AUDITORIA_BACKEND_SENIOR_2026.md, docs/audit/historico/PERFEICAO_10_10.md, docs/MELHORIAS.md, docs/INVENTARIO_FUNCIONALIDADES.md e outros.",
         "falta": "Mover os 3 arquivos citados para docs/audit/historico/ (criar a pasta) com banner 'retrato datado'; atualizar docs/agentes/mapa-repo.md e README para não afirmarem mais '10/10'.",
         "motivo_divergencia": ""
       }
@@ -23750,7 +23750,7 @@
         "id": "QA-258",
         "titulo": "Rebaixar o enquadramento de perfeição 10/10 nos dois documentos que o declaram",
         "verdict": "IMPLEMENTADO",
-        "evidencia": "docs/PERFEICAO_10_10.md:3-8 e docs/RELATORIO_PERFEICAO_FINAL.md:3-8 abrem com bloco \"ATENCAO — DOCUMENTO DE SPRINT, NAO CERTIFICADO\", data do fechamento (2026-07-12 no primeiro; \"nao declara data\" no segundo), contraponto verificável (\"em 2026-11-23: orçamento de avisos de lint estava em 86/86 ... dívida congelada, não paga\") e ponteiro para docs/qa/03-ACHADOS.md; corpo dos documentos permanece intacto abaixo do bloco.",
+        "evidencia": "docs/audit/historico/PERFEICAO_10_10.md:3-8 e docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md:3-8 abrem com bloco \"ATENCAO — DOCUMENTO DE SPRINT, NAO CERTIFICADO\", data do fechamento (2026-07-12 no primeiro; \"nao declara data\" no segundo), contraponto verificável (\"em 2026-11-23: orçamento de avisos de lint estava em 86/86 ... dívida congelada, não paga\") e ponteiro para docs/qa/03-ACHADOS.md; corpo dos documentos permanece intacto abaixo do bloco.",
         "falta": ""
       },
       "skeptic": {
@@ -23758,7 +23758,7 @@
         "titulo": "Rebaixar o enquadramento de perfeição 10/10 nos dois documentos que o declaram",
         "concorda": true,
         "verdict_final": "IMPLEMENTADO",
-        "evidencia": "docs/PERFEICAO_10_10.md:3-8 e docs/RELATORIO_PERFEICAO_FINAL.md:3-8 abrem com bloco 'ATENCAO — DOCUMENTO DE SPRINT, NAO CERTIFICADO', datam o fechamento (2026-07-12 no primeiro; 'não declara data' no segundo), citam contraponto datado ('em 2026-11-23: ... estava em 86/86') e apontam para docs/qa/03-ACHADOS.md; corpo histórico abaixo permanece intacto.",
+        "evidencia": "docs/audit/historico/PERFEICAO_10_10.md:3-8 e docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md:3-8 abrem com bloco 'ATENCAO — DOCUMENTO DE SPRINT, NAO CERTIFICADO', datam o fechamento (2026-07-12 no primeiro; 'não declara data' no segundo), citam contraponto datado ('em 2026-11-23: ... estava em 86/86') e apontam para docs/qa/03-ACHADOS.md; corpo histórico abaixo permanece intacto.",
         "falta": "",
         "motivo_divergencia": ""
       }

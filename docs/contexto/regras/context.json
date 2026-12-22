@@ -155025,7 +155025,7 @@
     "author": "adm01-debug",
     "subject": "fix(doc): timeout do service_role e 120s, nao 60s (#1150)",
     "files": [
-     "docs/PERFEICAO_10_10.md",
+     "docs/audit/historico/PERFEICAO_10_10.md",
      "docs/adr/0011-query-baseline-and-timeouts.md",
      "supabase/migrations/20261215150000_service_role_statement_timeout_120s.sql",
      "supabase/rollbacks/20261215150000_rollback_service_role_statement_timeout_120s.sql"

@@ -1,5 +1,7 @@
 # 🏆 RELATÓRIO DE PERFEIÇÃO 10/10 — LogiFlow
 
+> **Retrato datado — arquivado em 2026-12-22 (etapa 189):** este documento foi movido para `docs/audit/historico/`.
+
 > **ATENCAO — DOCUMENTO DE SPRINT, NAO CERTIFICADO**: o documento nao declara data de fechamento. Este texto descreve o que foi
 > entregue **naquelas sprints**, não o estado presente do repositório. Contraponto verificável em
 > 2026-11-23: o orçamento de avisos de lint estava em **86/86** (`.warning-budget.json`, cujo próprio

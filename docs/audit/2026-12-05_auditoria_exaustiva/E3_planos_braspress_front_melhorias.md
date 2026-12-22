@@ -333,7 +333,7 @@ Na tabela FRONT, a evidência que começa com "(11-29, não reconferido linha a 
 | FRONT-186 | ESLint mais forte | docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md:447 | PARCIAL | `.warning-budget.json` 0/0/0; regras extras ainda não ligadas | — |
 | FRONT-187 | Código morto | docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md:448 | PARCIAL | (11-29, não reconferido linha a linha) `ls src/utils/logger.ts src/utils/performance.ts src/integrations/shared/api-schemas.ts` → inexistentes (já removidos); `src/lib/index.ts` e `src/lib/ | — |
 | FRONT-188 | E2E que roda `[DONO: semear usuário]` | docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md:449 | PARCIAL | `e2e.yml` roda em PR com `E2E_EMAIL`; não é check obrigatório | — |
-| FRONT-189 | Docs que mentem | docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md:450 | NÃO INICIADO | `docs/PERFEICAO_10_10.md` e `docs/RELATORIO_PERFEICAO_FINAL.md` seguem em `docs/` sem aviso | Docs dizem 10/10 que não é real |
+| FRONT-189 | Docs que mentem | docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md:450 | NÃO INICIADO | `docs/audit/historico/PERFEICAO_10_10.md` e `docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md` seguem em `docs/` sem aviso | Docs dizem 10/10 que não é real |
 | FRONT-190 | Fechamento e ratchet | docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md:451 | NÃO INICIADO | `lint:budget:ratchet` não roda no CI | — |
 
 ## Tabela PLANO_MELHORIAS_2026.md (39 itens)
@@ -382,17 +382,17 @@ Na tabela FRONT, a evidência que começa com "(11-29, não reconferido linha a 
 | MEL-1 | Contagens (60 páginas, 43 edges, 276 migrations) | docs/MELHORIAS.md:22 | OBSOLETO | Hoje: 46 edges, 296 migrations | — |
 | MEL-2 | Dashboard via RPC `get_dashboard_metrics()` "fonte real" | docs/MELHORIAS.md:35 | ERRADO | Fallbacks fixos em `useDashboardMetrics.tsx:105-112` | Número inventado |
 | MEL-3 | `useBitrix24`/`useN8n` nunca existiram | docs/MELHORIAS.md:41 | OBSOLETO | Histórico; Bitrix24 está sendo descomissionado | — |
-| PER-1 | Sprint 21: MVs `mv_dashboard_metrics`/`mv_carrier_performance` | docs/PERFEICAO_10_10.md:19 | OBSOLETO | Removidas em `supabase/migrations/20260712110825*.sql:7,36` | — |
-| PER-2 | Painel `/admin/db-health` | docs/PERFEICAO_10_10.md:32 | IMPLEMENTADO | `src/App.tsx:201`; `src/pages/admin/DbHealth.tsx`; `src/features/db-observability` | — |
-| PER-3 | ADRs 0009–0013 e runbook | docs/PERFEICAO_10_10.md:28 | IMPLEMENTADO | `docs/adr/0009`–`0013`; `docs/RUNBOOK_DB_PERFORMANCE.md` | — |
-| PER-4 | Monitor de regressão | docs/PERFEICAO_10_10.md:29 | IMPLEMENTADO | Edge `supabase/functions/db-regression-monitor/` (o cron é no banco) | — |
-| PER-5 | "Dashboards <5 ms" | docs/PERFEICAO_10_10.md:41 | NÃO VERIFICADO | Sem medição atual | — |
-| PER-6 | Timeouts por papel (service 60 s) | docs/PERFEICAO_10_10.md:48 | NÃO VERIFICADO | Banco; o relatório de hoje cita 120 s | — |
-| PER-7 | Índices, reindex semanal, baseline, SLO diário 03:15 | docs/PERFEICAO_10_10.md:28-42 | NÃO VERIFICADO | Banco | — |
-| REL-1 | "Dashboard 100% real-time, sem mocks" | docs/RELATORIO_PERFEICAO_FINAL.md:14-16 | ERRADO | `useDashboardMetrics.tsx:105-112` | Número inventado |
-| REL-2 | "PWA Ready 10/10" | docs/RELATORIO_PERFEICAO_FINAL.md:43 | ERRADO | `vite.config.ts:84-101` aponta ícones inexistentes | App não instala bem |
-| REL-3 | "Lighthouse 10/10" | docs/RELATORIO_PERFEICAO_FINAL.md:44 | NÃO VERIFICADO | Sem medição | — |
-| REL-4 | "Integridade 10/10 real-time total" | docs/RELATORIO_PERFEICAO_FINAL.md:42 | ERRADO | Coletas sem canal realtime; fallbacks no dashboard | — |
+| PER-1 | Sprint 21: MVs `mv_dashboard_metrics`/`mv_carrier_performance` | docs/audit/historico/PERFEICAO_10_10.md:19 | OBSOLETO | Removidas em `supabase/migrations/20260712110825*.sql:7,36` | — |
+| PER-2 | Painel `/admin/db-health` | docs/audit/historico/PERFEICAO_10_10.md:32 | IMPLEMENTADO | `src/App.tsx:201`; `src/pages/admin/DbHealth.tsx`; `src/features/db-observability` | — |
+| PER-3 | ADRs 0009–0013 e runbook | docs/audit/historico/PERFEICAO_10_10.md:28 | IMPLEMENTADO | `docs/adr/0009`–`0013`; `docs/RUNBOOK_DB_PERFORMANCE.md` | — |
+| PER-4 | Monitor de regressão | docs/audit/historico/PERFEICAO_10_10.md:29 | IMPLEMENTADO | Edge `supabase/functions/db-regression-monitor/` (o cron é no banco) | — |
+| PER-5 | "Dashboards <5 ms" | docs/audit/historico/PERFEICAO_10_10.md:41 | NÃO VERIFICADO | Sem medição atual | — |
+| PER-6 | Timeouts por papel (service 60 s) | docs/audit/historico/PERFEICAO_10_10.md:48 | NÃO VERIFICADO | Banco; o relatório de hoje cita 120 s | — |
+| PER-7 | Índices, reindex semanal, baseline, SLO diário 03:15 | docs/audit/historico/PERFEICAO_10_10.md:28-42 | NÃO VERIFICADO | Banco | — |
+| REL-1 | "Dashboard 100% real-time, sem mocks" | docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md:14-16 | ERRADO | `useDashboardMetrics.tsx:105-112` | Número inventado |
+| REL-2 | "PWA Ready 10/10" | docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md:43 | ERRADO | `vite.config.ts:84-101` aponta ícones inexistentes | App não instala bem |
+| REL-3 | "Lighthouse 10/10" | docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md:44 | NÃO VERIFICADO | Sem medição | — |
+| REL-4 | "Integridade 10/10 real-time total" | docs/audit/historico/RELATORIO_PERFEICAO_FINAL.md:42 | ERRADO | Coletas sem canal realtime; fallbacks no dashboard | — |
 | INV-1 | Coletas "Status Real-time" | docs/INVENTARIO_FUNCIONALIDADES.md:29 | NÃO INICIADO | Sem `channel`/`postgres_changes` em Coletas | Tela não atualiza sozinha |
 | INV-2 | PWA offline | :18 e :118 | ERRADO | FRONT-169 | — |
 | INV-3 | IA "Gemini 2.0 Flash" | :56 | ERRADO | Modelo real `gemini-3.6-flash` (`supabase/functions/ai-logistics-assistant/index.ts:245`) | Doc inexato |
