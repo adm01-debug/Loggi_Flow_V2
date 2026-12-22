@@ -479,12 +479,12 @@ export default function GerenciamentoUsuarios() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="gerenciamento-usuarios-role">Role</Label>
+              <Label>Role</Label>
               <Select
                 value={selectedRole}
                 onValueChange={(value) => setSelectedRole(value as AppRole)}
               >
-                <SelectTrigger id="gerenciamento-usuarios-role">
+                <SelectTrigger>
                   <SelectValue placeholder="Selecione uma role" />
                 </SelectTrigger>
                 <SelectContent>

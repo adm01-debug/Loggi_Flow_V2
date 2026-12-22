@@ -193,14 +193,14 @@ export default function BancoExterno() {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="grid gap-2">
-              <Label htmlFor="banco-externo-operador">Operador</Label>
+              <Label>Operador</Label>
               <Select
                 value={consulta.filtroOperador}
                 onValueChange={(v) =>
                   setConsulta({ ...consulta, filtroOperador: v })
                 }
               >
-                <SelectTrigger id="banco-externo-operador" aria-label="Operador do filtro">
+                <SelectTrigger aria-label="Operador do filtro">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 
 interface PageBackButtonProps {
@@ -36,7 +36,7 @@ export function PageBackButton({
   const disabled = !canGoBack && !fallbackPath;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
@@ -57,6 +57,6 @@ export function PageBackButton({
         <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
         {showLabel && <span>{label}</span>}
       </Button>
-    </motion.div>
+    </m.div>
   );
 }

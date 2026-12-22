@@ -197,8 +197,8 @@ function MitigationRow({ row, currentOtif, onMeasure, onDelete }: RowProps) {
                 <strong>{row.otif_before?.toFixed(2) ?? "—"}%</strong>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="mitigation-history-panel-otif-atual">OTIF atual (%)</Label>
-                <Input id="mitigation-history-panel-otif-atual"
+                <Label>OTIF atual (%)</Label>
+                <Input
                   type="number"
                   step="0.01"
                   min={0}
@@ -208,8 +208,8 @@ function MitigationRow({ row, currentOtif, onMeasure, onDelete }: RowProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="mitigation-history-panel-notas-opcional">Notas (opcional)</Label>
-                <Input id="mitigation-history-panel-notas-opcional"
+                <Label>Notas (opcional)</Label>
+                <Input
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                 />

@@ -120,7 +120,7 @@ export function RotaFormDialog({
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Transportadora */}
           <div className="space-y-2">
-            <Label htmlFor="rota-form-dialog-transportadora">Transportadora *</Label>
+            <Label>Transportadora *</Label>
             <Select
               value={formData.transportadora_id}
               onValueChange={(value) =>
@@ -128,7 +128,7 @@ export function RotaFormDialog({
               }
               required
             >
-              <SelectTrigger id="rota-form-dialog-transportadora">
+              <SelectTrigger>
                 <SelectValue placeholder="Selecione a transportadora" />
               </SelectTrigger>
               <SelectContent>
@@ -149,7 +149,7 @@ export function RotaFormDialog({
             </h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="rota-form-dialog-estado">Estado *</Label>
+                <Label>Estado *</Label>
                 <Select
                   value={formData.origem_estado}
                   onValueChange={(value) =>
@@ -157,7 +157,7 @@ export function RotaFormDialog({
                   }
                   required
                 >
-                  <SelectTrigger id="rota-form-dialog-estado">
+                  <SelectTrigger>
                     <SelectValue placeholder="Estado" />
                   </SelectTrigger>
                   <SelectContent>
@@ -170,8 +170,8 @@ export function RotaFormDialog({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rota-form-dialog-cidade">Cidade</Label>
-                <Input id="rota-form-dialog-cidade"
+                <Label>Cidade</Label>
+                <Input
                   value={formData.origem_cidade || ""}
                   onChange={(e) =>
                     setFormData({
@@ -183,8 +183,8 @@ export function RotaFormDialog({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rota-form-dialog-cep-inicio">CEP Início</Label>
-                <Input id="rota-form-dialog-cep-inicio"
+                <Label>CEP Início</Label>
+                <Input
                   value={formData.origem_cep_inicio || ""}
                   onChange={(e) =>
                     setFormData({
@@ -197,8 +197,8 @@ export function RotaFormDialog({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rota-form-dialog-cep-fim">CEP Fim</Label>
-                <Input id="rota-form-dialog-cep-fim"
+                <Label>CEP Fim</Label>
+                <Input
                   value={formData.origem_cep_fim || ""}
                   onChange={(e) =>
                     setFormData({
@@ -226,7 +226,7 @@ export function RotaFormDialog({
             </h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="rota-form-dialog-estado-2">Estado *</Label>
+                <Label>Estado *</Label>
                 <Select
                   value={formData.destino_estado}
                   onValueChange={(value) =>
@@ -234,7 +234,7 @@ export function RotaFormDialog({
                   }
                   required
                 >
-                  <SelectTrigger id="rota-form-dialog-estado-2">
+                  <SelectTrigger>
                     <SelectValue placeholder="Estado" />
                   </SelectTrigger>
                   <SelectContent>
@@ -247,8 +247,8 @@ export function RotaFormDialog({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rota-form-dialog-cidade-2">Cidade</Label>
-                <Input id="rota-form-dialog-cidade-2"
+                <Label>Cidade</Label>
+                <Input
                   value={formData.destino_cidade || ""}
                   onChange={(e) =>
                     setFormData({
@@ -260,8 +260,8 @@ export function RotaFormDialog({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rota-form-dialog-cep-inicio-2">CEP Início</Label>
-                <Input id="rota-form-dialog-cep-inicio-2"
+                <Label>CEP Início</Label>
+                <Input
                   value={formData.destino_cep_inicio || ""}
                   onChange={(e) =>
                     setFormData({
@@ -274,8 +274,8 @@ export function RotaFormDialog({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rota-form-dialog-cep-fim-2">CEP Fim</Label>
-                <Input id="rota-form-dialog-cep-fim-2"
+                <Label>CEP Fim</Label>
+                <Input
                   value={formData.destino_cep_fim || ""}
                   onChange={(e) =>
                     setFormData({
@@ -293,8 +293,8 @@ export function RotaFormDialog({
           {/* Route details */}
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="rota-form-dialog-prazo-dias">Prazo (dias)</Label>
-              <Input id="rota-form-dialog-prazo-dias"
+              <Label>Prazo (dias)</Label>
+              <Input
                 type="number"
                 min={1}
                 value={formData.prazo_dias || 5}
@@ -307,8 +307,8 @@ export function RotaFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="rota-form-dialog-taxa-fixa-r">Taxa Fixa (R$)</Label>
-              <Input id="rota-form-dialog-taxa-fixa-r"
+              <Label>Taxa Fixa (R$)</Label>
+              <Input
                 type="number"
                 step="0.01"
                 min={0}
@@ -322,8 +322,8 @@ export function RotaFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="rota-form-dialog-preco-kg-r">Preço/kg (R$)</Label>
-              <Input id="rota-form-dialog-preco-kg-r"
+              <Label>Preço/kg (R$)</Label>
+              <Input
                 type="number"
                 step="0.01"
                 min={0}
@@ -340,8 +340,8 @@ export function RotaFormDialog({
 
           {/* Observations */}
           <div className="space-y-2">
-            <Label htmlFor="rota-form-dialog-observacoes">Observações</Label>
-            <Textarea id="rota-form-dialog-observacoes"
+            <Label>Observações</Label>
+            <Textarea
               value={formData.observacoes || ""}
               onChange={(e) =>
                 setFormData({
@@ -357,13 +357,12 @@ export function RotaFormDialog({
           {/* Active toggle */}
           <div className="flex items-center gap-2">
             <Switch
-              id="rota-form-dialog-ativo"
               checked={formData.ativo}
               onCheckedChange={(checked) =>
                 setFormData({ ...formData, ativo: checked })
               }
             />
-            <Label htmlFor="rota-form-dialog-ativo">Rota ativa</Label>
+            <Label>Rota ativa</Label>
           </div>
 
           {/* Submit */}

@@ -252,8 +252,8 @@ export function RTEAdvancedQuotation() {
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <Label htmlFor="rte-cot-avancada-cnpj-remetente">CNPJ Remetente *</Label>
-              <Input id="rte-cot-avancada-cnpj-remetente"
+              <Label>CNPJ Remetente *</Label>
+              <Input
                 value={genForm.senderTaxId}
                 onChange={(e) =>
                   setGenForm((p) => ({ ...p, senderTaxId: e.target.value }))
@@ -261,8 +261,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cnpj-destinatario">CNPJ Destinatário *</Label>
-              <Input id="rte-cot-avancada-cnpj-destinatario"
+              <Label>CNPJ Destinatário *</Label>
+              <Input
                 value={genForm.recipientTaxId}
                 onChange={(e) =>
                   setGenForm((p) => ({ ...p, recipientTaxId: e.target.value }))
@@ -301,8 +301,8 @@ export function RTEAdvancedQuotation() {
                 )}
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cep-origem">CEP Origem *</Label>
-              <Input id="rte-cot-avancada-cep-origem"
+              <Label>CEP Origem *</Label>
+              <Input
                 value={genForm.originZip}
                 onChange={(e) =>
                   setGenForm((p) => ({ ...p, originZip: e.target.value }))
@@ -310,8 +310,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cep-destino">CEP Destino *</Label>
-              <Input id="rte-cot-avancada-cep-destino"
+              <Label>CEP Destino *</Label>
+              <Input
                 value={genForm.destinationZip}
                 onChange={(e) =>
                   setGenForm((p) => ({ ...p, destinationZip: e.target.value }))
@@ -319,8 +319,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-peso-kg">Peso (kg) *</Label>
-              <Input id="rte-cot-avancada-peso-kg"
+              <Label>Peso (kg) *</Label>
+              <Input
                 value={genForm.weight}
                 onChange={(e) =>
                   setGenForm((p) => ({ ...p, weight: e.target.value }))
@@ -329,8 +329,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-volumes">Volumes</Label>
-              <Input id="rte-cot-avancada-volumes"
+              <Label>Volumes</Label>
+              <Input
                 value={genForm.volumes}
                 onChange={(e) =>
                   setGenForm((p) => ({ ...p, volumes: e.target.value }))
@@ -340,8 +340,8 @@ export function RTEAdvancedQuotation() {
             </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <Label htmlFor="rte-cot-avancada-contato">Contato *</Label>
-              <Input id="rte-cot-avancada-contato"
+              <Label>Contato *</Label>
+              <Input
                 value={genForm.contactName}
                 onChange={(e) =>
                   setGenForm((p) => ({ ...p, contactName: e.target.value }))
@@ -349,8 +349,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-telefone">Telefone *</Label>
-              <Input id="rte-cot-avancada-telefone"
+              <Label>Telefone *</Label>
+              <Input
                 value={genForm.contactPhone}
                 onChange={(e) =>
                   setGenForm((p) => ({ ...p, contactPhone: e.target.value }))
@@ -358,8 +358,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div className="md:col-span-2">
-              <Label htmlFor="rte-cot-avancada-entrega-id-opcional">Entrega (ID, opcional)</Label>
-              <Input id="rte-cot-avancada-entrega-id-opcional"
+              <Label>Entrega (ID, opcional)</Label>
+              <Input
                 value={genForm.entregaId}
                 placeholder="grava o protocolo no envio"
                 onChange={(e) =>
@@ -369,8 +369,8 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-valor-merc-r">Valor Merc. (R$)</Label>
-              <Input id="rte-cot-avancada-valor-merc-r"
+              <Label>Valor Merc. (R$)</Label>
+              <Input
                 value={genForm.merchandiseValue}
                 onChange={(e) =>
                   setGenForm((p) => ({
@@ -412,8 +412,8 @@ export function RTEAdvancedQuotation() {
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <Label htmlFor="rte-cot-avancada-cnpj-remetente-2">CNPJ Remetente *</Label>
-              <Input id="rte-cot-avancada-cnpj-remetente-2"
+              <Label>CNPJ Remetente *</Label>
+              <Input
                 value={firstForm.senderTaxId}
                 onChange={(e) =>
                   setFirstForm((p) => ({ ...p, senderTaxId: e.target.value }))
@@ -421,8 +421,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cnpj-destinatario-2">CNPJ Destinatário *</Label>
-              <Input id="rte-cot-avancada-cnpj-destinatario-2"
+              <Label>CNPJ Destinatário *</Label>
+              <Input
                 value={firstForm.recipientTaxId}
                 onChange={(e) =>
                   setFirstForm((p) => ({
@@ -433,8 +433,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cep-origem-2">CEP Origem *</Label>
-              <Input id="rte-cot-avancada-cep-origem-2"
+              <Label>CEP Origem *</Label>
+              <Input
                 value={firstForm.originZip}
                 onChange={(e) =>
                   setFirstForm((p) => ({ ...p, originZip: e.target.value }))
@@ -442,8 +442,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cep-destino-2">CEP Destino *</Label>
-              <Input id="rte-cot-avancada-cep-destino-2"
+              <Label>CEP Destino *</Label>
+              <Input
                 value={firstForm.destinationZip}
                 onChange={(e) =>
                   setFirstForm((p) => ({
@@ -454,8 +454,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-peso-kg-2">Peso (kg) *</Label>
-              <Input id="rte-cot-avancada-peso-kg-2"
+              <Label>Peso (kg) *</Label>
+              <Input
                 value={firstForm.weight}
                 onChange={(e) =>
                   setFirstForm((p) => ({ ...p, weight: e.target.value }))
@@ -464,8 +464,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-volumes-2">Volumes</Label>
-              <Input id="rte-cot-avancada-volumes-2"
+              <Label>Volumes</Label>
+              <Input
                 value={firstForm.volumes}
                 onChange={(e) =>
                   setFirstForm((p) => ({ ...p, volumes: e.target.value }))
@@ -475,8 +475,8 @@ export function RTEAdvancedQuotation() {
             </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <Label htmlFor="rte-cot-avancada-contato-2">Contato *</Label>
-              <Input id="rte-cot-avancada-contato-2"
+              <Label>Contato *</Label>
+              <Input
                 value={firstForm.contactName}
                 onChange={(e) =>
                   setFirstForm((p) => ({ ...p, contactName: e.target.value }))
@@ -484,8 +484,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-telefone-2">Telefone *</Label>
-              <Input id="rte-cot-avancada-telefone-2"
+              <Label>Telefone *</Label>
+              <Input
                 value={firstForm.contactPhone}
                 onChange={(e) =>
                   setFirstForm((p) => ({ ...p, contactPhone: e.target.value }))
@@ -493,8 +493,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div className="md:col-span-2">
-              <Label htmlFor="rte-cot-avancada-entrega-id-opcional-2">Entrega (ID, opcional)</Label>
-              <Input id="rte-cot-avancada-entrega-id-opcional-2"
+              <Label>Entrega (ID, opcional)</Label>
+              <Input
                 value={firstForm.entregaId}
                 placeholder="grava o protocolo no envio"
                 onChange={(e) =>
@@ -504,8 +504,8 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-valor-merc">Valor Merc.</Label>
-              <Input id="rte-cot-avancada-valor-merc"
+              <Label>Valor Merc.</Label>
+              <Input
                 value={firstForm.merchandiseValue}
                 onChange={(e) =>
                   setFirstForm((p) => ({
@@ -550,8 +550,8 @@ export function RTEAdvancedQuotation() {
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <Label htmlFor="rte-cot-avancada-cnpj-remetente-3">CNPJ Remetente *</Label>
-              <Input id="rte-cot-avancada-cnpj-remetente-3"
+              <Label>CNPJ Remetente *</Label>
+              <Input
                 value={digitalForm.senderTaxId}
                 onChange={(e) =>
                   setDigitalForm((p) => ({ ...p, senderTaxId: e.target.value }))
@@ -559,8 +559,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cnpj-destinatario-3">CNPJ Destinatário *</Label>
-              <Input id="rte-cot-avancada-cnpj-destinatario-3"
+              <Label>CNPJ Destinatário *</Label>
+              <Input
                 value={digitalForm.recipientTaxId}
                 onChange={(e) =>
                   setDigitalForm((p) => ({
@@ -571,8 +571,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cep-origem-3">CEP Origem *</Label>
-              <Input id="rte-cot-avancada-cep-origem-3"
+              <Label>CEP Origem *</Label>
+              <Input
                 value={digitalForm.originZip}
                 onChange={(e) =>
                   setDigitalForm((p) => ({ ...p, originZip: e.target.value }))
@@ -580,8 +580,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-cep-destino-3">CEP Destino *</Label>
-              <Input id="rte-cot-avancada-cep-destino-3"
+              <Label>CEP Destino *</Label>
+              <Input
                 value={digitalForm.destinationZip}
                 onChange={(e) =>
                   setDigitalForm((p) => ({
@@ -592,8 +592,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-peso-kg-3">Peso (kg) *</Label>
-              <Input id="rte-cot-avancada-peso-kg-3"
+              <Label>Peso (kg) *</Label>
+              <Input
                 value={digitalForm.weight}
                 onChange={(e) =>
                   setDigitalForm((p) => ({ ...p, weight: e.target.value }))
@@ -602,8 +602,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-volumes-3">Volumes</Label>
-              <Input id="rte-cot-avancada-volumes-3"
+              <Label>Volumes</Label>
+              <Input
                 value={digitalForm.volumes}
                 onChange={(e) =>
                   setDigitalForm((p) => ({ ...p, volumes: e.target.value }))
@@ -613,8 +613,8 @@ export function RTEAdvancedQuotation() {
             </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <Label htmlFor="rte-cot-avancada-contato-3">Contato *</Label>
-              <Input id="rte-cot-avancada-contato-3"
+              <Label>Contato *</Label>
+              <Input
                 value={digitalForm.contactName}
                 onChange={(e) =>
                   setDigitalForm((p) => ({ ...p, contactName: e.target.value }))
@@ -622,8 +622,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-telefone-3">Telefone *</Label>
-              <Input id="rte-cot-avancada-telefone-3"
+              <Label>Telefone *</Label>
+              <Input
                 value={digitalForm.contactPhone}
                 onChange={(e) =>
                   setDigitalForm((p) => ({ ...p, contactPhone: e.target.value }))
@@ -631,8 +631,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div className="md:col-span-2">
-              <Label htmlFor="rte-cot-avancada-entrega-id-opcional-3">Entrega (ID, opcional)</Label>
-              <Input id="rte-cot-avancada-entrega-id-opcional-3"
+              <Label>Entrega (ID, opcional)</Label>
+              <Input
                 value={digitalForm.entregaId}
                 placeholder="grava o protocolo no envio"
                 onChange={(e) =>
@@ -642,8 +642,8 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-valor-merc-2">Valor Merc.</Label>
-              <Input id="rte-cot-avancada-valor-merc-2"
+              <Label>Valor Merc.</Label>
+              <Input
                 value={digitalForm.merchandiseValue}
                 onChange={(e) =>
                   setDigitalForm((p) => ({
@@ -686,8 +686,8 @@ export function RTEAdvancedQuotation() {
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="rte-cot-avancada-id-da-cotacao">ID da Cotação *</Label>
-              <Input id="rte-cot-avancada-id-da-cotacao"
+              <Label>ID da Cotação *</Label>
+              <Input
                 value={contactForm.quotationId}
                 onChange={(e) =>
                   setContactForm((p) => ({ ...p, quotationId: e.target.value }))
@@ -695,8 +695,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-nome-do-contato">Nome do Contato</Label>
-              <Input id="rte-cot-avancada-nome-do-contato"
+              <Label>Nome do Contato</Label>
+              <Input
                 value={contactForm.contactName}
                 onChange={(e) =>
                   setContactForm((p) => ({ ...p, contactName: e.target.value }))
@@ -704,8 +704,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-telefone-4">Telefone</Label>
-              <Input id="rte-cot-avancada-telefone-4"
+              <Label>Telefone</Label>
+              <Input
                 value={contactForm.contactPhone}
                 onChange={(e) =>
                   setContactForm((p) => ({
@@ -716,8 +716,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-email">Email</Label>
-              <Input id="rte-cot-avancada-email"
+              <Label>Email</Label>
+              <Input
                 value={contactForm.contactEmail}
                 onChange={(e) =>
                   setContactForm((p) => ({
@@ -756,8 +756,8 @@ export function RTEAdvancedQuotation() {
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="rte-cot-avancada-id-da-cotacao-2">ID da Cotação *</Label>
-              <Input id="rte-cot-avancada-id-da-cotacao-2"
+              <Label>ID da Cotação *</Label>
+              <Input
                 value={invoiceForm.quotationId}
                 onChange={(e) =>
                   setInvoiceForm((p) => ({ ...p, quotationId: e.target.value }))
@@ -765,8 +765,8 @@ export function RTEAdvancedQuotation() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-cot-avancada-chave-nf-e">Chave NF-e *</Label>
-              <Input id="rte-cot-avancada-chave-nf-e"
+              <Label>Chave NF-e *</Label>
+              <Input
                 value={invoiceForm.invoiceKey}
                 onChange={(e) =>
                   setInvoiceForm((p) => ({ ...p, invoiceKey: e.target.value }))
@@ -839,8 +839,8 @@ export function RTEAdvancedQuotation() {
             Criar coleta diretamente a partir de uma cotação existente.
           </p>
           <div className="max-w-sm">
-            <Label htmlFor="rte-cot-avancada-id-da-cotacao-3">ID da Cotação *</Label>
-            <Input id="rte-cot-avancada-id-da-cotacao-3"
+            <Label>ID da Cotação *</Label>
+            <Input
               value={pickupQuotationId}
               onChange={(e) => setPickupQuotationId(e.target.value)}
               placeholder="Ex: QT-12345"

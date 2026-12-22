@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Camera,
   CameraOff,
@@ -155,7 +155,7 @@ export function QRScannerModal({
 
                 {/* Scanning line animation */}
                 {isScanning && (
-                  <motion.div
+                  <m.div
                     className="absolute left-2 right-2 h-1 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_20px_rgba(var(--primary-rgb),0.8)] rounded-full z-10"
                     animate={{ top: ["5%", "95%", "5%"] }}
                     transition={{
@@ -199,7 +199,7 @@ export function QRScannerModal({
           {/* Last result badge */}
           <AnimatePresence>
             {lastResult && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
@@ -221,7 +221,7 @@ export function QRScannerModal({
                     {lastResult.text}
                   </p>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>

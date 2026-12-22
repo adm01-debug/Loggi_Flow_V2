@@ -305,8 +305,8 @@ export default function PainelSLA() {
               </DialogHeader>
               <div className="space-y-4 py-2">
                 <div className="space-y-2">
-                  <Label htmlFor="painel-s-l-a-critico-se-restar-horas">Crítico se restar ≤ (horas)</Label>
-                  <Input id="painel-s-l-a-critico-se-restar-horas"
+                  <Label>Crítico se restar ≤ (horas)</Label>
+                  <Input
                     type="number"
                     min={0}
                     value={draftMetas.criticoHoras}
@@ -319,8 +319,8 @@ export default function PainelSLA() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="painel-s-l-a-alto-se-restar-horas">Alto se restar ≤ (horas)</Label>
-                  <Input id="painel-s-l-a-alto-se-restar-horas"
+                  <Label>Alto se restar ≤ (horas)</Label>
+                  <Input
                     type="number"
                     min={0}
                     value={draftMetas.altoHoras}
@@ -333,8 +333,8 @@ export default function PainelSLA() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="painel-s-l-a-medio-se-restar-horas">Médio se restar ≤ (horas)</Label>
-                  <Input id="painel-s-l-a-medio-se-restar-horas"
+                  <Label>Médio se restar ≤ (horas)</Label>
+                  <Input
                     type="number"
                     min={0}
                     value={draftMetas.medioHoras}
@@ -347,8 +347,8 @@ export default function PainelSLA() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="painel-s-l-a-meta-de-otif">Meta de OTIF (%)</Label>
-                  <Input id="painel-s-l-a-meta-de-otif"
+                  <Label>Meta de OTIF (%)</Label>
+                  <Input
                     type="number"
                     min={0}
                     max={100}

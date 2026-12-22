@@ -14,16 +14,16 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
     <div className="grid gap-4 py-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="fretes-internos-form-origem">Origem *</Label>
-          <Input id="fretes-internos-form-origem"
+          <Label>Origem *</Label>
+          <Input
             value={form.origem}
             onChange={(e) => setForm({ ...form, origem: e.target.value })}
             placeholder="Ex: Armazém A"
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="fretes-internos-form-destino">Destino *</Label>
-          <Input id="fretes-internos-form-destino"
+          <Label>Destino *</Label>
+          <Input
             value={form.destino}
             onChange={(e) => setForm({ ...form, destino: e.target.value })}
             placeholder="Ex: Loja Centro"
@@ -32,15 +32,15 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="fretes-internos-form-motorista">Motorista</Label>
-          <Input id="fretes-internos-form-motorista"
+          <Label>Motorista</Label>
+          <Input
             value={form.motorista}
             onChange={(e) => setForm({ ...form, motorista: e.target.value })}
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="fretes-internos-form-previsao">Previsão</Label>
-          <Input id="fretes-internos-form-previsao"
+          <Label>Previsão</Label>
+          <Input
             type="datetime-local"
             value={form.previsao_entrega}
             onChange={(e) =>
@@ -51,8 +51,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="fretes-internos-form-qtd-itens">Qtd. Itens</Label>
-          <Input id="fretes-internos-form-qtd-itens"
+          <Label>Qtd. Itens</Label>
+          <Input
             type="number"
             min="1"
             value={form.quantidade_itens}
@@ -65,8 +65,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="fretes-internos-form-xp-reward">XP Reward</Label>
-          <Input id="fretes-internos-form-xp-reward"
+          <Label>XP Reward</Label>
+          <Input
             type="number"
             min="0"
             value={form.xp_reward}
@@ -77,8 +77,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
         </div>
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="fretes-internos-form-observacoes">Observações</Label>
-        <Textarea id="fretes-internos-form-observacoes"
+        <Label>Observações</Label>
+        <Textarea
           value={form.observacoes}
           onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
         />

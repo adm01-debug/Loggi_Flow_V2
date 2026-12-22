@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { motion, HTMLMotionProps, AnimatePresence } from "framer-motion";
+import { m, HTMLMotionProps, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import React, { forwardRef, useState, useCallback } from "react";
 
@@ -40,7 +40,7 @@ export function RippleContainer({ children, className, rippleColor = "currentCol
       {children}
       <AnimatePresence>
         {ripples.map(ripple => (
-          <motion.span
+          <m.span
             key={ripple.id}
             initial={{ scale: 0, opacity: 0.35 }}
             animate={{ scale: 1, opacity: 0 }}
@@ -75,7 +75,7 @@ interface StaggerContainerProps extends HTMLMotionProps<"div"> {
 export const StaggerContainer = forwardRef<HTMLDivElement, StaggerContainerProps>(
   ({ children, staggerDelay = 0.05, className, ...props }, ref) => {
     return (
-      <motion.div
+      <m.div
         ref={ref}
         initial="hidden"
         animate="visible"
@@ -93,7 +93,7 @@ export const StaggerContainer = forwardRef<HTMLDivElement, StaggerContainerProps
         {...props}
       >
         {children}
-      </motion.div>
+      </m.div>
     );
   }
 );
@@ -106,7 +106,7 @@ interface StaggerItemProps extends HTMLMotionProps<"div"> {
 export const StaggerItem = forwardRef<HTMLDivElement, StaggerItemProps>(
   ({ children, className, ...props }, ref) => {
     return (
-      <motion.div
+      <m.div
         ref={ref}
         variants={{
           hidden: { opacity: 0, y: 20, scale: 0.95 },
@@ -121,7 +121,7 @@ export const StaggerItem = forwardRef<HTMLDivElement, StaggerItemProps>(
         {...props}
       >
         {children}
-      </motion.div>
+      </m.div>
     );
   }
 );
@@ -152,7 +152,7 @@ export function Magnetic({ children, className, strength = 0.3 }: MagneticProps)
   const handleMouseLeave = () => setPosition({ x: 0, y: 0 });
 
   return (
-    <motion.div
+    <m.div
       className={cn("inline-block", className)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -160,7 +160,7 @@ export function Magnetic({ children, className, strength = 0.3 }: MagneticProps)
       transition={{ type: "spring", stiffness: 350, damping: 15 }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -185,7 +185,7 @@ export const FadeIn = forwardRef<HTMLDivElement, FadeInProps>(
     };
 
     return (
-      <motion.div
+      <m.div
         ref={ref}
         initial={{ opacity: 0, ...directions[direction] }}
         animate={{ opacity: 1, x: 0, y: 0 }}
@@ -194,7 +194,7 @@ export const FadeIn = forwardRef<HTMLDivElement, FadeInProps>(
         {...props}
       >
         {children}
-      </motion.div>
+      </m.div>
     );
   }
 );
@@ -212,7 +212,7 @@ interface ScaleHoverProps extends HTMLMotionProps<"div"> {
 export const ScaleHover = forwardRef<HTMLDivElement, ScaleHoverProps>(
   ({ children, scale = 1.05, className, ...props }, ref) => {
     return (
-      <motion.div
+      <m.div
         ref={ref}
         whileHover={{ scale }}
         whileTap={{ scale: 0.98 }}
@@ -221,7 +221,7 @@ export const ScaleHover = forwardRef<HTMLDivElement, ScaleHoverProps>(
         {...props}
       >
         {children}
-      </motion.div>
+      </m.div>
     );
   }
 );
@@ -240,13 +240,13 @@ interface FloatingProps {
 
 export function Floating({ children, className, duration = 3, distance = 10 }: FloatingProps) {
   return (
-    <motion.div
+    <m.div
       className={className}
       animate={{ y: [-distance, distance, -distance] }}
       transition={{ duration, repeat: Infinity, ease: "easeInOut" }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -262,7 +262,7 @@ interface PulseGlowProps {
 
 export function PulseGlow({ children, className, color = "primary" }: PulseGlowProps) {
   return (
-    <motion.div
+    <m.div
       className={cn("relative", className)}
       animate={{
         boxShadow: [
@@ -274,7 +274,7 @@ export function PulseGlow({ children, className, color = "primary" }: PulseGlowP
       transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -339,13 +339,13 @@ interface ShakeProps {
 
 export function Shake({ children, trigger = false, className }: ShakeProps) {
   return (
-    <motion.div
+    <m.div
       className={className}
       animate={trigger ? { x: [0, -10, 10, -10, 10, 0] } : {}}
       transition={{ duration: 0.4 }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -389,7 +389,7 @@ export function Typewriter({ text, className, speed = 50, delay = 0 }: Typewrite
   return (
     <span className={className}>
       {displayText}
-      <motion.span
+      <m.span
         animate={{ opacity: [1, 0] }}
         transition={{ duration: 0.5, repeat: Infinity }}
         className="inline-block w-[2px] h-[1em] bg-current ml-0.5 align-middle"
@@ -428,7 +428,7 @@ export function Reveal({ children, className, threshold = 0.1 }: RevealProps) {
   }, [threshold]);
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={{ opacity: 0, y: 50 }}
       animate={isVisible ? { opacity: 1, y: 0 } : {}}
@@ -436,6 +436,6 @@ export function Reveal({ children, className, threshold = 0.1 }: RevealProps) {
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

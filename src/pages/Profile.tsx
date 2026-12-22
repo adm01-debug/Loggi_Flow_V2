@@ -249,8 +249,8 @@ export default function Profile() {
             <TabsContent value="info" className="card-base p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="profile-nome-completo">Nome Completo</Label>
-                  <Input id="profile-nome-completo"
+                  <Label>Nome Completo</Label>
+                  <Input
                     value={form.full_name}
                     onChange={(e) =>
                       setForm({ ...form, full_name: e.target.value })
@@ -258,8 +258,8 @@ export default function Profile() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="profile-telefone">Telefone</Label>
-                  <Input id="profile-telefone"
+                  <Label>Telefone</Label>
+                  <Input
                     value={form.phone}
                     onChange={(e) =>
                       setForm({ ...form, phone: e.target.value })
@@ -269,8 +269,8 @@ export default function Profile() {
                 </div>
               </div>
               <div>
-                <Label htmlFor="profile-email">Email</Label>
-                <Input id="profile-email" value={user?.email || ""} disabled />
+                <Label>Email</Label>
+                <Input value={user?.email || ""} disabled />
               </div>
             </TabsContent>
             <TabsContent value="gamification" className="card-base p-6">
@@ -305,11 +305,10 @@ export default function Profile() {
             <TabsContent value="security" className="space-y-4">
               <div className="card-base p-6 space-y-4">
                 <div>
-                  <span id="profile-alterar-senha" className="text-sm font-medium leading-none">Alterar Senha</span>
-                  <div className="flex flex-col gap-2 mt-1" role="group" aria-labelledby="profile-alterar-senha">
+                  <Label>Alterar Senha</Label>
+                  <div className="flex flex-col gap-2 mt-1">
                     <Input
                       type="password"
-                      aria-label="Senha atual"
                       placeholder="Senha atual"
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
@@ -317,7 +316,6 @@ export default function Profile() {
                     />
                     <Input
                       type="password"
-                      aria-label="Nova senha (mínimo 8 caracteres)"
                       placeholder="Nova senha (mínimo 8 caracteres)"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}

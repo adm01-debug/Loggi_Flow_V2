@@ -106,16 +106,16 @@ export function RTESelfAttendance() {
         <TabsContent value="city" className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label htmlFor="rte-autoatendimento-nome-da-cidade">Nome da Cidade</Label>
-              <Input id="rte-autoatendimento-nome-da-cidade"
+              <Label>Nome da Cidade</Label>
+              <Input
                 value={cityDesc}
                 onChange={(e) => setCityDesc(e.target.value)}
                 placeholder="Ex: São Paulo"
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-uf">UF</Label>
-              <Input id="rte-autoatendimento-uf"
+              <Label>UF</Label>
+              <Input
                 value={cityUf}
                 onChange={(e) => setCityUf(e.target.value)}
                 maxLength={2}
@@ -123,8 +123,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-cep">CEP</Label>
-              <Input id="rte-autoatendimento-cep"
+              <Label>CEP</Label>
+              <Input
                 value={zipCode}
                 onChange={(e) => setZipCode(e.target.value)}
                 placeholder="00000-000"
@@ -173,8 +173,8 @@ export function RTESelfAttendance() {
         <TabsContent value="unit" className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="rte-autoatendimento-id-da-unidade">ID da Unidade</Label>
-              <Input id="rte-autoatendimento-id-da-unidade"
+              <Label>ID da Unidade</Label>
+              <Input
                 value={unitId}
                 onChange={(e) => setUnitId(e.target.value)}
                 type="number"
@@ -182,8 +182,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-protocolo-para-calendario">Protocolo (para Calendário)</Label>
-              <Input id="rte-autoatendimento-protocolo-para-calendario"
+              <Label>Protocolo (para Calendário)</Label>
+              <Input
                 value={calendarProtocol}
                 onChange={(e) => setCalendarProtocol(e.target.value)}
                 type="number"
@@ -222,8 +222,8 @@ export function RTESelfAttendance() {
           </p>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label htmlFor="rte-autoatendimento-nf-numero">NF Número</Label>
-              <Input id="rte-autoatendimento-nf-numero"
+              <Label>NF Número</Label>
+              <Input
                 value={botParams.nfNumero}
                 onChange={(e) =>
                   setBotParams((p) => ({ ...p, nfNumero: e.target.value }))
@@ -231,8 +231,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-cnpj">CNPJ</Label>
-              <Input id="rte-autoatendimento-cnpj"
+              <Label>CNPJ</Label>
+              <Input
                 value={botParams.cnpj}
                 onChange={(e) =>
                   setBotParams((p) => ({ ...p, cnpj: e.target.value }))
@@ -240,8 +240,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-chave-nf-e">Chave NF-e</Label>
-              <Input id="rte-autoatendimento-chave-nf-e"
+              <Label>Chave NF-e</Label>
+              <Input
                 value={botParams.invoiceKey}
                 onChange={(e) =>
                   setBotParams((p) => ({ ...p, invoiceKey: e.target.value }))
@@ -285,8 +285,8 @@ export function RTESelfAttendance() {
           </p>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div>
-              <Label htmlFor="rte-autoatendimento-cep-origem">CEP Origem *</Label>
-              <Input id="rte-autoatendimento-cep-origem"
+              <Label>CEP Origem *</Label>
+              <Input
                 value={saQuotation.cepOrigem}
                 onChange={(e) =>
                   setSaQuotation((p) => ({ ...p, cepOrigem: e.target.value }))
@@ -294,8 +294,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-cep-destino">CEP Destino *</Label>
-              <Input id="rte-autoatendimento-cep-destino"
+              <Label>CEP Destino *</Label>
+              <Input
                 value={saQuotation.cepDestino}
                 onChange={(e) =>
                   setSaQuotation((p) => ({ ...p, cepDestino: e.target.value }))
@@ -303,8 +303,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-peso-kg">Peso (kg) *</Label>
-              <Input id="rte-autoatendimento-peso-kg"
+              <Label>Peso (kg) *</Label>
+              <Input
                 value={saQuotation.peso}
                 onChange={(e) =>
                   setSaQuotation((p) => ({ ...p, peso: e.target.value }))
@@ -313,8 +313,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-volumes">Volumes</Label>
-              <Input id="rte-autoatendimento-volumes"
+              <Label>Volumes</Label>
+              <Input
                 value={saQuotation.volumes}
                 onChange={(e) =>
                   setSaQuotation((p) => ({ ...p, volumes: e.target.value }))
@@ -323,8 +323,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-valor-merc">Valor Merc.</Label>
-              <Input id="rte-autoatendimento-valor-merc"
+              <Label>Valor Merc.</Label>
+              <Input
                 value={saQuotation.valor}
                 onChange={(e) =>
                   setSaQuotation((p) => ({ ...p, valor: e.target.value }))
@@ -357,8 +357,8 @@ export function RTESelfAttendance() {
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="rte-autoatendimento-cep-origem-2">CEP Origem *</Label>
-              <Input id="rte-autoatendimento-cep-origem-2"
+              <Label>CEP Origem *</Label>
+              <Input
                 value={saDelivery.cepOrigem}
                 onChange={(e) =>
                   setSaDelivery((p) => ({ ...p, cepOrigem: e.target.value }))
@@ -366,8 +366,8 @@ export function RTESelfAttendance() {
               />
             </div>
             <div>
-              <Label htmlFor="rte-autoatendimento-cep-destino-2">CEP Destino *</Label>
-              <Input id="rte-autoatendimento-cep-destino-2"
+              <Label>CEP Destino *</Label>
+              <Input
                 value={saDelivery.cepDestino}
                 onChange={(e) =>
                   setSaDelivery((p) => ({ ...p, cepDestino: e.target.value }))
@@ -395,8 +395,8 @@ export function RTESelfAttendance() {
             Valide se um cliente está apto para cotação na RTE.
           </p>
           <div className="max-w-sm">
-            <Label htmlFor="rte-autoatendimento-cnpj-cpf">CNPJ/CPF *</Label>
-            <Input id="rte-autoatendimento-cnpj-cpf"
+            <Label>CNPJ/CPF *</Label>
+            <Input
               value={validateTaxId}
               onChange={(e) => setValidateTaxId(e.target.value)}
               placeholder="00.000.000/0000-00"

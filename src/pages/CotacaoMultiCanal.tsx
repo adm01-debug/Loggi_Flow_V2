@@ -56,7 +56,7 @@ import {
   type FeatureFlagRow,
 } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { CotacaoSearchForm } from "./cotacao-multicanal/CotacaoSearchForm";
 import { CotacaoCarrierList } from "./cotacao-multicanal/CotacaoCarrierList";
 import { CotacaoResultsTable } from "./cotacao-multicanal/CotacaoResultsTable";
@@ -1438,11 +1438,11 @@ export default function CotacaoMultiCanal() {
 
       <div className="flex flex-col md:flex-row gap-4 mb-4">
         <div className="flex-1 space-y-1">
-          <Label htmlFor="cotacao-multi-canal-estrategia-nexus-priorizacao">
+          <Label className="text-xs font-black uppercase mb-1.5 block text-muted-foreground">
             Estratégia Nexus (Priorização)
           </Label>
           <Select value={nexusStrategy} onValueChange={setNexusStrategy}>
-            <SelectTrigger id="cotacao-multi-canal-estrategia-nexus-priorizacao" className="h-10 border-primary/20 bg-primary/5">
+            <SelectTrigger className="h-10 border-primary/20 bg-primary/5">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1494,7 +1494,7 @@ export default function CotacaoMultiCanal() {
       {/* Nexus Blast Control */}
       <AnimatePresence>
         {carriers.length > 0 && !isBlasting && currentStep === 1 && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
@@ -1515,7 +1515,7 @@ export default function CotacaoMultiCanal() {
                 transportadoras mapeadas para este trecho.
               </AlertDescription>
             </Alert>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -1694,12 +1694,12 @@ export default function CotacaoMultiCanal() {
                 <>
                   {conexoesWhatsapp.length > 1 ? (
                     <div className="space-y-1.5">
-                      <Label htmlFor="cotacao-multi-canal-conexao-usada-no-envio">Conexão usada no envio</Label>
+                      <Label className="text-xs">Conexão usada no envio</Label>
                       <Select
                         value={conexaoEscolhida}
                         onValueChange={setInstanciaWhatsapp}
                       >
-                        <SelectTrigger id="cotacao-multi-canal-conexao-usada-no-envio">
+                        <SelectTrigger>
                           <SelectValue placeholder="Escolha a conexão" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1770,7 +1770,7 @@ export default function CotacaoMultiCanal() {
         <div className="lg:col-span-2 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {savings > 0 && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 className="flex items-center gap-3 p-3 rounded-lg bg-success/10 border border-success/20"
@@ -1782,10 +1782,10 @@ export default function CotacaoMultiCanal() {
                     {formatCurrency(savings)}
                   </p>
                 </div>
-              </motion.div>
+              </m.div>
             )}
             {melhorCotacao && negociacaoIaAtiva && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
               >
@@ -1809,14 +1809,14 @@ export default function CotacaoMultiCanal() {
                   }}
                   onAccept={() => handleEscolherCotacao(melhorCotacao.id)}
                 />
-              </motion.div>
+              </m.div>
             )}
           </div>
 
           {/* Smart Recommendations */}
           <AnimatePresence>
             {respondidas.length > 0 && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="grid grid-cols-1 md:grid-cols-3 gap-4"
@@ -1899,7 +1899,7 @@ export default function CotacaoMultiCanal() {
                     </CardContent>
                   </Card>
                 )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
@@ -1943,7 +1943,7 @@ export default function CotacaoMultiCanal() {
             )}
 
             {hasSearched && erroBusca === null && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-6"
@@ -2042,7 +2042,7 @@ export default function CotacaoMultiCanal() {
                     </CardContent>
                   </Card>
                 )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -2061,8 +2061,8 @@ export default function CotacaoMultiCanal() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="cotacao-multi-canal-valor-do-frete-r">Valor do Frete (R$)</Label>
-              <Input id="cotacao-multi-canal-valor-do-frete-r"
+              <Label>Valor do Frete (R$)</Label>
+              <Input
                 type="number"
                 value={manualValor}
                 onChange={(e) => setManualValor(e.target.value)}
@@ -2070,8 +2070,8 @@ export default function CotacaoMultiCanal() {
               />
             </div>
             <div>
-              <Label htmlFor="cotacao-multi-canal-prazo-dias">Prazo (dias)</Label>
-              <Input id="cotacao-multi-canal-prazo-dias"
+              <Label>Prazo (dias)</Label>
+              <Input
                 type="number"
                 value={manualPrazo}
                 onChange={(e) => setManualPrazo(e.target.value)}
@@ -2079,8 +2079,8 @@ export default function CotacaoMultiCanal() {
               />
             </div>
             <div>
-              <Label htmlFor="cotacao-multi-canal-observacoes">Observações</Label>
-              <Textarea id="cotacao-multi-canal-observacoes"
+              <Label>Observações</Label>
+              <Textarea
                 value={manualObs}
                 onChange={(e) => setManualObs(e.target.value)}
                 placeholder="Notas..."

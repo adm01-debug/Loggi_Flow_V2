@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
 import { MapPin, Loader2, Search, Package, Plus, Trash2 } from 'lucide-react';
@@ -75,7 +76,7 @@ export function MERastreamentoPanel() {
                 {info.tracking ? (
                   <div className="space-y-3">
                     <div className="flex gap-2 items-center">
-                      <span className="text-sm font-medium leading-none">Código:</span>
+                      <Label>Código:</Label>
                       <Badge variant="outline" className="font-mono">{info.tracking}</Badge>
                     </div>
                     {info.melhorenvio_tracking && (

@@ -267,14 +267,14 @@ export function GeoBlockingPanel() {
                   </div>
                   {useCustom ? (
                     <div className="space-y-4">
-                      <div className="space-y-2"><Label htmlFor="geo-blocking-panel-codigo-iso-2-caracteres">Código ISO (2 caracteres)</Label><Input id="geo-blocking-panel-codigo-iso-2-caracteres" placeholder="Ex: BR" value={customCode} onChange={(e) => setCustomCode(e.target.value.toUpperCase().slice(0, 2))} maxLength={2} /></div>
-                      <div className="space-y-2"><Label htmlFor="geo-blocking-panel-nome-do-pais">Nome do País</Label><Input id="geo-blocking-panel-nome-do-pais" placeholder="Ex: Brasil" value={customName} onChange={(e) => setCustomName(e.target.value)} /></div>
+                      <div className="space-y-2"><Label>Código ISO (2 caracteres)</Label><Input placeholder="Ex: BR" value={customCode} onChange={(e) => setCustomCode(e.target.value.toUpperCase().slice(0, 2))} maxLength={2} /></div>
+                      <div className="space-y-2"><Label>Nome do País</Label><Input placeholder="Ex: Brasil" value={customName} onChange={(e) => setCustomName(e.target.value)} /></div>
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <Label htmlFor="geo-blocking-panel-selecione-o-pais">Selecione o País</Label>
+                      <Label>Selecione o País</Label>
                       <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                        <SelectTrigger id="geo-blocking-panel-selecione-o-pais"><SelectValue placeholder="Escolha um país..." /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder="Escolha um país..." /></SelectTrigger>
                         <SelectContent><ScrollArea className="h-[200px]">{availableCountries.map((country) => (<SelectItem key={country.code} value={country.code}>{country.name} ({country.code})</SelectItem>))}</ScrollArea></SelectContent>
                       </Select>
                     </div>

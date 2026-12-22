@@ -232,17 +232,17 @@ export function FreightWebhooksTab({
 
       <div className="grid gap-3 sm:grid-cols-[1fr_160px_1fr_auto] items-end">
         <div className="grid gap-2">
-          <Label htmlFor="freight-webhooks-url-do-endpoint">URL do endpoint</Label>
-          <Input id="freight-webhooks-url-do-endpoint"
+          <Label>URL do endpoint</Label>
+          <Input
             placeholder="https://transportadora.com/webhooks/loggi"
             value={endpointUrl}
             onChange={(e) => setEndpointUrl(e.target.value)}
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="freight-webhooks-evento">Evento</Label>
+          <Label>Evento</Label>
           <Select value={evento} onValueChange={setEvento}>
-            <SelectTrigger id="freight-webhooks-evento">
+            <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -255,8 +255,8 @@ export function FreightWebhooksTab({
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="freight-webhooks-segredo-opcional">Segredo (opcional)</Label>
-          <Input id="freight-webhooks-segredo-opcional"
+          <Label>Segredo (opcional)</Label>
+          <Input
             type="password"
             placeholder="usado para assinar o corpo"
             value={segredo}

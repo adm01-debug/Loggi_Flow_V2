@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useUserPreferences } from "../hooks/useUserPreferences";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -57,9 +58,9 @@ export function PreferencePanel() {
 
         <div className="grid gap-6">
           <div className="space-y-3">
-            <span id="preference-panel-tema" className="text-xs text-muted-foreground uppercase font-black">
+            <Label className="text-xs text-muted-foreground uppercase font-black">
               Tema do Sistema
-            </span>
+            </Label>
             <Tabs
               value={preferences.theme}
               onValueChange={(v) => {
@@ -67,7 +68,6 @@ export function PreferencePanel() {
                 updatePreference("theme", v as ThemeMode);
               }}
               className="w-full"
-              aria-labelledby="preference-panel-tema"
             >
               <TabsList className="grid grid-cols-3 w-full h-12 p-1 bg-muted/50 border border-white/5">
                 <TabsTrigger value="light" className="gap-2">
@@ -87,10 +87,10 @@ export function PreferencePanel() {
           </div>
 
           <div className="space-y-3">
-            <span id="preference-panel-densidade" className="text-xs text-muted-foreground uppercase font-black">
+            <Label className="text-xs text-muted-foreground uppercase font-black">
               Densidade Visual
-            </span>
-            <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="preference-panel-densidade">
+            </Label>
+            <div className="grid grid-cols-3 gap-2">
               {[
                 { id: "compact", icon: Minimize, label: "Compacto" },
                 { id: "standard", icon: Layout, label: "Padrão" },
@@ -325,10 +325,10 @@ export function PreferencePanel() {
           </div>
 
           <div className="space-y-3 p-3 rounded-xl bg-muted/30 border border-white/5">
-            <span id="preference-panel-cor-destaque" className="text-xs text-muted-foreground uppercase font-black">
+            <Label className="text-xs text-muted-foreground uppercase font-black">
               Cor de Destaque (Accent)
-            </span>
-            <div className="flex gap-3 flex-wrap" role="group" aria-labelledby="preference-panel-cor-destaque">
+            </Label>
+            <div className="flex gap-3 flex-wrap">
               {[
                 { name: "Nexus Red", color: "#ea384c" },
                 { name: "Cyber Blue", color: "#0ea5e9" },

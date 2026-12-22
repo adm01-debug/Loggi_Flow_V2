@@ -79,9 +79,9 @@ function RuleForm({ rule, saving, onCancel, onSubmit, onDirtyChange }: Omit<Prop
           </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="geo-blocking-rule-dialog-tipo-da-regra">Tipo da regra</Label>
+          <Label>Tipo da regra</Label>
           <Select value={form.rule_type} onValueChange={(v) => setForm({ ...form, rule_type: v as GeoRuleType })}>
-            <SelectTrigger id="geo-blocking-rule-dialog-tipo-da-regra"><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {(Object.keys(ROTULO_TIPO_REGRA) as GeoRuleType[]).map((t) => (
                 <SelectItem key={t} value={t}>{ROTULO_TIPO_REGRA[t]}</SelectItem>

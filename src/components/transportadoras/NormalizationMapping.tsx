@@ -132,11 +132,11 @@ export function NormalizationMapping({
       <CardContent className="px-0 space-y-6">
         <div className="grid gap-4">
           <div className="space-y-2">
-            <Label htmlFor="normalization-mapping-padrao-de-valor-regex">
+            <Label className="flex items-center gap-2">
               <Hash className="w-4 h-4 text-muted-foreground" />
               Padrão de Valor (Regex)
             </Label>
-            <Input id="normalization-mapping-padrao-de-valor-regex"
+            <Input
               placeholder="Ex: R\$\s*(\d+[,.]\d+)"
               value={config.price_pattern}
               onChange={(e) =>
@@ -149,11 +149,11 @@ export function NormalizationMapping({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="normalization-mapping-padrao-de-prazo-regex">
+            <Label className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-muted-foreground" />
               Padrão de Prazo (Regex)
             </Label>
-            <Input id="normalization-mapping-padrao-de-prazo-regex"
+            <Input
               placeholder="Ex: (\d+)\s*dias"
               value={config.term_pattern}
               onChange={(e) =>
@@ -166,7 +166,7 @@ export function NormalizationMapping({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="normalization-mapping-estrategia-de-extracao">
+            <Label className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-muted-foreground" />
               Estratégia de Extração
             </Label>
@@ -176,7 +176,7 @@ export function NormalizationMapping({
                 setConfig({ ...config, fallback_strategy: v })
               }
             >
-              <SelectTrigger id="normalization-mapping-estrategia-de-extracao">
+              <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -191,8 +191,8 @@ export function NormalizationMapping({
 
           {config.fallback_strategy !== "regex" && (
             <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
-              <Label htmlFor="normalization-mapping-instrucoes-para-ia-prompt">Instruções para IA (Prompt)</Label>
-              <Textarea id="normalization-mapping-instrucoes-para-ia-prompt"
+              <Label>Instruções para IA (Prompt)</Label>
+              <Textarea
                 value={config.ai_prompt}
                 onChange={(e) =>
                   setConfig({ ...config, ai_prompt: e.target.value })
@@ -208,12 +208,11 @@ export function NormalizationMapping({
         </div>
 
         <div className="space-y-4 pt-4 border-t">
-          <Label htmlFor="normalization-mapping-simular-resposta" className="text-sm font-semibold">
+          <Label className="text-sm font-semibold">
             Simular Resposta (WhatsApp/Email)
           </Label>
           <div className="flex gap-2">
             <Textarea
-              id="normalization-mapping-simular-resposta"
               placeholder="Cole aqui a resposta da transportadora para testar o mapeamento..."
               value={testText}
               onChange={(e) => setTestText(e.target.value)}

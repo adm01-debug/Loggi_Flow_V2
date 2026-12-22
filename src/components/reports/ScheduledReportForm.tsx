@@ -59,8 +59,8 @@ export function ScheduledReportForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="scheduled-report-form-nome-do-relatorio">Nome do Relatório</Label>
-        <Input id="scheduled-report-form-nome-do-relatorio"
+        <Label>Nome do Relatório</Label>
+        <Input
           value={formData.name}
           onChange={(e) =>
             setFormData((prev) => ({ ...prev, name: e.target.value }))
@@ -72,14 +72,14 @@ export function ScheduledReportForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="scheduled-report-form-tipo-de-relatorio">Tipo de Relatório</Label>
+          <Label>Tipo de Relatório</Label>
           <Select
             value={formData.report_type}
             onValueChange={(v) =>
               setFormData((prev) => ({ ...prev, report_type: v }))
             }
           >
-            <SelectTrigger id="scheduled-report-form-tipo-de-relatorio">
+            <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -93,7 +93,7 @@ export function ScheduledReportForm({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="scheduled-report-form-frequencia">Frequência</Label>
+          <Label>Frequência</Label>
           <Select
             value={formData.frequency}
             onValueChange={(v) =>
@@ -103,7 +103,7 @@ export function ScheduledReportForm({
               }))
             }
           >
-            <SelectTrigger id="scheduled-report-form-frequencia">
+            <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -119,7 +119,7 @@ export function ScheduledReportForm({
 
       {formData.frequency === "weekly" && (
         <div className="space-y-2">
-          <Label htmlFor="scheduled-report-form-dia-da-semana">Dia da Semana</Label>
+          <Label>Dia da Semana</Label>
           <Select
             value={String(formData.day_of_week)}
             onValueChange={(v) =>
@@ -129,7 +129,7 @@ export function ScheduledReportForm({
               }))
             }
           >
-            <SelectTrigger id="scheduled-report-form-dia-da-semana">
+            <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -145,8 +145,8 @@ export function ScheduledReportForm({
 
       {formData.frequency === "monthly" && (
         <div className="space-y-2">
-          <Label htmlFor="scheduled-report-form-dia-do-mes">Dia do Mês</Label>
-          <Input id="scheduled-report-form-dia-do-mes"
+          <Label>Dia do Mês</Label>
+          <Input
             type="number"
             min={1}
             max={28}
@@ -162,8 +162,8 @@ export function ScheduledReportForm({
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="scheduled-report-form-horario">Horário</Label>
-        <Input id="scheduled-report-form-horario"
+        <Label>Horário</Label>
+        <Input
           type="time"
           value={formData.time_of_day}
           onChange={(e) =>
@@ -176,12 +176,11 @@ export function ScheduledReportForm({
       </div>
 
       <div className="space-y-2">
-        <span id="scheduled-report-form-destinatarios" className="text-sm font-medium leading-none">Destinatários</span>
+        <Label>Destinatários</Label>
         {formData.recipients.map((email, i) => (
-          <div key={i} className="flex gap-2" role="group" aria-labelledby="scheduled-report-form-destinatarios">
+          <div key={i} className="flex gap-2">
             <Input
               type="email"
-              aria-label={`Destinatário ${i + 1}`}
               value={email}
               onChange={(e) => updateRecipient(i, e.target.value)}
               placeholder="email@exemplo.com"
@@ -211,13 +210,12 @@ export function ScheduledReportForm({
 
       <div className="flex items-center gap-2">
         <Switch
-          id="scheduled-report-form-ativo"
           checked={formData.is_active}
           onCheckedChange={(checked) =>
             setFormData((prev) => ({ ...prev, is_active: checked }))
           }
         />
-        <Label htmlFor="scheduled-report-form-ativo">Ativo</Label>
+        <Label>Ativo</Label>
       </div>
 
       <div className="flex justify-end gap-2 pt-4">

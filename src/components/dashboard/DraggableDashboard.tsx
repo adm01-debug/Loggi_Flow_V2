@@ -19,7 +19,7 @@ import {
   rectSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   X,
   GripVertical,
@@ -94,7 +94,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
     };
 
     return (
-      <motion.div
+      <m.div
         ref={mergedRef}
         style={style}
         layout
@@ -120,7 +120,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
         >
           <AnimatePresence>
             {isEditMode && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
@@ -131,7 +131,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
 
                 <div className="relative flex flex-col items-center gap-6 p-8">
                   <div className="flex items-center gap-4">
-                    <motion.div
+                    <m.div
                       {...attributes}
                       {...listeners}
                       whileHover={{ scale: 1.1, rotate: 5 }}
@@ -139,9 +139,9 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
                       className="cursor-grab active:cursor-grabbing w-16 h-16 rounded-2xl bg-primary text-white flex items-center justify-center shadow-[0_0_30px_rgba(234,56,76,0.5)] border-2 border-white/20"
                     >
                       <GripVertical className="w-8 h-8" />
-                    </motion.div>
+                    </m.div>
 
-                    <motion.button
+                    <m.button
                       whileHover={{ scale: 1.1, rotate: -5 }}
                       whileTap={{ scale: 0.9, rotate: 5 }}
                       className="w-16 h-16 rounded-2xl bg-black border-2 border-destructive/50 text-destructive flex items-center justify-center hover:bg-destructive hover:text-white transition-all shadow-xl"
@@ -151,7 +151,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
                       }}
                     >
                       <X className="w-8 h-8" />
-                    </motion.button>
+                    </m.button>
                   </div>
                   <div className="flex flex-col items-center gap-1">
                     <span className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">
@@ -162,7 +162,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
                     </span>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
           <div
@@ -174,7 +174,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
             {children}
           </div>
         </div>
-      </motion.div>
+      </m.div>
     );
   },
 );
@@ -283,7 +283,7 @@ export function DraggableDashboard({
 
           <AnimatePresence>
             {isEditMode && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -357,7 +357,7 @@ export function DraggableDashboard({
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -415,7 +415,7 @@ export function DraggableDashboard({
         {/* Tactical Drag Overlay */}
         <DragOverlay>
           {activeWidget && (
-            <motion.div
+            <m.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1.05, opacity: 0.9, rotate: 1 }}
               className="z-[100] cursor-grabbing"
@@ -433,14 +433,14 @@ export function DraggableDashboard({
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </DragOverlay>
       </DndContext>
 
       {/* Enhanced Empty State */}
       {widgets.length === 0 && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex flex-col items-center justify-center py-32 text-center bg-black/40 backdrop-blur-xl rounded-[4rem] border-4 border-dashed border-white/5 relative overflow-hidden"
@@ -470,7 +470,7 @@ export function DraggableDashboard({
               </Button>
             )}
           </div>
-        </motion.div>
+        </m.div>
       )}
     </div>
   );

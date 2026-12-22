@@ -120,6 +120,7 @@ import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
 import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { descreverFalha } from "@/lib/mensagensErro";
@@ -939,217 +940,223 @@ export default function Envios() {
       {isLoading && <SkeletonTable rows={5} cols={5} />}
 
       {!isLoading && (
-        <div className="grid grid-cols-1 gap-4">
-          {pagination.paginatedData.map((e, i) => {
+        <VirtualizedList
+          items={pagination.paginatedData}
+          estimateSize={180}
+          className="max-h-[70vh] rounded-xl pr-2"
+          renderItem={(e, i) => {
             const config = statusConfig[e.status];
             const StatusIcon = config.icon;
             return (
-              <div
-                key={e.id}
-                data-envio-id={e.id}
-                className={cn(
-                  "group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card to-card/95 border-none shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4",
-                  isSelected(e.id) ? "ring-2 ring-primary bg-primary/5" : "",
-                )}
-                style={{ animationDelay: `${i * 30}ms` }}
-              >
-                <div className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="flex items-start gap-5 flex-1">
-                    <Checkbox
-                      checked={isSelected(e.id)}
-                      onCheckedChange={() => toggle(e.id)}
-                      className="mt-4 rounded-md h-5 w-5 border-2"
-                    />
-                    <div
-                      className={cn(
-                        "p-4 rounded-2xl transition-all shadow-inner group-hover:scale-110 duration-500",
-                        config.color,
-                      )}
-                    >
-                      <StatusIcon className="w-6 h-6" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-3 mb-1.5">
-                        <span
-                          className="font-black text-xl tracking-tighter uppercase italic cursor-pointer hover:text-primary transition-colors flex items-center gap-2 group/code"
-                          onClick={() => {
-                            navigator.clipboard.writeText(e.numero_entrega);
-                            toast.success(`Copiado: ${e.numero_entrega}`);
-                          }}
-                          {...ACIONAVEL}
-                          aria-label={`Copiar número da entrega ${e.numero_entrega}`}
-                          onKeyDown={onKeyDownAcionavel(() => {
-                            navigator.clipboard.writeText(e.numero_entrega);
-                            toast.success(`Copiado: ${e.numero_entrega}`);
-                          })}
-                        >
-                          {e.numero_entrega}
-                          <Copy className="w-4 h-4 opacity-0 group-hover/code:opacity-100 transition-opacity" />
-                        </span>
-                        <Badge
-                          className={cn(
-                            "px-4 py-1.5 font-black uppercase tracking-widest text-[10px] rounded-xl shadow-sm",
-                            config.color,
-                          )}
-                        >
-                          {config.label}
-                        </Badge>
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        {e.cliente && (
-                          <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-tight text-foreground/80">
-                            <User className="w-4 h-4 text-primary" />
-                            {e.cliente.nome_fantasia || e.cliente.razao_social}
-                          </div>
+              <div className="pb-4">
+                <div
+                  key={e.id}
+                  data-envio-id={e.id}
+                  className={cn(
+                    "group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card to-card/95 border-none shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4",
+                    isSelected(e.id) ? "ring-2 ring-primary bg-primary/5" : "",
+                  )}
+                  style={{ animationDelay: `${i * 30}ms` }}
+                >
+                  <div className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="flex items-start gap-5 flex-1">
+                      <Checkbox
+                        checked={isSelected(e.id)}
+                        onCheckedChange={() => toggle(e.id)}
+                        className="mt-4 rounded-md h-5 w-5 border-2"
+                      />
+                      <div
+                        className={cn(
+                          "p-4 rounded-2xl transition-all shadow-inner group-hover:scale-110 duration-500",
+                          config.color,
                         )}
-                        <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-tight">
-                          <MapPin className="w-4 h-4 text-primary/60" />
-                          <span className="truncate max-w-[250px]">
-                            {e.endereco_entrega}
+                      >
+                        <StatusIcon className="w-6 h-6" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-3 mb-1.5">
+                          <span
+                            className="font-black text-xl tracking-tighter uppercase italic cursor-pointer hover:text-primary transition-colors flex items-center gap-2 group/code"
+                            onClick={() => {
+                              navigator.clipboard.writeText(e.numero_entrega);
+                              toast.success(`Copiado: ${e.numero_entrega}`);
+                            }}
+                            {...ACIONAVEL}
+                            aria-label={`Copiar número da entrega ${e.numero_entrega}`}
+                            onKeyDown={onKeyDownAcionavel(() => {
+                              navigator.clipboard.writeText(e.numero_entrega);
+                              toast.success(`Copiado: ${e.numero_entrega}`);
+                            })}
+                          >
+                            {e.numero_entrega}
+                            <Copy className="w-4 h-4 opacity-0 group-hover/code:opacity-100 transition-opacity" />
                           </span>
+                          <Badge
+                            className={cn(
+                              "px-4 py-1.5 font-black uppercase tracking-widest text-[10px] rounded-xl shadow-sm",
+                              config.color,
+                            )}
+                          >
+                            {config.label}
+                          </Badge>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          {e.cliente && (
+                            <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-tight text-foreground/80">
+                              <User className="w-4 h-4 text-primary" />
+                              {e.cliente.nome_fantasia || e.cliente.razao_social}
+                            </div>
+                          )}
+                          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-tight">
+                            <MapPin className="w-4 h-4 text-primary/60" />
+                            <span className="truncate max-w-[250px]">
+                              {e.endereco_entrega}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-6 lg:gap-10 flex-[1.5] bg-sidebar-accent/30 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
-                    <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
-                      <div className="p-2 rounded-lg bg-background shadow-sm">
-                        <Calendar className="w-4 h-4 text-primary" />
-                      </div>
-                      <span className="uppercase text-[11px] tracking-tight">
-                        {e.previsao_entrega &&
-                        isValid(new Date(e.previsao_entrega))
-                          ? format(new Date(e.previsao_entrega), "dd MMM", {
-                              locale: ptBR,
-                            })
-                          : "S/ PREVISÃO"}
-                      </span>
-                    </div>
-                    {e.transportadora && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-6 lg:gap-10 flex-[1.5] bg-sidebar-accent/30 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
                       <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
                         <div className="p-2 rounded-lg bg-background shadow-sm">
-                          <Truck className="w-4 h-4 text-primary" />
+                          <Calendar className="w-4 h-4 text-primary" />
                         </div>
-                        <span className="uppercase text-[11px] tracking-tight truncate max-w-[120px]">
-                          {e.transportadora.nome_fantasia}
+                        <span className="uppercase text-[11px] tracking-tight">
+                          {e.previsao_entrega &&
+                          isValid(new Date(e.previsao_entrega))
+                            ? format(new Date(e.previsao_entrega), "dd MMM", {
+                                locale: ptBR,
+                              })
+                            : "S/ PREVISÃO"}
                         </span>
                       </div>
-                    )}
-                    {e.nf_remessa && (
-                      <div
-                        className="flex items-center gap-3 text-sm font-bold text-primary cursor-pointer hover:opacity-80 transition-opacity"
-                        onClick={() => {
-                          navigator.clipboard.writeText(e.nf_remessa!);
-                          toast.success(`NF ${e.nf_remessa} copiada`);
-                        }}
-                        {...ACIONAVEL}
-                        aria-label={`Copiar NF de remessa ${e.nf_remessa}`}
-                        onKeyDown={onKeyDownAcionavel(() => {
-                          navigator.clipboard.writeText(e.nf_remessa!);
-                          toast.success(`NF ${e.nf_remessa} copiada`);
-                        })}
-                      >
-                        <div className="p-2 rounded-lg bg-primary/10 shadow-sm">
-                          <FileText className="w-4 h-4" />
+                      {e.transportadora && (
+                        <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
+                          <div className="p-2 rounded-lg bg-background shadow-sm">
+                            <Truck className="w-4 h-4 text-primary" />
+                          </div>
+                          <span className="uppercase text-[11px] tracking-tight truncate max-w-[120px]">
+                            {e.transportadora.nome_fantasia}
+                          </span>
                         </div>
-                        <span className="uppercase text-[11px] font-black tracking-widest">
-                          NF {e.nf_remessa}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                      {e.nf_remessa && (
+                        <div
+                          className="flex items-center gap-3 text-sm font-bold text-primary cursor-pointer hover:opacity-80 transition-opacity"
+                          onClick={() => {
+                            navigator.clipboard.writeText(e.nf_remessa!);
+                            toast.success(`NF ${e.nf_remessa} copiada`);
+                          }}
+                          {...ACIONAVEL}
+                          aria-label={`Copiar NF de remessa ${e.nf_remessa}`}
+                          onKeyDown={onKeyDownAcionavel(() => {
+                            navigator.clipboard.writeText(e.nf_remessa!);
+                            toast.success(`NF ${e.nf_remessa} copiada`);
+                          })}
+                        >
+                          <div className="p-2 rounded-lg bg-primary/10 shadow-sm">
+                            <FileText className="w-4 h-4" />
+                          </div>
+                          <span className="uppercase text-[11px] font-black tracking-widest">
+                            NF {e.nf_remessa}
+                          </span>
+                        </div>
+                      )}
+                    </div>
 
-                  <div className="flex items-center gap-2 ml-auto">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Ações da entrega ${e.numero_entrega}`}
-                          className="h-12 w-12 rounded-xl hover:bg-white/5"
-                        >
-                          <MoreVertical className="w-5 h-5 text-white/40" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="end"
-                        className="w-56 p-2 rounded-2xl border-2 border-primary/5 shadow-2xl"
-                      >
-                        <DropdownMenuItem
-                          className="rounded-xl h-11 font-bold gap-2"
-                          onClick={() => {
-                            setSel(e);
-                            navigate(`/envios/${e.id}`);
-                          }}
-                        >
-                          <Eye className="w-4 h-4 text-primary" /> Ver Detalhes
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="rounded-xl h-11 font-bold gap-2"
-                          onClick={() => handlePrintLabel(e)}
-                        >
-                          <Printer className="w-4 h-4 text-primary" /> Imprimir
-                          Etiqueta
-                        </DropdownMenuItem>
-                        <AvisarClienteWhatsApp
-                          entregaId={e.id}
-                          telefone={e.contato_cliente}
-                          status={e.status}
-                        />
-                        <DropdownMenuSeparator className="my-2" />
-                        {e.status === "aguardando_producao" && (
-                          <DropdownMenuItem
-                            className="rounded-xl h-11 font-bold bg-primary/5 text-primary"
-                            onClick={() =>
-                              updateStatusMut.mutate({
-                                id: e.id,
-                                status: "pronto_despacho",
-                              })
-                            }
+                    <div className="flex items-center gap-2 ml-auto">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Ações da entrega ${e.numero_entrega}`}
+                            className="h-12 w-12 rounded-xl hover:bg-white/5"
                           >
-                            Pronto Despacho
-                          </DropdownMenuItem>
-                        )}
-                        {e.status === "despachado" && (
-                          <DropdownMenuItem
-                            className="rounded-xl h-11 font-bold bg-warning/5 text-warning"
-                            onClick={() =>
-                              updateStatusMut.mutate({
-                                id: e.id,
-                                status: "em_transito",
-                              })
-                            }
-                          >
-                            Em Trânsito
-                          </DropdownMenuItem>
-                        )}
-                        {e.status === "em_transito" && (
-                          <DropdownMenuItem
-                            className="rounded-xl h-11 font-bold bg-success/5 text-success"
-                            onClick={() => setBaixaId(e.id)}
-                          >
-                            Confirmar Entrega
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuSeparator className="my-2" />
-                        <DropdownMenuItem
-                          className="rounded-xl h-11 font-bold text-destructive hover:bg-destructive/5"
-                          onClick={() => {
-                            setSel(e);
-                            setDlgDel(true);
-                          }}
+                            <MoreVertical className="w-5 h-5 text-white/40" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-56 p-2 rounded-2xl border-2 border-primary/5 shadow-2xl"
                         >
-                          <Trash2 className="w-4 h-4 mr-2" /> Excluir Registro
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          <DropdownMenuItem
+                            className="rounded-xl h-11 font-bold gap-2"
+                            onClick={() => {
+                              setSel(e);
+                              navigate(`/envios/${e.id}`);
+                            }}
+                          >
+                            <Eye className="w-4 h-4 text-primary" /> Ver Detalhes
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="rounded-xl h-11 font-bold gap-2"
+                            onClick={() => handlePrintLabel(e)}
+                          >
+                            <Printer className="w-4 h-4 text-primary" /> Imprimir
+                            Etiqueta
+                          </DropdownMenuItem>
+                          <AvisarClienteWhatsApp
+                            entregaId={e.id}
+                            telefone={e.contato_cliente}
+                            status={e.status}
+                          />
+                          <DropdownMenuSeparator className="my-2" />
+                          {e.status === "aguardando_producao" && (
+                            <DropdownMenuItem
+                              className="rounded-xl h-11 font-bold bg-primary/5 text-primary"
+                              onClick={() =>
+                                updateStatusMut.mutate({
+                                  id: e.id,
+                                  status: "pronto_despacho",
+                                })
+                              }
+                            >
+                              Pronto Despacho
+                            </DropdownMenuItem>
+                          )}
+                          {e.status === "despachado" && (
+                            <DropdownMenuItem
+                              className="rounded-xl h-11 font-bold bg-warning/5 text-warning"
+                              onClick={() =>
+                                updateStatusMut.mutate({
+                                  id: e.id,
+                                  status: "em_transito",
+                                })
+                              }
+                            >
+                              Em Trânsito
+                            </DropdownMenuItem>
+                          )}
+                          {e.status === "em_transito" && (
+                            <DropdownMenuItem
+                              className="rounded-xl h-11 font-bold bg-success/5 text-success"
+                              onClick={() => setBaixaId(e.id)}
+                            >
+                              Confirmar Entrega
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuSeparator className="my-2" />
+                          <DropdownMenuItem
+                            className="rounded-xl h-11 font-bold text-destructive hover:bg-destructive/5"
+                            onClick={() => {
+                              setSel(e);
+                              setDlgDel(true);
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" /> Excluir Registro
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
                 </div>
+
               </div>
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       {!isLoading && sortedData.length === 0 && (
@@ -1204,12 +1211,12 @@ export default function Envios() {
           />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="envios-cliente">Cliente</Label>
+              <Label>Cliente</Label>
               <Select
                 value={form.cliente_id}
                 onValueChange={handleClienteChange}
               >
-                <SelectTrigger id="envios-cliente">
+                <SelectTrigger>
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1222,8 +1229,8 @@ export default function Envios() {
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="envios-endereco">Endereço *</Label>
-              <Textarea id="envios-endereco"
+              <Label>Endereço *</Label>
+              <Textarea
                 value={form.endereco_entrega}
                 onChange={(e) =>
                   setForm({ ...form, endereco_entrega: e.target.value })
@@ -1232,8 +1239,8 @@ export default function Envios() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="envios-contato">Contato</Label>
-                <Input id="envios-contato"
+                <Label>Contato</Label>
+                <Input
                   value={form.contato_cliente}
                   onChange={(e) =>
                     setForm({ ...form, contato_cliente: e.target.value })
@@ -1241,14 +1248,14 @@ export default function Envios() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="envios-tipo-frete">Tipo Frete</Label>
+                <Label>Tipo Frete</Label>
                 <Select
                   value={form.tipo_frete}
                   onValueChange={(v: FreteType) =>
                     setForm({ ...form, tipo_frete: v })
                   }
                 >
-                  <SelectTrigger id="envios-tipo-frete">
+                  <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1261,14 +1268,14 @@ export default function Envios() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="envios-transportadora">Transportadora</Label>
+                <Label>Transportadora</Label>
                 <Select
                   value={form.transportadora_id}
                   onValueChange={(v) =>
                     setForm({ ...form, transportadora_id: v })
                   }
                 >
-                  <SelectTrigger id="envios-transportadora">
+                  <SelectTrigger>
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1281,8 +1288,8 @@ export default function Envios() {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="envios-previsao">Previsão</Label>
-                <Input id="envios-previsao"
+                <Label>Previsão</Label>
+                <Input
                   type="date"
                   value={form.previsao_entrega}
                   onChange={(e) =>
@@ -1292,8 +1299,8 @@ export default function Envios() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="envios-observacoes">Observações</Label>
-              <Textarea id="envios-observacoes"
+              <Label>Observações</Label>
+              <Textarea
                 value={form.observacoes}
                 onChange={(e) =>
                   setForm({ ...form, observacoes: e.target.value })

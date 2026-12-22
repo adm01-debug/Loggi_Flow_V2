@@ -352,16 +352,16 @@ export function RTEPickupActions({
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div>
-              <Label htmlFor="rte-coleta-acoes-protocolo">Protocolo</Label>
-              <Input id="rte-coleta-acoes-protocolo"
+              <Label>Protocolo</Label>
+              <Input
                 value={protocol}
                 onChange={(e) => setProtocol(e.target.value)}
                 type="number"
               />
             </div>
             <div>
-              <Label htmlFor="rte-coleta-acoes-nova-data">Nova Data</Label>
-              <Input id="rte-coleta-acoes-nova-data"
+              <Label>Nova Data</Label>
+              <Input
                 type="datetime-local"
                 value={newDate}
                 onChange={(e) => setNewDate(e.target.value)}

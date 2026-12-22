@@ -77,7 +77,7 @@ export function RotaSearchFilter({ onSearch, onClear, isLoading }: RotaSearchFil
         <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-4 items-end">
           {/* Origin */}
           <div className="space-y-2">
-            <Label htmlFor="rota-search-filter-origem">
+            <Label className="flex items-center gap-1">
               <MapPin className="h-4 w-4 text-green-500" />
               Origem
             </Label>
@@ -85,7 +85,7 @@ export function RotaSearchFilter({ onSearch, onClear, isLoading }: RotaSearchFil
               value={filters.origem_estado || 'all'}
               onValueChange={(value) => setFilters({ ...filters, origem_estado: value === 'all' ? undefined : value })}
             >
-              <SelectTrigger id="rota-search-filter-origem">
+              <SelectTrigger>
                 <SelectValue placeholder="Estado de origem" />
               </SelectTrigger>
               <SelectContent>
@@ -106,7 +106,7 @@ export function RotaSearchFilter({ onSearch, onClear, isLoading }: RotaSearchFil
 
           {/* Destination */}
           <div className="space-y-2">
-            <Label htmlFor="rota-search-filter-destino">
+            <Label className="flex items-center gap-1">
               <MapPin className="h-4 w-4 text-red-500" />
               Destino
             </Label>
@@ -114,7 +114,7 @@ export function RotaSearchFilter({ onSearch, onClear, isLoading }: RotaSearchFil
               value={filters.destino_estado || 'all'}
               onValueChange={(value) => setFilters({ ...filters, destino_estado: value === 'all' ? undefined : value })}
             >
-              <SelectTrigger id="rota-search-filter-destino">
+              <SelectTrigger>
                 <SelectValue placeholder="Estado de destino" />
               </SelectTrigger>
               <SelectContent>
@@ -141,8 +141,8 @@ export function RotaSearchFilter({ onSearch, onClear, isLoading }: RotaSearchFil
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Origin city */}
               <div className="space-y-2">
-                <Label htmlFor="rota-search-filter-cidade-de-origem">Cidade de Origem</Label>
-                <Input id="rota-search-filter-cidade-de-origem"
+                <Label>Cidade de Origem</Label>
+                <Input
                   value={filters.origem_cidade || ''}
                   onChange={(e) => setFilters({ ...filters, origem_cidade: e.target.value || undefined })}
                   placeholder="Ex: Curitiba"
@@ -151,8 +151,8 @@ export function RotaSearchFilter({ onSearch, onClear, isLoading }: RotaSearchFil
 
               {/* Destination city */}
               <div className="space-y-2">
-                <Label htmlFor="rota-search-filter-cidade-de-destino">Cidade de Destino</Label>
-                <Input id="rota-search-filter-cidade-de-destino"
+                <Label>Cidade de Destino</Label>
+                <Input
                   value={filters.destino_cidade || ''}
                   onChange={(e) => setFilters({ ...filters, destino_cidade: e.target.value || undefined })}
                   placeholder="Ex: São Paulo"
@@ -161,8 +161,8 @@ export function RotaSearchFilter({ onSearch, onClear, isLoading }: RotaSearchFil
 
               {/* Origin CEP */}
               <div className="space-y-2">
-                <Label htmlFor="rota-search-filter-cep-de-origem">CEP de Origem</Label>
-                <Input id="rota-search-filter-cep-de-origem"
+                <Label>CEP de Origem</Label>
+                <Input
                   value={filters.cep_origem || ''}
                   onChange={(e) => setFilters({ ...filters, cep_origem: e.target.value || undefined })}
                   placeholder="Ex: 80000-000"
@@ -172,8 +172,8 @@ export function RotaSearchFilter({ onSearch, onClear, isLoading }: RotaSearchFil
 
               {/* Destination CEP */}
               <div className="space-y-2">
-                <Label htmlFor="rota-search-filter-cep-de-destino">CEP de Destino</Label>
-                <Input id="rota-search-filter-cep-de-destino"
+                <Label>CEP de Destino</Label>
+                <Input
                   value={filters.cep_destino || ''}
                   onChange={(e) => setFilters({ ...filters, cep_destino: e.target.value || undefined })}
                   placeholder="Ex: 01000-000"

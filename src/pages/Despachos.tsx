@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -531,7 +531,7 @@ export default function Despachos() {
                 <div className="flex-1 space-y-4">
                   <AnimatePresence mode="popLayout">
                     {items.map((item) => (
-                      <motion.div
+                      <m.div
                         key={item.id}
                         layout
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -637,7 +637,7 @@ export default function Despachos() {
                             </Button>
                           )}
                         </div>
-                      </motion.div>
+                      </m.div>
                     ))}
                   </AnimatePresence>
 

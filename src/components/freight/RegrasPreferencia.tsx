@@ -60,8 +60,11 @@ export function RegrasPreferencia({ onMudar }: Props) {
   return (
     <div className="space-y-2 rounded-md border p-3">
       <div className="flex items-center gap-2">
-        <Label className="text-xs">Regra</Label>
+        <Label htmlFor="regras-preferencia-selecionada" className="text-xs">
+          Regra
+        </Label>
         <select
+          id="regras-preferencia-selecionada"
           aria-label="Regra salva"
           className="h-8 flex-1 rounded border bg-background px-2 text-xs"
           value={selecionada}
@@ -80,8 +83,11 @@ export function RegrasPreferencia({ onMudar }: Props) {
       </div>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <div>
-          <Label className="text-xs">Cliente ou produto</Label>
+          <Label htmlFor="regras-preferencia-chave" className="text-xs">
+            Cliente ou produto
+          </Label>
           <Input
+            id="regras-preferencia-chave"
             className="h-8 text-xs"
             placeholder="ACME / brinde de vidro"
             value={form.chave}
@@ -89,8 +95,11 @@ export function RegrasPreferencia({ onMudar }: Props) {
           />
         </div>
         <div>
-          <Label className="text-xs">Transportadora preferida</Label>
+          <Label htmlFor="regras-preferencia-preferida" className="text-xs">
+            Transportadora preferida
+          </Label>
           <Input
+            id="regras-preferencia-preferida"
             className="h-8 text-xs"
             placeholder="Braspress"
             value={form.preferida ?? ""}
@@ -98,8 +107,11 @@ export function RegrasPreferencia({ onMudar }: Props) {
           />
         </div>
         <div className="md:col-span-2">
-          <Label className="text-xs">Proibidas (separe por vírgula)</Label>
+          <Label htmlFor="regras-preferencia-proibidas" className="text-xs">
+            Proibidas (separe por vírgula)
+          </Label>
           <Input
+            id="regras-preferencia-proibidas"
             className="h-8 text-xs"
             placeholder="Total Express, Rodonaves"
             value={form.proibidas.join(", ")}

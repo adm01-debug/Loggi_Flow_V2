@@ -6,6 +6,8 @@
  * lista — e sem `ALLOWED_ORIGINS` configurada — nenhum `Access-Control-Allow-
  * Origin` é emitido: falha fechada, em vez do antigo padrão `*`. Não afeta
  * chamadas servidor-a-servidor nem cron (o navegador é quem aplica CORS).
+ * Origem local (`localhost`/`127.0.0.1`) é aceita quando a lista já libera
+ * alguma origem local — ver `origemLiberada`.
  */
 
 import { REQUEST_ID_HEADER, registrarRequestId } from "./requestId.ts";
@@ -26,10 +28,16 @@ const BASE_HEADERS: Record<string, string> = {
  * requisição e precisa da mesma lista (etapa 066).
  */
 export function allowedOrigins(): string[] {
-  // Acesso via globalThis para o módulo continuar checável pelo tsc do front:
-  // contratos puros (ex.: freight-quote-for-gifts) o importam e rodam no vitest.
-  const env = (globalThis as { Deno?: { env?: { get(chave: string): string | undefined } } }).Deno?.env;
-  return (env?.get("ALLOWED_ORIGINS") || "")
+  // `globalThis.Deno?.env` em vez de `Deno.env`: o módulo continua checável
+  // pelo tsc do front, que importa contratos puros (ex.: freight-quote-for-gifts)
+  // e os roda no vitest, onde `Deno` não existe. O nome literal do secret fica
+  // visível no código porque `scripts/ops/set-missing-secrets.unit.mjs` e o
+  // inventário de edges (`scripts/inventario/gerar-repo.mjs`) varrem
+  // `Deno.env.get("...")` para saber quais secrets cada função lê.
+  // Tipo local em vez de `globalThis.Deno`: o tsc do front não tem os tipos do
+  // Deno, e `globalThis.Deno` direto é `any` implícito (TS7017).
+  const deno = (globalThis as { Deno?: { env?: { get(chave: string): string | undefined } } }).Deno;
+  return (deno?.env?.get("ALLOWED_ORIGINS") || "")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
@@ -55,6 +63,26 @@ export function corsHeadersEstaticos(
 export const corsHeaders: Record<string, string> = corsHeadersEstaticos();
 
 /**
+ * Origem servida na própria máquina do desenvolvedor ou da suíte E2E (o
+ * preview da CI roda em `http://127.0.0.1:8099`). Um site terceiro não consegue
+ * fazer o navegador enviar este `Origin`: ele é gerado pelo próprio navegador
+ * a partir do endereço real da página.
+ */
+const ORIGEM_LOCAL = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
+
+/**
+ * A origem está liberada quando aparece em `ALLOWED_ORIGINS`. Origem local
+ * também passa quando a lista já libera alguma origem local (o dev usa
+ * `localhost:5173`): quem decide se origem local vale continua sendo o dono
+ * em `ALLOWED_ORIGINS`, sem precisar enumerar cada porta — o preview do E2E
+ * (porta 8099) ficava de fora e o navegador bloqueava toda chamada às funções.
+ */
+function origemLiberada(list: string[], origin: string): boolean {
+  if (list.includes(origin)) return true;
+  return ORIGEM_LOCAL.test(origin) && list.some((o) => ORIGEM_LOCAL.test(o));
+}
+
+/**
  * Headers CORS resolvidos a partir da origem da requisição.
  *
  * Com `req`, devolve também o `x-request-id` desta requisição (o recebido do
@@ -75,7 +103,7 @@ export function getCorsHeaders(req?: Request): Record<string, string> {
       "Access-Control-Allow-Origin": "*",
     };
   }
-  if (origin && list.includes(origin)) {
+  if (origin && origemLiberada(list, origin)) {
     return {
       ...BASE_HEADERS,
       ...correlacao,

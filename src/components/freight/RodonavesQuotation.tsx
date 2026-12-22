@@ -138,8 +138,9 @@ export function RodonavesQuotation() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div>
-            <Label>CEP Origem</Label>
+            <Label htmlFor="rodonaves-cep-origem">CEP Origem</Label>
             <Input
+              id="rodonaves-cep-origem"
               value={form.cepOrigem}
               onChange={e => updateField('cepOrigem', maskCEP(e.target.value))}
               placeholder="00000-000"
@@ -147,8 +148,9 @@ export function RodonavesQuotation() {
             />
           </div>
           <div>
-            <Label>CEP Destino</Label>
+            <Label htmlFor="rodonaves-cep-destino">CEP Destino</Label>
             <Input
+              id="rodonaves-cep-destino"
               value={form.cepDestino}
               onChange={e => updateField('cepDestino', maskCEP(e.target.value))}
               placeholder="00000-000"
@@ -156,20 +158,21 @@ export function RodonavesQuotation() {
             />
           </div>
           <div>
-            <Label>Peso (kg)</Label>
-            <Input type="number" value={form.peso} onChange={e => updateField('peso', e.target.value)} placeholder="10" />
+            <Label htmlFor="rodonaves-peso">Peso (kg)</Label>
+            <Input id="rodonaves-peso" type="number" value={form.peso} onChange={e => updateField('peso', e.target.value)} placeholder="10" />
           </div>
           <div>
-            <Label>Volumes</Label>
-            <Input type="number" value={form.volumes} onChange={e => updateField('volumes', e.target.value)} placeholder="1" />
+            <Label htmlFor="rodonaves-volumes">Volumes</Label>
+            <Input id="rodonaves-volumes" type="number" value={form.volumes} onChange={e => updateField('volumes', e.target.value)} placeholder="1" />
           </div>
           <div>
-            <Label>Valor Mercadoria</Label>
-            <Input type="number" value={form.valorMercadoria} onChange={e => updateField('valorMercadoria', e.target.value)} placeholder="1000" />
+            <Label htmlFor="rodonaves-valor-mercadoria">Valor Mercadoria</Label>
+            <Input id="rodonaves-valor-mercadoria" type="number" value={form.valorMercadoria} onChange={e => updateField('valorMercadoria', e.target.value)} placeholder="1000" />
           </div>
           <div>
-            <Label>CPF/CNPJ do destinatário</Label>
+            <Label htmlFor="rodonaves-documento">CPF/CNPJ do destinatário</Label>
             <Input
+              id="rodonaves-documento"
               value={form.documentoDestinatario}
               onChange={e => updateField('documentoDestinatario', e.target.value)}
               placeholder="Opcional: define prazo PF ou PJ"
@@ -264,12 +267,12 @@ export function RodonavesQuotation() {
           <div className="flex items-center gap-2 mb-2"><Clock className="w-5 h-5 text-primary" /><span className="font-semibold">Prazo de Entrega RTE</span></div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>CEP Origem</Label>
-              <Input value={form.cepOrigem} onChange={e => updateField('cepOrigem', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
+              <Label htmlFor="rodonaves-prazo-cep-origem">CEP Origem</Label>
+              <Input id="rodonaves-prazo-cep-origem" value={form.cepOrigem} onChange={e => updateField('cepOrigem', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
             </div>
             <div>
-              <Label>CEP Destino</Label>
-              <Input value={form.cepDestino} onChange={e => updateField('cepDestino', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
+              <Label htmlFor="rodonaves-prazo-cep-destino">CEP Destino</Label>
+              <Input id="rodonaves-prazo-cep-destino" value={form.cepDestino} onChange={e => updateField('cepDestino', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
             </div>
           </div>
           <Button className="w-full" size="sm" onClick={handleDeadline} disabled={rodonaves.isLoadingDeadline}>
@@ -289,8 +292,9 @@ export function RodonavesQuotation() {
         <div className="card-base p-4 space-y-4">
           <div className="flex items-center gap-2 mb-2"><Package className="w-5 h-5 text-primary" /><span className="font-semibold">Fator de Cubagem</span></div>
           <div>
-            <Label>CNPJ do Cliente</Label>
+            <Label htmlFor="rodonaves-cubagem-cnpj">CNPJ do Cliente</Label>
             <Input
+              id="rodonaves-cubagem-cnpj"
               value={cubageCnpj}
               onChange={e => setCubageCnpj(e.target.value)}
               placeholder="00.000.000/0000-00"

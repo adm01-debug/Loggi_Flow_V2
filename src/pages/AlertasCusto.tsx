@@ -270,8 +270,8 @@ export default function AlertasCusto() {
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="alertas-custo-nome">Nome</Label>
-                    <Input id="alertas-custo-nome"
+                    <Label>Nome</Label>
+                    <Input
                       value={newAlertForm.nome}
                       onChange={(e) =>
                         setNewAlertForm({
@@ -282,14 +282,14 @@ export default function AlertasCusto() {
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="alertas-custo-tipo">Tipo</Label>
+                    <Label>Tipo</Label>
                     <Select
                       value={newAlertForm.tipo}
                       onValueChange={(v) =>
                         setNewAlertForm({ ...newAlertForm, tipo: v })
                       }
                     >
-                      <SelectTrigger id="alertas-custo-tipo">
+                      <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -304,8 +304,8 @@ export default function AlertasCusto() {
                     </Select>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="alertas-custo-valor-limite">Valor Limite</Label>
-                    <Input id="alertas-custo-valor-limite"
+                    <Label>Valor Limite</Label>
+                    <Input
                       type="number"
                       value={newAlertForm.valor_limite}
                       onChange={(e) =>
@@ -318,7 +318,7 @@ export default function AlertasCusto() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
-                      <Label htmlFor="alertas-custo-origem">Origem</Label>
+                      <Label>Origem</Label>
                       <Select
                         value={newAlertForm.estado_origem}
                         onValueChange={(v) =>
@@ -328,7 +328,7 @@ export default function AlertasCusto() {
                           })
                         }
                       >
-                        <SelectTrigger id="alertas-custo-origem">
+                        <SelectTrigger>
                           <SelectValue placeholder="Todos" />
                         </SelectTrigger>
                         <SelectContent>
@@ -341,7 +341,7 @@ export default function AlertasCusto() {
                       </Select>
                     </div>
                     <div className="grid gap-2">
-                      <Label htmlFor="alertas-custo-destino">Destino</Label>
+                      <Label>Destino</Label>
                       <Select
                         value={newAlertForm.estado_destino}
                         onValueChange={(v) =>
@@ -351,7 +351,7 @@ export default function AlertasCusto() {
                           })
                         }
                       >
-                        <SelectTrigger id="alertas-custo-destino">
+                        <SelectTrigger>
                           <SelectValue placeholder="Todos" />
                         </SelectTrigger>
                         <SelectContent>

@@ -107,24 +107,24 @@ export function RTEContaPanel() {
 
       <div className="grid sm:grid-cols-3 gap-3">
         <div className="space-y-1">
-          <Label htmlFor="rte-conta-rank-atual">Rank atual</Label>
-          <Input id="rte-conta-rank-atual"
+          <Label>Rank atual</Label>
+          <Input
             value={form.rank}
             onChange={(e) => setForm((p) => ({ ...p, rank: e.target.value }))}
             placeholder={CONTA_RTE_ESPERADA.rank}
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="rte-conta-filial-atual">Filial atual</Label>
-          <Input id="rte-conta-filial-atual"
+          <Label>Filial atual</Label>
+          <Input
             value={form.filial}
             onChange={(e) => setForm((p) => ({ ...p, filial: e.target.value }))}
             placeholder={CONTA_RTE_ESPERADA.filial}
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="rte-conta-status-comercial">Status comercial</Label>
-          <Input id="rte-conta-status-comercial"
+          <Label>Status comercial</Label>
+          <Input
             value={form.statusComercial}
             onChange={(e) =>
               setForm((p) => ({ ...p, statusComercial: e.target.value }))

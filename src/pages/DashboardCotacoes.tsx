@@ -526,8 +526,8 @@ export default function DashboardCotacoes() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="dashboard-cotacoes-valor-r">Valor (R$) *</Label>
-                <Input id="dashboard-cotacoes-valor-r"
+                <Label>Valor (R$) *</Label>
+                <Input
                   type="number"
                   value={respValor}
                   onChange={(e) => setRespValor(e.target.value)}
@@ -535,8 +535,8 @@ export default function DashboardCotacoes() {
                 />
               </div>
               <div>
-                <Label htmlFor="dashboard-cotacoes-prazo-dias">Prazo (dias)</Label>
-                <Input id="dashboard-cotacoes-prazo-dias"
+                <Label>Prazo (dias)</Label>
+                <Input
                   type="number"
                   value={respPrazo}
                   onChange={(e) => setRespPrazo(e.target.value)}
@@ -545,8 +545,8 @@ export default function DashboardCotacoes() {
               </div>
             </div>
             <div>
-              <Label htmlFor="dashboard-cotacoes-observacoes">Observações</Label>
-              <Textarea id="dashboard-cotacoes-observacoes"
+              <Label>Observações</Label>
+              <Textarea
                 value={respObs}
                 onChange={(e) => setRespObs(e.target.value)}
                 placeholder="Detalhes adicionais..."
@@ -582,9 +582,9 @@ export default function DashboardCotacoes() {
               />
             </div>
             <div className="space-y-2">
-              <span className="text-[10px] uppercase font-black text-muted-foreground">
+              <Label className="text-[10px] uppercase font-black text-muted-foreground">
                 Workflow Logs
-              </span>
+              </Label>
               <div className="border rounded-lg divide-y bg-black/5">
                 {selectedCotacao?.workflow_logs &&
                 selectedCotacao.workflow_logs.length > 0 ? (
@@ -620,9 +620,9 @@ export default function DashboardCotacoes() {
             </div>
             {selectedCotacao?.normalization_data && (
               <div className="space-y-2">
-                <span className="text-[10px] uppercase font-black text-muted-foreground">
+                <Label className="text-[10px] uppercase font-black text-muted-foreground">
                   Dados de Normalização (IA/Regex)
-                </span>
+                </Label>
                 <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
                   <pre className="text-[10px] font-mono whitespace-pre-wrap">
                     {JSON.stringify(

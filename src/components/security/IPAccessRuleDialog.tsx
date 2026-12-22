@@ -36,10 +36,9 @@ export function IPAccessRuleDialog({
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="ip-access-rule-pattern">Endereço IP ou Range</Label>
+            <Label>Endereço IP ou Range</Label>
             <div className="flex gap-2">
               <Input
-                id="ip-access-rule-pattern"
                 placeholder="Ex: 192.168.1.1 ou 192.168.0.0/24"
                 value={newRule.ip_pattern}
                 onChange={(e) => setNewRule(prev => ({ ...prev, ip_pattern: e.target.value }))}
@@ -53,9 +52,9 @@ export function IPAccessRuleDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="i-p-access-rule-dialog-tipo-de-regra">Tipo de Regra</Label>
+            <Label>Tipo de Regra</Label>
             <Select value={newRule.rule_type} onValueChange={(value: "whitelist" | "blacklist") => setNewRule(prev => ({ ...prev, rule_type: value }))}>
-              <SelectTrigger id="i-p-access-rule-dialog-tipo-de-regra"><SelectValue /></SelectTrigger>
+              <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="whitelist">
                   <div className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" />Permitir (Whitelist)</div>
@@ -68,8 +67,8 @@ export function IPAccessRuleDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="i-p-access-rule-dialog-descricao-opcional">Descrição (opcional)</Label>
-            <Input id="i-p-access-rule-dialog-descricao-opcional"
+            <Label>Descrição (opcional)</Label>
+            <Input
               placeholder="Ex: Escritório principal"
               value={newRule.description}
               onChange={(e) => setNewRule(prev => ({ ...prev, description: e.target.value }))}

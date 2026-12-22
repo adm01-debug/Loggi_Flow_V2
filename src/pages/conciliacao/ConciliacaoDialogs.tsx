@@ -30,9 +30,9 @@ export function NovaConciliacaoDialog({ open, onOpenChange, form, onFormChange, 
         <DialogHeader><DialogTitle>Nova Conciliação</DialogTitle></DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="conciliacao-dialogs-tipo">Tipo *</Label>
+            <Label>Tipo *</Label>
             <Select value={form.tipo} onValueChange={(v) => onFormChange({ ...form, tipo: v as Conciliacao["tipo"] })}>
-              <SelectTrigger id="conciliacao-dialogs-tipo"><SelectValue /></SelectTrigger>
+              <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 {TIPOS_CONCILIACAO.map((t) => (
                   <SelectItem key={t.value} value={t.value}>
@@ -45,21 +45,21 @@ export function NovaConciliacaoDialog({ open, onOpenChange, form, onFormChange, 
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="conciliacao-dialogs-nome">Nome *</Label>
-            <Input id="conciliacao-dialogs-nome" value={form.nome} onChange={(e) => onFormChange({ ...form, nome: e.target.value })} placeholder="Ex: Conciliação Dezembro 2024" />
+            <Label>Nome *</Label>
+            <Input value={form.nome} onChange={(e) => onFormChange({ ...form, nome: e.target.value })} placeholder="Ex: Conciliação Dezembro 2024" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="conciliacao-dialogs-descricao">Descrição</Label>
-            <Textarea id="conciliacao-dialogs-descricao" value={form.descricao} onChange={(e) => onFormChange({ ...form, descricao: e.target.value })} placeholder="Detalhes opcionais..." rows={2} />
+            <Label>Descrição</Label>
+            <Textarea value={form.descricao} onChange={(e) => onFormChange({ ...form, descricao: e.target.value })} placeholder="Detalhes opcionais..." rows={2} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="conciliacao-dialogs-periodo-inicio">Período Início</Label>
-              <Input id="conciliacao-dialogs-periodo-inicio" type="date" value={form.periodo_inicio} onChange={(e) => onFormChange({ ...form, periodo_inicio: e.target.value })} />
+              <Label>Período Início</Label>
+              <Input type="date" value={form.periodo_inicio} onChange={(e) => onFormChange({ ...form, periodo_inicio: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="conciliacao-dialogs-periodo-fim">Período Fim</Label>
-              <Input id="conciliacao-dialogs-periodo-fim" type="date" value={form.periodo_fim} onChange={(e) => onFormChange({ ...form, periodo_fim: e.target.value })} />
+              <Label>Período Fim</Label>
+              <Input type="date" value={form.periodo_fim} onChange={(e) => onFormChange({ ...form, periodo_fim: e.target.value })} />
             </div>
           </div>
         </div>
@@ -106,8 +106,8 @@ export function MatchDialog({ open, onOpenChange, selectedItem, entregasSistema,
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="conciliacao-dialogs-observacoes-justificativa-de">Observações / Justificativa de Divergência</Label>
-                <Textarea id="conciliacao-dialogs-observacoes-justificativa-de" 
+                <Label>Observações / Justificativa de Divergência</Label>
+                <Textarea 
                   placeholder="Ex: Cobrança indevida de reentrega, contestação aberta..." 
                   value={observacoes}
                   onChange={(e) => setObservacoes(e.target.value)}

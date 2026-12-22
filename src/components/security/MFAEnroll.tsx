@@ -164,9 +164,9 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
         )}
 
         <div className="space-y-2">
-          <span className="text-sm text-muted-foreground">
+          <Label className="text-sm text-muted-foreground">
             Ou digite o código manualmente:
-          </span>
+          </Label>
           <div className="flex items-center gap-2">
             <code className="flex-1 p-2 bg-muted rounded text-xs break-all">
               {enrollmentData?.totp.secret}
