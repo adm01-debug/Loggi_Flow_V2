@@ -7,6 +7,7 @@ import { differenceInHours, parseISO, isPast } from "date-fns";
 import { DEFAULT_METAS, type SLAMetas } from "@/hooks/sla/useSLAMetas";
 import { descreverFalha } from "@/lib/mensagensErro";
 import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 export interface SLAAlertItem {
   id: string;

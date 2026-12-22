@@ -7,6 +7,7 @@ import { formatCurrency } from "@/lib/formatters";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 interface FreightDecision {
   id: string;

@@ -9,8 +9,9 @@ import {
   resolveServiceState,
   summarizeHealth,
   type ServiceState,
-import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
 } from "@/lib/systemHealth";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 export function SystemHealthWidget() {
   const {

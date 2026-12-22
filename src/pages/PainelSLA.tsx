@@ -45,6 +45,7 @@ import { RootCausePanel } from "@/components/predictions/RootCausePanel";
 import { MitigationHistoryPanel } from "@/components/predictions/MitigationHistoryPanel";
 import { MitigationROIPanel } from "@/components/predictions/MitigationROIPanel";
 import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 type Risco = "critico" | "alto" | "medio" | "ok";
 
