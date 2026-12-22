@@ -8,7 +8,7 @@ import {
   AlertTriangle,
   Activity,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { LineChart, Line, ResponsiveContainer } from "recharts";
 import { useMapIntelligence } from "@/hooks/logistics/useMapIntelligence";
 
@@ -35,7 +35,7 @@ export function MapIntelligenceOverlay() {
   const tendencia = data?.tendencia ?? [];
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       className="absolute top-4 right-4 z-10 w-72 space-y-3 pointer-events-none"
@@ -86,7 +86,7 @@ export function MapIntelligenceOverlay() {
               </div>
             </div>
             <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-              <motion.div
+              <m.div
                 initial={{ width: 0 }}
                 animate={{ width: `${sla ?? 0}%` }}
                 className="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.5)]"
@@ -166,7 +166,7 @@ export function MapIntelligenceOverlay() {
                 </span>
               </div>
               <div className="h-0.5 w-full bg-white/5 rounded-full overflow-hidden">
-                <motion.div
+                <m.div
                   animate={{
                     x: ["-100%", "100%"],
                     backgroundColor: ["#22c55e", "#06b6d4", "#22c55e"],
@@ -217,6 +217,6 @@ export function MapIntelligenceOverlay() {
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </m.div>
   );
 }

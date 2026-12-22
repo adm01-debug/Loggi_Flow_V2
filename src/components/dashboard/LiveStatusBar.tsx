@@ -13,7 +13,7 @@ import { useDashboardMetrics } from "@/hooks/analytics/useDashboardMetrics";
 import { useNexusHealth } from "@/hooks/system/useNexusHealth";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Tooltip,
   TooltipContent,
@@ -122,7 +122,7 @@ export function LiveStatusBar() {
             {statusItems.map((item, i) => (
               <Tooltip key={i}>
                 <TooltipTrigger asChild>
-                  <motion.div
+                  <m.div
                     whileHover={{ scale: 1.05 }}
                     className="flex items-center gap-4 text-[10px] font-black shrink-0 cursor-default group/item transition-all"
                   >
@@ -159,7 +159,7 @@ export function LiveStatusBar() {
                         </span>
                       </div>
                     </div>
-                  </motion.div>
+                  </m.div>
                 </TooltipTrigger>
                 <TooltipContent
                   side="bottom"

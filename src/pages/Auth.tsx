@@ -6,7 +6,7 @@ import { consumeSessionExpired } from "@/services/api/authService";
 import { useToast } from "@/hooks/ui/use-toast";
 import { PageBackButton } from "@/components/common/PageBackButton";
 import { Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { AnimatedBackground, AuthHeroSection } from "./auth/AuthHeroSection";
 import { AuthFormPanel } from "./auth/AuthFormPanel";
 import { AuthForgotPassword } from "./auth/AuthForgotPassword";
@@ -189,13 +189,13 @@ export default function Auth() {
   if (authLoading) {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-background">
-        <motion.div
+        <m.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring" }}
         >
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        </motion.div>
+        </m.div>
       </div>
     );
   }

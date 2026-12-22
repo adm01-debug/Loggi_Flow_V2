@@ -46,7 +46,7 @@ import { estadoDaTela } from "@/lib/estadosDeTela";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 const FILTER_TABS: {
   value: TrackingFilter;
@@ -334,7 +334,7 @@ export default function CentralRastreamento() {
       </div>
 
       {summary.atrasados > 0 && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="card-base border-destructive/30 bg-destructive/5 p-4 flex items-center gap-4"
@@ -357,7 +357,7 @@ export default function CentralRastreamento() {
           >
             Ver Atrasados
           </Button>
-        </motion.div>
+        </m.div>
       )}
 
       {/* Prediction Summary */}

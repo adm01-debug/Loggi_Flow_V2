@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export interface Step {
@@ -81,7 +81,7 @@ const StepIndicator = ({
   };
 
   return (
-    <motion.button
+    <m.button
       onClick={() => isClickable && onStepClick?.(index)}
       disabled={!isClickable}
       className={cn(
@@ -101,26 +101,26 @@ const StepIndicator = ({
       aria-label={getStatusLabel()}
     >
       {isCompleted ? (
-        <motion.div
+        <m.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 300 }}
         >
           <Check className={config.icon} />
-        </motion.div>
+        </m.div>
       ) : (
         <span className={config.text}>{index + 1}</span>
       )}
 
       {isCurrent && (
-        <motion.div
+        <m.div
           className="absolute inset-0 rounded-full border-2 border-primary"
           initial={{ scale: 1, opacity: 0.5 }}
           animate={{ scale: 1.5, opacity: 0 }}
           transition={{ duration: 1.5, repeat: Infinity }}
         />
       )}
-    </motion.button>
+    </m.button>
   );
 };
 
@@ -218,7 +218,7 @@ export function StepProgress({
                     isHorizontal ? `${config.line} w-full` : `${config.lineVertical} h-8`
                   )}
                 />
-                <motion.div
+                <m.div
                   className={cn(
                     "absolute top-0 left-0 bg-primary rounded-full",
                     isHorizontal ? config.line : config.lineVertical
@@ -294,7 +294,7 @@ export function LinearProgress({
         </div>
       )}
       <div className={cn("w-full bg-muted rounded-full overflow-hidden", heightClass)}>
-        <motion.div
+        <m.div
           className={cn(
             "h-full rounded-full relative overflow-hidden",
             variantColors[variant]
@@ -306,7 +306,7 @@ export function LinearProgress({
           {animated && (
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
           )}
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );

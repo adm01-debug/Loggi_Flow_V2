@@ -2,7 +2,7 @@ import { useState, createContext, useContext, useCallback, ReactNode, useRef } f
 import { AlertTriangle, Trash2, CheckCircle, Loader2, Info, AlertOctagon } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type ConfirmType = "danger" | "warning" | "info" | "success" | "critical";
@@ -151,22 +151,22 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       {children}
       <AlertDialog open={isOpen} onOpenChange={(open) => { if (!open) handleCancel(); else setIsOpen(open); }}>
         <AlertDialogContent className="overflow-hidden">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }}>
+          <m.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }}>
             <AlertDialogHeader>
               <AlertDialogTitle className="flex items-center gap-3">
-                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 25 }} className={cn("p-2 rounded-full", config.bgClass)}>
+                <m.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 25 }} className={cn("p-2 rounded-full", config.bgClass)}>
                   <Icon className={cn("w-5 h-5", config.iconClass, config.pulseClass)} />
-                </motion.div>
+                </m.div>
                 <span>{options?.title}</span>
               </AlertDialogTitle>
               <AlertDialogDescription className="pt-2">{options?.description}</AlertDialogDescription>
             </AlertDialogHeader>
 
             {options?.requireTyping && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="my-4">
+              <m.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="my-4">
                 <Input value={typedValue} onChange={(e) => setTypedValue(e.target.value)} placeholder={`Digite "${options.requireTyping}" para confirmar`} className={cn("font-mono", typedValue === options.requireTyping && "border-success focus:ring-success")} />
                 {typedValue && typedValue !== options.requireTyping && <p className="text-xs text-destructive mt-1">O texto não corresponde. Digite exatamente "{options.requireTyping}"</p>}
-              </motion.div>
+              </m.div>
             )}
 
             <AlertDialogFooter className="gap-2 sm:gap-2">
@@ -174,24 +174,24 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               <AlertDialogAction onClick={handleConfirm} disabled={isLoading || !canConfirm} className={cn(config.buttonClass, "min-w-[120px]")}>
                 <AnimatePresence mode="wait">
                   {isLoading && (
-                    <motion.span key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2">
+                    <m.span key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2">
                       <Loader2 className="w-4 h-4 animate-spin" />Processando...
-                    </motion.span>
+                    </m.span>
                   )}
                   {!isLoading && countdown > 0 && (
-                    <motion.span key="countdown" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2">
+                    <m.span key="countdown" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2">
                       Aguarde ({countdown}s)
-                    </motion.span>
+                    </m.span>
                   )}
                   {!isLoading && countdown === 0 && (
-                    <motion.span key="confirm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <m.span key="confirm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                       {options?.verb || options?.confirmText || "Confirmar"}
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </AlertDialogAction>
             </AlertDialogFooter>
-          </motion.div>
+          </m.div>
         </AlertDialogContent>
       </AlertDialog>
     </ConfirmContext.Provider>
