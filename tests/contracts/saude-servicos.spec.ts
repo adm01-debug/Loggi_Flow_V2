@@ -17,7 +17,7 @@ const pagina = fonte("src/pages/admin/DbHealth.tsx");
 
 describe("hook da saúde dos serviços", () => {
   it("chama a edge function health", () => {
-    expect(hook).toContain('supabase.functions.invoke("health"');
+    expect(hook).toContain('invokeEdge("health"');
   });
 
   it("lê o corpo do 503 em vez de descartar como erro genérico", () => {

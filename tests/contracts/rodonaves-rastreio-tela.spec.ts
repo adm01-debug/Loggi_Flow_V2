@@ -41,9 +41,9 @@ describe("tela de rastreio unitario", () => {
   });
 
   it("o hook envia os parametros do rastreio e dos passos", () => {
-    expect(hook).toContain('invokeEdge("rodonaves-api"');
-    expect(hook).toContain('action: "track"');
-    expect(hook).toContain("'tracking-steps'");
+    expect(hook).toContain('invokeEdge("rodonaves-api", { action, ...params })');
+    expect(hook).toContain('invokeRodonaves("track", params)');
+    expect(hook).toContain('"tracking-steps"');
   });
 
   it("o edge nao estoura em resposta 204 e preserva os tres nomes de evento", () => {

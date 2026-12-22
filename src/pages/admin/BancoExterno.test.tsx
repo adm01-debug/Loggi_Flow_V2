@@ -2,6 +2,7 @@
 // contrato trocado (`operation` em vez de `action`, `filters` como objeto), de
 // modo que qualquer chamada voltaria 422 da edge function. Estes casos provam o
 // corpo que a tela envia e os tres estados do resultado.
+import { EdgeContractError } from "@/lib/edgeClient";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -110,21 +111,6 @@ describe("Banco Externo: ponte com a edge function", () => {
   });
 
   it("mostra o motivo que a function devolveu no corpo do erro", async () => {
-    const erro = Object.assign(
-      new Error("Edge Function returned a non-2xx status code"),
-      {
-        context: new Response(
-          JSON.stringify({
-            error: "Validation error",
-            field: "table",
-            message:
-              "EXTERNAL_DB_ALLOWED_TABLES nao configurado: nenhuma tabela e permitida",
-          }),
-          { status: 422, headers: { "content-type": "application/json" } },
-        ),
-      },
-    );
-    const { EdgeContractError } = await import("@/lib/edgeClient");
     invokeMock.mockRejectedValue(
       new EdgeContractError({
         message:
