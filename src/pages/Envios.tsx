@@ -1204,12 +1204,12 @@ export default function Envios() {
           />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Cliente</Label>
+              <Label htmlFor="envios-cliente">Cliente</Label>
               <Select
                 value={form.cliente_id}
                 onValueChange={handleClienteChange}
               >
-                <SelectTrigger>
+                <SelectTrigger id="envios-cliente">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1222,8 +1222,8 @@ export default function Envios() {
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Endereço *</Label>
-              <Textarea
+              <Label htmlFor="envios-endereco">Endereço *</Label>
+              <Textarea id="envios-endereco"
                 value={form.endereco_entrega}
                 onChange={(e) =>
                   setForm({ ...form, endereco_entrega: e.target.value })
@@ -1232,8 +1232,8 @@ export default function Envios() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label>Contato</Label>
-                <Input
+                <Label htmlFor="envios-contato">Contato</Label>
+                <Input id="envios-contato"
                   value={form.contato_cliente}
                   onChange={(e) =>
                     setForm({ ...form, contato_cliente: e.target.value })
@@ -1241,14 +1241,14 @@ export default function Envios() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label>Tipo Frete</Label>
+                <Label htmlFor="envios-tipo-frete">Tipo Frete</Label>
                 <Select
                   value={form.tipo_frete}
                   onValueChange={(v: FreteType) =>
                     setForm({ ...form, tipo_frete: v })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="envios-tipo-frete">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1261,14 +1261,14 @@ export default function Envios() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label>Transportadora</Label>
+                <Label htmlFor="envios-transportadora">Transportadora</Label>
                 <Select
                   value={form.transportadora_id}
                   onValueChange={(v) =>
                     setForm({ ...form, transportadora_id: v })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="envios-transportadora">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1281,8 +1281,8 @@ export default function Envios() {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Previsão</Label>
-                <Input
+                <Label htmlFor="envios-previsao">Previsão</Label>
+                <Input id="envios-previsao"
                   type="date"
                   value={form.previsao_entrega}
                   onChange={(e) =>
@@ -1292,8 +1292,8 @@ export default function Envios() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="envios-observacoes">Observações</Label>
+              <Textarea id="envios-observacoes"
                 value={form.observacoes}
                 onChange={(e) =>
                   setForm({ ...form, observacoes: e.target.value })

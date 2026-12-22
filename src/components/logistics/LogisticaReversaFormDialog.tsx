@@ -289,8 +289,8 @@ function ConteudoFormulario({
           />
         </div>
         <div className="space-y-2">
-          <Label>Prioridade</Label>
-          <div className="flex gap-2">
+          <span id="logistica-reversa-prioridade" className="text-sm font-medium leading-none">Prioridade</span>
+          <div className="flex gap-2" role="group" aria-labelledby="logistica-reversa-prioridade">
             {(["alta", "media", "baixa"] as const).map((p) => (
               <Button
                 key={p}
