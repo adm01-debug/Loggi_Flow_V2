@@ -10,10 +10,18 @@ export function useFocoPrimeiraFalha() {
     const escopo: ParentNode = container ?? document;
     const seletor =
       'input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"], [data-campo-invalido="true"]';
-    const alvo = escopo.querySelector<HTMLElement>(seletor);
-    if (!alvo) return false;
-    alvo.scrollIntoView?.({ block: "center", behavior: "smooth" });
-    alvo.focus({ preventScroll: true });
-    return true;
+    const focar = () => {
+      const alvo = escopo.querySelector<HTMLElement>(seletor);
+      if (!alvo) return false;
+      alvo.scrollIntoView?.({ block: "center", behavior: "smooth" });
+      alvo.focus({ preventScroll: true });
+      return true;
+    };
+    if (focar()) return true;
+    // As telas marcam `aria-invalid` pelo estado de erro, que so entra no DOM
+    // depois que o React re-renderiza. No instante do clique ainda nao ha
+    // alvo: tenta de novo no proximo tick para o foco ir ao campo certo.
+    setTimeout(focar, 0);
+    return false;
   }, []);
 }
