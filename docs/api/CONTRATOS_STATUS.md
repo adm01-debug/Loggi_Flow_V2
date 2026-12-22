@@ -14,7 +14,7 @@ estiver desatualizado — `--check`).
 | Com schema de contrato (`contract.ts`) | 8 |
 | Com teste de contrato | 16 |
 | Com `withContract` no handler | 0 |
-| Com 7+ casos de teste | 16 |
+| Com 7+ casos de teste | 11 |
 | Sem schema e sem teste | 37 |
 
 **O que o número significa:** schema é o único lugar que define o payload aceito;
@@ -32,55 +32,55 @@ informativo — a lacuna está listada abaixo.
 | `ai-logistics-assistant` | nao | — | 0 | nao | — |
 | `braspress-sync` | nao | — | 0 | nao | — |
 | `carrier-gateway` | nao | — | 0 | nao | — |
-| `carrier-webhook-receiver` | sim | v1 | 14 | nao | `contract.test.ts` |
+| `carrier-webhook-receiver` | sim | v1 | 7 | nao | `contract.test.ts` |
 | `check-password-breach` | nao | — | 0 | nao | — |
-| `check-rate-limit` | nao | — | 16 | nao | `contract.test.ts` |
+| `check-rate-limit` | nao | — | 8 | nao | `contract.test.ts` |
 | `db-health-snapshot` | nao | — | 0 | nao | — |
 | `db-health-weekly-report` | nao | — | 0 | nao | — |
 | `db-regression-monitor` | nao | — | 0 | nao | — |
 | `eventos-admin` | nao | — | 0 | nao | — |
 | `eventos-despachante` | nao | — | 0 | nao | — |
 | `eventos-inbox` | nao | — | 0 | nao | — |
-| `evolution-whatsapp` | sim | v1 | 14 | nao | `contract.test.ts` |
-| `execute-protocol` | nao | — | 8 | nao | `contract.test.ts` |
+| `evolution-whatsapp` | sim | v1 | 7 | nao | `contract.test.ts` |
+| `execute-protocol` | nao | — | 4 | nao | `contract.test.ts` |
 | `external-db-bridge` | nao | — | 0 | nao | — |
 | `freight-quote-for-gifts` | sim | — | 0 | nao | — |
 | `freight-webhook-dispatch` | nao | — | 0 | nao | — |
 | `frete-final-apurar` | nao | — | 0 | nao | — |
-| `geocode-address` | nao | — | 12 | nao | `contract.test.ts` |
+| `geocode-address` | nao | — | 6 | nao | `contract.test.ts` |
 | `get-weather-data` | nao | — | 0 | nao | — |
 | `health` | nao | — | 0 | nao | — |
 | `health-check` | nao | — | 0 | nao | — |
 | `health-probe` | nao | — | 0 | nao | — |
-| `ingest-biosync` | sim | v1 | 18 | nao | `contract.test.ts` |
+| `ingest-biosync` | sim | v1 | 9 | nao | `contract.test.ts` |
 | `lalamove-api` | nao | — | 0 | nao | — |
 | `lalamove-tracking` | nao | — | 0 | nao | — |
-| `lalamove-webhook` | sim | v1 | 22 | nao | `contract.test.ts` |
-| `lgpd-erase-user` | nao | — | 12 | nao | `contract.test.ts` |
+| `lalamove-webhook` | sim | v1 | 11 | nao | `contract.test.ts` |
+| `lgpd-erase-user` | nao | — | 6 | nao | `contract.test.ts` |
 | `log-login-attempt` | nao | — | 0 | nao | — |
-| `log-security-event` | nao | — | 18 | nao | `contract.test.ts` |
+| `log-security-event` | nao | — | 9 | nao | `contract.test.ts` |
 | `melhor-envio-api` | nao | — | 0 | nao | — |
-| `new-device-alert` | nao | — | 18 | nao | `contract.test.ts` |
+| `new-device-alert` | nao | — | 9 | nao | `contract.test.ts` |
 | `nexus-auto-healing` | nao | — | 0 | nao | — |
-| `nexus-webhook-receiver` | sim | v1 | 22 | nao | `contract.test.ts` |
-| `normalize-freight-response` | nao | — | 12 | nao | `contract.test.ts` |
+| `nexus-webhook-receiver` | sim | v1 | 11 | nao | `contract.test.ts` |
+| `normalize-freight-response` | nao | — | 6 | nao | `contract.test.ts` |
 | `notify-client-status` | nao | — | 0 | nao | — |
 | `ocr-receipt-processor` | nao | — | 0 | nao | — |
-| `predict-delays` | nao | — | 12 | nao | `contract.test.ts` |
+| `predict-delays` | nao | — | 6 | nao | `contract.test.ts` |
 | `predict-delays-scheduled` | nao | — | 0 | nao | — |
 | `push-send` | nao | — | 0 | nao | — |
 | `resend-email` | nao | — | 0 | nao | — |
 | `rodonaves-api` | nao | — | 0 | nao | — |
-| `rodonaves-webhook` | sim | v1 | 20 | nao | `contract.test.ts` |
+| `rodonaves-webhook` | sim | v1 | 10 | nao | `contract.test.ts` |
 | `scheduled-reports` | nao | — | 0 | nao | — |
 | `secure-store` | nao | — | 0 | nao | — |
 | `send-cotacao-email` | nao | — | 0 | nao | — |
-| `send-password-reset` | nao | — | 14 | nao | `contract.test.ts` |
+| `send-password-reset` | nao | — | 7 | nao | `contract.test.ts` |
 | `smart-carrier-selection` | nao | — | 0 | nao | — |
 | `sync-risk-zones` | nao | — | 0 | nao | — |
 | `validate-login` | nao | — | 0 | nao | — |
 | `webhook-status` | nao | — | 0 | nao | — |
-| `whatsapp-notification` | sim | v1 | 18 | nao | `contract.test.ts` |
+| `whatsapp-notification` | sim | v1 | 9 | nao | `contract.test.ts` |
 
 ## Lacunas
 
@@ -125,4 +125,4 @@ despercebidas até quebrar em produção):
 - `validate-login`
 - `webhook-status`
 
-Funções com menos de 7 casos (38 de 54).
+Funções com menos de 7 casos (43 de 54).

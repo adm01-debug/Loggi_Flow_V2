@@ -41,8 +41,10 @@ function semComentarios(src) {
 
 export function contarCasos(arquivo) {
   const s = semComentarios(ler(arquivo));
+  // `Deno.test` casa também com o alternador `it|test`; tira as ocorrências de
+  // Deno antes de contar o segundo padrão para o caso nao contar em dobro.
   const deno = (s.match(/\bDeno\.test\(/g) || []).length;
-  const vitest = (s.match(/\b(?:it|test)\(\s*["'`]/g) || []).length;
+  const vitest = (s.replace(/\bDeno\.test\(/g, '').match(/\b(?:it|test)\(\s*["'`]/g) || []).length;
   return deno + vitest;
 }
 

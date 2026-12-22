@@ -46,22 +46,23 @@ test('conta só Deno.test, não o comentário que cita Deno.test(', () => {
 });
 
 test('analisa a árvore: _shared fica fora, schema e casos são medidos', () => {
-  const { functions } = arvoreFalsa();
-  const linhas = analisar(functions);
+  const { raiz, functions } = arvoreFalsa();
+  const linhas = analisar(functions, raiz);
   assert.deepEqual(
     linhas.map((l) => l.nome),
     ['com-contrato', 'sem-nada', 'so-teste'],
   );
   const comContrato = linhas.find((l) => l.nome === 'com-contrato');
-  assert.equal(comContrato.schema.endsWith('com-contrato/contract.ts'), true);
+  assert.equal(comContrato.schema, 'supabase/functions/com-contrato/contract.ts');
+  assert.deepEqual(comContrato.testes, ['supabase/functions/com-contrato/contract.test.ts']);
   assert.deepEqual(comContrato.versoes, ['v1']);
   assert.equal(comContrato.casos, 2);
   assert.equal(linhas.find((l) => l.nome === 'sem-nada').casos, 0);
 });
 
 test('o relatório lista as funções sem schema nem teste na seção de lacunas', () => {
-  const { functions } = arvoreFalsa();
-  const texto = gerar(analisar(functions));
+  const { raiz, functions } = arvoreFalsa();
+  const texto = gerar(analisar(functions, raiz));
   assert.match(texto, /\| Funções \| 3 \|/);
   assert.match(texto, /- `sem-nada`/);
   assert.doesNotMatch(texto, /- `com-contrato`/);
