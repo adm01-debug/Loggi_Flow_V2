@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { invokeEdge } from "@/lib/edgeClient";
 
 /** Resposta da edge function `get-weather-data` (coordenadas + `WeatherSnapshot`). */

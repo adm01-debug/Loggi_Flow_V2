@@ -1,6 +1,5 @@
 /* eslint-disable sonarjs/cognitive-complexity */
 import { useState, useCallback, useMemo, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useTelemetry } from "@/hooks/analytics/useTelemetry";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
@@ -180,7 +179,7 @@ export function useDelayPrediction() {
       } finally {
         setIsLoading(false);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+       
     },
     [previsaoAtiva, carregandoFlags],
   );

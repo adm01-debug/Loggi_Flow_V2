@@ -7,7 +7,6 @@
  * `useSyncExternalStore`, e o resultado persiste em `sessionStorage` para não
  * refazer o teste a cada navegação.
  */
-import { supabase } from "@/integrations/supabase/client";
 import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 import { invokeEdge } from "@/lib/edgeClient";
 
