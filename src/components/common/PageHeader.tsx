@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { BotaoCopiarLink } from "@/components/common/BotaoCopiarLink";
 import { PageBackButton } from "@/components/common/PageBackButton";
 
@@ -46,7 +46,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   const Heading = as;
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
@@ -69,7 +69,7 @@ export function PageHeader({
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between group">
           <div className="flex items-center gap-4">
             {Icon && (
-              <motion.div
+              <m.div
                 whileHover={{ scale: 1.05, rotate: 5 }}
                 className={cn(
                   "flex items-center justify-center w-14 h-14 rounded-2xl",
@@ -79,7 +79,7 @@ export function PageHeader({
                 )}
               >
                 <Icon className="w-7 h-7 text-primary" />
-              </motion.div>
+              </m.div>
             )}
             <div className="flex flex-col gap-0.5">
               <Heading className="text-3xl md:text-4xl font-black text-foreground tracking-tight leading-none uppercase">
@@ -97,7 +97,7 @@ export function PageHeader({
           {/* Etapa 185: link desta visao, com os filtros que estao na URL. */}
           <BotaoCopiarLink />
           {(actions || children) && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
@@ -105,11 +105,11 @@ export function PageHeader({
             >
               {actions}
               {children}
-            </motion.div>
+            </m.div>
           )}
           </div>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

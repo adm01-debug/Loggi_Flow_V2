@@ -9,7 +9,7 @@ import {
   Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 
 interface Transportadora {
@@ -164,7 +164,7 @@ export function TransportadoraRanking({
             const RankIcon = styles.icon;
 
             return (
-              <motion.div
+              <m.div
                 key={transportadora.id}
                 initial={{ opacity: 0, y: 30, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -248,7 +248,7 @@ export function TransportadoraRanking({
                     Nexus Score
                   </span>
                 </div>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>

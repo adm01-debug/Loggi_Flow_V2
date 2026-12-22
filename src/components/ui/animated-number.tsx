@@ -1,5 +1,5 @@
 import * as React from "react";
-import { motion, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import { m, useSpring, useTransform, AnimatePresence } from "framer-motion";
 
 export interface AnimatedNumberProps {
   value: number;
@@ -33,9 +33,9 @@ export const AnimatedNumber = React.memo(
     }, [value, spring]);
 
     return (
-      <motion.span className={className}>
+      <m.span className={className}>
         {displayValue}
-      </motion.span>
+      </m.span>
     );
   }
 );
@@ -47,7 +47,7 @@ export const FlipCounter = ({ value, className }: { value: number; className?: s
   return (
     <div className={className}>
       <AnimatePresence mode="popLayout">
-        <motion.span
+        <m.span
           key={value}
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -55,7 +55,7 @@ export const FlipCounter = ({ value, className }: { value: number; className?: s
           transition={{ duration: 0.2 }}
         >
           {value}
-        </motion.span>
+        </m.span>
       </AnimatePresence>
     </div>
   );
@@ -77,7 +77,7 @@ export const AnimatedProgressRing = ({ progress, size = 40, strokeWidth = 4, cla
         cx={size / 2}
         cy={size / 2}
       />
-      <motion.circle
+      <m.circle
         className="text-primary stroke-current"
         strokeWidth={strokeWidth}
         strokeDasharray={circumference}

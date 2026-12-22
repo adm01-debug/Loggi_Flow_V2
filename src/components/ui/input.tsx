@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Search, X, Eye, EyeOff } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 const inputVariants = cva(
   "flex w-full rounded-lg border bg-background text-foreground transition-all duration-200 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation",
@@ -80,7 +80,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <div className="relative group">
           {/* Animated focus ring */}
           {animated && (
-            <motion.div
+            <m.div
               className="absolute -inset-0.5 rounded-lg bg-gradient-to-r from-primary/50 via-primary to-primary/50 opacity-0 blur-sm transition-opacity pointer-events-none"
               animate={{ opacity: isFocused ? 0.3 : 0 }}
               transition={{ duration: 0.2 }}
@@ -88,7 +88,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
 
           {leftIcon && (
-            <motion.div
+            <m.div
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none z-10"
               animate={{
                 scale: isFocused ? 1.1 : 1,
@@ -99,7 +99,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               transition={{ duration: 0.2 }}
             >
               {leftIcon}
-            </motion.div>
+            </m.div>
           )}
           <input
             type={inputType}
@@ -124,7 +124,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5 z-10">
             <AnimatePresence>
               {clearable && hasValue && (
-                <motion.button
+                <m.button
                   type="button"
                   onClick={onClear}
                   className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
@@ -135,11 +135,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                   aria-label="Limpar campo"
                 >
                   <X className="w-4 h-4" />
-                </motion.button>
+                </m.button>
               )}
             </AnimatePresence>
             {isPassword && (
-              <motion.button
+              <m.button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
@@ -151,7 +151,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 ) : (
                   <Eye className="w-4 h-4" />
                 )}
-              </motion.button>
+              </m.button>
             )}
             {rightIcon && !isPassword && !clearable && (
               <span className="text-muted-foreground pointer-events-none p-1">
@@ -162,7 +162,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         </div>
         <AnimatePresence>
           {(error || hint) && (
-            <motion.p
+            <m.p
               className={cn(
                 "mt-1.5 text-xs font-medium",
                 error ? "text-destructive" : "text-muted-foreground",
@@ -173,7 +173,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               transition={{ duration: 0.2 }}
             >
               {error || hint}
-            </motion.p>
+            </m.p>
           )}
         </AnimatePresence>
       </div>

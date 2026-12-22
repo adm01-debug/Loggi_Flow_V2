@@ -18,7 +18,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { differenceInDays, parseISO } from "date-fns";
 import {
   BarChart,
@@ -279,7 +279,7 @@ export default function PainelOTIF() {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="p-6 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
@@ -304,9 +304,9 @@ export default function PainelOTIF() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
             OTIF Global do Ecossistema
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
@@ -329,9 +329,9 @@ export default function PainelOTIF() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-500/80">
             Transportadoras Monitoradas
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
@@ -354,9 +354,9 @@ export default function PainelOTIF() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
             Custo Médio por Entrega
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
@@ -379,7 +379,7 @@ export default function PainelOTIF() {
           <p className="text-[10px] font-black uppercase tracking-[0.3em] text-sky-500/80">
             Entregas Processadas
           </p>
-        </motion.div>
+        </m.div>
       </div>
 
       {/* Charts */}

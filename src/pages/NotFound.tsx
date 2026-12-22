@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Home, ArrowLeft, MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,7 @@ const NotFound = () => {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {/* Floating circles */}
         {[...Array(6)].map((_, i) => (
-          <motion.div
+          <m.div
             key={i}
             className="absolute rounded-full bg-primary/5"
             style={{
@@ -57,20 +57,20 @@ const NotFound = () => {
       </div>
 
       {/* Content */}
-      <motion.div 
+      <m.div 
         className="relative z-10 text-center px-4 sm:px-6 max-w-lg w-full"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
       >
         {/* 404 Number with animation */}
-        <motion.div
+        <m.div
           className="relative mb-6 sm:mb-8"
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <motion.span
+          <m.span
             className="text-[120px] sm:text-[180px] md:text-[240px] font-bold leading-none bg-gradient-to-br from-primary via-primary/70 to-primary/40 bg-clip-text text-transparent select-none"
             animate={{ 
               backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
@@ -79,13 +79,13 @@ const NotFound = () => {
             style={{ backgroundSize: "200% 200%" }}
           >
             404
-          </motion.span>
+          </m.span>
           
           {/* Glow effect */}
           <div className="absolute inset-0 blur-3xl bg-primary/20 -z-10" />
           
           {/* Floating icon */}
-          <motion.div
+          <m.div
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
             animate={{ 
               y: [-10, 10, -10],
@@ -94,11 +94,11 @@ const NotFound = () => {
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           >
             <MapPin className="w-10 h-10 sm:w-16 sm:h-16 text-primary/30" />
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
 
         {/* Text content */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.5 }}
@@ -109,14 +109,14 @@ const NotFound = () => {
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground mb-6 sm:mb-8">
             Parece que você se perdeu no caminho. A página que você está procurando não existe ou foi movida.
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Action buttons */}
         {/* Etapa 029 do plano de UX: o Voltar usa a pilha do app e so aparece
             quando ha para onde voltar. Em acesso direto (link colado, favorito,
             notificacao do navegador) `navigate(-1)` era um no-op e a tela ficava
             sem saida; o campo de busca acima cobre o resto. */}
-        <motion.div
+        <m.div
           className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -141,10 +141,10 @@ const NotFound = () => {
               Voltar
             </Button>
           )}
-        </motion.div>
+        </m.div>
 
         {/* Etapa 182: busca de destino — erro de endereco deixa de ser beco. */}
-        <motion.div
+        <m.div
           className="mt-6 sm:mt-8 text-left"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -187,10 +187,10 @@ const NotFound = () => {
               ou “custos”.
             </p>
           )}
-        </motion.div>
+        </m.div>
 
         {/* Path info */}
-        <motion.div
+        <m.div
           className="mt-6 sm:mt-8 p-3 sm:p-4 bg-muted/50 rounded-xl border border-border"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -199,8 +199,8 @@ const NotFound = () => {
           <p className="text-xs text-muted-foreground font-mono break-all">
             Caminho: <span className="text-foreground">{location.pathname}</span>
           </p>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </div>
   );
 };

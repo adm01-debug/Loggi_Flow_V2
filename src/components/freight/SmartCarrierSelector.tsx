@@ -37,7 +37,7 @@ import {
   useSmartCarrierSelection,
   CarrierRecommendation,
 } from "@/hooks/logistics/useSmartCarrierSelection";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const ESTADOS_BRASIL = [
@@ -265,7 +265,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
       {/* Results */}
       <AnimatePresence mode="wait">
         {result && result.success && result.recommendations.length > 0 && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -303,7 +303,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 const rankInfo = getRankBadge(rec.rank);
 
                 return (
-                  <motion.div
+                  <m.div
                     key={rec.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -456,15 +456,15 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                         )}
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </div>
-          </motion.div>
+          </m.div>
         )}
 
         {result && (result.regrasAplicadas?.length ?? 0) > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border-primary/20 bg-primary/5">
               <CardContent className="pt-4">
                 <p className="text-xs font-medium">Regras aplicadas</p>
@@ -475,11 +475,11 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 </ul>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         )}
 
         {result && (result.descartadas?.length ?? 0) > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border-muted bg-muted/30">
               <CardContent className="pt-4">
                 <details>
@@ -501,11 +501,11 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 </details>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         )}
 
         {result && (result.falhasCotacao?.length ?? 0) > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border-warning/30 bg-warning/5">
               <CardContent className="pt-4">
                 <details>
@@ -527,11 +527,11 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 </details>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         )}
 
         {result && !result.success && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border-destructive/30 bg-destructive/5">
               <CardContent className="pt-6 text-center">
                 <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
@@ -548,7 +548,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 </Button>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

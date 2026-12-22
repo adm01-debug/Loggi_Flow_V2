@@ -21,7 +21,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 // Presets de períodos
 // eslint-disable-next-line react-refresh/only-export-components
@@ -208,7 +208,7 @@ export function DateRangePicker({
                 </p>
                 <div className="flex flex-wrap sm:flex-col gap-1">
                   {presetButtons.map((preset) => (
-                    <motion.button
+                    <m.button
                       key={preset.value}
                       onClick={() =>
                         handlePresetClick(preset.value, preset.label)
@@ -223,7 +223,7 @@ export function DateRangePicker({
                       whileTap={{ scale: 0.98 }}
                     >
                       {preset.label}
-                    </motion.button>
+                    </m.button>
                   ))}
                 </div>
               </div>
