@@ -186,8 +186,8 @@ export function RTETrackingPanel() {
     return (
       <div className="rounded-lg border p-3 space-y-2">
         <div className="flex items-center gap-2">
-          <Label className="shrink-0">Carga histórica (desde out/2022)</Label>
-          <Input
+          <Label htmlFor="rte-rastreio-carga-historica-desde-out-2022">Carga histórica (desde out/2022)</Label>
+          <Input id="rte-rastreio-carga-historica-desde-out-2022"
             type="month"
             value={histMes}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -535,8 +535,8 @@ export function RTETrackingPanel() {
         <TabsContent value="single" className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>NF Número</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-nf-numero">NF Número</Label>
+              <Input id="rte-rastreio-nf-numero"
                 value={nfNumero}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setNfNumero(e.target.value)
@@ -545,8 +545,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>CNPJ Remetente</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-cnpj-remetente">CNPJ Remetente</Label>
+              <Input id="rte-rastreio-cnpj-remetente"
                 inputMode="numeric"
                 value={cnpj}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -556,8 +556,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>Chave NF-e</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-chave-nf-e">Chave NF-e</Label>
+              <Input id="rte-rastreio-chave-nf-e"
                 value={invoiceKey}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setInvoiceKey(e.target.value)
@@ -566,8 +566,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>Protocolo</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-protocolo">Protocolo</Label>
+              <Input id="rte-rastreio-protocolo"
                 value={protocolNumber}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setProtocolNumber(e.target.value)
@@ -625,8 +625,8 @@ export function RTETrackingPanel() {
         <TabsContent value="batch" className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label>CNPJ Remetente *</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-cnpj-remetente-2">CNPJ Remetente *</Label>
+              <Input id="rte-rastreio-cnpj-remetente-2"
                 value={batchCnpj}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setBatchCnpj(e.target.value)
@@ -635,8 +635,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>Data Início *</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-data-inicio">Data Início *</Label>
+              <Input id="rte-rastreio-data-inicio"
                 type="date"
                 value={startDate}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -645,8 +645,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>Data Fim *</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-data-fim">Data Fim *</Label>
+              <Input id="rte-rastreio-data-fim"
                 type="date"
                 value={endDate}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -656,8 +656,8 @@ export function RTETrackingPanel() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Label>Página:</Label>
-            <Input
+            <Label htmlFor="rte-rastreio-pagina">Página:</Label>
+            <Input id="rte-rastreio-pagina"
               type="number"
               value={page}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -698,8 +698,8 @@ export function RTETrackingPanel() {
         <TabsContent value="params" className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>CNPJ Remetente *</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-cnpj-remetente-3">CNPJ Remetente *</Label>
+              <Input id="rte-rastreio-cnpj-remetente-3"
                 value={paramCnpj}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setParamCnpj(e.target.value)
@@ -708,8 +708,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>CT-e Número</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-ct-e-numero">CT-e Número</Label>
+              <Input id="rte-rastreio-ct-e-numero"
                 value={cteNumber}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setCteNumber(e.target.value)
@@ -718,8 +718,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>NF Número</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-nf-numero-2">NF Número</Label>
+              <Input id="rte-rastreio-nf-numero-2"
                 value={paramNf}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setParamNf(e.target.value)
@@ -727,8 +727,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>Protocolo</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-protocolo-2">Protocolo</Label>
+              <Input id="rte-rastreio-protocolo-2"
                 value={protocolParam}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setProtocolParam(e.target.value)
@@ -746,8 +746,8 @@ export function RTETrackingPanel() {
         <TabsContent value="occurrence" className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label>CNPJ Remetente *</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-cnpj-remetente-4">CNPJ Remetente *</Label>
+              <Input id="rte-rastreio-cnpj-remetente-4"
                 value={batchCnpj}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setBatchCnpj(e.target.value)
@@ -756,8 +756,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>Data Início *</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-data-inicio-2">Data Início *</Label>
+              <Input id="rte-rastreio-data-inicio-2"
                 type="date"
                 value={startDate}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -766,8 +766,8 @@ export function RTETrackingPanel() {
               />
             </div>
             <div>
-              <Label>Data Fim *</Label>
-              <Input
+              <Label htmlFor="rte-rastreio-data-fim-2">Data Fim *</Label>
+              <Input id="rte-rastreio-data-fim-2"
                 type="date"
                 value={endDate}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>

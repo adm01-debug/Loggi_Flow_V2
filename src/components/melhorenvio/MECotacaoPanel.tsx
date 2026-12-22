@@ -150,19 +150,19 @@ export function MECotacaoPanel() {
           </div>
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
-              <Switch checked={receipt} onCheckedChange={setReceipt} />
-              <Label>Aviso de Recebimento</Label>
+              <Switch id="m-e-cotacao-panel-aviso-recebimento" checked={receipt} onCheckedChange={setReceipt} />
+              <Label htmlFor="m-e-cotacao-panel-aviso-recebimento">Aviso de Recebimento</Label>
             </div>
             <div className="flex items-center gap-2">
-              <Switch checked={ownHand} onCheckedChange={setOwnHand} />
-              <Label>Mão Própria</Label>
+              <Switch id="m-e-cotacao-panel-mao-propria" checked={ownHand} onCheckedChange={setOwnHand} />
+              <Label htmlFor="m-e-cotacao-panel-mao-propria">Mão Própria</Label>
             </div>
           </div>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-base font-semibold">
+              <span id="m-e-cotacao-panel-volumes" className="text-base font-semibold leading-none">
                 Volumes / Produtos
-              </Label>
+              </span>
               <Button variant="outline" size="sm" onClick={addVolume}>
                 <Plus className="w-4 h-4 mr-1" /> Adicionar
               </Button>
@@ -173,32 +173,32 @@ export function MECotacaoPanel() {
                 className="grid grid-cols-2 md:grid-cols-7 gap-2 items-end p-3 rounded-lg bg-muted/50"
               >
                 <div>
-                  <Label className="text-xs">Largura (cm)</Label>
-                  <Input
+                  <Label htmlFor="m-e-cotacao-panel-largura-cm">Largura (cm)</Label>
+                  <Input id="m-e-cotacao-panel-largura-cm"
                     type="number"
                     value={v.width}
                     onChange={(e) => updateVolume(i, "width", +e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Altura (cm)</Label>
-                  <Input
+                  <Label htmlFor="m-e-cotacao-panel-altura-cm">Altura (cm)</Label>
+                  <Input id="m-e-cotacao-panel-altura-cm"
                     type="number"
                     value={v.height}
                     onChange={(e) => updateVolume(i, "height", +e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Comp. (cm)</Label>
-                  <Input
+                  <Label htmlFor="m-e-cotacao-panel-comp-cm">Comp. (cm)</Label>
+                  <Input id="m-e-cotacao-panel-comp-cm"
                     type="number"
                     value={v.length}
                     onChange={(e) => updateVolume(i, "length", +e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Peso (kg)</Label>
-                  <Input
+                  <Label htmlFor="m-e-cotacao-panel-peso-kg">Peso (kg)</Label>
+                  <Input id="m-e-cotacao-panel-peso-kg"
                     type="number"
                     step="0.1"
                     value={v.weight}
@@ -206,8 +206,8 @@ export function MECotacaoPanel() {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Valor (R$)</Label>
-                  <Input
+                  <Label htmlFor="m-e-cotacao-panel-valor-r">Valor (R$)</Label>
+                  <Input id="m-e-cotacao-panel-valor-r"
                     type="number"
                     value={v.insurance_value}
                     onChange={(e) =>
@@ -216,8 +216,8 @@ export function MECotacaoPanel() {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs">Qtd</Label>
-                  <Input
+                  <Label htmlFor="m-e-cotacao-panel-qtd">Qtd</Label>
+                  <Input id="m-e-cotacao-panel-qtd"
                     type="number"
                     value={v.quantity}
                     onChange={(e) =>

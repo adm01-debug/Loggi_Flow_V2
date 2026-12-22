@@ -1000,12 +1000,12 @@ export default function Ocorrencias() {
           />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Tipo *</Label>
+              <Label htmlFor="ocorrencias-tipo">Tipo *</Label>
               <Select
                 value={form.tipo_ocorrencia}
                 onValueChange={(v) => setForm({ ...form, tipo_ocorrencia: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="ocorrencias-tipo">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1018,8 +1018,8 @@ export default function Ocorrencias() {
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Descrição</Label>
-              <Textarea
+              <Label htmlFor="ocorrencias-descricao">Descrição</Label>
+              <Textarea id="ocorrencias-descricao"
                 value={form.descricao}
                 onChange={(e) =>
                   setForm({ ...form, descricao: e.target.value })
@@ -1028,8 +1028,8 @@ export default function Ocorrencias() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Ação Tomada</Label>
-              <Textarea
+              <Label htmlFor="ocorrencias-acao-tomada">Ação Tomada</Label>
+              <Textarea id="ocorrencias-acao-tomada"
                 value={form.acao_tomada}
                 onChange={(e) =>
                   setForm({ ...form, acao_tomada: e.target.value })
@@ -1039,12 +1039,12 @@ export default function Ocorrencias() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label>Coleta</Label>
+                <Label htmlFor="ocorrencias-coleta">Coleta</Label>
                 <Select
                   value={form.coleta_id}
                   onValueChange={(v) => setForm({ ...form, coleta_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="ocorrencias-coleta">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1057,12 +1057,12 @@ export default function Ocorrencias() {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Entrega</Label>
+                <Label htmlFor="ocorrencias-entrega">Entrega</Label>
                 <Select
                   value={form.entrega_id}
                   onValueChange={(v) => setForm({ ...form, entrega_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="ocorrencias-entrega">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1075,8 +1075,8 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label>Fotos</Label>
+            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-1">
+              <span id="ocorrencias-fotos-1" className="text-sm font-medium leading-none">Fotos</span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}
@@ -1121,12 +1121,12 @@ export default function Ocorrencias() {
           />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Tipo *</Label>
+              <Label htmlFor="ocorrencias-tipo-2">Tipo *</Label>
               <Select
                 value={form.tipo_ocorrencia}
                 onValueChange={(v) => setForm({ ...form, tipo_ocorrencia: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="ocorrencias-tipo-2">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1139,8 +1139,8 @@ export default function Ocorrencias() {
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Descrição</Label>
-              <Textarea
+              <Label htmlFor="ocorrencias-descricao-2">Descrição</Label>
+              <Textarea id="ocorrencias-descricao-2"
                 value={form.descricao}
                 onChange={(e) =>
                   setForm({ ...form, descricao: e.target.value })
@@ -1149,8 +1149,8 @@ export default function Ocorrencias() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Ação Tomada</Label>
-              <Textarea
+              <Label htmlFor="ocorrencias-acao-tomada-2">Ação Tomada</Label>
+              <Textarea id="ocorrencias-acao-tomada-2"
                 value={form.acao_tomada}
                 onChange={(e) =>
                   setForm({ ...form, acao_tomada: e.target.value })
@@ -1160,12 +1160,12 @@ export default function Ocorrencias() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label>Coleta</Label>
+                <Label htmlFor="ocorrencias-coleta-2">Coleta</Label>
                 <Select
                   value={form.coleta_id}
                   onValueChange={(v) => setForm({ ...form, coleta_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="ocorrencias-coleta-2">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1178,12 +1178,12 @@ export default function Ocorrencias() {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Entrega</Label>
+                <Label htmlFor="ocorrencias-entrega-2">Entrega</Label>
                 <Select
                   value={form.entrega_id}
                   onValueChange={(v) => setForm({ ...form, entrega_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="ocorrencias-entrega-2">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1196,8 +1196,8 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label>Fotos</Label>
+            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-2">
+              <span id="ocorrencias-fotos-2" className="text-sm font-medium leading-none">Fotos</span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}

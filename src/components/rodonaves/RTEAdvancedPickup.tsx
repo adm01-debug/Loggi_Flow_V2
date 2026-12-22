@@ -140,9 +140,9 @@ export function RTEAdvancedPickup() {
         <TabsContent value="automatic" className="space-y-4">
           <p className="text-sm text-muted-foreground">Gere uma coleta automática a partir da chave NF-e.</p>
           <div className="grid grid-cols-3 gap-3">
-            <div><Label>CNPJ Remetente *</Label><Input value={autoForm.senderTaxId} onChange={e => setAutoForm(p => ({ ...p, senderTaxId: e.target.value }))} /></div>
-            <div><Label>CNPJ Destinatário</Label><Input value={autoForm.recipientTaxId} onChange={e => setAutoForm(p => ({ ...p, recipientTaxId: e.target.value }))} /></div>
-            <div><Label>Chave NF-e *</Label><Input value={autoForm.invoiceKey} onChange={e => setAutoForm(p => ({ ...p, invoiceKey: e.target.value }))} /></div>
+            <div><Label htmlFor="rte-coleta-avancada-cnpj-remetente">CNPJ Remetente *</Label><Input id="rte-coleta-avancada-cnpj-remetente" value={autoForm.senderTaxId} onChange={e => setAutoForm(p => ({ ...p, senderTaxId: e.target.value }))} /></div>
+            <div><Label htmlFor="rte-coleta-avancada-cnpj-destinatario">CNPJ Destinatário</Label><Input id="rte-coleta-avancada-cnpj-destinatario" value={autoForm.recipientTaxId} onChange={e => setAutoForm(p => ({ ...p, recipientTaxId: e.target.value }))} /></div>
+            <div><Label htmlFor="rte-coleta-avancada-chave-nf-e">Chave NF-e *</Label><Input id="rte-coleta-avancada-chave-nf-e" value={autoForm.invoiceKey} onChange={e => setAutoForm(p => ({ ...p, invoiceKey: e.target.value }))} /></div>
           </div>
           <Button onClick={handleAutomatic}>
             <Zap className="w-4 h-4 mr-2" />Gerar Coleta Automática
@@ -152,8 +152,8 @@ export function RTEAdvancedPickup() {
         <TabsContent value="manage" className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>ID da Coleta</Label>
-              <Input value={pickupId} onChange={e => setPickupId(e.target.value)} type="number" placeholder="Ex: 12345" />
+              <Label htmlFor="rte-coleta-avancada-id-da-coleta">ID da Coleta</Label>
+              <Input id="rte-coleta-avancada-id-da-coleta" value={pickupId} onChange={e => setPickupId(e.target.value)} type="number" placeholder="Ex: 12345" />
             </div>
             <div className="flex items-end gap-2">
               <Button variant="outline" onClick={handleGetById}><FileText className="w-4 h-4 mr-2" />Consultar por ID</Button>
@@ -164,15 +164,15 @@ export function RTEAdvancedPickup() {
           <div className="border-t pt-4">
             <p className="text-sm font-medium mb-2">Reagendar ou Finalizar</p>
             <div className="grid grid-cols-3 gap-3">
-              <div><Label>Protocolo *</Label><Input value={rofForm.protocol} onChange={e => setRofForm(p => ({ ...p, protocol: e.target.value }))} type="number" /></div>
+              <div><Label htmlFor="rte-coleta-avancada-protocolo">Protocolo *</Label><Input id="rte-coleta-avancada-protocolo" value={rofForm.protocol} onChange={e => setRofForm(p => ({ ...p, protocol: e.target.value }))} type="number" /></div>
               <div>
-                <Label>Ação</Label>
-                <select className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm" value={rofForm.action} onChange={e => setRofForm(p => ({ ...p, action: e.target.value }))}>
+                <Label htmlFor="rte-coleta-avancada-acao">Ação</Label>
+                <select id="rte-coleta-avancada-acao" className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm" value={rofForm.action} onChange={e => setRofForm(p => ({ ...p, action: e.target.value }))}>
                   <option value="reschedule">Reagendar</option>
                   <option value="finalize">Finalizar</option>
                 </select>
               </div>
-              <div><Label>Nova Data</Label><Input type="datetime-local" value={rofForm.newDate} onChange={e => setRofForm(p => ({ ...p, newDate: e.target.value }))} /></div>
+              <div><Label htmlFor="rte-coleta-avancada-nova-data">Nova Data</Label><Input id="rte-coleta-avancada-nova-data" type="datetime-local" value={rofForm.newDate} onChange={e => setRofForm(p => ({ ...p, newDate: e.target.value }))} /></div>
             </div>
             <Button className="mt-2" onClick={handleRescheduleOrFinalize}><RefreshCw className="w-4 h-4 mr-2" />Executar</Button>
           </div>
@@ -187,9 +187,9 @@ export function RTEAdvancedPickup() {
         <TabsContent value="dates" className="space-y-4">
           <p className="text-sm text-muted-foreground">Consulte datas disponíveis para coleta por parâmetros de CEP e peso.</p>
           <div className="grid grid-cols-3 gap-3">
-            <div><Label>CEP Remetente *</Label><Input value={datesParams.senderZip} onChange={e => setDatesParams(p => ({ ...p, senderZip: e.target.value }))} /></div>
-            <div><Label>CEP Destinatário *</Label><Input value={datesParams.recipientZip} onChange={e => setDatesParams(p => ({ ...p, recipientZip: e.target.value }))} /></div>
-            <div><Label>Peso (kg)</Label><Input value={datesParams.weight} onChange={e => setDatesParams(p => ({ ...p, weight: e.target.value }))} type="number" /></div>
+            <div><Label htmlFor="rte-coleta-avancada-cep-remetente">CEP Remetente *</Label><Input id="rte-coleta-avancada-cep-remetente" value={datesParams.senderZip} onChange={e => setDatesParams(p => ({ ...p, senderZip: e.target.value }))} /></div>
+            <div><Label htmlFor="rte-coleta-avancada-cep-destinatario">CEP Destinatário *</Label><Input id="rte-coleta-avancada-cep-destinatario" value={datesParams.recipientZip} onChange={e => setDatesParams(p => ({ ...p, recipientZip: e.target.value }))} /></div>
+            <div><Label htmlFor="rte-coleta-avancada-peso-kg">Peso (kg)</Label><Input id="rte-coleta-avancada-peso-kg" value={datesParams.weight} onChange={e => setDatesParams(p => ({ ...p, weight: e.target.value }))} type="number" /></div>
           </div>
           <Button onClick={handleDatesByParams}><CalendarDays className="w-4 h-4 mr-2" />Consultar Datas</Button>
         </TabsContent>
@@ -201,18 +201,18 @@ export function RTEAdvancedPickup() {
           <DialogHeader><DialogTitle>Nova Coleta RTE</DialogTitle></DialogHeader>
           <div className="space-y-3 max-h-[60vh] overflow-y-auto">
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>CNPJ Remetente *</Label><Input value={pickupForm.senderTaxId} onChange={e => setPickupForm(p => ({ ...p, senderTaxId: e.target.value }))} /></div>
-              <div><Label>CNPJ Destinatário *</Label><Input value={pickupForm.recipientTaxId} onChange={e => setPickupForm(p => ({ ...p, recipientTaxId: e.target.value }))} /></div>
+              <div><Label htmlFor="rte-coleta-avancada-cnpj-remetente-2">CNPJ Remetente *</Label><Input id="rte-coleta-avancada-cnpj-remetente-2" value={pickupForm.senderTaxId} onChange={e => setPickupForm(p => ({ ...p, senderTaxId: e.target.value }))} /></div>
+              <div><Label htmlFor="rte-coleta-avancada-cnpj-destinatario-2">CNPJ Destinatário *</Label><Input id="rte-coleta-avancada-cnpj-destinatario-2" value={pickupForm.recipientTaxId} onChange={e => setPickupForm(p => ({ ...p, recipientTaxId: e.target.value }))} /></div>
             </div>
-            <div><Label>Data da Coleta *</Label><Input type="datetime-local" value={pickupForm.pickupDate} onChange={e => setPickupForm(p => ({ ...p, pickupDate: e.target.value }))} /></div>
+            <div><Label htmlFor="rte-coleta-avancada-data-da-coleta">Data da Coleta *</Label><Input id="rte-coleta-avancada-data-da-coleta" type="datetime-local" value={pickupForm.pickupDate} onChange={e => setPickupForm(p => ({ ...p, pickupDate: e.target.value }))} /></div>
             <div className="grid grid-cols-3 gap-3">
-              <div className="col-span-2"><Label>Rua *</Label><Input value={pickupForm.street} onChange={e => setPickupForm(p => ({ ...p, street: e.target.value }))} /></div>
-              <div><Label>Número</Label><Input value={pickupForm.number} onChange={e => setPickupForm(p => ({ ...p, number: e.target.value }))} /></div>
+              <div className="col-span-2"><Label htmlFor="rte-coleta-avancada-rua">Rua *</Label><Input id="rte-coleta-avancada-rua" value={pickupForm.street} onChange={e => setPickupForm(p => ({ ...p, street: e.target.value }))} /></div>
+              <div><Label htmlFor="rte-coleta-avancada-numero">Número</Label><Input id="rte-coleta-avancada-numero" value={pickupForm.number} onChange={e => setPickupForm(p => ({ ...p, number: e.target.value }))} /></div>
             </div>
             <div className="grid grid-cols-3 gap-3">
-              <div><Label>Bairro</Label><Input value={pickupForm.neighborhood} onChange={e => setPickupForm(p => ({ ...p, neighborhood: e.target.value }))} /></div>
-              <div><Label>Cidade *</Label><Input value={pickupForm.city} onChange={e => setPickupForm(p => ({ ...p, city: e.target.value }))} /></div>
-              <div><Label>UF *</Label><Input value={pickupForm.state} onChange={e => setPickupForm(p => ({ ...p, state: e.target.value }))} maxLength={2} /></div>
+              <div><Label htmlFor="rte-coleta-avancada-bairro">Bairro</Label><Input id="rte-coleta-avancada-bairro" value={pickupForm.neighborhood} onChange={e => setPickupForm(p => ({ ...p, neighborhood: e.target.value }))} /></div>
+              <div><Label htmlFor="rte-coleta-avancada-cidade">Cidade *</Label><Input id="rte-coleta-avancada-cidade" value={pickupForm.city} onChange={e => setPickupForm(p => ({ ...p, city: e.target.value }))} /></div>
+              <div><Label htmlFor="rte-coleta-avancada-uf">UF *</Label><Input id="rte-coleta-avancada-uf" value={pickupForm.state} onChange={e => setPickupForm(p => ({ ...p, state: e.target.value }))} maxLength={2} /></div>
             </div>
             <RTECepAutoFill
               label="CEP *"
@@ -227,11 +227,11 @@ export function RTEAdvancedPickup() {
               }))}
             />
             <div className="grid grid-cols-3 gap-3">
-              <div><Label>Volumes</Label><Input value={pickupForm.volumes} onChange={e => setPickupForm(p => ({ ...p, volumes: e.target.value }))} type="number" /></div>
-              <div><Label>Peso (kg)</Label><Input value={pickupForm.weight} onChange={e => setPickupForm(p => ({ ...p, weight: e.target.value }))} type="number" /></div>
-              <div><Label>Valor Mercadoria</Label><Input value={pickupForm.merchandiseValue} onChange={e => setPickupForm(p => ({ ...p, merchandiseValue: e.target.value }))} type="number" /></div>
+              <div><Label htmlFor="rte-coleta-avancada-volumes">Volumes</Label><Input id="rte-coleta-avancada-volumes" value={pickupForm.volumes} onChange={e => setPickupForm(p => ({ ...p, volumes: e.target.value }))} type="number" /></div>
+              <div><Label htmlFor="rte-coleta-avancada-peso-kg-2">Peso (kg)</Label><Input id="rte-coleta-avancada-peso-kg-2" value={pickupForm.weight} onChange={e => setPickupForm(p => ({ ...p, weight: e.target.value }))} type="number" /></div>
+              <div><Label htmlFor="rte-coleta-avancada-valor-mercadoria">Valor Mercadoria</Label><Input id="rte-coleta-avancada-valor-mercadoria" value={pickupForm.merchandiseValue} onChange={e => setPickupForm(p => ({ ...p, merchandiseValue: e.target.value }))} type="number" /></div>
             </div>
-            <div><Label>Observações</Label><Textarea value={pickupForm.observations} onChange={e => setPickupForm(p => ({ ...p, observations: e.target.value }))} /></div>
+            <div><Label htmlFor="rte-coleta-avancada-observacoes">Observações</Label><Textarea id="rte-coleta-avancada-observacoes" value={pickupForm.observations} onChange={e => setPickupForm(p => ({ ...p, observations: e.target.value }))} /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCreate(false)}>Cancelar</Button>
