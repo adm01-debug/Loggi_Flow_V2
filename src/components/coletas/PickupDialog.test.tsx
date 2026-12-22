@@ -1,5 +1,10 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi, beforeAll, beforeEach } from "vitest";
+import {
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactElement } from "react";
 import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 
@@ -21,11 +26,31 @@ const { insertMock, fromMock, toastMock, onStatusChangeMock } = vi.hoisted(
   }),
 );
 
+const FORNECEDOR_ID = "22222222-2222-4222-8222-222222222222";
+
 const dropdowns = {
   select: () => ({
     is: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }),
   }),
   update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+};
+
+const fornecedoresMock = {
+  select: () => ({
+    is: () => ({
+      limit: () =>
+        Promise.resolve({
+          data: [
+            {
+              id: FORNECEDOR_ID,
+              nome_fantasia: "Fornecedor Teste",
+              razao_social: "Fornecedor Teste SA",
+            },
+          ],
+          error: null,
+        }),
+    }),
+  }),
 };
 
 // Etapa 091: o rascunho da coleta le o usuario logado. Sem AuthProvider no
@@ -59,10 +84,32 @@ const props = () => ({
  * INJETAR_COLETA_REDE. O Manifesto_ID nao entra: na criacao ele e' somente
  * leitura e o banco numera pela sequencia oficial.
  */
-function preencher(endereco = "Rua das Coletas, 100 - Centro, Sao Paulo - SP") {
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  Element.prototype.releasePointerCapture = vi.fn();
+});
+
+// `coletaSchema` (etapa 136) exige fornecedor: escolhe pelo teclado, como o
+// operador faz, porque o Radix Select nao abre com clique no jsdom.
+async function preencher(
+  endereco = "Rua das Coletas, 100 - Centro, Sao Paulo - SP",
+) {
   fireEvent.change(screen.getByLabelText("Endereço de Origem"), {
     target: { value: endereco },
   });
+  const trigger = screen
+    .getByText("Fornecedor_Target")
+    .closest("div")!
+    .querySelector("button")!;
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  fireEvent.click(
+    await screen.findByRole("option", { name: "Fornecedor Teste" }),
+  );
+  // O Radix devolve o foco ao gatilho num timer depois de fechar a lista; sem
+  // esperar, esse timer roubava o foco do campo que o schema recusou.
+  await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
+  await waitFor(() => expect(trigger).toHaveFocus());
 }
 
 const submit = () =>
@@ -71,18 +118,19 @@ const submit = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   insertMock.mockResolvedValue({ error: null });
-  fromMock.mockImplementation((tabela: string) =>
-    tabela === "coletas"
-      ? { insert: insertMock, update: dropdowns.update }
-      : dropdowns,
-  );
+  fromMock.mockImplementation((tabela: string) => {
+    if (tabela === "coletas")
+      return { insert: insertMock, update: dropdowns.update };
+    if (tabela === "fornecedores") return fornecedoresMock;
+    return dropdowns;
+  });
 });
 
 describe("PickupDialog — criar coleta", () => {
   it("entrada valida: um insert com os campos obrigatorios e a tela e avisada", async () => {
     const p = props();
     render(<PickupDialog {...p} />);
-    preencher();
+    await preencher();
     fireEvent.click(submit());
 
     await waitFor(() => expect(insertMock).toHaveBeenCalledTimes(1));
@@ -110,11 +158,64 @@ describe("PickupDialog — criar coleta", () => {
     render(<PickupDialog {...p} />);
     expect(screen.getByLabelText("Manifesto_ID")).toHaveAttribute("readOnly");
 
-    preencher();
+    await preencher();
     fireEvent.click(submit());
 
     await waitFor(() => expect(insertMock).toHaveBeenCalledTimes(1));
     expect(p.onSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it("endereço curto: o schema recusa, marca o campo e leva o foco até ele", async () => {
+    const p = props();
+    render(<PickupDialog {...p} />);
+    await preencher("Rua A");
+    fireEvent.click(submit());
+
+    expect(
+      await screen.findByText(/Endereço deve ter no mínimo 10 caracteres/),
+    ).toBeInTheDocument();
+    const campo = screen.getByLabelText("Endereço de Origem");
+    expect(campo).toHaveAttribute("aria-invalid", "true");
+    expect(campo).toHaveAttribute(
+      "aria-describedby",
+      "erro-validacao-formulario",
+    );
+    await waitFor(() => expect(campo).toHaveFocus());
+    expect(insertMock).not.toHaveBeenCalled();
+    expect(p.onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("sem fornecedor: recusa, aponta o Select e leva o foco até ele", async () => {
+    const p = props();
+    render(<PickupDialog {...p} />);
+    fireEvent.change(screen.getByLabelText("Endereço de Origem"), {
+      target: { value: "Rua das Coletas, 100 - Centro, Sao Paulo - SP" },
+    });
+    fireEvent.click(submit());
+
+    expect(
+      await screen.findByText(/Selecione um fornecedor/),
+    ).toBeInTheDocument();
+    const gatilho = screen
+      .getByText("Fornecedor_Target")
+      .closest("div")!
+      .querySelector("button")!;
+    await waitFor(() => expect(gatilho).toHaveFocus());
+    expect(insertMock).not.toHaveBeenCalled();
+  });
+
+  it("sem fornecedor: o schema recusa com a mensagem do campo", async () => {
+    const p = props();
+    render(<PickupDialog {...p} />);
+    fireEvent.change(screen.getByLabelText("Endereço de Origem"), {
+      target: { value: "Rua das Coletas, 100 - Centro, Sao Paulo - SP" },
+    });
+    fireEvent.click(submit());
+
+    expect(
+      await screen.findByText(/Selecione um fornecedor/),
+    ).toBeInTheDocument();
+    expect(insertMock).not.toHaveBeenCalled();
   });
 
   it("campo obrigatorio ausente: rejeita antes do insert", async () => {
@@ -133,7 +234,7 @@ describe("PickupDialog — criar coleta", () => {
     });
     const p = props();
     render(<PickupDialog {...p} />);
-    preencher();
+    await preencher();
     fireEvent.click(submit());
 
     await waitFor(() =>
@@ -157,7 +258,7 @@ describe("PickupDialog — criar coleta", () => {
     );
     const p = props();
     render(<PickupDialog {...p} />);
-    preencher();
+    await preencher();
 
     fireEvent.click(submit());
     await waitFor(() =>
@@ -179,7 +280,7 @@ describe("PickupDialog — alternadores e cancelamento", () => {
     render(<PickupDialog {...p} />);
     fireEvent.click(screen.getByRole("button", { name: /Reversa/ }));
     fireEvent.click(screen.getByRole("button", { name: /Urgente/ }));
-    preencher();
+    await preencher();
     fireEvent.click(submit());
 
     await waitFor(() => expect(insertMock).toHaveBeenCalledTimes(1));
@@ -194,7 +295,7 @@ describe("PickupDialog — alternadores e cancelamento", () => {
     render(<PickupDialog {...p} />);
     fireEvent.click(screen.getByRole("button", { name: /Reversa/ }));
     fireEvent.click(screen.getByRole("button", { name: /Inbound/ }));
-    preencher();
+    await preencher();
     fireEvent.click(submit());
 
     await waitFor(() => expect(insertMock).toHaveBeenCalledTimes(1));

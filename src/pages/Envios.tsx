@@ -10,6 +10,8 @@ import {
   entregaSchema,
   validateForm,
   mensagemDeValidacao,
+  ariaDoCampoInvalido,
+  type ErroDeValidacao,
 } from "@/lib/validations";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
@@ -416,19 +418,24 @@ export default function Envios() {
   // endereco de 3 letras entrava no envio e so aparecia para o motorista. Agora
   // o envio passa por ele antes de gravar.
   const focarPrimeiraFalha = useFocoPrimeiraFalha();
-  const [erroValidacao, setErroValidacao] = useState<{
-    message: string;
-  } | null>(null);
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
+  const [camposInvalidos, setCamposInvalidos] = useState<
+    Record<string, string>
+  >({});
 
   const salvarNovoEnvio = () => {
     const conferido = validateForm(entregaSchema, semSelecaoVazia(form));
     if (!conferido.success) {
       setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      setCamposInvalidos(conferido.errors);
       const caixa = document.getElementById("form-novo-envio");
       if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("textarea")?.focus();
       return;
     }
     setErroValidacao(null);
+    setCamposInvalidos({});
     createMut.mutate(form);
   };
 
@@ -637,8 +644,9 @@ export default function Envios() {
       setSel(null);
       toast.success("Excluído!");
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "excluir o envio")),
-});
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "excluir o envio")),
+  });
 
   // Baixa em lote tambem pede quem recebeu: `camposBaixaEntrega` lanca se o
   // nome faltar, entao o lote nunca grava `entregue` sem recebedor.
@@ -1232,6 +1240,7 @@ export default function Envios() {
               <Label>Endereço *</Label>
               <Textarea
                 value={form.endereco_entrega}
+                {...ariaDoCampoInvalido(camposInvalidos, "endereco_entrega")}
                 onChange={(e) =>
                   setForm({ ...form, endereco_entrega: e.target.value })
                 }
