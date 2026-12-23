@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString } from "../_shared/validate.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { buildEventKey, claimIdempotencyKey } from "../_shared/idempotency.ts";
@@ -213,25 +213,36 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { isValid, errors } = await validateContract(
+    const errors: string[] = [];
+    let erroDeContrato: Error | undefined;
+    try {
+      const p = versaoNexus.payload as Record<string, any>;
+      if (p.event === "messages.upsert") {
+        requireString(p, "event");
+        if (!p.data) throw new Error("data is required for messages.upsert");
+      } else if (p.source === "generic_api") {
+        requireString(p, "source");
+        requireString(p, "carrier_id");
+        requireString(p, "text");
+      } else {
+        throw new Error("Unsupported event source or type");
+      }
+    } catch (err) {
+      erroDeContrato = err as Error;
+      errors.push(
+        err instanceof ValidationError
+          ? `${err.field}: ${err.message}`
+          : (err as Error).message,
+      );
+    }
+    await registrarContratoLog(
       supabaseClient,
       "nexus-webhook-receiver",
       versaoNexus.payload,
-      (p) => {
-        if (p.event === "messages.upsert") {
-          requireString(p, "event");
-          if (!p.data) throw new Error("data is required for messages.upsert");
-        } else if (p.source === "generic_api") {
-          requireString(p, "source");
-          requireString(p, "carrier_id");
-          requireString(p, "text");
-        } else {
-          throw new Error("Unsupported event source or type");
-        }
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (errors.length > 0) {
       return new Response(
         JSON.stringify({
           error: "Contract Violation",
