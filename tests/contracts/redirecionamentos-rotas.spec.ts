@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { REDIRECIONAMENTOS_ANTIGOS } from "../../src/lib/redirecionamentos";
+import { rotas } from "../../src/lib/routes";
 import { rotasComElemento } from "../../src/lib/rotasComElemento";
+
+// O mapa de enderecos descontinuados vive no campo `redirecionaPara` de src/lib/routes.ts.
+const REDIRECIONAMENTOS_ANTIGOS = rotas
+  .filter((rota) => rota.redirecionaPara)
+  .map((rota) => ({ de: rota.path, para: rota.redirecionaPara as string }));
 
 /**
  * Etapa 183 do plano de UX: o mapa de enderecos descontinuados so vale se

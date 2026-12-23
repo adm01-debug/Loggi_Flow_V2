@@ -142,7 +142,7 @@ export const rotas: RotaDoApp[] = [
   { path: "/rastrear/:trackingCode", label: "Rastrear entrega", publica: true },
   { path: "/reset-password", label: "Redefinir senha", publica: true },
 
-  // Endereços descontinuados (etapa 183) — o mapa vive em src/lib/redirecionamentos.ts
+  // Endereços descontinuados (etapa 183): `redirecionaPara` é a fonte única do mapa
   { path: "/dashboard", label: "Dashboard", redirecionaPara: "/" },
   { path: "/visao-geral", label: "Dashboard", redirecionaPara: "/" },
   { path: "/home", label: "Dashboard", redirecionaPara: "/" },

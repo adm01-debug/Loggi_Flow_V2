@@ -6,7 +6,7 @@ import {
   linhasDeFretesAvulsos,
   nfNormalizada,
   sugerirVinculo,
-} from "./fretesAvulsos";
+} from "../../../supabase/functions/_shared/rodonaves-fretes-avulsos";
 import type { FreteDoLote } from "../../../supabase/functions/_shared/rodonaves-batch";
 
 const frete = (extra: Partial<FreteDoLote> = {}): FreteDoLote => ({
