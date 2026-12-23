@@ -10,6 +10,9 @@ import {
 } from "../_shared/idempotency.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
+import { registrarRecusa } from "../_shared/contracts/registrarRecusa.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
 import { paraEntregaStatus } from "../_shared/carrierStatusCanonico.ts";
 import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
@@ -298,6 +301,30 @@ export const handler = async (req: Request): Promise<Response> => {
       "Carrier Webhook received:",
       redact(payload) as Record<string, unknown>,
     );
+
+    // Etapas 116-119: a versao negociada define o formato que o handler processa.
+    // v1 (o que as transportadoras mandam hoje) passa pelo adaptador e sai daqui
+    // como v2; v9 e recusada; versao aposentada responde 410 com `Link`.
+    const normalizado = resolverVersao(req, "carrier", payload);
+    if (!normalizado.negociacao.aceita) {
+      return new Response(
+        JSON.stringify({
+          error: normalizado.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: normalizado.versao,
+        }),
+        {
+          status: normalizado.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...normalizado.negociacao.headers,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    }
+    payload = normalizado.payload;
 
     // Contract Validation
     const { isValid, errors } = await validateContract(
