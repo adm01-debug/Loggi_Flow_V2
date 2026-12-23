@@ -86,7 +86,7 @@ export interface Normalizacao {
 export const NORMALIZACOES: Readonly<Record<string, Normalizacao>> = {
   carrier: {
     camposDeData: ["occurred_at", "occurredAt", "updated_at", "created_at", "timestamp"],
-    campoDoId: ["event_id", "eventId", "id"],
+    campoDoId: ["event_id", "eventId", "eventId", "eventId", "id"],
     tipoPadrao: "carrier.status_updated",
   },
   rodonaves: {
@@ -101,7 +101,7 @@ export const NORMALIZACOES: Readonly<Record<string, Normalizacao>> = {
   },
   nexus: {
     camposDeData: ["occurred_at", "occurredAt", "created_at", "timestamp"],
-    campoDoId: ["event_id", "eventId", "id"],
+    campoDoId: ["event_id", "eventId", "eventId", "id"],
     tipoPadrao: "nexus.event",
   },
 };

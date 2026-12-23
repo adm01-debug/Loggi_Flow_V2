@@ -9,7 +9,11 @@
 import type { NomeContrato, VersaoContrato } from "./registry.ts";
 import { registroDe, versaoDepreciada } from "./registry.ts";
 import { paraV2 } from "./webhookV2.ts";
-import { negociarVersao, type NegociacaoDeVersao } from "./version.ts";
+import {
+  negociarVersao,
+  type NegociacaoDeVersao,
+  type VersaoDepreciada,
+} from "./version.ts";
 
 export interface ResultadoDaVersao<T> {
   versao: string;
@@ -38,10 +42,12 @@ export function resolverVersao<T>(
   corpo: Record<string, unknown>,
 ): ResultadoDaVersao<T> {
   const registro = registroDe(parceiro);
-  const negociacao = negociarVersao(req, registro.versoes, {
-    v1: versaoDepreciada(parceiro, "v1"),
-    v2: versaoDepreciada(parceiro, "v2"),
-  });
+  const depreciadas: Record<string, VersaoDepreciada> = {};
+  for (const versao of ["v1", "v2"] as const) {
+    const dados = versaoDepreciada(parceiro, versao);
+    if (dados) depreciadas[versao] = dados;
+  }
+  const negociacao = negociarVersao(req, registro.versoes, depreciadas);
 
   if (!negociacao.aceita) {
     return {
