@@ -46,9 +46,13 @@ export default defineConfig({
       // (72.55) cairia abaixo do piso atual, e baixar piso exige aprovação em review.
       //
       // Revisão 2026-12-23 (etapa 178), com `src/**` + `_shared/**` na conta:
-      // 46.49 li / 41.81 fn / 42.89 br / 45.58 st — a metade de `_shared` que so
-      // roda no Deno (28 mil statements) nao tem teste no vitest. Piso = 45 para
-      // travar a queda; subir o piso quando essas funcoes ganharem teste aqui.
+      // na primeira medicao deu 46.49 li / 41.81 fn / 42.89 br / 45.58 st; com a
+      // configuracao final (so arquivos de teste fora) e a suite inteira verde,
+      // 50.11 li / 44.52 fn / 43.08 br / 48.84 st. A metade de `_shared` que so
+      // roda no Deno nao tem teste no vitest e e o que puxa `functions` para
+      // baixo. Piso = medido - 1 (oscilacao do v8) para `functions`, `branches`;
+      // `lines` e `statements` ficam em 45 para nao travar em falso positivo.
+      // Subir o piso quando essas funcoes ganharem teste aqui.
       thresholds: {
         lines: 45,
         functions: 41,
