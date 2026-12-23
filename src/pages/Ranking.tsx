@@ -261,7 +261,7 @@ export default function Ranking() {
           >
             <stat.icon className="w-5 h-5 text-primary mx-auto mb-2" />
             <p className="text-xl sm:text-2xl font-bold">{stat.value}</p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground">
+            <p className="text-xs sm:text-xs text-muted-foreground">
               {stat.label}
             </p>
           </m.div>
@@ -457,7 +457,7 @@ export default function Ranking() {
                   {rankUser.rank_display && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-black uppercase tracking-tighter border-none"
+                      className="text-xs font-black uppercase tracking-tighter border-none"
                       style={{
                         backgroundColor: `${rankUser.rank_display.color}15`,
                         color: rankUser.rank_display.color,

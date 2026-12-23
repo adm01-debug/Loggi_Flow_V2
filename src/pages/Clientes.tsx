@@ -601,11 +601,11 @@ export default function Clientes() {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                     <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                    <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                       Customer_Nexus_Central
                     </span>
                   </div>
-                  <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                     CRM LOGÍSTICO • ZAPP WEB
                   </span>
                 </div>
@@ -631,7 +631,7 @@ export default function Clientes() {
               variant="outline"
               size="lg"
               onClick={() => setDlgImport(true)}
-              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all"
+              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all"
             >
               <Upload className="w-4 h-4 text-primary" /> Importar
             </Button>
@@ -641,7 +641,7 @@ export default function Clientes() {
                 setForm(emptyForm);
                 setDlgCreate("novo");
               }}
-              className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
+              className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
             >
               <Plus className="w-5 h-5" /> Novo Cliente
             </Button>

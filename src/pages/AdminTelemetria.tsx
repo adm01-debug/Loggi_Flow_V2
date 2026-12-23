@@ -21,6 +21,8 @@ import { NavegacaoIndicadores } from "@/features/telemetria/NavegacaoIndicadores
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL, QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 type SeverityFilter = "all" | "slow" | "very_slow" | "error";
 type TimeFilter = "1h" | "6h" | "24h" | "7d" | "custom";
@@ -61,7 +63,7 @@ export default function AdminTelemetriaPage() {
     isRefetching,
   } = useQuery<TelemetryRow[]>({
     queryKey: [
-      "query-telemetry",
+      CHAVES_CONSULTA.TELEMETRIA_CONSULTAS,
       severityFilter,
       timeFilter,
       customDateFrom?.toISOString(),
@@ -82,9 +84,9 @@ export default function AdminTelemetriaPage() {
       if (error) throw error;
       return (data as unknown as TelemetryRow[]) || [];
     },
-    refetchInterval: 30000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.NOTIFICATIONS,
     refetchIntervalInBackground: false,
-    staleTime: 10000,
+    staleTime: QUERY_STALE_TIME.REALTIME,
   });
 
   const handleCleanup = () => {

@@ -42,7 +42,7 @@ export function DespachoConcluido({
       <CardContent className="space-y-6">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           <div className="rounded-lg border border-border/50 p-3">
-            <p className="text-[10px] uppercase font-bold text-muted-foreground">
+            <p className="text-xs uppercase font-bold text-muted-foreground">
               Valor registrado
             </p>
             <p className="text-lg font-bold text-primary">
@@ -50,13 +50,13 @@ export function DespachoConcluido({
             </p>
           </div>
           <div className="rounded-lg border border-border/50 p-3">
-            <p className="text-[10px] uppercase font-bold text-muted-foreground">
+            <p className="text-xs uppercase font-bold text-muted-foreground">
               Prazo
             </p>
             <p className="text-lg font-bold">{dados.prazoDias ?? "-"} dias</p>
           </div>
           <div className="rounded-lg border border-border/50 p-3">
-            <p className="text-[10px] uppercase font-bold text-muted-foreground">
+            <p className="text-xs uppercase font-bold text-muted-foreground">
               Entrega
             </p>
             <p className="text-sm font-bold truncate">{dados.entregaNumero}</p>

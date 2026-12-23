@@ -54,7 +54,7 @@ export function LoadHeatmapCard() {
                 <div className="grid gap-0.5" style={{ gridTemplateColumns: "40px repeat(24, minmax(20px, 1fr))" }}>
                   <div />
                   {HOURS.map((h) => (
-                    <div key={h} className="text-[10px] text-center text-muted-foreground">
+                    <div key={h} className="text-xs text-center text-muted-foreground">
                       {h % 3 === 0 ? h : ""}
                     </div>
                   ))}

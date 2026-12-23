@@ -16,9 +16,7 @@ const { invokeMock, logTelemetryMock, toastMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { functions: { invoke: invokeMock } },
-}));
+vi.mock("@/lib/edgeClient", () => ({ invokeEdge: invokeMock }));
 
 vi.mock("sonner", () => ({ toast: toastMock }));
 
@@ -40,30 +38,27 @@ vi.mock("@/hooks/security/useFeatureFlags", () => ({
 import { useDelayPrediction } from "./useDelayPrediction";
 
 const RESPOSTA_OK = {
-  data: {
-    predictions: [
-      {
-        id: "e1",
-        numero: "001",
-        tipo: "entrega",
-        risco: "critico",
-        probabilidade_atraso: 90,
-        motivos: [],
-        recomendacoes: [],
-        horas_estimadas_atraso: 4,
-      },
-    ],
-    summary: {
-      total_analisados: 1,
-      criticos: 1,
-      altos: 1,
-      medios: 0,
-      baixos: 0,
-      taxa_atraso_historica: 10,
+  predictions: [
+    {
+      id: "e1",
+      numero: "001",
+      tipo: "entrega",
+      risco: "critico",
+      probabilidade_atraso: 90,
+      motivos: [],
+      recomendacoes: [],
+      horas_estimadas_atraso: 4,
     },
-    analyzed_at: "2026-12-06T10:00:00Z",
+  ],
+  summary: {
+    total_analisados: 1,
+    criticos: 1,
+    altos: 1,
+    medios: 0,
+    baixos: 0,
+    taxa_atraso_historica: 10,
   },
-  error: null,
+  analyzed_at: "2026-12-06T10:00:00Z",
 };
 
 describe("useDelayPrediction — flag ai_predictions_enabled", () => {
@@ -125,10 +120,7 @@ describe("useDelayPrediction — flag ai_predictions_enabled", () => {
   });
 
   it("erro da edge function vira mensagem, não exceção", async () => {
-    invokeMock.mockResolvedValue({
-      data: null,
-      error: new Error("Limite de requisições"),
-    });
+    invokeMock.mockRejectedValue(new Error("Limite de requisições"));
     const { result } = renderHook(() => useDelayPrediction());
     await act(async () => {
       await expect(result.current.analyzeDelays(true)).resolves.toBeNull();
@@ -140,7 +132,7 @@ describe("useDelayPrediction — flag ai_predictions_enabled", () => {
   });
 
   it("circuito aberto da IA é reportado ao usuário", async () => {
-    invokeMock.mockResolvedValue({ data: { circuitOpen: true }, error: null });
+    invokeMock.mockResolvedValue({ circuitOpen: true });
     const { result } = renderHook(() => useDelayPrediction());
     await act(async () => {
       await result.current.analyzeDelays(true);

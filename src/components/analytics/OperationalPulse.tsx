@@ -11,6 +11,8 @@ import {
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 interface PulseEvent {
   id: string;
@@ -77,7 +79,7 @@ export function OperationalPulse() {
   const [agora, setAgora] = useState(() => new Date());
 
   const { data: recentDeliveries } = useQuery({
-    queryKey: ["pulse-deliveries"],
+    queryKey: [CHAVES_CONSULTA.PULSO_ENTREGAS],
     queryFn: async () => {
       const { data } = await supabase
         .from("entregas")
@@ -87,12 +89,12 @@ export function OperationalPulse() {
         .limit(5);
       return data || [];
     },
-    refetchInterval: 30000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.DYNAMIC,
     refetchIntervalInBackground: false,
   });
 
   const { data: recentOccurrences } = useQuery({
-    queryKey: ["pulse-occurrences"],
+    queryKey: [CHAVES_CONSULTA.PULSO_OCORRENCIAS],
     queryFn: async () => {
       const { data } = await supabase
         .from("ocorrencias")
@@ -101,7 +103,7 @@ export function OperationalPulse() {
         .limit(3);
       return data || [];
     },
-    refetchInterval: 30000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.DYNAMIC,
     refetchIntervalInBackground: false,
   });
 
@@ -145,7 +147,7 @@ export function OperationalPulse() {
           <Activity className="w-4 h-4 animate-pulse" />
           Pulse Operacional_LIVE
         </h3>
-        <RefreshCw className="w-3 h-3 text-white/20 animate-spin-slow" />
+        <RefreshCw className="w-3 h-3 text-muted-foreground animate-spin-slow" />
       </div>
 
       <div className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
@@ -164,10 +166,10 @@ export function OperationalPulse() {
               {getIcon(event.type)}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[11px] font-bold text-white/80 line-clamp-1 group-hover:text-white transition-colors">
+              <p className="text-xs font-bold text-white/80 line-clamp-1 group-hover:text-white transition-colors">
                 {event.title}
               </p>
-              <p className="text-[9px] font-black uppercase tracking-widest text-white/30 mt-0.5">
+              <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mt-0.5">
                 {format(event.timestamp, "HH:mm:ss", { locale: ptBR })} •{" "}
                 {event.type}
               </p>
@@ -178,7 +180,7 @@ export function OperationalPulse() {
         {events.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full py-12 opacity-20">
             <Activity className="w-12 h-12 mb-4" />
-            <p className="text-[10px] font-black uppercase tracking-widest">
+            <p className="text-xs font-black uppercase tracking-widest">
               Aguardando Dados...
             </p>
           </div>
@@ -189,11 +191,11 @@ export function OperationalPulse() {
         <div className="flex items-center justify-between">
           <div className="flex gap-1">
             <div className="w-1 h-1 rounded-full bg-success animate-ping" />
-            <span className="text-[8px] font-black uppercase tracking-widest text-white/40">
+            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
               Sistemas_OK
             </span>
           </div>
-          <span className="text-[8px] font-black uppercase tracking-widest text-primary/60">
+          <span className="text-xs font-black uppercase tracking-widest text-primary/60">
             v4.0.Nexus
           </span>
         </div>

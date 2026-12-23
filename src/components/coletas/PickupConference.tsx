@@ -223,7 +223,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                 <p className="font-black text-xl italic tracking-tighter uppercase text-primary">
                   Ler etiquetas (QR)
                 </p>
-                <p className="text-xs text-white/40 font-medium max-w-[250px] mt-1 uppercase tracking-widest">
+                <p className="text-xs text-muted-foreground font-medium max-w-[250px] mt-1 uppercase tracking-widest">
                   {etiquetasLidas.length > 0
                     ? `${etiquetasLidas.length} etiqueta(s) lida(s) — toque para continuar lendo`
                     : "Aponte a câmera para o QR de cada volume, sem sair da conferência"}
@@ -233,7 +233,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
 
             {etiquetasLidas.length > 0 && (
               <Button
-                className="h-14 font-black uppercase tracking-widest text-[10px] gap-2"
+                className="h-14 font-black uppercase tracking-widest text-xs gap-2"
                 onClick={() => { playAction(); setStep("blind_entry"); }}
               >
                 <Package className="w-4 h-4" />
@@ -242,14 +242,14 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             )}
             <Button
               variant="ghost"
-              className="h-12 font-black uppercase tracking-widest text-[10px] text-white/30 hover:text-white"
+              className="h-12 font-black uppercase tracking-widest text-xs text-muted-foreground hover:text-white"
               onClick={() => setStep("blind_entry")}
             >
               Pular para Entrada Manual Blindada
             </Button>
             <Button
               variant="ghost"
-              className="h-11 font-black uppercase tracking-widest text-[10px] text-white/20 hover:text-white/60"
+              className="h-11 font-black uppercase tracking-widest text-xs text-muted-foreground hover:text-white/60"
               onClick={onScanUnavailable}
             >
               Câmera indisponível? Seguir sem scanner
@@ -272,14 +272,14 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
 
               <div className="flex items-center gap-2 mb-6">
                 <div className="w-2 h-2 rounded-full bg-success animate-ping" />
-                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-success">
+                <span className="text-xs font-black uppercase tracking-[0.4em] text-success">
                   MODO_CONFERÊNCIA_CEGA
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <Label htmlFor="conferencia-volumes" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                  <Label htmlFor="conferencia-volumes" className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground">
                     Volumes Contados
                   </Label>
                   <div className="relative group">
@@ -299,7 +299,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                   </div>
                 </div>
                 <div className="space-y-3">
-                  <Label htmlFor="conferencia-peso" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                  <Label htmlFor="conferencia-peso" className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground">
                     Peso Aferido (KG)
                   </Label>
                   <div className="relative group">
@@ -322,7 +322,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
               </div>
 
               <div className="space-y-3 mt-6">
-                <Label htmlFor="conferencia-nf-fornecedor" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                <Label htmlFor="conferencia-nf-fornecedor" className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground">
                   NF do Fornecedor (opcional)
                 </Label>
                 <div className="relative group">
@@ -355,7 +355,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                     <AlertTitle className="font-black text-lg italic tracking-tighter uppercase text-destructive">
                       Falha de Protocolo_GRID
                     </AlertTitle>
-                    <AlertDescription className="text-[9px] font-bold uppercase tracking-widest text-destructive/70">
+                    <AlertDescription className="text-xs font-bold uppercase tracking-widest text-destructive/70">
                       {divergencia.volumes && (
                         <p>• Discrepância na contagem de volumes.</p>
                       )}
@@ -371,13 +371,13 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] border-2"
+                className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-xs border-2"
                 onClick={() => setStep("scan")}
               >
                 Voltar ao Scan
               </Button>
               <Button
-                className="flex-[2] h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] bg-success text-white hover:scale-[1.02] transition-all shadow-xl shadow-success/20 group"
+                className="flex-[2] h-14 rounded-2xl font-black uppercase tracking-widest text-xs bg-success text-white hover:scale-[1.02] transition-all shadow-xl shadow-success/20 group"
                 onClick={handleFinish}
                 disabled={loading}
               >

@@ -20,9 +20,9 @@ import {
   Play,
   Loader2,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency, parseLocaleNumber } from "@/lib/formatters";
 import { toast } from "sonner";
+import { invokeEdge } from "@/lib/edgeClient";
 
 export type NormalizationConfig = {
   price_pattern?: string;
@@ -91,17 +91,13 @@ export function NormalizationMapping({
 
       // If missing data and AI enabled, call the edge function
       if ((!price || !days) && config.fallback_strategy !== "regex") {
-        const { data, error } = await supabase.functions.invoke(
+        const data = await invokeEdge(
           "normalize-freight-response",
           {
-            body: {
-              text: testText,
-              transportadora_id: carrierId === "new" ? undefined : carrierId,
-            },
+            text: testText,
+            transportadora_id: carrierId === "new" ? undefined : carrierId,
           },
         );
-
-        if (error) throw error;
         price = data.price;
         days = data.days;
       }
@@ -143,7 +139,7 @@ export function NormalizationMapping({
                 setConfig({ ...config, price_pattern: e.target.value })
               }
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Expressão regular para identificar o preço na resposta.
             </p>
           </div>
@@ -160,7 +156,7 @@ export function NormalizationMapping({
                 setConfig({ ...config, term_pattern: e.target.value })
               }
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Expressão regular para identificar o prazo (em dias).
             </p>
           </div>
@@ -199,7 +195,7 @@ export function NormalizationMapping({
                 }
                 className="h-24 text-sm"
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 A IA usará estas instruções para normalizar respostas complexas
                 de WhatsApp ou E-mail.
               </p>
@@ -237,7 +233,7 @@ export function NormalizationMapping({
           {testResult && (
             <div className="p-3 bg-muted/50 rounded-lg flex justify-around animate-in zoom-in-95">
               <div className="text-center">
-                <p className="text-[10px] uppercase text-muted-foreground font-bold">
+                <p className="text-xs uppercase text-muted-foreground font-bold">
                   Valor
                 </p>
                 <p className="text-lg font-black text-primary">
@@ -247,7 +243,7 @@ export function NormalizationMapping({
                 </p>
               </div>
               <div className="text-center">
-                <p className="text-[10px] uppercase text-muted-foreground font-bold">
+                <p className="text-xs uppercase text-muted-foreground font-bold">
                   Prazo
                 </p>
                 <p className="text-lg font-black text-primary">

@@ -159,7 +159,7 @@ export function RTESLOReportPanel({
                   render: (row) => (
                     <Badge
                       variant="outline"
-                      className={cn("text-[10px]", STATUS_TONE[row.status])}
+                      className={cn("text-xs", STATUS_TONE[row.status])}
                     >
                       {STATUS_LABEL[row.status]}
                     </Badge>

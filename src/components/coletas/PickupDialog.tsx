@@ -375,7 +375,7 @@ export function PickupDialog({
                 variant={!isReverse ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setIsReverse(false)}
-                className="h-8 px-4 rounded-full text-[9px] font-black uppercase tracking-widest"
+                className="h-8 px-4 rounded-full text-xs font-black uppercase tracking-widest"
               >
                 Inbound
               </Button>
@@ -384,7 +384,7 @@ export function PickupDialog({
                 variant={isReverse ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setIsReverse(true)}
-                className="h-8 px-4 rounded-full text-[9px] font-black uppercase tracking-widest gap-2"
+                className="h-8 px-4 rounded-full text-xs font-black uppercase tracking-widest gap-2"
               >
                 <HistoryIcon className="w-3 h-3" /> Reversa
               </Button>
@@ -394,7 +394,7 @@ export function PickupDialog({
                 size="sm"
                 onClick={() => setIsUrgent(!isUrgent)}
                 className={cn(
-                  "h-8 px-4 rounded-full text-[9px] font-black uppercase tracking-widest gap-2",
+                  "h-8 px-4 rounded-full text-xs font-black uppercase tracking-widest gap-2",
                   isUrgent &&
                     "bg-orange-500 text-white hover:bg-orange-600 border-none",
                 )}
@@ -427,7 +427,7 @@ export function PickupDialog({
             <div className="space-y-3">
               <Label
                 htmlFor="numero_coleta"
-                className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
               >
                 Manifesto_ID
               </Label>
@@ -444,7 +444,7 @@ export function PickupDialog({
                   className="h-14 pl-12 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-sm focus:border-primary/50 transition-all"
                 />
                 {!pickup?.id && (
-                  <p className="text-[10px] text-white/40 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Gerado pelo banco na criação, pela sequência oficial de
                     coletas.
                   </p>
@@ -454,7 +454,7 @@ export function PickupDialog({
             <div className="space-y-3">
               <Label
                 htmlFor="status"
-                className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
               >
                 Status Inicial
               </Label>
@@ -464,7 +464,7 @@ export function PickupDialog({
               >
                 <SelectTrigger
                   id="status"
-                  className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]"
+                  className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-xs"
                 >
                   <SelectValue placeholder="Selecione o status" />
                 </SelectTrigger>
@@ -482,7 +482,7 @@ export function PickupDialog({
           <div className="space-y-3">
             <Label
               htmlFor="coleta-fornecedor"
-              className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+              className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
             >
               Fornecedor_Target
             </Label>
@@ -512,7 +512,7 @@ export function PickupDialog({
           <div className="space-y-3">
             <Label
               htmlFor="endereco_coleta"
-              className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+              className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
             >
               Endereço de Origem
             </Label>
@@ -532,7 +532,7 @@ export function PickupDialog({
             <div className="space-y-3">
               <Label
                 htmlFor="coleta-tipo"
-                className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
               >
                 Protocolo de Transporte
               </Label>
@@ -544,7 +544,7 @@ export function PickupDialog({
               >
                 <SelectTrigger
                   id="coleta-tipo"
-                  className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]"
+                  className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-xs"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -562,7 +562,7 @@ export function PickupDialog({
               <div className="space-y-3">
                 <Label
                   htmlFor="coleta-transportadora"
-                  className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                  className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
                 >
                   Transportadora_Node
                 </Label>
@@ -572,7 +572,7 @@ export function PickupDialog({
                 >
                   <SelectTrigger
                     id="coleta-transportadora"
-                    className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-[10px]"
+                    className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-xs"
                   >
                     <SelectValue placeholder="Selecione a transportadora" />
                   </SelectTrigger>
@@ -592,7 +592,7 @@ export function PickupDialog({
             <div className="space-y-3">
               <Label
                 htmlFor="data_prevista_coleta"
-                className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
               >
                 Data_SLA
               </Label>
@@ -602,14 +602,14 @@ export function PickupDialog({
                   id="data_prevista_coleta"
                   type="date"
                   {...register("data_prevista_coleta")}
-                  className="h-14 pl-12 rounded-2xl bg-black/40 border-white/10 text-white font-black uppercase text-[11px]"
+                  className="h-14 pl-12 rounded-2xl bg-black/40 border-white/10 text-white font-black uppercase text-xs"
                 />
               </div>
             </div>
             <div className="space-y-3">
               <Label
                 htmlFor="qtd_volumes"
-                className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
               >
                 Volumes
               </Label>
@@ -626,7 +626,7 @@ export function PickupDialog({
             <div className="space-y-3">
               <Label
                 htmlFor="peso_estimado_kg"
-                className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
               >
                 Peso Est. (KG)
               </Label>
@@ -646,7 +646,7 @@ export function PickupDialog({
           <div className="space-y-3">
             <Label
               htmlFor="observacoes"
-              className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+              className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
             >
               Logs_Node Observações
             </Label>
@@ -663,14 +663,14 @@ export function PickupDialog({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="h-14 px-8 rounded-2xl font-black uppercase tracking-widest text-[10px] border-2"
+              className="h-14 px-8 rounded-2xl font-black uppercase tracking-widest text-xs border-2"
             >
               CANCELAR_LOG
             </Button>
             <Button
               type="submit"
               disabled={loading}
-              className="h-14 px-12 rounded-2xl font-black uppercase tracking-widest text-[10px] bg-primary text-white shadow-2xl shadow-primary/20 hover:scale-[1.02] transition-all group"
+              className="h-14 px-12 rounded-2xl font-black uppercase tracking-widest text-xs bg-primary text-white shadow-2xl shadow-primary/20 hover:scale-[1.02] transition-all group"
             >
               {loading ? (
                 <Loader2 className="w-5 h-5 mr-3 animate-spin" />

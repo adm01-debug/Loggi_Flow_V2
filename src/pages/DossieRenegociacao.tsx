@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,10 +23,13 @@ const brl = (v: number | null) => (v === null ? "—" : formatCurrency(v));
 const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
 
 export default function DossieRenegociacao() {
-  const [dateRange, setDateRange] = usePeriodoNaUrl({
+  // Etapa 024: literal recriado a cada render mudava a identidade do padrao e,
+  // por tabela, a chave da consulta — periodo memoizado uma vez por montagem.
+  const [defaultRange] = useState(() => ({
     from: subDays(new Date(), 90),
     to: new Date(),
-  });
+  }));
+  const [dateRange, setDateRange] = usePeriodoNaUrl(defaultRange);
   const startDate = dateRange?.from || subDays(new Date(), 90);
   const endDate = dateRange?.to || new Date();
 

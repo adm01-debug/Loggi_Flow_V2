@@ -197,11 +197,11 @@ export default function CotacaoFrete() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Quotation_Engine_Elite
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   MULTICARRIER • SMART COMPARISON
                 </span>
               </div>
@@ -374,7 +374,7 @@ export default function CotacaoFrete() {
                       </span>
                     </div>
                     {quotationStats.economia > 0 && (
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Economia de {formatCurrency(quotationStats.economia)}{" "}
                         comparado à média das transportadoras consultadas.
                       </p>

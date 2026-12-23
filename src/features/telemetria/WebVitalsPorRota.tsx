@@ -155,7 +155,7 @@ function LinhasDaTabela({ resumo }: { resumo: ResumoRota[] }) {
           render: (item: { linha: ResumoRota }) => (
             <span className="flex items-center gap-1.5">
               <Celula metric={metric} valor={item.linha.p75[metric]} />
-              <Badge variant={VARIANTE[item.linha.classificacao[metric]]} className="text-[10px]">
+              <Badge variant={VARIANTE[item.linha.classificacao[metric]]} className="text-xs">
                 {TEXTO[item.linha.classificacao[metric]]}
               </Badge>
             </span>
@@ -247,7 +247,7 @@ export function WebVitalsPorRota() {
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="text-sm font-medium">Nesta sessao</h4>
             {pioresAoVivo > 0 && (
-              <Badge variant="destructive" className="text-[10px]">
+              <Badge variant="destructive" className="text-xs">
                 {pioresAoVivo} rota(s) acima do bom
               </Badge>
             )}
@@ -266,7 +266,7 @@ export function WebVitalsPorRota() {
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="text-sm font-medium">Historico do banco</h4>
             {pioresHistorico > 0 && (
-              <Badge variant="destructive" className="text-[10px]">
+              <Badge variant="destructive" className="text-xs">
                 {pioresHistorico} rota(s) acima do bom
               </Badge>
             )}

@@ -309,7 +309,7 @@ const QualityGate = () => {
                             <Badge
                               key={r.rule}
                               variant="outline"
-                              className="text-[10px] font-mono"
+                              className="text-xs font-mono"
                             >
                               {r.rule} · {r.warnings + r.errors}
                             </Badge>

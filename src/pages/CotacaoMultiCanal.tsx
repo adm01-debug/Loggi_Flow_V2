@@ -73,11 +73,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
 import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
 import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
-import { supabase } from "@/integrations/supabase/client";
 import {
   dispararWebhooksFrete,
   EVENTO_COTACAO_SOLICITADA,
 } from "@/lib/webhooksFrete";
+import { invokeEdge } from "@/lib/edgeClient";
 import {
   FATOR_CUBAGEM_POR_MODAL,
   montarPayloadCotacao,
@@ -564,18 +564,15 @@ export default function CotacaoMultiCanal() {
       throw new Error(`Braspress: ${montado.erros.join("; ")}`);
     }
 
-    const { data, error } = await supabase.functions.invoke("carrier-gateway", {
-      body: {
-        carrier: "braspress",
-        operation: "quote",
-        payload: montado.payload,
-      },
-    });
-    if (error) {
+    const data = await invokeEdge("carrier-gateway", {
+      carrier: "braspress",
+      operation: "quote",
+      payload: montado.payload,
+    }).catch((error: Error) => {
       throw new Error(
         `Gateway de transportadoras recusou a cotação Braspress: ${error.message}`,
       );
-    }
+    });
     const envelope = data as { ok?: boolean; error?: { message?: string } };
     if (!envelope?.ok) {
       throw new Error(
@@ -1400,17 +1397,17 @@ export default function CotacaoMultiCanal() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Nexus_Blast_Enabled
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   SMART COTAÇÃO • MULTI-CHANNEL
                 </span>
               </div>
             </div>
           </h1>
-          <p className="max-w-md text-[11px] font-bold uppercase tracking-[0.2em] text-white/30">
+          <p className="max-w-md text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
             Disparar e responder cotações — o histórico e a comparação ficam no
             Dashboard de Cotações
           </p>
@@ -1420,7 +1417,7 @@ export default function CotacaoMultiCanal() {
             variant="outline"
             size="lg"
             onClick={() => setCoverageDialog(true)}
-            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all group"
+            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all group"
           >
             <Map className="w-4 h-4 text-primary" />
             Ver Malha
@@ -1428,7 +1425,7 @@ export default function CotacaoMultiCanal() {
           <Button
             size="lg"
             onClick={() => (window.location.href = "/dashboard-cotacoes")}
-            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
+            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
           >
             <TrendingDown className="w-4 h-4" />
             Acompanhar cotações
@@ -1460,19 +1457,19 @@ export default function CotacaoMultiCanal() {
           <div className="flex gap-2 mt-1">
             <Badge
               variant="ghost"
-              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+              className="text-xs px-1 py-0 h-4 bg-primary/10"
             >
               Preço: {Math.round(weights.price * 100)}%
             </Badge>
             <Badge
               variant="ghost"
-              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+              className="text-xs px-1 py-0 h-4 bg-primary/10"
             >
               Prazo: {Math.round(weights.time * 100)}%
             </Badge>
             <Badge
               variant="ghost"
-              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+              className="text-xs px-1 py-0 h-4 bg-primary/10"
             >
               Perf: {Math.round(weights.perf * 100)}%
             </Badge>

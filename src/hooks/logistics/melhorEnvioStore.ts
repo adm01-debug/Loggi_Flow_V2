@@ -7,8 +7,8 @@
  * `useSyncExternalStore`, e o resultado persiste em `sessionStorage` para não
  * refazer o teste a cada navegação.
  */
-import { supabase } from "@/integrations/supabase/client";
 import { assertCircuitoFechado } from "@/lib/circuitoAberto";
+import { invokeEdge } from "@/lib/edgeClient";
 
 const CHAVE_SESSAO = "me-available";
 
@@ -67,10 +67,7 @@ export function getSnapshot() {
  * servidor (etapa 008), nunca do corpo da request.
  */
 export async function meApi(action: string, params: Record<string, unknown>) {
-  const { data, error } = await supabase.functions.invoke("melhor-envio-api", {
-    body: { action, params },
-  });
-  if (error) throw new Error(error.message);
+  const data = await invokeEdge("melhor-envio-api", { action, params });
   assertCircuitoFechado(data, "Melhor Envio");
   if (data?.error) {
     if (
