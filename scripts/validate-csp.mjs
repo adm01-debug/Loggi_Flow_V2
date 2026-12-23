@@ -149,6 +149,19 @@ for (const [directive, forbidden] of Object.entries(PROIBIDO)) {
   }
 }
 
+// Etapa 172: hosts que saíram da política e não podem voltar. `api.ipify.org`
+// era o IP do navegador vindo de terceiro (etapa 146) e agora sai da edge
+// `get-client-ip`; `*.lovable.app`/`*.lovableproject.com` só serviam ao preview
+// do editor, nunca ao app publicado.
+const HOSTS_PROIBIDOS = ['api.ipify.org', '*.lovable.app', '*.lovableproject.com'];
+for (const [directive, values] of directives) {
+  for (const token of values) {
+    if (HOSTS_PROIBIDOS.some((h) => tokenMatches(token, h))) {
+      errors.push(`  • ${directive} não pode ter "${token}": host fora do escopo do app (etapa 172)`);
+    }
+  }
+}
+
 if (errors.length) {
   console.error('❌ Validação de CSP falhou:\n' + errors.join('\n'));
   process.exit(1);
