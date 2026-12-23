@@ -11,6 +11,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,6 +48,7 @@ import {
   Target,
   Clock,
   AlertTriangle,
+  Loader2,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -147,7 +149,12 @@ export default function FreightConfig() {
   // vista. Ficha: docs/pendencias/04-01-configuracoes-frete-estatico.md
 
   // 1. Selection Rules
-  const { data: rules = [], refetch: refetchRules } = useQuery({
+  const {
+    data: rules = [],
+    refetch: refetchRules,
+    isLoading: rulesCarregando,
+    error: rulesErro,
+  } = useQuery({
     queryKey: ["freight-selection-rules"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -797,7 +804,24 @@ export default function FreightConfig() {
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {rules.length === 0 && !editingRule && (
+                {rulesCarregando && (
+                  <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Carregando regras…
+                  </div>
+                )}
+
+                {!rulesCarregando && rulesErro && (
+                  <ErrorState
+                    error={rulesErro}
+                    title="Não foi possível carregar as regras de seleção"
+                    size="sm"
+                    onRetry={() => refetchRules()}
+                    retryLabel="Tentar de novo"
+                  />
+                )}
+
+                {!rulesCarregando && !rulesErro && rules.length === 0 && !editingRule && (
                   <p className="text-center py-8 text-muted-foreground italic">
                     Nenhuma regra personalizada. Usando padrões do sistema.
                   </p>

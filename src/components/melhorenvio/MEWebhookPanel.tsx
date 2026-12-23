@@ -5,20 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Webhook, Plus, Trash2, CheckCircle, XCircle } from "lucide-react";
-import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+import { Webhook, Plus, Trash2, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
-
-interface WebhookConfig {
-  id: string;
-  url: string;
-  events: string[];
-  active: boolean;
-  createdAt: string;
-  lastTriggered?: string;
-}
+import { ErrorState } from "@/components/common/ErrorState";
+import { useClientWebhooks } from "@/hooks/integrations/useClientWebhooks";
 
 const AVAILABLE_EVENTS = [
   { value: "shipment.created", label: "Envio criado" },
@@ -30,10 +22,18 @@ const AVAILABLE_EVENTS = [
 ];
 
 export function MEWebhookPanel() {
-  const [webhooks, setWebhooks] = useLocalStorage<WebhookConfig[]>(
-    "me-webhooks",
-    [],
-  );
+  // Antes o painel gravava em localStorage: o webhook "configurado" nunca
+  // chegava ao servidor e nada era entregue. Agora usa client_webhooks.
+  const {
+    webhooks,
+    isLoading,
+    isErrorWebhooks,
+    erroWebhooks,
+    refetchWebhooks,
+    createWebhook,
+    toggleWebhook,
+    deleteWebhook,
+  } = useClientWebhooks();
   const [newUrl, setNewUrl] = useState("");
   const [selectedEvents, setSelectedEvents] = useState<string[]>([]);
   const [showAdd, setShowAdd] = useState(false);
@@ -55,32 +55,28 @@ export function MEWebhookPanel() {
       return;
     }
 
-    const webhook: WebhookConfig = {
-      id: crypto.randomUUID(),
-      url: newUrl.trim(),
-      events: selectedEvents,
-      active: true,
-      createdAt: new Date().toISOString(),
-    };
-
-    setWebhooks([...webhooks, webhook]);
-    setNewUrl("");
-    setSelectedEvents([]);
-    setShowAdd(false);
-    toast.success("Webhook configurado!");
+    createWebhook.mutate(
+      { url: newUrl.trim(), description: "", events: selectedEvents },
+      {
+        onSuccess: () => {
+          setNewUrl("");
+          setSelectedEvents([]);
+          setShowAdd(false);
+        },
+      },
+    );
   };
 
   const handleToggle = (id: string) => {
-    setWebhooks(
-      webhooks.map((w) => (w.id === id ? { ...w, active: !w.active } : w)),
-    );
+    const alvo = webhooks.find((w) => w.id === id);
+    if (!alvo) return;
+    toggleWebhook.mutate({ id, active: !alvo.active });
   };
 
   const handleDelete = () => {
     if (!deleteId) return;
-    setWebhooks(webhooks.filter((w) => w.id !== deleteId));
-    setDeleteId(null);
-    toast.success("Webhook removido");
+    const id = deleteId;
+    deleteWebhook.mutate(id, { onSettled: () => setDeleteId(null) });
   };
 
   const toggleEvent = (event: string) => {
@@ -88,6 +84,12 @@ export function MEWebhookPanel() {
       prev.includes(event) ? prev.filter((e) => e !== event) : [...prev, event],
     );
   };
+
+  type ConteudoLista = "carregando" | "erro" | "vazio" | "lista";
+  let conteudoLista: ConteudoLista = "lista";
+  if (isLoading) conteudoLista = "carregando";
+  else if (isErrorWebhooks) conteudoLista = "erro";
+  else if (webhooks.length === 0 && !showAdd) conteudoLista = "vazio";
 
   return (
     <div className="space-y-4">
@@ -140,21 +142,47 @@ export function MEWebhookPanel() {
                 ))}
               </div>
             </div>
-            <Button onClick={handleAdd} className="w-full">
-              <Plus className="w-4 h-4 mr-2" />
+            <Button
+              onClick={handleAdd}
+              className="w-full"
+              disabled={createWebhook.isPending}
+            >
+              {createWebhook.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Plus className="w-4 h-4 mr-2" />
+              )}
               Adicionar Webhook
             </Button>
           </CardContent>
         </Card>
       )}
 
-      {webhooks.length === 0 && !showAdd ? (
+      {conteudoLista === "carregando" && (
+        <p className="text-sm text-muted-foreground flex items-center gap-2">
+          <Loader2 className="w-4 h-4 animate-spin" /> Carregando webhooks…
+        </p>
+      )}
+
+      {conteudoLista === "erro" && (
+        <ErrorState
+          error={erroWebhooks}
+          title="Não foi possível carregar os webhooks"
+          size="sm"
+          onRetry={() => refetchWebhooks()}
+          retryLabel="Tentar de novo"
+        />
+      )}
+
+      {conteudoLista === "vazio" && (
         <EmptyState
           title="Nenhum webhook configurado"
           description="Configure webhooks para receber notificações automáticas sobre eventos de envio."
           icon={Webhook}
         />
-      ) : (
+      )}
+
+      {conteudoLista === "lista" && (
         <div className="space-y-2">
           {webhooks.map((webhook) => (
             <Card key={webhook.id} className="overflow-hidden">
@@ -185,7 +213,7 @@ export function MEWebhookPanel() {
                     </div>
                     <p className="text-xs text-muted-foreground">
                       Criado em{" "}
-                      {new Date(webhook.createdAt).toLocaleDateString("pt-BR")}
+                      {new Date(webhook.created_at).toLocaleDateString("pt-BR")}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
