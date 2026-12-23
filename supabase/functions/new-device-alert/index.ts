@@ -376,7 +376,7 @@ export const handler = async (req: Request): Promise<Response> => {
       // Texto puro (não HTML): usa o valor cru validado, não o escapado.
       description:
         `Novo dispositivo detectado: ${bruto_info.browser} em ${bruto_info.os}`,
-      ip_address: bruto_info.ip_address,
+      ip_address: bruto_info.ip_address ?? null,
       metadata: {
         device_info,
         email_sent: emailEnviado,
