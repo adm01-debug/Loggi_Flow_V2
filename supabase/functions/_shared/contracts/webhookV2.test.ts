@@ -25,12 +25,16 @@ Deno.test("v1 do carrier e traduzido e mantem o id do evento", () => {
   assertEquals(evento.payload, { status: "delivered" });
 });
 
-Deno.test("v1 sem data com fuso e recusado com 422", () => {
-  const erro = recusa(() =>
-    paraV2("rodonaves", { dataOcorrencia: "2026-12-23 10:00:00", id: "x" }, "v1"),
+Deno.test("v1 com data sem fuso cai no instante de chegada, nao recusa", () => {
+  // Etapa 108: recusar o evento inteiro porque a data veio sem fuso e pior que
+  // processar com a data de chegada — o corpo do parceiro nao e alteravel.
+  const evento = paraV2(
+    "rodonaves",
+    { dataOcorrencia: "2026-12-23 10:00:00", id: "x" },
+    "v1",
   );
-  assertEquals(erro.code, "VALIDATION_FAILED");
-  assertEquals(erro.fields[0].path, "occurred_at");
+  assertEquals(evento.occurred_at.endsWith("Z"), true);
+  assertEquals(new Date(evento.occurred_at).getUTCFullYear() >= 2026, true);
 });
 
 Deno.test("v1 sem nenhuma data assume o instante de chegada", () => {

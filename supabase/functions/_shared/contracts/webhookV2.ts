@@ -61,11 +61,9 @@ function occurredAt(valor: unknown, campo: string): string {
   }
   const normalizado = texto_valor.replace(" ", "T");
   if (!ISO_COM_FUSO.test(normalizado)) {
-    throw new ContractFailure(
-      "VALIDATION_FAILED",
-      "Campo de data fora do formato ISO com fuso no contrato v2",
-      [{ path: "occurred_at", code: "invalid_format", message: `${campo} deve ser ISO 8601 com Z ou offset` }],
-    );
+    // Data ilegivel no webhook de parceiro (`"-"`, `"ontem"`): recusar perderia
+    // o evento inteiro por causa de um campo acessorio. A chegada assume.
+    return new Date().toISOString();
   }
   return normalizado;
 }
