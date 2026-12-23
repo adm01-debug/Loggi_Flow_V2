@@ -19,7 +19,9 @@ export default defineConfig({
     hookTimeout: 8000,
     coverage: {
       provider: "v8",
-      reporter: ["text", "json", "html"],
+      // `json-summary` grava coverage-summary.json com o total, que e como o
+      // numero abaixo foi medido; `json` sozinho nao permite ler o total.
+      reporter: ["text", "json", "json-summary", "html"],
       exclude: [
         "node_modules/",
         "src/test/",
