@@ -110,7 +110,6 @@ vi.mock("@/components/common/ConfirmProvider", () => {
   };
 });
 
-vi.mock("@/components/common/DeleteButton", () => ({ DeleteButton: () => null }));
 vi.mock("@/components/common/InlineConfirm", () => ({ InlineConfirm: () => null }));
 
 const renderBulk = () => {
