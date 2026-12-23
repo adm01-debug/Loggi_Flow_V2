@@ -71,7 +71,7 @@ export const authService = {
       .maybeSingle();
 
     if (error) {
-      console.error("Error fetching profile:", error);
+      console.error("[authService] falha ao carregar profile:", error);
       return null;
     }
     return data;
@@ -84,7 +84,7 @@ export const authService = {
       .eq("user_id", userId);
 
     if (error) {
-      console.error("Error fetching roles:", error);
+      console.error("[authService] falha ao carregar papeis:", error);
       return [];
     }
     return data.map((r: { role: string }) => r.role);
@@ -128,7 +128,7 @@ export const authService = {
         .update({ last_activity_date: today })
         .eq("user_id", userId);
     } catch (err) {
-      console.error("Error updating streak:", err);
+      console.error("[authService] falha ao atualizar sequencia:", err);
     }
   },
 

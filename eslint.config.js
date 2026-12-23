@@ -177,7 +177,12 @@ export default tseslint.config(
     // sonarjs acima); ponto novo passa a ser barrado. `src/lib/telemetria.ts`
     // e a saida legitima — o console e a ultima rede quando o insert falha.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/**/*.test.{ts,tsx}", "src/**/*.spec.{ts,tsx}", "src/lib/telemetria.ts"],
+    ignores: [
+      "src/**/*.test.{ts,tsx}",
+      "src/**/*.spec.{ts,tsx}",
+      "src/lib/telemetria.ts",
+      "src/utils/logSeguro.ts",
+    ],
     rules: {
       "no-console": "warn",
     },

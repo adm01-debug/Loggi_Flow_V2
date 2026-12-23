@@ -151,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authService.updateStreak(userId);
       }
     } catch (err) {
-      console.error("Error fetching user data:", err);
+      console.error("[auth] falha ao carregar dados do usuario:", err);
     }
   };
 
@@ -170,7 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const timer = user
       ? setTimeout(() => {
           fetchUserData(user.id).catch((err) =>
-            console.error("[auth] fetchUserData failed:", err),
+            console.error("[auth] falha ao carregar dados do usuario:", err),
           );
         }, 0)
       : null;
@@ -185,7 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (newSession?.user) {
         fetchUserData(newSession.user.id).catch((err) =>
-          console.error("[auth] fetchUserData failed:", err),
+          console.error("[auth] falha ao carregar dados do usuario:", err),
         );
       } else {
         setProfile(null);
