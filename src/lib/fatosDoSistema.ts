@@ -21,7 +21,7 @@ import { rotas } from "@/lib/routes";
  * de dentro do navegador, então o valor mora aqui e o teste de contrato
  * reconta no disco.
  */
-export const EDGE_FUNCTIONS = 54;
+export const EDGE_FUNCTIONS = 55;
 
 /**
  * Pipelines de CI/CD, isto é, workflows em `.github/workflows/`. Mesma
