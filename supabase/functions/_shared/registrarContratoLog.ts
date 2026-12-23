@@ -12,7 +12,10 @@ import { log } from "./logger.ts";
  * corpo bruto (LGPD, etapa 015); erro em `errors`; nunca derruba o chamador.
  */
 export async function registrarContratoLog(
-  supabaseClient: { from: (tabela: string) => { insert: (v: unknown) => Promise<{ error: unknown }> } },
+  // O cliente do supabase-js tipado nao casa com interface estrutural no
+  // `insert` (generico), e o original era `any` — mantem o mesmo contrato.
+  // deno-lint-ignore no-explicit-any
+  supabaseClient: any,
   entidade: string,
   payload: unknown,
   erro?: ValidationError | Error | string,
@@ -55,6 +58,8 @@ export async function registrarContratoLog(
       });
     if (error) log.error("Failed to log contract test:", error);
   } catch (falha) {
-    log.error("Failed to log contract test:", falha);
+    log.error("Failed to log contract test:", {
+      falha: falha instanceof Error ? falha.message : String(falha),
+    });
   }
 }
