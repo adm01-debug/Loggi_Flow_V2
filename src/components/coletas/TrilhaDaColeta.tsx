@@ -82,7 +82,7 @@ export function TrilhaDaColeta({ coletaId }: { coletaId: string | null }) {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{rotuloDoEvento(evento.tipo)}</Badge>
                 {evento.statusAnterior && evento.statusNovo && (
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     {evento.statusAnterior} → {evento.statusNovo}
                   </span>
                 )}

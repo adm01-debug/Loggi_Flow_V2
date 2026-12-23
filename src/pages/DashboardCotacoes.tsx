@@ -135,7 +135,7 @@ function StatusBadge({
             Pendente
           </Badge>
           {retryCount && retryCount > 0 && (
-            <span className="text-[10px] text-muted-foreground font-bold">
+            <span className="text-xs text-muted-foreground font-bold">
               Try: {retryCount}
             </span>
           )}
@@ -582,7 +582,7 @@ export default function DashboardCotacoes() {
               />
             </div>
             <div className="space-y-2">
-              <span className="text-[10px] uppercase font-black text-muted-foreground">
+              <span className="text-xs uppercase font-black text-muted-foreground">
                 Workflow Logs
               </span>
               <div className="border rounded-lg divide-y bg-black/5">
@@ -603,7 +603,7 @@ export default function DashboardCotacoes() {
                         </p>
                         <p className="text-muted-foreground">{log.timestamp}</p>
                         {log.details && (
-                          <p className="mt-1 text-[10px] font-mono opacity-70">
+                          <p className="mt-1 text-xs font-mono opacity-70">
                             {log.details}
                           </p>
                         )}
@@ -620,11 +620,11 @@ export default function DashboardCotacoes() {
             </div>
             {selectedCotacao?.normalization_data && (
               <div className="space-y-2">
-                <span className="text-[10px] uppercase font-black text-muted-foreground">
+                <span className="text-xs uppercase font-black text-muted-foreground">
                   Dados de Normalização (IA/Regex)
                 </span>
                 <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                  <pre className="text-[10px] font-mono whitespace-pre-wrap">
+                  <pre className="text-xs font-mono whitespace-pre-wrap">
                     {JSON.stringify(
                       selectedCotacao.normalization_data,
                       null,

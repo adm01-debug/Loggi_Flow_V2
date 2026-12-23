@@ -25,7 +25,7 @@ function BadgeVariacao({ valor }: { valor: Variacao }) {
   return (
     <span className="flex items-baseline gap-1.5 tabular-nums text-xs">
       <span>{valor.antes} → {valor.depois}</span>
-      <Badge variant={valor.pct > 0 ? "destructive" : "secondary"} className="text-[10px]">
+      <Badge variant={valor.pct > 0 ? "destructive" : "secondary"} className="text-xs">
         {valor.pct > 0 ? "+" : ""}{valor.pct}%
       </Badge>
     </span>

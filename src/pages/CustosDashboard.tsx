@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useMemo, useCallback } from "react";
+import { useMemo, useCallback, useState } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { formatCurrency } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
@@ -77,9 +77,7 @@ function CardMargemAposFrete({ margem }: { margem: MargemGeral }) {
             negativa ? "text-destructive" : "text-primary",
           )}
         >
-          {margem.total_deliveries === 0
-            ? "—"
-            : formatCurrency(margem.margem)}
+          {margem.total_deliveries === 0 ? "—" : formatCurrency(margem.margem)}
         </p>
         <p className="text-xs text-muted-foreground">
           Margem após frete
@@ -146,10 +144,13 @@ function CardClientePorCusto({
 }
 
 export default function CustosDashboard() {
-  const [dateRange, setDateRange] = usePeriodoNaUrl({
+  // Etapa 024: literal recriado a cada render mudava a identidade do padrao e,
+  // por tabela, a chave da consulta — periodo memoizado uma vez por montagem.
+  const [defaultRange] = useState(() => ({
     from: subDays(new Date(), 90),
     to: new Date(),
-  });
+  }));
+  const [dateRange, setDateRange] = usePeriodoNaUrl(defaultRange);
   const startDate = dateRange?.from || subDays(new Date(), 90);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const endDate = dateRange?.to || new Date();
@@ -364,10 +365,7 @@ export default function CustosDashboard() {
                     tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
                   />
                   <Tooltip
-                    formatter={(v) => [
-                      formatCurrency(Number(v)),
-                      "Custo",
-                    ]}
+                    formatter={(v) => [formatCurrency(Number(v)), "Custo"]}
                   />
                   <Area
                     type="monotone"
@@ -413,10 +411,7 @@ export default function CustosDashboard() {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(v) => [
-                      formatCurrency(Number(v)),
-                      "Custo",
-                    ]}
+                    formatter={(v) => [formatCurrency(Number(v)), "Custo"]}
                   />
                 </RechartsPie>
               </ResponsiveContainer>
@@ -445,10 +440,7 @@ export default function CustosDashboard() {
                     tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
                   />
                   <Tooltip
-                    formatter={(v) => [
-                      formatCurrency(Number(v)),
-                      "Custo",
-                    ]}
+                    formatter={(v) => [formatCurrency(Number(v)), "Custo"]}
                   />
                   <Bar
                     dataKey="custo"
@@ -479,10 +471,7 @@ export default function CustosDashboard() {
                   <XAxis dataKey="name" fontSize={12} />
                   <YAxis fontSize={12} tickFormatter={(v) => `R$${v}`} />
                   <Tooltip
-                    formatter={(v) => [
-                      formatCurrency(Number(v)),
-                      "Médio",
-                    ]}
+                    formatter={(v) => [formatCurrency(Number(v)), "Médio"]}
                   />
                   <Line
                     type="monotone"

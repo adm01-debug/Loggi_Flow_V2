@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeEdge } from "@/lib/edgeClient";
 import { toast } from "sonner";
 
 /**
@@ -44,33 +44,15 @@ export interface RespostaBancoExterno {
   duration_ms?: number;
 }
 
-/**
- * `functions.invoke` resume qualquer 4xx como "non-2xx status code". O motivo
- * util (tabela fora da allowlist, allowlist nao configurada) vem no corpo, que
- * so se le pelo `context`.
- */
-async function motivoDoErro(erro: unknown): Promise<string> {
-  const contexto = (erro as { context?: Response }).context;
-  if (contexto && typeof contexto.clone === "function") {
-    const corpo = (await contexto
-      .clone()
-      .json()
-      .catch(() => null)) as { message?: string; error?: string } | null;
-    const detalhe = corpo?.message ?? corpo?.error;
-    if (typeof detalhe === "string" && detalhe.trim() !== "") return detalhe;
-  }
-  return erro instanceof Error ? erro.message : String(erro);
-}
-
 export function useExternalDbBridge() {
   const query = useMutation<RespostaBancoExterno, Error, ConsultaBancoExterno>({
     mutationFn: async (params) => {
-      const { data, error } = await supabase.functions.invoke(
+      // `invokeEdge` ja le o corpo da recusa: a mensagem util (tabela fora da
+      // allowlist, allowlist nao configurada) chega em `EdgeContractError`.
+      return await invokeEdge<RespostaBancoExterno>(
         "external-db-bridge",
-        { body: params },
+        params,
       );
-      if (error) throw new Error(await motivoDoErro(error));
-      return data as RespostaBancoExterno;
     },
     onError: (e: Error) => toast.error(`Erro no banco externo: ${e.message}`),
   });

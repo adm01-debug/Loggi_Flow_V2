@@ -41,4 +41,7 @@ export const QUERY_REFETCH_INTERVAL = {
   
   /** SLA metrics (5 min) */
   SLA: 5 * 60 * 1000,
+
+  /** Dado operacional que a tela acompanha ao vivo (30s) */
+  DYNAMIC: 30 * 1000,
 } as const;

@@ -18,7 +18,7 @@ export function CarrierCallSummary({
   if (!resumo) return null;
 
   return (
-    <div className="border-t border-white/10 pt-2 text-[11px] text-white/40">
+    <div className="border-t border-white/10 pt-2 text-xs text-muted-foreground">
       <p>
         Última chamada:{" "}
         <span className="text-white/60">

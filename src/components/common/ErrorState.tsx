@@ -164,7 +164,7 @@ export function ErrorState({
           </p>
         )}
         {detail && (
-          <p className="text-[11px] text-muted-foreground/80 break-words line-clamp-3">{detail}</p>
+          <p className="text-xs text-muted-foreground/80 break-words line-clamp-3">{detail}</p>
         )}
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">

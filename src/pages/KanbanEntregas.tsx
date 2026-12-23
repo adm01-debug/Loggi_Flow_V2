@@ -135,7 +135,7 @@ function EntregaCard({ entrega }: { entrega: KanbanEntrega }) {
         {entrega.comprovante_entrega_url && (
           <Badge
             variant="outline"
-            className="text-[9px] h-4 bg-success/10 text-success border-success/20"
+            className="text-xs h-4 bg-success/10 text-success border-success/20"
           >
             <CheckCircle2 className="w-2.5 h-2.5 mr-1" /> OK
           </Badge>
@@ -148,14 +148,14 @@ function EntregaCard({ entrega }: { entrega: KanbanEntrega }) {
           "Sem cliente"}
       </p>
 
-      <p className="text-[10px] text-muted-foreground line-clamp-2 mb-2">
+      <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
         {entrega.endereco_entrega}
       </p>
 
       <div className="flex items-center justify-between gap-2 pt-2 border-t mt-auto">
         <div className="flex items-center gap-1">
           <Clock className="w-3 h-3 text-muted-foreground/50" />
-          <span className="text-[9px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {entrega.previsao_entrega &&
             isValid(new Date(entrega.previsao_entrega))
               ? format(new Date(entrega.previsao_entrega), "dd/MM", {
@@ -418,7 +418,7 @@ function EntregaArrastando({ entrega }: { entrega: KanbanEntrega }) {
           entrega.cliente?.razao_social ||
           "Sem cliente"}
       </p>
-      <p className="text-[10px] text-muted-foreground line-clamp-2">
+      <p className="text-xs text-muted-foreground line-clamp-2">
         {entrega.endereco_entrega}
       </p>
     </div>

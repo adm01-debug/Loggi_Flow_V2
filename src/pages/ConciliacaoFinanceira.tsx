@@ -320,7 +320,7 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-2xl font-black tracking-tighter italic">
                         {stats.total}
                       </p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                         Itens Importados
                       </p>
                     </div>
@@ -329,7 +329,7 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-2xl font-black tracking-tighter italic text-emerald-500">
                         {stats.conciliados}
                       </p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-500/70">
+                      <p className="text-xs font-bold uppercase tracking-widest text-emerald-500/70">
                         Reconciliados OK
                       </p>
                     </div>
@@ -338,7 +338,7 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-2xl font-black tracking-tighter italic text-amber-500">
                         {stats.divergencias}
                       </p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/70">
+                      <p className="text-xs font-bold uppercase tracking-widest text-amber-500/70">
                         Divergências
                       </p>
                     </div>
@@ -347,7 +347,7 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-2xl font-black tracking-tighter italic">
                         {stats.pendentes}
                       </p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                         Em Análise
                       </p>
                     </div>
@@ -376,7 +376,7 @@ export default function ConciliacaoFinanceira() {
                       </p>
                       <p
                         className={cn(
-                          "text-[10px] font-bold uppercase tracking-widest",
+                          "text-xs font-bold uppercase tracking-widest",
                           stats.diferenca === 0
                             ? "text-emerald-500/70"
                             : "text-rose-500/70",

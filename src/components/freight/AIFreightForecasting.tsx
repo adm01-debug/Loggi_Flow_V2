@@ -176,13 +176,13 @@ export function AIFreightForecasting({
           <div className="flex items-center gap-4 mt-4 px-2">
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-primary" />
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 Frete realizado
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-warning border-dashed border border-warning" />
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {previsao.temProjecao
                   ? `Projeção linear (${MESES_PROJECAO} meses)`
                   : `Projeção exige ${MINIMO_MESES_REAIS} meses de histórico`}
@@ -191,7 +191,7 @@ export function AIFreightForecasting({
             {previsao.variacaoProjetada !== null && (
               <div className="flex items-center gap-1.5 ml-auto">
                 <IconeTendencia className="w-3.5 h-3.5 text-warning" />
-                <span className="text-[10px] font-semibold text-muted-foreground">
+                <span className="text-xs font-semibold text-muted-foreground">
                   {previsao.variacaoProjetada > 0 ? "+" : ""}
                   {previsao.variacaoProjetada}% em {MESES_PROJECAO} meses
                 </span>
@@ -208,7 +208,7 @@ export function AIFreightForecasting({
         </h3>
         {insights.length === 0 ? (
           <div className="p-3 rounded-xl border bg-card/50">
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               Nenhum desvio relevante nos fretes analisados: sem valor acima da
               média do estado, sem carga consolidável e sem diferença entre
               transportadoras no mesmo destino.
@@ -230,7 +230,7 @@ export function AIFreightForecasting({
                   </div>
                   <h4 className="text-xs font-bold">{insight.title}</h4>
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-xs text-muted-foreground leading-relaxed">
                   {insight.desc}
                 </p>
               </div>

@@ -173,7 +173,7 @@ export function BulkRouteImport() {
           </Button>
         </div>
 
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Importe milhares de rotas e praças de uma só vez via arquivo CSV. Use
           o template para garantir o formato correto.
         </p>

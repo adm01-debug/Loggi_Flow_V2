@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /**
  * Apuração do frete final da entrega.
@@ -41,12 +42,11 @@ export function useFreteApurado(entregaId: string) {
   return useQuery({
     queryKey: ["frete-apurado", entregaId],
     queryFn: async (): Promise<FreteApurado> => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("entregas")
         .select("valor_frete, frete_estimado, frete_final_apurado_em")
         .eq("id", entregaId)
         .maybeSingle();
-      if (error) throw error;
       return {
         valorFrete: data?.valor_frete ?? null,
         freteEstimado: data?.frete_estimado ?? null,
@@ -90,17 +90,11 @@ export function useApurarFreteFinal() {
 
   return useMutation({
     mutationFn: async (apuracao: ApuracaoDeFrete): Promise<void> => {
-      const { data, error } = await supabase.functions.invoke(
-        "frete-final-apurar",
-        {
-          body: {
-            entrega_id: apuracao.entregaId,
-            frete_real: apuracao.freteReal,
-            frete_estimado: apuracao.freteEstimado ?? null,
-          },
-        },
-      );
-      if (error) throw error;
+      const data = await invokeEdge("frete-final-apurar", {
+        entrega_id: apuracao.entregaId,
+        frete_real: apuracao.freteReal,
+        frete_estimado: apuracao.freteEstimado ?? null,
+      });
       const corpo = data as { success?: boolean; error?: string } | null;
       if (!corpo?.success) throw new Error(corpo?.error ?? "RPC_FALHOU");
     },

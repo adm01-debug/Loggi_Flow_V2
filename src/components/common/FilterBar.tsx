@@ -106,21 +106,21 @@ export function FilterBar({
             <div className="p-2 rounded-lg bg-background shadow-sm">
               <Filter className="w-4 h-4 text-primary" />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 pr-2 hidden sm:inline">Refinar Grid</span>
+            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground/60 pr-2 hidden sm:inline">Refinar Grid</span>
           </div>
 
           {statusOptions && onStatusChange && (
             <Select value={status} onValueChange={onStatusChange}>
               <SelectTrigger
                 data-filtro-status=""
-                className="min-w-[160px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-[10px] gap-2"
+                className="min-w-[160px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-xs gap-2"
               >
                 <SelectValue placeholder={statusLabel} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
-                <SelectItem value="all" className="font-black uppercase tracking-widest text-[10px]">Todos os Status</SelectItem>
+                <SelectItem value="all" className="font-black uppercase tracking-widest text-xs">Todos os Status</SelectItem>
                 {statusOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="font-black uppercase tracking-widest text-[10px]">
+                  <SelectItem key={opt.value} value={opt.value} className="font-black uppercase tracking-widest text-xs">
                     {opt.label}
                   </SelectItem>
                 ))}
@@ -142,13 +142,13 @@ export function FilterBar({
               value={filter.value}
               onValueChange={filter.onChange}
             >
-              <SelectTrigger className="min-w-[150px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-[10px] gap-2">
+              <SelectTrigger className="min-w-[150px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-xs gap-2">
                 <SelectValue placeholder={filter.label} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
-                <SelectItem value="all" className="font-black uppercase tracking-widest text-[10px]">Todos</SelectItem>
+                <SelectItem value="all" className="font-black uppercase tracking-widest text-xs">Todos</SelectItem>
                 {filter.options.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="font-black uppercase tracking-widest text-[10px]">
+                  <SelectItem key={opt.value} value={opt.value} className="font-black uppercase tracking-widest text-xs">
                     {opt.label}
                   </SelectItem>
                 ))}
@@ -165,7 +165,7 @@ export function FilterBar({
               variant="ghost"
               size="sm"
               onClick={onClearFilters}
-              className="h-9 px-4 rounded-xl text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/10 transition-all border border-primary/20"
+              className="h-9 px-4 rounded-xl text-xs font-black uppercase tracking-widest text-primary hover:bg-primary/10 transition-all border border-primary/20"
             >
               <X className="h-3.5 w-3.5 mr-2" />
               Resetar Filtros
@@ -176,7 +176,7 @@ export function FilterBar({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60"
+              className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60"
             >
               <div
                 aria-hidden="true"
@@ -197,7 +197,7 @@ export function FilterBar({
         </div>
 
         {hasActiveFilters && (
-          <Badge className="bg-primary/10 text-primary border-primary/30 px-3 py-1.5 rounded-full font-black text-[9px] uppercase tracking-widest gap-2 shadow-lg shadow-primary/5">
+          <Badge className="bg-primary/10 text-primary border-primary/30 px-3 py-1.5 rounded-full font-black text-xs uppercase tracking-widest gap-2 shadow-lg shadow-primary/5">
             <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
             VUE_GRID_ACTIVE
           </Badge>

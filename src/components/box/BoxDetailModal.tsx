@@ -65,13 +65,13 @@ export function BoxDetailModal({ box, isOpen, onClose, onRemove, onToggleCrossDo
               <span className="text-xl font-bold">BOX {box.number.toString().padStart(2, "0")}</span>
               <div className="flex gap-2 mt-1">
                 {box.isUrgent && (
-                  <Badge variant="destructive" className="h-5 px-1.5 text-[10px] uppercase font-bold">
+                  <Badge variant="destructive" className="h-5 px-1.5 text-xs uppercase font-bold">
                     <AlertTriangle className="w-3 h-3 mr-1" />
                     Urgente
                   </Badge>
                 )}
                 {box.isCrossDocking && (
-                  <Badge variant="info" className="h-5 px-1.5 text-[10px] uppercase font-bold">
+                  <Badge variant="info" className="h-5 px-1.5 text-xs uppercase font-bold">
                     <ArrowRightLeft className="w-3 h-3 mr-1" />
                     Cross-docking
                   </Badge>
@@ -162,7 +162,7 @@ export function BoxDetailModal({ box, isOpen, onClose, onRemove, onToggleCrossDo
                     <ArrowRightLeft className="w-4 h-4 text-info" />
                     <Label htmlFor="cross-docking" className="font-bold text-info">Fluxo Cross-docking</Label>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">Prioridade máxima de saída sem armazenamento.</p>
+                  <p className="text-xs text-muted-foreground">Prioridade máxima de saída sem armazenamento.</p>
                 </div>
                 <Switch 
                   id="cross-docking" 

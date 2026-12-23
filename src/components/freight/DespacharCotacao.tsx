@@ -147,7 +147,7 @@ export function DespacharCotacao({
       <CardContent className="space-y-6">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <div className="rounded-lg border border-border/50 p-3">
-            <p className="text-[10px] uppercase font-bold text-muted-foreground">
+            <p className="text-xs uppercase font-bold text-muted-foreground">
               Valor total
             </p>
             <p className="text-lg font-bold text-primary">
@@ -155,13 +155,13 @@ export function DespacharCotacao({
             </p>
           </div>
           <div className="rounded-lg border border-border/50 p-3">
-            <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
+            <p className="text-xs uppercase font-bold text-muted-foreground flex items-center gap-1">
               <Clock className="w-3 h-3" /> Prazo
             </p>
             <p className="text-lg font-bold">{result.prazo_dias ?? "-"} dias</p>
           </div>
           <div className="rounded-lg border border-border/50 p-3">
-            <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
+            <p className="text-xs uppercase font-bold text-muted-foreground flex items-center gap-1">
               <MapPin className="w-3 h-3" /> Destino
             </p>
             <p className="text-sm font-bold truncate">
@@ -169,7 +169,7 @@ export function DespacharCotacao({
             </p>
           </div>
           <div className="rounded-lg border border-border/50 p-3">
-            <p className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
+            <p className="text-xs uppercase font-bold text-muted-foreground flex items-center gap-1">
               <Package className="w-3 h-3" /> Carga
             </p>
             <p className="text-sm font-bold">

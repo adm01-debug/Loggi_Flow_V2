@@ -11,6 +11,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,6 +48,7 @@ import {
   Target,
   Clock,
   AlertTriangle,
+  Loader2,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -147,7 +149,12 @@ export default function FreightConfig() {
   // vista. Ficha: docs/pendencias/04-01-configuracoes-frete-estatico.md
 
   // 1. Selection Rules
-  const { data: rules = [], refetch: refetchRules } = useQuery({
+  const {
+    data: rules = [],
+    refetch: refetchRules,
+    isLoading: rulesCarregando,
+    error: rulesErro,
+  } = useQuery({
     queryKey: ["freight-selection-rules"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -410,25 +417,25 @@ export default function FreightConfig() {
         <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
           <TabsTrigger
             value="transportadoras"
-            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
           >
             Transportadoras
           </TabsTrigger>
           <TabsTrigger
             value="regras"
-            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
           >
             Regras de Seleção
           </TabsTrigger>
           <TabsTrigger
             value="integracoes"
-            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
           >
             Integrações
           </TabsTrigger>
           <TabsTrigger
             value="automacao"
-            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
           >
             Automação RPA
           </TabsTrigger>
@@ -465,7 +472,7 @@ export default function FreightConfig() {
                         onClick={() => setSelectedCarrierId(c.id)}
                         className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                           selectedCarrierId === c.id
-                            ? "bg-primary text-white font-black uppercase tracking-widest text-[10px] italic shadow-lg shadow-primary/20"
+                            ? "bg-primary text-white font-black uppercase tracking-widest text-xs italic shadow-lg shadow-primary/20"
                             : "hover:bg-muted font-bold text-muted-foreground"
                         }`}
                       >
@@ -492,21 +499,21 @@ export default function FreightConfig() {
                       <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-sidebar-accent/50 rounded-xl border border-white/5 mb-6">
                         <TabsTrigger
                           value="credenciais"
-                          className="rounded-lg py-2 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[9px] gap-1.5 transition-all"
+                          className="rounded-lg py-2 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-1.5 transition-all"
                         >
                           <Key className="h-3.5 w-3.5" />
                           API / Login
                         </TabsTrigger>
                         <TabsTrigger
                           value="malha"
-                          className="rounded-lg py-2 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[9px] gap-1.5 transition-all"
+                          className="rounded-lg py-2 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-1.5 transition-all"
                         >
                           <Map className="h-3.5 w-3.5" />
                           Malha / Praça
                         </TabsTrigger>
                         <TabsTrigger
                           value="non-api"
-                          className="rounded-lg py-2 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[9px] gap-1.5 transition-all"
+                          className="rounded-lg py-2 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-1.5 transition-all"
                         >
                           <MessageSquare className="h-3.5 w-3.5" />
                           WhatsApp/Email
@@ -574,7 +581,7 @@ export default function FreightConfig() {
                           <div className="space-y-2">
                             <Label
                               htmlFor="cobertura-tipo"
-                              className="text-[10px] uppercase font-bold"
+                              className="text-xs uppercase font-bold"
                             >
                               Tipo de Cobertura
                             </Label>
@@ -608,7 +615,7 @@ export default function FreightConfig() {
                           <div className="space-y-2">
                             <Label
                               id="malha-regioes-titulo"
-                              className="text-[10px] uppercase font-bold"
+                              className="text-xs uppercase font-bold"
                             >
                               Regiões na Malha
                             </Label>
@@ -629,7 +636,7 @@ export default function FreightConfig() {
                         <div className="space-y-2">
                           <Label
                             id="cobertura-zonas-titulo"
-                            className="text-[10px] uppercase font-bold"
+                            className="text-xs uppercase font-bold"
                           >
                             Zonas de Atuação
                           </Label>
@@ -648,7 +655,7 @@ export default function FreightConfig() {
                                 key={r}
                                 className="flex items-center justify-between p-2 border rounded-xl bg-muted/20 hover:border-primary/40 transition-all group/region"
                               >
-                                <span className="text-[10px] font-black uppercase tracking-tighter truncate">
+                                <span className="text-xs font-black uppercase tracking-tighter truncate">
                                   {r}
                                 </span>
                                 <Switch
@@ -666,7 +673,7 @@ export default function FreightConfig() {
                         </div>
 
                         <div className="p-4 border-2 border-dashed rounded-xl bg-muted/10">
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold text-center italic">
+                          <p className="text-xs text-muted-foreground uppercase font-bold text-center italic">
                             Integração de Malha: O Nexus prioriza estas rotas
                             para este parceiro.
                           </p>
@@ -706,7 +713,7 @@ export default function FreightConfig() {
                                   });
                                 }}
                               />
-                              <p className="text-[10px] text-muted-foreground">
+                              <p className="text-xs text-muted-foreground">
                                 O Nexus disparará esta mensagem automaticamente
                                 quando necessário.
                               </p>
@@ -770,7 +777,7 @@ export default function FreightConfig() {
                   size="lg"
                   variant="outline"
                   onClick={() => (window.location.href = "/automacao-regras")}
-                  className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-[10px] gap-2 hover:bg-primary/5 transition-all"
+                  className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-xs gap-2 hover:bg-primary/5 transition-all"
                 >
                   <Zap className="h-4 w-4" />
                   Regras
@@ -788,7 +795,7 @@ export default function FreightConfig() {
                       is_default: false,
                     })
                   }
-                  className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
+                  className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
                 >
                   <Plus className="h-5 w-5" />
                   Add Regra
@@ -797,7 +804,24 @@ export default function FreightConfig() {
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {rules.length === 0 && !editingRule && (
+                {rulesCarregando && (
+                  <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Carregando regras…
+                  </div>
+                )}
+
+                {!rulesCarregando && rulesErro && (
+                  <ErrorState
+                    error={rulesErro}
+                    title="Não foi possível carregar as regras de seleção"
+                    size="sm"
+                    onRetry={() => refetchRules()}
+                    retryLabel="Tentar de novo"
+                  />
+                )}
+
+                {!rulesCarregando && !rulesErro && rules.length === 0 && !editingRule && (
                   <p className="text-center py-8 text-muted-foreground italic">
                     Nenhuma regra personalizada. Usando padrões do sistema.
                   </p>
@@ -836,7 +860,7 @@ export default function FreightConfig() {
                             })
                           }
                         />
-                        <p className="text-[10px] text-muted-foreground mt-1">
+                        <p className="text-xs text-muted-foreground mt-1">
                           O nome deve corresponder à 'Urgência' na seleção ou ao
                           tipo de evento.
                         </p>
@@ -1013,7 +1037,7 @@ export default function FreightConfig() {
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         <div className="text-center p-2 bg-background rounded-lg border">
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                          <p className="text-xs text-muted-foreground uppercase font-bold">
                             Custo
                           </p>
                           <p className="text-sm font-black">
@@ -1021,7 +1045,7 @@ export default function FreightConfig() {
                           </p>
                         </div>
                         <div className="text-center p-2 bg-background rounded-lg border">
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                          <p className="text-xs text-muted-foreground uppercase font-bold">
                             Prazo
                           </p>
                           <p className="text-sm font-black">
@@ -1029,7 +1053,7 @@ export default function FreightConfig() {
                           </p>
                         </div>
                         <div className="text-center p-2 bg-background rounded-lg border">
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                          <p className="text-xs text-muted-foreground uppercase font-bold">
                             Confiança
                           </p>
                           <p className="text-sm font-black">
@@ -1042,7 +1066,7 @@ export default function FreightConfig() {
                 </div>
 
                 {rules.length > 0 && (
-                  <p className="text-[10px] text-muted-foreground text-center uppercase tracking-widest mt-4">
+                  <p className="text-xs text-muted-foreground text-center uppercase tracking-widest mt-4">
                     O sistema usará estas regras para classificar o "Melhor
                     Custo-Benefício"
                   </p>
@@ -1079,7 +1103,7 @@ export default function FreightConfig() {
                             {m.transportadora?.nome_fantasia ??
                               "Gateway genérico"}
                           </p>
-                          <p className="text-[10px] font-mono text-muted-foreground">
+                          <p className="text-xs font-mono text-muted-foreground">
                             NX-WH-{m.id.slice(0, 8)}
                             {m.mapping_config?.codigo_externo
                               ? ` · código ${m.mapping_config.codigo_externo}`
@@ -1111,14 +1135,14 @@ export default function FreightConfig() {
                         </div>
                       </div>
                       <div className="bg-black/40 p-2 rounded border border-white/10 flex items-center justify-between">
-                        <code className="text-[10px] text-primary truncate mr-2">
+                        <code className="text-xs text-primary truncate mr-2">
                           {m.mapping_config?.endpoint_url ??
                             "/functions/v1/nexus-webhook-receiver"}
                         </code>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-6 px-2 text-[8px] uppercase font-black"
+                          className="h-6 px-2 text-xs uppercase font-black"
                           onClick={() => {
                             navigator.clipboard.writeText(
                               `${sanitizarUrlSupabase(import.meta.env.VITE_SUPABASE_URL) ?? ""}${m.mapping_config?.endpoint_url ?? "/functions/v1/nexus-webhook-receiver"}`,
@@ -1156,7 +1180,7 @@ export default function FreightConfig() {
                 <div className="space-y-2">
                   <Label
                     htmlFor="parser-transportadora"
-                    className="text-[10px] uppercase font-bold"
+                    className="text-xs uppercase font-bold"
                   >
                     Transportadora (para configurar o parser)
                   </Label>
@@ -1240,12 +1264,12 @@ export default function FreightConfig() {
                         <p className="font-black text-xs uppercase tracking-widest">
                           Retentativas Automáticas
                         </p>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                        <p className="text-xs text-muted-foreground uppercase font-bold">
                           Fallback em falhas de disparo
                         </p>
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       Indisponível
                     </Badge>
                   </div>
@@ -1258,12 +1282,12 @@ export default function FreightConfig() {
                         <p className="font-black text-xs uppercase tracking-widest">
                           OCR & Resposta Inteligente
                         </p>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                        <p className="text-xs text-muted-foreground uppercase font-bold">
                           Captura automática de PDF/Print
                         </p>
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       Indisponível
                     </Badge>
                   </div>
@@ -1271,19 +1295,19 @@ export default function FreightConfig() {
 
                 <div className="flex-1 p-6 bg-black border border-white/10 rounded-2xl relative overflow-hidden group/logs">
                   <div className="absolute top-0 left-0 w-full h-[1px] bg-primary animate-scan opacity-40" />
-                  <h5 className="text-[10px] font-black text-primary uppercase tracking-[0.3em] mb-1">
+                  <h5 className="text-xs font-black text-primary uppercase tracking-[0.3em] mb-1">
                     Nexus RPA Status
                   </h5>
-                  <p className="text-[8px] text-muted-foreground uppercase font-bold mb-3">
+                  <p className="text-xs text-muted-foreground uppercase font-bold mb-3">
                     Simulação de exemplo — consulte o monitor real em "Operação
                     & Telemetria" para execuções ao vivo
                   </p>
-                  <div className="space-y-3 font-mono text-[9px]">
+                  <div className="space-y-3 font-mono text-xs">
                     <div className="flex gap-2 text-success">
                       <span className="opacity-50">[12:45]</span>
                       <span>GATEWAY: DISPARO WHATSAPP OK</span>
                     </div>
-                    <div className="flex gap-2 text-white/40">
+                    <div className="flex gap-2 text-muted-foreground">
                       <span className="opacity-50">[12:46]</span>
                       <span>PENDING: AGUARDANDO RESPOSTA LOGÍSTICA</span>
                     </div>
@@ -1298,24 +1322,24 @@ export default function FreightConfig() {
               <div className="grid grid-cols-3 gap-4">
                 <div className="p-4 bg-white border rounded-xl text-center">
                   <p className="text-2xl font-black text-primary">3</p>
-                  <p className="text-[10px] uppercase font-bold text-muted-foreground">
+                  <p className="text-xs uppercase font-bold text-muted-foreground">
                     Max Retries
                   </p>
                 </div>
                 <div className="p-4 bg-white border rounded-xl text-center">
                   <p className="text-2xl font-black text-primary">15m</p>
-                  <p className="text-[10px] uppercase font-bold text-muted-foreground">
+                  <p className="text-xs uppercase font-bold text-muted-foreground">
                     Intervalo
                   </p>
                 </div>
                 <div className="p-4 bg-white border rounded-xl text-center">
                   <p className="text-2xl font-black text-primary">60m</p>
-                  <p className="text-[10px] uppercase font-bold text-muted-foreground">
+                  <p className="text-xs uppercase font-bold text-muted-foreground">
                     Timeout Resposta
                   </p>
                 </div>
               </div>
-              <p className="text-[9px] text-muted-foreground uppercase font-bold text-center tracking-widest">
+              <p className="text-xs text-muted-foreground uppercase font-bold text-center tracking-widest">
                 Valores de referência da política de retry padrão do produto
               </p>
             </CardContent>
@@ -1339,7 +1363,7 @@ export default function FreightConfig() {
           <DialogBody>
             <Label
               htmlFor="nova-regiao"
-              className="text-[10px] uppercase font-bold"
+              className="text-xs uppercase font-bold"
             >
               Nome da Região
             </Label>
@@ -1386,7 +1410,7 @@ export default function FreightConfig() {
             <div className="space-y-2">
               <Label
                 htmlFor="gateway-transportadora"
-                className="text-[10px] uppercase font-bold"
+                className="text-xs uppercase font-bold"
               >
                 Transportadora
               </Label>
@@ -1409,7 +1433,7 @@ export default function FreightConfig() {
             <div className="space-y-2">
               <Label
                 htmlFor="gateway-codigo"
-                className="text-[10px] uppercase font-bold"
+                className="text-xs uppercase font-bold"
               >
                 Código da transportadora no webhook
               </Label>
@@ -1420,7 +1444,7 @@ export default function FreightConfig() {
                 placeholder="RTE"
                 className="font-mono text-xs uppercase"
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 É o código que a transportadora envia no campo{" "}
                 <code>carrier_id</code>. Sem ele, desligar este gateway não
                 barra os eventos dela.
@@ -1429,7 +1453,7 @@ export default function FreightConfig() {
             <div className="space-y-2">
               <Label
                 htmlFor="gateway-url"
-                className="text-[10px] uppercase font-bold"
+                className="text-xs uppercase font-bold"
               >
                 URL do Webhook (opcional)
               </Label>

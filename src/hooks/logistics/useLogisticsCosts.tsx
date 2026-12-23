@@ -55,8 +55,10 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
     queryKey: [
       "logistics-costs",
       user?.id,
-      startDate.toISOString(),
-      endDate.toISOString(),
+      // Etapa 024: chave em dia, nao em milissegundo (toISOString variava a
+      // cada render e reiniciava a consulta); o filtro abaixo segue completo.
+      format(startDate, "yyyy-MM-dd"),
+      format(endDate, "yyyy-MM-dd"),
     ],
     queryFn: async () => {
       const { data, error } = await supabase

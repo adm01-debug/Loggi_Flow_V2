@@ -41,7 +41,7 @@ export function AnomalyList({
           <h2 className="text-3xl font-black text-white italic tracking-tighter uppercase leading-none mb-2">
             Nexus_Anomalies
           </h2>
-          <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">
+          <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">
             Centro de Diagnóstico em Tempo Real
           </p>
         </div>
@@ -49,7 +49,7 @@ export function AnomalyList({
           variant="ghost"
           size="icon"
           onClick={onClose}
-          className="text-white/40 hover:text-white hover:bg-white/5 rounded-2xl"
+          className="text-muted-foreground hover:text-white hover:bg-white/5 rounded-2xl"
         >
           <X className="w-6 h-6" />
         </Button>
@@ -89,7 +89,7 @@ export function AnomalyList({
                     )}
                   </div>
                   <div>
-                    <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+                    <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                       {anomaly.time}
                     </p>
                     <h3 className="text-sm font-black text-white uppercase italic tracking-tight">
@@ -100,7 +100,7 @@ export function AnomalyList({
                 <Badge
                   variant="outline"
                   className={cn(
-                    "text-[8px] font-black uppercase tracking-widest",
+                    "text-xs font-black uppercase tracking-widest",
                     anomaly.level === "crit"
                       ? "bg-red-500/10 text-red-500 border-red-500/20"
                       : "bg-blue-500/10 text-blue-500 border-blue-500/20",
@@ -114,7 +114,7 @@ export function AnomalyList({
               <div className="h-16 w-full mb-6 bg-black/40 rounded-2xl p-2 border border-white/5 relative group/chart">
                 <div className="absolute top-2 left-2 flex items-center gap-1.5 z-10">
                   <Activity className="w-3 h-3 text-rose-500" />
-                  <span className="text-[7px] font-black text-white/30 uppercase tracking-widest">
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                     Bio_Sync: Heart_Rate_Telemetry
                   </span>
                 </div>
@@ -134,7 +134,7 @@ export function AnomalyList({
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
-                  <p className="flex h-full items-center justify-center pt-4 text-[8px] font-black uppercase tracking-widest text-white/25">
+                  <p className="flex h-full items-center justify-center pt-4 text-xs font-black uppercase tracking-widest text-white/25">
                     Sem serie de batimentos registrada
                   </p>
                 )}
@@ -142,7 +142,7 @@ export function AnomalyList({
 
               <div className="space-y-4">
                 <div className="bg-black/40 p-4 rounded-2xl border border-white/5">
-                  <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-1">
                     Causa Provável
                   </p>
                   <p className="text-xs font-bold text-white/80 uppercase">
@@ -150,7 +150,7 @@ export function AnomalyList({
                   </p>
                 </div>
                 <div className="bg-cyan-500/5 p-4 rounded-2xl border border-cyan-500/10">
-                  <p className="text-[8px] font-black text-cyan-500/50 uppercase tracking-widest mb-1">
+                  <p className="text-xs font-black text-cyan-500/50 uppercase tracking-widest mb-1">
                     Ação Sugerida
                   </p>
                   <p className="text-xs font-bold text-cyan-400 uppercase">
@@ -176,7 +176,7 @@ export function AnomalyList({
               <p className="text-sm font-black text-white italic uppercase tracking-widest">
                 Sistemas_Limpos
               </p>
-              <p className="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mt-2">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-[0.2em] mt-2">
                 Nenhuma anomalia detectada no grid.
               </p>
             </div>

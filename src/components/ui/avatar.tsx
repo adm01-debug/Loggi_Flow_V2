@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const avatarVariants = cva("relative flex shrink-0 overflow-hidden", {
   variants: {
     size: {
-      xs: "h-6 w-6 text-[10px]",
+      xs: "h-6 w-6 text-xs",
       sm: "h-8 w-8 text-xs",
       default: "h-10 w-10 text-sm",
       lg: "h-12 w-12 text-base",
@@ -288,7 +288,7 @@ const AvatarBadge = ({
   return (
     <span
       className={cn(
-        "min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold",
+        "min-w-[18px] h-[18px] px-1 rounded-full text-xs font-bold",
         "flex items-center justify-center border-2 border-background",
         variantStyles[variant],
         className,

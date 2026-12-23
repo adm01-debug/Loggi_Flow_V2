@@ -215,7 +215,7 @@ export function ExpeditionDetailsDialog({
                 </DialogTitle>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-success animate-ping" />
-                  <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em]">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                     EXPEDITION_HUB_ACTIVE
                   </p>
                 </div>
@@ -224,7 +224,7 @@ export function ExpeditionDetailsDialog({
             <Badge
               variant="outline"
               className={cn(
-                "px-5 py-2 font-black uppercase tracking-widest text-[10px] rounded-full border-2 shadow-lg",
+                "px-5 py-2 font-black uppercase tracking-widest text-xs rounded-full border-2 shadow-lg",
                 statusConfig[delivery.status]?.color,
               )}
             >
@@ -242,25 +242,25 @@ export function ExpeditionDetailsDialog({
             <TabsList className="grid w-full grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
               <TabsTrigger
                 value="detalhes"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Detalhes
               </TabsTrigger>
               <TabsTrigger
                 value="itens"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Itens
               </TabsTrigger>
               <TabsTrigger
                 value="historico"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Histórico_Logs
               </TabsTrigger>
               <TabsTrigger
                 value="comprovante"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Comprovante
               </TabsTrigger>
@@ -270,14 +270,14 @@ export function ExpeditionDetailsDialog({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-card to-card/95 border-none shadow-lg">
                   <CardContent className="p-5 space-y-3">
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 mb-3">
+                    <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 mb-3">
                       <Info className="w-4 h-4" /> Destinatário / Cliente
                     </h3>
                     <div>
                       <p className="font-black text-base tracking-tighter uppercase italic text-white truncate">
                         {delivery.cliente || "Consumidor Final"}
                       </p>
-                      <p className="text-[10px] font-bold text-white/40 uppercase tracking-tight flex items-center gap-2 mt-1">
+                      <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight flex items-center gap-2 mt-1">
                         <MapPin className="w-3 h-3 text-primary" />{" "}
                         {delivery.destino}
                       </p>
@@ -286,14 +286,14 @@ export function ExpeditionDetailsDialog({
                 </Card>
                 <Card className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-card to-card/95 border-none shadow-lg">
                   <CardContent className="p-5 space-y-3">
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 mb-3">
+                    <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 mb-3">
                       <Truck className="w-4 h-4" /> Logística
                     </h3>
                     <div>
                       <p className="font-black text-base tracking-tighter uppercase italic text-white truncate">
                         {delivery.transportadora || "A definir"}
                       </p>
-                      <p className="text-[10px] font-bold text-white/40 uppercase tracking-tight flex items-center gap-2 mt-1">
+                      <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight flex items-center gap-2 mt-1">
                         {delivery.box_alocado
                           ? `BOX: ${delivery.box_alocado}`
                           : "BOX não alocado"}
@@ -305,7 +305,7 @@ export function ExpeditionDetailsDialog({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
                 <div className="space-y-2">
-                  <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                     Identificador NF
                   </p>
                   <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
@@ -316,7 +316,7 @@ export function ExpeditionDetailsDialog({
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                     Criado em
                   </p>
                   <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
@@ -358,7 +358,7 @@ export function ExpeditionDetailsDialog({
               />
 
               <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
-                <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                   Etiquetas Operacionais
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -372,7 +372,7 @@ export function ExpeditionDetailsDialog({
                         disabled={salvandoTag !== null}
                         onClick={() => void alternarEtiqueta(tag)}
                         className={cn(
-                          "flex items-center gap-1.5 px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all disabled:opacity-50",
+                          "flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest border transition-all disabled:opacity-50",
                           ativa
                             ? "bg-primary/20 text-primary border-primary/30"
                             : "bg-background/40 text-white/50 border-white/10 hover:text-white",
@@ -388,13 +388,13 @@ export function ExpeditionDetailsDialog({
                     );
                   })}
                 </div>
-                <p className="text-[9px] font-bold text-white/30 uppercase tracking-widest">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                   Aparecem no cartão da entrega na fila de despachos
                 </p>
               </div>
 
               <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
-                <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                   Rastreio da Transportadora
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
@@ -414,7 +414,7 @@ export function ExpeditionDetailsDialog({
                   />
                   <div className="flex gap-2">
                     <Button
-                      className="h-11 px-6 rounded-xl font-black uppercase tracking-widest text-[10px]"
+                      className="h-11 px-6 rounded-xl font-black uppercase tracking-widest text-xs"
                       disabled={salvandoLink}
                       onClick={() => void salvarLinkRastreio()}
                     >
@@ -428,7 +428,7 @@ export function ExpeditionDetailsDialog({
                     {linkGravado && (
                       <Button
                         variant="outline"
-                        className="h-11 px-5 rounded-xl font-black uppercase tracking-widest text-[10px] border-white/10 text-white/80"
+                        className="h-11 px-5 rounded-xl font-black uppercase tracking-widest text-xs border-white/10 text-white/80"
                         asChild
                       >
                         <a
@@ -442,7 +442,7 @@ export function ExpeditionDetailsDialog({
                     )}
                   </div>
                 </div>
-                <p className="text-[9px] font-bold text-white/30 uppercase tracking-widest">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                   Aparece no acompanhamento do cliente em /rastrear
                 </p>
               </div>
@@ -456,7 +456,7 @@ export function ExpeditionDetailsDialog({
                   {delivery.status === "pronto_despacho" && (
                     <Button
                       onClick={() => updateStatus("cotacao_frete")}
-                      className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] bg-primary text-white hover:scale-[1.03] transition-all shadow-xl shadow-primary/20"
+                      className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs bg-primary text-white hover:scale-[1.03] transition-all shadow-xl shadow-primary/20"
                     >
                       <Zap className="w-4.5 h-4.5 mr-2" /> Iniciar Cotação
                     </Button>
@@ -464,7 +464,7 @@ export function ExpeditionDetailsDialog({
                   {delivery.status === "cotacao_frete" && (
                     <Button
                       onClick={() => updateStatus("nf_emitida")}
-                      className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] bg-warning text-warning-foreground hover:scale-[1.03] transition-all shadow-xl shadow-warning/20"
+                      className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs bg-warning text-warning-foreground hover:scale-[1.03] transition-all shadow-xl shadow-warning/20"
                     >
                       <FileText className="w-4.5 h-4.5 mr-2" /> Registrar NF
                     </Button>
@@ -472,14 +472,14 @@ export function ExpeditionDetailsDialog({
                   {delivery.status === "nf_emitida" && (
                     <Button
                       onClick={() => updateStatus("despachado")}
-                      className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] bg-success text-white hover:scale-[1.03] transition-all shadow-xl shadow-success/20"
+                      className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs bg-success text-white hover:scale-[1.03] transition-all shadow-xl shadow-success/20"
                     >
                       <Truck className="w-4.5 h-4.5 mr-2" /> Autorizar Despacho
                     </Button>
                   )}
                   <Button
                     variant="ghost"
-                    className="h-12 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] text-white/40 hover:text-primary transition-colors"
+                    className="h-12 px-6 rounded-xl font-black uppercase tracking-widest text-xs text-muted-foreground hover:text-primary transition-colors"
                     onClick={() => setActiveTab("historico")}
                   >
                     <History className="w-4 h-4 mr-2" /> Log Detalhado
@@ -513,7 +513,7 @@ export function ExpeditionDetailsDialog({
                               ? `${statusConfig[event.from_status]?.label || event.from_status} → ${statusConfig[event.to_status]?.label || event.to_status}`
                               : `Início: ${statusConfig[event.to_status]?.label || event.to_status}`}
                           </p>
-                          <div className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-2 space-y-1">
+                          <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-2 space-y-1">
                             {event.notes && (
                               <p className="text-primary/70">{event.notes}</p>
                             )}
@@ -542,8 +542,8 @@ export function ExpeditionDetailsDialog({
 
                 {!loadingTimeline && timeline.length === 0 && (
                   <div className="text-center py-20 bg-white/5 rounded-[2.5rem] border-2 border-dashed border-white/10">
-                    <History className="w-12 h-12 text-white/20 mx-auto mb-4" />
-                    <p className="text-white/40 font-black uppercase tracking-widest text-xs">
+                    <History className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground font-black uppercase tracking-widest text-xs">
                       Nenhum rastro binário localizado.
                     </p>
                   </div>
@@ -564,7 +564,7 @@ export function ExpeditionDetailsDialog({
                     }}
                   />
                   <div className="mt-6 p-4 rounded-2xl bg-black/40 border border-white/5">
-                    <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest leading-relaxed">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest leading-relaxed">
                       O upload do comprovante vincula automaticamente o arquivo
                       à entrega e atualiza o status para{" "}
                       <span className="text-success">ENTREGUE</span> no sistema

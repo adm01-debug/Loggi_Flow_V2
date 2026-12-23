@@ -77,7 +77,7 @@ export function CarrierAccuracyPanel() {
                   color={progressColor(carrier.acuraciaPercentual)}
                   className="h-1.5"
                 />
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>
                     {carrier.totalConfirmadas} de {carrier.totalPredicoes} confirmadas
                   </span>
