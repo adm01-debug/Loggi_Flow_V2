@@ -170,4 +170,16 @@ export default tseslint.config(
       "sonarjs/no-clear-text-protocols": "off",
     },
   },
+  {
+    // Etapa 186: `console.*` direto no front nao tem destino nem nivel, e o
+    // console do usuario e o unico lugar onde esses logs morrem. Os 51 pontos
+    // existentes entram no orcamento de avisos (mesma politica do bloco
+    // sonarjs acima); ponto novo passa a ser barrado. `src/lib/telemetria.ts`
+    // e a saida legitima — o console e a ultima rede quando o insert falha.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}", "src/**/*.spec.{ts,tsx}", "src/lib/telemetria.ts"],
+    rules: {
+      "no-console": "warn",
+    },
+  }
 );
