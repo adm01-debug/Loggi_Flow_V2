@@ -4,9 +4,9 @@ import { negociarVersao, definirRelogio } from "./version.ts";
 const req = (versao?: string) =>
   new Request(`https://x.test/fn${versao ? `?v=${versao}` : ""}`);
 
-Deno.test("sem pedido usa a primeira versao aceita", () => {
+Deno.test("sem pedido usa a mais antiga aceita", () => {
   const r = negociarVersao(req(), ["v2", "v1"]);
-  assertEquals(r.version, "v2");
+  assertEquals(r.version, "v1");
   assert(r.aceita);
   assertEquals(r.headers, {});
 });

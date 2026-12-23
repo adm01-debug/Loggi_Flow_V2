@@ -43,10 +43,26 @@ export function negociarVersao(
     req.headers.get("x-contract-version")?.trim() || daUrl?.trim() || "";
 
   if (!pedida) {
-    return { version: versoes[0] ?? VERSAO_PADRAO, aceita: true, headers: {} };
+    // Sem pedido, serve a versao mais antiga aceita: e a unica que todo cliente
+    // existente (que nunca pediu nada) sabe ler. O `padrao` do registro continua
+    // sendo o que a documentacao anuncia.
+    return {
+      version: versoes[versoes.length - 1] ?? VERSAO_PADRAO,
+      aceita: true,
+      headers: {},
+    };
+  }
+
+  // `?v=2` e `?v=v2` sao a mesma versao: a politica documenta as duas grafias e o
+  // parceiro que segue o documento nao pode ser recusado.
+  const alvo = versoes.includes(pedida)
+    ? pedida
+    : versoes.find((v) => v === `v${pedida}` || v.slice(1) === pedida);
+  if (!alvo) {
+    return { version: pedida, aceita: false, headers: {} };
   }
   if (!versoes.includes(pedida)) {
-    return { version: pedida, aceita: false, headers: {} };
+    return { version: alvo, aceita: true, headers: {} };
   }
 
   const depreciada = depreciadas[pedida];

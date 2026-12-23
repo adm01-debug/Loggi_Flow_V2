@@ -58,7 +58,10 @@ export function resolverVersao<T>(
     };
   }
 
-  const alvo = (versaoPedida(req) ?? registro.padrao) as VersaoContrato;
+  // `negociacao.version` ja vem canonicalizada (`2` -> `v2`), mas na ausencia de
+  // pedido ela e a mais antiga aceita; quem manda no formato e o `padrao`.
+  const pedida = versaoPedida(req);
+  const alvo = (pedida ? negociacao.version : registro.padrao) as VersaoContrato;
   return {
     versao: negociacao.version,
     negociacao,

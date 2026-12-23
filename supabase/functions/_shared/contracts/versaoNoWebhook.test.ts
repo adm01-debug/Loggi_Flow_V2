@@ -36,6 +36,30 @@ Deno.test("etapa 121: v2 explicito passa direto", () => {
   assertEquals((r.payload as { event_id: string }).event_id, "evt-2");
 });
 
+Deno.test("etapa 121: ?v=2 e ?v=v2 pedem a mesma versao", () => {
+  const curto = resolverVersao(new Request("https://x.test/fn?v=2"), "carrier", {
+    version: "v2",
+    occurred_at: "2026-03-01T10:00:00Z",
+    event_id: "a",
+    event_type: "x",
+    payload: {},
+  });
+  const longo = resolverVersao(
+    new Request("https://x.test/fn?v=v2"),
+    "carrier",
+    {
+      version: "v2",
+      occurred_at: "2026-03-01T10:00:00Z",
+      event_id: "a",
+      event_type: "x",
+      payload: {},
+    },
+  );
+  assert(curto.emV2);
+  assert(longo.emV2);
+  assertEquals(curto.negociacao.version, longo.negociacao.version);
+});
+
 Deno.test("etapa 121: v9 e recusada", () => {
   const r = resolverVersao(
     new Request("https://x.test/fn?v=v9"),
@@ -48,12 +72,6 @@ Deno.test("etapa 121: v9 e recusada", () => {
 
 Deno.test("etapa 122: rodonaves v1 depois do sunset e aposentada com Link", () => {
   definirRelogio(() => new Date("2027-04-01T00:00:00Z"));
-  const r = resolverVersao(new Request("https://x.test/fn?v=1"), "rodonaves", {
-    ...CORPO_V1,
-  });
-  // `?v=1` nao e uma versao do registro: recusa como inexistente.
-  assertEquals(r.negociacao.aceita, false);
-
   const v1 = resolverVersao(new Request("https://x.test/fn?v=v1"), "rodonaves", {
     ...CORPO_V1,
   });
