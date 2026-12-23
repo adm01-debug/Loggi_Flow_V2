@@ -28,6 +28,13 @@ function texto(valor: unknown): string | null {
   return typeof valor === "string" && valor.trim() ? valor.trim() : null;
 }
 
+/** Campo de data preenchido: ausente, `null` e so-espacos nao contam. */
+function temData(valor: unknown): boolean {
+  if (valor === undefined || valor === null) return false;
+  if (typeof valor === "string") return valor.trim() !== "";
+  return true;
+}
+
 /**
  * Aceita `occurred_at` cru; recusa ausente ou sem fuso. Um horario sem fuso nao
  * da para ordenar com o resto do barramento — e a ordem errada entre dois
@@ -60,7 +67,7 @@ function lerData(
   rotulo: string,
 ): string {
   for (const campo of campos) {
-    if (corpo[campo] !== undefined && corpo[campo] !== null) {
+    if (temData(corpo[campo])) {
       return occurredAt(corpo[campo], `${rotulo}.${campo}`);
     }
   }
@@ -70,11 +77,18 @@ function lerData(
   // `timestamp` de webhook pode vir em segundos (Lalamove e a maioria dos
   // parceiros) ou milissegundos. Sem separar, 1.7e9 vira 1970 e o evento e
   // gravado no seculo passado.
-  const emSegundos = typeof corpo.timestamp === "number" &&
-    Math.abs(corpo.timestamp) < 1e11;
-  const chegada = emSegundos
-    ? new Date(corpo.timestamp * 1000).toISOString()
-    : new Date().toISOString();
+  // `timestamp` numerico so vale como data se cair numa faixa plausivel: `0` e
+  // `-5` passariam a inventar 1970 e gravar o evento no seculo passado.
+  const bruto = corpo.timestamp;
+  const agoraMs = Date.now();
+  if (typeof bruto === "number" && Number.isFinite(bruto)) {
+    // Segundos (a maioria dos parceiros) ou milissegundos: 1.7e9 em ms seria 1970.
+    const ms = Math.abs(bruto) < 1e11 ? bruto * 1000 : bruto;
+    if (ms > Date.UTC(2020, 0, 1) && ms < agoraMs + 86_400_000) {
+      return new Date(ms).toISOString();
+    }
+  }
+  return new Date(agoraMs).toISOString();
 }
 
 function payloadDe(corpo: Record<string, unknown>): Record<string, unknown> {
