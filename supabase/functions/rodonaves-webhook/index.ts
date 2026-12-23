@@ -101,6 +101,8 @@ export const handler = async (req: Request) => {
       "rodonaves-webhook",
       payload,
       (p) => {
+        // Etapas 116-119: o corpo v1 do parceiro chega dentro do envelope v2.
+        p = { ...(p.payload ?? {}), event_type: p.event_type };
         if (!p.nf_numero && !p.codigo_rastreamento) {
           throw new Error("nf_numero or codigo_rastreamento is required");
         }
@@ -137,8 +139,8 @@ export const handler = async (req: Request) => {
       data_evento,
       codigo_rastreamento,
       recebedor,
-      event_id,
-    } = payload;
+    } = payload.payload ?? {};
+    const event_id = payload.event_id ?? payload.payload?.event_id;
 
     // Idempotency: use event_id or create one from unique fields
     const finalEventId =

@@ -135,8 +135,9 @@ export const handler = async (req: Request): Promise<Response> => {
       "lalamove-webhook",
       webhookData,
       (p) => {
-        requireString(p, "eventType");
-        if (!p.data) throw new Error("data object is required");
+        // Etapas 116-119: o handler processa v2 (o adaptador traduz o v1 antes).
+        requireString(p, "event_type");
+        if (!p.payload) throw new Error("payload object is required");
       },
     );
 
@@ -154,7 +155,9 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { eventType, data, eventId } = webhookData;
+    // v2: `event_type`/`payload` vem do envelope e `event_id` ja e o id do evento.
+    const { event_type: eventType, payload: data, event_id: eventId } =
+      webhookData;
 
     // Etapa 139 (B-02): chave aleatoria anula a dedupe. `eventId` isolado e o
     // identificador forte; sem ele, orderId + status + momento do evento ainda
@@ -226,7 +229,7 @@ export const handler = async (req: Request): Promise<Response> => {
 
     switch (eventType) {
       case "ORDER_STATUS_CHANGED": {
-        const { orderId, status, timestamp } = data;
+        const { orderId, status, timestamp, occurred_at } = data;
 
         const { error: historyError } = await supabase
           .from("rastreamento_historico")
@@ -235,7 +238,8 @@ export const handler = async (req: Request): Promise<Response> => {
             order_status: mapLalamoveStatus(status),
             latitude: data.location?.lat || 0,
             longitude: data.location?.lng || 0,
-            recorded_at: timestamp || new Date().toISOString(),
+            recorded_at:
+              timestamp || occurred_at || new Date().toISOString(),
           });
 
         if (historyError)
@@ -251,13 +255,13 @@ export const handler = async (req: Request): Promise<Response> => {
       }
 
       case "DRIVER_LOCATION_UPDATED": {
-        const { orderId, driverId, location, timestamp } = data;
+        const { orderId, driverId, location, timestamp, occurred_at } = data;
         await supabase.from("rastreamento_historico").insert({
           lalamove_order_id: orderId,
           driver_id: driverId,
           latitude: location.lat,
           longitude: location.lng,
-          recorded_at: timestamp || new Date().toISOString(),
+          recorded_at: timestamp || occurred_at || new Date().toISOString(),
         });
         break;
       }
