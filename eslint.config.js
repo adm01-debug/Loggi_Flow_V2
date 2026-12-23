@@ -145,6 +145,15 @@ export default tseslint.config(
     },
   },
   {
+    // `TSaida = any` do `invokeEdge` é o default de compatibilidade do cliente
+    // (a alternativa expôs 60+ erros em 30 pontos não migrados e viraria outra
+    // tarefa). Fica desligado só aqui, documentado; a dívida está visível.
+    files: ["src/lib/edgeClient.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  {
     // Padrão shadcn/ui: os arquivos exportam variants/hooks junto dos componentes.
     // A regra só protege o fast-refresh do dev server; não se aplica a esta pasta.
     files: ["src/components/ui/**"],

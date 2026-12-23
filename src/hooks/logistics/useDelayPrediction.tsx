@@ -40,13 +40,14 @@ export interface PredictionResult {
   analyzed_at: string;
 }
 
+const CACHE_TTL = 1000 * 60 * 5;
+
 export function useDelayPrediction() {
   const [isLoading, setIsLoading] = useState(false);
   const { logTelemetry } = useTelemetry();
   const cacheRef = useRef<{
     [key: string]: { data: PredictionResult; timestamp: number };
   }>({});
-  const CACHE_TTL = 1000 * 60 * 5; // 5 minutos de cache local
   const [predictionsData, setPredictions] = useState<DelayPrediction[]>([]);
   const [summaryData, setSummary] = useState<PredictionSummary | null>(null);
 
@@ -180,7 +181,7 @@ export function useDelayPrediction() {
         setIsLoading(false);
       }
     },
-    [previsaoAtiva, carregandoFlags],
+    [previsaoAtiva, carregandoFlags, logTelemetry],
   );
 
   const getRiskColor = useCallback((risco: DelayPrediction["risco"]) => {

@@ -65,6 +65,8 @@ export interface SmartSelectionRequest {
   regras?: RegrasPreferenciaPayload;
 }
 
+const CACHE_TTL = 1000 * 60 * 10;
+
 export const useSmartCarrierSelection = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SmartSelectionResult | null>(null);
@@ -72,7 +74,6 @@ export const useSmartCarrierSelection = () => {
   const cacheRef = useRef<{
     [key: string]: { data: SmartSelectionResult; timestamp: number };
   }>({});
-  const CACHE_TTL = 1000 * 60 * 10; // 10 minutos de cache para recomendações fixas
 
   const analyzeCarriers = useCallback(
     async (request: SmartSelectionRequest, forceRefresh = false) => {
