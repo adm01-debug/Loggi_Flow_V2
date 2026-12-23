@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateContract } from "../_shared/contract-validator.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
 import { requireString } from "../_shared/validate.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
@@ -95,30 +95,7 @@ export const handler = async (req: Request) => {
 
     log.info("Rodonaves webhook received:", { payload: redact(payload) });
 
-    // Contract Validation
-    const { isValid, errors } = await validateContract(
-      supabaseAdmin,
-      "rodonaves-webhook",
-      payload,
-      (p) => {
-        // Etapas 116-119: o corpo v1 do parceiro chega dentro do envelope v2.
-        p = { ...(p.payload ?? {}), event_type: p.event_type };
-        if (!p.nf_numero && !p.codigo_rastreamento) {
-          throw new Error("nf_numero or codigo_rastreamento is required");
-        }
-        // Presente, tem de ser texto nao vazio: "  " (so espacos) passava no
-        // `!p.codigo_rastreamento` e virava `.eq("codigo_rastreamento", "  ")`;
-        // o stub do fuzz (etapa 108) devolve `{}` e o handler quebrava em
-        // `entrega.id` -> 500. O schema v1 ja exige `string` nesses dois campos.
-        if (p.nf_numero !== undefined) requireString(p, "nf_numero");
-        if (p.codigo_rastreamento !== undefined) {
-          requireString(p, "codigo_rastreamento");
-        }
-        requireString(p, "status_code");
-      },
-    );
-
-    if (!isValid) {
+@@BLOCO@@    if (!isValid) {
       return new Response(
         JSON.stringify({
           error: "Contract Violation",
