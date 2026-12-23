@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+import { useSessionStorage } from "@/hooks/common/useSessionStorage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
 import { Calculator, Loader2, Plus, Trash2 } from "lucide-react";
-import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+
 import { MECepAutoFill } from "./MECepAutoFill";
 import { MEQuoteResults } from "./MEQuoteResults";
 import { MECartDialog } from "./MECartDialog";
@@ -65,7 +67,7 @@ export function MECotacaoPanel() {
   );
   const [cartDialog, setCartDialog] = useState<CartDialogData | null>(null);
   const [falhasCotacao, setFalhasCotacao] = useState<MEQuotationResult[]>([]);
-  const [senderForm, setSenderForm] = useLocalStorage(
+  const [senderForm, setSenderForm] = useSessionStorage(
     "me-sender-form",
     SENDER_INITIAL,
   );
