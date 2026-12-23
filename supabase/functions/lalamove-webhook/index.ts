@@ -3,9 +3,9 @@ import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
-import { validateContract } from "../_shared/contract-validator.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { requireString } from "../_shared/validate.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { bodyHash, buildEventKey } from "../_shared/idempotency.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
@@ -130,18 +130,28 @@ export const handler = async (req: Request): Promise<Response> => {
     webhookData = normalizado.payload;
 
     // Contract Validation
-    const { isValid, errors } = await validateContract(
+    const errors: string[] = [];
+    let erroDeContrato: Error | undefined;
+    try {
+      // Etapas 116-119: o handler processa v2 (o adaptador traduz o v1 antes).
+      requireString(webhookData, "event_type");
+      if (!webhookData.payload) throw new Error("payload object is required");
+    } catch (err) {
+      erroDeContrato = err as Error;
+      errors.push(
+        err instanceof ValidationError
+          ? `${err.field}: ${err.message}`
+          : (err as Error).message,
+      );
+    }
+    await registrarContratoLog(
       supabase,
       "lalamove-webhook",
       webhookData,
-      (p) => {
-        // Etapas 116-119: o handler processa v2 (o adaptador traduz o v1 antes).
-        requireString(p, "event_type");
-        if (!p.payload) throw new Error("payload object is required");
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (errors.length > 0) {
       return new Response(
         JSON.stringify({
           error: "Contract Violation",
