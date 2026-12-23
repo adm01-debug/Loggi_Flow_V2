@@ -1,4 +1,4 @@
-import { assertEquals, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assertEquals, assert } from "https://deno.land/std@0.168.0/testing/asserts.ts";
 import { negociarVersao, definirRelogio } from "./version.ts";
 
 const req = (versao?: string) =>

@@ -162,7 +162,7 @@ Deno.test(
 
 Deno.test(
   "etapa 032: OPTIONS devolve preflight e metodo errado devolve 405 com Allow",
-  async () => {
+  () => {
     const handler = withContract({ name: "t", methods: ["POST"] }, async () =>
       ok({}, pedido("{}"), { version: "v1", requestId: null }),
     );
