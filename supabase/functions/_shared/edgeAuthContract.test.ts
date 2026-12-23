@@ -18,6 +18,7 @@ const EXIGEM_REQUIRE_USER = [
   // Achado #4 da auditoria exaustiva de 2026-12-05 (ficha 07-06, segunda onda):
   // só front (autenticado) e/ou edge→edge (service_role via invokeFunction).
   "geocode-address",
+  "get-client-ip",
   "get-weather-data",
   "lalamove-api",
   "lalamove-tracking",
