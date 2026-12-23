@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { runSystemSanityChecks } from '../utils/systemTester';
 import { supabase } from '@/integrations/supabase/client';
 
+const invokeMock = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/edgeClient', () => ({ invokeEdge: invokeMock }));
+
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     auth: {
@@ -49,7 +52,7 @@ describe('System Integrity Tests', () => {
       return { select: vi.fn().mockReturnThis(), limit: vi.fn().mockResolvedValue({ data: [], error: null }) };
     });
 
-    (supabase.functions.invoke as unknown as { mockResolvedValue: (v: unknown) => void }).mockResolvedValue({ data: { status: 'healthy', checks: { database: true } }, error: null });
+    invokeMock.mockResolvedValue({ status: 'healthy', checks: { database: true } });
     (supabase.auth.mfa.listFactors as unknown as { mockResolvedValue: (v: unknown) => void }).mockResolvedValue({ data: [], error: null });
     (supabase.storage.listBuckets as unknown as { mockResolvedValue: (v: unknown) => void }).mockResolvedValue({ data: [], error: null });
 

@@ -32,9 +32,7 @@ export interface EdgeFieldError {
 
 /** Validacao minima — o que o zod e qualquer validador compativel ja expoem. */
 export interface EdgeSchema<T> {
-  safeParse(
-    dados: unknown,
-  ):
+  safeParse(dados: unknown):
     | { success: true; data: T }
     | {
         success: false;
@@ -240,6 +238,8 @@ function erroDeValidacao<T>(
 export interface OpcoesDeInvocacao<TEntrada, TSaida> {
   /** Cabecalhos extras (o `Authorization` costuma vir do cliente supabase). */
   headers?: Record<string, string>;
+  /** Verbo HTTP. Padrao `POST`; `GET` para funcoes de leitura como `health`. */
+  method?: "GET" | "POST";
   /** Valida o corpo que vai. Falha antes de gastar a chamada. */
   entrada?: EdgeSchema<TEntrada>;
   /** Valida a resposta. Falha com `VALIDATION_FAILED` em vez de tela vazia. */
@@ -252,7 +252,7 @@ export interface OpcoesDeInvocacao<TEntrada, TSaida> {
  * Em caso de recusa, lanca `EdgeContractError` com `code`, `fields` e
  * `requestId` — o chamador decide entre mostrar o campo errado ou um toast.
  */
-export async function invokeEdge<TSaida = unknown, TEntrada = unknown>(
+export async function invokeEdge<TSaida = any, TEntrada = unknown>(
   nome: string,
   corpo?: TEntrada,
   opcoes: OpcoesDeInvocacao<TEntrada, TSaida> = {},
@@ -268,6 +268,7 @@ export async function invokeEdge<TSaida = unknown, TEntrada = unknown>(
   try {
     resultado = await supabase.functions.invoke(nome, {
       body: envio as Record<string, unknown>,
+      ...(opcoes.method ? { method: opcoes.method } : {}),
       ...(opcoes.headers ? { headers: opcoes.headers } : {}),
     });
   } catch (erro) {
