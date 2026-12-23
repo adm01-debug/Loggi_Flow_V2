@@ -30,6 +30,8 @@ export interface RegistroDeContrato {
   readonly padrao: VersaoContrato;
   /** Data ISO a partir da qual cada versao depreciada para de funcionar. */
   readonly sunset?: Partial<Record<VersaoContrato, string>>;
+  /** URL da versao sucessora, informada em `Link` quando a versao e depreciada. */
+  readonly sucessora?: string;
 }
 
 /** Chave de idempotencia por parceiro: o evento nao colide entre integracoes. */
@@ -40,6 +42,7 @@ export const REGISTRO: Readonly<Record<NomeContrato, RegistroDeContrato>> = {
     versoes: ["v2", "v1"],
     padrao: "v1",
     sunset: { v1: "2027-03-31" },
+    sucessora: "?v=2",
   },
   lalamove: { nome: "lalamove", versoes: ["v2", "v1"], padrao: "v1" },
   nexus: { nome: "nexus", versoes: ["v2", "v1"], padrao: "v1" },
@@ -66,3 +69,17 @@ export function versaoAposentada(
 
 /** Codigo HTTP com que uma versao aposentada e recusada. */
 export const CODIGO_VERSAO_APOSENTADA = ERROR_CODES.UNSUPPORTED_VERSION;
+
+/**
+ * Dados de depreciacao de uma versao, no formato que `negociarVersao` espera.
+ * `undefined` quando a versao nao tem data de corte.
+ */
+export function versaoDepreciada(
+  nome: NomeContrato,
+  versao: VersaoContrato,
+): { sunset: string; sucessora: string } | undefined {
+  const registro = REGISTRO[nome];
+  const sunset = registro.sunset?.[versao];
+  if (!sunset) return undefined;
+  return { sunset, sucessora: registro.sucessora ?? "?v=2" };
+}

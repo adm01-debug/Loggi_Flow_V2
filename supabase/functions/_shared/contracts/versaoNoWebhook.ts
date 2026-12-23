@@ -1,0 +1,62 @@
+/**
+ * Etapas 116-119: negociacao de versao para webhooks de terceiro.
+ *
+ * O guard le o corpo uma unica vez; este modulo classifica a versao a partir dos
+ * cabecalhos (e, se preciso, do corpo) e devolve o payload ja em v2. Os handlers
+ * continuam processando os mesmos campos de sempre: `paraV2` preserva tudo, so
+ * acrescenta o envelope.
+ */
+import type { NomeContrato, VersaoContrato } from "./registry.ts";
+import { registroDe, versaoDepreciada } from "./registry.ts";
+import { paraV2 } from "./webhookV2.ts";
+import { negociarVersao, type NegociacaoDeVersao } from "./version.ts";
+
+export interface ResultadoDaVersao<T> {
+  versao: string;
+  negociacao: NegociacaoDeVersao;
+  /** Payload em v2 (identico ao original em v1, so com o envelope). */
+  payload: T;
+  /** `true` quando o parceiro ja esta usando v2. */
+  emV2: boolean;
+}
+
+/** Versao que o cliente pediu: cabecalho vence a query string. */
+export function versaoPedida(req: Request): string | undefined {
+  const cabecalho = req.headers.get("x-contract-version")?.trim();
+  if (cabecalho) return cabecalho;
+  const parametro = new URL(req.url).searchParams.get("v")?.trim();
+  return parametro || undefined;
+}
+
+/**
+ * Resolve a versao do request. Sem versao pedida assume a padrao do registro, que
+ * e `v1` — o formato que os parceiros mandam hoje.
+ */
+export function resolverVersao<T>(
+  req: Request,
+  parceiro: NomeContrato,
+  corpo: Record<string, unknown>,
+): ResultadoDaVersao<T> {
+  const registro = registroDe(parceiro);
+  const negociacao = negociarVersao(req, registro.versoes, {
+    v1: versaoDepreciada(parceiro, "v1"),
+    v2: versaoDepreciada(parceiro, "v2"),
+  });
+
+  if (!negociacao.aceita) {
+    return {
+      versao: negociacao.version,
+      negociacao,
+      payload: corpo as T,
+      emV2: false,
+    };
+  }
+
+  const alvo = (versaoPedida(req) ?? registro.padrao) as VersaoContrato;
+  return {
+    versao: negociacao.version,
+    negociacao,
+    payload: paraV2(parceiro, corpo, alvo) as T,
+    emV2: alvo === "v2",
+  };
+}
