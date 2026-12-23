@@ -34,7 +34,7 @@ export interface VersaoDoParceiro {
 const DIAS = 30;
 
 interface LinhaWebhook {
-  carrier_id: string | null;
+  transportadora_id: string | null;
   contract_version: string | null;
   created_at: string;
 }
@@ -71,7 +71,7 @@ export function resumirVersoes(
   };
 
   for (const entrega of entregas) {
-    const parceiro = entrega.carrier_id?.trim();
+    const parceiro = entrega.transportadora_id?.trim();
     if (!parceiro) continue;
     const alvo = obter(parceiro);
     const versao = entrega.contract_version ?? "v1";
@@ -104,13 +104,13 @@ export function resumirVersoes(
 export function useVersoesDeContrato() {
   return useQuery({
     queryKey: ["webhook-versao-contrato", DIAS],
-    staleTime: QUERY_STALE_TIME,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     queryFn: async (): Promise<VersaoDoParceiro[]> => {
       const desde = new Date(Date.now() - DIAS * 86_400_000).toISOString();
       const [entregas, recusas] = await Promise.all([
         supabase
           .from("freight_webhooks")
-          .select("carrier_id, contract_version, created_at")
+          .select("transportadora_id, contract_version, created_at")
           .gte("created_at", desde)
           .order("created_at", { ascending: false })
           .limit(2000),
@@ -129,4 +129,11 @@ export function useVersoesDeContrato() {
       );
     },
   });
+}
+
+/** Nomes dos parceiros que ainda entregam em v1 — a pergunta da etapa 124. */
+export function aindaUsaV1(linhas: VersaoDoParceiro[]): string[] {
+  return linhas
+    .filter((l) => (l.versoes.v1 ?? 0) > 0)
+    .map((l) => l.parceiro);
 }

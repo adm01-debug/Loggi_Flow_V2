@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import {
+  aindaUsaV1,
   useVersoesDeContrato,
   type VersaoDoParceiro,
 } from "@/hooks/integrations/useVersoesDeContrato";
@@ -149,13 +150,6 @@ function Corpo({ isLoading, isError, mensagemErro, linhas, onRetry }: CorpoProps
   );
 }
 
-/** `true` quando algum parceiro ainda entrega em v1 — a pergunta da etapa 124. */
-export function aindaUsaV1(linhas: VersaoDoParceiro[]): string[] {
-  return linhas
-    .filter((l) => (l.versoes.v1 ?? 0) > 0)
-    .map((l) => l.parceiro);
-}
-
 export function ContractVersionsPanel() {
   const { data, isLoading, isFetching, isError, error, refetch } =
     useVersoesDeContrato();
@@ -165,11 +159,12 @@ export function ContractVersionsPanel() {
   const mensagemErro =
     error instanceof Error ? error.message : "falha ao ler as versões";
 
-  const subtitulo = isError
-    ? "Versão do contrato usada por cada parceiro (últimos 30 dias)."
-    : emV1.length > 0
-      ? `${emV1.length} parceiro(s) ainda em v1: ${emV1.join(", ")}`
-      : "Nenhum parceiro em v1 — a descontinuação pode ser avaliada";
+  let subtitulo = "Versão do contrato usada por cada parceiro (últimos 30 dias).";
+  if (!isError && emV1.length > 0) {
+    subtitulo = `${emV1.length} parceiro(s) ainda em v1: ${emV1.join(", ")}`;
+  } else if (!isError) {
+    subtitulo = "Nenhum parceiro em v1 — a descontinuação pode ser avaliada";
+  }
 
   return (
     <div className="space-y-4">
