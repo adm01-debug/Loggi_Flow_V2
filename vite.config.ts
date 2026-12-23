@@ -79,7 +79,12 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "og-image.png", "icons/*.png"],
+      includeAssets: [
+        "favicon.ico",
+        "apple-touch-icon.png",
+        "og-image.png",
+        "icons/*.png",
+      ],
       workbox: {
         // O service worker gerado passa a importar os handlers de Web Push.
         // Sem isto, dist/sw.js (workbox) sobrescrevia o public/sw.js de push e a
@@ -98,7 +103,10 @@ export default defineConfig(({ mode }) => ({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       // Etapa 081: tipos compartilhados front<->edge.
-      "@contracts": path.resolve(__dirname, "./supabase/functions/_shared/contracts"),
+      "@contracts": path.resolve(
+        __dirname,
+        "./supabase/functions/_shared/contracts",
+      ),
     },
   },
   build: {

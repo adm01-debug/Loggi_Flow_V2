@@ -43,7 +43,9 @@ describe("@contracts no front", () => {
     const erro: ContractError = {
       code: "VALIDATION_FAILED",
       message: "Campo invalido",
-      fields: [{ path: "cep", code: "invalid", message: "CEP deve ter 8 digitos" }],
+      fields: [
+        { path: "cep", code: "invalid", message: "CEP deve ter 8 digitos" },
+      ],
       version: "v1",
       requestId: "r-1",
     };
