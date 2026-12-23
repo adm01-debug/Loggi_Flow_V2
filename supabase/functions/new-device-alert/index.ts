@@ -4,6 +4,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
+import { ipDoRequest } from "../_shared/ipCliente.ts";
 
 interface NewDeviceAlertRequest {
   user_id: string;
@@ -12,7 +13,7 @@ interface NewDeviceAlertRequest {
     browser: string;
     os: string;
     device_type: string;
-    ip_address: string;
+    ip_address?: string;
     location?: string;
   };
   login_time: string;
@@ -75,7 +76,13 @@ export function validarAlerta(bruto: unknown): ResultadoAlerta {
     }
   }
 
-  if (typeof d.ip_address !== "string" || !isIpValido(d.ip_address)) {
+  // `ip_address` pode faltar: o navegador nao sabe o proprio IP publico
+  // (etapa 146) e o handler completa com o IP de quem fez o pedido.
+  if (
+    d.ip_address !== undefined &&
+    d.ip_address !== null &&
+    (typeof d.ip_address !== "string" || !isIpValido(d.ip_address))
+  ) {
     return falhaAlerta(
       "device_info.ip_address",
       "invalid_format",
@@ -113,7 +120,8 @@ export function validarAlerta(bruto: unknown): ResultadoAlerta {
         browser: (d.browser as string).trim(),
         os: (d.os as string).trim(),
         device_type: (d.device_type as string).trim(),
-        ip_address: d.ip_address as string,
+        ip_address:
+          typeof d.ip_address === "string" ? d.ip_address.trim() : undefined,
         location:
           typeof d.location === "string" && d.location.trim()
             ? (d.location as string).trim()
@@ -189,12 +197,25 @@ export const handler = async (req: Request): Promise<Response> => {
         },
       );
     }
-    const { device_info: bruto_info, login_time } = validado.alerta;
+  // O IP de quem fez o pedido sai do header que a plataforma preenche — o
+  // navegador nao tem como saber o proprio IP publico (etapa 146).
+  const ipDoPedido = ipDoRequest(req);
+  const alerta =
+    !validado.alerta.device_info.ip_address && ipDoPedido
+      ? {
+          ...validado.alerta,
+          device_info: {
+            ...validado.alerta.device_info,
+            ip_address: ipDoPedido,
+          },
+        }
+      : validado.alerta;
+  const { device_info: bruto_info, login_time } = alerta;
     const device_info = {
       browser: escaparHtml(bruto_info.browser),
       os: escaparHtml(bruto_info.os),
       device_type: escaparHtml(bruto_info.device_type),
-      ip_address: escaparHtml(bruto_info.ip_address),
+      ip_address: escaparHtml(bruto_info.ip_address ?? "Desconhecido"),
       location: bruto_info.location ? escaparHtml(bruto_info.location) : undefined,
     };
 
