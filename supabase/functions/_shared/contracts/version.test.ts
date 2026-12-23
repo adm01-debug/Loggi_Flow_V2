@@ -44,3 +44,19 @@ Deno.test("cabecalho vence a query", () => {
   );
   assertEquals(r.version, "v2");
 });
+
+Deno.test("ordem do array nao muda a versao servida sem pedido", () => {
+  const req = () => new Request("https://x.test/fn", { method: "POST", body: "{}" });
+  assertEquals(negociarVersao(req(), ["v2", "v1"]).version, "v1");
+  assertEquals(negociarVersao(req(), ["v1", "v2"]).version, "v1");
+  assertEquals(negociarVersao(req(), ["v3", "v2", "v1"]).version, "v1");
+  assertEquals(negociarVersao(req(), ["v1"]).version, "v1");
+});
+
+Deno.test("?v=2 e ?v=v2 recebem a mesma versao", () => {
+  const curto = new Request("https://x.test/fn?v=2", { method: "POST", body: "{}" });
+  const longo = new Request("https://x.test/fn?v=v2", { method: "POST", body: "{}" });
+  assertEquals(negociarVersao(curto, ["v1", "v2"]).version, "v2");
+  assertEquals(negociarVersao(longo, ["v1", "v2"]).version, "v2");
+  assertEquals(negociarVersao(curto, ["v1", "v2"]).aceita, true);
+});

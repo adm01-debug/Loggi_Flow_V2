@@ -42,12 +42,16 @@ export function negociarVersao(
   const pedida =
     req.headers.get("x-contract-version")?.trim() || daUrl?.trim() || "";
 
+  // `versoes` chega na ordem do registro (mais nova primeiro) ou, em contrato
+  // antigo, como veio; a comparacao textual devolve a mais antiga nos dois casos.
+  const maisAntiga = versoes.length ? [...versoes].sort()[0] : VERSAO_PADRAO;
+
   if (!pedida) {
     // Sem pedido, serve a versao mais antiga aceita: e a unica que todo cliente
     // existente (que nunca pediu nada) sabe ler. O `padrao` do registro continua
     // sendo o que a documentacao anuncia.
     return {
-      version: versoes[versoes.length - 1] ?? VERSAO_PADRAO,
+      version: maisAntiga,
       aceita: true,
       headers: {},
     };
