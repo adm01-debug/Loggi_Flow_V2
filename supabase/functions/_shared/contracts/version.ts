@@ -10,6 +10,12 @@ export const VERSAO_PADRAO = "v1";
 export interface NegociacaoDeVersao {
   version: string;
   aceita: boolean;
+  /**
+   * Etapa 122: a versao pedida passou do `sunset`. `aceita` continua `false`
+   * para o chamador recusar, e aqui fica explicito que o motivo e aposentadoria
+   * (410) e nao versao inexistente (400 `UNSUPPORTED_VERSION`).
+   */
+  aposentada?: boolean;
   /** Cabecalhos a acrescentar na resposta (Deprecation/Sunset/Link). */
   headers: Record<string, string>;
 }
@@ -17,6 +23,14 @@ export interface NegociacaoDeVersao {
 export interface VersaoDepreciada {
   sunset: string;
   sucessora: string;
+}
+
+/** Relogio injetavel: o teste de sunset nao depende da data de hoje. */
+let agora: () => Date = () => new Date();
+
+/** So para teste: fixa o relogio usado na checagem de sunset. */
+export function definirRelogio(fn: () => Date): void {
+  agora = fn;
 }
 
 export function negociarVersao(
@@ -38,13 +52,14 @@ export function negociarVersao(
   const depreciada = depreciadas[pedida];
   if (!depreciada) return { version: pedida, aceita: true, headers: {} };
 
-  return {
-    version: pedida,
-    aceita: true,
-    headers: {
-      Deprecation: "true",
-      Sunset: depreciada.sunset,
-      Link: `<${depreciada.sucessora}>; rel="successor-version"`,
-    },
+  const headers = {
+    Deprecation: "true",
+    Sunset: depreciada.sunset,
+    Link: `<${depreciada.sucessora}>; rel="successor-version"`,
   };
+
+  // Sunset ja passou: recusa com 410 e manda o cliente para a sucessora. Sem
+  // isto a versao morria com 200 e o evento sumia sem ninguem perceber.
+  const aposentada = new Date(depreciada.sunset).getTime() <= agora().getTime();
+  return { version: pedida, aceita: !aposentada, aposentada, headers };
 }
