@@ -559,6 +559,7 @@ As etapas **019–063** (infraestrutura de contratos Zod/`withContract`/versão 
 - Definir os secrets das PRs `[SEGREDO]`: 008, 018, 030, 045, 046, 174.
 - Aplicar as migrations `[DDL]`: 049, 120.
 - Aprovar as PRs `[CI → dono]`: 080, 110, 111, 170, 172, 181, 182, 183, 184.
-- Decidir os `[AVALIAR]`: 001 (CI sem `.env`), 010 (test‑mode), 019 (Zod 4 no Deno), 081 (alias front↔edge), 147 (budget de lint), 165 (i18next), 178 (piso de cobertura), 180 (lockfiles), 185 (proteção da `main`).
+- Decidir os `[AVALIAR]`: 001 (CI sem `.env`), 010 (test‑mode), 019 (Zod 4 no Deno), 081 (alias front↔edge), 147 (budget de lint), 165 (i18next), 180 (lockfiles), 185 (proteção da `main`).
+- Etapas fora do plano: 178 fechada em 2026‑12‑23 com piso 45/41/42/45 (medido 50.09/44.51/43.08/48.82) e 050 fechada no mesmo dia (registro de contrato em `_shared/registrarContratoLog.ts`).
 - Semear usuário de teste (160, 188) e aprovar a política de versionamento (113) e o mapa de nomes v2 (078).
 - Confirmar as premissas P1–P5.
