@@ -6,7 +6,8 @@ export type StatusType =
   | "aguardando_producao" | "pronto_despacho" | "despachado" | "em_transito" | "saiu_entrega"
   | "entregue" | "finalizado" | "finalizada" | "ocorrencia" | "divergencia" | "atrasado"
   | "solicitada" | "chegou_expedicao" | "conferencia_ok"
-  | "pendente" | "ativo" | "inativo";
+  | "pendente" | "ativo" | "inativo"
+  | "aguardando_liberacao" | "cotacao_frete" | "nf_emitida" | "cancelado";
 
 export interface StatusConfig {
   label: string;
@@ -42,6 +43,12 @@ export const statusConfigs: Record<StatusType, StatusConfig> = {
   pendente: { label: "Pendente", variant: "secondary", className: "bg-warning/10 text-warning border-warning/20", icon: Clock },
   ativo: { label: "Ativo", variant: "secondary", className: "bg-success/10 text-success border-success/20", icon: CheckCircle2 },
   inativo: { label: "Inativo", variant: "secondary", className: "bg-muted text-muted-foreground", icon: XCircle },
+  // Valores dos enums coleta_status e entrega_status que faltavam (E065): sem eles
+  // o selo mostrava o codigo cru do banco.
+  aguardando_liberacao: { label: "Aguardando Liberação", variant: "outline", className: "bg-muted/50 text-muted-foreground", icon: Clock },
+  cotacao_frete: { label: "Cotação de Frete", variant: "secondary", className: "bg-info/10 text-info border-info/20", icon: Clock },
+  nf_emitida: { label: "NF Emitida", variant: "secondary", className: "bg-info/10 text-info border-info/20", icon: Package },
+  cancelado: { label: "Cancelado", variant: "secondary", className: "bg-muted text-muted-foreground", icon: XCircle },
 };
 
 export function getStatusLabel(status: string): string {

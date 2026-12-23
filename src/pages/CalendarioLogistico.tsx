@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import {
   Calendar,
   ChevronLeft,
@@ -244,19 +245,7 @@ export default function CalendarioLogistico() {
                         {e.details.endereco}
                       </p>
                     </div>
-                    <Badge
-                      variant={((): "secondary" | "default" | "destructive" => {
-                        if (e.status === "pendente") return "secondary";
-                        if (
-                          e.status === "finalizada" ||
-                          e.status === "entregue"
-                        )
-                          return "default";
-                        return "destructive";
-                      })()}
-                    >
-                      {e.status}
-                    </Badge>
+                    <StatusBadge status={e.status} size="sm" />
                   </div>
                 ))
               ) : (
