@@ -58,12 +58,11 @@ export function negociarVersao(
   const alvo = versoes.includes(pedida)
     ? pedida
     : versoes.find((v) => v === `v${pedida}` || v.slice(1) === pedida);
-  if (!alvo) {
-    return { version: pedida, aceita: false, headers: {} };
-  }
-  if (!versoes.includes(pedida)) {
-    return { version: alvo, aceita: true, headers: {} };
-  }
+  // Pedido inexistente ou grafia alternativa (`?v=2`): devolve o pedido como veio
+  // para o recusado citar o que o parceiro mandou, mas a recusa so vale para o
+  // que nao existe. A grafia curta de uma versao aceita e aceita.
+  if (!alvo) return { version: pedida, aceita: false, headers: {} };
+  if (!versoes.includes(pedida)) return { version: alvo, aceita: true, headers: {} };
 
   const depreciada = depreciadas[pedida];
   if (!depreciada) return { version: pedida, aceita: true, headers: {} };
