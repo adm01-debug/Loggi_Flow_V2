@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assert, assertEquals, assertThrows } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { paraV2 } from "./webhookV2.ts";
 import { ContractFailure } from "./errors.ts";
 
@@ -25,17 +25,25 @@ Deno.test("v1 do carrier e traduzido e mantem o id do evento", () => {
   assertEquals(evento.payload, { status: "delivered" });
 });
 
-Deno.test("v1 sem data com fuso e recusado com 422", () => {
-  const erro = recusa(() =>
-    paraV2("rodonaves", { dataOcorrencia: "2026-12-23 10:00:00", id: "x" }, "v1"),
+Deno.test("v1 com data sem fuso cai no instante de chegada, nao recusa", () => {
+  // Etapa 108: recusar o evento inteiro porque a data veio sem fuso e pior que
+  // processar com a data de chegada — o corpo do parceiro nao e alteravel.
+  const evento = paraV2(
+    "rodonaves",
+    { dataOcorrencia: "2026-12-23 10:00:00", id: "x" },
+    "v1",
   );
-  assertEquals(erro.code, "VALIDATION_FAILED");
-  assertEquals(erro.fields[0].path, "occurred_at");
+  assertEquals(evento.occurred_at.endsWith("Z"), true);
+  assertEquals(new Date(evento.occurred_at).getUTCFullYear() >= 2026, true);
 });
 
-Deno.test("v1 sem nenhuma data e recusado", () => {
-  const erro = recusa(() => paraV2("lalamove", { orderId: "abc" }, "v1"));
-  assertEquals(erro.code, "VALIDATION_FAILED");
+Deno.test("v1 sem nenhuma data assume o instante de chegada", () => {
+  const antes = Date.now();
+  const evento = paraV2("lalamove", { orderId: "abc" }, "v1");
+  // Nao recusa: a Evolution API e os webhooks de parceiro mandam corpo sem
+  // data, e recusar seria recusar trafego legitimo (etapa 108 mediu o 500).
+  assertEquals(evento.occurred_at.endsWith("Z"), true);
+  assert(new Date(evento.occurred_at).getTime() >= antes - 1000);
 });
 
 Deno.test("data com espaco no lugar do T e normalizada", () => {

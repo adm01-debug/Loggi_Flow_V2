@@ -357,9 +357,14 @@ export const handler = async (req: Request): Promise<Response> => {
     // `.maybeSingle()` com o erro descartado (2+ linhas = PGRST116, data null, evento
     // processado). Agora o interruptor e lido pelo codigo gravado no proprio gateway OU pelo
     // uuid resolvido, roda sempre, e o erro de consulta nao e mais engolido.
-    const idTransportadora = String(payload.carrier_id ?? "");
-    const trackingCode = payload.codigo_rastreamento || payload.tracking_code;
-    const numeroEntrega = payload.numero_entrega || payload.delivery_code;
+    // Etapas 116-119: depois do adaptador o corpo e o envelope v2, e o corpo v1
+    // do parceiro mora em `payload`.
+    const campos = payload.payload ?? {};
+    const idTransportadora = String(
+      payload.carrier_id ?? campos.carrier_id ?? "",
+    );
+    const trackingCode = campos.codigo_rastreamento || campos.tracking_code;
+    const numeroEntrega = campos.numero_entrega || campos.delivery_code;
 
     const { recusar, alvo } = await deveRecusarEvento(
       supabaseClient,

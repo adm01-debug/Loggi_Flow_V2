@@ -188,12 +188,12 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const body = JSON.parse(raw);
+    const corpoCru = JSON.parse(raw);
     log.info("Nexus Webhook received");
 
     // Contract Validation
     // Etapas 116-119: versao negociada antes da validacao de contrato.
-    const versaoNexus = resolverVersao(req, "nexus", body);
+    const versaoNexus = resolverVersao(req, "nexus", corpoCru);
     if (!versaoNexus.negociacao.aceita) {
       return new Response(
         JSON.stringify({
@@ -216,7 +216,7 @@ export const handler = async (req: Request): Promise<Response> => {
     const { isValid, errors } = await validateContract(
       supabaseClient,
       "nexus-webhook-receiver",
-      body,
+      versaoNexus.payload,
       (p) => {
         if (p.event === "messages.upsert") {
           requireString(p, "event");
@@ -244,6 +244,19 @@ export const handler = async (req: Request): Promise<Response> => {
         },
       );
     }
+
+    // Etapas 116-119: daqui para baixo tudo le o formato v2 — o corpo que o
+    // parceiro mandou mora em `payload` e o tipo em `event_type`.
+    const body = versaoNexus.payload as Record<string, any> & {
+      event?: string;
+      source?: string;
+      event_id?: string;
+      id?: unknown;
+      carrier_id?: string;
+      cotacao_id?: string;
+      text?: string;
+      data?: any;
+    };
 
     // Idempotency guard - etapa 140 (B-02): a chave nao pode depender do relogio do
     // servidor, que muda a cada reenvio. Identificadores reais do evento, na ordem,

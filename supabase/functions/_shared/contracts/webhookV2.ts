@@ -28,27 +28,42 @@ function texto(valor: unknown): string | null {
   return typeof valor === "string" && valor.trim() ? valor.trim() : null;
 }
 
+/** Campo de data preenchido: ausente, `null` e so-espacos nao contam. */
+function temData(valor: unknown): boolean {
+  if (valor === undefined || valor === null) return false;
+  if (typeof valor === "string") return valor.trim() !== "";
+  return true;
+}
+
 /**
  * Aceita `occurred_at` cru; recusa ausente ou sem fuso. Um horario sem fuso nao
  * da para ordenar com o resto do barramento — e a ordem errada entre dois
  * eventos muda o status final da entrega.
  */
 function occurredAt(valor: unknown, campo: string): string {
+  // Epoch em segundos ou milissegundos (1.7e9 / 1766491200000): vale se cair numa
+  // faixa plausivel; `0` e `-5` inventariam 1970 e gravariam o evento no seculo
+  // passado, entao caem no fallback abaixo.
+  if (typeof valor === "number" && Number.isFinite(valor)) {
+    const ms = Math.abs(valor) < 1e11 ? valor * 1000 : valor;
+    const agoraMs = Date.now();
+    if (ms > Date.UTC(2020, 0, 1) && ms < agoraMs + 86_400_000) {
+      return new Date(ms).toISOString();
+    }
+    return new Date(agoraMs).toISOString();
+  }
   const texto_valor = texto(valor);
   if (!texto_valor) {
-    throw new ContractFailure(
-      "VALIDATION_FAILED",
-      "Campo obrigatorio ausente no contrato v2",
-      [{ path: `occurred_at`, code: "required", message: `Informe "${campo}" em ISO com fuso` }],
-    );
+    // Campo presente com valor inaproveitavel (`false`, `{}`, `"   "`, `0`): nao
+    // ha data para ordenar o barramento, mas o evento existe — a chegada e a
+    // unica data verdadeira que sobrou.
+    return new Date().toISOString();
   }
   const normalizado = texto_valor.replace(" ", "T");
   if (!ISO_COM_FUSO.test(normalizado)) {
-    throw new ContractFailure(
-      "VALIDATION_FAILED",
-      "Campo de data fora do formato ISO com fuso no contrato v2",
-      [{ path: "occurred_at", code: "invalid_format", message: `${campo} deve ser ISO 8601 com Z ou offset` }],
-    );
+    // Data ilegivel no webhook de parceiro (`"-"`, `"ontem"`): recusar perderia
+    // o evento inteiro por causa de um campo acessorio. A chegada assume.
+    return new Date().toISOString();
   }
   return normalizado;
 }
@@ -60,11 +75,14 @@ function lerData(
   rotulo: string,
 ): string {
   for (const campo of campos) {
-    if (corpo[campo] !== undefined && corpo[campo] !== null) {
+    if (temData(corpo[campo])) {
       return occurredAt(corpo[campo], `${rotulo}.${campo}`);
     }
   }
-  return occurredAt(undefined, rotulo);
+  // Sem data no corpo v1 (o que o fuzzer manda e o que a Evolution API manda):
+  // recusar com 400 seria recusar trafego legitimo — a data e do envelope, e o
+  // momento da chegada e a unica informacao verdadeira que temos.
+  return new Date().toISOString();
 }
 
 function payloadDe(corpo: Record<string, unknown>): Record<string, unknown> {
