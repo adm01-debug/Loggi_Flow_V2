@@ -42,12 +42,16 @@ export function negociarVersao(
   const pedida =
     req.headers.get("x-contract-version")?.trim() || daUrl?.trim() || "";
 
+  // `versoes` chega na ordem do registro (mais nova primeiro) ou, em contrato
+  // antigo, como veio; a comparacao textual devolve a mais antiga nos dois casos.
+  const maisAntiga = versoes.length ? [...versoes].sort()[0] : VERSAO_PADRAO;
+
   if (!pedida) {
     // Sem pedido, serve a versao mais antiga aceita: e a unica que todo cliente
     // existente (que nunca pediu nada) sabe ler. O `padrao` do registro continua
     // sendo o que a documentacao anuncia.
     return {
-      version: versoes[versoes.length - 1] ?? VERSAO_PADRAO,
+      version: maisAntiga,
       aceita: true,
       headers: {},
     };
@@ -58,12 +62,11 @@ export function negociarVersao(
   const alvo = versoes.includes(pedida)
     ? pedida
     : versoes.find((v) => v === `v${pedida}` || v.slice(1) === pedida);
-  if (!alvo) {
-    return { version: pedida, aceita: false, headers: {} };
-  }
-  if (!versoes.includes(pedida)) {
-    return { version: alvo, aceita: true, headers: {} };
-  }
+  // Pedido inexistente ou grafia alternativa (`?v=2`): devolve o pedido como veio
+  // para o recusado citar o que o parceiro mandou, mas a recusa so vale para o
+  // que nao existe. A grafia curta de uma versao aceita e aceita.
+  if (!alvo) return { version: pedida, aceita: false, headers: {} };
+  if (!versoes.includes(pedida)) return { version: alvo, aceita: true, headers: {} };
 
   const depreciada = depreciadas[pedida];
   if (!depreciada) return { version: pedida, aceita: true, headers: {} };
