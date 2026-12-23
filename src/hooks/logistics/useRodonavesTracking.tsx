@@ -718,6 +718,7 @@ export function useRodonavesTracking() {
     getOrdersAsync: ordersMutation.mutateAsync,
     ordersResult: ordersMutation.data,
     isLoadingOrders: ordersMutation.isPending,
+    ordersError: ordersMutation.error,
 
     // ===== QUOTATION =====
     cotarEmLote,
