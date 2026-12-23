@@ -513,6 +513,16 @@ As etapas **019–063** (infraestrutura de contratos Zod/`withContract`/versão 
 
 - **128 (parcial) — `CotacaoMultiCanal`.** A busca de transportadoras só avisava a falha por `toast.error` e deixava a área de resultado vazia. Agora a página guarda a falha (`erroBusca`), renderiza `ErrorState` com classificação de rede/timeout/servidor e botão de tentar de novo, e o retry repete a própria busca. Coberto por `src/pages/CotacaoMultiCanal.erroBusca.test.tsx` (2 casos; ambos vermelhos sem o `ErrorState`). **Faltam na etapa**: `DashboardCotacoes`, `ConfiguracoesFrete` e o loading de `GestaoMelhorEnvio`, `GestaoRodonaves`, `GestaoWebhooks`, `ImportacaoMassa`, `RateLimitDashboard`, `Seguranca`, `Configuracoes`, `AutomacaoRegras`, `APIDocumentation`.
 
+- **128 (rodada 2).** Fechados os buracos de erro/loading que restavam com dados reais na tela:
+  - `ConfiguracoesFrete` — regras de seleção de transportadora: spinner durante a leitura e `ErrorState` com "Tentar de novo" quando falha; antes a área vazia era indistinguível de "nenhuma regra cadastrada".
+  - `MERastreamentoPanel` — `rastrearEnvios` não tinha `onError`: a falha só aparecia como toast e a área ficava em branco. Agora `ErrorState` com retry.
+  - `RTEOrdersPanel` — `ordersMutation.error` novo em `useRodonavesTracking`; falha da consulta de pedidos renderiza `ErrorState` em vez de "Nenhum pedido encontrado no período" (que era mentira).
+  - `MECotacaoPanel` — as cotações recusadas eram descartadas com `.filter(!r.error)`, escondendo transportadora indisponível. Agora vão para um cartão "X transportadora(s) recusaram a cotação" com o motivo; erro total da mutation usa `ErrorState`.
+  - `MEWebhookPanel` — **gravava só em `localStorage`**: o webhook "configurado" nunca chegava ao servidor e nada era entregue. Passou a usar `client_webhooks` via `useClientWebhooks` (insert/toggle/delete reais, `assertGravou` e toasts de falha), com loading, `ErrorState` e estado vazio separados.
+  - `WebhookEventosProcessadosPanel` — erro de leitura ganhou botão "Tentar de novo".
+  - `ImportacaoMassa` — o histórico de `audit_logs` falhava em silêncio (`.then` sem `error`); agora tem estado de carregando e mensagem de falha.
+  - Sem mudança (já cobertos): `RuleExecutionLogs`, `AutomationAuditLogsPanel`, `ContractHealthPanel`, `WebhookManager`, `RateLimitDashboardPanel`, `BusinessRulesManager`, `GestaoWebhooks`/`AutomacaoRegras`/`RateLimitDashboard` (wrappers finos sobre painéis cobertos).
+
 ---
 
 ## Ordem recomendada
