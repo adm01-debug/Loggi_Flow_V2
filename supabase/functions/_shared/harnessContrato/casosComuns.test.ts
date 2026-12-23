@@ -59,7 +59,7 @@ Deno.test("toda funcao com handler exportado esta no registro", () => {
 
 // Funcoes que so leem por GET: mandar corpo nem faz sentido, e o 405 e a
 // resposta certa. Elas nao entram no caso de JSON invalido.
-const SO_LEITURA = new Set(["health", "health-check"]);
+const SO_LEITURA = new Set(["health", "health-check", "get-client-ip"]);
 
 for (const entrada of HANDLERS) {
   if (SO_LEITURA.has(entrada.nome)) continue;
