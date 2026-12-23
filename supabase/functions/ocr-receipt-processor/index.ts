@@ -5,6 +5,7 @@ import {
   validationErrorResponse,
 } from "../_shared/validate.ts";
 import { parseReceiptRequest } from "./parse.ts";
+import { v1 as entradaV1 } from "./contract.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
@@ -42,9 +43,18 @@ export const handler = async (req: Request): Promise<Response> => {
       },
     );
 
-    if (!isValid) {
+    // Etapa 060: `validateContract` so audita; quem recusa e o schema Zod do
+    // contrato (`contract.ts`), com o campo que falhou.
+    const entrada = entradaV1.safeParse(body);
+    if (!isValid || !entrada.success) {
+      const campos = entrada.success
+        ? []
+        : entrada.error.issues.map((i) => i.path.join(".") || "body");
       return new Response(
-        JSON.stringify({ error: "Invalid Contract", details: errors }),
+        JSON.stringify({
+          error: "Invalid Contract",
+          details: !entrada.success ? campos : errors,
+        }),
         {
           headers: { ...headers, "Content-Type": "application/json" },
           status: 400,
