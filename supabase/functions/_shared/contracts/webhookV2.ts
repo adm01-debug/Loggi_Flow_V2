@@ -40,7 +40,7 @@ function temData(valor: unknown): boolean {
  * da para ordenar com o resto do barramento — e a ordem errada entre dois
  * eventos muda o status final da entrega.
  */
-function occurredAt(valor: unknown, campo: string): string {
+function occurredAt(valor: unknown): string {
   // Epoch em segundos ou milissegundos (1.7e9 / 1766491200000): vale se cair numa
   // faixa plausivel; `0` e `-5` inventariam 1970 e gravariam o evento no seculo
   // passado, entao caem no fallback abaixo.
@@ -72,11 +72,10 @@ function occurredAt(valor: unknown, campo: string): string {
 function lerData(
   corpo: Record<string, unknown>,
   campos: readonly string[],
-  rotulo: string,
 ): string {
   for (const campo of campos) {
     if (temData(corpo[campo])) {
-      return occurredAt(corpo[campo], `${rotulo}.${campo}`);
+      return occurredAt(corpo[campo]);
     }
   }
   // Sem data no corpo v1 (o que o fuzzer manda e o que a Evolution API manda):
@@ -142,7 +141,7 @@ export function paraV2(
     }
     return {
       version: "v2",
-      occurred_at: occurredAt(corpo.occurred_at, "occurred_at"),
+      occurred_at: occurredAt(corpo.occurred_at),
       event_id: texto(corpo.event_id),
       event_type: texto(corpo.event_type) ?? `${parceiro}.event`,
       payload: payloadDe(corpo),
@@ -156,7 +155,7 @@ export function paraV2(
   const id = (regra.campoDoId ?? []).map((campo) => texto(corpo[campo])).find(Boolean) ?? null;
   return {
     version: "v2",
-    occurred_at: lerData(corpo, regra.camposDeData, parceiro),
+    occurred_at: lerData(corpo, regra.camposDeData),
     event_id: id,
     event_type: texto(corpo.event_type) ?? texto(corpo.event) ?? texto(corpo.type) ?? regra.tipoPadrao,
     payload: payloadDe(corpo),

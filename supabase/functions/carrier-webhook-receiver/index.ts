@@ -11,8 +11,6 @@ import {
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
-import { registrarRecusa } from "../_shared/contracts/registrarRecusa.ts";
-import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
 import { paraEntregaStatus } from "../_shared/carrierStatusCanonico.ts";
 import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
