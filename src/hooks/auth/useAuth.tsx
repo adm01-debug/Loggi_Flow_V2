@@ -9,6 +9,7 @@ import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { authService, Profile } from "@/services/api/authService";
 import { limparTodosOsRascunhos } from "@/lib/rascunhoFluxo";
+import { limparDadosLocaisDoUsuario } from "@/lib/dadosLocaisDoUsuario";
 import { limparTodosOsArquivosRascunho } from "@/lib/rascunhoArquivo";
 import { CHAVE_SESSAO } from "@/lib/chaveSessao";
 import { useSessaoEntreAbas } from "@/hooks/auth/useSessaoEntreAbas";
@@ -235,6 +236,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Etapa 090: rascunho pertence ao usuario que saiu, nunca ao proximo.
     limparTodosOsRascunhos();
     void limparTodosOsArquivosRascunho();
+    // Etapa 144: fila offline e origens de despacho nao ficam para o proximo usuario.
+    limparDadosLocaisDoUsuario();
     setUser(null);
     setSession(null);
     setProfile(null);
