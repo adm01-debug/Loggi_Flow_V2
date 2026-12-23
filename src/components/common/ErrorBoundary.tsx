@@ -40,7 +40,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     this.setState({ error, errorInfo });
-    log.error("ErrorBoundary caught an error:", error, errorInfo);
+    log.error("ErrorBoundary capturou um erro", { error, errorInfo });
     // Sem isto o crash de render só aparecia no console do navegador do usuário.
     // Sem DSN configurado o Sentry não inicializa e a chamada é no-op.
     Sentry.captureException(error, {

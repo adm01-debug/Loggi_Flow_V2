@@ -44,6 +44,7 @@ import { useSorting } from "@/hooks/common/useSorting";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { useExport } from "@/hooks/common/useExport";
 import { useVirtualTable } from "@/hooks/ui/useVirtualTable";
+import { log } from "@/utils/logSeguro";
 
 interface AuditTrailViewerProps {
   recordId?: string;
@@ -113,7 +114,7 @@ export function AuditTrailViewer({
         // A RPC só existe depois da migration lgpd_fks_e_leitura_pii; sem ela a
         // trilha continua abrindo (a tela não pode quebrar por causa da auditoria).
         if (error)
-          console.warn(
+          log.warn(
             "[auditoria] leitura de PII não registrada",
             error.message,
           );

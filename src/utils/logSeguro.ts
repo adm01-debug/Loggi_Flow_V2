@@ -13,7 +13,7 @@ const ehDesenvolvimento = import.meta.env.DEV;
 
 function emitir(nivel: Nivel, mensagem: string, contexto?: unknown): void {
   if (!ehDesenvolvimento) return;
-  const metodo = nivel === "error" ? "error" : nivel === "warn" ? "warn" : "info";
+  const metodo = nivel;
   if (contexto === undefined) console[metodo](mensagem);
   else console[metodo](mensagem, contexto);
 }

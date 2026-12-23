@@ -9,6 +9,7 @@ import { Database, Json } from "@/integrations/supabase/types";
 import { useTelemetry } from "@/hooks/analytics/useTelemetry";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { invokeEdge } from "@/lib/edgeClient";
+import { log } from "@/utils/logSeguro";
 
 /**
  * Envia o e-mail da acao `send_email` pela edge function `resend-email`
@@ -194,7 +195,7 @@ export function useBusinessRuleEngine() {
     try {
       await supabase.from("rule_execution_logs").insert(logs);
     } catch (err) {
-      console.error("Failed to flush rule logs:", err);
+      log.error("Failed to flush rule logs:", err);
     }
   }, []);
 

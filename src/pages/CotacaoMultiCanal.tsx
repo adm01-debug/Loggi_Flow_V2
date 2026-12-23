@@ -90,6 +90,7 @@ import {
 } from "@/lib/braspress/cotacaoBraspress";
 
 import { NexusCoverageMap } from "@/components/freight/NexusCoverageMap";
+import { log } from "@/utils/logSeguro";
 
 function nomeTransportadora(cotacao: CotacaoMulticanal) {
   return (
@@ -1006,7 +1007,7 @@ export default function CotacaoMultiCanal() {
           cotacaoId: resultado.id,
         });
       } catch (e) {
-        console.error(
+        log.error(
           `Erro ao cotar com ${carrier.transportadora?.nome_fantasia}:`,
           e,
         );
