@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
 import { MapPin, Loader2, Search, Package, Plus, Trash2 } from 'lucide-react';
 import type { METrackingInfo, METrackingEvent } from './types';
+import { ErrorState } from '@/components/common/ErrorState';
 
 export function MERastreamentoPanel() {
   const { rastrearEnvios } = useMelhorEnvio();
@@ -60,6 +61,16 @@ export function MERastreamentoPanel() {
           </Button>
         </CardContent>
       </Card>
+
+      {rastrearEnvios.isError && (
+        <ErrorState
+          error={rastrearEnvios.error}
+          title="Não foi possível rastrear os envios"
+          size="sm"
+          onRetry={handleTrack}
+          retryLabel="Rastrear de novo"
+        />
+      )}
 
       {Object.keys(results).length > 0 && (
         <div className="space-y-4">
