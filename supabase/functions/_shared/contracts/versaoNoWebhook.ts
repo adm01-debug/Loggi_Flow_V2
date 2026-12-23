@@ -47,13 +47,21 @@ export function resolverVersao<T>(
     const dados = versaoDepreciada(parceiro, versao);
     if (dados) depreciadas[versao] = dados;
   }
+  // Corpo que nao e objeto (o fuzzer da etapa 108 manda `null`, texto, numero)
+  // nao chega ao adaptador: `paraV2` leria `corpo[null]` e estouraria antes da
+  // validacao de contrato, virando 500. Segue como veio e quem recusa e o
+  // contrato da funcao (400), como em qualquer outro corpo pela metade.
+  const objeto = corpo !== null && typeof corpo === "object" &&
+      !Array.isArray(corpo)
+    ? corpo
+    : {};
   const negociacao = negociarVersao(req, registro.versoes, depreciadas);
 
   if (!negociacao.aceita) {
     return {
       versao: negociacao.version,
       negociacao,
-      payload: corpo as T,
+      payload: objeto as T,
       emV2: false,
     };
   }
@@ -65,7 +73,7 @@ export function resolverVersao<T>(
   return {
     versao: negociacao.version,
     negociacao,
-    payload: paraV2(parceiro, corpo, alvo) as T,
+    payload: paraV2(parceiro, objeto, alvo) as T,
     emV2: alvo === "v2",
   };
 }

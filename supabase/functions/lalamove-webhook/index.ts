@@ -173,12 +173,18 @@ export const handler = async (req: Request): Promise<Response> => {
     const eventKey = await buildEventKey("lalamove", partesEvento);
 
     if (!eventKey) {
+      // Etapa 108: o contrato ja passou aqui, entao o corpo e invalido de um
+      // jeito que o cliente precisa ver — `details` identifica o que faltou em
+      // vez de um texto solto.
       log.error("Lalamove webhook sem identificador estavel, recusando", {
         eventType,
         payload: redact(webhookData),
       });
       return new Response(
-        JSON.stringify({ error: "Event without stable identifier" }),
+        JSON.stringify({
+          error: "Event without stable identifier",
+          details: ["event_id|orderId: identificador do evento ausente"],
+        }),
         {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },

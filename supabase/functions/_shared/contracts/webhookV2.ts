@@ -64,7 +64,17 @@ function lerData(
       return occurredAt(corpo[campo], `${rotulo}.${campo}`);
     }
   }
-  return occurredAt(undefined, rotulo);
+  // Sem data no corpo v1 (o que o fuzzer manda e o que a Evolution API manda):
+  // recusar com 400 seria recusar trafego legitimo — a data e do envelope, e o
+  // momento da chegada e a unica informacao verdadeira que temos.
+  // `timestamp` de webhook pode vir em segundos (Lalamove e a maioria dos
+  // parceiros) ou milissegundos. Sem separar, 1.7e9 vira 1970 e o evento e
+  // gravado no seculo passado.
+  const emSegundos = typeof corpo.timestamp === "number" &&
+    Math.abs(corpo.timestamp) < 1e11;
+  const chegada = emSegundos
+    ? new Date(corpo.timestamp * 1000).toISOString()
+    : new Date().toISOString();
 }
 
 function payloadDe(corpo: Record<string, unknown>): Record<string, unknown> {
