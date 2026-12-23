@@ -7,6 +7,7 @@ import { differenceInDays } from "date-fns";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { uniqueChannelName } from "@/lib/realtimeChannel";
 import { assertAtualizou, assertGravou } from "@/lib/conflitoVersao";
+import { log } from "@/utils/logSeguro";
 
 export interface DeliveryWithRelations {
   id: string;
@@ -161,7 +162,7 @@ export function useBoxManagement() {
           action_by: user?.id,
           notes: `Alocado ao BOX ${boxId}`,
         });
-      if (histError) console.warn("kanban_history insert:", histError.message);
+      if (histError) log.warn("kanban_history insert:", histError.message);
     },
     onSuccess: (_, { boxNumber }) => {
       queryClient.invalidateQueries({ queryKey: ["box-deliveries"] });

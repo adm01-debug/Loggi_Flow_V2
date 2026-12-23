@@ -3,6 +3,7 @@ import { salvarAssinaturaNoBanco } from "./pushSubscriptionStore";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { invokeEdge } from "@/lib/edgeClient";
+import { log } from "@/utils/logSeguro";
 
 interface PushSubscriptionData {
   endpoint: string;
@@ -243,7 +244,7 @@ export const usePushNotifications = () => {
         });
         return data?.sent > 0;
       } catch (err) {
-        console.error("[push-send] falha inesperada:", err);
+        log.error("[push-send] falha inesperada:", err);
         return false;
       }
     },
