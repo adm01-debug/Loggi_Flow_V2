@@ -95,13 +95,13 @@ export function SystemPulse() {
                           "bg-success shadow-[0_0_8px_rgba(34,197,94,0.6)]",
                       )}
                     />
-                    <Icon className="w-3.5 h-3.5 text-white/40 group-hover:text-primary transition-colors" />
+                    <Icon className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
                   </div>
                 </TooltipTrigger>
-                <TooltipContent className="bg-black border-white/10 text-[10px] font-black uppercase tracking-widest p-2">
+                <TooltipContent className="bg-black border-white/10 text-xs font-black uppercase tracking-widest p-2">
                   <p className="text-primary">{s.name}</p>
                   <p className="text-white/60">Status: {s.status}</p>
-                  <p className="text-white/40">
+                  <p className="text-muted-foreground">
                     Latência: {s.latency}
                     {s.latency !== LATENCIA_NAO_MEDIDA &&
                       s.latency !== "--" &&
@@ -115,7 +115,7 @@ export function SystemPulse() {
       </TooltipProvider>
       <div className="h-4 w-px bg-white/10 mx-1" />
       <div className="flex items-center gap-2">
-        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40">
+        <span className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
           Nexus_Pulse
         </span>
         <div className="flex gap-0.5">

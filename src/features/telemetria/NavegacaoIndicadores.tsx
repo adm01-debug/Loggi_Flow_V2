@@ -35,7 +35,7 @@ function Numero({ valor, anterior }: { valor: number; anterior: number }) {
     <span className="flex items-baseline gap-2 tabular-nums">
       <span className="text-2xl font-semibold">{valor}</span>
       {variacao !== null && (
-        <Badge variant={variacao > 0 ? "destructive" : "secondary"} className="text-[10px]">
+        <Badge variant={variacao > 0 ? "destructive" : "secondary"} className="text-xs">
           {variacao > 0 ? "+" : ""}{variacao}%
         </Badge>
       )}

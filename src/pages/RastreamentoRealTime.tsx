@@ -196,11 +196,11 @@ export default function RastreamentoRealTime() {
         color: shipment?.statusColor || "#3b82f6",
         popupHTML: `
           <div class="p-3 bg-black/90 border border-white/10 rounded-xl backdrop-blur-md min-w-[200px]">
-            <div class="text-[9px] font-black text-primary uppercase tracking-widest mb-1">Destino Protocolado</div>
+            <div class="text-xs font-black text-primary uppercase tracking-widest mb-1">Destino Protocolado</div>
             <div class="text-xs font-bold text-white mb-2">${escapeHtml(shipment?.destino ?? "")}</div>
             <div class="flex items-center justify-between pt-2 border-t border-white/5">
-              <span class="text-[8px] font-medium text-white/40 uppercase">Status</span>
-              <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-primary/10 text-primary">${escapeHtml(shipment?.statusLabel ?? "")}</span>
+              <span class="text-xs font-medium text-muted-foreground uppercase">Status</span>
+              <span class="text-xs font-black px-2 py-0.5 rounded-full bg-primary/10 text-primary">${escapeHtml(shipment?.statusLabel ?? "")}</span>
             </div>
           </div>
         `,
@@ -229,20 +229,20 @@ export default function RastreamentoRealTime() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-5l-4-4h-3v10a1 1 0 0 0 1 1Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
               </div>
               <div>
-                <div class="text-[10px] font-black text-primary uppercase tracking-widest">Veículo_${escapeHtml(shipment.numero ?? "")}</div>
+                <div class="text-xs font-black text-primary uppercase tracking-widest">Veículo_${escapeHtml(shipment.numero ?? "")}</div>
                 <div class="text-sm font-black text-white italic">ÚLTIMA POSIÇÃO GPS</div>
               </div>
             </div>
             <div class="space-y-2">
-              <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
+              <div class="flex justify-between text-xs font-bold text-muted-foreground uppercase">
                 <span>Status</span>
                 <span class="text-primary font-black">${escapeHtml(shipment?.statusLabel ?? "")}</span>
               </div>
-              <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
+              <div class="flex justify-between text-xs font-bold text-muted-foreground uppercase">
                 <span>Previsão</span>
                 <span class="text-white">${escapeHtml(formatDate(shipment?.previsao))}</span>
               </div>
-              <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase pt-2 border-t border-white/5">
+              <div class="flex justify-between text-xs font-bold text-muted-foreground uppercase pt-2 border-t border-white/5">
                 <span>Telemetria GPS</span>
                 <span class="text-white/60">Somente posição de despacho</span>
               </div>
@@ -343,7 +343,7 @@ export default function RastreamentoRealTime() {
                   color: shipment.statusColor,
                   borderColor: shipment.statusColor + "40",
                 }}
-                className="px-4 py-1.5 rounded-full font-black uppercase tracking-widest text-[10px] border-2 shadow-lg"
+                className="px-4 py-1.5 rounded-full font-black uppercase tracking-widest text-xs border-2 shadow-lg"
               >
                 <Zap className="w-3 h-3 mr-2 animate-pulse" />
                 {shipment.statusLabel}
@@ -369,7 +369,7 @@ export default function RastreamentoRealTime() {
               <Button
                 variant="outline"
                 size="lg"
-                className="h-12 px-6 rounded-xl border-2 font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-primary/5 transition-all"
+                className="h-12 px-6 rounded-xl border-2 font-black uppercase tracking-widest text-xs gap-2 hover:bg-primary/5 transition-all"
               >
                 <Share2 className="w-4 h-4" />{" "}
                 <span className="hidden sm:inline">Partilha Segura</span>
@@ -381,7 +381,7 @@ export default function RastreamentoRealTime() {
                   <Share2 className="w-6 h-6 text-primary" />
                   Compartilhar_Grid
                 </DialogTitle>
-                <DialogDescription className="text-white/40 font-medium uppercase text-[10px] tracking-widest">
+                <DialogDescription className="text-muted-foreground font-medium uppercase text-xs tracking-widest">
                   Injetar acesso ao tracking para terceiros.
                 </DialogDescription>
               </DialogHeader>
@@ -402,7 +402,7 @@ export default function RastreamentoRealTime() {
                         <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
                         <div className="relative flex items-center gap-2 bg-muted/30 p-4 rounded-2xl border border-white/5">
                           <Globe className="w-4 h-4 text-primary shrink-0" />
-                          <span className="flex-1 font-mono text-[10px] text-white/50 truncate">
+                          <span className="flex-1 font-mono text-xs text-white/50 truncate">
                             {linkPublico}
                           </span>
                           <Button
@@ -422,7 +422,7 @@ export default function RastreamentoRealTime() {
                     </div>
                   </>
                 ) : (
-                  <p className="text-center text-[11px] font-medium uppercase leading-relaxed tracking-widest text-amber-400">
+                  <p className="text-center text-xs font-medium uppercase leading-relaxed tracking-widest text-amber-400">
                     Este embarque ainda nao tem codigo de rastreamento nem NF de
                     remessa. A pagina publica procura por um dos dois, entao o
                     link sairia vazio.
@@ -436,7 +436,7 @@ export default function RastreamentoRealTime() {
             variant="default"
             size="lg"
             onClick={refetch}
-            className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 bg-primary shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
+            className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs gap-2 bg-primary shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
           >
             <RefreshCw
               className={cn("w-4 h-4", isLoadingTracking && "animate-spin")}
@@ -451,7 +451,7 @@ export default function RastreamentoRealTime() {
         <div className="space-y-6">
           <div className="flex justify-between items-end">
             <div className="space-y-1">
-              <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">
+              <p className="text-xs font-black text-primary uppercase tracking-[0.4em]">
                 Fluxo de Movimentação
               </p>
               <p className="text-2xl font-black italic tracking-tighter text-white uppercase">
@@ -459,7 +459,7 @@ export default function RastreamentoRealTime() {
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">
+              <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                 Previsão_SLA
               </p>
               <p className="text-lg font-black text-white italic">
@@ -498,10 +498,10 @@ export default function RastreamentoRealTime() {
                 />
                 <p
                   className={cn(
-                    "text-[8px] font-black uppercase tracking-widest",
+                    "text-xs font-black uppercase tracking-widest",
                     (i + 1) * 25 <= progressPercent
                       ? "text-primary"
-                      : "text-white/20",
+                      : "text-muted-foreground",
                   )}
                 >
                   {step}
@@ -528,13 +528,13 @@ export default function RastreamentoRealTime() {
               <TabsList className="bg-sidebar-accent/50 p-1 rounded-xl border border-white/5">
                 <TabsTrigger
                   value="mapa"
-                  className="rounded-lg px-4 font-black uppercase tracking-widest text-[9px] gap-2"
+                  className="rounded-lg px-4 font-black uppercase tracking-widest text-xs gap-2"
                 >
                   <MapIcon className="w-3.5 h-3.5" /> Mapa_Live
                 </TabsTrigger>
                 <TabsTrigger
                   value="historico"
-                  className="rounded-lg px-4 font-black uppercase tracking-widest text-[9px] gap-2"
+                  className="rounded-lg px-4 font-black uppercase tracking-widest text-xs gap-2"
                 >
                   <History className="w-3.5 h-3.5" /> Logs Detalhados
                 </TabsTrigger>
@@ -544,7 +544,7 @@ export default function RastreamentoRealTime() {
             <TabsContent value="mapa" className="mt-0">
               <Card className="overflow-hidden rounded-[2.5rem] border-white/10 bg-black/40 shadow-2xl relative group">
                 <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
-                  <Badge className="bg-black/60 backdrop-blur-md text-white border-white/10 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest flex items-center gap-2">
+                  <Badge className="bg-black/60 backdrop-blur-md text-white border-white/10 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-success animate-ping" />
                     GPS_SIGNAL_HIGH
                   </Badge>
@@ -567,7 +567,7 @@ export default function RastreamentoRealTime() {
                 />
                 {focusedMarker && (
                   <div className="absolute top-4 right-4 z-20">
-                    <Badge className="bg-black/80 backdrop-blur-md border-cyan-500/30 text-cyan-300 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-2xl border">
+                    <Badge className="bg-black/80 backdrop-blur-md border-cyan-500/30 text-cyan-300 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest shadow-2xl border">
                       <Target className="w-3 h-3 mr-2 animate-pulse" />
                       {focusedMarker === "truck"
                         ? "Veículo GPS Selecionado"
@@ -581,7 +581,7 @@ export default function RastreamentoRealTime() {
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                      <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                         Origem Protocolada
                       </p>
                       <p className="text-xs font-bold text-white truncate uppercase italic">
@@ -594,7 +594,7 @@ export default function RastreamentoRealTime() {
                       <Navigation className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                      <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                         Destino do Protocolo
                       </p>
                       <p className="text-xs font-bold text-white truncate uppercase italic">
@@ -621,7 +621,7 @@ export default function RastreamentoRealTime() {
                       return (
                         <div className="text-center py-20 opacity-30">
                           <History className="w-16 h-16 mx-auto mb-4" />
-                          <p className="font-black uppercase tracking-widest text-[10px]">
+                          <p className="font-black uppercase tracking-widest text-xs">
                             Nenhum log de micro-evento encontrado_NODE
                           </p>
                         </div>
@@ -649,24 +649,24 @@ export default function RastreamentoRealTime() {
                             </div>
                             <div className="bg-white/5 p-5 rounded-2xl border border-white/5 hover:bg-white/10 transition-all group">
                               <div className="flex items-center justify-between mb-3">
-                                <span className="text-[11px] font-black uppercase tracking-widest text-primary italic">
+                                <span className="text-xs font-black uppercase tracking-widest text-primary italic">
                                   {log.action === "INSERT"
                                     ? "Protocolo Gerado"
                                     : "Transação de Sistema"}
                                 </span>
-                                <span className="text-[9px] text-white/30 font-bold uppercase">
+                                <span className="text-xs text-muted-foreground font-bold uppercase">
                                   {formatDate(log.created_at)}
                                 </span>
                               </div>
                               <div className="flex items-center gap-3">
-                                <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-black/40 text-[9px] font-black uppercase tracking-widest border border-white/5 text-white/60">
+                                <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-black/40 text-xs font-black uppercase tracking-widest border border-white/5 text-white/60">
                                   <User className="w-3 h-3 text-primary" />
                                   {log.user_name ||
                                     log.user_email ||
                                     "Nexus Core"}
                                 </div>
                                 {log.ip_address && (
-                                  <span className="text-[8px] font-mono opacity-20 group-hover:opacity-40 transition-opacity">
+                                  <span className="text-xs font-mono opacity-20 group-hover:opacity-40 transition-opacity">
                                     NODE_IP: {log.ip_address}
                                   </span>
                                 )}
@@ -690,7 +690,7 @@ export default function RastreamentoRealTime() {
             </CardHeader>
             <CardContent className="px-0 pb-0 grid grid-cols-1 sm:grid-cols-3 gap-8">
               <div className="space-y-3">
-                <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   NF Remessa_Grid
                 </p>
                 <div className="flex items-center gap-3">
@@ -703,7 +703,7 @@ export default function RastreamentoRealTime() {
                 </div>
               </div>
               <div className="space-y-3">
-                <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   Valor do Frete_Finance
                 </p>
                 <div className="flex items-center gap-3">
@@ -718,7 +718,7 @@ export default function RastreamentoRealTime() {
                 </div>
               </div>
               <div className="space-y-3">
-                <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   Código de Tracking Ext
                 </p>
                 <div
@@ -731,7 +731,7 @@ export default function RastreamentoRealTime() {
                   <div className="p-2.5 rounded-xl bg-warning/10 text-warning group-hover:scale-110 transition-transform">
                     <Zap className="w-4 h-4" />
                   </div>
-                  <p className="font-mono text-[11px] text-white/60 truncate bg-white/5 px-3 py-1 rounded-lg border border-white/5 group-hover:text-warning transition-colors">
+                  <p className="font-mono text-xs text-white/60 truncate bg-white/5 px-3 py-1 rounded-lg border border-white/5 group-hover:text-warning transition-colors">
                     {shipment.codigoRastreamento || "AGUARDANDO_API"}
                   </p>
                 </div>
@@ -773,7 +773,7 @@ export default function RastreamentoRealTime() {
                   <p className="text-xs font-black text-white uppercase tracking-wider">
                     Gestor Logístico
                   </p>
-                  <p className="text-[10px] text-white/40 font-bold uppercase italic">
+                  <p className="text-xs text-muted-foreground font-bold uppercase italic">
                     Promobrindes SP - Matriz
                   </p>
                 </div>
@@ -787,7 +787,7 @@ export default function RastreamentoRealTime() {
                   <p className="text-xs font-black text-white uppercase tracking-wider">
                     {shipment.transportadora}
                   </p>
-                  <p className="text-[10px] text-white/40 font-bold uppercase italic">
+                  <p className="text-xs text-muted-foreground font-bold uppercase italic">
                     Transportador Homologado Nexus
                   </p>
                 </div>
@@ -796,12 +796,12 @@ export default function RastreamentoRealTime() {
               <Separator className="bg-white/5" />
 
               <div className="bg-primary/5 p-5 rounded-2xl border border-primary/10 text-center space-y-3">
-                <p className="text-[9px] font-black text-primary/60 uppercase tracking-[0.2em]">
+                <p className="text-xs font-black text-primary/60 uppercase tracking-[0.2em]">
                   Protocolo de Suporte
                 </p>
                 <Button
                   variant="outline"
-                  className="w-full h-12 rounded-xl font-black uppercase tracking-widest text-[9px] border-2 border-primary/30 text-primary hover:bg-primary/10 shadow-lg shadow-primary/5"
+                  className="w-full h-12 rounded-xl font-black uppercase tracking-widest text-xs border-2 border-primary/30 text-primary hover:bg-primary/10 shadow-lg shadow-primary/5"
                   onClick={() => {
                     const protocolo = `NXS-${String(shipment.numero).replace(/\W/g, "")}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
                     navigator.clipboard
@@ -825,10 +825,10 @@ export default function RastreamentoRealTime() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[10px] font-black text-primary uppercase tracking-widest">
+              <p className="text-xs font-black text-primary uppercase tracking-widest">
                 Carga Protegida
               </p>
-              <p className="text-[11px] text-white/60 font-medium italic">
+              <p className="text-xs text-white/60 font-medium italic">
                 Monitoramento 24/7 via satélite Nexus Protocol.
               </p>
             </div>

@@ -79,12 +79,12 @@ export function AuthForgotPassword({ onBack }: AuthForgotPasswordProps) {
               ) : (
                 <m.form key="form" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} onSubmit={handleForgotPassword} className="space-y-6">
                   <div className="space-y-2">
-                    <Label htmlFor="forgot-email" className="font-bold uppercase tracking-widest text-[10px] text-muted-foreground">Email de Cadastro</Label>
+                    <Label htmlFor="forgot-email" className="font-bold uppercase tracking-widest text-xs text-muted-foreground">Email de Cadastro</Label>
                     <div className="relative group">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input id="forgot-email" type="email" placeholder="seu@email.com" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} className="pl-10 h-12 rounded-xl border-2 focus-visible:ring-primary/20" />
                     </div>
-                    {errors.forgot_email && <p className="text-[11px] font-bold text-destructive uppercase tracking-wide mt-1">{errors.forgot_email}</p>}
+                    {errors.forgot_email && <p className="text-xs font-bold text-destructive uppercase tracking-wide mt-1">{errors.forgot_email}</p>}
                   </div>
                   <Button type="submit" className="w-full h-12 font-black text-base uppercase tracking-widest shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all hover:scale-[1.03] active:scale-[0.97] rounded-xl bg-gradient-to-r from-primary via-primary/90 to-primary/80" disabled={isLoading}>
                     {isLoading ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Processando...</> : "Solicitar Acesso"}
@@ -104,13 +104,13 @@ export function AuthForgotPassword({ onBack }: AuthForgotPasswordProps) {
           initial={{ opacity: 0 }} 
           animate={{ opacity: 1 }} 
           transition={{ delay: 0.5, duration: 1 }}
-          className="text-[11px] leading-relaxed text-muted-foreground/50 max-w-md mx-auto font-medium"
+          className="text-xs leading-relaxed text-muted-foreground/50 max-w-md mx-auto font-medium"
         >
           Este sistema é propriedade intelectual exclusiva da <span className="text-foreground/70 font-bold uppercase tracking-wider">Brasil Marcas</span>.
           <br />
           Protegido pela Lei nº 9.609/98. Uso estritamente profissional e autorizado.
           <br />
-          <span className="font-black mt-2 inline-block text-[12px] text-primary/60 tracking-widest uppercase">
+          <span className="font-black mt-2 inline-block text-xs text-primary/60 tracking-widest uppercase">
             © 2026 Loggi Flow • Rumo à Excelência 10/10
           </span>
         </m.p>

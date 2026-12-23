@@ -102,7 +102,7 @@ const COLUNAS_DESTINO: ResponsiveColumn<DestinoCadastrado>[] = [
             <Badge
               key={t}
               variant="secondary"
-              className="font-mono text-[10px]"
+              className="font-mono text-xs"
             >
               {t}
             </Badge>

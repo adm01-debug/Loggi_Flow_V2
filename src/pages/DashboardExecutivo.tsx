@@ -105,7 +105,7 @@ function AlertasPreditosCard({ alertas, loading }: AlertasPreditosCardProps) {
           >
             {a.severity === "error" ? "⚠️" : "⚡"} {a.message}
           </p>
-          <p className="text-muted-foreground mt-1 text-[10px]">
+          <p className="text-muted-foreground mt-1 text-xs">
             {format(new Date(a.createdAt), "dd/MM HH:mm")}
           </p>
         </div>
@@ -138,7 +138,7 @@ function MetasEmFocoCard({ otifRate, targetOtif }: MetasEmFocoCardProps) {
             style={{ width: `${Math.min(otifRate, 100)}%` }}
           />
         </div>
-        <p className="text-[10px] text-muted-foreground italic">
+        <p className="text-xs text-muted-foreground italic">
           {faltantes > 0
             ? `Faltam ${faltantes.toFixed(1)} p.p. para atingir a meta de OTIF.`
             : "Operação dentro da meta de OTIF no mês corrente."}
@@ -177,7 +177,7 @@ function AIAssistantToggle({
       {!showAI && (
         <Badge
           variant="secondary"
-          className="ml-1 h-5 bg-white/20 text-white border-none text-[10px]"
+          className="ml-1 h-5 bg-white/20 text-white border-none text-xs"
         >
           Gemini 2.0
         </Badge>
@@ -590,23 +590,23 @@ export default function DashboardExecutivo() {
         <div className="stat-card text-center p-3">
           <Truck className="w-5 h-5 text-primary mx-auto mb-1" />
           <p className="text-xl font-bold">{kpis.totalEntregas}</p>
-          <p className="text-[10px] text-muted-foreground">Entregas</p>
+          <p className="text-xs text-muted-foreground">Entregas</p>
           <GrowthIndicator value={kpis.entregasGrowth} />
         </div>
         <div className="stat-card text-center p-3">
           <CheckCircle2 className="w-5 h-5 text-success mx-auto mb-1" />
           <p className="text-xl font-bold">{kpis.entregues}</p>
-          <p className="text-[10px] text-muted-foreground">Concluídas</p>
+          <p className="text-xs text-muted-foreground">Concluídas</p>
         </div>
         <div className="stat-card text-center p-3">
           <Package className="w-5 h-5 text-warning mx-auto mb-1" />
           <p className="text-xl font-bold">{kpis.totalColetas}</p>
-          <p className="text-[10px] text-muted-foreground">Coletas</p>
+          <p className="text-xs text-muted-foreground">Coletas</p>
         </div>
         <div className="stat-card text-center p-3">
           <AlertTriangle className="w-5 h-5 text-destructive mx-auto mb-1" />
           <p className="text-xl font-bold">{kpis.ocorrencias}</p>
-          <p className="text-[10px] text-muted-foreground">Ocorrências</p>
+          <p className="text-xs text-muted-foreground">Ocorrências</p>
         </div>
       </div>
 
@@ -615,13 +615,13 @@ export default function DashboardExecutivo() {
         <TabsList className="bg-black/20 border-white/5 p-1.5 rounded-[1.5rem] h-auto backdrop-blur-xl">
           <TabsTrigger
             value="overview"
-            className="rounded-xl px-6 py-2.5 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-primary data-[state=active]:text-white"
+            className="rounded-xl px-6 py-2.5 font-black uppercase tracking-widest text-xs data-[state=active]:bg-primary data-[state=active]:text-white"
           >
             Visão_Estratégica
           </TabsTrigger>
           <TabsTrigger
             value="analytics"
-            className="rounded-xl px-6 py-2.5 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-primary data-[state=active]:text-white"
+            className="rounded-xl px-6 py-2.5 font-black uppercase tracking-widest text-xs data-[state=active]:bg-primary data-[state=active]:text-white"
           >
             Análise_Profunda
           </TabsTrigger>
@@ -668,13 +668,13 @@ export default function DashboardExecutivo() {
                     />
                     <XAxis
                       dataKey="month"
-                      className="text-[10px] fill-white/40 font-black uppercase"
+                      className="text-xs fill-white/40 font-black uppercase"
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       domain={[0, 100]}
-                      className="text-[10px] fill-white/40 font-black"
+                      className="text-xs fill-white/40 font-black"
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(v) => `${v}%`}
@@ -696,7 +696,7 @@ export default function DashboardExecutivo() {
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-[10px]">
+                <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-xs">
                   Sincronizando Tendências...
                 </p>
               )}
@@ -717,12 +717,12 @@ export default function DashboardExecutivo() {
                     />
                     <XAxis
                       dataKey="month"
-                      className="text-[10px] fill-white/40 font-black uppercase"
+                      className="text-xs fill-white/40 font-black uppercase"
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
-                      className="text-[10px] fill-white/40 font-black"
+                      className="text-xs fill-white/40 font-black"
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
@@ -742,7 +742,7 @@ export default function DashboardExecutivo() {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-[10px]">
+                <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-xs">
                   Mapeando Fluxo Financeiro...
                 </p>
               )}
@@ -785,12 +785,12 @@ export default function DashboardExecutivo() {
                 />
                 <XAxis
                   dataKey="month"
-                  className="text-[10px] fill-white/40 font-black uppercase"
+                  className="text-xs fill-white/40 font-black uppercase"
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  className="text-[10px] fill-white/40 font-black"
+                  className="text-xs fill-white/40 font-black"
                   axisLine={false}
                   tickLine={false}
                 />
@@ -828,7 +828,7 @@ export default function DashboardExecutivo() {
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-[10px]">
+            <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-xs">
               Mapeando Volume Histórico...
             </p>
           )}
@@ -850,7 +850,7 @@ export default function DashboardExecutivo() {
                 <XAxis
                   type="number"
                   domain={[0, 100]}
-                  className="text-[10px] fill-white/40 font-black"
+                  className="text-xs fill-white/40 font-black"
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => `${v}%`}
@@ -859,7 +859,7 @@ export default function DashboardExecutivo() {
                   type="category"
                   dataKey="name"
                   width={100}
-                  className="text-[10px] fill-white/40 font-black uppercase"
+                  className="text-xs fill-white/40 font-black uppercase"
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => v.substring(0, 12)}
@@ -879,7 +879,7 @@ export default function DashboardExecutivo() {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-[10px]">
+            <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-xs">
               Analisando Rankings de Performance...
             </p>
           )}
@@ -918,7 +918,7 @@ export default function DashboardExecutivo() {
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-[10px]">
+            <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-xs">
               Mapeando Estados Operacionais...
             </p>
           )}
@@ -937,14 +937,14 @@ export default function DashboardExecutivo() {
                   className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/20 transition-all group"
                 >
                   <div className="flex items-center gap-4">
-                    <span className="text-[10px] font-black text-white/20 w-4">
+                    <span className="text-xs font-black text-muted-foreground w-4">
                       {i + 1}.
                     </span>
                     <div>
                       <p className="text-xs font-black uppercase tracking-widest text-white group-hover:text-primary transition-colors">
                         {c.name}
                       </p>
-                      <p className="text-[10px] font-bold text-white/30 uppercase tracking-tighter mt-1">
+                      <p className="text-xs font-bold text-muted-foreground uppercase tracking-tighter mt-1">
                         {c.total} entregas vinculadas
                       </p>
                     </div>
@@ -956,7 +956,7 @@ export default function DashboardExecutivo() {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-[10px]">
+            <p className="text-muted-foreground text-center py-8 font-black uppercase tracking-widest text-xs">
               Auditando Custos Unitários...
             </p>
           )}
@@ -972,16 +972,16 @@ export default function DashboardExecutivo() {
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-white/10">
-                <th className="pb-4 text-[10px] font-black uppercase tracking-[0.3em] text-white/30">
+                <th className="pb-4 text-xs font-black uppercase tracking-[0.3em] text-muted-foreground">
                   Métrica_KPI
                 </th>
-                <th className="pb-4 text-[10px] font-black uppercase tracking-[0.3em] text-white/30 text-center">
+                <th className="pb-4 text-xs font-black uppercase tracking-[0.3em] text-muted-foreground text-center">
                   Status_Atual
                 </th>
-                <th className="pb-4 text-[10px] font-black uppercase tracking-[0.3em] text-white/30 text-center">
+                <th className="pb-4 text-xs font-black uppercase tracking-[0.3em] text-muted-foreground text-center">
                   Meta_Benchmark
                 </th>
-                <th className="pb-4 text-[10px] font-black uppercase tracking-[0.3em] text-white/30 text-right">
+                <th className="pb-4 text-xs font-black uppercase tracking-[0.3em] text-muted-foreground text-right">
                   Status_Geral
                 </th>
               </tr>
@@ -1025,20 +1025,20 @@ export default function DashboardExecutivo() {
                   key={i}
                   className="group hover:bg-white/5 transition-colors"
                 >
-                  <td className="py-5 font-black uppercase tracking-widest text-[11px] italic text-white">
+                  <td className="py-5 font-black uppercase tracking-widest text-xs italic text-white">
                     {row.name}
                   </td>
                   <td className="py-5 text-center font-black text-xs text-white/60">
                     {row.current}
                   </td>
-                  <td className="py-5 text-center font-bold text-[10px] text-white/30">
+                  <td className="py-5 text-center font-bold text-xs text-muted-foreground">
                     {row.target}
                   </td>
                   <td className="py-5 text-right">
                     <Badge
                       variant="outline"
                       className={cn(
-                        "px-4 py-1.5 rounded-full font-black text-[9px] uppercase tracking-widest border-2",
+                        "px-4 py-1.5 rounded-full font-black text-xs uppercase tracking-widest border-2",
                         row.ok
                           ? "bg-success/10 text-success border-success/20"
                           : "bg-destructive/10 text-destructive border-destructive/20",

@@ -62,7 +62,7 @@ export function OnboardingProgress({
             <span className="text-xs font-black uppercase tracking-widest text-primary truncate">
               {nextStep?.title || "Setup Workspace"}
             </span>
-            <span className="text-[10px] font-black tabular-nums bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+            <span className="text-xs font-black tabular-nums bg-primary/10 text-primary px-2 py-0.5 rounded-full">
               {Math.round(progressPercentage)}%
             </span>
           </div>
@@ -134,7 +134,7 @@ export function OnboardingProgress({
                 <div
                   key={step.id}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all",
+                    "flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest border transition-all",
                     completed
                       ? "bg-success/10 text-success border-success/20"
                       : "bg-muted/50 text-muted-foreground border-border/50",

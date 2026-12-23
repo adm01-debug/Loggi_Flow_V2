@@ -144,7 +144,7 @@ export function StatusTimeline({ steps, className }: StatusTimelineProps) {
               {step.label}
             </span>
             {step.timestamp && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {format(new Date(step.timestamp), "HH:mm")}
               </span>
             )}

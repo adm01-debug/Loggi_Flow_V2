@@ -92,7 +92,7 @@ export function BioSyncConfig() {
               <CardTitle className="text-2xl font-black italic tracking-tighter uppercase">
                 Limiares de Vital
               </CardTitle>
-              <CardDescription className="text-[10px] uppercase tracking-widest font-bold text-white/40">
+              <CardDescription className="text-xs uppercase tracking-widest font-bold text-muted-foreground">
                 Configuração de Frequência Cardíaca
               </CardDescription>
             </div>
@@ -119,7 +119,7 @@ export function BioSyncConfig() {
               step={1}
               className="py-4"
             />
-            <p className="text-[10px] text-white/40 italic">
+            <p className="text-xs text-muted-foreground italic">
               O sistema dispara um alerta visual se o BPM exceder este valor.
             </p>
           </div>
@@ -144,7 +144,7 @@ export function BioSyncConfig() {
               step={1}
               className="py-4"
             />
-            <p className="text-[10px] text-white/40 italic">
+            <p className="text-xs text-muted-foreground italic">
               Eventos críticos acionam o protocolo de emergência e alerta por WhatsApp.
             </p>
           </div>
@@ -162,7 +162,7 @@ export function BioSyncConfig() {
                 <CardTitle className="text-2xl font-black italic tracking-tighter uppercase">
                   Tempo de Cooldown
                 </CardTitle>
-                <CardDescription className="text-[10px] uppercase tracking-widest font-bold text-white/40">
+                <CardDescription className="text-xs uppercase tracking-widest font-bold text-muted-foreground">
                   Intervalo entre Notificações
                 </CardDescription>
               </div>
@@ -189,7 +189,7 @@ export function BioSyncConfig() {
               className="py-4"
             />
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-              <p className="text-[11px] leading-relaxed text-white/60">
+              <p className="text-xs leading-relaxed text-white/60">
                 O cooldown evita spam de notificações para o mesmo
                 veículo/motorista em curtos períodos de tempo, garantindo que o
                 CCO foque em novos incidentes.

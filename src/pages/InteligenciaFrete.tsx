@@ -194,7 +194,7 @@ export default function InteligenciaFrete() {
             <p className="text-3xl sm:text-4xl font-black text-success tabular-nums tracking-tighter italic">
               {formatCurrency(summary.totalPotentialSavings)}
             </p>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
               Economia Total Est.
             </p>
           </div>
@@ -202,7 +202,7 @@ export default function InteligenciaFrete() {
             <p className="text-2xl sm:text-3xl font-black text-destructive tabular-nums tracking-tighter italic">
               {formatCurrency(summary.totalAbusiveValue)}
             </p>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
               Excesso Abusivo ({summary.abusiveCount})
             </p>
           </div>
@@ -210,7 +210,7 @@ export default function InteligenciaFrete() {
             <p className="text-2xl sm:text-3xl font-black text-warning tabular-nums tracking-tighter italic">
               {formatCurrency(summary.consolidationSavings)}
             </p>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
               Consolidação ({summary.consolidationOpps})
             </p>
           </div>
@@ -218,7 +218,7 @@ export default function InteligenciaFrete() {
             <p className="text-2xl sm:text-3xl font-black text-primary tabular-nums tracking-tighter italic">
               {formatCurrency(summary.negotiationSavings)}
             </p>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
               Economia Negociação
             </p>
           </div>
@@ -236,7 +236,7 @@ export default function InteligenciaFrete() {
               {formatCurrency(summary.totalFreight)}
             </p>
           </div>
-          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+          <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
             Custo Total
           </p>
         </div>
@@ -249,7 +249,7 @@ export default function InteligenciaFrete() {
               {formatCurrency(summary.avgFreight)}
             </p>
           </div>
-          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+          <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
             Média / Entrega
           </p>
         </div>
@@ -262,7 +262,7 @@ export default function InteligenciaFrete() {
               {summary.abusiveCount}
             </p>
           </div>
-          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+          <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
             Fretes Abusivos
           </p>
         </div>
@@ -275,7 +275,7 @@ export default function InteligenciaFrete() {
               {summary.consolidationOpps}
             </p>
           </div>
-          <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+          <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
             Oport. Consolidação
           </p>
         </div>
@@ -621,19 +621,19 @@ export default function InteligenciaFrete() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b">
-                          <th className="text-left py-2 text-muted-foreground font-medium text-[10px] uppercase">
+                          <th className="text-left py-2 text-muted-foreground font-medium text-xs uppercase">
                             Entrega
                           </th>
-                          <th className="text-center py-2 text-muted-foreground font-medium text-[10px] uppercase">
+                          <th className="text-center py-2 text-muted-foreground font-medium text-xs uppercase">
                             Transportadora
                           </th>
-                          <th className="text-center py-2 text-muted-foreground font-medium text-[10px] uppercase">
+                          <th className="text-center py-2 text-muted-foreground font-medium text-xs uppercase">
                             Valor
                           </th>
-                          <th className="text-center py-2 text-muted-foreground font-medium text-[10px] uppercase">
+                          <th className="text-center py-2 text-muted-foreground font-medium text-xs uppercase">
                             Média Região
                           </th>
-                          <th className="text-center py-2 text-muted-foreground font-medium text-[10px] uppercase">
+                          <th className="text-center py-2 text-muted-foreground font-medium text-xs uppercase">
                             %
                           </th>
                         </tr>
@@ -648,21 +648,21 @@ export default function InteligenciaFrete() {
                               <p className="font-mono text-xs">
                                 {e.numero_entrega}
                               </p>
-                              <p className="text-[10px] text-muted-foreground truncate max-w-[100px]">
+                              <p className="text-xs text-muted-foreground truncate max-w-[100px]">
                                 {e.cliente}
                               </p>
                             </td>
-                            <td className="py-2 text-center text-[10px]">
+                            <td className="py-2 text-center text-xs">
                               {e.transportadora}
                             </td>
                             <td className="py-2 text-center font-bold text-destructive">
                               {formatCurrency(e.valor_frete)}
                             </td>
-                            <td className="py-2 text-center text-muted-foreground text-[10px]">
+                            <td className="py-2 text-center text-muted-foreground text-xs">
                               {formatCurrency(e.avgForState)}
                             </td>
                             <td className="py-2 text-center">
-                              <Badge className="bg-destructive/10 text-destructive border-destructive/20 text-[10px]">
+                              <Badge className="bg-destructive/10 text-destructive border-destructive/20 text-xs">
                                 +{e.percentAbove.toFixed(0)}%
                               </Badge>
                             </td>
@@ -688,7 +688,7 @@ export default function InteligenciaFrete() {
                         Revisar {abusiveFreights[0].transportadora} —{" "}
                         {abusiveFreights[0].estado}
                       </p>
-                      <p className="text-[10px] text-muted-foreground mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         {abusiveFreights.length} fretes custam até{" "}
                         {formatCurrency(
                           abusiveFreights[0].valor_frete -
@@ -699,7 +699,7 @@ export default function InteligenciaFrete() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="w-full mt-2 h-7 text-[10px]"
+                        className="w-full mt-2 h-7 text-xs"
                         onClick={() => setActiveTab("abusivos")}
                       >
                         Ver Alertas de Fretes
@@ -710,7 +710,7 @@ export default function InteligenciaFrete() {
                       <p className="text-xs font-bold text-success">
                         Sem fretes abusivos
                       </p>
-                      <p className="text-[10px] text-success/80 mt-1">
+                      <p className="text-xs text-success/80 mt-1">
                         Nenhum frete acima de 20% da média regional no mês.
                       </p>
                     </div>
@@ -722,13 +722,13 @@ export default function InteligenciaFrete() {
                         Consolidar {consolidationOpportunities.length}{" "}
                         oportunidades
                       </p>
-                      <p className="text-[10px] text-success/80 mt-1">
+                      <p className="text-xs text-success/80 mt-1">
                         Economia potencial de{" "}
                         {formatCurrency(summary.consolidationSavings)} em
                         entregas para o mesmo destino.
                       </p>
                       <Button
-                        className="w-full mt-2 h-7 text-[10px] bg-success hover:bg-success/90"
+                        className="w-full mt-2 h-7 text-xs bg-success hover:bg-success/90"
                         onClick={() => setActiveTab("consolidacao")}
                       >
                         Ver Oportunidades
@@ -739,7 +739,7 @@ export default function InteligenciaFrete() {
                       <p className="text-xs font-bold text-success">
                         Sem consolidação pendente
                       </p>
-                      <p className="text-[10px] text-success/80 mt-1">
+                      <p className="text-xs text-success/80 mt-1">
                         Nenhuma entrega pendente no mesmo destino no momento.
                       </p>
                     </div>
@@ -752,14 +752,14 @@ export default function InteligenciaFrete() {
                   <FileText className="w-3 h-3" />
                   Exportar Relatório
                 </h4>
-                <p className="text-[10px] text-muted-foreground mb-3">
+                <p className="text-xs text-muted-foreground mb-3">
                   Baixe a análise detalhada de custos e oportunidades para a
                   diretoria.
                 </p>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full h-8 text-[11px] gap-2"
+                  className="w-full h-8 text-xs gap-2"
                   onClick={handleExportarPDF}
                   disabled={exportando}
                 >

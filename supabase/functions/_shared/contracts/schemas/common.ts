@@ -14,7 +14,10 @@
  * - `moneySchema`: centavos inteiros. Real em float carrega `0.1 + 0.2` e
  *   fecha uma conciliacao com 1 centavo de sobra.
  */
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+// Etapa 081: o mesmo zod que o app importa (`"zod"`, v4 no `package.json`). O
+// codigo nao usa API removida no v4; importar a URL do Deno impediria o Vite de
+// empacotar este arquivo no front, que e o objetivo do alias `@contracts/*`.
+import { z } from "zod";
 
 export const uuidSchema = z.string().uuid({ message: "UUID invalido" });
 

@@ -11,6 +11,7 @@ import { MECepAutoFill } from "./MECepAutoFill";
 import { MEQuoteResults } from "./MEQuoteResults";
 import { MECartDialog } from "./MECartDialog";
 import type { MEQuotationResult } from "./types";
+import { ErrorState } from "@/components/common/ErrorState";
 
 interface Volume {
   width: number;
@@ -63,6 +64,7 @@ export function MECotacaoPanel() {
     [],
   );
   const [cartDialog, setCartDialog] = useState<CartDialogData | null>(null);
+  const [falhasCotacao, setFalhasCotacao] = useState<MEQuotationResult[]>([]);
   const [senderForm, setSenderForm] = useLocalStorage(
     "me-sender-form",
     SENDER_INITIAL,
@@ -103,7 +105,9 @@ export function MECotacaoPanel() {
         onSuccess: (data) => {
           const arr = Array.isArray(data) ? data : [];
           setResults(arr.filter((r: MEQuotationResult) => !r.error));
+          setFalhasCotacao(arr.filter((r: MEQuotationResult) => !!r.error));
         },
+        onError: () => setFalhasCotacao([]),
       },
     );
   };
@@ -254,6 +258,34 @@ export function MECotacaoPanel() {
           </Button>
         </CardContent>
       </Card>
+
+      {calcularFrete.isError && (
+        <ErrorState
+          error={calcularFrete.error}
+          title="Não foi possível cotar o frete"
+          size="sm"
+          onRetry={handleCalculate}
+          retryLabel="Calcular de novo"
+        />
+      )}
+
+      {falhasCotacao.length > 0 && (
+        <Card className="border-amber-500/40">
+          <CardHeader>
+            <CardTitle className="text-base">
+              {falhasCotacao.length} transportadora(s) recusaram a cotação
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            {falhasCotacao.map((f, i) => (
+              <p key={i} className="text-sm text-muted-foreground">
+                <span className="font-medium">{f.name || `Serviço ${f.id}`}:</span>{" "}
+                {typeof f.error === "string" ? f.error : "sem detalhe informado"}
+              </p>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <MEQuoteResults
         results={results}

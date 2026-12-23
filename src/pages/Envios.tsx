@@ -768,11 +768,11 @@ export default function Envios() {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                     <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                    <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                       Last_Mile_Command
                     </span>
                   </div>
-                  <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                     SMART EXPEDITION • NEXUS FLOW
                   </span>
                 </div>
@@ -784,7 +784,7 @@ export default function Envios() {
               variant={showLabels ? "default" : "outline"}
               size="lg"
               onClick={() => setShowLabels(!showLabels)}
-              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all"
+              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all"
             >
               <QrCode className="w-4 h-4 text-primary" />
               Etiquetas
@@ -794,7 +794,7 @@ export default function Envios() {
               size="lg"
               onClick={() => setLixeiraAberta(true)}
               title="Envios excluídos que ainda podem ser restaurados"
-              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all"
+              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all"
             >
               <Trash2 className="w-4 h-4 text-primary" />
               Lixeira
@@ -822,7 +822,7 @@ export default function Envios() {
                 setForm(emptyForm);
                 abrirEnvio("novo");
               }}
-              className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
+              className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
             >
               <Plus className="w-5 h-5" /> Novo Envio
             </Button>
@@ -849,7 +849,7 @@ export default function Envios() {
                 {stats.total}
               </p>
             </div>
-            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
               Total Geral
             </p>
           </div>
@@ -862,7 +862,7 @@ export default function Envios() {
                 {stats.transito}
               </p>
             </div>
-            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
               Em Trânsito
             </p>
           </div>
@@ -875,7 +875,7 @@ export default function Envios() {
                 {stats.entregues}
               </p>
             </div>
-            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
               Entregues_OK
             </p>
           </div>
@@ -888,7 +888,7 @@ export default function Envios() {
                 {stats.ocorrencias}
               </p>
             </div>
-            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
               Ocorrências_Delta
             </p>
           </div>
@@ -1001,7 +1001,7 @@ export default function Envios() {
                           </span>
                           <Badge
                             className={cn(
-                              "px-4 py-1.5 font-black uppercase tracking-widest text-[10px] rounded-xl shadow-sm",
+                              "px-4 py-1.5 font-black uppercase tracking-widest text-xs rounded-xl shadow-sm",
                               config.color,
                             )}
                           >
@@ -1030,7 +1030,7 @@ export default function Envios() {
                         <div className="p-2 rounded-lg bg-background shadow-sm">
                           <Calendar className="w-4 h-4 text-primary" />
                         </div>
-                        <span className="uppercase text-[11px] tracking-tight">
+                        <span className="uppercase text-xs tracking-tight">
                           {e.previsao_entrega &&
                           isValid(new Date(e.previsao_entrega))
                             ? format(new Date(e.previsao_entrega), "dd MMM", {
@@ -1044,7 +1044,7 @@ export default function Envios() {
                           <div className="p-2 rounded-lg bg-background shadow-sm">
                             <Truck className="w-4 h-4 text-primary" />
                           </div>
-                          <span className="uppercase text-[11px] tracking-tight truncate max-w-[120px]">
+                          <span className="uppercase text-xs tracking-tight truncate max-w-[120px]">
                             {e.transportadora.nome_fantasia}
                           </span>
                         </div>
@@ -1066,7 +1066,7 @@ export default function Envios() {
                           <div className="p-2 rounded-lg bg-primary/10 shadow-sm">
                             <FileText className="w-4 h-4" />
                           </div>
-                          <span className="uppercase text-[11px] font-black tracking-widest">
+                          <span className="uppercase text-xs font-black tracking-widest">
                             NF {e.nf_remessa}
                           </span>
                         </div>
@@ -1082,7 +1082,7 @@ export default function Envios() {
                             aria-label={`Ações da entrega ${e.numero_entrega}`}
                             className="h-12 w-12 rounded-xl hover:bg-white/5"
                           >
-                            <MoreVertical className="w-5 h-5 text-white/40" />
+                            <MoreVertical className="w-5 h-5 text-muted-foreground" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent

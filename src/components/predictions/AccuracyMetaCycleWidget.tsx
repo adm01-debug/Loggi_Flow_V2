@@ -46,7 +46,7 @@ export function AccuracyMetaCycleWidget() {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-xl bg-primary/5 p-3">
-                <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
                   <Clock className="w-3.5 h-3.5" /> Próxima avaliação
                 </div>
                 <p className="mt-1 text-lg font-bold">
@@ -57,7 +57,7 @@ export function AccuracyMetaCycleWidget() {
                 </p>
               </div>
               <div className="rounded-xl bg-muted/40 p-3">
-                <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Última notificação
                 </div>
                 <p className="mt-1 text-lg font-bold">
@@ -75,10 +75,10 @@ export function AccuracyMetaCycleWidget() {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                   Metas monitoradas ({data.items.length})
                 </p>
-                <span className="text-[10px] text-muted-foreground tabular-nums">
+                <span className="text-xs text-muted-foreground tabular-nums">
                   agora: {format(now, "HH:mm:ss")}
                 </span>
               </div>

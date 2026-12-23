@@ -64,7 +64,7 @@ export function SeqScanHotspotsCard() {
                 { key: "idx", header: "Idx Scans", priority: 3, mobileLabel: "Idx Scans", render: (row) => <>{row.idx_scan.toLocaleString("pt-BR")}</> },
                 { key: "pct", header: "% Seq", priority: 1, mobileLabel: "% Seq", className: "font-semibold", render: (row) => <>{row.seq_ratio}%</> },
                 { key: "media", header: "Média/scan", priority: 3, mobileLabel: "Média/scan", className: "text-muted-foreground", render: (row) => <>{row.avg_tuples_per_scan.toLocaleString("pt-BR")}</> },
-                { key: "sev", header: "Severidade", priority: 1, render: (row) => <Badge variant={severityVariant[row.severity]} className="uppercase text-[10px]">{row.severity}</Badge> },
+                { key: "sev", header: "Severidade", priority: 1, render: (row) => <Badge variant={severityVariant[row.severity]} className="uppercase text-xs">{row.severity}</Badge> },
               ]}
             />
           </div>

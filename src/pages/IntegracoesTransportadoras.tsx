@@ -110,7 +110,7 @@ function CartaoIntegracao({
           <div className="min-w-0">
             <CardTitle className="text-base flex items-center gap-2">
               {linha.label}
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/30">
+              <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                 {linha.slug}
               </span>
             </CardTitle>
@@ -119,7 +119,7 @@ function CartaoIntegracao({
           <Badge
             variant="outline"
             className={cn(
-              "shrink-0 text-[10px]",
+              "shrink-0 text-xs",
               CLASSE_DA_SITUACAO[linha.situacao],
             )}
           >
@@ -131,7 +131,7 @@ function CartaoIntegracao({
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-1.5">
           {linha.operations.length === 0 ? (
-            <span className="text-xs text-white/40">
+            <span className="text-xs text-muted-foreground">
               Nenhuma operação instalada
             </span>
           ) : (
@@ -139,7 +139,7 @@ function CartaoIntegracao({
               <Badge
                 key={op}
                 variant="outline"
-                className="text-[10px] border-white/10 text-white/60"
+                className="text-xs border-white/10 text-white/60"
               >
                 {op}
               </Badge>
@@ -148,16 +148,16 @@ function CartaoIntegracao({
         </div>
 
         {linha.cadastro && (
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
             <div className="flex justify-between gap-2">
-              <dt className="text-white/40">API disponível</dt>
+              <dt className="text-muted-foreground">API disponível</dt>
               <dd className="text-white/70">
                 {linha.cadastro.api_disponivel ? "sim" : "não"}
               </dd>
             </div>
             {linha.credenciais && (
-              <div className="flex justify-between gap-2 text-[11px]">
-                <dt className="text-white/40">Credenciais</dt>
+              <div className="flex justify-between gap-2 text-xs">
+                <dt className="text-muted-foreground">Credenciais</dt>
                 <dd
                   data-testid={`credenciais-${linha.slug}`}
                   className={cn(
@@ -177,13 +177,13 @@ function CartaoIntegracao({
               </div>
             )}
             <div className="flex justify-between gap-2">
-              <dt className="text-white/40">Homologada</dt>
+              <dt className="text-muted-foreground">Homologada</dt>
               <dd className="text-white/70">
                 {linha.cadastro.homologada ? "sim" : "não"}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-white/40">Homologação</dt>
+              <dt className="text-muted-foreground">Homologação</dt>
               <dd className="text-white/70">
                 {linha.cadastro.data_homologacao
                   ? formatarData(linha.cadastro.data_homologacao)
@@ -191,7 +191,7 @@ function CartaoIntegracao({
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-white/40">Prazo médio</dt>
+              <dt className="text-muted-foreground">Prazo médio</dt>
               <dd className="text-white/70">
                 {linha.cadastro.prazo_medio_dias != null
                   ? `${linha.cadastro.prazo_medio_dias} d`
@@ -199,7 +199,7 @@ function CartaoIntegracao({
               </dd>
             </div>
             <div className="flex justify-between gap-2 col-span-2">
-              <dt className="text-white/40">Cadastro atualizado em</dt>
+              <dt className="text-muted-foreground">Cadastro atualizado em</dt>
               <dd className="text-white/70">
                 {formatarData(linha.cadastro.updated_at)}
               </dd>
@@ -245,14 +245,14 @@ function CartaoIntegracao({
           </div>
 
           {!operacao && linha.operations.length > 0 && (
-            <p className="text-[11px] text-white/40">
+            <p className="text-xs text-muted-foreground">
               Nenhuma operação de leitura declarada: não há teste sem dado de
               negócio.
             </p>
           )}
 
           {resultado && Icone && (
-            <div className="flex items-start gap-2 text-[11px]">
+            <div className="flex items-start gap-2 text-xs">
               <Icone
                 className={cn(
                   "w-3.5 h-3.5 mt-0.5 shrink-0",
@@ -386,7 +386,7 @@ export default function IntegracoesTransportadoras() {
             ))}
           </div>
 
-          <p className="text-[11px] text-white/40">
+          <p className="text-xs text-muted-foreground">
             O teste usa a operação de leitura mais barata de cada integração:
             resposta 4xx prova que a API respondeu e só recusou o payload de
             teste. As últimas chamadas e falhas por transportadora vêm do

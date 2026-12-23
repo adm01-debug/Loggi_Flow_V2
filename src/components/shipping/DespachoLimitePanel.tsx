@@ -104,7 +104,7 @@ export function DespachoLimitePanel({
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em] flex items-center gap-2">
+        <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-2">
           {situacao === "vencido" ? (
             <AlertTriangle className={cn("w-3.5 h-3.5", corDaSituacao)} />
           ) : (
@@ -114,7 +114,7 @@ export function DespachoLimitePanel({
         </p>
         <Badge
           className={cn(
-            "text-[8px] font-black uppercase tracking-widest border-transparent bg-white/5",
+            "text-xs font-black uppercase tracking-widest border-transparent bg-white/5",
             corDaSituacao,
           )}
         >
@@ -132,7 +132,7 @@ export function DespachoLimitePanel({
               : "não informado"}
           </p>
           {sugerido && sugerido !== entrega.despacho_limite && (
-            <p className="text-[10px] font-bold text-white/40 uppercase tracking-tight">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight">
               pedido previa{" "}
               {new Date(`${sugerido}T12:00:00`).toLocaleDateString("pt-BR")}
               {entrega.despacho_limite_motivo
@@ -141,7 +141,7 @@ export function DespachoLimitePanel({
             </p>
           )}
           {entrega.entrega_prometida_ate && (
-            <p className="text-[10px] font-bold text-white/40 uppercase tracking-tight">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight">
               entrega prometida até{" "}
               {new Date(
                 `${entrega.entrega_prometida_ate}T12:00:00`,
@@ -160,7 +160,7 @@ export function DespachoLimitePanel({
               setMotivo(entrega.despacho_limite_motivo ?? "");
               setEditando(true);
             }}
-            className="ml-auto h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white font-black text-[10px] uppercase tracking-widest"
+            className="ml-auto h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white font-black text-xs uppercase tracking-widest"
           >
             {situacao === "pendente" ? "Confirmar data" : "Ajustar data"}
           </Button>
@@ -197,7 +197,7 @@ export function DespachoLimitePanel({
             )}
           </div>
           {exigeMotivo && (
-            <p className="text-[10px] font-bold text-amber-400/80 uppercase tracking-tight">
+            <p className="text-xs font-bold text-amber-400/80 uppercase tracking-tight">
               A data difere da prevista pelo pedido: o motivo é obrigatório para
               o Champions acompanhar o atraso.
             </p>
@@ -207,7 +207,7 @@ export function DespachoLimitePanel({
               size="sm"
               onClick={confirmar}
               disabled={salvando || !data || (exigeMotivo && !motivo)}
-              className="h-9 px-4 rounded-xl font-black text-[10px] uppercase tracking-widest gap-2"
+              className="h-9 px-4 rounded-xl font-black text-xs uppercase tracking-widest gap-2"
             >
               {salvando ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -220,7 +220,7 @@ export function DespachoLimitePanel({
               variant="ghost"
               size="sm"
               onClick={() => setEditando(false)}
-              className="h-9 px-4 rounded-xl font-black text-[10px] uppercase tracking-widest text-white/50"
+              className="h-9 px-4 rounded-xl font-black text-xs uppercase tracking-widest text-white/50"
             >
               Cancelar
             </Button>

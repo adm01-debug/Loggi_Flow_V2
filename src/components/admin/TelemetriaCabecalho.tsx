@@ -51,11 +51,11 @@ export function TelemetriaCabecalho({
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
             <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-            <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+            <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
               System_Pulse_Active
             </span>
           </div>
-          <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+          <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
             REAL-TIME • DORA • OBSERVABILITY
           </span>
         </div>
@@ -68,7 +68,7 @@ export function TelemetriaCabecalho({
       size="lg"
       onClick={onExportCSV}
       disabled={semRegistros}
-      className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-white/5 transition-all"
+      className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-2 hover:bg-white/5 transition-all"
     >
       <Download className="h-4 w-4 text-primary" />
       CSV
@@ -78,7 +78,7 @@ export function TelemetriaCabecalho({
       size="lg"
       onClick={onExportPDF}
       disabled={semRegistros}
-      className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-white/5 transition-all"
+      className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-2 hover:bg-white/5 transition-all"
     >
       <FileText className="h-4 w-4 text-primary" />
       PDF
@@ -88,7 +88,7 @@ export function TelemetriaCabecalho({
         <Button
           variant="outline"
           size="lg"
-          className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-rose-500/10 hover:border-rose-500/20 transition-all text-rose-500"
+          className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-2 hover:bg-rose-500/10 hover:border-rose-500/20 transition-all text-rose-500"
         >
           <Trash2 className="h-4 w-4" />
           Limpar +7d
@@ -114,7 +114,7 @@ export function TelemetriaCabecalho({
       size="lg"
       onClick={() => onAtualizar()}
       disabled={recarregando}
-      className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-white/5 transition-all"
+      className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-2 hover:bg-white/5 transition-all"
     >
       <RefreshCw
         className={cn(

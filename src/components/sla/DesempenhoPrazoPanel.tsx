@@ -145,12 +145,12 @@ export function DesempenhoPrazoPanel() {
                 </p>
               </div>
               <div className="flex gap-2">
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {geral.noPrazo} no prazo
                 </Badge>
                 <Badge
                   variant={geral.atrasadas > 0 ? "destructive" : "outline"}
-                  className="text-[10px]"
+                  className="text-xs"
                 >
                   {geral.atrasadas} atrasada(s)
                 </Badge>

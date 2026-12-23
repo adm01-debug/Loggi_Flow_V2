@@ -17,8 +17,10 @@ export function useDashboardData(dateRange: DateRange) {
   } = useQuery({
     queryKey: [
       "dashboard-data-combined",
-      dateRange.from,
-      dateRange.to,
+      // Etapa 024: chave em dia, nao no objeto Date (identidade nova a cada
+      // render do padrao reiniciava a consulta); o filtro abaixo segue completo.
+      dateRange.from ? format(dateRange.from, "yyyy-MM-dd") : null,
+      dateRange.to ? format(dateRange.to, "yyyy-MM-dd") : null,
       user?.id,
     ],
     queryFn: async () => {

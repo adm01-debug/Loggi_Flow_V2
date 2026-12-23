@@ -151,7 +151,7 @@ function CircularProgress({
       {showValue && (
         <div className="absolute flex flex-col items-center">
           <span className="text-lg font-bold">{Math.round(value)}%</span>
-          {label && <span className="text-[10px] text-muted-foreground uppercase">{label}</span>}
+          {label && <span className="text-xs text-muted-foreground uppercase">{label}</span>}
         </div>
       )}
     </div>

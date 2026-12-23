@@ -332,7 +332,7 @@ export default function ConciliacaoAutomatica() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold uppercase tracking-widest text-emerald-500 border-emerald-500/20"
+                    className="text-xs font-bold uppercase tracking-widest text-emerald-500 border-emerald-500/20"
                   >
                     Audit OK
                   </Badge>
@@ -340,7 +340,7 @@ export default function ConciliacaoAutomatica() {
                 <p className="text-3xl font-black tracking-tighter italic text-emerald-500">
                   {conciliados.length}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Conciliados · {pctConciliados}%
                 </p>
               </CardContent>
@@ -360,7 +360,7 @@ export default function ConciliacaoAutomatica() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold uppercase tracking-widest text-amber-500 border-amber-500/20"
+                    className="text-xs font-bold uppercase tracking-widest text-amber-500 border-amber-500/20"
                   >
                     Atenção
                   </Badge>
@@ -368,7 +368,7 @@ export default function ConciliacaoAutomatica() {
                 <p className="text-3xl font-black tracking-tighter italic text-amber-500">
                   {divergencias.length}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Divergências de Valor
                 </p>
               </CardContent>
@@ -388,7 +388,7 @@ export default function ConciliacaoAutomatica() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold uppercase tracking-widest text-rose-500 border-rose-500/20"
+                    className="text-xs font-bold uppercase tracking-widest text-rose-500 border-rose-500/20"
                   >
                     Pendência
                   </Badge>
@@ -396,7 +396,7 @@ export default function ConciliacaoAutomatica() {
                 <p className="text-3xl font-black tracking-tighter italic text-rose-500">
                   {semMatch.length}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Sem Registro no Sistema
                 </p>
               </CardContent>
@@ -416,7 +416,7 @@ export default function ConciliacaoAutomatica() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold uppercase tracking-widest text-primary border-primary/20"
+                    className="text-xs font-bold uppercase tracking-widest text-primary border-primary/20"
                   >
                     Economia Potencial
                   </Badge>
@@ -424,7 +424,7 @@ export default function ConciliacaoAutomatica() {
                 <p className="text-3xl font-black tracking-tighter italic text-primary">
                   {formatCurrency(valorDivergencia)}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Valor a Reaver (Glosas)
                 </p>
               </CardContent>

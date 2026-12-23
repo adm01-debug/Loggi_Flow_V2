@@ -50,7 +50,7 @@ export function WidgetPicker({ availableWidgets, onAddWidget }: WidgetPickerProp
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="h-10 px-6 text-[10px] font-black uppercase tracking-[0.2em] bg-white/5 border-white/10 hover:bg-primary hover:text-white hover:border-primary rounded-full transition-all shadow-xl group">
+        <Button variant="outline" size="sm" className="h-10 px-6 text-xs font-black uppercase tracking-[0.2em] bg-white/5 border-white/10 hover:bg-primary hover:text-white hover:border-primary rounded-full transition-all shadow-xl group">
           <Plus className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform" />
           CUSTOMIZAR NEXUS
         </Button>
@@ -61,7 +61,7 @@ export function WidgetPicker({ availableWidgets, onAddWidget }: WidgetPickerProp
           return (
             <div key={category} className="p-1">
               {index > 0 && <DropdownMenuSeparator className="bg-white/5 my-2" />}
-              <DropdownMenuLabel className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.3em] text-primary/60 px-3 py-2">
+              <DropdownMenuLabel className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.3em] text-primary/60 px-3 py-2">
                 <Icon className="w-4 h-4" />
                 {categoryLabels[category as keyof typeof categoryLabels]}
               </DropdownMenuLabel>
@@ -74,7 +74,7 @@ export function WidgetPicker({ availableWidgets, onAddWidget }: WidgetPickerProp
                   >
                     <div className="flex flex-col gap-1">
                       <span className="font-black italic tracking-tighter text-sm text-white uppercase">{widget.title}</span>
-                      <span className="text-[10px] font-bold text-white/40 uppercase tracking-tighter leading-tight">
+                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-tighter leading-tight">
                         {widget.description}
                       </span>
                     </div>

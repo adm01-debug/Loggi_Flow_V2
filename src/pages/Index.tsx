@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 const PerformanceChart = lazy(() =>
-  import("@/components/dashboard/PerformanceChart").then((m) => ({ default: m.PerformanceChart }))
+  import("@/components/dashboard/PerformanceChart").then((m) => ({
+    default: m.PerformanceChart,
+  })),
 );
 import { TransportadoraRanking } from "@/components/dashboard/TransportadoraRanking";
 import { XPProgressBar } from "@/components/dashboard/XPProgressBar";
@@ -118,10 +120,13 @@ export default function Index() {
     return "Boa noite";
   });
 
-  const [dateRange, setDateRange] = usePeriodoNaUrl({
+  // Etapa 024: literal recriado a cada render mudava a identidade do padrao e,
+  // por tabela, a chave da consulta — periodo memoizado uma vez por montagem.
+  const [defaultRange] = useState(() => ({
     from: subDays(new Date(), 6),
     to: new Date(),
-  });
+  }));
+  const [dateRange, setDateRange] = usePeriodoNaUrl(defaultRange);
 
   const [widgetOrder, setWidgetOrder] = useLocalStorage<string[]>(
     "dashboard-widget-order",
@@ -268,7 +273,11 @@ export default function Index() {
       size: "large",
       render: () => (
         <WidgetErrorBoundary widgetName="Gráfico Performance">
-          <Suspense fallback={<div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />}>
+          <Suspense
+            fallback={
+              <div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />
+            }
+          >
             <PerformanceChart
               title="Fluxo Operacional"
               subtitle="Volume de Carga em Tempo Real"
@@ -382,7 +391,7 @@ export default function Index() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     {greeting}! Operação em escala.
                   </span>
                 </div>

@@ -74,7 +74,7 @@ export function RealtimeStatus() {
         <Tooltip>
           <TooltipTrigger asChild>
             <div className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border cursor-help shadow-sm active:scale-95 hover-lift",
+              "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-widest transition-all border cursor-help shadow-sm active:scale-95 hover-lift",
               info.bg,
               "border-primary/5 hover:border-primary/20 bg-background/20 backdrop-blur-md"
             )}>

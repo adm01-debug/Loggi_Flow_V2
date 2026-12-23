@@ -164,7 +164,7 @@ export const DistributionChart = memo(({ data }: AnalyticsChartsProps) => {
               verticalAlign="bottom"
               height={36}
               formatter={(value) => (
-                <span className="text-[10px] font-black uppercase tracking-widest text-white/60">
+                <span className="text-xs font-black uppercase tracking-widest text-white/60">
                   {value}
                 </span>
               )}
