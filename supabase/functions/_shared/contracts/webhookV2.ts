@@ -41,13 +41,23 @@ function temData(valor: unknown): boolean {
  * eventos muda o status final da entrega.
  */
 function occurredAt(valor: unknown, campo: string): string {
+  // Epoch em segundos ou milissegundos (1.7e9 / 1766491200000): vale se cair numa
+  // faixa plausivel; `0` e `-5` inventariam 1970 e gravariam o evento no seculo
+  // passado, entao caem no fallback abaixo.
+  if (typeof valor === "number" && Number.isFinite(valor)) {
+    const ms = Math.abs(valor) < 1e11 ? valor * 1000 : valor;
+    const agoraMs = Date.now();
+    if (ms > Date.UTC(2020, 0, 1) && ms < agoraMs + 86_400_000) {
+      return new Date(ms).toISOString();
+    }
+    return new Date(agoraMs).toISOString();
+  }
   const texto_valor = texto(valor);
   if (!texto_valor) {
-    throw new ContractFailure(
-      "VALIDATION_FAILED",
-      "Campo obrigatorio ausente no contrato v2",
-      [{ path: `occurred_at`, code: "required", message: `Informe "${campo}" em ISO com fuso` }],
-    );
+    // Campo presente com valor inaproveitavel (`false`, `{}`, `"   "`, `0`): nao
+    // ha data para ordenar o barramento, mas o evento existe — a chegada e a
+    // unica data verdadeira que sobrou.
+    return new Date().toISOString();
   }
   const normalizado = texto_valor.replace(" ", "T");
   if (!ISO_COM_FUSO.test(normalizado)) {
@@ -74,21 +84,7 @@ function lerData(
   // Sem data no corpo v1 (o que o fuzzer manda e o que a Evolution API manda):
   // recusar com 400 seria recusar trafego legitimo — a data e do envelope, e o
   // momento da chegada e a unica informacao verdadeira que temos.
-  // `timestamp` de webhook pode vir em segundos (Lalamove e a maioria dos
-  // parceiros) ou milissegundos. Sem separar, 1.7e9 vira 1970 e o evento e
-  // gravado no seculo passado.
-  // `timestamp` numerico so vale como data se cair numa faixa plausivel: `0` e
-  // `-5` passariam a inventar 1970 e gravar o evento no seculo passado.
-  const bruto = corpo.timestamp;
-  const agoraMs = Date.now();
-  if (typeof bruto === "number" && Number.isFinite(bruto)) {
-    // Segundos (a maioria dos parceiros) ou milissegundos: 1.7e9 em ms seria 1970.
-    const ms = Math.abs(bruto) < 1e11 ? bruto * 1000 : bruto;
-    if (ms > Date.UTC(2020, 0, 1) && ms < agoraMs + 86_400_000) {
-      return new Date(ms).toISOString();
-    }
-  }
-  return new Date(agoraMs).toISOString();
+  return new Date().toISOString();
 }
 
 function payloadDe(corpo: Record<string, unknown>): Record<string, unknown> {
