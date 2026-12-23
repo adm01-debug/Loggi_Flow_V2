@@ -181,7 +181,7 @@ export function useDelayPrediction() {
         setIsLoading(false);
       }
     },
-    [previsaoAtiva, carregandoFlags],
+    [previsaoAtiva, carregandoFlags, logTelemetry],
   );
 
   const getRiskColor = useCallback((risco: DelayPrediction["risco"]) => {
