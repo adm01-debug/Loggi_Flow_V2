@@ -3,16 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  Package,
-  AlertTriangle,
-  Loader2,
-  Weight,
-  Camera,
-  ShieldCheck,
-  Zap,
-  FileText,
-} from "lucide-react";
+import { Package, AlertTriangle, Loader2, Weight, Camera, ShieldCheck, Zap, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -22,8 +13,15 @@ import { Coleta as Pickup, ColetaStatus } from "./types";
 import { NfAnexoUpload } from "./NfAnexoUpload";
 import { QRScannerModal } from "@/components/scanner/QRScannerModal";
 import { assertAtualizou } from "@/lib/conflitoVersao";
+import {
+  AVISO_GUARDADO_NO_APARELHO,
+  calcularDivergencia,
+  guardarConferenciaNoAparelho,
+  montarCamposDaConferencia,
+} from "./conferenciaDeColeta";
 import { ConferenciaEtapas } from "./ConferenciaEtapas";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface PickupConferenceProps {
   pickup: Pickup;
@@ -57,6 +55,8 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   const [scannerAberto, setScannerAberto] = useState(false);
   const [etiquetasLidas, setEtiquetasLidas] = useState<string[]>([]);
 
+  const abrirScanner = () => { playAction(); setScannerAberto(true); };
+
   const registrarEtiqueta = (texto: string) => {
     playAction();
     setEtiquetasLidas((atuais) => {
@@ -73,16 +73,14 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   } | null>(null);
   const { playSuccess, playError, playAction } = useAudioFeedback();
 
+  const tocarResultado = (houveDivergencia: boolean) =>
+    houveDivergencia ? playError() : playSuccess();
   const checkDivergences = () => {
-    const volDiv = Number(qtdRecebida) !== Number(pickup.qtd_volumes);
-    const pesoEsperado = Number(pickup.peso_estimado_kg);
-    const pesoVariacao = Math.abs(Number(pesoEfetivo) - pesoEsperado);
-    // Variação de peso superior a 5% ou absoluta > 2kg
-    const pesoDiv =
-      pesoVariacao > pesoEsperado * 0.05 ||
-      (pesoEsperado > 0 && pesoVariacao > 2);
-
-    const result = { volumes: volDiv, peso: pesoDiv };
+    const result = calcularDivergencia(
+      pickup,
+      Number(qtdRecebida),
+      Number(pesoEfetivo),
+    );
     setDivergencia(result);
     return result.volumes || result.peso;
   };
@@ -102,31 +100,32 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
       const hasDivergence = checkDivergences();
       const status = hasDivergence ? "divergencia" : "conferencia_ok";
 
+      const campos = montarCamposDaConferencia(pickup, {
+        qtdRecebida: Number(qtdRecebida),
+        pesoEfetivo: Number(pesoEfetivo),
+        status: status as ColetaStatus,
+        responsavel: profile?.full_name ?? user?.email ?? null,
+        nfFornecedor,
+        nfAnexoUrl,
+      });
+
+      // Sem rede vai para a fila do aparelho (ficha PWA-06); regras de negócio
+      // só rodam sobre mudança confirmada no banco, então não disparam aqui.
+      if (!navigator.onLine) {
+        guardarConferenciaNoAparelho(pickup.id, pickup.version, campos);
+        toast(AVISO_GUARDADO_NO_APARELHO);
+        tocarResultado(hasDivergence);
+        await Promise.resolve(onSuccess()).catch(() => undefined);
+        return;
+      }
+
       // Travamento otimista (ficha 01-05), mesmo padrao de PickupDialog: a
       // divergencia e calculada contra o peso esperado que esta tela leu, logo
       // gravar sem conferir a versao fecharia a conferencia sobre manifesto
       // velho. `version` nula (linha anterior a coluna) segue sem filtro.
       const consulta = supabase
         .from("coletas")
-        .update(
-          {
-            qtd_recebida: Number(qtdRecebida),
-            peso_efetivo: Number(pesoEfetivo),
-            status: status as ColetaStatus,
-            data_recebimento: new Date().toISOString(),
-            // Sem isto a conferência ficava sem dono: divergência de volume ou
-            // peso era registrada e não havia como saber quem recebeu.
-            responsavel_recebimento: profile?.full_name ?? user?.email ?? null,
-            nf_fornecedor: nfFornecedor.trim() || null,
-            nf_anexo_url: nfAnexoUrl,
-            divergencia_percentual: pickup.peso_estimado_kg
-              ? (Math.abs(Number(pesoEfetivo) - pickup.peso_estimado_kg) /
-                  pickup.peso_estimado_kg) *
-                100
-              : 0,
-          },
-          { count: "exact" },
-        )
+        .update(campos, { count: "exact" })
         .eq("id", pickup.id);
       const { error, count } =
         pickup.version == null
@@ -157,11 +156,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
         variant: hasDivergence ? "destructive" : "default",
       });
 
-      if (hasDivergence) {
-        playError();
-      } else {
-        playSuccess();
-      }
+      tocarResultado(hasDivergence);
 
       // A releitura do snapshot é do dono do estado; se ela falhar, a gravação
       // desta tela não deixou de acontecer — não vira "Erro na conferência".
@@ -207,7 +202,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
       />
       <AnimatePresence mode="wait">
         {step === "scan" ? (
-          <motion.div
+          <m.div
             key="scan"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -216,10 +211,10 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
           >
             <div
               className="bg-primary/5 p-8 rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center text-center gap-4 group cursor-pointer hover:bg-primary/10 transition-all"
-              onClick={() => {
-                playAction();
-                setScannerAberto(true);
-              }}
+              onClick={abrirScanner}
+              {...ACIONAVEL}
+              aria-label="Abrir leitor de QR para conferir a coleta"
+              onKeyDown={onKeyDownAcionavel(abrirScanner)}
             >
               <div className="p-4 rounded-full bg-primary/20 group-hover:scale-110 transition-transform">
                 <Camera className="w-10 h-10 text-primary" />
@@ -228,7 +223,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                 <p className="font-black text-xl italic tracking-tighter uppercase text-primary">
                   Ler etiquetas (QR)
                 </p>
-                <p className="text-xs text-white/40 font-medium max-w-[250px] mt-1 uppercase tracking-widest">
+                <p className="text-xs text-muted-foreground font-medium max-w-[250px] mt-1 uppercase tracking-widest">
                   {etiquetasLidas.length > 0
                     ? `${etiquetasLidas.length} etiqueta(s) lida(s) — toque para continuar lendo`
                     : "Aponte a câmera para o QR de cada volume, sem sair da conferência"}
@@ -238,7 +233,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
 
             {etiquetasLidas.length > 0 && (
               <Button
-                className="h-14 font-black uppercase tracking-widest text-[10px] gap-2"
+                className="h-14 font-black uppercase tracking-widest text-xs gap-2"
                 onClick={() => { playAction(); setStep("blind_entry"); }}
               >
                 <Package className="w-4 h-4" />
@@ -247,14 +242,14 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             )}
             <Button
               variant="ghost"
-              className="h-12 font-black uppercase tracking-widest text-[10px] text-white/30 hover:text-white"
+              className="h-12 font-black uppercase tracking-widest text-xs text-muted-foreground hover:text-white"
               onClick={() => setStep("blind_entry")}
             >
               Pular para Entrada Manual Blindada
             </Button>
             <Button
               variant="ghost"
-              className="h-11 font-black uppercase tracking-widest text-[10px] text-white/20 hover:text-white/60"
+              className="h-11 font-black uppercase tracking-widest text-xs text-muted-foreground hover:text-white/60"
               onClick={onScanUnavailable}
             >
               Câmera indisponível? Seguir sem scanner
@@ -262,9 +257,9 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             <QRScannerModal open={scannerAberto} onOpenChange={setScannerAberto} continuous
               title="Ler etiquetas da coleta" description="Cada QR lido conta como um volume recebido."
               onScan={(resultado) => registrarEtiqueta(resultado.text)} />
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="entry"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -277,19 +272,20 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
 
               <div className="flex items-center gap-2 mb-6">
                 <div className="w-2 h-2 rounded-full bg-success animate-ping" />
-                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-success">
+                <span className="text-xs font-black uppercase tracking-[0.4em] text-success">
                   MODO_CONFERÊNCIA_CEGA
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                  <Label htmlFor="conferencia-volumes" className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground">
                     Volumes Contados
                   </Label>
                   <div className="relative group">
                     <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" />
                     <Input
+                      id="conferencia-volumes"
                       type="number"
                       value={qtdRecebida}
                       onChange={(e) =>
@@ -303,12 +299,13 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                   </div>
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                  <Label htmlFor="conferencia-peso" className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground">
                     Peso Aferido (KG)
                   </Label>
                   <div className="relative group">
                     <Weight className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" />
                     <Input
+                      id="conferencia-peso"
                       type="number"
                       step="0.01"
                       value={pesoEfetivo}
@@ -325,12 +322,13 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
               </div>
 
               <div className="space-y-3 mt-6">
-                <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                <Label htmlFor="conferencia-nf-fornecedor" className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground">
                   NF do Fornecedor (opcional)
                 </Label>
                 <div className="relative group">
                   <FileText className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" />
                   <Input
+                    id="conferencia-nf-fornecedor"
                     value={nfFornecedor}
                     onChange={(e) => setNfFornecedor(e.target.value)}
                     placeholder="Número da nota"
@@ -357,7 +355,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                     <AlertTitle className="font-black text-lg italic tracking-tighter uppercase text-destructive">
                       Falha de Protocolo_GRID
                     </AlertTitle>
-                    <AlertDescription className="text-[9px] font-bold uppercase tracking-widest text-destructive/70">
+                    <AlertDescription className="text-xs font-bold uppercase tracking-widest text-destructive/70">
                       {divergencia.volumes && (
                         <p>• Discrepância na contagem de volumes.</p>
                       )}
@@ -373,13 +371,13 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] border-2"
+                className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-xs border-2"
                 onClick={() => setStep("scan")}
               >
                 Voltar ao Scan
               </Button>
               <Button
-                className="flex-[2] h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] bg-success text-white hover:scale-[1.02] transition-all shadow-xl shadow-success/20 group"
+                className="flex-[2] h-14 rounded-2xl font-black uppercase tracking-widest text-xs bg-success text-white hover:scale-[1.02] transition-all shadow-xl shadow-success/20 group"
                 onClick={handleFinish}
                 disabled={loading}
               >
@@ -391,7 +389,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                 FINALIZAR_CONFERÊNCIA_BLINDADA
               </Button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useMemo, useCallback } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { formatCurrency } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -78,7 +79,7 @@ function CardMargemAposFrete({ margem }: { margem: MargemGeral }) {
         >
           {margem.total_deliveries === 0
             ? "—"
-            : `R$ ${margem.margem.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`}
+            : formatCurrency(margem.margem)}
         </p>
         <p className="text-xs text-muted-foreground">
           Margem após frete
@@ -115,10 +116,10 @@ function CardClientePorCusto({
         </div>
         <div className="text-right">
           <p className="text-xl font-bold text-primary">
-            R$ {cliente.total_value.toLocaleString()}
+            {formatCurrency(cliente.total_value)}
           </p>
           <p className="text-sm text-muted-foreground">
-            R$ {cliente.avg_value.toFixed(2)}/ent
+            {formatCurrency(cliente.avg_value)}/ent
           </p>
           {margem && (
             <p
@@ -275,7 +276,7 @@ export default function CustosDashboard() {
           <CardContent className="pt-6 text-center">
             <DollarSign className="w-5 h-5 text-primary mx-auto mb-2" />
             <p className="text-2xl font-bold">
-              R$ {stats.totalCost.toLocaleString()}
+              {formatCurrency(stats.totalCost)}
             </p>
             <p className="text-xs text-muted-foreground">Custo Total</p>
           </CardContent>
@@ -284,7 +285,7 @@ export default function CustosDashboard() {
           <CardContent className="pt-6 text-center">
             <Package className="w-5 h-5 text-primary mx-auto mb-2" />
             <p className="text-2xl font-bold">
-              R$ {stats.avgCostPerDelivery.toFixed(2)}
+              {formatCurrency(stats.avgCostPerDelivery)}
             </p>
             <p className="text-xs text-muted-foreground">Custo Médio/Entrega</p>
           </CardContent>
@@ -321,7 +322,7 @@ export default function CustosDashboard() {
             <p className="text-2xl font-bold">
               {indicadores.cost_per_kg === null
                 ? "—"
-                : `R$ ${indicadores.cost_per_kg.toFixed(2)}`}
+                : formatCurrency(indicadores.cost_per_kg)}
             </p>
             <p className="text-xs text-muted-foreground">Custo por kg</p>
           </CardContent>
@@ -332,7 +333,7 @@ export default function CustosDashboard() {
             <p className="text-2xl font-bold">
               {indicadores.cost_per_km === null
                 ? "—"
-                : `R$ ${indicadores.cost_per_km.toFixed(2)}`}
+                : formatCurrency(indicadores.cost_per_km)}
             </p>
             <p className="text-xs text-muted-foreground">Custo por km</p>
           </CardContent>
@@ -364,7 +365,7 @@ export default function CustosDashboard() {
                   />
                   <Tooltip
                     formatter={(v) => [
-                      `R$ ${Number(v).toLocaleString()}`,
+                      formatCurrency(Number(v)),
                       "Custo",
                     ]}
                   />
@@ -413,7 +414,7 @@ export default function CustosDashboard() {
                   </Pie>
                   <Tooltip
                     formatter={(v) => [
-                      `R$ ${Number(v).toLocaleString()}`,
+                      formatCurrency(Number(v)),
                       "Custo",
                     ]}
                   />
@@ -445,7 +446,7 @@ export default function CustosDashboard() {
                   />
                   <Tooltip
                     formatter={(v) => [
-                      `R$ ${Number(v).toLocaleString()}`,
+                      formatCurrency(Number(v)),
                       "Custo",
                     ]}
                   />
@@ -479,7 +480,7 @@ export default function CustosDashboard() {
                   <YAxis fontSize={12} tickFormatter={(v) => `R$${v}`} />
                   <Tooltip
                     formatter={(v) => [
-                      `R$ ${Number(v).toLocaleString()}`,
+                      formatCurrency(Number(v)),
                       "Médio",
                     ]}
                   />
@@ -534,10 +535,10 @@ export default function CustosDashboard() {
                   </div>
                   <div className="text-right">
                     <p className="text-xl font-bold text-primary">
-                      R$ {c.total_value?.toLocaleString()}
+                      {formatCurrency(c.total_value)}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      R$ {c.avg_value?.toFixed(2)}/ent
+                      {formatCurrency(c.avg_value)}/ent
                     </p>
                   </div>
                 </CardContent>
@@ -560,7 +561,7 @@ export default function CustosDashboard() {
                   </div>
                   <div className="text-right">
                     <p className="text-xl font-bold text-primary">
-                      R$ {r.total_value?.toLocaleString()}
+                      {formatCurrency(r.total_value)}
                     </p>
                     <Badge variant="outline">
                       {((r.total_value / (stats.totalCost || 1)) * 100).toFixed(

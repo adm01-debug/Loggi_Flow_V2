@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Download, X, Smartphone, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { registrarUso, usosDoApp } from "@/lib/momentoSeguro";
 
 /**
@@ -89,7 +89,7 @@ export function InstallPrompt() {
 
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 50, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 50, scale: 0.9 }}
@@ -104,7 +104,7 @@ export function InstallPrompt() {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="font-semibold text-base">Instalar LogiFlow</h4>
+                  <h4 className="font-semibold text-base">Instalar Loggi Flow</h4>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -142,7 +142,7 @@ export function InstallPrompt() {
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

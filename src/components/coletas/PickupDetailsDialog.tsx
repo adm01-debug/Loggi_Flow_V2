@@ -1,9 +1,9 @@
 /* eslint-disable max-lines */
 import { useState, useEffect, useCallback } from "react";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
 import { ColetaStatus } from "./types";
 import { toast } from "sonner";
+import { buildZappConversaUrl } from "@/lib/zappWeb";
+import { formatCurrency } from "@/lib/formatters";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +15,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ItensDoRegistro } from "@/components/itens/ItensDoRegistro";
+import { TrilhaDaColeta } from "@/components/coletas/TrilhaDaColeta";
 import { PedidoDeColeta } from "@/components/coletas/PedidoDeColeta";
 import {
   Truck,
@@ -48,7 +50,7 @@ import { assertAtualizou } from "@/lib/conflitoVersao";
 import { PickupConference } from "./PickupConference";
 import { PickupReceiptUpload } from "./PickupReceiptUpload";
 import { RTEPickupActions } from "@/components/rodonaves/RTEPickupActions";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { textoDeFalha } from "@/lib/mensagensErro";
 
 interface TimelineEvent {
@@ -240,7 +242,7 @@ export function PickupDetailsDialog({
     toast.success(
       emReais === null
         ? "Custo real apagado: a ficha volta a mostrar o estimado."
-        : `Custo real salvo: R$ ${emReais.toFixed(2)}`,
+        : `Custo real salvo: ${formatCurrency(emReais)}`,
     );
     await onStatusUpdate();
   };
@@ -250,22 +252,38 @@ export function PickupDetailsDialog({
     setActiveTab(value);
   };
 
+  // Zapp Web V2 e o canal oficial: a conversa abre la dentro, com o telefone
+  // operacional da transportadora e o numero da coleta como referencia.
+  const zappUrl = buildZappConversaUrl(
+    pickup.transportadoras?.whatsapp_operacional,
+    {
+      ref: pickup.transportadora_id,
+      texto: `Olá, gostaria de tratar sobre a coleta ${pickup.numero_coleta}.`,
+    },
+  );
+
   const contactProvider = (method: "whatsapp" | "email") => {
     playAction();
     const message = `Olá, gostaria de tratar sobre a coleta ${pickup.numero_coleta}.`;
     if (method === "whatsapp") {
-      window.open(
-        `https://wa.me/?text=${encodeURIComponent(message)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
+      if (!zappUrl) {
+        toast.error(
+          "A transportadora não tem WhatsApp operacional cadastrado.",
+        );
+        return;
+      }
+      window.open(zappUrl, "_blank", "noopener,noreferrer");
     } else {
       window.location.href = `mailto:?subject=Coleta ${pickup.numero_coleta}&body=${encodeURIComponent(message)}`;
     }
   };
 
-  const generateManifestoPDF = () => {
+  const generateManifestoPDF = async () => {
     playSuccess();
+    const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
     const doc = new jsPDF();
 
     // Header
@@ -317,14 +335,14 @@ export function PickupDetailsDialog({
     doc.text(
       "NOTAS E OBSERVAÇÕES",
       20,
-      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+      (doc as InstanceType<typeof jsPDF> & { lastAutoTable: { finalY: number } }).lastAutoTable
         .finalY + 20,
     );
     doc.setFontSize(10);
     doc.text(
       pickup.observacoes || "Nenhuma observação registrada.",
       20,
-      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+      (doc as InstanceType<typeof jsPDF> & { lastAutoTable: { finalY: number } }).lastAutoTable
         .finalY + 30,
       { maxWidth: 170 },
     );
@@ -358,17 +376,17 @@ export function PickupDetailsDialog({
         <DialogHeader className="p-8 pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
-              <motion.div
+              <m.div
                 whileHover={{ rotate: 5, scale: 1.05 }}
                 className="p-4 rounded-[1.5rem] bg-primary/10 border border-primary/20 shadow-inner"
               >
                 <Package className="w-10 h-10 text-primary animate-pulse" />
-              </motion.div>
+              </m.div>
               <div>
                 <DialogTitle className="text-3xl font-black italic tracking-tighter uppercase text-white flex items-center gap-3">
                   {pickup.numero_coleta}
                   {pickup.tipo_coleta === "lalamove" && (
-                    <Badge className="bg-[#f38230] text-white text-[9px]">
+                    <Badge className="bg-[#f38230] text-white text-xs">
                       LALAMOVE_ACTIVE
                     </Badge>
                   )}
@@ -376,14 +394,14 @@ export function PickupDetailsDialog({
                 <div className="flex items-center gap-3 mt-1.5">
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-success animate-ping" />
-                    <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em]">
+                    <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                       SYNC_NODE_ACTIVE
                     </p>
                   </div>
                   {pickup.status === "em_transito" && (
                     <Badge
                       variant="outline"
-                      className="h-5 px-2 border-primary/30 text-primary bg-primary/5 text-[9px] animate-pulse"
+                      className="h-5 px-2 border-primary/30 text-primary bg-primary/5 text-xs animate-pulse"
                     >
                       <Navigation className="w-3 h-3 mr-1" /> TRACKING_LIVE
                     </Badge>
@@ -396,7 +414,7 @@ export function PickupDetailsDialog({
                 <Badge
                   variant="outline"
                   className={cn(
-                    "px-6 py-2.5 font-black uppercase tracking-widest text-[11px] rounded-full border-2 shadow-xl",
+                    "px-6 py-2.5 font-black uppercase tracking-widest text-xs rounded-full border-2 shadow-xl",
                     statusConfig[pickup.status]?.color,
                   )}
                 >
@@ -407,17 +425,18 @@ export function PickupDetailsDialog({
                   <Button
                     size="icon"
                     variant="ghost"
+                    aria-label="Editar coleta"
                     className="h-9 w-9 rounded-xl text-white/60 hover:text-white hover:bg-white/10"
                     onClick={() => {
                       onOpenChange(false);
                       onEdit(pickup);
                     }}
                   >
-                    <Pencil className="w-4 h-4" />
+                    <Pencil className="w-4 h-4" aria-hidden="true" />
                   </Button>
                 )}
               </div>
-              <p className="text-[9px] font-black text-white/20 uppercase tracking-[0.2em]">
+              <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em]">
                 Hash_ID: {pickup.id.substring(0, 8)}
               </p>
             </div>
@@ -433,37 +452,43 @@ export function PickupDetailsDialog({
             <TabsList
               className={cn(
                 "grid w-full h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8",
-                ehRodonaves ? "grid-cols-5" : "grid-cols-4",
+                ehRodonaves ? "grid-cols-6" : "grid-cols-5",
               )}
             >
               <TabsTrigger
                 value="detalhes"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Detalhes
               </TabsTrigger>
               <TabsTrigger
                 value="conferencia"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Conferência
               </TabsTrigger>
               <TabsTrigger
+                value="itens"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
+              >
+                Itens
+              </TabsTrigger>
+              <TabsTrigger
                 value="custos"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Custos_Fin
               </TabsTrigger>
               <TabsTrigger
                 value="historico"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Timeline
               </TabsTrigger>
               {ehRodonaves && (
                 <TabsTrigger
                   value="rte"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   RTE
                 </TabsTrigger>
@@ -478,7 +503,7 @@ export function PickupDetailsDialog({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Card className="group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/5 to-white/[0.02] border-white/10 shadow-2xl">
                     <CardContent className="p-6">
-                      <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 mb-4">
+                      <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 mb-4">
                         <Info className="w-4 h-4" /> Origem_Node
                       </h3>
                       <div className="space-y-4">
@@ -488,7 +513,7 @@ export function PickupDetailsDialog({
                               pickup.fornecedores?.razao_social ||
                               "Não informado"}
                           </p>
-                          <p className="text-[11px] font-bold text-white/50 uppercase tracking-tight flex items-start gap-2 mt-2 leading-relaxed">
+                          <p className="text-xs font-bold text-white/50 uppercase tracking-tight flex items-start gap-2 mt-2 leading-relaxed">
                             <MapPin className="w-4 h-4 text-primary shrink-0" />{" "}
                             {pickup.endereco_coleta}
                           </p>
@@ -497,7 +522,7 @@ export function PickupDetailsDialog({
                           <Button
                             size="sm"
                             variant="secondary"
-                            className="h-9 px-4 rounded-xl text-[9px] font-black uppercase tracking-widest gap-2 bg-success/20 text-success hover:bg-success/30 border-none"
+                            className="h-9 px-4 rounded-xl text-xs font-black uppercase tracking-widest gap-2 bg-success/20 text-success hover:bg-success/30 border-none"
                             onClick={() => contactProvider("whatsapp")}
                           >
                             <Phone className="w-3.5 h-3.5" /> WhatsApp
@@ -505,7 +530,7 @@ export function PickupDetailsDialog({
                           <Button
                             size="sm"
                             variant="secondary"
-                            className="h-9 px-4 rounded-xl text-[9px] font-black uppercase tracking-widest gap-2 bg-primary/20 text-primary hover:bg-primary/30 border-none"
+                            className="h-9 px-4 rounded-xl text-xs font-black uppercase tracking-widest gap-2 bg-primary/20 text-primary hover:bg-primary/30 border-none"
                             onClick={() => contactProvider("email")}
                           >
                             <MessageSquare className="w-3.5 h-3.5" /> Email
@@ -517,7 +542,7 @@ export function PickupDetailsDialog({
 
                   <Card className="group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/5 to-white/[0.02] border-white/10 shadow-2xl">
                     <CardContent className="p-6">
-                      <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 mb-4">
+                      <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2 mb-4">
                         <Truck className="w-4 h-4" /> Transporte_Grid
                       </h3>
                       <div className="space-y-4">
@@ -531,12 +556,12 @@ export function PickupDetailsDialog({
                           <div className="flex items-center gap-3 mt-3">
                             <Badge
                               variant="outline"
-                              className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black uppercase tracking-widest px-3"
+                              className="bg-primary/5 text-primary border-primary/20 text-xs font-black uppercase tracking-widest px-3"
                             >
                               {pickup.tipo_coleta}
                             </Badge>
                             {pickup.codigo_rastreamento && (
-                              <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest flex items-center gap-1">
+                              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1">
                                 <Zap className="w-3 h-3 text-warning" />{" "}
                                 {pickup.codigo_rastreamento}
                               </p>
@@ -548,15 +573,15 @@ export function PickupDetailsDialog({
                             <div className="flex items-center gap-3">
                               <Navigation className="w-5 h-5 text-primary animate-pulse" />
                               <div className="flex flex-col">
-                                <span className="text-[9px] font-black text-primary uppercase tracking-widest">
+                                <span className="text-xs font-black text-primary uppercase tracking-widest">
                                   Localização Atual
                                 </span>
-                                <span className="text-[11px] text-white/70 font-bold italic">
+                                <span className="text-xs text-white/70 font-bold italic">
                                   Em deslocamento_Rua A...
                                 </span>
                               </div>
                             </div>
-                            <ExternalLink className="w-4 h-4 text-white/20" />
+                            <ExternalLink className="w-4 h-4 text-muted-foreground" />
                           </div>
                         )}
                       </div>
@@ -566,7 +591,7 @@ export function PickupDetailsDialog({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white/[0.02] p-6 rounded-[2rem] border border-white/5 backdrop-blur-sm">
                   <div className="space-y-2">
-                    <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                    <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                       Janela de Coleta
                     </p>
                     <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
@@ -583,7 +608,7 @@ export function PickupDetailsDialog({
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                    <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                       Volumes Totais
                     </p>
                     <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
@@ -591,13 +616,13 @@ export function PickupDetailsDialog({
                         <Package className="w-4 h-4 text-primary" />
                       </div>
                       {pickup.qtd_volumes}{" "}
-                      <span className="text-[10px] text-white/30 ml-1">
+                      <span className="text-xs text-muted-foreground ml-1">
                         UNIDADES
                       </span>
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                    <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                       Métrica de Peso
                     </p>
                     <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
@@ -605,14 +630,14 @@ export function PickupDetailsDialog({
                         <Truck className="w-4 h-4 text-primary" />
                       </div>
                       {pickup.peso_estimado_kg}{" "}
-                      <span className="text-[10px] text-white/30 ml-1">
+                      <span className="text-xs text-muted-foreground ml-1">
                         KILOGRAMAS
                       </span>
                     </p>
                   </div>
                   {pickup.nf_fornecedor && (
                     <div className="space-y-2">
-                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                      <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                         NF do Fornecedor
                       </p>
                       <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
@@ -625,7 +650,7 @@ export function PickupDetailsDialog({
                   )}
                   {pickup.nf_anexo_url && (
                     <div className="space-y-2">
-                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                      <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                         Arquivo da NF
                       </p>
                       <a
@@ -643,7 +668,7 @@ export function PickupDetailsDialog({
                   )}
                   {pickup.responsavel_recebimento && (
                     <div className="space-y-2">
-                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                      <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em]">
                         Recebido Por
                       </p>
                       <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
@@ -658,15 +683,15 @@ export function PickupDetailsDialog({
 
                 <div className="bg-white/[0.01] p-6 rounded-[2rem] border border-white/5 backdrop-blur-sm space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2">
+                    <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2">
                       <FileText className="w-4 h-4" /> GED_Nexus Documentos
                     </h3>
                   </div>
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-black/40 border border-dashed border-white/10">
-                    <div className="p-2 rounded-lg bg-white/5 text-white/30">
+                    <div className="p-2 rounded-lg bg-white/5 text-muted-foreground">
                       <FileText className="w-3.5 h-3.5" />
                     </div>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-white/30">
+                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                       Nenhum documento anexado a esta coleta
                     </p>
                   </div>
@@ -680,7 +705,7 @@ export function PickupDetailsDialog({
                     </h3>
                     <Button
                       variant="ghost"
-                      className="h-8 px-3 rounded-lg text-[9px] font-black uppercase tracking-widest text-white/30 hover:text-primary"
+                      className="h-8 px-3 rounded-lg text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-primary"
                       onClick={generateManifestoPDF}
                     >
                       <FileText className="w-3.5 h-3.5 mr-2" /> Gerar
@@ -691,7 +716,7 @@ export function PickupDetailsDialog({
                     {pickup.status === "aguardando_liberacao" && (
                       <Button
                         onClick={() => updateStatus("solicitada")}
-                        className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-[11px] bg-primary text-white hover:scale-[1.03] transition-all shadow-xl shadow-primary/20"
+                        className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-xs bg-primary text-white hover:scale-[1.03] transition-all shadow-xl shadow-primary/20"
                       >
                         <Calendar className="w-4.5 h-4.5 mr-2" /> Agendar_Fluxo
                       </Button>
@@ -699,7 +724,7 @@ export function PickupDetailsDialog({
                     {pickup.status === "solicitada" && (
                       <Button
                         onClick={() => updateStatus("em_transito")}
-                        className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-[11px] bg-warning text-warning-foreground hover:scale-[1.03] transition-all shadow-xl shadow-warning/20"
+                        className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-xs bg-warning text-warning-foreground hover:scale-[1.03] transition-all shadow-xl shadow-warning/20"
                       >
                         <Truck className="w-4.5 h-4.5 mr-2" /> Iniciar Trânsito
                       </Button>
@@ -708,7 +733,7 @@ export function PickupDetailsDialog({
                       <Button
                         onClick={() => updateStatus("chegou_expedicao")}
                         variant="outline"
-                        className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-[11px] border-2 border-primary/30 text-primary hover:bg-primary/5"
+                        className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-xs border-2 border-primary/30 text-primary hover:bg-primary/5"
                       >
                         <History className="w-4.5 h-4.5 mr-2" /> Registrar
                         Chegada
@@ -718,7 +743,7 @@ export function PickupDetailsDialog({
                       pickup.status === "divergencia") && (
                       <Button
                         onClick={() => handleTabChange("conferencia")}
-                        className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-[11px] bg-success text-white hover:scale-[1.03] transition-all shadow-xl shadow-success/20"
+                        className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-xs bg-success text-white hover:scale-[1.03] transition-all shadow-xl shadow-success/20"
                       >
                         <CheckCircle2 className="w-4.5 h-4.5 mr-2" /> Abrir
                         Conferência Blindada
@@ -743,6 +768,10 @@ export function PickupDetailsDialog({
                 />
               </TabsContent>
 
+              <TabsContent value="itens" className="pb-4">
+                <ItensDoRegistro tabela="coleta_itens" paiId={pickup.id} />
+              </TabsContent>
+
               <TabsContent value="custos" className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Card className="group relative overflow-hidden rounded-[2rem] bg-black/40 border-white/5 backdrop-blur-xl p-8">
@@ -751,44 +780,44 @@ export function PickupDetailsDialog({
                         <DollarSign className="w-6 h-6" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                           Custo {custoReal != null ? "Real" : "Estimado"}
                         </p>
                         <p className="text-3xl font-black italic tracking-tighter text-white">
                           {custoExibido != null
-                            ? `R$ ${custoExibido.toFixed(2)}`
+                            ? formatCurrency(custoExibido)
                             : "—"}
                         </p>
                       </div>
                     </div>
                     <div className="space-y-4">
-                      <div className="flex justify-between text-[11px] font-bold uppercase tracking-widest text-white/40 border-b border-white/5 pb-2">
+                      <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground border-b border-white/5 pb-2">
                         <span>Custo Estimado</span>
                         <span className="text-white">
                           {custoEstimado != null
-                            ? `R$ ${custoEstimado.toFixed(2)}`
+                            ? formatCurrency(custoEstimado)
                             : "—"}
                         </span>
                       </div>
-                      <div className="flex justify-between text-[11px] font-bold uppercase tracking-widest text-white/40 border-b border-white/5 pb-2">
+                      <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground border-b border-white/5 pb-2">
                         <span>Custo Real</span>
                         <span className="text-white">
                           {custoReal != null
-                            ? `R$ ${custoReal.toFixed(2)}`
+                            ? formatCurrency(custoReal)
                             : "—"}
                         </span>
                       </div>
-                      <div className="flex justify-between text-[11px] font-black uppercase tracking-[0.2em] pt-2 text-primary">
+                      <div className="flex justify-between text-xs font-black uppercase tracking-[0.2em] pt-2 text-primary">
                         <span>TOTAL</span>
                         <span>
                           {custoExibido != null
-                            ? `R$ ${custoExibido.toFixed(2)}`
+                            ? formatCurrency(custoExibido)
                             : "—"}
                         </span>
                       </div>
 
                       <div className="space-y-2 pt-4 border-t border-white/5">
-                        <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                           Lançar custo real
                         </p>
                         <div className="flex gap-2">
@@ -823,7 +852,7 @@ export function PickupDetailsDialog({
                             {salvandoCusto ? "Salvando..." : "Salvar"}
                           </Button>
                         </div>
-                        <p className="text-[11px] text-white/40">
+                        <p className="text-xs text-muted-foreground">
                           O valor pago de verdade pela coleta. Em branco apaga o
                           lançamento e a ficha volta a mostrar o estimado.
                         </p>
@@ -839,7 +868,7 @@ export function PickupDetailsDialog({
                       <p className="font-black text-lg italic tracking-tighter uppercase text-white">
                         Gestão Financeira_Node
                       </p>
-                      <p className="text-xs text-white/40 font-medium max-w-[200px] mt-1">
+                      <p className="text-xs text-muted-foreground font-medium max-w-[200px] mt-1">
                         Este custo será provisionado automaticamente no módulo
                         de auditoria de fretes.
                       </p>
@@ -860,7 +889,10 @@ export function PickupDetailsDialog({
               </TabsContent>
 
               <TabsContent value="historico" className="pb-6">
-                <div className="space-y-4">
+                <div className="space-y-8">
+                  <TrilhaDaColeta coletaId={pickup.id} />
+                </div>
+                <div className="mt-8 space-y-4">
                   {loadingTimeline && (
                     <div className="flex justify-center py-12">
                       <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
@@ -870,7 +902,7 @@ export function PickupDetailsDialog({
                   {!loadingTimeline && timeline.length > 0 && (
                     <div className="relative pl-8 space-y-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-1 before:bg-gradient-to-b before:from-primary/40 before:to-transparent">
                       {timeline.map((event, idx) => (
-                        <motion.div
+                        <m.div
                           key={event.id}
                           initial={{ opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -881,16 +913,16 @@ export function PickupDetailsDialog({
                             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                           </div>
                           <div className="bg-white/5 p-4 rounded-2xl border border-white/5 backdrop-blur-sm">
-                            <p className="text-[11px] font-black uppercase tracking-widest text-white/80">
+                            <p className="text-xs font-black uppercase tracking-widest text-white/80">
                               {event.action === "UPDATE"
                                 ? "Atualização de Sistema"
                                 : "Injeção de Rede"}
                             </p>
-                            <div className="text-[10px] font-bold text-white/40 mt-2 space-y-1.5 uppercase tracking-tighter">
+                            <div className="text-xs font-bold text-muted-foreground mt-2 space-y-1.5 uppercase tracking-tighter">
                               {event.new_data?.status && (
                                 <p className="flex items-center gap-2">
                                   Status Alterado:{" "}
-                                  <Badge className="bg-primary/20 text-primary text-[9px] h-4">
+                                  <Badge className="bg-primary/20 text-primary text-xs h-4">
                                     {statusConfig[event.new_data.status]
                                       ?.label || event.new_data.status}
                                   </Badge>
@@ -912,7 +944,7 @@ export function PickupDetailsDialog({
                                   </span>
                                 </p>
                               )}
-                              <p className="flex items-center gap-1.5 pt-1 text-[9px] text-white/20">
+                              <p className="flex items-center gap-1.5 pt-1 text-xs text-muted-foreground">
                                 <Clock className="w-3 h-3" />{" "}
                                 {format(
                                   new Date(event.created_at),
@@ -922,7 +954,7 @@ export function PickupDetailsDialog({
                               </p>
                             </div>
                           </div>
-                        </motion.div>
+                        </m.div>
                       ))}
                     </div>
                   )}
@@ -930,7 +962,7 @@ export function PickupDetailsDialog({
                   {!loadingTimeline && timeline.length === 0 && (
                     <div className="text-center py-16 bg-white/5 rounded-[2rem] border border-dashed border-white/10">
                       <Clock className="w-12 h-12 text-white/10 mx-auto mb-4" />
-                      <p className="text-white/30 font-black uppercase tracking-widest text-[10px]">
+                      <p className="text-muted-foreground font-black uppercase tracking-widest text-xs">
                         Sequência de histórico não encontrada_NODE
                       </p>
                     </div>

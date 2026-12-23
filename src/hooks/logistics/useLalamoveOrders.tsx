@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { invokeEdge } from "@/lib/edgeClient";
 
 interface LalamoveStop {
   lat: number;
@@ -47,15 +48,12 @@ export function useLalamoveOrders() {
       stops: LalamoveStop[];
     }) => {
       exigirIntegracaoAtiva();
-      const { data, error } = await supabase.functions.invoke("lalamove-api", {
-        body: {
-          path: "/quotations",
-          method: "POST",
-          vehicleType: params.vehicleType || "MOTORCYCLE",
-          stops: params.stops,
-        },
+      const data = await invokeEdge("lalamove-api", {
+        path: "/quotations",
+        method: "POST",
+        vehicleType: params.vehicleType || "MOTORCYCLE",
+        stops: params.stops,
       });
-      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data as LalamoveQuotationResult;
     },
@@ -67,14 +65,11 @@ export function useLalamoveOrders() {
   const createOrder = useMutation({
     mutationFn: async (orderData: Record<string, unknown>) => {
       exigirIntegracaoAtiva();
-      const { data, error } = await supabase.functions.invoke("lalamove-api", {
-        body: {
-          path: "/orders",
-          method: "POST",
-          ...orderData,
-        },
+      const data = await invokeEdge("lalamove-api", {
+        path: "/orders",
+        method: "POST",
+        ...orderData,
       });
-      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       const pedido = data as LalamoveOrderResult;
       // Ficha 05-02: sem isto o pedido só existia na resposta HTTP. O webhook
@@ -108,13 +103,10 @@ export function useLalamoveOrders() {
   const getOrder = useMutation({
     mutationFn: async (orderId: string) => {
       exigirIntegracaoAtiva();
-      const { data, error } = await supabase.functions.invoke("lalamove-api", {
-        body: {
-          path: `/orders/${orderId}`,
-          method: "GET",
-        },
+      const data = await invokeEdge("lalamove-api", {
+        path: `/orders/${orderId}`,
+        method: "GET",
       });
-      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data;
     },
@@ -125,13 +117,10 @@ export function useLalamoveOrders() {
   const cancelOrder = useMutation({
     mutationFn: async (orderId: string) => {
       exigirIntegracaoAtiva();
-      const { data, error } = await supabase.functions.invoke("lalamove-api", {
-        body: {
-          path: `/orders/${orderId}/cancel`,
-          method: "PUT",
-        },
+      const data = await invokeEdge("lalamove-api", {
+        path: `/orders/${orderId}/cancel`,
+        method: "PUT",
       });
-      if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
       return data;
     },

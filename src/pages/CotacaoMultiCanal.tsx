@@ -47,7 +47,8 @@ import { useEvolutionWhatsApp } from "@/hooks/integrations/useEvolutionWhatsApp"
 import { useCotacaoEmail } from "@/hooks/integrations/useCotacaoEmail";
 import { useGeocoding } from "@/hooks/integrations/useGeocoding";
 import { paraWhatsappE164 } from "@/lib/telefoneWhatsapp";
-import { buildZappConversaUrl } from "@/lib/zappWeb";
+import { formatCurrency } from "@/lib/formatters";
+import { buildZappConversaUrl, zappBaseUrl } from "@/lib/zappWeb";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import {
   isFlagDisabled,
@@ -55,7 +56,7 @@ import {
   type FeatureFlagRow,
 } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { CotacaoSearchForm } from "./cotacao-multicanal/CotacaoSearchForm";
 import { CotacaoCarrierList } from "./cotacao-multicanal/CotacaoCarrierList";
 import { CotacaoResultsTable } from "./cotacao-multicanal/CotacaoResultsTable";
@@ -72,11 +73,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
 import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
 import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
-import { supabase } from "@/integrations/supabase/client";
 import {
   dispararWebhooksFrete,
   EVENTO_COTACAO_SOLICITADA,
 } from "@/lib/webhooksFrete";
+import { invokeEdge } from "@/lib/edgeClient";
 import {
   FATOR_CUBAGEM_POR_MODAL,
   montarPayloadCotacao,
@@ -446,7 +447,7 @@ export default function CotacaoMultiCanal() {
       toast.warning(
         `Cotação ${dados.nome}${
           dados.valor_cotado !== null
-            ? ` (R$ ${dados.valor_cotado.toFixed(2)})`
+            ? ` (${formatCurrency(dados.valor_cotado)})`
             : ""
         } não registrada: nenhuma transportadora cadastrada corresponde a esse provedor.`,
       );
@@ -563,18 +564,15 @@ export default function CotacaoMultiCanal() {
       throw new Error(`Braspress: ${montado.erros.join("; ")}`);
     }
 
-    const { data, error } = await supabase.functions.invoke("carrier-gateway", {
-      body: {
-        carrier: "braspress",
-        operation: "quote",
-        payload: montado.payload,
-      },
-    });
-    if (error) {
+    const data = await invokeEdge("carrier-gateway", {
+      carrier: "braspress",
+      operation: "quote",
+      payload: montado.payload,
+    }).catch((error: Error) => {
       throw new Error(
         `Gateway de transportadoras recusou a cotação Braspress: ${error.message}`,
       );
-    }
+    });
     const envelope = data as { ok?: boolean; error?: { message?: string } };
     if (!envelope?.ok) {
       throw new Error(
@@ -1158,7 +1156,7 @@ export default function CotacaoMultiCanal() {
     // a cotacao como enviada mentiria para quem cotou.
     const url = buildZappConversaUrl(carrier.whatsapp, {
       ref: String(carrier.transportadora_id ?? ""),
-      texto: `Olá! Gostaria de cotar um frete:\n📍 Origem: ${origemEstado}${origemCidade ? " - " + origemCidade : ""}\n📍 Destino: ${destinoEstado}${destinoCidade ? " - " + destinoCidade : ""}\n📦 Peso: ${pesoKg || "(não informado)"} kg\n📦 Volumes: ${volumes}\n💰 Valor: R$ ${valorMercadoria || "(não informado)"}\nAguardo retorno!`,
+      texto: `Olá! Gostaria de cotar um frete:\n📍 Origem: ${origemEstado}${origemCidade ? " - " + origemCidade : ""}\n📍 Destino: ${destinoEstado}${destinoCidade ? " - " + destinoCidade : ""}\n📦 Peso: ${pesoKg || "(não informado)"} kg\n📦 Volumes: ${volumes}\n💰 Valor: ${valorMercadoria ? formatCurrency(parseFloat(valorMercadoria)) : "(não informado)"}\nAguardo retorno!`,
     });
     if (!url) {
       toast.error("WhatsApp da transportadora está incompleto", {
@@ -1399,17 +1397,17 @@ export default function CotacaoMultiCanal() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Nexus_Blast_Enabled
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   SMART COTAÇÃO • MULTI-CHANNEL
                 </span>
               </div>
             </div>
           </h1>
-          <p className="max-w-md text-[11px] font-bold uppercase tracking-[0.2em] text-white/30">
+          <p className="max-w-md text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
             Disparar e responder cotações — o histórico e a comparação ficam no
             Dashboard de Cotações
           </p>
@@ -1419,7 +1417,7 @@ export default function CotacaoMultiCanal() {
             variant="outline"
             size="lg"
             onClick={() => setCoverageDialog(true)}
-            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all group"
+            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all group"
           >
             <Map className="w-4 h-4 text-primary" />
             Ver Malha
@@ -1427,7 +1425,7 @@ export default function CotacaoMultiCanal() {
           <Button
             size="lg"
             onClick={() => (window.location.href = "/dashboard-cotacoes")}
-            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
+            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
           >
             <TrendingDown className="w-4 h-4" />
             Acompanhar cotações
@@ -1437,11 +1435,11 @@ export default function CotacaoMultiCanal() {
 
       <div className="flex flex-col md:flex-row gap-4 mb-4">
         <div className="flex-1 space-y-1">
-          <Label className="text-xs font-black uppercase mb-1.5 block text-muted-foreground">
+          <Label htmlFor="cotacao-multi-canal-estrategia-nexus-priorizacao">
             Estratégia Nexus (Priorização)
           </Label>
           <Select value={nexusStrategy} onValueChange={setNexusStrategy}>
-            <SelectTrigger className="h-10 border-primary/20 bg-primary/5">
+            <SelectTrigger id="cotacao-multi-canal-estrategia-nexus-priorizacao" className="h-10 border-primary/20 bg-primary/5">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1459,19 +1457,19 @@ export default function CotacaoMultiCanal() {
           <div className="flex gap-2 mt-1">
             <Badge
               variant="ghost"
-              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+              className="text-xs px-1 py-0 h-4 bg-primary/10"
             >
               Preço: {Math.round(weights.price * 100)}%
             </Badge>
             <Badge
               variant="ghost"
-              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+              className="text-xs px-1 py-0 h-4 bg-primary/10"
             >
               Prazo: {Math.round(weights.time * 100)}%
             </Badge>
             <Badge
               variant="ghost"
-              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+              className="text-xs px-1 py-0 h-4 bg-primary/10"
             >
               Perf: {Math.round(weights.perf * 100)}%
             </Badge>
@@ -1493,7 +1491,7 @@ export default function CotacaoMultiCanal() {
       {/* Nexus Blast Control */}
       <AnimatePresence>
         {carriers.length > 0 && !isBlasting && currentStep === 1 && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
@@ -1514,7 +1512,7 @@ export default function CotacaoMultiCanal() {
                 transportadoras mapeadas para este trecho.
               </AlertDescription>
             </Alert>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -1693,12 +1691,12 @@ export default function CotacaoMultiCanal() {
                 <>
                   {conexoesWhatsapp.length > 1 ? (
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Conexão usada no envio</Label>
+                      <Label htmlFor="cotacao-multi-canal-conexao-usada-no-envio">Conexão usada no envio</Label>
                       <Select
                         value={conexaoEscolhida}
                         onValueChange={setInstanciaWhatsapp}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="cotacao-multi-canal-conexao-usada-no-envio">
                           <SelectValue placeholder="Escolha a conexão" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1769,7 +1767,7 @@ export default function CotacaoMultiCanal() {
         <div className="lg:col-span-2 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {savings > 0 && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 className="flex items-center gap-3 p-3 rounded-lg bg-success/10 border border-success/20"
@@ -1778,13 +1776,13 @@ export default function CotacaoMultiCanal() {
                 <div>
                   <p className="text-sm font-medium">Economia Detectada</p>
                   <p className="text-lg font-bold text-success">
-                    R$ {savings.toFixed(2)}
+                    {formatCurrency(savings)}
                   </p>
                 </div>
-              </motion.div>
+              </m.div>
             )}
             {melhorCotacao && negociacaoIaAtiva && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
               >
@@ -1793,30 +1791,29 @@ export default function CotacaoMultiCanal() {
                   carrierName={nomeTransportadora(melhorCotacao)}
                   averageValue={averageValue}
                   onNegotiate={() => {
-                    const msg = encodeURIComponent(
+                    const msg =
                       `Olá! Sobre a cotação com ${nomeTransportadora(melhorCotacao)}: ` +
-                        `o valor de R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)} ` +
-                        `é a melhor oferta desta consulta. Podemos fechar nesse valor?`,
-                    );
+                      `o valor de ${formatCurrency(melhorCotacao.valor_cotado ?? 0)} ` +
+                      `é a melhor oferta desta consulta. Podemos fechar nesse valor?`;
                     window.open(
-                      `https://wa.me/?text=${msg}`,
+                      `${zappBaseUrl()}/?view=inbox&origem=loggi&texto=${encodeURIComponent(msg)}`,
                       "_blank",
                       "noopener,noreferrer",
                     );
                     toast.success(
-                      "Argumento aberto no WhatsApp — escolha a transportadora",
+                      "Argumento aberto no Zapp Web — escolha a transportadora",
                     );
                   }}
                   onAccept={() => handleEscolherCotacao(melhorCotacao.id)}
                 />
-              </motion.div>
+              </m.div>
             )}
           </div>
 
           {/* Smart Recommendations */}
           <AnimatePresence>
             {respondidas.length > 0 && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="grid grid-cols-1 md:grid-cols-3 gap-4"
@@ -1833,7 +1830,7 @@ export default function CotacaoMultiCanal() {
                       {melhorCotacao ? nomeTransportadora(melhorCotacao) : null}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      R$ {melhorCotacao?.valor_cotado?.toFixed(2)}
+                      {formatCurrency(melhorCotacao?.valor_cotado)}
                     </p>
                   </CardContent>
                 </Card>
@@ -1899,7 +1896,7 @@ export default function CotacaoMultiCanal() {
                     </CardContent>
                   </Card>
                 )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
@@ -1943,7 +1940,7 @@ export default function CotacaoMultiCanal() {
             )}
 
             {hasSearched && erroBusca === null && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-6"
@@ -2042,7 +2039,7 @@ export default function CotacaoMultiCanal() {
                     </CardContent>
                   </Card>
                 )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -2061,8 +2058,8 @@ export default function CotacaoMultiCanal() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Valor do Frete (R$)</Label>
-              <Input
+              <Label htmlFor="cotacao-multi-canal-valor-do-frete-r">Valor do Frete (R$)</Label>
+              <Input id="cotacao-multi-canal-valor-do-frete-r"
                 type="number"
                 value={manualValor}
                 onChange={(e) => setManualValor(e.target.value)}
@@ -2070,8 +2067,8 @@ export default function CotacaoMultiCanal() {
               />
             </div>
             <div>
-              <Label>Prazo (dias)</Label>
-              <Input
+              <Label htmlFor="cotacao-multi-canal-prazo-dias">Prazo (dias)</Label>
+              <Input id="cotacao-multi-canal-prazo-dias"
                 type="number"
                 value={manualPrazo}
                 onChange={(e) => setManualPrazo(e.target.value)}
@@ -2079,8 +2076,8 @@ export default function CotacaoMultiCanal() {
               />
             </div>
             <div>
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="cotacao-multi-canal-observacoes">Observações</Label>
+              <Textarea id="cotacao-multi-canal-observacoes"
                 value={manualObs}
                 onChange={(e) => setManualObs(e.target.value)}
                 placeholder="Notas..."
@@ -2101,7 +2098,7 @@ export default function CotacaoMultiCanal() {
       <Dialog open={coverageDialog} onOpenChange={setCoverageDialog}>
         <DialogContent className="max-w-4xl p-0 overflow-hidden">
           <DialogTitle className="sr-only">
-            Cobertura da rede LogiFlow
+            Cobertura da rede Loggi Flow
           </DialogTitle>
           <NexusCoverageMap />
         </DialogContent>

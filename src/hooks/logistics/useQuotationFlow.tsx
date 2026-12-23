@@ -82,6 +82,7 @@ export function useQuotationFlow() {
     peso_max_kg?: number;
     preco_por_kg?: number;
     prazo_dias?: number;
+    taxa_fixa?: number;
   }
 
   const tabelasList = useMemo(
@@ -95,6 +96,10 @@ export function useQuotationFlow() {
         peso_max: t.peso_max_kg || 100,
         valor_kg: t.preco_por_kg || 0,
         prazo_dias: t.prazo_dias || 5,
+        // Sem este campo o formulario de edicao nao tinha o que preencher e
+        // gravava taxa fixa 0 por cima do valor real (a cotacao soma
+        // taxa_fixa + preco/kg x peso em useFreightQuotation).
+        taxa_fixa: t.taxa_fixa || 0,
       })),
     [tabelasFrete],
   );

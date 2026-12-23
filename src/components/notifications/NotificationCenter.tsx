@@ -21,7 +21,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useSmartAlerts, SystemAlert } from "@/hooks/logistics/useSmartAlerts";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -139,14 +139,14 @@ export function NotificationCenter() {
                 />
                 <AnimatePresence>
                   {unreadCount > 0 && (
-                    <motion.span
+                    <m.span
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
-                      className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black bg-destructive text-destructive-foreground rounded-full ring-2 ring-background z-10"
+                      className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-black bg-destructive text-destructive-foreground rounded-full ring-2 ring-background z-10"
                     >
                       {unreadCount > 9 ? "9+" : unreadCount}
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </Button>
@@ -155,7 +155,7 @@ export function NotificationCenter() {
           {!isOpen && (
             <TooltipContent
               side="bottom"
-              className="font-bold text-[10px] uppercase tracking-wider"
+              className="font-bold text-xs uppercase tracking-wider"
             >
               Alertas Operacionais
             </TooltipContent>
@@ -177,7 +177,7 @@ export function NotificationCenter() {
               <h3 className="font-bold text-sm tracking-tight">
                 Alertas do Sistema
               </h3>
-              <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-tighter">
                 Central Operacional
               </p>
             </div>
@@ -188,7 +188,7 @@ export function NotificationCenter() {
                 variant="ghost"
                 size="sm"
                 onClick={markAllAsRead}
-                className="h-8 text-[10px] font-bold uppercase tracking-wider hover:bg-primary/5 text-primary"
+                className="h-8 text-xs font-bold uppercase tracking-wider hover:bg-primary/5 text-primary"
               >
                 <CheckCheck className="h-3.5 w-3.5 mr-1.5" />
                 Lidas
@@ -230,7 +230,7 @@ export function NotificationCenter() {
                   const styles = getSeverityStyles(alert.severity);
 
                   return (
-                    <motion.div
+                    <m.div
                       key={alert.id}
                       layout
                       initial={{ opacity: 0, x: -20 }}
@@ -298,12 +298,12 @@ export function NotificationCenter() {
                           <div className="flex items-center justify-between mt-3">
                             <div className="flex items-center gap-3">
                               {alert.entityType && (
-                                <span className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-wider bg-muted/50 px-2 py-0.5 rounded-md">
+                                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider bg-muted/50 px-2 py-0.5 rounded-md">
                                   <EntityIcon className="w-3 h-3" />
                                   {getEntityLabel(alert.entityType)}
                                 </span>
                               )}
-                              <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground opacity-60">
+                              <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground opacity-60">
                                 <Clock className="w-2.5 h-2.5" />
                                 {formatDistanceToNow(alert.createdAt, {
                                   addSuffix: true,
@@ -323,7 +323,7 @@ export function NotificationCenter() {
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </m.div>
                   );
                 })}
               </AnimatePresence>
@@ -335,7 +335,7 @@ export function NotificationCenter() {
           <Button
             variant="ghost"
             size="sm"
-            className="text-[10px] font-bold uppercase tracking-wider hover:bg-background/50 h-8"
+            className="text-xs font-bold uppercase tracking-wider hover:bg-background/50 h-8"
             onClick={clearAllAlerts}
             disabled={alerts.length === 0}
           >
@@ -344,7 +344,7 @@ export function NotificationCenter() {
           <Button
             variant="ghost"
             size="sm"
-            className="text-[10px] font-bold uppercase tracking-wider hover:bg-background/50 h-8 gap-2"
+            className="text-xs font-bold uppercase tracking-wider hover:bg-background/50 h-8 gap-2"
             onClick={() => navigate("/configuracoes?tab=notifications")}
           >
             <Settings className="w-3 h-3" />

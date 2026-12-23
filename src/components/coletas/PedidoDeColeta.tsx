@@ -2,7 +2,8 @@ import { AlertTriangle, Copy, Mail, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { linkMailto, linkWhatsapp } from "@/lib/ocorrencias/acoes";
+import { linkMailto } from "@/lib/ocorrencias/acoes";
+import { buildZappConversaUrl } from "@/lib/zappWeb";
 import { coletaNaoFeita, montarPedidoDeColeta } from "@/lib/coletas/pedido";
 
 interface PedidoDeColetaProps {
@@ -17,7 +18,11 @@ interface PedidoDeColetaProps {
     data_efetiva_coleta?: string | null;
     status?: string | null;
     observacoes?: string | null;
-    transportadoras?: { nome_fantasia?: string | null } | null;
+    transportadora_id?: string | null;
+    transportadoras?: {
+      nome_fantasia?: string | null;
+      whatsapp_operacional?: string | null;
+    } | null;
     fornecedores?: { razao_social?: string | null; nome_fantasia?: string | null } | null;
   };
 }
@@ -31,6 +36,14 @@ export function PedidoDeColeta({ coleta }: PedidoDeColetaProps) {
     coleta.fornecedores?.nome_fantasia ??
     coleta.fornecedores?.razao_social ??
     null;
+  const zappPedidoUrl = buildZappConversaUrl(
+    coleta.transportadoras?.whatsapp_operacional,
+    {
+      ref: coleta.transportadora_id,
+      texto: `Olá, preciso agendar a coleta ${coleta.numero_coleta}.`,
+    },
+  );
+
   const texto = montarPedidoDeColeta({
     numeroColeta: coleta.numero_coleta,
     transportadora: coleta.transportadoras?.nome_fantasia ?? null,
@@ -73,7 +86,7 @@ export function PedidoDeColeta({ coleta }: PedidoDeColetaProps) {
   return (
     <div className="rounded-2xl border-2 border-primary/20 bg-primary/5 p-4 space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
-        <p className="text-sm font-black uppercase tracking-widest text-[11px]">
+        <p className="text-sm font-black uppercase tracking-widest text-xs">
           Pedido de coleta
         </p>
         {alerta.alerta && (
@@ -96,12 +109,14 @@ export function PedidoDeColeta({ coleta }: PedidoDeColetaProps) {
             Enviar por e-mail
           </a>
         </Button>
-        <Button size="sm" variant="outline" className="gap-1" asChild>
-          <a href={linkWhatsapp(texto.corpo)} target="_blank" rel="noreferrer">
-            <MessageCircle className="w-4 h-4" />
-            WhatsApp
-          </a>
-        </Button>
+        {zappPedidoUrl && (
+          <Button size="sm" variant="outline" className="gap-1" asChild>
+            <a href={zappPedidoUrl} target="_blank" rel="noreferrer">
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp
+            </a>
+          </Button>
+        )}
         <Button size="sm" variant="ghost" className="gap-1" onClick={copiar}>
           <Copy className="w-4 h-4" />
           Copiar pedido

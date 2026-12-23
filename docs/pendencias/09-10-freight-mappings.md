@@ -14,7 +14,7 @@ docs/contexto/supabase/tables/public/freight_integration_mappings.md`) a tabela 
   tela não muda o processamento dos webhooks. Falta o `carrier-webhook-receiver`/`nexus-webhook-receiver`
   consultarem o mapeamento ativo da transportadora antes de processar, ou documentar explicitamente que a
   tela é apenas cadastro sem efeito no fluxo.
-- **Status**: RESOLVIDO no código (2026-12-02, 2ª revisão) — o interruptor vale nos DOIS receptores e agora também para quem manda **código** (ex. "RTE"): o código passou a ser dado do próprio gateway, em `freight_integration_mappings.mapping_config.codigo_externo`. Falta aplicar a migration de unicidade (DDL em produção = decisão do dono) e o dono cadastrar o código de cada gateway na tela.
+- **Status**: RESOLVIDO no código (2026-12-02, 2ª revisão) — o interruptor vale nos DOIS receptores e agora também para quem manda **código** (ex. "RTE"): o código passou a ser dado do próprio gateway, em `freight_integration_mappings.mapping_config.codigo_externo`. A migration de unicidade 20261202180000_unique_freight_integration_mappings.sql **está aplicada em produção** (conferido no catálogo em 2026-12-15: existe o índice ÚNICO reight_integration_mappings_codigo_externo_key e a versão consta em supabase_migrations.schema_migrations). Resta apenas o dono cadastrar o código de cada gateway na tela.
 - **Evidência (2026-11-29)**: Confirmado por leitura direta: src/pages/ConfiguracoesFrete.tsx:154-164 (leitura), :201-207 (toggleMapping/update is_active), :220-237 (addMapping/insert com mapping_config.endpoint_url default '/functions/v1/nexus-webhook-receiver'), vindas do PR #262 (e6c1374 — confirmado em git log). grep -r 'freight_integration_mappings' em supabase/functions/ não retorna nenhum arquivo; carrier-webhook-receiver/index.ts e nexus-webhook-receiver/index.ts (os dois únicos arquivos que citam 'webhook-receiver' no grep) não consultam a tabela.
 - **Falta (2026-11-29)**: Nenhuma edge function lê mapping_config/is_active; ligar/desligar o 'gateway' na tela não afeta o processamento real dos webhooks. Falta o carrier-webhook-receiver/nexus-webhook-receiver consultarem o mapeamento ativo, ou documentar que a tela é só cadastro.
 
@@ -54,9 +54,10 @@ motivos, todos medidos:
   `supabase/migrations/20261202180000_unique_freight_integration_mappings.sql`
   (`(transportadora_id, source_type)`, com rollback em
   `supabase/rollbacks/20261202180000_rollback_unique_freight_integration_mappings.sql`).
-  **A migration NÃO foi aplicada no banco** — DDL em produção é decisão do dono.
-  Medido por SELECT em 2026-12-02 antes de propor o UNIQUE: a tabela tem **0 linhas** e nenhuma
-  duplicata, logo o índice não quebra na criação.
+  **Aplicada em produção** (conferido no catálogo em 2026-12-17): o índice único
+  `freight_integration_mappings_transportadora_source_key` existe e a versão consta em
+  `supabase_migrations.schema_migrations`. Medido por SELECT em 2026-12-02 antes de propor o UNIQUE: a
+  tabela tem **0 linhas** e nenhuma duplicata, logo o índice não quebrou na criação.
 
 ## Revisão 2 (2026-12-02) — onde o fix anterior ainda não desligava nada
 
@@ -118,8 +119,9 @@ eventos)` no gateway que ficou sem.
   cria índice único parcial em `(source_type, upper(mapping_config->>'codigo_externo'))`
   (rollback em `supabase/rollbacks/20261202190000_rollback_codigo_externo_freight_gateway.sql`).
   Dois gateways com o mesmo código deixariam a decisão ambígua, porque o receptor só recusa
-  quando **todas** as linhas lidas estão desligadas. **Não aplicada** — DDL em produção é
-  decisão do dono.
+  quando **todas** as linhas lidas estão desligadas. **Aplicada em produção** (2026-12-17): o índice
+  `freight_integration_mappings_codigo_externo_key` existe e a versão consta em
+  `supabase_migrations.schema_migrations`.
 - **Contrato de CORS ajustado**: `tests/contracts/cors-restantes.spec.ts:15` passou para
   `{ respostas: 14, comHeaders: 8 }` (o 403 do interruptor). Era check obrigatório vermelho.
 - **Nit fechado**: a consulta a `entregas` em `resolverTransportadoraIds` passou a filtrar

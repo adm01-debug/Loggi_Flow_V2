@@ -9,22 +9,26 @@ import { lerFila, removerDaFila, type OperacaoPendente } from "./filaPendencias"
  * Lista fechada de tabelas: entidade desconhecida NAO vira escrita arbitraria,
  * a operacao continua na fila e aparece em /pendencias como falha.
  */
-const TABELAS_REENVIAVEIS = new Set(["ocorrencias"]);
+const TABELAS_REENVIAVEIS = new Set(["ocorrencias", "coletas"]);
 
 /** Disparado pelo botao "Reenviar agora" de /pendencias. */
 export const EVENTO_DRENAR = "loggi:drenar-fila";
 
 interface ResultadoEscrita {
   error: { message?: string } | null;
+  count?: number | null;
 }
 
 interface Filtro extends PromiseLike<ResultadoEscrita> {
-  eq(coluna: string, valor: string): Filtro;
+  eq(coluna: string, valor: string | number): Filtro;
 }
 
 interface Tabela {
   insert(dados: Record<string, unknown>): PromiseLike<ResultadoEscrita>;
-  update(dados: Record<string, unknown>): Filtro;
+  update(
+    dados: Record<string, unknown>,
+    opcoes?: { count: "exact" },
+  ): Filtro;
   delete(): Filtro;
 }
 
@@ -70,8 +74,20 @@ async function reenviar(
   }
   if (!id) return false;
   if (operacao.type === "update") {
-    const { error } = await tabela.update(campos).eq("id", id);
-    return !error;
+    const guarda = operacao.guarda;
+    if (!guarda) {
+      const { error } = await tabela.update(campos).eq("id", id);
+      return !error;
+    }
+    // Com guarda, "sem erro" nao basta: o filtro da versao pode nao casar
+    // nenhuma linha, e ai o servidor devolve sucesso sem ter gravado nada.
+    // Zero linhas = o registro mudou desde que o aparelho ficou offline:
+    // falha de proposito, para a operacao seguir visivel em /pendencias.
+    const { error, count } = await tabela
+      .update(campos, { count: "exact" })
+      .eq("id", id)
+      .eq(guarda.coluna, guarda.valor);
+    return !error && (count ?? 0) > 0;
   }
   const { error } = await tabela.delete().eq("id", id);
   return !error;

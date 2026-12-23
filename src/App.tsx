@@ -1,7 +1,8 @@
 import { lazy, Suspense, memo, useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { avisarFalhaGlobal } from "@/lib/avisoFalhaGlobal";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
@@ -12,6 +13,7 @@ import { NavigationProgressBar } from "@/components/common/NavigationProgressBar
 import { useRouteAnnouncer } from "@/components/accessibility/LiveRegion";
 import { nomeDaTela } from "@/lib/nomeDaTela";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
+import { MotionRoot } from "@/components/accessibility/MotionSeguro";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { useRevalidarAoVoltarParaAba } from "@/hooks/data/useRevalidarAoVoltarParaAba";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
@@ -23,7 +25,15 @@ import { RotasDoRegistro } from "@/components/common/RotasDoRegistro";
 // Lazy load non-critical providers
 const LazyProviders = lazy(() => import("./components/LazyProviders"));
 
+// Etapa 125: falha que nenhum `onError` local pegou nao pode sumir — vira um
+// aviso unico (`@/lib/avisoFalhaGlobal`) em vez de lista vazia silenciosa.
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (erro) => avisarFalhaGlobal("carregar os dados", erro),
+  }),
+  mutationCache: new MutationCache({
+    onError: (erro) => avisarFalhaGlobal("concluir a alteração", erro),
+  }),
   defaultOptions: {
     queries: {
       staleTime: 60 * 1000,
@@ -76,8 +86,8 @@ function useAnunciarRota() {
 
   useEffect(() => {
     const rota = location.pathname;
-    // Etapa 121: nome vem do menu (fonte unica), com heranca para registros
-    // filhos (/envios/123 -> Envios); titulo do documento como reserva.
+    // Etapa 121: nome vem do registro de rotas (fonte unica), com heranca para
+    // registros filhos (/envios/123 -> Envios); titulo do documento como reserva.
     const titulo = nomeDaTela(rota) ?? document.title.split("|")[0].trim();
     announceRouteChange(titulo || rota);
   }, [location.pathname, announceRouteChange]);
@@ -117,6 +127,7 @@ const App = () => (
         {/* O portao de 2FA fica ACIMA do roteador: dentro dele o portao seria
             reavaliado por rota - spinner de tela cheia em cada clique. */}
         <MfaGateProvider>
+          <MotionRoot>
           {/* Etapa 071 do plano de UX: o ConfirmProvider existia completo
               (confirm/confirmDelete/confirmCritical, com digitacao e contagem
               regressiva) mas nunca era montado, e useConfirm lanca excecao sem
@@ -145,6 +156,7 @@ const App = () => (
               </BrowserRouter>
             </TooltipProvider>
           </ConfirmProvider>
+          </MotionRoot>
         </MfaGateProvider>
       </AuthProvider>
     </QueryClientProvider>

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useFeatureFlag(key: string) {
   const { data, isLoading } = useQuery({
@@ -54,7 +55,7 @@ export function useModoAprovacaoColeta(): ModoAprovacaoColeta {
         ? ("automatica" as const)
         : ("confirmar" as const);
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   return { modo: data ?? "confirmar", isLoading };
@@ -69,7 +70,7 @@ export function useFeatureFlags() {
       if (error) throw error;
       return data ?? [];
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   return { flags: data ?? [], isLoading };

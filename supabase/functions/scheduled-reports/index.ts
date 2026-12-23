@@ -1,4 +1,3 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
@@ -37,7 +36,7 @@ function supabaseAdmin() {
 export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   // Ficha 06-03: a acao `run_due` e do agendador (cron), nao de um usuario —
@@ -490,11 +489,11 @@ async function sendReportEmail(
   report: any,
   apiKey: string,
 ) {
-  const subject = `LogiFlow: Relatório de ${report.type.charAt(0).toUpperCase() + report.type.slice(1)} - ${report.period}`;
+  const subject = `Loggi Flow: Relatório de ${report.type.charAt(0).toUpperCase() + report.type.slice(1)} - ${report.period}`;
 
   let html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-      <h1 style="color: #2563eb;">Relatório Logístico LogiFlow</h1>
+      <h1 style="color: #2563eb;">Relatório Logístico Loggi Flow</h1>
       <p>Olá, este é o seu relatório agendado de <strong>${report.type}</strong>.</p>
       <p>Período: ${report.period}</p>
       
@@ -514,7 +513,7 @@ async function sendReportEmail(
       </div>
       
       <p style="font-size: 12px; color: #666; margin-top: 40px; border-top: 1px solid #eee; padding-top: 20px;">
-        Este é um e-mail automático enviado pelo sistema LogiFlow.
+        Este é um e-mail automático enviado pelo sistema Loggi Flow.
       </p>
     </div>
   `;
@@ -527,7 +526,7 @@ async function sendReportEmail(
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      from: "LogiFlow Reports <notificacoes@promobrindes.com.br>",
+      from: "Loggi Flow Reports <notificacoes@promobrindes.com.br>",
       to: recipients,
       subject,
       html,
@@ -552,19 +551,19 @@ async function sendReportEmail(
 }
 
 /**
- * Etapa 172: o resumo da expedicao tambem vai por WhatsApp, para o contato e os
- * grupos de trabalho configurados no canal interno (`WHATSAPP_INTERNO_DESTINO`,
- * `WHATSAPP_OPERACIONAL_EXPEDICAO` e `WHATSAPP_INTERNO_GRUPOS`).
+ * Etapa 172: o resumo da expedicao tambem vai por WhatsApp, pelo canal interno
+ * do Zapp Web V2 (`WHATSAPP_INTERNO_COLABORADORES` e `ZAPP_GRUPOS_INTERNOS`,
+ * resolvidos dentro da `whatsapp-notification`).
  *
- * Sem secret, sem mensagem (dia vazio) ou com a Evolution fora, o envio e
- * pulado: o resumo e conveniencia e nunca pode derrubar o e-mail que ja saiu.
- * Devolve `true` so quando a Evolution aceitou.
+ * Sem destino configurado (503), sem mensagem (dia vazio) ou com a porta do
+ * Zapp fora, o envio e pulado: o resumo e conveniencia e nunca pode derrubar o
+ * e-mail que ja saiu. Devolve `true` so quando a porta aceitou.
  */
 async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   if (report?.type !== "expedicao_diaria") return false;
   const mensagem = typeof report?.mensagem === "string" ? report.mensagem : null;
-  // O destino agora vem do canal interno do Zapp (`WHATSAPP_INTERNO_DESTINO`
-  // e `WHATSAPP_INTERNO_GRUPOS`), resolvido dentro da whatsapp-notification.
+  // O destino vem do canal interno do Zapp (`WHATSAPP_INTERNO_COLABORADORES`
+  // e `ZAPP_GRUPOS_INTERNOS`), resolvido dentro da whatsapp-notification.
   if (!mensagem) return false;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -604,7 +603,9 @@ async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   }
 }
 
-serve(handler);
+handler;
+
+if (import.meta.main) Deno.serve(handler);
 
 /** Destinatarios de fato utilizaveis (a coluna aceita array vazio). */
 function destinatariosValidos(valor: unknown): string[] {

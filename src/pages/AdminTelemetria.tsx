@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { format } from "date-fns";
+import { todayISO } from "@/lib/formatters";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Info } from "lucide-react";
@@ -21,6 +21,8 @@ import { NavegacaoIndicadores } from "@/features/telemetria/NavegacaoIndicadores
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL, QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 type SeverityFilter = "all" | "slow" | "very_slow" | "error";
 type TimeFilter = "1h" | "6h" | "24h" | "7d" | "custom";
@@ -61,7 +63,7 @@ export default function AdminTelemetriaPage() {
     isRefetching,
   } = useQuery<TelemetryRow[]>({
     queryKey: [
-      "query-telemetry",
+      CHAVES_CONSULTA.TELEMETRIA_CONSULTAS,
       severityFilter,
       timeFilter,
       customDateFrom?.toISOString(),
@@ -82,8 +84,9 @@ export default function AdminTelemetriaPage() {
       if (error) throw error;
       return (data as unknown as TelemetryRow[]) || [];
     },
-    refetchInterval: 30000,
-    staleTime: 10000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.NOTIFICATIONS,
+    refetchIntervalInBackground: false,
+    staleTime: QUERY_STALE_TIME.REALTIME,
   });
 
   const handleCleanup = () => {
@@ -152,7 +155,7 @@ export default function AdminTelemetriaPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `telemetria_${format(new Date(), "yyyy-MM-dd")}_${timeFilter}.csv`;
+    link.download = `telemetria_${todayISO()}_${timeFilter}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     toast.success("CSV exportado!");
@@ -207,7 +210,7 @@ export default function AdminTelemetriaPage() {
         headStyles: { fillColor: [41, 37, 36] },
       });
       doc.save(
-        `telemetria_${format(new Date(), "yyyy-MM-dd")}_${timeFilter}.pdf`,
+        `telemetria_${todayISO()}_${timeFilter}.pdf`,
       );
       toast.success("PDF exportado!");
     } catch {

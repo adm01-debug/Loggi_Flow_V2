@@ -4,6 +4,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { log } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 // Sprint 43 — Envia um relatório semanal (HTML) de saúde do banco para todos os admins.
 // Consolida: SLO diário (últimos 7d), anomalias, sugestões de remediação e forecast.
@@ -109,7 +110,7 @@ const buildHtml = (params: {
           .join("");
 
   return `<!DOCTYPE html><html><body style="font-family:-apple-system,Segoe UI,sans-serif;max-width:720px;margin:auto;color:#111827;">
-    <h1 style="border-bottom:2px solid #e5e7eb;padding-bottom:8px;">📊 LogiFlow — Relatório Semanal de Saúde do Banco</h1>
+    <h1 style="border-bottom:2px solid #e5e7eb;padding-bottom:8px;">📊 Loggi Flow — Relatório Semanal de Saúde do Banco</h1>
     <p style="color:#6b7280;">Gerado em ${new Date().toISOString()}</p>
     <h2>SLO Médio (7d): <span style="color:${Number(overall7d) >= 99 ? "#16a34a" : Number(overall7d) >= 95 ? "#d97706" : "#dc2626"};">${overall7d}%</span></h2>
 
@@ -138,8 +139,9 @@ export const handler = async (req: Request): Promise<Response> => {
   // origem curinga fixa e ignora a allowlist do projeto. Agora a origem e
   // resolvida por `_shared/cors.ts` a partir de ALLOWED_ORIGINS.
   const corsHeaders = getCorsHeaders(req);
-  if (req.method === "OPTIONS")
-    return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
 
   // So o cron 91 (x-internal-secret) ou Bearer service_role: a funcao manda
   // e-mail por Resend para a lista de admins. Sem checagem, a anon key publica
@@ -156,6 +158,11 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
   }
+
+  // Etapa 074/075: estes endpoints nao leem corpo. Body com chave
+  // (typo, campo de versao antiga) era ignorado em silencio.
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+  if (corpoRecusado) return corpoRecusado;
 
   try {
     const admin = createClient(
@@ -237,7 +244,7 @@ export const handler = async (req: Request): Promise<Response> => {
         Authorization: `Bearer ${resendKey}`,
       },
       body: JSON.stringify({
-        from: "LogiFlow <notificacoes@promobrindes.com.br>",
+        from: "Loggi Flow <notificacoes@promobrindes.com.br>",
         to: emails,
         subject,
         html,
@@ -263,4 +270,4 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-Deno.serve(handler);
+if (import.meta.main) Deno.serve(handler);

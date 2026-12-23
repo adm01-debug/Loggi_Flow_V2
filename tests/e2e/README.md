@@ -1,6 +1,6 @@
 # Testes de ponta a ponta (E2E)
 
-Suites que exercitam o produto real (`LogiFlow`) no navegador. Foram reescritas em 26/11/2026
+Suites que exercitam o produto real (`Loggi Flow`) no navegador. Foram reescritas em 26/11/2026
 (etapa 283 do plano de QA): ate entao as duas suites testavam um app que **nao existe**.
 
 ## Como rodar
@@ -24,7 +24,7 @@ E2E_EMAIL=... E2E_PASSWORD=... npm run test:e2e -- --project=chromium
 | Suite                    | O que faz                                                                                                                                                                                                                                         | Precisa de login? |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | `critical-paths.spec.ts` | `/coletas` sem sessao redireciona para `/auth` com `#login-email` visivel; login real chega na home com `#main-navigation` e sem Error Boundary; `/coletas`, `/transportadoras`, `/despachos` e `/configuracoes` abrem sem cair no Error Boundary | 2 de 3 testes     |
-| `dashboard.spec.ts`      | home autenticada com titulo contendo `LogiFlow` e `#main-navigation`; rota inexistente mostra `404`; formulario de login em viewport 375x667                                                                                                      | 1 de 3 testes     |
+| `dashboard.spec.ts`      | home autenticada com titulo contendo `Loggi Flow` e `#main-navigation`; rota inexistente mostra `404`; formulario de login em viewport 375x667                                                                                                      | 1 de 3 testes     |
 
 `tests/e2e/helpers.ts` centraliza tudo: le `E2E_EMAIL`/`E2E_PASSWORD`, falha com mensagem explicita
 quando faltam (`exigirCredenciais()`), faz o login de verdade (`autenticar()`) e exporta o texto do
@@ -32,7 +32,7 @@ Error Boundary (`FALHA_CRITICA`) usado no assert de "a tela nao quebrou".
 
 Seletores usados (todos do produto, nenhum inventado): `#login-email` e `#login-password`
 (`src/pages/auth/AuthFormPanel.tsx`), `#main-navigation` (`src/layouts/MainLayout.tsx` - ha dois
-`<aside>` na pagina, por isso o id e obrigatorio). Titulo da home: `LogiFlow | Inteligencia
+`<aside>` na pagina, por isso o id e obrigatorio). Titulo da home: `Loggi Flow | Inteligencia
 Logistica de Elite`.
 
 ## Credenciais

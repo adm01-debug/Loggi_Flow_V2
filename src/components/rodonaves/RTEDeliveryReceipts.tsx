@@ -85,7 +85,7 @@ export function RTEDeliveryReceipts() {
       return (
         <div className="mt-4 p-3 border rounded-lg bg-card">
           <p className="text-sm font-medium mb-2">Comprovante obtido:</p>
-          <img src={`data:image/png;base64,${inner.ImageBase64 || inner.imageBase64}`} alt="Comprovante" className="max-w-full rounded border" />
+          <img src={`data:image/png;base64,${inner.ImageBase64 || inner.imageBase64}`} alt="Comprovante" loading="lazy" className="max-w-full rounded border" />
         </div>
       );
     }
@@ -121,10 +121,10 @@ export function RTEDeliveryReceipts() {
 
         <TabsContent value="proof" className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>NF Número</Label><Input value={nfNumero} onChange={e => setNfNumero(e.target.value)} /></div>
-            <div><Label>CNPJ Remetente</Label><Input inputMode="numeric" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
-            <div><Label>Chave NF-e</Label><Input value={invoiceKey} onChange={e => setInvoiceKey(e.target.value)} /></div>
-            <div><Label>Protocolo</Label><Input value={protocolNumber} onChange={e => setProtocolNumber(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-nf-numero">NF Número</Label><Input id="rte-comprovantes-nf-numero" value={nfNumero} onChange={e => setNfNumero(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-cnpj-remetente">CNPJ Remetente</Label><Input id="rte-comprovantes-cnpj-remetente" inputMode="numeric" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-chave-nf-e">Chave NF-e</Label><Input id="rte-comprovantes-chave-nf-e" value={invoiceKey} onChange={e => setInvoiceKey(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-protocolo">Protocolo</Label><Input id="rte-comprovantes-protocolo" value={protocolNumber} onChange={e => setProtocolNumber(e.target.value)} /></div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="motivo-comprovante">Motivo do pedido</Label>
@@ -160,9 +160,9 @@ export function RTEDeliveryReceipts() {
 
         <TabsContent value="info" className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
-            <div><Label>NF Número</Label><Input value={nfNumero} onChange={e => setNfNumero(e.target.value)} /></div>
-            <div><Label>CNPJ Remetente</Label><Input inputMode="numeric" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
-            <div><Label>Protocolo</Label><Input value={protocolNumber} onChange={e => setProtocolNumber(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-nf-numero-2">NF Número</Label><Input id="rte-comprovantes-nf-numero-2" value={nfNumero} onChange={e => setNfNumero(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-cnpj-remetente-2">CNPJ Remetente</Label><Input id="rte-comprovantes-cnpj-remetente-2" inputMode="numeric" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-protocolo-2">Protocolo</Label><Input id="rte-comprovantes-protocolo-2" value={protocolNumber} onChange={e => setProtocolNumber(e.target.value)} /></div>
           </div>
           <Button onClick={() => rte.getDeliveryInfo({ nfNumero: nfNumero || undefined, cnpjRemetente: cnpj || undefined, protocolNumber: protocolNumber || undefined })} disabled={rte.isLoadingDeliveryInfo} title={noteOf("delivery-info")}>
             {rte.isLoadingDeliveryInfo ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Eye className="w-4 h-4 mr-2" />}Consultar Info
@@ -172,8 +172,8 @@ export function RTEDeliveryReceipts() {
 
         <TabsContent value="occurrence" className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>Bill of Lading ID *</Label><Input type="number" value={billOfLadingId} onChange={e => setBillOfLadingId(e.target.value)} /></div>
-            <div><Label>Código Ocorrência *</Label><Input value={occurrenceCode} onChange={e => setOccurrenceCode(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-bill-of-lading-id">Bill of Lading ID *</Label><Input id="rte-comprovantes-bill-of-lading-id" type="number" value={billOfLadingId} onChange={e => setBillOfLadingId(e.target.value)} /></div>
+            <div><Label htmlFor="rte-comprovantes-codigo-ocorrencia">Código Ocorrência *</Label><Input id="rte-comprovantes-codigo-ocorrencia" value={occurrenceCode} onChange={e => setOccurrenceCode(e.target.value)} /></div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -207,8 +207,8 @@ export function RTEDeliveryReceipts() {
 
         <TabsContent value="batch" className="space-y-4">
           <div>
-            <Label>Protocolos (separados por vírgula)</Label>
-            <Input value={batchProtocols} onChange={e => setBatchProtocols(e.target.value)} placeholder="123456, 789012, ..." />
+            <Label htmlFor="rte-comprovantes-protocolos-separados-por-virgula">Protocolos (separados por vírgula)</Label>
+            <Input id="rte-comprovantes-protocolos-separados-por-virgula" value={batchProtocols} onChange={e => setBatchProtocols(e.target.value)} placeholder="123456, 789012, ..." />
           </div>
           <div className="flex gap-2">
             <Button

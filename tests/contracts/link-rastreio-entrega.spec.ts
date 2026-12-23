@@ -9,6 +9,7 @@ import { join } from "node:path";
 const raiz = process.cwd();
 const fonte = (rel: string) => readFileSync(join(raiz, rel), "utf8");
 const modal = fonte("src/components/shipping/ExpeditionDetailsDialog.tsx");
+const hook = fonte("src/hooks/shipping/useExpeditionDetails.ts");
 const despachos = fonte("src/pages/Despachos.tsx");
 const publica = fonte("src/pages/RastreamentoPublico.tsx");
 const migration = fonte(
@@ -21,8 +22,10 @@ const rollback = fonte(
 describe("modal de despachos grava o rastreio", () => {
   it("valida pelo lib compartilhado antes de escrever no banco", () => {
     expect(modal).toContain("normalizarLinkRastreio(linkTexto)");
-    expect(modal).toContain("link_rastreamento: valor");
-    expect(modal).toContain('.eq("id", delivery.id)');
+    // Etapa 132: a escrita saiu do componente e mora no hook.
+    expect(modal).toContain("gravarLinkRastreio(valor)");
+    expect(hook).toContain("link_rastreamento: valor");
+    expect(hook).toContain('.eq("id", deliveryId)');
   });
 
   it("o campo tem rótulo acessível e botão de abrir o link gravado", () => {

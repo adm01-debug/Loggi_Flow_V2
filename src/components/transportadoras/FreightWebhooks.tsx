@@ -183,7 +183,7 @@ export function FreightWebhooksTab({
           >
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{w.endpoint_url}</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {w.event_type} ·{" "}
                 {w.last_called_at
                   ? `último disparo ${new Date(w.last_called_at).toLocaleString("pt-BR")}`
@@ -221,28 +221,28 @@ export function FreightWebhooksTab({
         <p>
           Endpoint que recebe os eventos desta transportadora. A URL precisa ser
           HTTPS pública. Quando há segredo, o corpo é assinado e o header{" "}
-          <code className="text-[10px]">x-loggi-signature</code> traz{" "}
-          <code className="text-[10px]">
+          <code className="text-xs">x-loggi-signature</code> traz{" "}
+          <code className="text-xs">
             sha256=&lt;hmac-sha256 do corpo&gt;
           </code>
           . O evento também vem no header{" "}
-          <code className="text-[10px]">x-loggi-event</code>.
+          <code className="text-xs">x-loggi-event</code>.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-[1fr_160px_1fr_auto] items-end">
         <div className="grid gap-2">
-          <Label>URL do endpoint</Label>
-          <Input
+          <Label htmlFor="freight-webhooks-url-do-endpoint">URL do endpoint</Label>
+          <Input id="freight-webhooks-url-do-endpoint"
             placeholder="https://transportadora.com/webhooks/loggi"
             value={endpointUrl}
             onChange={(e) => setEndpointUrl(e.target.value)}
           />
         </div>
         <div className="grid gap-2">
-          <Label>Evento</Label>
+          <Label htmlFor="freight-webhooks-evento">Evento</Label>
           <Select value={evento} onValueChange={setEvento}>
-            <SelectTrigger>
+            <SelectTrigger id="freight-webhooks-evento">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -255,8 +255,8 @@ export function FreightWebhooksTab({
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label>Segredo (opcional)</Label>
-          <Input
+          <Label htmlFor="freight-webhooks-segredo-opcional">Segredo (opcional)</Label>
+          <Input id="freight-webhooks-segredo-opcional"
             type="password"
             placeholder="usado para assinar o corpo"
             value={segredo}

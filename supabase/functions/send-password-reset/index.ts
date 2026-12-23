@@ -1,8 +1,7 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { allowedOrigins, getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 
 // Curto de proposito: a tela do admin espera a resposta.
@@ -12,11 +11,30 @@ interface SendResetRequest {
   requestId: string;
 }
 
-serve(async (req: Request) => {
+const ORIGEM_PADRAO = "https://loggi.gift.app.br";
+
+/**
+ * Origem do link de reset. `ALLOWED_ORIGINS` também libera localhost em dev;
+ * `*` não vale aqui — destino de e-mail precisa ser concreto. Sem header
+ * (chamada servidor a servidor) vale produção.
+ */
+export function origemDeReset(
+  origemPedida: string | null,
+  liberadas: string[] = allowedOrigins(),
+): string {
+  if (!origemPedida) return ORIGEM_PADRAO;
+  const alvo = origemPedida.trim().replace(/\/+$/, "");
+  const permitida = liberadas
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .find((o) => o !== "*" && o === alvo);
+  return permitida ?? ORIGEM_PADRAO;
+}
+
+export const handler = async (req: Request) => {
   const headers = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   try {
@@ -143,10 +161,17 @@ serve(async (req: Request) => {
       );
     }
 
-    // Get the origin from the request headers or use the production domain.
-    // (AGENTS.md:88, docs/agentes/deploy.md:9)
-    const origin =
-      req.headers.get("origin") || "https://loggi-flow-v2.vercel.app";
+    // Etapa 066: o `Origin` vinha do cliente sem conferência. Um admin com
+    // token válido mandava `Origin: https://site-do-atacante` e o e-mail de
+    // reset — legítimo, do nosso domínio — levava o token de recuperação para
+    // lá. Agora só origem da allowlist vira destino; fora dela, produção.
+    const originPedida = req.headers.get("origin");
+    const origin = origemDeReset(originPedida);
+    if (originPedida && origin !== originPedida) {
+      log.warn("Reset link: origem fora da allowlist descartada", {
+        origem: originPedida.slice(0, 120),
+      });
+    }
     const redirectTo = `${origin}/reset-password`;
 
     log.info(
@@ -188,8 +213,8 @@ serve(async (req: Request) => {
       "resend-email",
       {
         to: resetRequest.email,
-        subject: "Redefinição de senha — LogiFlow",
-        html: `<p>Você solicitou a redefinição de senha da sua conta LogiFlow.</p>
+        subject: "Redefinição de senha — Loggi Flow",
+        html: `<p>Você solicitou a redefinição de senha da sua conta Loggi Flow.</p>
 <p><a href="${actionLink}">Clique aqui para definir uma nova senha</a>.</p>
 <p>Se você não solicitou isso, ignore este e-mail.</p>`,
       },
@@ -234,4 +259,6 @@ serve(async (req: Request) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

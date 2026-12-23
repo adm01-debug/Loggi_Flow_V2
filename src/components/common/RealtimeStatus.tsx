@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
+import { useRealtimeHealth, useNexusAutoHealing } from "@/hooks/common/useRealtimeHealth";
 import { Wifi, WifiOff, RefreshCcw, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -16,35 +16,18 @@ import { toast } from "sonner";
  * Visual indicator of connection health and system integrity.
  */
 export function RealtimeStatus() {
-  const [status, setStatus] = useState<string>('JOINING');
-  const [latency, setLatency] = useState<number | null>(null);
   const [isValidating, setIsValidating] = useState(false);
-
-  useEffect(() => {
-    const start = Date.now();
-    const channel = supabase.channel('system-health-check');
-    
-    channel.subscribe((status) => {
-      setStatus(status);
-      if (status === 'SUBSCRIBED') {
-        setLatency(Date.now() - start);
-      }
-    });
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, []);
+  const { status, latency } = useRealtimeHealth();
+  const { executar: executarAutoHealing } = useNexusAutoHealing();
 
   const handleQuickAudit = async () => {
     setIsValidating(true);
     const loader = toast.loading("Executando protocolo Nexus Auto-Healing...");
     try {
-      const { data, error } = await supabase.functions.invoke('nexus-auto-healing');
-      if (error) throw error;
-      
+      const data = await executarAutoHealing();
+
       await runSystemSanityChecks();
-      toast.success(data.message || "Auditoria Nexus concluída com sucesso!");
+      toast.success(data?.message || "Auditoria Nexus concluída com sucesso!");
     } catch {
       toast.error("Protocolo de auto-reparo falhou. Verifique logs.");
     } finally {
@@ -91,7 +74,7 @@ export function RealtimeStatus() {
         <Tooltip>
           <TooltipTrigger asChild>
             <div className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border cursor-help shadow-sm active:scale-95 hover-lift",
+              "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-widest transition-all border cursor-help shadow-sm active:scale-95 hover-lift",
               info.bg,
               "border-primary/5 hover:border-primary/20 bg-background/20 backdrop-blur-md"
             )}>

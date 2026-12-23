@@ -40,6 +40,7 @@ export const PERMITIDOS = new Set([
   "TEMPLATE_STRUCTURE.md",
   "ai-context.config.json",
   "components.json",
+  "deno.jsonc",
   "eslint.config.js",
   "graphify.local.json",
   "index.html",

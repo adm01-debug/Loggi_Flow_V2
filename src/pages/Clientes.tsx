@@ -1,9 +1,12 @@
 /* eslint-disable max-lines */
 import { UFS } from "@/lib/ufs";
+import { formatCNPJ } from "@/lib/formatters";
 import { FormFields } from "./ClientesForm";
 import { emptyForm } from "./ClientesForm.schema";
 import { idDoClienteRte } from "@/lib/rodonaves/destinatarioRte";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
+import { agruparEmLinhas } from "@/lib/agruparEmLinhas";
 import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
@@ -12,6 +15,21 @@ import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
 import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import {
+  clienteSchema,
+  validateForm,
+  mensagemDeValidacao,
+  type ErroDeValidacao,
+} from "@/lib/validations";
+
+/** Regras de formato reaproveitadas do `clienteSchema`, sem redeclarar campo. */
+const camposDeFormatoCliente = clienteSchema.pick({
+  cnpj: true,
+  cep: true,
+  estado: true,
+  contato_email: true,
+  contato_telefone: true,
+});
 import { versaoMudou } from "@/lib/conflitoVersao";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -71,6 +89,7 @@ import {
 } from "@/components/common/PageTransition";
 
 import { Pagination } from "@/components/common/Pagination";
+import { useClientesContagem } from "@/hooks/clientes/useClientesContagem";
 import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
@@ -87,9 +106,10 @@ import {
   DialogTitle as ImportDialogTitle,
 } from "@/components/ui/dialog";
 import { RTECustomerSync } from "@/components/rodonaves/RTECustomerSync";
-import Confetti from "react-confetti";
+import { LazyConfetti } from "@/components/common/LazyConfetti";
 import { useWindowSize } from "react-use";
-import { SkeletonTable } from "@/components/ui/skeleton";
+import { CardGridSkeleton } from "@/components/ui/skeletons";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const clienteCSVSchema = z.object({
   razao_social: z.string().min(1),
@@ -229,34 +249,34 @@ export default function Clientes() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("clientes")
-        .select("*")
+        .select(
+          "id, razao_social, nome_fantasia, cnpj, endereco_completo, cidade, estado, cep, contato_nome, contato_email, contato_telefone, horario_entrega, restricoes_entrega, rte_customer_id, rodonaves_atende, rodonaves_unidade, cobertura_consultada_em, created_at, updated_at",
+        )
         .is("deleted_at", null)
         .order("razao_social")
         .limit(1000);
 
       if (error) throw error;
-
-      const { data: entregas } = await supabase
-        .from("entregas")
-        .select("cliente_id, status")
-        .is("deleted_at", null)
-        .limit(2000);
-
-      return (data || []).map((c) => {
-        const ec = entregas?.filter((e) => e.cliente_id === c.id) || [];
-        const pend = ec.filter(
-          (e) => !["entregue", "finalizado"].includes(e.status),
-        ).length;
-        const malhaRte = malhaDoCliente(c.rodonaves_atende);
-        return {
-          ...c,
-          total_entregas: ec.length,
-          entregas_pendentes: pend,
-          malha_rte: malhaRte,
-        };
-      }) as Cliente[];
+      return (data || []) as unknown as Cliente[];
     },
   });
+
+  // Etapa 129: total de entregas e pendentes vem contado pelo banco; a tela
+  // nao baixa mais 2000 linhas de `entregas` para somar.
+  const { data: contagemEntregas } = useClientesContagem();
+  const list_ = useMemo(
+    () =>
+      list.map((c) => {
+        const contagem = contagemEntregas?.get(c.id);
+        return {
+          ...c,
+          total_entregas: contagem?.total ?? 0,
+          entregas_pendentes: contagem?.pendentes ?? 0,
+          malha_rte: malhaDoCliente(c.rodonaves_atende),
+        } as Cliente;
+      }),
+    [list, contagemEntregas],
+  );
 
   // Hook de Filtros
   const {
@@ -268,7 +288,7 @@ export default function Clientes() {
     hasActiveFilters,
     totalFiltered,
     totalOriginal,
-  } = useFiltersNaUrl(list, filterConfig);
+  } = useFiltersNaUrl(list_, filterConfig);
 
   // Hook de Ordenação
   const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
@@ -280,7 +300,16 @@ export default function Clientes() {
   );
 
   // Hook de Paginação
+  const copiarTexto = (texto: string, rotulo: string) => {
+    navigator.clipboard.writeText(texto);
+    toast.success(`${rotulo}: ${texto}`);
+  };
+
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
+  const linhasClientes = useMemo(
+    () => agruparEmLinhas(pagination.paginatedData, 3),
+    [pagination.paginatedData],
+  );
 
   // Hook de Seleção para Bulk Actions
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
@@ -289,14 +318,42 @@ export default function Clientes() {
   // Etapa 160: ao tentar salvar com campo obrigatorio vazio, o formulario rola
   // ate o primeiro campo faltando e poe o foco nele.
   const focarPrimeiraFalha = useFocoPrimeiraFalha();
-  const salvarNovoCliente = () => {
-    if (!form.razao_social || !form.endereco_completo) {
-      const caixa = document.getElementById("form-novo-cliente");
+  // `clienteSchema` existe em src/lib/validations.ts desde o inicio e nenhuma
+  // tela o chamava: CNPJ com digito errado, e-mail e CEP invalidos entravam no
+  // cadastro. Agora o envio passa por ele antes de gravar.
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
+
+  const comValidacao = (
+    caixaId: string,
+    schema: typeof clienteSchema | typeof camposDeFormatoCliente,
+    gravar: () => void,
+  ) => {
+    const conferido = validateForm(schema, form);
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
       if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
       return;
     }
-    createMut.mutate(form);
+    setErroValidacao(null);
+    gravar();
   };
+
+  // Cadastro novo passa pelo schema inteiro. A edicao confere so o formato dos
+  // campos (CNPJ, CEP, UF, e-mail, telefone): cliente antigo com endereco curto
+  // no banco continua editavel, em vez de ficar preso ate alguem completar o
+  // endereco.
+  const salvarNovoCliente = () =>
+    comValidacao("form-novo-cliente", clienteSchema, () =>
+      createMut.mutate(form),
+    );
+
+  const salvarEdicaoCliente = () =>
+    comValidacao("form-editar-cliente", camposDeFormatoCliente, () => {
+      if (sel) updateMut.mutate({ id: sel.id, d: form });
+    });
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm) => {
@@ -494,16 +551,10 @@ export default function Clientes() {
   };
 
   const stats = {
-    total: list.length,
-    com: list.filter((c) => (c.total_entregas || 0) > 0).length,
-    pend: list.filter((c) => (c.entregas_pendentes || 0) > 0).length,
-    tot: list.reduce((a, c) => a + (c.total_entregas || 0), 0),
-  };
-  const fmtCNPJ = (c: string) => {
-    const n = c.replace(/\D/g, "");
-    return n.length === 14
-      ? n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5")
-      : c;
+    total: list_.length,
+    com: list_.filter((c) => (c.total_entregas || 0) > 0).length,
+    pend: list_.filter((c) => (c.entregas_pendentes || 0) > 0).length,
+    tot: list_.reduce((a, c) => a + (c.total_entregas || 0), 0),
   };
 
   if (error)
@@ -527,7 +578,7 @@ export default function Clientes() {
     <>
       <div className="space-y-8 max-w-[1600px] mx-auto pb-12 p-6">
         {showConfetti && (
-          <Confetti
+          <LazyConfetti
             width={width}
             height={height}
             recycle={false}
@@ -550,11 +601,11 @@ export default function Clientes() {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                     <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                    <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                       Customer_Nexus_Central
                     </span>
                   </div>
-                  <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                     CRM LOGÍSTICO • ZAPP WEB
                   </span>
                 </div>
@@ -580,7 +631,7 @@ export default function Clientes() {
               variant="outline"
               size="lg"
               onClick={() => setDlgImport(true)}
-              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all"
+              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all"
             >
               <Upload className="w-4 h-4 text-primary" /> Importar
             </Button>
@@ -590,7 +641,7 @@ export default function Clientes() {
                 setForm(emptyForm);
                 setDlgCreate("novo");
               }}
-              className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
+              className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
             >
               <Plus className="w-5 h-5" /> Novo Cliente
             </Button>
@@ -726,169 +777,182 @@ export default function Clientes() {
           />
         )}
 
-        {isLoading && <SkeletonTable rows={6} cols={4} />}
+        {isLoading && <CardGridSkeleton count={6} />}
 
         {!isLoading && (
-          <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pagination.paginatedData.map((c, i) => (
-              <StaggeredItem key={c.id}>
-                <div
-                  className={`card-interactive animate-fade-in ${isSelected(c.id) ? "ring-2 ring-primary" : ""} ${destacadoId === c.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
-                  <div className="flex items-start gap-3 mb-4">
-                    <Checkbox
-                      checked={isSelected(c.id)}
-                      onCheckedChange={() => toggle(c.id)}
-                      className="mt-1"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="font-semibold text-lg truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
-                        onClick={() => {
-                          const text = c.nome_fantasia || c.razao_social;
-                          navigator.clipboard.writeText(text);
-                          toast.success(`Copiado: ${text}`);
-                        }}
-                        title="Clique para copiar"
-                      >
-                        {c.nome_fantasia || c.razao_social}
-                        <Copy className="w-3 h-3 opacity-50" />
-                      </p>
-                      {c.nome_fantasia && (
-                        <p className="text-xs text-muted-foreground truncate">
-                          {c.razao_social}
-                        </p>
-                      )}
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setSel(c);
-                            setDlgView(true);
-                          }}
-                        >
-                          <Eye className="w-4 h-4 mr-2" />
-                          Ver
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => openEdit(c)}>
-                          <Edit className="w-4 h-4 mr-2" />
-                          Editar
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          className="text-destructive"
-                          onClick={() => {
-                            setSel(c);
-                            setDlgDel(true);
-                          }}
-                        >
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Excluir
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                  <div className="space-y-2 text-sm">
-                    {/* Etapa 092: cobertura da Rodonaves no cartao do cliente. */}
-                    {c.rodonaves_atende !== null &&
-                      c.rodonaves_atende !== undefined && (
-                        <div
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${
-                            c.rodonaves_atende
-                              ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/30"
-                              : "bg-red-500/15 text-red-600 border-red-500/30"
-                          }`}
-                          title={
-                            c.rodonaves_unidade
-                              ? `Unidade: ${c.rodonaves_unidade}`
-                              : undefined
-                          }
-                        >
-                          <MapPin className="w-3 h-3" />
-                          {c.rodonaves_atende
-                            ? "Rodonaves atende"
-                            : "Fora da malha RTE"}
-                        </div>
-                      )}
-                    {c.cnpj && (
-                      <div
-                        className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() => {
-                          navigator.clipboard.writeText(c.cnpj!);
-                          toast.success(`CNPJ ${fmtCNPJ(c.cnpj!)} copiado`);
-                        }}
-                        title="Copiar CNPJ"
-                      >
-                        <FileText className="w-4 h-4 text-muted-foreground" />
-                        <span className="font-mono">{fmtCNPJ(c.cnpj)}</span>
-                        <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
-                      </div>
-                    )}
-                    {c.contato_nome && (
-                      <div className="flex items-center gap-2">
-                        <User className="w-4 h-4 text-muted-foreground" />
-                        {c.contato_nome}
-                      </div>
-                    )}
-                    {c.contato_telefone && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Phone className="w-4 h-4" />
-                        {c.contato_telefone}
-                      </div>
-                    )}
-                    <div className="flex items-start gap-2 text-muted-foreground">
-                      <MapPin className="w-4 h-4 mt-0.5" />
-                      <div
-                        className="cursor-pointer hover:text-primary transition-colors group"
-                        onClick={() => {
-                          navigator.clipboard.writeText(c.endereco_completo);
-                          toast.success("Endereço copiado");
-                        }}
-                        title="Copiar endereço"
-                      >
-                        <p className="line-clamp-2">{c.endereco_completo}</p>
-                        {c.cidade && (
-                          <p className="font-medium text-foreground flex items-center gap-1">
-                            {c.cidade} - {c.estado}{" "}
-                            <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+          <VirtualizedList
+            items={linhasClientes}
+            estimateSize={280}
+            className="max-h-[70vh] pr-2"
+            renderItem={(linha) => (
+              <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+                {linha.map((c, i) => (
+                  <StaggeredItem key={c.id}>
+                    <div
+                      className={`card-interactive animate-fade-in ${isSelected(c.id) ? "ring-2 ring-primary" : ""} ${destacadoId === c.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
+                      style={{ animationDelay: `${i * 50}ms` }}
+                    >
+                      <div className="flex items-start gap-3 mb-4">
+                        <Checkbox
+                          checked={isSelected(c.id)}
+                          onCheckedChange={() => toggle(c.id)}
+                          className="mt-1"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className="font-semibold text-lg truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
+                            onClick={() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado")}
+                            {...ACIONAVEL}
+                            aria-label={`Copiar nome de ${c.nome_fantasia || c.razao_social}`}
+                            onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado"))}
+                            title="Clique para copiar"
+                          >
+                            {c.nome_fantasia || c.razao_social}
+                            <Copy className="w-3 h-3 opacity-50" />
                           </p>
+                          {c.nome_fantasia && (
+                            <p className="text-xs text-muted-foreground truncate">
+                              {c.razao_social}
+                            </p>
+                          )}
+                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Ações de ${c.nome_fantasia || c.razao_social}`}
+                            >
+                              <MoreVertical
+                                className="w-4 h-4"
+                                aria-hidden="true"
+                              />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSel(c);
+                                setDlgView(true);
+                              }}
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              Ver
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEdit(c)}>
+                              <Edit className="w-4 h-4 mr-2" />
+                              Editar
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-destructive"
+                              onClick={() => {
+                                setSel(c);
+                                setDlgDel(true);
+                              }}
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Excluir
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                      <div className="space-y-2 text-sm">
+                        {/* Etapa 092: cobertura da Rodonaves no cartao do cliente. */}
+                        {c.rodonaves_atende !== null &&
+                          c.rodonaves_atende !== undefined && (
+                            <div
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${
+                                c.rodonaves_atende
+                                  ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/30"
+                                  : "bg-red-500/15 text-red-600 border-red-500/30"
+                          }`}
+                              title={
+                                c.rodonaves_unidade
+                                  ? `Unidade: ${c.rodonaves_unidade}`
+                                  : undefined
+                              }
+                            >
+                              <MapPin className="w-3 h-3" />
+                              {c.rodonaves_atende
+                                ? "Rodonaves atende"
+                                : "Fora da malha RTE"}
+                            </div>
+                          )}
+                        {c.cnpj && (
+                          <div
+                            className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"
+                            onClick={() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`)}
+                            {...ACIONAVEL}
+                            aria-label={`Copiar CNPJ ${formatCNPJ(c.cnpj!)}`}
+                            onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`))}
+                            title="Copiar CNPJ"
+                          >
+                            <FileText className="w-4 h-4 text-muted-foreground" />
+                            <span className="font-mono">{formatCNPJ(c.cnpj)}</span>
+                            <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+                          </div>
+                        )}
+                        {c.contato_nome && (
+                          <div className="flex items-center gap-2">
+                            <User className="w-4 h-4 text-muted-foreground" />
+                            {c.contato_nome}
+                          </div>
+                        )}
+                        {c.contato_telefone && (
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Phone className="w-4 h-4" />
+                            {c.contato_telefone}
+                          </div>
+                        )}
+                        <div className="flex items-start gap-2 text-muted-foreground">
+                          <MapPin className="w-4 h-4 mt-0.5" />
+                          <div
+                            className="cursor-pointer hover:text-primary transition-colors group"
+                            onClick={() => copiarTexto(c.endereco_completo, "Endereço copiado")}
+                            {...ACIONAVEL}
+                            aria-label="Copiar endereço do cliente"
+                            onKeyDown={onKeyDownAcionavel(() => copiarTexto(c.endereco_completo, "Endereço copiado"))}
+                            title="Copiar endereço"
+                          >
+                            <p className="line-clamp-2">{c.endereco_completo}</p>
+                            {c.cidade && (
+                              <p className="font-medium text-foreground flex items-center gap-1">
+                                {c.cidade} - {c.estado}{" "}
+                                <Copy className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        {c.horario_entrega && (
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Calendar className="w-4 h-4" />
+                            <span>{c.horario_entrega}</span>
+                          </div>
                         )}
                       </div>
-                    </div>
-                    {c.horario_entrega && (
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Calendar className="w-4 h-4" />
-                        <span>{c.horario_entrega}</span>
+                      <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                        <div className="flex items-center gap-2">
+                          <Package className="w-4 h-4 text-muted-foreground" />
+                          <span className="font-medium">
+                            {c.total_entregas || 0}
+                          </span>
+                          {(c.entregas_pendentes || 0) > 0 && (
+                            <Badge
+                              variant="outline"
+                              className="bg-warning/10 text-warning"
+                            >
+                              {c.entregas_pendentes} pend.
+                            </Badge>
+                          )}
+                        </div>
                       </div>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                    <div className="flex items-center gap-2">
-                      <Package className="w-4 h-4 text-muted-foreground" />
-                      <span className="font-medium">
-                        {c.total_entregas || 0}
-                      </span>
-                      {(c.entregas_pendentes || 0) > 0 && (
-                        <Badge
-                          variant="outline"
-                          className="bg-warning/10 text-warning"
-                        >
-                          {c.entregas_pendentes} pend.
-                        </Badge>
-                      )}
                     </div>
-                  </div>
-                </div>
-              </StaggeredItem>
-            ))}
-          </StaggeredContent>
+                  </StaggeredItem>
+                ))}
+              </StaggeredContent>
+            )}
+          />
         )}
 
         {!isLoading && sortedData.length === 0 && (
@@ -942,6 +1006,10 @@ export default function Clientes() {
           </DialogHeader>
           {/* Etapa 083: erro de gravação aparece aqui, com o formulário intacto. */}
           <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de cadastrar"
+          />
+          <FormErrorAlert
             error={createMut.error}
             title="Não foi possível cadastrar o cliente"
             onRetry={() => createMut.mutate(form)}
@@ -967,12 +1035,17 @@ export default function Clientes() {
         onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
       >
         <DialogContent
+          id="form-editar-cliente"
           className="max-w-2xl max-h-[90vh] overflow-y-auto"
           {...guardEditar}
         >
           <DialogHeader>
             <DialogTitle>Editar Cliente</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
           <FormErrorAlert
             error={updateMut.error}
             title="Não foi possível salvar o cliente"
@@ -985,7 +1058,7 @@ export default function Clientes() {
               Cancelar
             </Button>
             <Button
-              onClick={() => sel && updateMut.mutate({ id: sel.id, d: form })}
+              onClick={salvarEdicaoCliente}
               disabled={
                 !form.razao_social ||
                 !form.endereco_completo ||
@@ -1016,7 +1089,7 @@ export default function Clientes() {
                 {sel.cnpj && (
                   <div>
                     <p className="text-sm text-muted-foreground">CNPJ</p>
-                    <p className="font-mono">{fmtCNPJ(sel.cnpj)}</p>
+                    <p className="font-mono">{formatCNPJ(sel.cnpj)}</p>
                   </div>
                 )}
               </div>

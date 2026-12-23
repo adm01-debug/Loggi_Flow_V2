@@ -49,7 +49,13 @@ regexTarget = "line"
 # Só o manifesto de checksums `.promo-tarefas.lock`: pares "arquivo": "<sha256>" (64 hex),
 # em que o nome do arquivo ("api.ts") faz a regra ler o par como chave: valor. Restrito ao
 # ARQUIVO: qualquer chave real em qualquer outro arquivo continua sendo barrada.
-paths = ['''(^|/)\.promo-tarefas\.lock$''']
+paths = [
+  '''(^|/)\.promo-tarefas\.lock$''',
+  # docs/contexto/codigo/grafo-graphify.json e gerado pela automacao a partir da
+  # documentacao e cita o caminho de uma pendencia de passkeys; "passkeys" casa com
+  # a regra por parecer nome de token. Conferido: sem sbp_, sem JWT, sem sk-.
+  '''docs/contexto/codigo/grafo-graphify\.json$''',
+]
 regexes = [
   # Rótulo de série/atributo de gráfico: dataKey="p95LatencyMs".
   '''dataKey="[A-Za-z0-9_]+"''',

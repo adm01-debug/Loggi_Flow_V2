@@ -20,9 +20,9 @@ import {
   Play,
   Loader2,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { parseLocaleNumber } from "@/lib/formatters";
+import { formatCurrency, parseLocaleNumber } from "@/lib/formatters";
 import { toast } from "sonner";
+import { invokeEdge } from "@/lib/edgeClient";
 
 export type NormalizationConfig = {
   price_pattern?: string;
@@ -91,17 +91,13 @@ export function NormalizationMapping({
 
       // If missing data and AI enabled, call the edge function
       if ((!price || !days) && config.fallback_strategy !== "regex") {
-        const { data, error } = await supabase.functions.invoke(
+        const data = await invokeEdge(
           "normalize-freight-response",
           {
-            body: {
-              text: testText,
-              transportadora_id: carrierId === "new" ? undefined : carrierId,
-            },
+            text: testText,
+            transportadora_id: carrierId === "new" ? undefined : carrierId,
           },
         );
-
-        if (error) throw error;
         price = data.price;
         days = data.days;
       }
@@ -132,41 +128,41 @@ export function NormalizationMapping({
       <CardContent className="px-0 space-y-6">
         <div className="grid gap-4">
           <div className="space-y-2">
-            <Label className="flex items-center gap-2">
+            <Label htmlFor="normalization-mapping-padrao-de-valor-regex">
               <Hash className="w-4 h-4 text-muted-foreground" />
               Padrão de Valor (Regex)
             </Label>
-            <Input
+            <Input id="normalization-mapping-padrao-de-valor-regex"
               placeholder="Ex: R\$\s*(\d+[,.]\d+)"
               value={config.price_pattern}
               onChange={(e) =>
                 setConfig({ ...config, price_pattern: e.target.value })
               }
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Expressão regular para identificar o preço na resposta.
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label className="flex items-center gap-2">
+            <Label htmlFor="normalization-mapping-padrao-de-prazo-regex">
               <Calendar className="w-4 h-4 text-muted-foreground" />
               Padrão de Prazo (Regex)
             </Label>
-            <Input
+            <Input id="normalization-mapping-padrao-de-prazo-regex"
               placeholder="Ex: (\d+)\s*dias"
               value={config.term_pattern}
               onChange={(e) =>
                 setConfig({ ...config, term_pattern: e.target.value })
               }
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Expressão regular para identificar o prazo (em dias).
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label className="flex items-center gap-2">
+            <Label htmlFor="normalization-mapping-estrategia-de-extracao">
               <MessageSquare className="w-4 h-4 text-muted-foreground" />
               Estratégia de Extração
             </Label>
@@ -176,7 +172,7 @@ export function NormalizationMapping({
                 setConfig({ ...config, fallback_strategy: v })
               }
             >
-              <SelectTrigger>
+              <SelectTrigger id="normalization-mapping-estrategia-de-extracao">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -191,15 +187,15 @@ export function NormalizationMapping({
 
           {config.fallback_strategy !== "regex" && (
             <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
-              <Label>Instruções para IA (Prompt)</Label>
-              <Textarea
+              <Label htmlFor="normalization-mapping-instrucoes-para-ia-prompt">Instruções para IA (Prompt)</Label>
+              <Textarea id="normalization-mapping-instrucoes-para-ia-prompt"
                 value={config.ai_prompt}
                 onChange={(e) =>
                   setConfig({ ...config, ai_prompt: e.target.value })
                 }
                 className="h-24 text-sm"
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 A IA usará estas instruções para normalizar respostas complexas
                 de WhatsApp ou E-mail.
               </p>
@@ -208,11 +204,12 @@ export function NormalizationMapping({
         </div>
 
         <div className="space-y-4 pt-4 border-t">
-          <Label className="text-sm font-semibold">
+          <Label htmlFor="normalization-mapping-simular-resposta" className="text-sm font-semibold">
             Simular Resposta (WhatsApp/Email)
           </Label>
           <div className="flex gap-2">
             <Textarea
+              id="normalization-mapping-simular-resposta"
               placeholder="Cole aqui a resposta da transportadora para testar o mapeamento..."
               value={testText}
               onChange={(e) => setTestText(e.target.value)}
@@ -236,17 +233,17 @@ export function NormalizationMapping({
           {testResult && (
             <div className="p-3 bg-muted/50 rounded-lg flex justify-around animate-in zoom-in-95">
               <div className="text-center">
-                <p className="text-[10px] uppercase text-muted-foreground font-bold">
+                <p className="text-xs uppercase text-muted-foreground font-bold">
                   Valor
                 </p>
                 <p className="text-lg font-black text-primary">
                   {testResult.price
-                    ? `R$ ${testResult.price.toFixed(2)}`
+                    ? formatCurrency(testResult.price)
                     : "???"}
                 </p>
               </div>
               <div className="text-center">
-                <p className="text-[10px] uppercase text-muted-foreground font-bold">
+                <p className="text-xs uppercase text-muted-foreground font-bold">
                   Prazo
                 </p>
                 <p className="text-lg font-black text-primary">

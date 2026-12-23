@@ -5,26 +5,26 @@ import { CONTATO_PADRAO, montarUserAgent } from "./contato.ts";
 Deno.test("secret presente: usa o e-mail do secret", () => {
   assertEquals(
     montarUserAgent("logistica@exemplo.com.br"),
-    "LogiFlow (logistica@exemplo.com.br)",
+    "Loggi Flow (logistica@exemplo.com.br)",
   );
 });
 
 Deno.test("secret presente com espaco em volta: apara antes de montar", () => {
   assertEquals(
     montarUserAgent("  logistica@exemplo.com.br \n"),
-    "LogiFlow (logistica@exemplo.com.br)",
+    "Loggi Flow (logistica@exemplo.com.br)",
   );
 });
 
 Deno.test("secret ausente (undefined/null): usa o padrao", () => {
-  assertEquals(montarUserAgent(undefined), `LogiFlow (${CONTATO_PADRAO})`);
-  assertEquals(montarUserAgent(null), `LogiFlow (${CONTATO_PADRAO})`);
+  assertEquals(montarUserAgent(undefined), `Loggi Flow (${CONTATO_PADRAO})`);
+  assertEquals(montarUserAgent(null), `Loggi Flow (${CONTATO_PADRAO})`);
 });
 
 Deno.test("secret vazio ou so espaco: usa o padrao", () => {
-  assertEquals(montarUserAgent(""), `LogiFlow (${CONTATO_PADRAO})`);
-  assertEquals(montarUserAgent("   "), `LogiFlow (${CONTATO_PADRAO})`);
-  assertEquals(montarUserAgent("\t\n"), `LogiFlow (${CONTATO_PADRAO})`);
+  assertEquals(montarUserAgent(""), `Loggi Flow (${CONTATO_PADRAO})`);
+  assertEquals(montarUserAgent("   "), `Loggi Flow (${CONTATO_PADRAO})`);
+  assertEquals(montarUserAgent("\t\n"), `Loggi Flow (${CONTATO_PADRAO})`);
 });
 
 Deno.test(
@@ -32,9 +32,9 @@ Deno.test(
   () => {
     assertEquals(
       montarUserAgent("PLACEHOLDER_NEEDS_SETUP"),
-      `LogiFlow (${CONTATO_PADRAO})`,
+      `Loggi Flow (${CONTATO_PADRAO})`,
     );
-    assertEquals(montarUserAgent("<email>"), `LogiFlow (${CONTATO_PADRAO})`);
+    assertEquals(montarUserAgent("<email>"), `Loggi Flow (${CONTATO_PADRAO})`);
   },
 );
 
@@ -43,7 +43,7 @@ Deno.test(
   () => {
     assertEquals(
       montarUserAgent(undefined),
-      "LogiFlow (adm04@promobrindes.com.br)",
+      "Loggi Flow (adm04@promobrindes.com.br)",
     );
   },
 );

@@ -233,12 +233,12 @@ export function AIAssistant() {
               Logi-GPT{" "}
               <Badge
                 variant="secondary"
-                className="h-4 text-[10px] px-1 bg-primary/20 text-primary border-none"
+                className="h-4 text-xs px-1 bg-primary/20 text-primary border-none"
               >
                 V5.0 ELITE
               </Badge>
             </h3>
-            <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
               Gemini 2.0 Flash Ativo
             </p>
@@ -251,10 +251,11 @@ export function AIAssistant() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Limpar histórico da conversa"
                   className="h-8 w-8"
                   onClick={clearChat}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Limpar histórico</TooltipContent>
@@ -263,10 +264,11 @@ export function AIAssistant() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Minimizar assistente"
             className="h-8 w-8"
             onClick={() => setIsMinimized(true)}
           >
-            <PanelRightClose className="h-4 w-4" />
+            <PanelRightClose className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -278,7 +280,7 @@ export function AIAssistant() {
             key={i}
             variant="outline"
             size="sm"
-            className="h-7 text-[10px] whitespace-nowrap gap-1.5 px-2 bg-background/50 hover:bg-primary/10 hover:border-primary/30 transition-all"
+            className="h-7 text-xs whitespace-nowrap gap-1.5 px-2 bg-background/50 hover:bg-primary/10 hover:border-primary/30 transition-all"
             onClick={() => sendMessage(action.query)}
             disabled={isLoading || !assistenteAtivo}
           >
@@ -341,7 +343,7 @@ export function AIAssistant() {
                   ) : (
                     <div className="h-3 w-3 rounded-full bg-primary" />
                   )}
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {msg.role === "user" ? "Você" : "Logi-GPT"}
                   </span>
                 </div>
@@ -368,7 +370,7 @@ export function AIAssistant() {
                 <div className="flex flex-col items-start gap-2">
                   <div className="flex items-center gap-1.5 px-1">
                     <Bot className="h-3 w-3 text-primary" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Pensando...
                     </span>
                   </div>
@@ -401,18 +403,19 @@ export function AIAssistant() {
             onClick={() => sendMessage()}
             disabled={isLoading || !assistenteAtivo || !input.trim()}
             size="icon"
+            aria-label="Enviar mensagem"
             className="absolute right-1.5 top-1.5 h-8 w-8 rounded-lg transition-all"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
         {assistenteAtivo ? (
-          <p className="text-[10px] text-center text-muted-foreground flex items-center justify-center gap-1">
+          <p className="text-xs text-center text-muted-foreground flex items-center justify-center gap-1">
             <Terminal className="h-3 w-3" />
             Modo Seguro: IA com contexto restrito à operação atual.
           </p>
         ) : (
-          <p className="text-[10px] text-center text-warning">
+          <p className="text-xs text-center text-warning">
             Assistente de IA desativado em Configurações: nenhuma pergunta é
             enviada e nenhuma chamada de IA é cobrada.
           </p>

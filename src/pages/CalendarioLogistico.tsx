@@ -115,11 +115,11 @@ export default function CalendarioLogistico() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 border border-accent/20">
                   <div className="w-2 h-2 rounded-full bg-accent animate-ping" />
-                  <span className="text-[10px] font-black text-accent-foreground uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-accent-foreground uppercase tracking-[0.3em]">
                     Master_Scheduler
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   CONTROLE TEMPORAL • SLA FOCUS
                 </span>
               </div>
@@ -134,9 +134,10 @@ export default function CalendarioLogistico() {
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Mês anterior"
               onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </Button>
             <h2 className="text-lg font-semibold">
               {format(currentMonth, "MMMM yyyy", { locale: ptBR })}
@@ -144,9 +145,10 @@ export default function CalendarioLogistico() {
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Próximo mês"
               onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </Button>
           </div>
 
@@ -201,7 +203,7 @@ export default function CalendarioLogistico() {
                       </div>
                     )}
                     {(agendaDoDia(day)?.excedente ?? 0) > 0 && !isSelected && (
-                      <div className="text-[10px] text-destructive font-semibold mt-0.5">
+                      <div className="text-xs text-destructive font-semibold mt-0.5">
                         doca cheia
                       </div>
                     )}

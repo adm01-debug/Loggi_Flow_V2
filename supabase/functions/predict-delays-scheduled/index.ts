@@ -1,5 +1,4 @@
 // Sprint P #3 — Cron proativo: dispara predict-delays e cria notificações para novos riscos
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
@@ -26,7 +25,7 @@ interface PredictionItem {
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   try {
@@ -35,7 +34,7 @@ export const handler = async (req: Request): Promise<Response> => {
       const auth = await requireUser(req);
       if (!auth.ok || auth.claims.role !== "service_role") {
         return new Response(
-          JSON.stringify({ success: false, message: "Unauthorized" }),
+          JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Unauthorized" }),
           {
             status: 401,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -200,4 +199,6 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handler);
+handler;
+
+if (import.meta.main) Deno.serve(handler);

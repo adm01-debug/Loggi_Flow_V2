@@ -37,7 +37,8 @@ import {
   useSmartCarrierSelection,
   CarrierRecommendation,
 } from "@/hooks/logistics/useSmartCarrierSelection";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const ESTADOS_BRASIL = [
   "AC",
@@ -162,14 +163,14 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
         <CardContent>
           <div className="grid gap-4 md:grid-cols-5">
             <div className="space-y-2">
-              <Label>Estado de Destino</Label>
+              <Label htmlFor="previsao-estado">Estado de Destino</Label>
               <Select
                 value={formData.estado_destino}
                 onValueChange={(v) =>
                   setFormData({ ...formData, estado_destino: v })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id="previsao-estado">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -183,8 +184,9 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Peso (kg)</Label>
+              <Label htmlFor="previsao-peso">Peso (kg)</Label>
               <Input
+                id="previsao-peso"
                 type="number"
                 min="0.1"
                 step="0.1"
@@ -197,14 +199,14 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Urgência</Label>
+              <Label htmlFor="previsao-urgencia">Urgência</Label>
               <Select
                 value={formData.urgencia}
                 onValueChange={(v: "baixa" | "normal" | "alta" | "urgente") =>
                   setFormData({ ...formData, urgencia: v })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id="previsao-urgencia">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -218,8 +220,9 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Tipo de Carga</Label>
+              <Label htmlFor="previsao-tipo-carga">Tipo de Carga</Label>
               <Input
+                id="previsao-tipo-carga"
                 placeholder="Ex: Eletrônicos"
                 value={formData.tipo_carga}
                 onChange={(e) =>
@@ -264,7 +267,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
       {/* Results */}
       <AnimatePresence mode="wait">
         {result && result.success && result.recommendations.length > 0 && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -302,7 +305,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 const rankInfo = getRankBadge(rec.rank);
 
                 return (
-                  <motion.div
+                  <m.div
                     key={rec.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -313,6 +316,9 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                         rec.rank === 1 ? "ring-2 ring-primary" : ""
                       }`}
                       onClick={() => onSelect?.(rec)}
+                      {...ACIONAVEL}
+                      aria-label={`Selecionar transportadora ${rec.nome}`}
+                      onKeyDown={onKeyDownAcionavel(() => onSelect?.(rec))}
                     >
                       {rec.rank === 1 && (
                         <div className="absolute top-0 right-0 w-20 h-20">
@@ -337,7 +343,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                           {rec.fonte === "tabela" && (
                             <Badge
                               variant="outline"
-                              className="text-[11px] font-normal"
+                              className="text-xs font-normal"
                               title="Preco de tabela: a cotacao real desta transportadora nao respondeu"
                             >
                               tabela
@@ -373,7 +379,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                               {rec.prazoRealMedio != null &&
                                 rec.prazoRealMedio !== rec.prazoDias && (
                                   <p
-                                    className={`text-[11px] ${
+                                    className={`text-xs ${
                                       rec.prazoRealMedio > rec.prazoDias
                                         ? "text-destructive"
                                         : "text-success"
@@ -452,15 +458,15 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                         )}
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </div>
-          </motion.div>
+          </m.div>
         )}
 
         {result && (result.regrasAplicadas?.length ?? 0) > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border-primary/20 bg-primary/5">
               <CardContent className="pt-4">
                 <p className="text-xs font-medium">Regras aplicadas</p>
@@ -471,11 +477,11 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 </ul>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         )}
 
         {result && (result.descartadas?.length ?? 0) > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border-muted bg-muted/30">
               <CardContent className="pt-4">
                 <details>
@@ -497,11 +503,11 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 </details>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         )}
 
         {result && (result.falhasCotacao?.length ?? 0) > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border-warning/30 bg-warning/5">
               <CardContent className="pt-4">
                 <details>
@@ -523,11 +529,11 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 </details>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         )}
 
         {result && !result.success && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border-destructive/30 bg-destructive/5">
               <CardContent className="pt-6 text-center">
                 <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
@@ -544,7 +550,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 </Button>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

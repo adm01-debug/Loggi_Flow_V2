@@ -77,7 +77,7 @@ describe('catálogo de nomes', () => {
         if (e.isDirectory()) { varrer(p); continue; }
         if (!e.name.endsWith('.ts') || /(_test|\.test)\.ts$/.test(e.name)) continue;
         const src = fs.readFileSync(p, 'utf8');
-        for (const m of src.matchAll(/Deno\.env\.get\(\s*["']([A-Z0-9_]+)["']\s*\)|verifyWebhookHmac\([^)]*?["']([A-Z0-9_]+)["']\s*\)/g)) {
+        for (const m of src.matchAll(/(?:Deno\.env\.get|\benv\?\.get)\(\s*["']([A-Z0-9_]+)["']\s*\)|verifyWebhookHmac\([^)]*?["']([A-Z0-9_]+)["']\s*\)/g)) {
           const nome = m[1] ?? m[2];
           if (!FORA.has(nome)) lidos.set(nome, path.relative(RAIZ, p));
         }

@@ -6,17 +6,24 @@
  * pessoa, a equipe nao ve o historico e o atendimento nao entra em fila.
  * Apontando para o Zapp, a conversa sai do numero da empresa e fica registrada.
  *
- * O Zapp resolve o telefone para o contato na rota
- * `?view=inbox&telefone=<numero>&origem=<sistema>&ref=<id>&texto=<mensagem>`
- * (Zapp_Web_V2, src/hooks/system/useDeepLinkTelefone.ts). `texto` apenas
- * pre-preenche o campo da mensagem — o envio continua sendo um clique humano.
+ * O link e montado como
+ * `?view=inbox&telefone=<numero>&origem=<sistema>&ref=<id>&texto=<mensagem>`,
+ * no formato que o Loggi propoe ao Zapp. ATENCAO: ate 16/12/2026 o Zapp_Web_V2
+ * NAO le esses parametros — `src/hooks/ui/useDeepLinks.ts` so interpreta o hash
+ * (`#inbox`), e nao existe leitor de `?telefone`/`?texto` na main nem nas
+ * branches. Enquanto o Zapp nao implementar (pedido registrado no mural,
+ * 2026-12-16 07:50), o botao abre o Zapp na inbox inicial, sem o contato e sem o
+ * rascunho. Quando implementar, `texto` pre-preenche o campo e o envio continua
+ * sendo um clique humano.
  */
 
 /**
- * Endereco do Zapp em producao. `VITE_ZAPP_URL` sobrepoe (homologacao ou
- * dominio proprio).
+ * Endereco do Zapp em producao. `zapp-web-v2.vercel.app` responde 503
+ * `DEPLOYMENT_PAUSED`: o dominio vivo e `app.zappweb.app.br`, que serve o
+ * receptor do deep link (`assets/Index-*.js`, com `get("telefone")`).
+ * `VITE_ZAPP_URL` sobrepoe (homologacao ou dominio proprio).
  */
-const ZAPP_URL_PADRAO = "https://zapp-web-v2.vercel.app";
+const ZAPP_URL_PADRAO = "https://app.zappweb.app.br";
 
 export const zappBaseUrl = (): string => {
   const configurado = String(import.meta.env?.VITE_ZAPP_URL ?? "").trim();

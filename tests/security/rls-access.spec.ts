@@ -41,8 +41,17 @@ beforeAll(async () => {
 // não travar quem roda offline.
 describe("pré-condição", () => {
   it("o Supabase está alcançável (obrigatório na CI)", (ctx) => {
-    if (!online && !process.env.CI) {
-      ctx.skip();
+    if (!online) {
+      // Local sem rede: pular é aceitável. Na CI, inalcançável reprova — o
+      // gate nunca volta verde só porque o ambiente não respondeu.
+      if (!process.env.CI) {
+        ctx.skip();
+        return;
+      }
+      expect(
+        online,
+        "Supabase inalcançável na CI: o gate de RLS não pode passar verde sem verificar nada",
+      ).toBe(true);
       return;
     }
     expect(online).toBe(true);
@@ -73,7 +82,6 @@ async function insertRow(table: string, row: Record<string, unknown>) {
 }
 
 const SENSITIVE = [
-  "bitrix_sync_config",
   "freight_webhooks",
   "delivery_receipt_audit",
   "bio_sync_telemetry",
@@ -111,7 +119,6 @@ describe("RLS · leitura anônima bloqueada em tabelas sensíveis", () => {
 
 describe("RLS · escrita anônima bloqueada em tabelas sensíveis", () => {
   for (const table of [
-    "bitrix_sync_config",
     "freight_webhooks",
     "delivery_receipt_audit",
     "envios_transportadora",

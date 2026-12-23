@@ -21,6 +21,8 @@ import {
   TrackingFilter,
 } from "@/hooks/logistics/useUnifiedTracking";
 import { useDelayPrediction } from "@/hooks/logistics/useDelayPrediction";
+import { useAtualizarRastreio } from "@/hooks/logistics/useAtualizarRastreio";
+import { useSaudeDoSync } from "@/hooks/logistics/useSaudeDoSync";
 import {
   avaliarSituacaoDaRemessa,
   ROTULO_SITUACAO,
@@ -44,7 +46,7 @@ import { estadoDaTela } from "@/lib/estadosDeTela";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 const FILTER_TABS: {
   value: TrackingFilter;
@@ -106,6 +108,11 @@ export default function CentralRastreamento() {
     analyzeDelays,
     summary: predSummary,
   } = useDelayPrediction();
+
+  // Etapa 090: atualização sob demanda de um envio só.
+  const { atualizarAgora, envioEmAtualizacao } = useAtualizarRastreio();
+  // Etapas 071/091: última sincronização e alerta de falha repetida.
+  const { saude } = useSaudeDoSync();
 
   // Etapa 063/064: classificação operacional de cada envio (parado, atrasado,
   // ocorrência, extravio) e filtro por essa classificação.
@@ -199,6 +206,33 @@ export default function CentralRastreamento() {
         }
       />
 
+      {/* Etapas 071/091: estado do sync automático de rastreio. Sem chamada
+          nenhuma registrada a tela diz "nunca rodou" — não finge que está em
+          dia, que era o caso antes do cron existir. */}
+      {saude.nuncaRodou ? (
+        <Card className="border-warning/30 bg-warning/5">
+          <CardContent className="pt-4 flex items-center gap-3 text-sm">
+            <Clock className="w-4 h-4 text-warning shrink-0" />
+            <span>
+              A sincronização automática de rastreio ainda não rodou nenhuma
+              vez. Use "Atualizar rastreio" na linha para consultar na hora.
+            </span>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Clock className="w-3.5 h-3.5" />
+          <span>
+            Última sincronização automática: {formatDate(saude.ultimaEm)}
+          </span>
+          {saude.emAlerta && (
+            <Badge variant="destructive" className="text-xs">
+              {saude.falhasSeguidas} falhas seguidas na transportadora
+            </Badge>
+          )}
+        </div>
+      )}
+
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <StatsCard
@@ -251,7 +285,7 @@ export default function CentralRastreamento() {
                       key={situacao}
                       variant="outline"
                       className={cn(
-                        "text-[10px] cursor-pointer",
+                        "text-xs cursor-pointer",
                         ROTULO_SITUACAO[situacao].classe,
                       )}
                       onClick={() => gravarSituacao(situacao)}
@@ -300,7 +334,7 @@ export default function CentralRastreamento() {
       </div>
 
       {summary.atrasados > 0 && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="card-base border-destructive/30 bg-destructive/5 p-4 flex items-center gap-4"
@@ -323,7 +357,7 @@ export default function CentralRastreamento() {
           >
             Ver Atrasados
           </Button>
-        </motion.div>
+        </m.div>
       )}
 
       {/* Prediction Summary */}
@@ -380,7 +414,7 @@ export default function CentralRastreamento() {
                 <tab.icon className="w-3.5 h-3.5" />
                 {tab.label}
                 {tab.value === "atrasados" && summary.atrasados > 0 && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold">
+                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-destructive text-destructive-foreground text-xs font-bold">
                     {summary.atrasados}
                   </span>
                 )}
@@ -433,7 +467,7 @@ export default function CentralRastreamento() {
                     priority: 1,
                     headClassName: "w-20",
                     render: (s) => (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         {s.tipo === "entrega" ? "📦 Entrega" : "🚚 Coleta"}
                       </Badge>
                     ),
@@ -480,7 +514,7 @@ export default function CentralRastreamento() {
                     render: (s) => (
                       <Badge
                         variant="outline"
-                        className="text-[10px]"
+                        className="text-xs"
                         style={{
                           borderColor: s.statusColor,
                           color: s.statusColor,
@@ -501,7 +535,7 @@ export default function CentralRastreamento() {
                         <Badge
                           variant="outline"
                           className={cn(
-                            "text-[10px]",
+                            "text-xs",
                             ROTULO_SITUACAO[situacao].classe,
                           )}
                         >
@@ -525,7 +559,7 @@ export default function CentralRastreamento() {
                     headClassName: "text-center",
                     render: (s) =>
                       s.atrasado ? (
-                        <Badge variant="destructive" className="text-[10px]">
+                        <Badge variant="destructive" className="text-xs">
                           {s.diasAtraso}d
                         </Badge>
                       ) : (
@@ -536,20 +570,47 @@ export default function CentralRastreamento() {
                     key: "acoes",
                     header: "",
                     priority: 2,
-                    headClassName: "w-16",
+                    headClassName: "w-24",
                     render: (s) => (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        aria-label={`Abrir ${s.numero}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/entregas/${s.id}`);
-                        }}
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </Button>
+                      <div className="flex items-center gap-1">
+                        {/* Etapa 090: forçar a consulta de um envio só, sem
+                            esperar o ciclo do cron. Sem envio registrado na
+                            transportadora não há o que consultar. */}
+                        {s.envioId && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            aria-label={`Atualizar rastreio de ${s.numero}`}
+                            title="Atualizar rastreio agora"
+                            disabled={envioEmAtualizacao === s.envioId}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              atualizarAgora(s.envioId!);
+                            }}
+                          >
+                            <RefreshCw
+                              className={cn(
+                                "w-3.5 h-3.5",
+                                envioEmAtualizacao === s.envioId &&
+                                  "animate-spin",
+                              )}
+                            />
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          aria-label={`Abrir ${s.numero}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/entregas/${s.id}`);
+                          }}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
                     ),
                   },
                 ]}

@@ -118,7 +118,9 @@ describe("Coletas: os quatro estados (etapa 130)", () => {
       ...AUXILIARES,
     });
     const { container } = renderizar();
-    expect(container.querySelector(".animate-spin")).not.toBeNull();
+    // Etapa 114: a espera mostra o esqueleto com a forma do cartão, nao um spinner solto.
+    expect(container.querySelector(".after\\:animate-shimmer")).not.toBeNull();
+    expect(container.querySelector(".animate-spin")).toBeNull();
     expect(screen.queryByText(/Nenhuma coleta/i)).toBeNull();
   });
 

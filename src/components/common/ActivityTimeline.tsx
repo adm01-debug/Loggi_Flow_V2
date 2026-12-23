@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { CheckCircle2, Clock, Package, Truck, AlertCircle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -88,7 +88,7 @@ export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps)
       <div className="absolute left-[15px] top-4 bottom-4 w-px bg-border z-0" />
 
       {logs.map((log, index) => (
-        <motion.div
+        <m.div
           key={log.id}
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
@@ -106,7 +106,7 @@ export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps)
               <h4 className="font-semibold text-sm text-foreground truncate">
                 {getActionTitle(log.action)}
               </h4>
-              <time className="text-[10px] text-muted-foreground font-medium uppercase whitespace-nowrap">
+              <time className="text-xs text-muted-foreground font-medium uppercase whitespace-nowrap">
                 {format(new Date(log.created_at), "dd MMM, HH:mm", { locale: ptBR })}
               </time>
             </div>
@@ -116,13 +116,13 @@ export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps)
             </p>
             {log.action === "UPDATE" && log.new_data && (log.new_data as LogDataWithStatus).status && (
               <div className="mt-2 flex items-center gap-2">
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted font-medium border border-border">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-muted font-medium border border-border">
                   Status: {(log.new_data as LogDataWithStatus).status}
                 </span>
               </div>
             )}
           </div>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

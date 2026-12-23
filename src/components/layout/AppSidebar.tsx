@@ -132,9 +132,9 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
         {!collapsed && (
           <div className="flex flex-col animate-in fade-in slide-in-from-left-4 duration-700 ease-out-expo">
             <span className="font-display font-black text-2xl tracking-tighter uppercase italic bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent drop-shadow-sm">
-              LogiFlow
+              Loggi Flow
             </span>
-            <span className="text-[10px] text-primary font-black tracking-[0.4em] uppercase opacity-80">
+            <span className="text-xs text-primary font-black tracking-[0.4em] uppercase opacity-80">
               Nexus Edition
             </span>
           </div>
@@ -181,14 +181,14 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                   <Star className="w-3 h-3 text-xp fill-xp" />
                 </div>
               )}
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                 Nível {levelProgress.currentLevel}
               </span>
             </div>
             {userLevel?.rank && (
               <Badge
                 variant="outline"
-                className="text-[8px] px-1 h-3.5 border-none font-black uppercase tracking-tighter"
+                className="text-xs px-1 h-3.5 border-none font-black uppercase tracking-tighter"
                 style={{
                   backgroundColor: `${userLevel.rank.color}15`,
                   color: userLevel.rank.color,
@@ -197,7 +197,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                 {userLevel.rank.name}
               </Badge>
             )}
-            <span className="text-[10px] font-bold text-xp">
+            <span className="text-xs font-bold text-xp">
               {Math.round(levelProgress.progress)}%
             </span>
           </div>
@@ -205,11 +205,11 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           <div className="flex justify-between items-center mt-1.5">
             <div className="flex items-center gap-1">
               <Coins className="w-3 h-3 text-warning" />
-              <span className="text-[10px] font-bold text-foreground">
+              <span className="text-xs font-bold text-foreground">
                 {userLevel?.coins || 0}
               </span>
             </div>
-            <span className="text-[9px] text-muted-foreground tabular-nums">
+            <span className="text-xs text-muted-foreground tabular-nums">
               {levelProgress.currentLevelXP} / {levelProgress.nextLevelXP} XP
             </span>
           </div>
@@ -257,10 +257,10 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                 />
                 {!collapsed && (
                   <>
-                    <span className="flex-1 text-left text-[11px] font-black uppercase tracking-[0.15em]">
+                    <span className="flex-1 text-left text-xs font-black uppercase tracking-[0.15em]">
                       {section.title}
                     </span>
-                    <span className="text-[10px] font-bold text-muted-foreground/40 tabular-nums mr-1">
+                    <span className="text-xs font-bold text-muted-foreground/40 tabular-nums mr-1">
                       {itensVisiveis(section.items, isAdmin).length}
                     </span>
                     <ChevronDown
@@ -400,7 +400,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           {!collapsed && (
             <div className="flex items-center gap-2 px-3 mb-2">
               <Shield className="w-3 h-3 text-warning" />
-              <span className="text-[10px] font-bold text-warning uppercase tracking-wider">
+              <span className="text-xs font-bold text-warning uppercase tracking-wider">
                 Admin
               </span>
             </div>

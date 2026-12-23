@@ -255,19 +255,44 @@ describe("PickupDetailsDialog — cabeçalho e detalhes", () => {
 });
 
 describe("PickupDetailsDialog — ações de contato e manifesto", () => {
-  it("WhatsApp abre o wa.me com a mensagem da coleta", async () => {
+  it("WhatsApp abre o Zapp com o telefone da transportadora e a coleta como referencia", async () => {
     const abrirJanela = vi.spyOn(window, "open").mockReturnValue(null);
-    abrir();
+    const pickup = {
+      ...base,
+      transportadoras: { nome_fantasia: "RTE", whatsapp_operacional: "(11) 98765-4321" },
+    };
+    abrir(pickup);
     fireEvent.click(await screen.findByRole("button", { name: /WhatsApp/ }));
 
     expect(mocks.playAction).toHaveBeenCalledTimes(1);
     expect(abrirJanela).toHaveBeenCalledTimes(1);
     const [url, alvo, recursos] = abrirJanela.mock.calls[0];
-    expect(String(url)).toBe(
-      `https://wa.me/?text=${encodeURIComponent("Olá, gostaria de tratar sobre a coleta COL-2026-0001.")}`,
+    const endereco = new URL(String(url));
+    expect(endereco.searchParams.get("view")).toBe("inbox");
+    expect(endereco.searchParams.get("telefone")).toBe("5511987654321");
+    expect(endereco.searchParams.get("origem")).toBe("loggi");
+    expect(endereco.searchParams.get("ref")).toBe("t1");
+    expect(endereco.searchParams.get("texto")).toBe(
+      "Olá, gostaria de tratar sobre a coleta COL-2026-0001.",
     );
+    expect(String(url)).not.toContain("wa.me");
     expect(alvo).toBe("_blank");
     expect(recursos).toBe("noopener,noreferrer");
+    abrirJanela.mockRestore();
+  });
+
+  it("sem WhatsApp operacional na transportadora, avisa em vez de abrir o wa.me", async () => {
+    const abrirJanela = vi.spyOn(window, "open").mockReturnValue(null);
+    abrir({
+      ...base,
+      transportadoras: { nome_fantasia: "RTE", whatsapp_operacional: null },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /WhatsApp/ }));
+
+    expect(abrirJanela).not.toHaveBeenCalled();
+    expect(mocks.toast.error).toHaveBeenCalledWith(
+      "A transportadora não tem WhatsApp operacional cadastrado.",
+    );
     abrirJanela.mockRestore();
   });
 
@@ -294,6 +319,7 @@ describe("PickupDetailsDialog — ações de contato e manifesto", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /Gerar\s+Manifesto_PDF/ }),
     );
+    await waitFor(() => expect(mocks.pdf.autoTable).toHaveBeenCalledTimes(1));
 
     expect(mocks.playSuccess).toHaveBeenCalledTimes(1);
     expect(mocks.pdf.autoTable).toHaveBeenCalledTimes(1);

@@ -30,6 +30,7 @@ RODONAVES_USERNAME|usuario do portal Rodonaves
 RODONAVES_PASSWORD|senha do portal Rodonaves
 RODONAVES_CNPJ_REMETENTE|CNPJ sem mascara
 RODONAVES_WEBHOOK_SECRET|HMAC do rodonaves-webhook (sem ele o webhook recusa tudo)
+BRASPRESS_CNPJ_TOMADOR|opcional; CNPJ sem mascara do tomador Braspress (sem ele a consulta segue com o padrao do codigo)
 MELHOR_ENVIO_TOKEN|token Melhor Envio
 MELHOR_ENVIO_SANDBOX|opcional; true liga o sandbox fora do projeto de producao
 MELHOR_ENVIO_CONTACT_EMAIL|opcional; e-mail de contato no User-Agent das chamadas (sem ele, o padrao do codigo)
@@ -53,8 +54,6 @@ EVOLUTION_API_KEY|WhatsApp Evolution
 EVOLUTION_INSTANCE_NAME|conexao usada por whatsapp-notification (padrao PRINCIPAL)
 EVOLUTION_ALLOWED_INSTANCES|opcional; conexoes extras aceitas por evolution-whatsapp (virgula)
 WHATSAPP_OPERACIONAL_EXPEDICAO|numero operacional de expedicao, DDI+DDD so digitos (scheduled-reports e whatsapp-notification)
-WHATSAPP_INTERNO_DESTINO|contato dos colaboradores da Promo Brindes, DDI+DDD+numero, virgula para varios (send_internal_alert)
-WHATSAPP_INTERNO_GRUPOS|JIDs de grupos de trabalho do WhatsApp (ex.: 120363000000000000@g.us), virgula para varios (send_internal_alert)
 APP_URL|URL publica do app, usada nos links dos e-mails de SLA
 SITE_URL|opcional; fallback de APP_URL em whatsapp-notification
 # ── CRM / integracao ──

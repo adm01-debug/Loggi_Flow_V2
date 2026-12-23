@@ -1,6 +1,11 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -34,11 +39,18 @@ import {
 } from "@/lib/rodonaves/comprovantePublico";
 import { cn } from "@/lib/utils";
 import { avisoRastreioPublico } from "@/lib/rastreioPublico";
+import { useRastreioPublicoEventos } from "@/hooks/logistics/useRastreioPublicoEventos";
+import {
+  FASE_LABELS,
+  type FaseCanonica,
+} from "../../supabase/functions/_shared/carrierStatusCanonico.ts";
+import { zappBaseUrl } from "@/lib/zappWeb";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 interface PublicTracking {
   numero_entrega: string;
@@ -164,10 +176,15 @@ export default function RastreamentoPublico() {
       if (error) throw error;
       return data === true;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const aviso = avisoRastreioPublico(consultaHabilitada);
+
+  // Etapa 088: trilha normalizada da transportadora. Vem vazia enquanto a
+  // migration do RPC não for aplicada — a página segue mostrando o estado.
+  const { eventos: eventosDaTransportadora } =
+    useRastreioPublicoEventos(searchCode);
 
   const handleSearch = () => {
     if (code.trim()) {
@@ -191,7 +208,11 @@ export default function RastreamentoPublico() {
       ? `Previsão: ${format(new Date(tracking.previsao_entrega), "dd/MM/yyyy")}`
       : "";
     const msg = `📦 *Rastreamento da sua entrega*\n\nStatus: *${statusLabel}*\nCódigo: \`${tracking?.codigo_rastreamento || tracking?.nf_remessa}\`\n${previsaoLine}\n\nAcompanhe em tempo real: ${trackingUrl}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    window.open(
+      `${zappBaseUrl()}/?view=inbox&origem=loggi&texto=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const copyLink = () => {
@@ -240,7 +261,22 @@ export default function RastreamentoPublico() {
               },
             ]
           : []),
-      ]
+        // Etapa 088: a trilha real da transportadora (eventos_rastreio, via RPC
+        // público). Antes daqui a página mostrava só os 3 marcos internos
+        // acima, e o caminho do frete só existia no site da transportadora.
+        ...eventosDaTransportadora.map((evento, indice) => ({
+          id: `carrier-${indice}`,
+          title: evento.fase
+            ? (FASE_LABELS[evento.fase as FaseCanonica] ?? evento.fase)
+            : (evento.descricao ?? "Evento de transporte"),
+          description: evento.descricao ?? undefined,
+          timestamp: evento.ocorrido_em,
+          status: "completed" as const,
+        })),
+      ].sort(
+        (a, b) =>
+          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+      )
     : [];
 
   const location = useLocation();
@@ -270,7 +306,7 @@ export default function RastreamentoPublico() {
             Rastrear Entrega
           </h1>
           <p className="text-slate-500 mt-2 font-medium">
-            LogiFlow 10/10 — Transparência em cada quilômetro.
+            Loggi Flow 10/10 — Transparência em cada quilômetro.
           </p>
         </div>
 
@@ -348,18 +384,20 @@ export default function RastreamentoPublico() {
                     <Button
                       variant="secondary"
                       size="icon"
+                      aria-label="Copiar link de rastreio"
                       onClick={copyLink}
                       className="rounded-xl hover:bg-slate-100"
                     >
-                      <Copy className="w-4 h-4" />
+                      <Copy className="w-4 h-4" aria-hidden="true" />
                     </Button>
                     <Button
                       variant="secondary"
                       size="icon"
+                      aria-label="Compartilhar no WhatsApp"
                       onClick={shareWhatsApp}
                       className="rounded-xl text-green-600 hover:bg-green-50"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <MessageCircle className="w-4 h-4" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
@@ -393,10 +431,10 @@ export default function RastreamentoPublico() {
                     })}
                   </div>
                   <div className="flex justify-between mt-4">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                    <span className="text-xs font-black text-slate-400 uppercase tracking-tighter">
                       Início
                     </span>
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                    <span className="text-xs font-black text-slate-400 uppercase tracking-tighter">
                       Destino
                     </span>
                   </div>
@@ -521,7 +559,7 @@ export default function RastreamentoPublico() {
                 <Card className="border-none shadow-xl shadow-slate-200/50 rounded-[2rem] bg-primary text-primary-foreground">
                   <CardContent className="p-6">
                     <h3 className="text-sm font-black mb-4 flex items-center gap-2 uppercase tracking-tight">
-                      <User className="w-4 h-4" /> Suporte LogiFlow
+                      <User className="w-4 h-4" /> Suporte Loggi Flow
                     </h3>
                     <p className="text-xs font-medium opacity-80 mb-6">
                       Precisa de ajuda com sua entrega? Nossos especialistas
@@ -536,7 +574,7 @@ export default function RastreamentoPublico() {
                             : "";
                           const msg = `Olá! Preciso de ajuda com minha entrega${codigo}.`;
                           window.open(
-                            `https://wa.me/?text=${encodeURIComponent(msg)}`,
+                            `${zappBaseUrl()}/?view=inbox&origem=loggi&texto=${encodeURIComponent(msg)}`,
                             "_blank",
                             "noopener,noreferrer",
                           );

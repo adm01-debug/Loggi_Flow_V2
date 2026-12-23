@@ -280,8 +280,15 @@ export default function ConciliacaoFinanceira() {
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="w-4 h-4" />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Ações da conciliação"
+                        >
+                          <MoreVertical
+                            className="w-4 h-4"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
@@ -313,7 +320,7 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-2xl font-black tracking-tighter italic">
                         {stats.total}
                       </p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                         Itens Importados
                       </p>
                     </div>
@@ -322,7 +329,7 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-2xl font-black tracking-tighter italic text-emerald-500">
                         {stats.conciliados}
                       </p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-500/70">
+                      <p className="text-xs font-bold uppercase tracking-widest text-emerald-500/70">
                         Reconciliados OK
                       </p>
                     </div>
@@ -331,7 +338,7 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-2xl font-black tracking-tighter italic text-amber-500">
                         {stats.divergencias}
                       </p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/70">
+                      <p className="text-xs font-bold uppercase tracking-widest text-amber-500/70">
                         Divergências
                       </p>
                     </div>
@@ -340,7 +347,7 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-2xl font-black tracking-tighter italic">
                         {stats.pendentes}
                       </p>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                         Em Análise
                       </p>
                     </div>
@@ -369,7 +376,7 @@ export default function ConciliacaoFinanceira() {
                       </p>
                       <p
                         className={cn(
-                          "text-[10px] font-bold uppercase tracking-widest",
+                          "text-xs font-bold uppercase tracking-widest",
                           stats.diferenca === 0
                             ? "text-emerald-500/70"
                             : "text-rose-500/70",
@@ -440,25 +447,25 @@ export default function ConciliacaoFinanceira() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
-                          onClick={() =>
-                            exportToPDF(
+                          onClick={() => {
+                            void exportToPDF(
                               selectedConciliacao,
                               itensImportados,
                               stats,
-                            )
-                          }
+                            );
+                          }}
                         >
                           <FileText className="w-4 h-4 mr-2" />
                           Exportar PDF
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() =>
-                            exportToExcel(
+                          onClick={() => {
+                            void exportToExcel(
                               selectedConciliacao,
                               itensImportados,
                               stats,
-                            )
-                          }
+                            );
+                          }}
                         >
                           <FileSpreadsheet className="w-4 h-4 mr-2" />
                           Exportar Excel

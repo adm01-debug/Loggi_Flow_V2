@@ -1,6 +1,6 @@
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 interface StatsCardProps {
   title: string;
@@ -32,7 +32,7 @@ export function StatsCard({
   loading = false,
 }: StatsCardProps) {
   return (
-    <motion.div
+    <m.div
       className={cn("stat-card", className)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -71,7 +71,7 @@ export function StatsCard({
           )}
         </>
       )}
-    </motion.div>
+    </m.div>
   );
 }
 

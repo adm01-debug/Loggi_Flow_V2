@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+/* eslint-disable max-lines */
 
 import {
   capitalize,
@@ -8,15 +9,23 @@ import {
   formatCurrency,
   formatDate,
   formatDateTime,
+  formatDecimalNumber,
   formatDuration,
   formatFileSize,
   formatHours,
+  formatMoneyAmount,
   formatNumber,
   formatPercent,
   formatPhone,
   formatRelativeTime,
+  maskCEP,
+  maskCNPJ,
+  maskCPF,
+  maskCPFCNPJ,
+  maskPhone,
   parseLocaleNumber,
   slugify,
+  todayISO,
   truncate,
 } from "./formatters";
 
@@ -158,6 +167,53 @@ describe("formatCurrency", () => {
   it("devolve o traco quando nao ha valor", () => {
     expect(formatCurrency(null)).toBe("-");
     expect(formatCurrency(undefined)).toBe("-");
+  });
+});
+
+// Etapa 141: o numero de dinheiro dentro de texto corrido (PDF, mensagem de
+// WhatsApp) sai daqui; o "R$" continua escrito por quem monta a frase.
+describe("formatMoneyAmount", () => {
+  it("formata com duas casas e milhar no padrao brasileiro", () => {
+    expect(formatMoneyAmount(1234.5)).toBe("1.234,50");
+    expect(formatMoneyAmount(0)).toBe("0,00");
+    expect(formatMoneyAmount(-12.3)).toBe("-12,30");
+  });
+
+  it("aceita quantidade de casas diferente", () => {
+    expect(formatMoneyAmount(1234.567, 0)).toBe("1.235");
+    expect(formatMoneyAmount(1.5, 3)).toBe("1,500");
+  });
+
+  it("nao escreve NaN quando nao ha valor", () => {
+    expect(formatMoneyAmount(null)).toBe("-");
+    expect(formatMoneyAmount(Number.NaN)).toBe("-");
+  });
+
+  // Custo por km precisa de 3 casas para nao achatar a diferenca entre rotas.
+  it("formatDecimalNumber mostra no minimo 2 e no maximo as casas pedidas", () => {
+    expect(formatDecimalNumber(1.5)).toBe("1,50");
+    expect(formatDecimalNumber(1.2344)).toBe("1,234");
+    expect(formatDecimalNumber(1.2345)).toBe("1,235");
+    expect(formatDecimalNumber(-3)).toBe("-3,00");
+    expect(formatDecimalNumber(null)).toBe("-");
+  });
+});
+
+// Mascaras de digitação: mantidas aqui desde a etapa 141 (antes viviam em
+// validations.ts). A tabela crescente ja e coberta em validations.test.ts.
+describe("mascaras progressivas", () => {
+  it("pontuam enquanto o usuario digita", () => {
+    expect(maskCNPJ("12345678")).toBe("12.345.678");
+    expect(maskCPF("1234567")).toBe("123.456.7");
+    expect(maskCPFCNPJ("123456789012")).toBe("12.345.678/9012");
+    expect(maskPhone("119876")).toBe("(11) 9876");
+    expect(maskCEP("013109")).toBe("01310-9");
+  });
+
+  it("descartam o que passa do tamanho", () => {
+    expect(maskCNPJ("1234567890123456")).toBe("12.345.678/9012-34");
+    expect(maskPhone("119876543210000")).toBe("(11) 98765-4321");
+    expect(maskCEP("013109301234")).toBe("01310-930");
   });
 });
 
@@ -367,5 +423,23 @@ describe("parseLocaleNumber: entrada que sobra so com sinal", () => {
   it("devolve nulo quando sobra apenas pontuacao", () => {
     expect(parseLocaleNumber("-")).toBeNull();
     expect(parseLocaleNumber("R$ ,")).toBeNull();
+  });
+});
+
+describe("todayISO", () => {
+  it("as 22h em Brasilia ainda e o dia de hoje, nao o dia seguinte em UTC", () => {
+    expect(todayISO("America/Sao_Paulo", new Date("2026-12-22T01:00:00Z"))).toBe("2026-12-21");
+  });
+
+  it("as 23h59 em Brasilia ainda e o mesmo dia", () => {
+    expect(todayISO("America/Sao_Paulo", new Date("2026-12-22T02:59:59Z"))).toBe("2026-12-21");
+  });
+
+  it("a meia-noite em Brasilia vira o dia", () => {
+    expect(todayISO("America/Sao_Paulo", new Date("2026-12-22T03:00:00Z"))).toBe("2026-12-22");
+  });
+
+  it("o fuso padrao e Brasilia", () => {
+    expect(todayISO(undefined, new Date("2026-12-22T01:00:00Z"))).toBe("2026-12-21");
   });
 });

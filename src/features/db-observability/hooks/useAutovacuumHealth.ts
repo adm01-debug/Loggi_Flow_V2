@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface AutovacuumHealth {
   schema_name: string;
@@ -30,6 +31,6 @@ export function useAutovacuumHealth(limit = 50) {
       if (error) throw new Error(error.message);
       return (data ?? []) as AutovacuumHealth[];
     },
-    staleTime: 5 * 60_000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }

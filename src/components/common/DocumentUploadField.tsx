@@ -94,8 +94,9 @@ export function DocumentUploadField({
             size="icon"
             className="h-6 w-6"
             onClick={handleRemove}
+            aria-label="Remover documento"
           >
-            <X className="w-3 h-3" />
+            <X className="w-3 h-3" aria-hidden="true" />
           </Button>
         </div>
       ) : (

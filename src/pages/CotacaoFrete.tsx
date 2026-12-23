@@ -102,6 +102,7 @@ export default function CotacaoFrete() {
       peso_max_kg: number;
       preco_por_kg: number;
       prazo_dias: number;
+      taxa_fixa: number;
     }) => {
       flow.updateTabelaFrete?.mutate(data);
     },
@@ -127,9 +128,9 @@ export default function CotacaoFrete() {
   // Export data for results
   const exportData = flow.quotationResults.map((r) => ({
     transportadora: r.transportadora_nome,
-    valor_total: `R$ ${r.valor_total?.toFixed(2)}`,
-    preco_kg: `R$ ${r.preco_por_kg?.toFixed(2)}`,
-    taxa_fixa: `R$ ${r.taxa_fixa?.toFixed(2)}`,
+    valor_total: formatCurrency(r.valor_total),
+    preco_kg: formatCurrency(r.preco_por_kg),
+    taxa_fixa: formatCurrency(r.taxa_fixa),
     prazo_dias: r.prazo_dias,
     melhor_preco: r.melhor_preco ? "Sim" : "",
     melhor_prazo: r.melhor_prazo ? "Sim" : "",
@@ -196,11 +197,11 @@ export default function CotacaoFrete() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Quotation_Engine_Elite
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   MULTICARRIER • SMART COMPARISON
                 </span>
               </div>
@@ -373,7 +374,7 @@ export default function CotacaoFrete() {
                       </span>
                     </div>
                     {quotationStats.economia > 0 && (
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Economia de {formatCurrency(quotationStats.economia)}{" "}
                         comparado à média das transportadoras consultadas.
                       </p>

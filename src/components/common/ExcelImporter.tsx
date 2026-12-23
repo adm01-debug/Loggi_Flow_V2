@@ -151,7 +151,7 @@ export function ExcelImporter<T>({
 
       {sheets.length > 1 && (
         <div className="animate-in fade-in duration-300">
-          <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1.5 ml-1">
+          <p className="text-xs font-bold text-muted-foreground uppercase mb-1.5 ml-1">
             Planilhas encontradas:
           </p>
           <Select value={selectedSheet} onValueChange={handleSheetChange}>
@@ -171,7 +171,7 @@ export function ExcelImporter<T>({
 
       {isImporting && (
         <div className="space-y-2">
-          <div className="flex justify-between text-[10px] font-bold uppercase text-primary">
+          <div className="flex justify-between text-xs font-bold uppercase text-primary">
             <span>Processando Excel</span>
             <span>{progress}%</span>
           </div>

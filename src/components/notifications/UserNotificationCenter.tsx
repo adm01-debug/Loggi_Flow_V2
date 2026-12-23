@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   useNotifications,
   Notification,
@@ -140,7 +140,7 @@ export function UserNotificationCenter() {
     const styles = getTypeStyles(notification.type);
 
     return (
-      <motion.div
+      <m.div
         key={notification.id}
         layout
         initial={{ opacity: 0, y: 10 }}
@@ -212,12 +212,12 @@ export function UserNotificationCenter() {
             <div className="flex items-center justify-between mt-3">
               <div className="flex items-center gap-3">
                 {notification.action_url && (
-                  <span className="flex items-center gap-1.5 text-[10px] font-bold text-primary uppercase tracking-widest hover:underline">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-widest hover:underline">
                     <ExternalLink className="w-3 h-3" />
                     Abrir
                   </span>
                 )}
-                <span className="text-[10px] font-medium text-muted-foreground opacity-60">
+                <span className="text-xs font-medium text-muted-foreground opacity-60">
                   {formatDistanceToNow(new Date(notification.created_at), {
                     addSuffix: true,
                     locale: ptBR,
@@ -227,7 +227,7 @@ export function UserNotificationCenter() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </m.div>
     );
   };
 
@@ -256,14 +256,14 @@ export function UserNotificationCenter() {
                 />
                 <AnimatePresence>
                   {unreadCount > 0 && (
-                    <motion.span
+                    <m.span
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
-                      className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black bg-primary text-primary-foreground rounded-full ring-2 ring-background z-10"
+                      className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-black bg-primary text-primary-foreground rounded-full ring-2 ring-background z-10"
                     >
                       {unreadCount > 99 ? "99+" : unreadCount}
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </Button>
@@ -272,7 +272,7 @@ export function UserNotificationCenter() {
           {!isOpen && (
             <TooltipContent
               side="bottom"
-              className="font-bold text-[10px] uppercase tracking-wider"
+              className="font-bold text-xs uppercase tracking-wider"
             >
               Minhas Notificações
             </TooltipContent>
@@ -295,7 +295,7 @@ export function UserNotificationCenter() {
                 <h3 className="font-black text-base tracking-tight leading-none">
                   Notificações
                 </h3>
-                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter mt-1 opacity-70">
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-tighter mt-1 opacity-70">
                   Mensagens e Conquistas
                 </p>
               </div>
@@ -304,7 +304,7 @@ export function UserNotificationCenter() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/10"
+                className="h-8 text-xs font-black uppercase tracking-widest text-primary hover:bg-primary/10"
                 onClick={() => markAllAsRead()}
                 disabled={unreadCount === 0}
               >
@@ -325,13 +325,13 @@ export function UserNotificationCenter() {
             <TabsList className="w-full h-9 bg-accent/30 p-1 rounded-xl">
               <TabsTrigger
                 value="all"
-                className="flex-1 rounded-lg text-[10px] font-black uppercase tracking-wider data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
+                className="flex-1 rounded-lg text-xs font-black uppercase tracking-wider data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
               >
                 Todas ({notifications.length})
               </TabsTrigger>
               <TabsTrigger
                 value="unread"
-                className="flex-1 rounded-lg text-[10px] font-black uppercase tracking-wider data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
+                className="flex-1 rounded-lg text-xs font-black uppercase tracking-wider data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
               >
                 Não Lidas ({unreadCount})
               </TabsTrigger>
@@ -420,7 +420,7 @@ export function UserNotificationCenter() {
           <Button
             variant="ghost"
             size="sm"
-            className="w-full text-[10px] font-black uppercase tracking-widest h-8 hover:bg-background/50"
+            className="w-full text-xs font-black uppercase tracking-widest h-8 hover:bg-background/50"
             onClick={() => navigate("/configuracoes?tab=notifications")}
           >
             <Filter className="w-3 h-3 mr-2" />

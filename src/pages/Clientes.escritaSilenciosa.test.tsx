@@ -55,7 +55,6 @@ async function abrirMenuDoCliente() {
     if (!el) throw new Error("menu ainda nao renderizou");
     return el;
   });
-  fireEvent.pointerDown(gatilho, { button: 0, ctrlKey: false });
   fireEvent.keyDown(gatilho, { key: "Enter" });
 }
 

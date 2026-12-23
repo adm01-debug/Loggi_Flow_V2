@@ -2,6 +2,20 @@
 import { FormFields } from "./FretesInternosForm";
 import { emptyForm } from "./FretesInternosForm.schema";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import {
+  freteInternoSchema,
+  validateForm,
+  mensagemDeValidacao,
+  type ErroDeValidacao,
+} from "@/lib/validations";
+
+/** Regras de faixa reaproveitadas do `freteInternoSchema`, sem redeclarar campo. */
+const camposDeFormatoFrete = freteInternoSchema.pick({
+  quantidade_itens: true,
+  xp_reward: true,
+});
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useState } from "react";
@@ -210,6 +224,42 @@ export default function FretesInternos() {
     entityType: "frete_interno",
     entityId: selected?.id || "",
   });
+
+  // `freteInternoSchema` (src/lib/validations.ts) existia sem nenhum consumidor:
+  // a tela so conferia origem e destino vazios e aceitava quantidade de itens
+  // zero ou negativa. Agora o envio passa por ele.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
+
+  const comValidacao = (
+    caixaId: string,
+    schema: typeof freteInternoSchema | typeof camposDeFormatoFrete,
+    gravar: () => void,
+  ) => {
+    const conferido = validateForm(schema, form);
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
+      return;
+    }
+    setErroValidacao(null);
+    gravar();
+  };
+
+  // Frete novo passa pelo schema inteiro; a edicao confere so quantidade e XP,
+  // para registro antigo fora da faixa seguir editavel.
+  const salvarNovoFrete = () =>
+    comValidacao("form-novo-frete", freteInternoSchema, () =>
+      createMut.mutate(form),
+    );
+
+  const salvarEdicaoFrete = () =>
+    comValidacao("form-editar-frete", camposDeFormatoFrete, () => {
+      if (selected) updateMut.mutate({ id: selected.id, data: form });
+    });
 
   const createMut = useMutation({
     mutationFn: async (data: typeof emptyForm) => {
@@ -545,8 +595,15 @@ export default function FretesInternos() {
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="w-4 h-4" />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Ações do frete interno ${f.origem} → ${f.destino}`}
+                        >
+                          <MoreVertical
+                            className="w-4 h-4"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
@@ -642,17 +699,25 @@ export default function FretesInternos() {
           open ? setIsCreateOpen() : setIsCreateOpenFalse()
         }
       >
-        <DialogContent className="max-w-lg" {...guardNovo}>
+        <DialogContent id="form-novo-frete" className="max-w-lg" {...guardNovo}>
           <DialogHeader>
             <DialogTitle>Novo Frete</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de criar"
+          />
+          <FormErrorAlert
+            error={createMut.error}
+            title="Não foi possível criar o frete"
+          />
           <FormFields form={form} setForm={setForm} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsCreateOpenFalse()}>
               Cancelar
             </Button>
             <Button
-              onClick={() => createMut.mutate(form)}
+              onClick={salvarNovoFrete}
               disabled={!form.origem || !form.destino || createMut.isPending}
             >
               {createMut.isPending && (
@@ -667,19 +732,29 @@ export default function FretesInternos() {
         open={isEditOpen}
         onOpenChange={(open) => (open ? setIsEditOpen() : setIsEditOpenFalse())}
       >
-        <DialogContent className="max-w-lg" {...guardEditar}>
+        <DialogContent
+          id="form-editar-frete"
+          className="max-w-lg"
+          {...guardEditar}
+        >
           <DialogHeader>
             <DialogTitle>Editar Frete</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
+          <FormErrorAlert
+            error={updateMut.error}
+            title="Não foi possível salvar o frete"
+          />
           <FormFields form={form} setForm={setForm} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditOpenFalse()}>
               Cancelar
             </Button>
             <Button
-              onClick={() =>
-                selected && updateMut.mutate({ id: selected.id, data: form })
-              }
+              onClick={salvarEdicaoFrete}
               disabled={!form.origem || !form.destino || updateMut.isPending}
             >
               {updateMut.isPending && (

@@ -20,7 +20,7 @@ Rotas: /auth / /fretes-internos /fornecedores /clientes /ocorrencias /envios /co
 /admin/telemetria /webhooks /bitrix24 /admin/adr /admin/db-health /admin/quality-gate
 /config-frete /exportacao /rastrear /reset-password *
 **OK** Provas: `len(routes)=61`, `len(lazy)=62`, 60 páginas únicas (extração App.tsx);
-front deployado responde 200 (`https://loggi-flow-v2.vercel.app/`, domínio verificado).
+front deployado responde 200 (`https://loggi.gift.app.br/`, domínio próprio verificado).
 
 ### Edge Functions — 43 deployadas + `_shared`
 
@@ -66,9 +66,11 @@ Job 99 (`predict-delays`) revalidado: 5 runs seguidos `succeeded` (2026-11-14 11
 ## 4. Sem "pela metade"
 
 **OK** zero TODO/FIXME/WIP/HACK/XXX em produção.
-**BLOQUEADO (decisão dono)** mocks reais de UI: `src/components/freight/AIFreightForecasting.tsx:12`
-(gráfico+insights fake) e `src/components/map/MapIntelligenceOverlay.tsx:14` (overlay fake).
-Não são removíveis sem fonte real de dados — exige decisão de negócio (evitar regressão).
+**RESOLVIDO (2026-12-17)** os dois mocks de UI que estavam aqui: `AIFreightForecasting` agora deriva
+gráfico e insights de `@/lib/freightForecast` (`montarPrevisaoFrete`/`gerarInsightsFrete`, com testes em
+`src/lib/freightForecast.test.ts`) sobre `entregas` reais, e `MapIntelligenceOverlay` lê
+`useMapIntelligence()` — sem `Math.random`, sem literal de série no arquivo. Com `entregas` vazia os dois
+mostram estado "sem base" em vez de número inventado.
 **OK** `.env` versionado: 4 chaves VITE_* publishable, não secretas.
 **BLOQUEADO (decisão dono)** remover `.env` do versionamento (higiene/segurança, regra 8).
 **BLOQUEADO (dados operacionais, não bug de ingestão)** `ai_delay_predictions` = 0 registros: o cron

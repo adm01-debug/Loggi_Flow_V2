@@ -34,6 +34,34 @@ describe("PedidoDeColeta", () => {
     expect(href).toContain("Endereço: Rua A, 10");
   });
 
+  it("pedido de coleta vai pelo Zapp Web V2, com o numero da coleta", () => {
+    render(
+      <PedidoDeColeta
+        coleta={{
+          ...base,
+          transportadora_id: "tr-1",
+          transportadoras: {
+            nome_fantasia: "Braspress",
+            whatsapp_operacional: "(11) 98888-7777",
+          },
+        }}
+      />,
+    );
+    const link = screen
+      .getAllByRole("link")
+      .find((a) => (a.getAttribute("href") ?? "").includes("view=inbox"));
+    const href = link?.getAttribute("href") ?? "";
+    expect(href).not.toContain("wa.me");
+    expect(href).toContain("telefone=5511988887777");
+    expect(href).toContain("ref=tr-1");
+    expect(decodeURIComponent(href)).toContain("COL-2026-0100");
+  });
+
+  it("sem WhatsApp da transportadora, nao oferece o botao", () => {
+    render(<PedidoDeColeta coleta={base} />);
+    expect(screen.queryByText(/^WhatsApp$/i)).toBeNull();
+  });
+
   it("avisa coleta nao realizada no dia previsto", () => {
     render(
       <PedidoDeColeta

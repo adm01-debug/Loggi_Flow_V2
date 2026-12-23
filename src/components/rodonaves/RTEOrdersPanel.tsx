@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Search, Loader2, Package, FileText } from 'lucide-react';
+import { formatCurrency } from "@/lib/formatters";
 
 export function RTEOrdersPanel() {
   const rte = useRodonavesTracking();
@@ -38,10 +39,10 @@ export function RTEOrdersPanel() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div><Label>CNPJ Remetente *</Label><Input inputMode="numeric" value={cnpj} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" /></div>
-        <div><Label>Data Início *</Label><Input type="date" value={startDate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value)} /></div>
-        <div><Label>Data Fim *</Label><Input type="date" value={endDate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value)} /></div>
-        <div><Label>NF (opcional)</Label><Input value={invoiceNumber} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInvoiceNumber(e.target.value)} /></div>
+        <div><Label htmlFor="rte-pedidos-cnpj-remetente">CNPJ Remetente *</Label><Input id="rte-pedidos-cnpj-remetente" inputMode="numeric" value={cnpj} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" /></div>
+        <div><Label htmlFor="rte-pedidos-data-inicio">Data Início *</Label><Input id="rte-pedidos-data-inicio" type="date" value={startDate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value)} /></div>
+        <div><Label htmlFor="rte-pedidos-data-fim">Data Fim *</Label><Input id="rte-pedidos-data-fim" type="date" value={endDate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value)} /></div>
+        <div><Label htmlFor="rte-pedidos-nf-opcional">NF (opcional)</Label><Input id="rte-pedidos-nf-opcional" value={invoiceNumber} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInvoiceNumber(e.target.value)} /></div>
       </div>
 
       <div className="flex items-center gap-3">
@@ -49,8 +50,8 @@ export function RTEOrdersPanel() {
           {rte.isLoadingOrders ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}Consultar Pedidos
         </Button>
         <div className="flex items-center gap-1">
-          <Label className="text-xs">Pg:</Label>
-          <Input type="number" value={page} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPage(parseInt(e.target.value) || 1)} className="w-16 h-8" min={1} />
+          <Label htmlFor="rte-pedidos-pg">Pg:</Label>
+          <Input id="rte-pedidos-pg" type="number" value={page} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPage(parseInt(e.target.value) || 1)} className="w-16 h-8" min={1} />
         </div>
       </div>
 
@@ -65,7 +66,7 @@ export function RTEOrdersPanel() {
               </div>
               {order.InvoiceNumber && <p className="text-xs text-muted-foreground flex items-center gap-1"><FileText className="w-3 h-3" />NF: {String(order.InvoiceNumber)}</p>}
               {order.RecipientName && <p className="text-xs text-muted-foreground">Destinatário: {String(order.RecipientName)}</p>}
-              {order.Value && <p className="text-xs text-muted-foreground">Valor: R$ {Number(order.Value).toFixed(2)}</p>}
+              {order.Value && <p className="text-xs text-muted-foreground">Valor: {formatCurrency(Number(order.Value))}</p>}
             </div>
           ))}
         </div>

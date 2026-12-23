@@ -15,7 +15,7 @@ import {
   Pie,
 } from "recharts";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Activity,
   Terminal,
@@ -117,7 +117,7 @@ const PerformanceChart = React.forwardRef<
             <div className="relative bg-[#050505]/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-6 shadow-[0_20px_80px_rgba(0,0,0,0.9)] min-w-[260px]">
               <div className="flex items-center justify-between mb-5 border-b border-white/10 pb-4">
                 <div className="flex flex-col">
-                  <span className="text-[9px] font-black text-primary uppercase tracking-[0.5em] mb-1.5 flex items-center gap-2">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.5em] mb-1.5 flex items-center gap-2">
                     <Shield className="w-2.5 h-2.5" />
                     DATA NODE SECURED
                   </span>
@@ -157,7 +157,7 @@ const PerformanceChart = React.forwardRef<
                           }}
                         />
                       </div>
-                      <span className="text-[11px] font-black text-white/40 uppercase tracking-[0.2em] group-hover/item:text-white transition-colors">
+                      <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em] group-hover/item:text-white transition-colors">
                         {entry.name}
                       </span>
                     </div>
@@ -165,7 +165,7 @@ const PerformanceChart = React.forwardRef<
                       <span className="text-2xl font-black text-white tabular-nums drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]">
                         {entry.value}
                       </span>
-                      <span className="text-[9px] font-black text-white/20 uppercase tracking-tighter">
+                      <span className="text-xs font-black text-muted-foreground uppercase tracking-tighter">
                         UNITS
                       </span>
                     </div>
@@ -175,11 +175,11 @@ const PerformanceChart = React.forwardRef<
               <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  <span className="text-[9px] font-black text-primary/80 uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary/80 uppercase tracking-[0.3em]">
                     SYNAPSE-X READY
                   </span>
                 </div>
-                <div className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/30 text-[8px] font-black text-primary shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+                <div className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/30 text-xs font-black text-primary shadow-[0_0_15px_rgba(59,130,246,0.2)]">
                   CORE v10.0
                 </div>
               </div>
@@ -302,7 +302,7 @@ const PerformanceChart = React.forwardRef<
                     y="56%"
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    className="fill-primary/70 font-black text-[11px] uppercase tracking-[0.4em] italic"
+                    className="fill-primary/70 font-black text-xs uppercase tracking-[0.4em] italic"
                   >
                     NEXUS TOTAL
                   </text>
@@ -407,7 +407,7 @@ const PerformanceChart = React.forwardRef<
     };
 
     return (
-      <motion.div
+      <m.div
         ref={(node) => {
           if (typeof ref === "function") ref(node);
           else if (ref)
@@ -437,7 +437,7 @@ const PerformanceChart = React.forwardRef<
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-16 gap-6 sm:gap-10">
           <div className="flex items-start gap-4 sm:gap-8">
-            <motion.div
+            <m.div
               whileHover={{ rotate: 180, scale: 1.15 }}
               transition={{ duration: 0.8, ease: "circOut" }}
               className="mt-2 p-3 sm:p-5 rounded-[1.25rem] sm:rounded-[2rem] bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/30 shadow-[0_0_30px_rgba(59,130,246,0.2)] relative group/icon"
@@ -445,10 +445,10 @@ const PerformanceChart = React.forwardRef<
               <Cpu className="w-7 h-7 sm:w-10 sm:h-10 text-primary group-hover/icon:text-white transition-colors duration-500" />
               <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary rounded-full animate-ping opacity-60" />
               <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-white rounded-full animate-pulse opacity-40" />
-            </motion.div>
+            </m.div>
             <div>
               <div className="flex items-center gap-4 mb-4">
-                <span className="text-[10px] font-black text-primary uppercase tracking-[0.6em] bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+                <span className="text-xs font-black text-primary uppercase tracking-[0.6em] bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
                   PREMIUM ANALYTICS
                 </span>
                 <div className="h-px flex-1 bg-gradient-to-r from-primary/30 to-transparent min-w-[60px]" />
@@ -465,7 +465,7 @@ const PerformanceChart = React.forwardRef<
               {performanceMode && (
                 <div className="flex items-center gap-2 mt-4 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 animate-pulse w-fit">
                   <Activity className="w-3.5 h-3.5 text-primary" />
-                  <span className="text-[9px] font-black text-primary uppercase tracking-[0.4em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.4em]">
                     Live Flow Active
                   </span>
                 </div>
@@ -505,10 +505,10 @@ const PerformanceChart = React.forwardRef<
                 <div className="absolute inset-0 w-3.5 h-3.5 rounded-full bg-primary animate-ping opacity-40" />
               </div>
               <div className="flex flex-col">
-                <span className="text-[11px] font-black text-white uppercase tracking-[0.3em] leading-none mb-1 group-hover/status:text-primary transition-colors">
+                <span className="text-xs font-black text-white uppercase tracking-[0.3em] leading-none mb-1 group-hover/status:text-primary transition-colors">
                   NEXUS LINK
                 </span>
-                <span className="text-[9px] font-black text-primary/60 uppercase tracking-widest">
+                <span className="text-xs font-black text-primary/60 uppercase tracking-widest">
                   ENCRYPTED
                 </span>
               </div>
@@ -524,7 +524,7 @@ const PerformanceChart = React.forwardRef<
 
         <div className="mt-16 flex flex-col lg:flex-row items-center justify-between border-t border-white/10 pt-10 gap-8">
           <div className="flex flex-wrap gap-10">
-            <motion.div
+            <m.div
               whileHover={{ x: 8 }}
               className="flex items-center gap-5 group/legend cursor-pointer"
             >
@@ -533,17 +533,17 @@ const PerformanceChart = React.forwardRef<
                 <div className="absolute inset-y-0 left-0 w-4 rounded-full bg-primary shadow-[0_0_20px_#3b82f6] group-hover/legend:w-12 transition-all duration-700 ease-in-out" />
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.5em] mb-1">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em] mb-1">
                   DATA CORE 01
                 </span>
                 <span className="text-sm font-black text-white/70 group-hover/legend:text-primary uppercase tracking-[0.2em] italic transition-colors">
                   {dataKey}
                 </span>
               </div>
-            </motion.div>
+            </m.div>
 
             {secondaryDataKey && (
-              <motion.div
+              <m.div
                 whileHover={{ x: 8 }}
                 className="flex items-center gap-5 group/legend cursor-pointer"
               >
@@ -552,23 +552,23 @@ const PerformanceChart = React.forwardRef<
                   <div className="absolute inset-y-0 left-0 w-4 rounded-full bg-[#10b981] shadow-[0_0_20px_#10b981] group-hover/legend:w-12 transition-all duration-700 ease-in-out" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.5em] mb-1">
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em] mb-1">
                     DATA CORE 02
                   </span>
                   <span className="text-sm font-black text-white/70 group-hover/legend:text-emerald-400 uppercase tracking-[0.2em] italic transition-colors">
                     {secondaryDataKey}
                   </span>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </div>
 
           <div className="flex items-center gap-5 px-8 py-4 rounded-3xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all duration-500 shadow-2xl">
             <div className="flex flex-col items-end">
-              <span className="text-[10px] font-black text-white/50 uppercase tracking-[0.5em]">
+              <span className="text-xs font-black text-white/50 uppercase tracking-[0.5em]">
                 SYSTEM ARCHITECT
               </span>
-              <span className="text-[8px] font-black text-primary uppercase tracking-[0.3em] flex items-center gap-2">
+              <span className="text-xs font-black text-primary uppercase tracking-[0.3em] flex items-center gap-2">
                 <Shield className="w-2.5 h-2.5" />
                 ELITE PROTOCOL 10/10
               </span>
@@ -581,7 +581,7 @@ const PerformanceChart = React.forwardRef<
 
         {/* Bottom Scanner FX */}
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-20 animate-pulse" />
-      </motion.div>
+      </m.div>
     );
   },
 );

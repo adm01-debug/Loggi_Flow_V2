@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { textoDeFalha } from "@/lib/mensagensErro";
+import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ajustarContagem } from "@/hooks/data/ajustarContagemNotificacoes";
@@ -29,6 +29,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { PushNotificationCard } from "@/components/notifications/PushNotificationCard";
 import { typeConfig, PAGE_SIZE_OPTIONS } from "@/components/notifications/typeConfig";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 
 export default function Notificacoes() {
@@ -93,6 +94,10 @@ export default function Notificacoes() {
     onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 
+  const marcarLida = (n: { id: string; read: boolean }) => {
+    if (!n.read) markReadMut.mutate(n.id);
+  };
+
   const markAllReadMut = useMutation({
     mutationFn: async () => {
       const {
@@ -114,7 +119,8 @@ export default function Notificacoes() {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       toast.success("Todas marcadas como lidas!");
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações como lidas")),
+});
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
@@ -296,7 +302,10 @@ export default function Notificacoes() {
                   !n.read && "bg-primary/5 border-primary/20",
                   isSelected(n.id) && "ring-2 ring-primary",
                 )}
-                onClick={() => !n.read && markReadMut.mutate(n.id)}
+                onClick={() => marcarLida(n)}
+                {...ACIONAVEL}
+                aria-label={n.read ? n.title : `Marcar como lida: ${n.title}`}
+                onKeyDown={onKeyDownAcionavel(() => marcarLida(n))}
               >
                 <Checkbox
                   checked={isSelected(n.id)}
@@ -337,6 +346,7 @@ export default function Notificacoes() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Excluir notificação"
                   onClick={(e) => {
                     e.stopPropagation();
                     confirmDelete(n.title, () =>

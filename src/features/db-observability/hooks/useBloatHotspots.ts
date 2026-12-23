@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface BloatHotspot {
   schema_name: string;
@@ -27,6 +28,6 @@ export function useBloatHotspots(minDeadTuples = 1000, limit = 25) {
       if (error) throw error;
       return (data ?? []) as unknown as BloatHotspot[];
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 }

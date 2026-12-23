@@ -6,6 +6,8 @@ import { Brain, MapPin, Scale, Truck, AlertCircle } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 interface FreightDecision {
   id: string;
@@ -35,7 +37,7 @@ interface FreightDecision {
 
 export function DecisionAudit() {
   const { data: decisions, isLoading } = useQuery({
-    queryKey: ["freight-decisions"],
+    queryKey: [CHAVES_CONSULTA.DECISOES_DE_FRETE],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("freight_decisions")
@@ -45,7 +47,8 @@ export function DecisionAudit() {
       if (error) throw error;
       return data as unknown as FreightDecision[];
     },
-    refetchInterval: 10000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.DYNAMIC,
+    refetchIntervalInBackground: false,
   });
 
   if (isLoading) {
@@ -147,7 +150,7 @@ export function DecisionAudit() {
                       </h4>
                       <div className="grid grid-cols-3 gap-2">
                         <div className="bg-muted/50 p-2 rounded text-center">
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             Preço
                           </p>
                           <p className="text-sm font-bold">
@@ -159,7 +162,7 @@ export function DecisionAudit() {
                           </p>
                         </div>
                         <div className="bg-muted/50 p-2 rounded text-center">
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             Prazo
                           </p>
                           <p className="text-sm font-bold">
@@ -171,7 +174,7 @@ export function DecisionAudit() {
                           </p>
                         </div>
                         <div className="bg-muted/50 p-2 rounded text-center">
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             Perf.
                           </p>
                           <p className="text-sm font-bold">
@@ -214,7 +217,7 @@ export function DecisionAudit() {
                                 </span>
                                 <Badge
                                   variant="outline"
-                                  className="text-[10px] py-0 h-4"
+                                  className="text-xs py-0 h-4"
                                 >
                                   {rec.score}
                                 </Badge>

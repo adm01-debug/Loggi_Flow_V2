@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { BoxData } from "@/hooks/logistics/useBoxManagement";
 import { Package, AlertTriangle, ArrowRightLeft } from "lucide-react";
@@ -69,7 +69,7 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
         }
 
         return (
-          <motion.div
+          <m.div
             key={box.number}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -85,14 +85,14 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
             )}
           >
             {/* Box Number */}
-            <span className="absolute top-1.5 left-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="absolute top-1.5 left-2 text-xs font-bold text-muted-foreground uppercase tracking-wider">
               B{box.number.toString().padStart(2, "0")}
             </span>
 
             {/* Cross Docking Badge */}
             {box.isOccupied && box.isCrossDocking && (
               <div className="absolute top-1 right-1">
-                <Badge variant="info" className="h-4 px-1 text-[8px] font-bold uppercase animate-pulse">
+                <Badge variant="info" className="h-4 px-1 text-xs font-bold uppercase animate-pulse">
                   CD
                 </Badge>
               </div>
@@ -108,35 +108,35 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
                     return <Package className="w-6 h-6 text-warning" />;
                   })()}
                   {box.isUrgent && (
-                    <motion.div
+                    <m.div
                       animate={{ scale: [1, 1.2, 1] }}
                       transition={{ duration: 1, repeat: Infinity }}
                       className="absolute -top-1 -right-1 w-2 h-2 bg-destructive rounded-full"
                     />
                   )}
                 </div>
-                <span className="text-[10px] font-semibold text-center line-clamp-2 px-1 text-foreground/80 group-hover:text-foreground">
+                <span className="text-xs font-semibold text-center line-clamp-2 px-1 text-foreground/80 group-hover:text-foreground">
                   {box.delivery?.numero_entrega}
                 </span>
               </>
             ) : (
               <>
                 <div className="w-6 h-6 rounded-full border-2 border-dashed border-muted-foreground/30 group-hover:border-primary/50 group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] text-muted-foreground font-medium group-hover:text-primary">Livre</span>
+                <span className="text-xs text-muted-foreground font-medium group-hover:text-primary">Livre</span>
               </>
             )}
 
             {/* Selection Overlay */}
             {isDragOver && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="absolute inset-0 bg-primary/20 rounded-xl flex items-center justify-center"
               >
                 <Package className="w-8 h-8 text-primary" />
-              </motion.div>
+              </m.div>
             )}
-          </motion.div>
+          </m.div>
         );
       })}
     </div>

@@ -2,6 +2,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
 // Coleta métricas REAIS via RPC internal.collect_db_health() e opcionalmente persiste.
 // Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin).
@@ -11,7 +12,7 @@ export const handler = async (req: Request): Promise<Response> => {
   // resolvida por `_shared/cors.ts` a partir de ALLOWED_ORIGINS.
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   // Só o cron interno (x-internal-secret) ou Bearer service_role. Sem isto, a
@@ -31,12 +32,35 @@ export const handler = async (req: Request): Promise<Response> => {
     }
   }
 
+  // Etapa 074/075: estes endpoints nao leem corpo. Body com chave
+  // (typo, campo de versao antiga) era ignorado em silencio.
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+  if (corpoRecusado) return corpoRecusado;
+
   try {
-    const persist = new URL(req.url).searchParams.get("persist") === "true";
+    // Etapa 075: `persist` so aceita "true"/"false" (ou ausente). Antes
+    // `?persist=1` era aceito em silencio como false — o chamador achava que
+    // tinha gravado o snapshot e nada era gravado.
+    const brutoPersist = new URL(req.url).searchParams.get("persist");
+    if (brutoPersist !== null && brutoPersist !== "true" && brutoPersist !== "false") {
+      return new Response(
+        JSON.stringify({
+          error: "VALIDATION_FAILED",
+          field: "persist",
+          message: "persist precisa ser true ou false",
+        }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 422,
+        },
+      );
+    }
+    const persist = brutoPersist === "true";
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
     if (persist) {
@@ -84,4 +108,4 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-Deno.serve(handler);
+if (import.meta.main) Deno.serve(handler);

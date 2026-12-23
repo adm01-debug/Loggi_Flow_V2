@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -11,9 +11,10 @@ import {
 } from "@/hooks/logistics/useBusinessRules";
 import { cn } from "@/lib/utils";
 import { RuleEditor } from "./RuleEditor";
+import { ErrorState } from "@/components/common/ErrorState";
 
 export function BusinessRulesManager() {
-  const { rules, isLoading, deleteRule, toggleRule } = useBusinessRules();
+  const { rules, isLoading, error, deleteRule, toggleRule } = useBusinessRules();
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<BusinessRule | null>(null);
 
@@ -50,7 +51,16 @@ export function BusinessRulesManager() {
         </div>
       )}
 
-      {!isLoading && rules.length === 0 && (
+      {/* Etapa 128: leitura que falhou nao pode virar "Nenhuma regra configurada". */}
+      {!isLoading && error && (
+        <ErrorState
+          error={error}
+          title="Não foi possível carregar as regras"
+          onRetry={() => window.location.reload()}
+        />
+      )}
+
+      {!isLoading && !error && rules.length === 0 && (
         <Card className="border-dashed">
           <CardContent className="py-8 text-center">
             <Zap className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
@@ -62,11 +72,11 @@ export function BusinessRulesManager() {
         </Card>
       )}
 
-      {!isLoading && rules.length > 0 && (
+      {!isLoading && !error && rules.length > 0 && (
         <div className="space-y-3">
           <AnimatePresence>
             {rules.map((rule) => (
-              <motion.div
+              <m.div
                 key={rule.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -106,16 +116,17 @@ export function BusinessRulesManager() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label="Excluir regra de negócio"
                           className="text-destructive"
                           onClick={() => deleteRule.mutate(rule.id)}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
         </div>

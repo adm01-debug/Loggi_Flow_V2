@@ -94,7 +94,9 @@ describe("internalErrorResponse", () => {
 
     expect(resp.status).toBe(422);
     expect(corpo).toEqual({
-      error: "Validation error",
+      // Etapa 103: `error` passou a ser o codigo do catalogo com o mesmo status;
+      // a frase legivel continua em `message`.
+      error: "VALIDATION_FAILED",
       field: "email",
       message: "email is required",
     });

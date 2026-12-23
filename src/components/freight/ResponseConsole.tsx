@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,85 +11,22 @@ import {
   RefreshCw,
   Zap,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-
-interface RawResponse {
-  id: string;
-  source: "whatsapp" | "email";
-  carrier_id: string;
-  carrier_name: string;
-  raw_text: string;
-  processed: boolean;
-  extracted_data?: { price?: number | null; days?: number | null };
-  created_at: string;
-}
+import {
+  useResponseConsole,
+  type RawResponse,
+} from "@/hooks/freight/useResponseConsole";
+import { formatCurrency } from "@/lib/formatters";
 
 export function ResponseConsole() {
-  const [responses, setResponses] = useState<RawResponse[]>([]);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
-
-  // Carrega as respostas cruas; a leitura inicial e agendada (setState).
-  const fetchIncoming = useCallback(async () => {
-    // For demo/sim, we look at quotes that were responded to but might have raw logs
-    const { data } = await supabase
-      .from("cotacoes_multicanal")
-      .select("*, transportadora:transportadoras(nome_fantasia)")
-      .order("created_at", { ascending: false })
-      .limit(10);
-
-    if (data) {
-      const formatted = data.map((c) => ({
-        id: c.id,
-        source: c.canal as RawResponse["source"],
-        carrier_id: c.transportadora_id,
-        carrier_name: c.transportadora?.nome_fantasia || "N/A",
-        raw_text: c.observacoes || "Sem texto original",
-        processed: c.status === "respondido",
-        extracted_data: { price: c.valor_cotado, days: c.prazo_dias },
-        created_at: c.created_at,
-      }));
-      setResponses(formatted);
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      void fetchIncoming();
-    }, 0);
-    const channel = supabase
-      .channel("raw_responses")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "cotacoes_multicanal" },
-        () => {
-          fetchIncoming();
-        },
-      )
-      .subscribe();
-    return () => {
-      clearTimeout(timer);
-      supabase.removeChannel(channel);
-    };
-  }, [fetchIncoming]);
+  const { responses, normalizar } = useResponseConsole();
 
   const handleNormalize = async (res: RawResponse) => {
     setIsProcessing(res.id);
     try {
-      const { error } = await supabase.functions.invoke(
-        "normalize-freight-response",
-        {
-          body: {
-            text: res.raw_text,
-            transportadora_id: res.carrier_id,
-            cotacao_id: res.id,
-          },
-        },
-      );
-
-      if (error) throw error;
+      await normalizar(res);
       toast.success("Normalização concluída com sucesso!");
-      fetchIncoming();
     } catch (error) {
       toast.error(`Erro ao normalizar: ${(error as Error).message}`);
     } finally {
@@ -130,7 +67,7 @@ export function ResponseConsole() {
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="secondary"
-                        className="text-[10px] uppercase"
+                        className="text-xs uppercase"
                       >
                         {res.source}
                       </Badge>
@@ -138,12 +75,12 @@ export function ResponseConsole() {
                         {res.carrier_name}
                       </span>
                     </div>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {new Date(res.created_at).toLocaleTimeString()}
                     </span>
                   </div>
 
-                  <div className="bg-black/5 p-2 rounded text-[11px] font-mono mb-3 border border-dashed border-primary/10 italic">
+                  <div className="bg-black/5 p-2 rounded text-xs font-mono mb-3 border border-dashed border-primary/10 italic">
                     "{res.raw_text}"
                   </div>
 
@@ -151,17 +88,17 @@ export function ResponseConsole() {
                     <div className="flex gap-4">
                       {res.processed ? (
                         <div className="flex gap-2">
-                          <div className="flex items-center gap-1 text-[10px] font-black text-success">
-                            <CheckCircle2 className="w-3 h-3" /> R${" "}
-                            {res.extracted_data?.price?.toFixed(2) || "—"}
+                          <div className="flex items-center gap-1 text-xs font-black text-success">
+                            <CheckCircle2 className="w-3 h-3" />{" "}
+                            {res.extracted_data?.price ? formatCurrency(res.extracted_data.price) : "—"}
                           </div>
-                          <div className="flex items-center gap-1 text-[10px] font-black text-success">
+                          <div className="flex items-center gap-1 text-xs font-black text-success">
                             <CheckCircle2 className="w-3 h-3" />{" "}
                             {res.extracted_data?.days || "—"} dias
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1 text-[10px] text-warning italic">
+                        <div className="flex items-center gap-1 text-xs text-warning italic">
                           <AlertTriangle className="w-3 h-3" /> Aguardando
                           normalização...
                         </div>
@@ -172,7 +109,7 @@ export function ResponseConsole() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 gap-2 text-[10px] hover:bg-primary/10 hover:text-primary"
+                        className="h-7 gap-2 text-xs hover:bg-primary/10 hover:text-primary"
                         onClick={() => handleNormalize(res)}
                         disabled={isProcessing === res.id}
                       >
@@ -190,7 +127,7 @@ export function ResponseConsole() {
             </div>
           )}
         </ScrollArea>
-        <div className="p-3 bg-primary/5 border-t text-[10px] text-muted-foreground flex items-center gap-2">
+        <div className="p-3 bg-primary/5 border-t text-xs text-muted-foreground flex items-center gap-2">
           <Zap className="w-3 h-3 text-warning" />O sistema utiliza GPT-4o para
           processar respostas complexas de WhatsApp e E-mail automaticamente.
         </div>

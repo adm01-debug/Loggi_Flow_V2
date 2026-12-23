@@ -18,7 +18,9 @@ describe("secure-store: CORS resolvido pela origem da requisicao", () => {
   });
 
   it("usa o helper compartilhado, nao a constante estatica", () => {
-    expect(src).toContain('import { getCorsHeaders } from "../_shared/cors.ts";');
+    expect(src).toMatch(
+      /import \{[^}]*\bgetCorsHeaders\b[^}]*\} from "\.\.\/_shared\/cors\.ts";/,
+    );
     expect(src).toContain("const headers = getCorsHeaders(req);");
     expect(src).not.toMatch(/\bcorsHeaders\b/);
     expect(src).not.toContain("corsResponse");
@@ -34,10 +36,11 @@ describe("secure-store: CORS resolvido pela origem da requisicao", () => {
   it("todas as respostas usam os cabecalhos resolvidos", () => {
     const respostas = src.match(/new Response\(/g) ?? [];
     const comHeaders = src.match(/\.\.\.headers/g) ?? [];
-    // 9 respostas: OPTIONS usa `{ headers }` direto, as outras 8 espalham.
-    expect(respostas).toHaveLength(9);
-    expect(comHeaders).toHaveLength(8);
-    expect(src).toContain('return new Response("ok", { headers });');
+    // 8 respostas: OPTIONS usa `{ status: 204, headers }` direto, as outras 7
+    // espalham; `respostaContrato` (etapa 068) monta as demais respostas.
+    expect(respostas).toHaveLength(8);
+    expect(comHeaders).toHaveLength(7);
+    expect(src).toContain("return new Response(null, { status: 204, headers });");
   });
 
   it("o 429 continua com Retry-After e a origem resolvida", () => {

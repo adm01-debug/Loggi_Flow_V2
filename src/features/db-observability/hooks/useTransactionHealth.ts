@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface TransactionHealth {
   total_commits: number;
@@ -24,7 +25,8 @@ export function useTransactionHealth() {
       const row = Array.isArray(data) ? data[0] : data;
       return (row ?? null) as TransactionHealth | null;
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
     refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
   });
 }

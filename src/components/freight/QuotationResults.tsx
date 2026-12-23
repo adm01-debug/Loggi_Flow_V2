@@ -5,7 +5,8 @@ import { Clock, Star, Package, TrendingDown, Award } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/utils';
 import { type QuotationResult } from "@/hooks";
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from "framer-motion";
+import { formatCurrency } from "@/lib/formatters";
 
 interface QuotationResultsProps {
   results: QuotationResult[];
@@ -37,7 +38,7 @@ export function QuotationResults({ results, hasSearched, onSelect }: QuotationRe
     <div className="space-y-4">
       {/* Savings Banner */}
       {savings > 0 && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-success/20 to-success/5 border-2 border-success/30 shadow-lg shadow-success/10"
@@ -49,17 +50,17 @@ export function QuotationResults({ results, hasSearched, onSelect }: QuotationRe
             <div>
               <p className="text-sm font-black uppercase tracking-widest text-success">Oportunidade de Lucro</p>
               <p className="text-xl font-black italic tracking-tighter">
-                Economia de <span className="text-success text-2xl">R$ {savings.toFixed(2)}</span> identificada
+                Economia de <span className="text-success text-2xl">{formatCurrency(savings)}</span> identificada
               </p>
             </div>
           </div>
           <Badge className="bg-success text-white px-4 py-1 rounded-full animate-pulse">Custo Reduzido</Badge>
-        </motion.div>
+        </m.div>
       )}
 
       <AnimatePresence>
         {results.map((r, i) => (
-          <motion.div
+          <m.div
             key={`${r.transportadora_id}-${i}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -84,15 +85,15 @@ export function QuotationResults({ results, hasSearched, onSelect }: QuotationRe
               </div>
               <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{r.prazo_dias} dias</span>
-                <span>R$ {r.preco_por_kg?.toFixed(2)}/kg</span>
-                <span className="text-xs">Taxa fixa: R$ {r.taxa_fixa?.toFixed(2)}</span>
+                <span>{formatCurrency(r.preco_por_kg)}/kg</span>
+                <span className="text-xs">Taxa fixa: {formatCurrency(r.taxa_fixa)}</span>
               </div>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-2xl font-bold text-primary">R$ {r.valor_total?.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-primary">{formatCurrency(r.valor_total)}</p>
             </div>
             <Button size="sm" onClick={() => onSelect?.(r)}>Selecionar</Button>
-          </motion.div>
+          </m.div>
         ))}
       </AnimatePresence>
     </div>

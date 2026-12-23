@@ -5,44 +5,16 @@ import { toast } from "sonner";
 import { useEffect, useState, useCallback } from "react";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { assertGravou } from "@/lib/conflitoVersao";
-import { textoDeFalha } from "@/lib/mensagensErro";
+import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { formatCurrency } from "@/lib/formatters";
+import type {
+  AlertaCusto,
+  CostCheckResult,
+  NotificacaoCusto,
+} from "@/hooks/logistics/useCostAlerts.tipos";
 
-export interface AlertaCusto {
-  id: string;
-  tipo: "transportadora" | "rota" | "global";
-  transportadora_id: string | null;
-  estado_destino: string | null;
-  limite_mensal: number;
-  limite_por_entrega: number | null;
-  ativo: boolean;
-  notificar_percentual: number;
-  created_at: string;
-  updated_at: string;
-  created_by: string | null;
-  transportadora?: {
-    id: string;
-    nome_fantasia: string;
-  };
-}
-
-export interface NotificacaoCusto {
-  id: string;
-  alerta_id: string;
-  tipo_notificacao: "warning" | "critical" | "exceeded";
-  mensagem: string;
-  valor_atual: number;
-  limite: number;
-  percentual_atingido: number;
-  lida: boolean;
-  created_at: string;
-}
-
-export interface CostCheckResult {
-  alerta: AlertaCusto;
-  valor_atual: number;
-  percentual: number;
-  status: "ok" | "warning" | "critical" | "exceeded";
-}
+export type { AlertaCusto, CostCheckResult, NotificacaoCusto };
 
 export const useCostAlerts = () => {
   const queryClient = useQueryClient();
@@ -72,7 +44,7 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data as AlertaCusto[];
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,
   });
 
@@ -90,7 +62,7 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data as NotificacaoCusto[];
     },
-    staleTime: 60 * 1000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     enabled: !!user?.id,
   });
 
@@ -108,7 +80,7 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,
   });
 
@@ -232,8 +204,7 @@ export const useCostAlerts = () => {
       const { data: result, error } = await supabase
         .from("alertas_custo")
         .insert(data)
-        .select()
-        .single();
+        .select().single();
 
       if (error) throw error;
       return result;
@@ -331,12 +302,10 @@ export const useCostAlerts = () => {
         toast.info("Nenhuma notificação pendente para marcar");
         return;
       }
-      toast.success(
-        quantidade === 1
-          ? "1 notificação marcada como lida"
-          : `${quantidade} notificações marcadas como lidas`,
-      );
+      const resumo = quantidade === 1 ? "1 notificação marcada como lida" : `${quantidade} notificações marcadas como lidas`;
+      toast.success(resumo);
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar como lidas")),
   });
 
   // Generate notification for an alert
@@ -345,7 +314,7 @@ export const useCostAlerts = () => {
       if (result.status === "ok") return null;
 
       let tipoNotificacao: "warning" | "critical" | "exceeded" = "warning";
-      let mensagem = "";
+      let mensagem: string;
 
       const nome = (() => {
         if (result.alerta.tipo === "transportadora")
@@ -357,7 +326,7 @@ export const useCostAlerts = () => {
 
       if (result.status === "exceeded") {
         tipoNotificacao = "exceeded";
-        mensagem = `🚨 LIMITE EXCEDIDO: ${nome} atingiu ${result.percentual.toFixed(1)}% do limite mensal (R$ ${result.valor_atual.toFixed(2)} de R$ ${result.alerta.limite_mensal.toFixed(2)})`;
+        mensagem = `🚨 LIMITE EXCEDIDO: ${nome} atingiu ${result.percentual.toFixed(1)}% do limite mensal (${formatCurrency(result.valor_atual)} de ${formatCurrency(result.alerta.limite_mensal)})`;
       } else if (result.status === "critical") {
         tipoNotificacao = "critical";
         mensagem = `⚠️ ALERTA CRÍTICO: ${nome} está em ${result.percentual.toFixed(1)}% do limite mensal`;
@@ -381,20 +350,12 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data;
     },
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar a notificação")),
   });
   return {
-    alertas,
-    notificacoes,
-    transportadoras,
-    costCheckResults,
-    isLoadingAlertas,
-    isErrorAlertas,
-    checkCosts,
-    createAlerta,
-    updateAlerta,
-    deleteAlerta,
-    markAsRead,
-    markAllAsRead,
-    generateNotification,
+    alertas, notificacoes, transportadoras, costCheckResults,
+    isLoadingAlertas, isErrorAlertas,
+    checkCosts, createAlerta, updateAlerta, deleteAlerta,
+    markAsRead, markAllAsRead, generateNotification,
   };
 };

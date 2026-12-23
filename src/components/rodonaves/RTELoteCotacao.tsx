@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { todayISO } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -144,7 +145,7 @@ export function RTELoteCotacao() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `cotacoes-lote-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `cotacoes-lote-${todayISO()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }, [resultados]);
@@ -160,16 +161,16 @@ export function RTELoteCotacao() {
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-1">
-          <Label>Arquivo CSV</Label>
-          <Input
+          <Label htmlFor="rte-lote-cotacao-arquivo-csv">Arquivo CSV</Label>
+          <Input id="rte-lote-cotacao-arquivo-csv"
             type="file"
             accept=".csv,text/csv"
             onChange={(e) => carregarArquivo(e.target.files?.[0] ?? null)}
           />
         </div>
         <div className="space-y-1">
-          <Label>Cotações simultâneas</Label>
-          <Input
+          <Label htmlFor="rte-lote-cotacao-cotacoes-simultaneas">Cotações simultâneas</Label>
+          <Input id="rte-lote-cotacao-cotacoes-simultaneas"
             type="number"
             min={1}
             max={8}
@@ -179,8 +180,8 @@ export function RTELoteCotacao() {
         </div>
       </div>
       <div className="space-y-1">
-        <Label>Conteúdo do CSV</Label>
-        <textarea
+        <Label htmlFor="rte-lote-cotacao-conteudo-do-csv">Conteúdo do CSV</Label>
+        <textarea id="rte-lote-cotacao-conteudo-do-csv"
           className="min-h-[120px] w-full rounded-md border bg-background p-2 font-mono text-xs"
           value={csv}
           onChange={(e) => setCsv(e.target.value)}

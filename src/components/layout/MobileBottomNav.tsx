@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   LayoutDashboard,
@@ -160,7 +160,7 @@ export function MobileBottomNav() {
                 : "text-nav-foreground",
             )}
           >
-            <motion.div
+            <m.div
               animate={{
                 scale: location.pathname === "/" ? 1.1 : 1,
               }}
@@ -178,10 +178,10 @@ export function MobileBottomNav() {
                   )}
                 />
               )}
-            </motion.div>
+            </m.div>
             <span
               className={cn(
-                "text-[11px] mt-1 font-bold uppercase tracking-tight",
+                "text-xs mt-1 font-bold uppercase tracking-tight",
                 location.pathname === "/" && !canGoBack ? "text-primary" : "text-nav-foreground",
               )}
             >
@@ -208,7 +208,7 @@ export function MobileBottomNav() {
                   aria-label="Buscar em todo o sistema"
                 >
                   <Search className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-[11px] mt-1 font-bold uppercase tracking-tight text-nav-foreground">
+                  <span className="text-xs mt-1 font-bold uppercase tracking-tight text-nav-foreground">
                     {item.label}
                   </span>
                 </button>
@@ -231,7 +231,7 @@ export function MobileBottomNav() {
               >
                 <AnimatePresence>
                   {active && (
-                    <motion.div
+                    <m.div
                       layoutId="bottomNavIndicator"
                       className="absolute inset-x-2 top-0 h-1 bg-gradient-to-r from-primary to-primary-glow rounded-full shadow-[0_0_10px_rgba(var(--primary-rgb),0.5)]"
                       initial={{ opacity: 0, scaleX: 0 }}
@@ -246,7 +246,7 @@ export function MobileBottomNav() {
                   )}
                 </AnimatePresence>
 
-                <motion.div
+                <m.div
                   animate={{
                     scale: active ? 1.1 : 1,
                     y: active ? -2 : 0,
@@ -259,13 +259,13 @@ export function MobileBottomNav() {
                       active ? "text-primary" : "text-muted-foreground",
                     )}
                   />
-                </motion.div>
+                </m.div>
 
                 <span
                   className={cn(
                     // Etapa 129: 10 px com 46% de luminosidade nao passava no
                     // contraste minimo; 11 px e --nav-foreground legivel.
-                    "text-[11px] mt-1 font-bold uppercase tracking-tight transition-colors",
+                    "text-xs mt-1 font-bold uppercase tracking-tight transition-colors",
                     active ? "text-primary" : "text-nav-foreground",
                   )}
                 >
@@ -273,7 +273,7 @@ export function MobileBottomNav() {
                 </span>
 
                 {item.badge && item.badge > 0 && (
-                  <span className="absolute top-1 right-1/4 w-4 h-4 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute top-1 right-1/4 w-4 h-4 bg-destructive text-destructive-foreground text-xs font-bold rounded-full flex items-center justify-center">
                     {item.badge > 9 ? "9+" : item.badge}
                   </span>
                 )}
@@ -294,7 +294,7 @@ export function MobileBottomNav() {
                 aria-label="Mais opções"
                 aria-expanded={isMoreOpen}
               >
-                <motion.div
+                <m.div
                   animate={{ rotate: isMoreOpen ? 90 : 0 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
@@ -303,10 +303,10 @@ export function MobileBottomNav() {
                   ) : (
                     <Menu className="w-5 h-5 text-nav-foreground" />
                   )}
-                </motion.div>
+                </m.div>
                 <span
                   className={cn(
-                    "text-[11px] mt-1 font-bold uppercase tracking-tight",
+                    "text-xs mt-1 font-bold uppercase tracking-tight",
                     isMoreOpen ? "text-primary" : "text-nav-foreground",
                   )}
                 >

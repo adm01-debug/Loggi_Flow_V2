@@ -1,6 +1,9 @@
 {
-  "_comment": "Baseline (ratchet) do supabase-usage-guard para o Loggi_Flow_V2. Entradas aqui sao violacoes CONHECIDAS e aceitas. integracoes_bitrix: MissionDetail.tsx consulta uma tabela que nao existe no banco nem no types.ts; o componente trata o erro (console.warn) e segue sem os dados do Bitrix. Sai desta lista quando a tabela for criada por migration (decisao do dono) ou a consulta for removida. testInfra.smoke.test.ts: exercita createSupabaseMock() com nomes ficticios ('tabela', 'x', 'test'); nao sao consultas ao banco principal e nao geram alvo real para o guard.",
+  "_comment": "Baseline (ratchet) do supabase-usage-guard para o Loggi_Flow_V2. Entradas aqui sao violacoes CONHECIDAS e aceitas. integracoes_bitrix: MissionDetail.tsx consulta uma tabela que nao existe no banco nem no types.ts; o componente trata o erro (console.warn) e segue sem os dados do Bitrix. Sai desta lista quando a tabela for criada por migration (decisao do dono) ou a consulta for removida. testInfra.smoke.test.ts: exercita createSupabaseMock() com nomes ficticios ('tabela', 'x', 'test'); nao sao consultas ao banco principal e nao geram alvo real para o guard. bancoSupabase.ts (kit promo-tarefas): o arquivo e copia vendor de adm01-debug/promo-tarefas (.promo-tarefas.lock v0.19.12), mantida aqui so para sincronizar o contrato com o sistema Promo; o cliente entra por parametro e as RPCs tarefas_* vivem no banco do projeto Promo, nao neste. Nenhum chamador em src/ ou supabase/functions/ deste repo. Sao 3 violacoes que o vendor-sync reintroduz: nao editar o arquivo (o lock tem o hash dele).",
   "known": [
+    "rpc:tarefas_api_atualizar:supabase/functions/_shared/promo-tarefas/bancoSupabase.ts",
+    "rpc:tarefas_api_listar:supabase/functions/_shared/promo-tarefas/bancoSupabase.ts",
+    "rpc:tarefas_processar_evento:supabase/functions/_shared/promo-tarefas/bancoSupabase.ts",
     "from:tabela:src/test/testInfra.smoke.test.ts",
     "from:x:src/test/testInfra.smoke.test.ts",
     "from:test:src/test/testInfra.smoke.test.ts"

@@ -27,11 +27,9 @@ import {
   Building2,
   Filter,
   TrendingUp,
-  Zap,
   Target,
   History,
   BarChart3,
-  Loader2,
   Pencil,
   Trash2,
 } from "lucide-react";
@@ -52,6 +50,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useExport } from "@/hooks/common/useExport";
 import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { cn } from "@/lib/utils";
+import { ListItemSkeleton } from "@/components/ui/skeletons";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 
 import { Pagination } from "@/components/common/Pagination";
@@ -71,8 +70,9 @@ import { toast } from "sonner";
 
 import { Coleta, ColetaStatus } from "@/components/coletas/types";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const statusConfig: Record<
   ColetaStatus,
@@ -203,6 +203,13 @@ export default function Coletas() {
   // ficha esta aberta, e a ficha busca a coleta quando chega por link direto.
   const { id: idColeta } = useParams<{ id: string }>();
   const navigate = useNavigate();
+
+  /** Etapa 154: mesma abertura por clique e por Enter/Espaço no cartão. */
+  const abrirColeta = (coleta: Coleta) => {
+    playAction();
+    setSelectedPickup(coleta);
+    navigate(`/coletas/${coleta.id}`);
+  };
   const [pickupToDelete, setPickupToDelete] = useState<Coleta | null>(null);
   const { playAction } = useAudioFeedback();
   const [activeView, setActiveView] = useState("grid");
@@ -267,7 +274,7 @@ export default function Coletas() {
            observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
            created_at, version,
            fornecedores!fk_coletas_fornecedor(razao_social, nome_fantasia),
-           transportadoras!fk_coletas_transportadora(nome_fantasia)`,
+           transportadoras!fk_coletas_transportadora(nome_fantasia, whatsapp_operacional)`,
         )
         .is("deleted_at", null)
         .order("created_at", { ascending: false })
@@ -312,7 +319,7 @@ export default function Coletas() {
          observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
          created_at, version,
          fornecedores!fk_coletas_fornecedor(razao_social, nome_fantasia),
-         transportadoras!fk_coletas_transportadora(nome_fantasia)`,
+         transportadoras!fk_coletas_transportadora(nome_fantasia, whatsapp_operacional)`,
       )
       .eq("id", idColeta)
       .is("deleted_at", null)
@@ -474,10 +481,15 @@ export default function Coletas() {
   }, [coletas]);
 
   if (loading) {
+    // Etapa 114: a espera mostra a forma do cartao que vai chegar, nao um spinner solto.
     return (
       <>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="space-y-3" aria-hidden="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border/50 bg-card">
+              <ListItemSkeleton />
+            </div>
+          ))}
         </div>
       </>
     );
@@ -505,7 +517,7 @@ export default function Coletas() {
     <>
       <div className="space-y-8 pb-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="flex-1 min-w-0"
@@ -526,9 +538,9 @@ export default function Coletas() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             className="flex flex-wrap gap-3"
@@ -538,7 +550,7 @@ export default function Coletas() {
                 variant={activeView === "grid" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("grid")}
-                className="h-9 px-3 rounded-lg text-[10px] font-black uppercase tracking-widest gap-2"
+                className="h-9 px-3 rounded-lg text-xs font-black uppercase tracking-widest gap-2"
               >
                 <Filter className="w-3.5 h-3.5" /> Grid
               </Button>
@@ -546,7 +558,7 @@ export default function Coletas() {
                 variant={activeView === "insights" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setActiveView("insights")}
-                className="h-9 px-3 rounded-lg text-[10px] font-black uppercase tracking-widest gap-2"
+                className="h-9 px-3 rounded-lg text-xs font-black uppercase tracking-widest gap-2"
               >
                 <TrendingUp className="w-3.5 h-3.5" /> Insights
               </Button>
@@ -560,7 +572,7 @@ export default function Coletas() {
                   filename: "coletas",
                 })
               }
-              className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-[11px] gap-2 hover:bg-primary/5 transition-all"
+              className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-xs gap-2 hover:bg-primary/5 transition-all"
             >
               <Download className="w-4 h-4" />{" "}
               <span className="hidden sm:inline">Exportar</span>
@@ -571,11 +583,11 @@ export default function Coletas() {
                 setSelectedPickup(null);
                 abrirDialogo("nova");
               }}
-              className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
+              className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
             >
               <Plus className="w-5 h-5" /> Nova Coleta
             </Button>
-          </motion.div>
+          </m.div>
         </div>
 
         {alertasDeColeta.length > 0 && (
@@ -612,7 +624,7 @@ export default function Coletas() {
         <AnimatePresence mode="wait">
           {activeView === "insights" ? (
             <div className="space-y-6">
-              <motion.div
+              <m.div
                 key="insights"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -631,11 +643,11 @@ export default function Coletas() {
                   <p className="text-3xl font-black tracking-tighter text-white">
                     {stats.otif}%
                   </p>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mt-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mt-1">
                     OTIF Global_Node
                   </p>
                   <div className="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                    <motion.div
+                    <m.div
                       initial={{ width: 0 }}
                       animate={{ width: `${stats.otif}%` }}
                       className="h-full bg-primary"
@@ -655,10 +667,10 @@ export default function Coletas() {
                   <p className="text-3xl font-black tracking-tighter text-white">
                     {stats.leadTime}
                   </p>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mt-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mt-1">
                     Lead Time Médio
                   </p>
-                  <p className="text-[9px] text-white/20 mt-2 italic">
+                  <p className="text-xs text-muted-foreground mt-2 italic">
                     Coleta ➔ Recebimento_GRID
                   </p>
                 </Card>
@@ -675,12 +687,12 @@ export default function Coletas() {
                   <p className="text-3xl font-black tracking-tighter text-white">
                     {stats.taxaDivergencia}%
                   </p>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mt-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mt-1">
                     Taxa Divergência
                   </p>
                   <div className="mt-4 flex gap-1">
                     {stats.diasSemana.map((d, i) => (
-                      <motion.div
+                      <m.div
                         key={i}
                         initial={{ height: 0 }}
                         animate={{ height: `${d.divergencia}%` }}
@@ -703,16 +715,16 @@ export default function Coletas() {
                   <p className="text-3xl font-black tracking-tighter text-white">
                     {stats.finalizadas}
                   </p>
-                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mt-1">
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mt-1">
                     Protocolos Finalizados
                   </p>
-                  <p className="text-[9px] text-white/20 mt-2 italic">
+                  <p className="text-xs text-muted-foreground mt-2 italic">
                     Ciclo completo de logística_REVERSE
                   </p>
                 </Card>
-              </motion.div>
+              </m.div>
 
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="grid grid-cols-1 lg:grid-cols-3 gap-6"
@@ -723,13 +735,13 @@ export default function Coletas() {
                       <h3 className="text-sm font-black uppercase tracking-[0.4em] text-primary mb-1 italic">
                         Performance_Nexus OTIF
                       </h3>
-                      <p className="text-[10px] text-white/30 font-bold uppercase tracking-widest">
+                      <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">
                         Sincronização de Fluxo Global em Tempo Real
                       </p>
                     </div>
                     <div className="flex gap-2">
                       <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                      <span className="text-[9px] font-black text-white/40 uppercase tracking-widest">
+                      <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                         Live_Feed
                       </span>
                     </div>
@@ -857,10 +869,10 @@ export default function Coletas() {
                     </ResponsiveContainer>
                   </div>
                 </Card>
-              </motion.div>
+              </m.div>
             </div>
           ) : (
-            <motion.div
+            <m.div
               key="stats"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -876,7 +888,7 @@ export default function Coletas() {
                     {stats.total}
                   </p>
                 </div>
-                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
                   Total Geral
                 </p>
               </div>
@@ -889,7 +901,7 @@ export default function Coletas() {
                     {stats.aguardando}
                   </p>
                 </div>
-                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
                   Aguardando
                 </p>
               </div>
@@ -902,7 +914,7 @@ export default function Coletas() {
                     {stats.transito}
                   </p>
                 </div>
-                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
                   Em Trânsito
                 </p>
               </div>
@@ -915,11 +927,11 @@ export default function Coletas() {
                     {stats.finalizadas}
                   </p>
                 </div>
-                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
                   Finalizadas
                 </p>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
@@ -961,11 +973,15 @@ export default function Coletas() {
         />
 
         {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="relative">
-              <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-              <Zap className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 text-primary animate-pulse" />
-            </div>
+          <div className="space-y-3" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-border/50 bg-card"
+              >
+                <ListItemSkeleton />
+              </div>
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 min-h-[400px]">
@@ -982,7 +998,7 @@ export default function Coletas() {
                     new Date(c.data_prevista_coleta) < new Date();
 
                   return (
-                    <motion.div
+                    <m.div
                       layout
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -999,11 +1015,10 @@ export default function Coletas() {
                           c.is_reverse &&
                             "border-l-purple-500 shadow-purple-500/10",
                         )}
-                        onClick={() => {
-                          playAction();
-                          setSelectedPickup(c);
-                          navigate(`/coletas/${c.id}`);
-                        }}
+                        onClick={() => abrirColeta(c)}
+                        {...ACIONAVEL}
+                        aria-label={`Abrir coleta ${c.numero_coleta ?? c.id}`}
+                        onKeyDown={onKeyDownAcionavel(() => abrirColeta(c))}
                       >
                         <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
                           <div className="flex items-center gap-5 flex-1">
@@ -1022,24 +1037,24 @@ export default function Coletas() {
                                 </p>
                                 <Badge
                                   variant="secondary"
-                                  className="text-[10px] h-5 font-black uppercase tracking-widest px-2 bg-primary/5 text-primary border-primary/10"
+                                  className="text-xs h-5 font-black uppercase tracking-widest px-2 bg-primary/5 text-primary border-primary/10"
                                 >
                                   {c.tipo_coleta}
                                 </Badge>
                                 {c.is_reverse && (
-                                  <Badge className="bg-purple-500/10 text-purple-500 border-purple-500/20 h-5 text-[9px] font-black uppercase tracking-widest px-2">
+                                  <Badge className="bg-purple-500/10 text-purple-500 border-purple-500/20 h-5 text-xs font-black uppercase tracking-widest px-2">
                                     REVERSA
                                   </Badge>
                                 )}
                                 {c.is_urgent && (
-                                  <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/20 h-5 text-[9px] font-black uppercase tracking-widest px-2 animate-pulse">
+                                  <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/20 h-5 text-xs font-black uppercase tracking-widest px-2 animate-pulse">
                                     URGENTE
                                   </Badge>
                                 )}
                                 {isAtrasado && (
                                   <Badge
                                     variant="destructive"
-                                    className="animate-pulse h-5 text-[9px] font-black uppercase tracking-widest px-2"
+                                    className="animate-pulse h-5 text-xs font-black uppercase tracking-widest px-2"
                                   >
                                     ATRASO_SLA
                                   </Badge>
@@ -1057,7 +1072,7 @@ export default function Coletas() {
                               <div className="p-2 rounded-lg bg-background shadow-sm">
                                 <MapPin className="w-4 h-4 text-primary" />
                               </div>
-                              <span className="truncate max-w-[150px] uppercase text-[11px] tracking-tight">
+                              <span className="truncate max-w-[150px] uppercase text-xs tracking-tight">
                                 {c.endereco_coleta}
                               </span>
                             </div>
@@ -1067,7 +1082,7 @@ export default function Coletas() {
                               </div>
                               <span
                                 className={cn(
-                                  "uppercase text-[11px] tracking-tight",
+                                  "uppercase text-xs tracking-tight",
                                   isAtrasado && "text-destructive font-black",
                                 )}
                               >
@@ -1085,7 +1100,7 @@ export default function Coletas() {
                               <div className="p-2 rounded-lg bg-background shadow-sm">
                                 <Package className="w-4 h-4 text-primary" />
                               </div>
-                              <span className="uppercase text-[11px] tracking-tight">
+                              <span className="uppercase text-xs tracking-tight">
                                 {c.qtd_volumes} VOLUMES
                               </span>
                             </div>
@@ -1094,7 +1109,7 @@ export default function Coletas() {
                           <div className="flex items-center gap-2">
                             <Badge
                               className={cn(
-                                "px-4 py-1.5 font-black uppercase tracking-widest text-[10px] rounded-xl shadow-sm",
+                                "px-4 py-1.5 font-black uppercase tracking-widest text-xs rounded-xl shadow-sm",
                                 statusConfig[c.status]?.color,
                               )}
                             >
@@ -1110,9 +1125,10 @@ export default function Coletas() {
                                 setSelectedPickup(c);
                                 abrirDialogo("editar");
                               }}
+                              aria-label="Editar coleta"
                               title="Editar coleta"
                             >
-                              <Pencil className="h-4 w-4" />
+                              <Pencil className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             <Button
                               size="icon"
@@ -1122,14 +1138,15 @@ export default function Coletas() {
                                 e.stopPropagation();
                                 setPickupToDelete(c);
                               }}
+                              aria-label="Excluir coleta"
                               title="Excluir coleta"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </Button>
                           </div>
                         </CardContent>
                       </Card>
-                    </motion.div>
+                    </m.div>
                   );
                 }}
               />

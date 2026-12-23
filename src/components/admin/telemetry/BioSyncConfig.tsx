@@ -7,7 +7,6 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,7 +92,7 @@ export function BioSyncConfig() {
               <CardTitle className="text-2xl font-black italic tracking-tighter uppercase">
                 Limiares de Vital
               </CardTitle>
-              <CardDescription className="text-[10px] uppercase tracking-widest font-bold text-white/40">
+              <CardDescription className="text-xs uppercase tracking-widest font-bold text-muted-foreground">
                 Configuração de Frequência Cardíaca
               </CardDescription>
             </div>
@@ -102,9 +101,9 @@ export function BioSyncConfig() {
         <CardContent className="p-8 space-y-8">
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-black uppercase tracking-[0.2em] text-amber-500 flex items-center gap-2">
+              <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-amber-500 flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4" /> Alerta (BPM)
-              </Label>
+              </CardTitle>
               <Badge
                 variant="outline"
                 className="h-8 px-4 text-xl font-black italic border-amber-500/20 bg-amber-500/10 text-amber-500"
@@ -120,16 +119,16 @@ export function BioSyncConfig() {
               step={1}
               className="py-4"
             />
-            <p className="text-[10px] text-white/40 italic">
+            <p className="text-xs text-muted-foreground italic">
               O sistema dispara um alerta visual se o BPM exceder este valor.
             </p>
           </div>
 
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-black uppercase tracking-[0.2em] text-rose-500 flex items-center gap-2">
+              <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-rose-500 flex items-center gap-2">
                 <Zap className="w-4 h-4 animate-pulse" /> Crítico (BPM)
-              </Label>
+              </CardTitle>
               <Badge
                 variant="outline"
                 className="h-8 px-4 text-xl font-black italic border-rose-500/20 bg-rose-500/10 text-rose-500"
@@ -145,7 +144,7 @@ export function BioSyncConfig() {
               step={1}
               className="py-4"
             />
-            <p className="text-[10px] text-white/40 italic">
+            <p className="text-xs text-muted-foreground italic">
               Eventos críticos acionam o protocolo de emergência e alerta por WhatsApp.
             </p>
           </div>
@@ -163,7 +162,7 @@ export function BioSyncConfig() {
                 <CardTitle className="text-2xl font-black italic tracking-tighter uppercase">
                   Tempo de Cooldown
                 </CardTitle>
-                <CardDescription className="text-[10px] uppercase tracking-widest font-bold text-white/40">
+                <CardDescription className="text-xs uppercase tracking-widest font-bold text-muted-foreground">
                   Intervalo entre Notificações
                 </CardDescription>
               </div>
@@ -171,9 +170,9 @@ export function BioSyncConfig() {
           </CardHeader>
           <CardContent className="p-8 space-y-6">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-black uppercase tracking-[0.2em] text-cyan-500">
+              <CardTitle className="text-xs font-black uppercase tracking-[0.2em] text-cyan-500">
                 Minutos de Espera
-              </Label>
+              </CardTitle>
               <Badge
                 variant="outline"
                 className="h-8 px-4 text-xl font-black italic border-cyan-500/20 bg-cyan-500/10 text-cyan-500"
@@ -190,7 +189,7 @@ export function BioSyncConfig() {
               className="py-4"
             />
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-              <p className="text-[11px] leading-relaxed text-white/60">
+              <p className="text-xs leading-relaxed text-white/60">
                 O cooldown evita spam de notificações para o mesmo
                 veículo/motorista em curtos períodos de tempo, garantindo que o
                 CCO foque em novos incidentes.

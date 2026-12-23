@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { HealthAnomaly } from "../types";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useHealthAnomalies() {
   return useQuery({
@@ -10,7 +11,8 @@ export function useHealthAnomalies() {
       if (error) throw error;
       return (data ?? []) as unknown as HealthAnomaly[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
   });
 }

@@ -35,9 +35,7 @@ export * from "./common/useOnlineStatus";
 // ============================================
 export * from "./data/useRealtime";
 export * from "./data/useRevalidarAoVoltarParaAba";
-export * from "./data/useMemoizedQuery";
 export * from "./data/usePrefetch";
-export * from "./data/useResilientMutation";
 export * from "./data/useSoftDelete";
 export * from "./data/useDocumentUpload";
 export * from "./data/useImageUpload";

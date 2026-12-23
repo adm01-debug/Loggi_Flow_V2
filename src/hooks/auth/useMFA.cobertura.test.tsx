@@ -12,6 +12,13 @@ const h = vi.hoisted(() => ({
   getAAL: vi.fn(),
   insert: vi.fn(),
   from: vi.fn(),
+  registrar: vi.fn(),
+}));
+
+// O evento de seguranca saiu do insert direto e passou a ir pela edge
+// `log-security-event`, que e quem enriquece o IP e dispara alerta.
+vi.mock("@/lib/registrarEventoSeguranca", () => ({
+  registrarEventoSeguranca: h.registrar,
 }));
 
 vi.mock("@/hooks/auth/useAuth", () => ({
@@ -45,6 +52,7 @@ beforeEach(() => {
   h.user = { id: "user-1" };
   h.insert.mockResolvedValue({ error: null });
   h.from.mockReturnValue({ insert: h.insert });
+  h.registrar.mockResolvedValue({ ok: true, via: "edge" });
   h.challenge.mockResolvedValue({ data: { id: "ch-1" }, error: null });
   h.verify.mockResolvedValue({ data: { access_token: "x" }, error: null });
 });
@@ -200,8 +208,7 @@ describe("useMFA - verifyEnrollment", () => {
     expect(result.current.isEnrolled).toBe(true);
     expect(result.current.enrollmentData).toBeNull();
     expect(toast.success).toHaveBeenCalledWith("2FA ativado com sucesso!");
-    expect(h.from).toHaveBeenCalledWith("security_events");
-    expect(h.insert).toHaveBeenCalledWith({
+    expect(h.registrar).toHaveBeenCalledWith({
       user_id: "user-1",
       event_type: "mfa_enabled",
       description: "2FA foi ativado para a conta",
@@ -210,7 +217,7 @@ describe("useMFA - verifyEnrollment", () => {
   });
 
   it("falha ao registrar o evento de segurança não impede a ativação", async () => {
-    h.insert.mockRejectedValue(new Error("db fora"));
+    h.registrar.mockRejectedValue(new Error("db fora"));
     const { result } = renderHook(() => useMFA());
     await act(async () => {
       await result.current.verifyEnrollment("f1", "123456");
@@ -312,7 +319,7 @@ describe("useMFA - disableMFA", () => {
     expect(result.current.isEnrolled).toBe(false);
     expect(result.current.factors).toEqual([]);
     expect(toast.success).toHaveBeenCalledWith("2FA desativado com sucesso");
-    expect(h.insert).toHaveBeenCalledWith({
+    expect(h.registrar).toHaveBeenCalledWith({
       user_id: "user-1",
       event_type: "mfa_disabled",
       description: "2FA foi desativado para a conta",

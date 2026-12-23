@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/ErrorState";
 import { PageHeader } from "@/components/common/PageHeader";
+import { formatCurrency } from "@/lib/formatters";
 import {
   Download,
   FileSpreadsheet,
@@ -67,7 +68,7 @@ export default function ExportacaoDados() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "Exportação de Dados | LogiFlow";
+    document.title = "Exportação de Dados | Loggi Flow";
     return () => {
       document.title = prev;
     };
@@ -219,7 +220,7 @@ export default function ExportacaoDados() {
       Transportadora: r.transportadora,
       Status: r.status,
       "Origem → Destino": r.origem_destino,
-      Valor: r.valor !== null ? `R$ ${r.valor.toFixed(2)}` : "—",
+      Valor: r.valor !== null ? formatCurrency(r.valor) : "—",
       Detalhes: r.extra,
     }));
   };
@@ -246,7 +247,7 @@ export default function ExportacaoDados() {
     setExporting("pdf");
     try {
       const data = buildExportRows();
-      exportToPDF(
+      await exportToPDF(
         data,
         [
           "Número",
@@ -297,12 +298,12 @@ export default function ExportacaoDados() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-2">
-            <Label>Tipo de dado</Label>
+            <Label htmlFor="exportacao-dados-tipo-de-dado">Tipo de dado</Label>
             <Select
               value={entidade}
               onValueChange={(v) => setEntidade(v as Entidade)}
             >
-              <SelectTrigger>
+              <SelectTrigger id="exportacao-dados-tipo-de-dado">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -313,29 +314,29 @@ export default function ExportacaoDados() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Data inicial</Label>
-            <Input
+            <Label htmlFor="exportacao-dados-data-inicial">Data inicial</Label>
+            <Input id="exportacao-dados-data-inicial"
               type="date"
               value={dataInicio}
               onChange={(e) => setDataInicio(e.target.value)}
             />
           </div>
           <div className="space-y-2">
-            <Label>Data final</Label>
-            <Input
+            <Label htmlFor="exportacao-dados-data-final">Data final</Label>
+            <Input id="exportacao-dados-data-final"
               type="date"
               value={dataFim}
               onChange={(e) => setDataFim(e.target.value)}
             />
           </div>
           <div className="space-y-2">
-            <Label>Transportadora</Label>
+            <Label htmlFor="exportacao-dados-transportadora">Transportadora</Label>
             <Select
               value={transportadoraId}
               onValueChange={setTransportadoraId}
               disabled={entidade === "fretes_internos"}
             >
-              <SelectTrigger>
+              <SelectTrigger id="exportacao-dados-transportadora">
                 <SelectValue placeholder="Todas" />
               </SelectTrigger>
               <SelectContent>
@@ -400,7 +401,7 @@ export default function ExportacaoDados() {
             {summary.total} registro(s)
             {summary.valor > 0 && (
               <span className="ml-4">
-                Total: <strong>R$ {summary.valor.toFixed(2)}</strong>
+                Total: <strong>{formatCurrency(summary.valor)}</strong>
               </span>
             )}
           </div>
@@ -465,7 +466,7 @@ export default function ExportacaoDados() {
                       headClassName: "text-right",
                       className: "text-right",
                       render: (r) =>
-                        r.valor !== null ? `R$ ${r.valor.toFixed(2)}` : "—",
+                        r.valor !== null ? formatCurrency(r.valor) : "—",
                     },
                   ]}
                 />

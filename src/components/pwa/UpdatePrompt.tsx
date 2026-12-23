@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { RefreshCw, X, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { haTrabalhoEmAndamento } from "@/lib/momentoSeguro";
 
 export function UpdatePrompt() {
@@ -80,7 +80,7 @@ export function UpdatePrompt() {
 
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: -50 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -50 }}
@@ -119,7 +119,7 @@ export function UpdatePrompt() {
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

@@ -32,7 +32,7 @@ vi.mock("@/hooks/gamification/useGamification", () => ({
 vi.mock("@/hooks/gamification/useAchievementNotifications", () => ({
   useAchievementNotifications: () => ({ unlockAchievement: h.notify }),
 }));
-vi.mock("sonner", () => ({ toast: { success: h.toastSuccess } }));
+vi.mock("sonner", () => ({ toast: { success: h.toastSuccess, error: vi.fn() } }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: h.from },
 }));

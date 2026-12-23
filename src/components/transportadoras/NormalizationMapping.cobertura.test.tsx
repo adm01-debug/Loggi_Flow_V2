@@ -15,6 +15,12 @@ vi.mock("sonner", () => ({
   toast: { success: toastSuccess, error: toastError },
 }));
 
+/**
+ * `transportadora_id` e FK de `cotacoes_multicanal` para `transportadoras.id`
+ * (uuid); a edge recusa id fora desse formato desde a etapa 059.
+ */
+const CARRIER_ID = "3f1c9b7e-2a4d-4c8e-9f10-5b6d7e8a9c01";
+
 // Radix Select não abre em jsdom: troca por <select> nativo equivalente.
 vi.mock("@/components/ui/select", () => ({
   Select: ({
@@ -181,7 +187,7 @@ describe("NormalizationMapping", () => {
     });
     clicarTestar();
 
-    expect(await screen.findByText("R$ 150.50")).toBeInTheDocument();
+    expect(await screen.findByText("R$ 150,50")).toBeInTheDocument();
     expect(screen.getByText("3 dias")).toBeInTheDocument();
     expect(invokeMock).not.toHaveBeenCalled();
     expect(toastSuccess).toHaveBeenCalledWith("Teste concluído!");
@@ -209,16 +215,16 @@ describe("NormalizationMapping", () => {
       data: { price: 99.9, days: 5 },
       error: null,
     });
-    render(<NormalizationMapping carrierId="c42" onSave={vi.fn()} />);
+    render(<NormalizationMapping carrierId={CARRIER_ID} onSave={vi.fn()} />);
     fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER_TESTE), {
       target: { value: "texto livre" },
     });
     clicarTestar();
 
-    expect(await screen.findByText("R$ 99.90")).toBeInTheDocument();
+    expect(await screen.findByText("R$ 99,90")).toBeInTheDocument();
     expect(screen.getByText("5 dias")).toBeInTheDocument();
     expect(invokeMock).toHaveBeenCalledWith("normalize-freight-response", {
-      body: { text: "texto livre", transportadora_id: "c42" },
+      body: { text: "texto livre", transportadora_id: CARRIER_ID },
     });
   });
 

@@ -8,7 +8,6 @@
 //
 // O circuit breaker é aberto por transportadora (`carrier:<slug>`), que é o que
 // garante o critério do plano: derrubar uma não afeta as outras.
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
@@ -157,7 +156,7 @@ export async function handler(req: Request): Promise<Response> {
     return new Response(
       JSON.stringify({
         ok: false,
-        code: "nao_autenticado",
+        code: "UNAUTHORIZED",
         message: "Sessão inválida ou ausente",
       }),
       {
@@ -358,4 +357,6 @@ export async function handler(req: Request): Promise<Response> {
   return resposta;
 }
 
-serve(handler);
+handler;
+
+if (import.meta.main) Deno.serve(handler);

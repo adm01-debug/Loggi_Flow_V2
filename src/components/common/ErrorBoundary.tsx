@@ -1,7 +1,6 @@
 import { Component, ErrorInfo, ReactNode, useCallback, useState } from "react";
 import { RefreshCw, Home, ArrowLeft, ShieldAlert, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
 import * as Sentry from "@sentry/react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -125,11 +124,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="min-h-[80vh] flex items-center justify-center bg-background/50 backdrop-blur-sm p-6 rounded-2xl border border-destructive/20 shadow-2xl shadow-destructive/5 m-4">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="max-w-xl w-full text-center"
-          >
+          <div className="max-w-xl w-full text-center motion-safe:animate-scale-in">
             <div className="relative inline-block mb-8">
               <div className="absolute inset-0 bg-destructive/20 blur-3xl rounded-full scale-150 animate-pulse" />
               <div className="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-destructive/20 to-destructive/5 flex items-center justify-center mx-auto border border-destructive/30 shadow-inner">
@@ -142,7 +137,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </h1>
             
             <p className="text-lg text-muted-foreground mb-10 max-w-md mx-auto leading-relaxed">
-              O LogiFlow encontrou uma instabilidade nesta página. Não se preocupe, seus dados estão seguros.
+              O Loggi Flow encontrou uma instabilidade nesta página. Não se preocupe, seus dados estão seguros.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
@@ -181,12 +176,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             {process.env.NODE_ENV === "development" && this.state.error && (
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="mt-12 bg-zinc-950 rounded-xl p-6 text-left border border-white/10 shadow-2xl overflow-hidden"
-              >
+              <div className="mt-12 bg-zinc-950 rounded-xl p-6 text-left border border-white/10 shadow-2xl overflow-hidden motion-safe:animate-fade-in [animation-delay:500ms]">
                 <div className="flex items-center gap-2 mb-3 text-destructive font-mono text-xs uppercase tracking-widest">
                   <div className="w-2 h-2 rounded-full bg-destructive animate-ping" />
                   <span>Debug Console</span>
@@ -196,14 +186,14 @@ export class ErrorBoundary extends Component<Props, State> {
                     {this.state.error.toString()}
                   </p>
                   {this.state.errorInfo && (
-                    <pre className="font-mono text-[11px] text-zinc-500 whitespace-pre-wrap leading-relaxed">
+                    <pre className="font-mono text-xs text-zinc-500 whitespace-pre-wrap leading-relaxed">
                       {this.state.errorInfo.componentStack}
                     </pre>
                   )}
                 </div>
-              </motion.div>
+              </div>
             )}
-          </motion.div>
+          </div>
         </div>
       );
     }

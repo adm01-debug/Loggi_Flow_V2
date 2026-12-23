@@ -17,11 +17,14 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { AVAILABLE_EVENTS } from './webhookEvents';
+import { ErrorState } from '@/components/common/ErrorState';
 
 export function WebhookManager() {
   const { confirmDelete } = useConfirm();
   const {
     webhooks, deliveries, isLoading,
+    isErrorWebhooks, erroWebhooks, refetchWebhooks,
+    isErrorDeliveries, erroDeliveries,
     inboundFailures, isLoadingInboundFailures, isErrorInboundFailures,
     createWebhook, toggleWebhook, deleteWebhook, redeliverDelivery,
   } = useClientWebhooks();
@@ -133,12 +136,21 @@ export function WebhookManager() {
             <Button onClick={() => setShowCreate(true)}><Plus className="w-4 h-4 mr-1" />Novo Webhook</Button>
           </div>
 
-          {webhooks.length === 0 ? (
+          {/* Etapa 128: leitura que falhou nao pode virar "Nenhum webhook configurado". */}
+          {isErrorWebhooks && (
+            <ErrorState
+              error={erroWebhooks}
+              title="Não foi possível carregar os webhooks"
+              onRetry={() => void refetchWebhooks()}
+            />
+          )}
+          {!isErrorWebhooks && webhooks.length === 0 && (
             <Card><CardContent className="py-8 text-center text-muted-foreground">
               <Webhook className="w-12 h-12 mx-auto mb-3 opacity-30" />
               <p>Nenhum webhook configurado</p>
             </CardContent></Card>
-          ) : (
+          )}
+          {!isErrorWebhooks && webhooks.length > 0 && (
             <div className="space-y-3">
               {webhooks.map(wh => (
                 <Card key={wh.id}>
@@ -184,9 +196,18 @@ export function WebhookManager() {
               <CardDescription>Últimas 100 tentativas de entrega</CardDescription>
             </CardHeader>
             <CardContent>
-              {deliveries.length === 0 ? (
+              {isErrorDeliveries && (
+                <ErrorState
+                  error={erroDeliveries}
+                  title="Não foi possível carregar as entregas"
+                  onRetry={() => void refetchWebhooks()}
+                  size="sm"
+                />
+              )}
+              {!isErrorDeliveries && deliveries.length === 0 && (
                 <p className="text-center text-muted-foreground py-4">Nenhuma entrega registrada</p>
-              ) : (
+              )}
+              {!isErrorDeliveries && deliveries.length > 0 && (
                 <ResponsiveTable
                   ariaLabel="Entregas de webhook"
                   data={deliveries}
@@ -280,11 +301,11 @@ export function WebhookManager() {
         <DialogContent>
           <DialogHeader><DialogTitle>Novo Webhook</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
-            <div><Label>URL *</Label><Input value={formUrl} onChange={e => setFormUrl(e.target.value)} placeholder="https://..." /></div>
-            <div><Label>Descrição</Label><Input value={formDesc} onChange={e => setFormDesc(e.target.value)} placeholder="Descrição do webhook" /></div>
+            <div><Label htmlFor="webhook-manager-url">URL *</Label><Input id="webhook-manager-url" value={formUrl} onChange={e => setFormUrl(e.target.value)} placeholder="https://..." /></div>
+            <div><Label htmlFor="webhook-manager-descricao">Descrição</Label><Input id="webhook-manager-descricao" value={formDesc} onChange={e => setFormDesc(e.target.value)} placeholder="Descrição do webhook" /></div>
             <div>
-              <Label className="mb-2 block">Eventos *</Label>
-              <div className="grid grid-cols-2 gap-2">
+              <span id="webhook-manager-eventos" className="mb-2 block text-sm font-medium leading-none">Eventos *</span>
+              <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="webhook-manager-eventos">
                 {AVAILABLE_EVENTS.map(ev => (
                   <div key={ev.value} className="flex items-center gap-2">
                     <Checkbox checked={formEvents.includes(ev.value)} onCheckedChange={() => toggleEvent(ev.value)} id={ev.value} />

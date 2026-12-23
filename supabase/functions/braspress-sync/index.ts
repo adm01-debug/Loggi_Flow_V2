@@ -16,6 +16,7 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { log } from "../_shared/logger.ts";
 import { braspressAdapter } from "../_shared/carrierRegistry.ts";
 import { normalizarTimelineBraspress } from "../_shared/braspressTracking.ts";
@@ -34,7 +35,9 @@ import {
   conhecimentosCrusDaResposta,
   conhecimentosDaResposta,
   consolidarResposta,
+  documentoDoTomador,
   eventosNovos,
+  faltaCnpjDoTomador,
   LOTE_PADRAO,
   selecionarLote,
   situacaoDoPrazo,
@@ -44,6 +47,8 @@ import {
 const SLUG = "braspress";
 const OPERACAO = "track";
 const FONTE = "braspress-sync";
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface LinhaDaFila {
   id: string;
@@ -64,6 +69,8 @@ interface EntregaDaLinha {
   numero_entrega: string | null;
   previsao_entrega: string | null;
   data_entrega_efetiva: string | null;
+  /** Etapa 065: decide de quem e o CNPJ tomador (cif/cortesia = Promo). */
+  tipo_frete: string | null;
   cliente: { cnpj: string | null } | { cnpj: string | null }[] | null;
 }
 
@@ -72,17 +79,26 @@ function primeiro<T>(valor: T | T[] | null | undefined): T | null {
   return valor ?? null;
 }
 
-function paraEnvio(linha: LinhaDaFila): EnvioParaSync {
+function paraEnvio(
+  linha: LinhaDaFila,
+  cnpjProprio: string | null,
+): EnvioParaSync {
   const entrega = primeiro(linha.entrega);
   const cliente = primeiro(entrega?.cliente ?? null);
   return {
     id: linha.id,
     numeroNf: entrega?.nf_remessa ?? null,
     numeroPedido: entrega?.numero_entrega ?? null,
-    documento: cliente?.cnpj ?? null,
+    // Etapa 065: CIF/cortesia = frete da Promo, entao o tomador e o CNPJ dela.
+    documento: documentoDoTomador({
+      tipoFrete: entrega?.tipo_frete ?? null,
+      cnpjCliente: cliente?.cnpj ?? null,
+      cnpjProprio,
+    }),
     criadoEm: linha.created_at,
     prazoPrevisto: linha.prazo_previsto ?? entrega?.previsao_entrega ?? null,
-    statusNormalizado: (linha.status_normalizado ?? null) as FaseCanonica | null,
+    statusNormalizado: (linha.status_normalizado ??
+      null) as FaseCanonica | null,
     ultimoEventoEm: linha.ultimo_evento_em,
     entregueEm: entrega?.data_entrega_efetiva ?? null,
     canceladoEm: linha.cancelado_em,
@@ -102,9 +118,14 @@ function payloadDoTrack(
 
 /** A v3 devolve a previsão em nomes diferentes conforme a versão da conta. */
 function previsaoDoConhecimento(bruto: unknown): string | null {
-  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) return null;
+  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto))
+    return null;
   const registro = bruto as Record<string, unknown>;
-  for (const chave of ["previsaoEntrega", "dataPrevisaoEntrega", "previsaoDeEntrega"]) {
+  for (const chave of [
+    "previsaoEntrega",
+    "dataPrevisaoEntrega",
+    "previsaoDeEntrega",
+  ]) {
     const valor = registro[chave];
     if (typeof valor === "string" && valor.trim() !== "") {
       const data = new Date(valor);
@@ -201,7 +222,9 @@ async function aplicarPlanoDeOcorrencias(
   const aplicado: PlanoAplicado = { ...vazio };
 
   if (plano.abrir) {
-    const { error: erroAbrir } = await supabase.from("ocorrencias").insert(plano.abrir);
+    const { error: erroAbrir } = await supabase
+      .from("ocorrencias")
+      .insert(plano.abrir);
     if (erroAbrir) {
       log.warn("[braspress-sync] Falha ao abrir ocorrencia automatica", {
         entregaId: entrada.entregaId,
@@ -257,16 +280,73 @@ async function aplicarPlanoDeOcorrencias(
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  const url = new URL(req.url);
+  // Etapa 090: rastreio unitario sob demanda. Em lote a function continua so
+  // para o cron (segredo interno ou service_role); com `envioId`, o operador
+  // logado pode forcar a atualizacao de um envio — com limite por IP, porque
+  // cada chamada vira uma consulta na API da Braspress.
+  //
+  // O `envioId` chega pela query (cron/curl) ou pelo corpo, porque o
+  // `supabase.functions.invoke` do front manda JSON, nao query string.
+  let envioIdDoCorpo: string | null = null;
+  if (req.method === "POST") {
+    try {
+      const corpo = await req.clone().json();
+      const valor = (corpo as { envioId?: unknown } | null)?.envioId;
+      if (typeof valor === "string") envioIdDoCorpo = valor;
+    } catch {
+      // Corpo vazio ou nao-JSON: o modo em lote nao manda corpo nenhum.
+    }
+  }
+  const envioIdBruto = url.searchParams.get("envioId") ?? envioIdDoCorpo;
+  const envioId =
+    envioIdBruto !== null && UUID_RE.test(envioIdBruto) ? envioIdBruto : null;
+  if (envioIdBruto !== null && envioId === null) {
+    return new Response(
+      JSON.stringify({ ok: false, error: "ENVIO_ID_INVALIDO" }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      },
+    );
   }
 
   if (!requireInternalSecret(req)) {
     const auth = await requireUser(req);
-    if (!auth.ok || auth.claims.role !== "service_role") {
-      return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 401,
+    const papelAceito =
+      envioId !== null
+        ? auth.ok
+        : auth.ok && auth.claims.role === "service_role";
+    if (!papelAceito) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Unauthorized" }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 401,
+        },
+      );
+    }
+    if (envioId !== null) {
+      const limite = await checkRateLimit(req, "braspress-sync-unitario", {
+        maxRequests: 10,
+        windowMs: 60_000,
       });
+      if (!limite.allowed) {
+        return new Response(
+          JSON.stringify({ ok: false, error: "rate_limited" }),
+          {
+            headers: {
+              ...corsHeaders,
+              "Content-Type": "application/json",
+              "Retry-After": String(limite.retryAfter ?? 60),
+            },
+            status: 429,
+          },
+        );
+      }
     }
   }
 
@@ -275,15 +355,18 @@ export const handler = async (req: Request): Promise<Response> => {
   if (!supabaseUrl || !serviceKey) {
     return new Response(
       JSON.stringify({ ok: false, error: "SUPABASE_NAO_CONFIGURADO" }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 500 },
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      },
     );
   }
 
-  const url = new URL(req.url);
   const limiteBruto = Number(url.searchParams.get("limite") ?? LOTE_PADRAO);
-  const limite = Number.isFinite(limiteBruto) && limiteBruto > 0
-    ? Math.min(Math.round(limiteBruto), 200)
-    : LOTE_PADRAO;
+  const limite =
+    Number.isFinite(limiteBruto) && limiteBruto > 0
+      ? Math.min(Math.round(limiteBruto), 200)
+      : LOTE_PADRAO;
   const ensaio = url.searchParams.get("dryRun") === "true";
 
   try {
@@ -313,7 +396,9 @@ export const handler = async (req: Request): Promise<Response> => {
       .eq("codigo_integracao", SLUG);
     if (erroTransportadora) throw erroTransportadora;
 
-    const ids = (transportadoras ?? []).map((linha: { id: string }) => linha.id);
+    const ids = (transportadoras ?? []).map(
+      (linha: { id: string }) => linha.id,
+    );
     if (ids.length === 0) {
       return new Response(
         JSON.stringify({
@@ -322,23 +407,48 @@ export const handler = async (req: Request): Promise<Response> => {
           motivo:
             "Nenhuma transportadora com codigo_integracao = braspress: rode a migration 20261207221000_transportadoras_cadastro_real.",
         }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409 },
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 409,
+        },
       );
     }
 
-    const { data: fila, error: erroFila } = await supabase
+    let filaQuery = supabase
       .from("envios_transportadora")
       .select(
-        "id, prazo_previsto, status_normalizado, ultimo_evento_em, cancelado_em, created_at, entrega:entregas!inner(id, cliente_id, valor_nf, nf_remessa, numero_entrega, previsao_entrega, data_entrega_efetiva, cliente:clientes(cnpj))",
+        "id, prazo_previsto, status_normalizado, ultimo_evento_em, cancelado_em, created_at, entrega:entregas!inner(id, cliente_id, valor_nf, nf_remessa, numero_entrega, previsao_entrega, data_entrega_efetiva, tipo_frete, cliente:clientes(cnpj))",
       )
       .in("transportadora_id", ids)
-      .is("deleted_at", null)
+      .is("deleted_at", null);
+    // Etapa 090: no modo unitario a fila e so o envio pedido — as mesmas regras
+    // de `decidirConsulta` continuam valendo, entao envio cancelado, em fase
+    // final ou fora da janela responde o motivo em vez de gastar chamada.
+    if (envioId !== null) filaQuery = filaQuery.eq("id", envioId);
+    const { data: fila, error: erroFila } = await filaQuery
       .order("ultimo_evento_em", { ascending: true, nullsFirst: true })
       .limit(limite * 4);
     if (erroFila) throw erroFila;
 
     const linhasDaFila = (fila ?? []) as unknown as LinhaDaFila[];
-    const envios = linhasDaFila.map(paraEnvio);
+    // Etapa 065: o CNPJ tomador do frete CIF/cortesia e o da Promo, que mora no
+    // secret. Sem o secret a consulta segue com o CNPJ do cliente (o que ja
+    // valia), mas o aviso sai no log para o dono saber o que configurar.
+    const cnpjProprio = Deno.env.get("BRASPRESS_CNPJ_TOMADOR") ?? null;
+    const envios = linhasDaFila.map((linha) => paraEnvio(linha, cnpjProprio));
+    const semCnpjProprio = linhasDaFila.filter((linha) =>
+      faltaCnpjDoTomador({
+        tipoFrete: primeiro(linha.entrega)?.tipo_frete ?? null,
+        cnpjProprio,
+      }),
+    ).length;
+    if (semCnpjProprio > 0) {
+      log.warn("[braspress-sync] BRASPRESS_CNPJ_TOMADOR ausente", {
+        enviosComFreteDaPromo: semCnpjProprio,
+        efeito:
+          "Consulta segue com o CNPJ do cliente; a Braspress pode nao achar o frete CIF.",
+      });
+    }
     const linhaPorEnvio = new Map<string, LinhaDaFila>(
       linhasDaFila.map((linha) => [linha.id, linha]),
     );
@@ -368,7 +478,11 @@ export const handler = async (req: Request): Promise<Response> => {
       if (!envio) continue;
 
       const documento = envio.documento ?? "";
-      const payload = payloadDoTrack(documento, decisao.estrategia, decisao.parametro);
+      const payload = payloadDoTrack(
+        documento,
+        decisao.estrategia,
+        decisao.parametro,
+      );
 
       if (ensaio) {
         resultado.consultados += 1;
@@ -377,7 +491,9 @@ export const handler = async (req: Request): Promise<Response> => {
 
       const requestId = crypto.randomUUID();
       const inicio = Date.now();
-      const envelope = await braspressAdapter.execute(OPERACAO, payload, { requestId });
+      const envelope = await braspressAdapter.execute(OPERACAO, payload, {
+        requestId,
+      });
       const latencia = Date.now() - inicio;
 
       await registrarChamadaDeTransportadora({
@@ -499,7 +615,9 @@ export const handler = async (req: Request): Promise<Response> => {
         resultado.atualizados += 1;
       }
 
-      const entregaDaLinha = primeiro(linhaPorEnvio.get(envio.id)?.entrega ?? null);
+      const entregaDaLinha = primeiro(
+        linhaPorEnvio.get(envio.id)?.entrega ?? null,
+      );
       if (entregaDaLinha) {
         const ocorrencias = await aplicarPlanoDeOcorrencias(supabase, {
           entregaId: entregaDaLinha.id,
@@ -533,7 +651,10 @@ export const handler = async (req: Request): Promise<Response> => {
     });
     return new Response(
       JSON.stringify({ ok: false, error: "INTERNAL_ERROR" }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 500 },
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      },
     );
   }
 };

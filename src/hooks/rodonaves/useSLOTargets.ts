@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 import {
   DEFAULT_SLO_TARGET,
   loadSLOTarget,
@@ -8,6 +10,7 @@ import {
   saveSLOTarget,
   type GatewaySLOTarget,
 } from "@/lib/rodonaves/gatewaySLO";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /** Chave usada para a meta global (aplicada a todos os gateways sem meta própria). */
 export const GLOBAL_SLO_GATEWAY = "*";
@@ -57,7 +60,7 @@ export function useSLOTargets() {
       if (error) throw error;
       return (data ?? []) as SLOTargetRow[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     gcTime: 300_000,
   });
 
@@ -103,7 +106,8 @@ export function useSLOTargets() {
       return normalized;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar a meta de SLO")),
+});
 
   return {
     rows,

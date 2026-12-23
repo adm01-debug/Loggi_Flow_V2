@@ -6,6 +6,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { EventoNavegacaoBruto, TipoDispositivo } from "./calcularIndicadores";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export const DIAS_JANELA = 14;
 const LIMITE_EVENTOS = 5000;
@@ -51,8 +52,9 @@ export function useEventosNavegacao() {
   const consulta = useQuery({
     queryKey: ["telemetria-navegacao", DIAS_JANELA],
     queryFn: carregarEventos,
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
     refetchInterval: INTERVALO_ATUALIZACAO_MS,
+    refetchIntervalInBackground: false,
   });
 
   return {

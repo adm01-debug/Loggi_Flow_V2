@@ -1,0 +1,136 @@
+# docs:
+#   gatilho: agendado (seg 10:47 UTC) e dispatch
+#   prova: public/quality-gate-report.json regerado do codigo real (eslint + tsc) por npm run quality:report
+#   falha: o job fica vermelho e o retrato nao e atualizado
+#   avisa: PR automation/quality-report com o retrato novo
+#
+# Ficha 03-29: o retrato do Quality Gate (/admin/quality-gate) era manual — envelhecia em silencio no
+# repositorio (chegou a 13 dias) e nenhum PR era barrado. Em vez de bloquear o trabalho de todo mundo
+# com "rode npm run quality:report", a maquina refaz o retrato toda semana e entrega por PR, igual ao
+# inventario do estado real.
+name: Retrato do Quality Gate (semanal)
+
+on:
+  schedule:
+    - cron: '47 10 * * 1' # segunda 10:47 UTC, depois do inventario-estado (10:23)
+  workflow_dispatch:
+
+concurrency:
+  group: quality-report-semanal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  regerar:
+    name: Regerar o retrato
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:  # zizmor: ignore[excessive-permissions]
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts
+
+      - name: Regerar o retrato (eslint + tsc)
+        run: npm run quality:report
+
+      - name: Conferir que o retrato e coerente com o orcamento
+        run: node scripts/check-quality-report-fresh.mjs --max-age-days 1
+
+      - name: Abrir ou atualizar PR do retrato
+        id: pull-request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        env:
+          HUSKY: '0'
+        with:
+          token: ${{ github.token }}
+          base: main
+          branch: automation/quality-report
+          delete-branch: true
+          commit-message: 'chore: retrato do quality gate [auto]'
+          title: 'chore: retrato do Quality Gate (semanal)'
+          body: |
+            Retrato de `public/quality-gate-report.json` refeito automaticamente por
+            `.github/workflows/quality-report-semanal.yml` (`npm run quality:report` = eslint + tsc).
+
+            - main de origem: `${{ github.sha }}`
+            - run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            O painel `/admin/quality-gate` lê este arquivo; a página avisa quando o retrato fica velho.
+          labels: quality-gate
+          add-paths: |
+            public/quality-gate-report.json
+
+      - name: Destravar os checks do PR do retrato
+        if: steps.pull-request.outputs.pull-request-number != ''
+        continue-on-error: true
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_HEAD_SHA: ${{ steps.pull-request.outputs.pull-request-head-sha }}
+        with:
+          script: |
+            const headSha = process.env.PR_HEAD_SHA;
+            if (!headSha) {
+              core.warning('create-pull-request nao devolveu o head sha; nada a destravar.');
+              return;
+            }
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            let pendentes = [];
+            for (let tentativa = 1; tentativa <= 6; tentativa += 1) {
+              const { data } = await github.rest.actions.listWorkflowRunsForRepo({
+                owner,
+                repo,
+                head_sha: headSha,
+                head_branch: 'automation/quality-report',
+                status: 'action_required',
+                per_page: 20,
+              });
+              pendentes = data.workflow_runs || [];
+              if (pendentes.length > 0) break;
+              await new Promise((resolve) => setTimeout(resolve, 10000));
+            }
+            const liberados = [];
+            const recusados = [];
+            for (const run of pendentes) {
+              try {
+                await github.rest.actions.approveWorkflowRun({ owner, repo, run_id: run.id });
+                liberados.push(run.name);
+              } catch (error) {
+                recusados.push(`${run.name} (${error.status})`);
+              }
+            }
+            await core.summary.addRaw([
+              '### Checks do PR do retrato',
+              `- head sha: \`${headSha}\``,
+              `- liberados: ${liberados.length > 0 ? liberados.join(', ') : 'nenhum'}`,
+              ...(recusados.length > 0 ? [`- recusados: ${recusados.join(', ')} — aprovar na aba Actions`] : []),
+            ].join('\n')).write();
+
+      - name: Habilitar auto-merge no PR do retrato
+        if: steps.pull-request.outputs.pull-request-number != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pull-request.outputs.pull-request-number }}
+        run: gh pr merge --auto --squash "$PR_NUMBER" --repo "$GITHUB_REPOSITORY"

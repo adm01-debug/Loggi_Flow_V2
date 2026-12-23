@@ -32,7 +32,15 @@ export interface ElementoDaRota {
 export const telas = {
   APIDocumentation: lazy(() => import("../pages/APIDocumentation")),
   AdminADR: lazy(() => import("../pages/AdminADR")),
+  AdminBancoExterno: lazy(() => import("../pages/admin/BancoExterno")),
   AdminDbHealth: lazy(() => import("../pages/admin/DbHealth")),
+  AdminBarramentoEventos: lazy(
+    () => import("../pages/admin/BarramentoEventos"),
+  ),
+  AdminOrganizacoes: lazy(() => import("../pages/admin/Organizacoes")),
+  AdminParametrosDeNegocio: lazy(
+    () => import("../pages/admin/ParametrosDeNegocio"),
+  ),
   AdminQualityGate: lazy(() => import("../pages/admin/QualityGate")),
   AdminTelemetria: lazy(() => import("../pages/AdminTelemetria")),
   AlertasCusto: lazy(() => import("../pages/AlertasCusto")),
@@ -201,10 +209,22 @@ export const rotasComElemento: ElementoDaRota[] = [
   { path: "/seguranca", tipo: "admin", alvo: "Seguranca" },
   { path: "/limite-requisicoes", tipo: "admin", alvo: "RateLimitDashboard" },
   { path: "/admin/telemetria", tipo: "admin", alvo: "AdminTelemetria" },
+  { path: "/admin/banco-externo", tipo: "admin", alvo: "AdminBancoExterno" },
   { path: "/webhooks", tipo: "admin", alvo: "GestaoWebhooks" },
   { path: "/admin/adr", tipo: "admin", alvo: "AdminADR" },
   { path: "/admin/saude-banco", tipo: "admin", alvo: "AdminDbHealth" },
   { path: "/admin/portao-qualidade", tipo: "admin", alvo: "AdminQualityGate" },
+  {
+    path: "/admin/barramento-eventos",
+    tipo: "admin",
+    alvo: "AdminBarramentoEventos",
+  },
+  {
+    path: "/admin/parametros-negocio",
+    tipo: "admin",
+    alvo: "AdminParametrosDeNegocio",
+  },
+  { path: "/admin/organizacoes", tipo: "admin", alvo: "AdminOrganizacoes" },
   { path: "/config-frete", tipo: "privada", alvo: "ConfiguracoesFrete" },
   { path: "/exportacao", tipo: "privada", alvo: "ExportacaoDados" },
   { path: "/rastrear", tipo: "publica", alvo: "RastreamentoPublico" },

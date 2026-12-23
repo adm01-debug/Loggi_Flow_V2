@@ -8,7 +8,7 @@ import {
   Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 
 interface XPProgressBarProps {
@@ -27,7 +27,7 @@ export function XPProgressBar({
   const progress = nextLevelXP > 0 ? (currentXP / nextLevelXP) * 100 : 0;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
@@ -55,11 +55,11 @@ export function XPProgressBar({
               <div className="flex items-center gap-3 mb-2">
                 <Badge
                   variant="outline"
-                  className="bg-primary/10 text-primary border-primary/30 text-[9px] font-black uppercase tracking-widest px-3"
+                  className="bg-primary/10 text-primary border-primary/30 text-xs font-black uppercase tracking-widest px-3"
                 >
                   Elite_Level_Alpha
                 </Badge>
-                <span className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em] flex items-center gap-1.5">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-1.5">
                   <Activity className="w-2.5 h-2.5" /> Frequência de Rede Ativa
                 </span>
               </div>
@@ -80,7 +80,7 @@ export function XPProgressBar({
               </span>
               <span className="text-xl font-black text-primary italic">XP</span>
             </div>
-            <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em] flex items-center gap-2">
+            <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] flex items-center gap-2">
               Sincronização em curso <ArrowUpRight className="w-3 h-3" />
               <span className="text-white/60">
                 META: {nextLevelXP.toLocaleString()}
@@ -90,19 +90,19 @@ export function XPProgressBar({
         </div>
 
         <div className="space-y-4 relative z-10">
-          <div className="flex justify-between text-[10px] font-black text-white/30 uppercase tracking-[0.3em] px-2 mb-1">
+          <div className="flex justify-between text-xs font-black text-muted-foreground uppercase tracking-[0.3em] px-2 mb-1">
             <span>0% Estabilidade</span>
             <span>100% Evolução</span>
           </div>
           <div className="h-6 w-full bg-black/60 rounded-full border-2 border-white/10 overflow-hidden p-[3px] relative shadow-inner">
-            <motion.div
+            <m.div
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 2, ease: "circOut" }}
               className="h-full rounded-full relative overflow-hidden bg-gradient-to-r from-primary/50 to-primary shadow-[0_0_30px_rgba(234,56,76,0.6)]"
             >
               <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.3)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.3)_50%,rgba(255,255,255,0.3)_75%,transparent_75%,transparent)] bg-[length:30px_30px] animate-[shimmer_2s_linear_infinite]" />
-            </motion.div>
+            </m.div>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4 bg-white/5 px-6 py-2.5 rounded-2xl border border-white/10 group-hover:border-primary/30 transition-all duration-500">
@@ -124,6 +124,6 @@ export function XPProgressBar({
           </div>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

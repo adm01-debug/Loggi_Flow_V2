@@ -65,7 +65,7 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
 
   const handleStartEnrollment = async () => {
     try {
-      await startEnrollment("LogiFlow Authenticator");
+      await startEnrollment("Loggi Flow Authenticator");
     } catch {
       // Error handled by useMFA hook
     }
@@ -155,6 +155,8 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
               <img
                 src={enrollmentData.totp.qr_code}
                 alt="QR Code para 2FA"
+                width={192}
+                height={192}
                 className="w-48 h-48"
               />
             </div>
@@ -162,9 +164,9 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
         )}
 
         <div className="space-y-2">
-          <Label className="text-sm text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             Ou digite o código manualmente:
-          </Label>
+          </span>
           <div className="flex items-center gap-2">
             <code className="flex-1 p-2 bg-muted rounded text-xs break-all">
               {enrollmentData?.totp.secret}

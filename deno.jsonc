@@ -1,0 +1,22 @@
+{
+  // O Deno, por padrao, assume a gestao do `node_modules` quando encontra um
+  // package.json ("auto" no 1.x). Ao rodar `deno check`/`deno test` nas edge
+  // functions, ele reescreve o diretorio inteiro: cada pacote vira um symlink
+  // para `node_modules/.deno/<pacote>@<versao>` e o `overrides` do npm e
+  // ignorado na resolucao. Resultado real observado no CI: `@radix-ui/react-dialog`
+  // 1.3.4 (puxado por `@radix-ui/react-alert-dialog`) entrou junto com a 1.3.1
+  // que o npm instalou, deixando duas copias de `@radix-ui/react-focus-scope`
+  // com estados de foco independentes. Com um Select aberto dentro de um Dialog
+  // modal, os dois escopos disputam o foco em loop, o jsdom registra
+  // `RangeError: Maximum call stack size exceeded` como erro nao tratado e o
+  // step de testes fica ~40 min imprimindo o mesmo stack (log de 640 MB) ate
+  // ser cancelado - derrubando a suite inteira.
+  //
+  // `false` (equivalente a `"none"`) desliga essa gestao: o Deno resolve npm
+  // pelo cache global e nao toca no `node_modules` que o npm criou. Vale no
+  // Deno 1.x (o `v1.x` fixado no workflow) e no 2.x, que apenas avisa que a
+  // forma booleana esta deprecada. Verificado com deno 1.46.3 - a versao do CI:
+  // `deno check supabase/functions/` e `deno test supabase/functions/`
+  // (686 passed / 0 failed) sem criar `node_modules`.
+  "nodeModulesDir": false
+}

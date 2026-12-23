@@ -1,13 +1,21 @@
 /* eslint-disable max-lines */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { useNavigate, useParams } from "react-router-dom";
 import { ErrorState } from "@/components/common/ErrorState";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import {
+  mensagemDeValidacao,
+  ocorrenciaSchema,
+  validateForm,
+} from "@/lib/validations";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { enfileirar } from "@/lib/filaPendencias";
@@ -91,9 +99,11 @@ import { useEntityHistory } from "@/hooks/security/useEntityHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { ListItemSkeleton } from "@/components/ui/skeletons";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const SELECT_OCORRENCIA =
-  "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf)";
+  "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf, transportadora_id, transportadoras(whatsapp_operacional))";
 
 interface Ocorrencia {
   id: string;
@@ -117,6 +127,8 @@ interface Ocorrencia {
     volumes?: number | null;
     peso_kg?: number | null;
     valor_nf?: number | null;
+    transportadora_id?: string | null;
+    transportadoras?: { whatsapp_operacional?: string | null } | null;
   } | null;
 }
 
@@ -164,6 +176,49 @@ export default function Ocorrencias() {
   const dlgEditar = useDialogQueryParam("ocorrencia");
   const dlgCreate = dlgNovo.isOpen;
   const dlgEdit = dlgEditar.isOpen;
+
+  // `ocorrenciaSchema` (src/lib/validations.ts) existia sem consumidor: so o
+  // botao desabilitado com o tipo vazio barrava algo. Agora o envio confere o
+  // schema inteiro (tipo obrigatorio e coleta/entrega com id valido), tambem
+  // antes de enfileirar offline.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const [erroValidacao, setErroValidacao] = useState<{
+    message: string;
+  } | null>(null);
+
+  const comValidacao = (caixaId: string, gravar: () => void) => {
+    const conferido = validateForm(ocorrenciaSchema, {
+      ...form,
+      coleta_id: form.coleta_id || undefined,
+      entrega_id: form.entrega_id || undefined,
+    });
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
+      return;
+    }
+    setErroValidacao(null);
+    gravar();
+  };
+
+  const salvarNovaOcorrencia = () =>
+    comValidacao("form-nova-ocorrencia", () =>
+      createMut.mutate({ ...form, fotos_urls: uploadedPhotos }),
+    );
+
+  const salvarEdicaoOcorrencia = () =>
+    comValidacao("form-editar-ocorrencia", () => {
+      if (!sel) return;
+      updateMut.mutate({
+        id: sel.id,
+        d: {
+          ...form,
+          fotos_urls: uploadedPhotos,
+          resolvida: sel.resolvida ?? false,
+        },
+      });
+    });
   const [sel, setSel] = useState<Ocorrencia | null>(null);
   // Etapa 070: a ficha da ocorrencia mora na URL (/ocorrencias/:id), entao o
   // link pode ser colado no chat e o Voltar fecha a ficha.
@@ -261,6 +316,10 @@ export default function Ocorrencias() {
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
+  const linhasOcorrencias = useMemo(
+    () => pagination.paginatedData.map((o) => [o] as const),
+    [pagination.paginatedData],
+  );
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
   const {
@@ -509,7 +568,7 @@ export default function Ocorrencias() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="p-6 rounded-[2.5rem] bg-gradient-to-br from-destructive/10 to-destructive/5 border border-destructive/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
@@ -520,7 +579,7 @@ export default function Ocorrencias() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-destructive border-destructive/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-destructive border-destructive/20 italic"
             >
               Ação Imediata
             </Badge>
@@ -528,12 +587,12 @@ export default function Ocorrencias() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {stats.total}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-destructive/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-destructive/80">
             Total de Ocorrências
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.1 }}
@@ -545,7 +604,7 @@ export default function Ocorrencias() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-amber-500 border-amber-500/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-amber-500 border-amber-500/20 italic"
             >
               SLA em Risco
             </Badge>
@@ -553,12 +612,12 @@ export default function Ocorrencias() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {stats.pendentes}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-amber-500/80">
             Pendentes de Resolução
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2 }}
@@ -570,7 +629,7 @@ export default function Ocorrencias() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 italic"
             >
               Eficiência
             </Badge>
@@ -578,12 +637,12 @@ export default function Ocorrencias() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {stats.resolvidas}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-emerald-500/80">
             Ocorrências Sanadas
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
@@ -595,7 +654,7 @@ export default function Ocorrencias() {
             </div>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-widest text-primary border-primary/20 italic"
+              className="text-xs font-black uppercase tracking-widest text-primary border-primary/20 italic"
             >
               New Today
             </Badge>
@@ -603,10 +662,10 @@ export default function Ocorrencias() {
           <p className="text-4xl font-black tracking-tighter italic text-white">
             {stats.hoje}
           </p>
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-primary/80">
             Novos Registros
           </p>
-        </motion.div>
+        </m.div>
       </div>
 
       <FilterBar
@@ -686,14 +745,22 @@ export default function Ocorrencias() {
       )}
 
       {isLoading && (
-        <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="space-y-3" aria-hidden="true">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border/50 bg-card">
+              <ListItemSkeleton />
+            </div>
+          ))}
         </div>
       )}
 
       {!isLoading && (
-        <div className="space-y-3">
-          {pagination.paginatedData.map((o, i) => {
+        <VirtualizedList
+          items={linhasOcorrencias}
+          estimateSize={140}
+          className="max-h-[70vh] rounded-xl pr-2"
+          renderItem={(linha, i) => {
+            const o = linha[0];
             const tipoInfo = getTipoInfo(o.tipo_ocorrencia);
             const TipoIcon = tipoInfo.icon;
             const passo = passoDaOcorrencia(o.tipo_ocorrencia);
@@ -703,175 +770,181 @@ export default function Ocorrencias() {
               resolvidaEm: o.data_resolucao,
             });
             return (
-              <div
-                key={o.id}
-                className={`card-interactive animate-fade-in ${isSelected(o.id) ? "ring-2 ring-primary" : ""}`}
-                style={{ animationDelay: `${i * 50}ms` }}
-              >
-                <div className="flex items-start gap-3">
-                  <Checkbox
-                    checked={isSelected(o.id)}
-                    onCheckedChange={() => toggle(o.id)}
-                    className="mt-1"
-                  />
-                  <div
-                    className={cn(
-                      "p-2 rounded-lg",
-                      o.resolvida ? "bg-success/10" : "bg-warning/10",
-                    )}
-                  >
-                    <TipoIcon
-                      className={cn(
-                        "w-5 h-5",
-                        o.resolvida ? "text-success" : "text-warning",
-                      )}
+              <div className="pb-3">
+                <div
+                  key={o.id}
+                  className={`card-interactive animate-fade-in ${isSelected(o.id) ? "ring-2 ring-primary" : ""}`}
+                  style={{ animationDelay: `${i * 50}ms` }}
+                >
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      checked={isSelected(o.id)}
+                      onCheckedChange={() => toggle(o.id)}
+                      className="mt-1"
                     />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <p className="font-semibold">{tipoInfo.label}</p>
-                      {ehCritica(o.acao_tomada) && !o.resolvida && (
-                        <Badge variant="destructive" className="gap-1">
-                          <AlertTriangle className="w-3 h-3" />
-                          Crítico
-                        </Badge>
+                    <div
+                      className={cn(
+                        "p-2 rounded-lg",
+                        o.resolvida ? "bg-success/10" : "bg-warning/10",
                       )}
-                      <Badge
-                        variant={o.resolvida ? "default" : "secondary"}
-                        className={
-                          o.resolvida ? "bg-success/20 text-success" : ""
-                        }
-                      >
-                        {o.resolvida ? "Resolvida" : "Pendente"}
-                      </Badge>
-                      {!o.resolvida && sac?.vencida && (
-                        <Badge
-                          variant="outline"
-                          className="gap-1 border-destructive/40 text-destructive"
-                          title="O prazo de resposta da transportadora venceu."
-                        >
-                          <Timer className="w-3 h-3" />
-                          SAC vencido
-                        </Badge>
-                      )}
-                      {o.resolvida &&
-                        (o.acao_tomada ?? "").startsWith(MARCA_FECHAMENTO) && (
-                          <Badge
-                            variant="outline"
-                            className="gap-1"
-                            title="O frete voltou a andar e a ocorrência fechou sozinha."
-                          >
-                            <CheckCircle2 className="w-3 h-3" />
-                            Fechada sozinha
+                    >
+                      <TipoIcon
+                        className={cn(
+                          "w-5 h-5",
+                          o.resolvida ? "text-success" : "text-warning",
+                        )}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="font-semibold">{tipoInfo.label}</p>
+                        {ehCritica(o.acao_tomada) && !o.resolvida && (
+                          <Badge variant="destructive" className="gap-1">
+                            <AlertTriangle className="w-3 h-3" />
+                            Crítico
                           </Badge>
                         )}
-                      {o.fotos_urls && o.fotos_urls.length > 0 && (
-                        <Badge variant="outline" className="gap-1">
-                          <Camera className="w-3 h-3" />
-                          {o.fotos_urls.length}
+                        <Badge
+                          variant={o.resolvida ? "default" : "secondary"}
+                          className={
+                            o.resolvida ? "bg-success/20 text-success" : ""
+                          }
+                        >
+                          {o.resolvida ? "Resolvida" : "Pendente"}
                         </Badge>
+                        {!o.resolvida && sac?.vencida && (
+                          <Badge
+                            variant="outline"
+                            className="gap-1 border-destructive/40 text-destructive"
+                            title="O prazo de resposta da transportadora venceu."
+                          >
+                            <Timer className="w-3 h-3" />
+                            SAC vencido
+                          </Badge>
+                        )}
+                        {o.resolvida &&
+                          (o.acao_tomada ?? "").startsWith(MARCA_FECHAMENTO) && (
+                            <Badge
+                              variant="outline"
+                              className="gap-1"
+                              title="O frete voltou a andar e a ocorrência fechou sozinha."
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              Fechada sozinha
+                            </Badge>
+                          )}
+                        {o.fotos_urls && o.fotos_urls.length > 0 && (
+                          <Badge variant="outline" className="gap-1">
+                            <Camera className="w-3 h-3" />
+                            {o.fotos_urls.length}
+                          </Badge>
+                        )}
+                      </div>
+                      {o.descricao && (
+                        <p className="text-sm text-muted-foreground line-clamp-2">
+                          {o.descricao}
+                        </p>
                       )}
-                    </div>
-                    {o.descricao && (
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {o.descricao}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                      <span>
-                        {format(new Date(o.created_at), "dd/MM/yy HH:mm", {
-                          locale: ptBR,
-                        })}
-                      </span>
-                      {o.coleta && (
-                        <span className="flex items-center gap-1">
-                          <Package className="w-3 h-3" />
-                          {o.coleta.numero_coleta}
+                      <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                        <span>
+                          {format(new Date(o.created_at), "dd/MM/yy HH:mm", {
+                            locale: ptBR,
+                          })}
                         </span>
-                      )}
-                      {o.entrega && (
-                        <span className="flex items-center gap-1">
-                          <Send className="w-3 h-3" />
-                          {o.entrega.numero_entrega}
-                        </span>
-                      )}
+                        {o.coleta && (
+                          <span className="flex items-center gap-1">
+                            <Package className="w-3 h-3" />
+                            {o.coleta.numero_coleta}
+                          </span>
+                        )}
+                        {o.entrega && (
+                          <span className="flex items-center gap-1">
+                            <Send className="w-3 h-3" />
+                            {o.entrega.numero_entrega}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  {!o.resolvida && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1 shrink-0"
-                      title={passo.motivo}
-                      onClick={() => executarProximoPasso(o)}
-                    >
-                      {passo.rotulo}
-                      <ArrowRight className="w-3 h-3" />
-                    </Button>
-                  )}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon">
-                        <MoreVertical className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setSel(o);
-                          navigate(`/ocorrencias/${o.id}`);
-                        }}
+                    {!o.resolvida && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 shrink-0"
+                        title={passo.motivo}
+                        onClick={() => executarProximoPasso(o)}
                       >
-                        <Eye className="w-4 h-4 mr-2" />
-                        Ver
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => openEdit(o)}>
-                        <Edit className="w-4 h-4 mr-2" />
-                        Editar
-                      </DropdownMenuItem>
-                      {!o.resolvida && (
-                        <>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            onClick={() => resolveMut.mutate(o.id)}
-                          >
-                            <CheckCircle2 className="w-4 h-4 mr-2" />
-                            Resolver
-                          </DropdownMenuItem>
-                        </>
-                      )}
-                      {isAdmin && (
-                        <>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            onClick={() =>
-                              confirm({
-                                type: "danger",
-                                title: "Excluir ocorrência?",
-                                description:
-                                  "Isto apaga a ocorrência, sem volta. Use só para registro feito por engano.",
-                                verb: "Excluir",
-                                onConfirm: async () => {
-                                  await excluirMut
-                                    .mutateAsync(o.id)
-                                    .catch(() => undefined);
-                                },
-                              })
-                            }
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Excluir
-                          </DropdownMenuItem>
-                        </>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                        {passo.rotulo}
+                        <ArrowRight className="w-3 h-3" />
+                      </Button>
+                    )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Ações da ocorrência"
+                        >
+                          <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setSel(o);
+                            navigate(`/ocorrencias/${o.id}`);
+                          }}
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          Ver
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(o)}>
+                          <Edit className="w-4 h-4 mr-2" />
+                          Editar
+                        </DropdownMenuItem>
+                        {!o.resolvida && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => resolveMut.mutate(o.id)}
+                            >
+                              <CheckCircle2 className="w-4 h-4 mr-2" />
+                              Resolver
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {isAdmin && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onClick={() =>
+                                confirm({
+                                  type: "danger",
+                                  title: "Excluir ocorrência?",
+                                  description:
+                                    "Isto apaga a ocorrência, sem volta. Use só para registro feito por engano.",
+                                  verb: "Excluir",
+                                  onConfirm: async () => {
+                                    await excluirMut
+                                      .mutateAsync(o.id)
+                                      .catch(() => undefined);
+                                  },
+                                })
+                              }
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Excluir
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
               </div>
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       {!isLoading && sortedData.length === 0 && (
@@ -914,20 +987,25 @@ export default function Ocorrencias() {
         onOpenChange={(v) => (v ? dlgNovo.open() : dlgNovo.close())}
       >
         <DialogContent
+          id="form-nova-ocorrencia"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardNovo}
         >
           <DialogHeader>
             <DialogTitle>Nova Ocorrência</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de registrar"
+          />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Tipo *</Label>
+              <Label htmlFor="ocorrencias-tipo">Tipo *</Label>
               <Select
                 value={form.tipo_ocorrencia}
                 onValueChange={(v) => setForm({ ...form, tipo_ocorrencia: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="ocorrencias-tipo">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -940,8 +1018,8 @@ export default function Ocorrencias() {
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Descrição</Label>
-              <Textarea
+              <Label htmlFor="ocorrencias-descricao">Descrição</Label>
+              <Textarea id="ocorrencias-descricao"
                 value={form.descricao}
                 onChange={(e) =>
                   setForm({ ...form, descricao: e.target.value })
@@ -950,8 +1028,8 @@ export default function Ocorrencias() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Ação Tomada</Label>
-              <Textarea
+              <Label htmlFor="ocorrencias-acao-tomada">Ação Tomada</Label>
+              <Textarea id="ocorrencias-acao-tomada"
                 value={form.acao_tomada}
                 onChange={(e) =>
                   setForm({ ...form, acao_tomada: e.target.value })
@@ -961,12 +1039,12 @@ export default function Ocorrencias() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label>Coleta</Label>
+                <Label htmlFor="ocorrencias-coleta">Coleta</Label>
                 <Select
                   value={form.coleta_id}
                   onValueChange={(v) => setForm({ ...form, coleta_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="ocorrencias-coleta">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -979,12 +1057,12 @@ export default function Ocorrencias() {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Entrega</Label>
+                <Label htmlFor="ocorrencias-entrega">Entrega</Label>
                 <Select
                   value={form.entrega_id}
                   onValueChange={(v) => setForm({ ...form, entrega_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="ocorrencias-entrega">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -997,8 +1075,8 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label>Fotos</Label>
+            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-1">
+              <span id="ocorrencias-fotos-1" className="text-sm font-medium leading-none">Fotos</span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}
@@ -1013,10 +1091,8 @@ export default function Ocorrencias() {
               Cancelar
             </Button>
             <Button
-              onClick={() =>
-                createMut.mutate({ ...form, fotos_urls: uploadedPhotos })
-              }
-              disabled={!form.tipo_ocorrencia || createMut.isPending}
+              onClick={salvarNovaOcorrencia}
+              disabled={createMut.isPending}
             >
               {createMut.isPending && (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -1032,20 +1108,25 @@ export default function Ocorrencias() {
         onOpenChange={(v) => (v ? dlgEditar.open() : dlgEditar.close())}
       >
         <DialogContent
+          id="form-editar-ocorrencia"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardEditar}
         >
           <DialogHeader>
             <DialogTitle>Editar Ocorrência</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Tipo *</Label>
+              <Label htmlFor="ocorrencias-tipo-2">Tipo *</Label>
               <Select
                 value={form.tipo_ocorrencia}
                 onValueChange={(v) => setForm({ ...form, tipo_ocorrencia: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="ocorrencias-tipo-2">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1058,8 +1139,8 @@ export default function Ocorrencias() {
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Descrição</Label>
-              <Textarea
+              <Label htmlFor="ocorrencias-descricao-2">Descrição</Label>
+              <Textarea id="ocorrencias-descricao-2"
                 value={form.descricao}
                 onChange={(e) =>
                   setForm({ ...form, descricao: e.target.value })
@@ -1068,8 +1149,8 @@ export default function Ocorrencias() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Ação Tomada</Label>
-              <Textarea
+              <Label htmlFor="ocorrencias-acao-tomada-2">Ação Tomada</Label>
+              <Textarea id="ocorrencias-acao-tomada-2"
                 value={form.acao_tomada}
                 onChange={(e) =>
                   setForm({ ...form, acao_tomada: e.target.value })
@@ -1079,12 +1160,12 @@ export default function Ocorrencias() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label>Coleta</Label>
+                <Label htmlFor="ocorrencias-coleta-2">Coleta</Label>
                 <Select
                   value={form.coleta_id}
                   onValueChange={(v) => setForm({ ...form, coleta_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="ocorrencias-coleta-2">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1097,12 +1178,12 @@ export default function Ocorrencias() {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Entrega</Label>
+                <Label htmlFor="ocorrencias-entrega-2">Entrega</Label>
                 <Select
                   value={form.entrega_id}
                   onValueChange={(v) => setForm({ ...form, entrega_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="ocorrencias-entrega-2">
                     <SelectValue placeholder="Opcional" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1115,8 +1196,8 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label>Fotos</Label>
+            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-2">
+              <span id="ocorrencias-fotos-2" className="text-sm font-medium leading-none">Fotos</span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}
@@ -1131,18 +1212,8 @@ export default function Ocorrencias() {
               Cancelar
             </Button>
             <Button
-              onClick={() =>
-                sel &&
-                updateMut.mutate({
-                  id: sel.id,
-                  d: {
-                    ...form,
-                    fotos_urls: uploadedPhotos,
-                    resolvida: sel.resolvida ?? false,
-                  },
-                })
-              }
-              disabled={!form.tipo_ocorrencia || updateMut.isPending}
+              onClick={salvarEdicaoOcorrencia}
+              disabled={updateMut.isPending}
             >
               {updateMut.isPending && (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -1219,7 +1290,16 @@ export default function Ocorrencias() {
                     </div>
                   )}
                   {!sel.resolvida && <ProximoPasso ocorrencia={sel} />}
-                  {sel.entrega && <AcoesDeContato ocorrencia={sel} />}
+                  {sel.entrega && (
+                    <AcoesDeContato
+                      ocorrencia={sel}
+                      whatsappTransportadora={
+                        sel.entrega.transportadoras?.whatsapp_operacional ??
+                        null
+                      }
+                      transportadoraId={sel.entrega.transportadora_id ?? null}
+                    />
+                  )}
                   <div className="flex gap-4">
                     {sel.coleta && (
                       <Badge variant="outline" className="gap-1">
@@ -1245,10 +1325,18 @@ export default function Ocorrencias() {
                             key={i}
                             src={url}
                             alt={`Foto ${i + 1}`}
+                            loading="lazy"
+                            width={96}
+                            height={96}
                             className="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-80"
+                            {...ACIONAVEL}
+                            aria-label={`Abrir foto ${i + 1} da ocorrência`}
                             onClick={() =>
                               window.open(url, "_blank", "noopener,noreferrer")
                             }
+                            onKeyDown={onKeyDownAcionavel(() =>
+                              window.open(url, "_blank", "noopener,noreferrer"),
+                            )}
                           />
                         ))}
                       </div>

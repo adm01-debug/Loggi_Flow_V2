@@ -176,6 +176,7 @@ describe("FreightTableManager - cobertura de fluxos", () => {
       peso_max_kg: 60,
       preco_por_kg: 4.2,
       prazo_dias: 9,
+      taxa_fixa: 0,
     });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -217,7 +218,7 @@ describe("FreightTableManager - cobertura de fluxos", () => {
     const filtro = selectComOpcao(document.body, "RJ");
     fireEvent.change(filtro, { target: { value: "RJ" } });
     expect(screen.getAllByText(/\/kg$/)).toHaveLength(1);
-    expect(screen.getByText("R$ 9.90/kg")).toBeInTheDocument();
+    expect(screen.getByText("R$ 9,90/kg")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /resetar filtros/i }));
     expect(screen.getAllByText(/\/kg$/)).toHaveLength(2);
@@ -243,14 +244,14 @@ describe("FreightTableManager - cobertura de fluxos", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Última página" }));
     expect(screen.getAllByText(/\/kg$/)).toHaveLength(5);
-    expect(screen.getByText("R$ 25.00/kg")).toBeInTheDocument();
+    expect(screen.getByText("R$ 25,00/kg")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Página anterior" }));
     expect(screen.getAllByText(/\/kg$/)).toHaveLength(10);
-    expect(screen.getByText("R$ 11.00/kg")).toBeInTheDocument();
+    expect(screen.getByText("R$ 11,00/kg")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Primeira página" }));
-    expect(screen.getByText("R$ 1.00/kg")).toBeInTheDocument();
+    expect(screen.getByText("R$ 1,00/kg")).toBeInTheDocument();
   });
 
   it("seleção: marcar mostra a barra, Selecionar todos marca tudo e limpar desmarca", () => {

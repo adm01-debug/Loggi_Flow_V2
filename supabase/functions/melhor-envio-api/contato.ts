@@ -15,5 +15,5 @@ export function montarUserAgent(email: string | null | undefined): string {
   const contato = isSecretConfigured(email)
     ? String(email).trim()
     : CONTATO_PADRAO;
-  return `LogiFlow (${contato})`;
+  return `Loggi Flow (${contato})`;
 }

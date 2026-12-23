@@ -1,14 +1,16 @@
-import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { buildEventKey, claimIdempotencyKey } from "../_shared/idempotency.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { fail, type ContextoDeResposta } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { REQUEST_ID_HEADER } from "../_shared/requestId.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
 
 const NORMALIZE_TIMEOUT_MS = 5_000;
@@ -142,19 +144,25 @@ function respostaGatewayInativo(headers: Record<string, string>): Response {
   });
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
+
+  const ctx: ContextoDeResposta = {
+    version: "v1",
+    requestId: req.headers.get(REQUEST_ID_HEADER),
+  };
 
   try {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
-    const rl = await checkRateLimit(req, "nexus-webhook-receiver", {
+    const rl = await checkRateLimitSafe(req, "nexus-webhook-receiver", {
       maxRequests: 200,
       windowMs: 60_000,
     });
@@ -258,10 +266,15 @@ serve(async (req) => {
       const remoteJid = body.data?.key?.remoteJid; // e.g. "5511999999999@s.whatsapp.net"
       const text = message?.conversation || message?.extendedTextMessage?.text;
 
+      // Etapa 044: falha de negocio sai no envelope de erro do contrato, com o
+      // status do codigo, nunca 200 com `success:false`. A chave de idempotencia e
+      // devolvida para que um reenvio corrigido do mesmo evento seja aceito.
       if (!text || !remoteJid) {
-        return new Response(
-          JSON.stringify({ success: false, error: "No text or remoteJid" }),
-          { headers },
+        await liberarChaveIdempotencia(supabaseClient, idem.key);
+        return fail(
+          new ContractFailure("VALIDATION_FAILED", "No text or remoteJid"),
+          req,
+          ctx,
         );
       }
 
@@ -269,12 +282,17 @@ serve(async (req) => {
 
       // E.164 validation (014) — digits only, no PostgREST interpolation
       if (!/^\+?\d{6,15}$/.test(phone)) {
-        return new Response(
-          JSON.stringify({ success: false, error: "Invalid phone" }),
-          {
-            status: 400,
-            headers: { ...headers, "Content-Type": "application/json" },
-          },
+        await liberarChaveIdempotencia(supabaseClient, idem.key);
+        return fail(
+          new ContractFailure("VALIDATION_FAILED", "Invalid phone", [
+            {
+              path: "remoteJid",
+              code: "INVALID_FORMAT",
+              message: "telefone fora de E.164",
+            },
+          ]),
+          req,
+          ctx,
         );
       }
 
@@ -296,9 +314,11 @@ serve(async (req) => {
 
       if (!carrier) {
         log.info("No carrier found for phone:", { phone: redact(phone) });
-        return new Response(
-          JSON.stringify({ success: false, error: "Carrier not found" }),
-          { headers },
+        await liberarChaveIdempotencia(supabaseClient, idem.key);
+        return fail(
+          new ContractFailure("NOT_FOUND", "Carrier not found"),
+          req,
+          ctx,
         );
       }
 
@@ -331,9 +351,11 @@ serve(async (req) => {
 
       if (!cotacao) {
         log.info("No pending quote for carrier:", carrier.nome_fantasia);
-        return new Response(
-          JSON.stringify({ success: false, error: "No pending quote" }),
-          { headers },
+        await liberarChaveIdempotencia(supabaseClient, idem.key);
+        return fail(
+          new ContractFailure("CONFLICT", "No pending quote"),
+          req,
+          ctx,
         );
       }
 
@@ -425,4 +447,6 @@ serve(async (req) => {
     });
     return internalErrorResponse(error, headers, "nexus-webhook-receiver");
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

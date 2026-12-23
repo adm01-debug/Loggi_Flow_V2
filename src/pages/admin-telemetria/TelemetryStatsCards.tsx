@@ -28,7 +28,7 @@ export function TelemetryStatsCards({
           </div>
           <Badge
             variant="outline"
-            className="text-[10px] font-black uppercase tracking-widest text-rose-500 border-rose-500/20 italic"
+            className="text-xs font-black uppercase tracking-widest text-rose-500 border-rose-500/20 italic"
           >
             Crítico
           </Badge>
@@ -36,7 +36,7 @@ export function TelemetryStatsCards({
         <p className="text-4xl font-black tracking-tighter italic text-white">
           {verySlow}
         </p>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-rose-500/80">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-rose-500/80">
           Muito Lentas (&gt;8s)
         </p>
       </div>
@@ -48,7 +48,7 @@ export function TelemetryStatsCards({
           </div>
           <Badge
             variant="outline"
-            className="text-[10px] font-black uppercase tracking-widest text-amber-500 border-amber-500/20 italic"
+            className="text-xs font-black uppercase tracking-widest text-amber-500 border-amber-500/20 italic"
           >
             Atenção
           </Badge>
@@ -56,7 +56,7 @@ export function TelemetryStatsCards({
         <p className="text-4xl font-black tracking-tighter italic text-white">
           {slow}
         </p>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500/80">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-amber-500/80">
           Lentas (&gt;3s)
         </p>
       </div>
@@ -68,7 +68,7 @@ export function TelemetryStatsCards({
           </div>
           <Badge
             variant="outline"
-            className="text-[10px] font-black uppercase tracking-widest text-rose-500 border-rose-500/20 italic"
+            className="text-xs font-black uppercase tracking-widest text-rose-500 border-rose-500/20 italic"
           >
             Falhas
           </Badge>
@@ -76,7 +76,7 @@ export function TelemetryStatsCards({
         <p className="text-4xl font-black tracking-tighter italic text-white">
           {errors}
         </p>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-rose-500/80">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-rose-500/80">
           Queries com Erro
         </p>
       </div>
@@ -88,7 +88,7 @@ export function TelemetryStatsCards({
           </div>
           <Badge
             variant="outline"
-            className="text-[10px] font-black uppercase tracking-widest text-primary border-primary/20 italic"
+            className="text-xs font-black uppercase tracking-widest text-primary border-primary/20 italic"
           >
             Latência
           </Badge>
@@ -96,7 +96,7 @@ export function TelemetryStatsCards({
         <p className="text-4xl font-black tracking-tighter italic text-white">
           {formatDuration(avgDuration)}
         </p>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-primary/80">
           Média de Resposta
         </p>
       </div>

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { descreverFalha } from "@/lib/mensagensErro";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 
@@ -13,6 +14,7 @@ import {
 } from "@/hooks/logistics/melhorEnvioStore";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useMelhorEnvio() {
   const queryClient = useQueryClient();
@@ -127,11 +129,12 @@ export function useMelhorEnvio() {
     queryFn: () => api("listarCarrinho"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 30 * 1000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 
   const exibirItemCarrinho = useMutation({
     mutationFn: (id: string) => api("exibirItemCarrinho", { id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Consultar o item do carrinho")),
   });
 
   const removerItemCarrinho = useMutation({
@@ -171,16 +174,19 @@ export function useMelhorEnvio() {
 
   const imprimirEtiquetasArquivo = useMutation({
     mutationFn: (id: string) => api("imprimirEtiquetasArquivo", { id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Buscar o arquivo da etiqueta")),
   });
 
   const preVisualizarEtiquetas = useMutation({
     mutationFn: (orders: string[]) => api("preVisualizarEtiquetas", { orders }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Gerar a pré-visualização da etiqueta")),
   });
 
   // === PESQUISA E CANCELAMENTO ===
   const pesquisarEtiqueta = useMutation({
     mutationFn: (params: { status?: string; q?: string; page?: string }) =>
       api("pesquisarEtiqueta", params),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Pesquisar a etiqueta")),
   });
 
   const listarEtiquetas = useQuery({
@@ -188,15 +194,17 @@ export function useMelhorEnvio() {
     queryFn: () => api("listarEtiquetas", { per_page: "50" }),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 60 * 1000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 
   const infoEtiqueta = useMutation({
     mutationFn: (id: string) => api("infoEtiqueta", { id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Consultar a etiqueta")),
   });
 
   const verificarCancelamento = useMutation({
     mutationFn: (orders: string[]) => api("verificarCancelamento", { orders }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Verificar o cancelamento")),
   });
 
   const cancelarEtiquetas = useMutation({
@@ -226,6 +234,7 @@ export function useMelhorEnvio() {
 
   const infoTransportadora = useMutation({
     mutationFn: (id: string) => api("infoTransportadora", { id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Consultar a transportadora")),
   });
 
   const listarServicos = useQuery({
@@ -238,15 +247,18 @@ export function useMelhorEnvio() {
 
   const infoServico = useMutation({
     mutationFn: (id: string) => api("infoServico", { id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Consultar o serviço")),
   });
 
   const listarAgencias = useMutation({
     mutationFn: (params: { company?: string; state?: string; city?: string }) =>
       api("listarAgencias", params),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Listar as agências")),
   });
 
   const infoAgencia = useMutation({
     mutationFn: (id: string) => api("infoAgencia", { id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Consultar a agência")),
   });
 
   // === USUÁRIO ===
@@ -255,7 +267,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("infoUsuario"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const enderecosUsuario = useQuery({
@@ -263,7 +275,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("enderecosUsuario"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const saldoUsuario = useQuery({
@@ -271,7 +283,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("saldoUsuario"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 60 * 1000,
+    staleTime: QUERY_STALE_TIME.LOGS,
   });
 
   const inserirSaldo = useMutation({
@@ -290,7 +302,7 @@ export function useMelhorEnvio() {
     queryFn: () => api("listarLojas"),
     enabled: enabled && meAvailable,
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIME.STATIC,
   });
 
   const cadastrarLoja = useMutation({
@@ -305,6 +317,7 @@ export function useMelhorEnvio() {
 
   const visualizarLoja = useMutation({
     mutationFn: (id: string) => api("visualizarLoja", { id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Consultar a loja")),
   });
 
   const cadastrarEnderecoLoja = useMutation({
@@ -319,6 +332,7 @@ export function useMelhorEnvio() {
   const listarEnderecosLoja = useMutation({
     mutationFn: (company_id: string) =>
       api("listarEnderecosLoja", { company_id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Listar os endereços da loja")),
   });
 
   const cadastrarTelefonesLoja = useMutation({
@@ -333,6 +347,7 @@ export function useMelhorEnvio() {
   const listarTelefonesLoja = useMutation({
     mutationFn: (company_id: string) =>
       api("listarTelefonesLoja", { company_id }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "Listar os telefones da loja")),
   });
 
   return {

@@ -1,0 +1,804 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "resumo": {
+  "urls": 1,
+  "rotas_http_backend": 0,
+  "vistas_por_id": 0,
+  "itens_menu": 80,
+  "lazy": 14
+ },
+ "urls": [
+  {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": false,
+   "tipo": "tela",
+   "caminho": "/*",
+   "componente": "NotFound",
+   "arquivo": "src/pages/NotFound.tsx",
+   "definida_em": "src/components/common/RotasDoRegistro.tsx",
+   "hooks": [
+    "useAuth",
+    "useCallback",
+    "useContext",
+    "useEffect",
+    "useLocation",
+    "useMemo",
+    "useNavigate",
+    "useNavigationHistory",
+    "useRef",
+    "useSessaoEntreAbas",
+    "useStandaloneNavigation",
+    "useState",
+    "useTelemetriaAcoes"
+   ],
+   "hooks_locais": [
+    "useAuth",
+    "useNavigationHistory",
+    "useSessaoEntreAbas",
+    "useTelemetriaAcoes"
+   ],
+   "tabelas": [
+    "error_events",
+    "feature_flags",
+    "profiles",
+    "telemetry_logs",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "arquivos_puxados": 25
+  }
+ ],
+ "rotas_http_backend": [],
+ "vistas": [],
+ "menu": [
+  {
+   "rotulo": "ADR",
+   "destino": "/admin/adr",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Alertas de Custo",
+   "destino": "/alertas-custo",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Análises",
+   "destino": "/analises",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Atrasados",
+   "destino": "atrasado",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Auditoria",
+   "destino": "/auditoria",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Automação de Regras",
+   "destino": "/automacao-regras",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Banco Externo",
+   "destino": "/admin/banco-externo",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Barramento de Eventos",
+   "destino": "/admin/barramento-eventos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Buscar",
+   "destino": "__busca__",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/MobileBottomNav.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Calendário",
+   "destino": "/calendario",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Central de rastreamento",
+   "destino": "/central-rastreamento",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/pages/Ocorrencias.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Central de Rastreamento",
+   "destino": "/central-rastreamento",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Clientes",
+   "destino": "/clientes",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Coletas",
+   "destino": "/coletas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Com exceção",
+   "destino": "excecao",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Conciliação",
+   "destino": "/conciliacao",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Conciliação Automática",
+   "destino": "/conciliacao-automatica",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Configuração de Frete",
+   "destino": "/config-frete",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Conquistas",
+   "destino": "/conquistas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Cotação e Despacho",
+   "destino": "/despachos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Cotação Frete",
+   "destino": "/cotacao-frete",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Cotação Multicanal",
+   "destino": "/cotacao-multicanal",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Custos Logísticos",
+   "destino": "/custos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Dashboard",
+   "destino": "/",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Dashboard de Cotações",
+   "destino": "/dashboard-cotacoes",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Dashboard Executivo",
+   "destino": "/dashboard-executivo",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Dashboard SLA",
+   "destino": "/sla-dashboard",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Documentação da API",
+   "destino": "/documentacao-api",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Dossiê de Renegociação",
+   "destino": "/dossie-renegociacao",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Entregues",
+   "destino": "entregue",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Envios",
+   "destino": "/envios",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Exportação de Dados",
+   "destino": "/exportacao",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Faturas das Transportadoras",
+   "destino": "/faturas-transportadora",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Fornecedores",
+   "destino": "/fornecedores",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Fretes Internos",
+   "destino": "/fretes-internos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Gestão de BOX",
+   "destino": "/gestao-box",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Importação em Massa",
+   "destino": "/importacao-massa",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Importar em massa",
+   "destino": "/importacao-massa",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/pages/Envios.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Início",
+   "destino": "/",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/MobileBottomNav.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Integrações de Transportadoras",
+   "destino": "/integracoes-transportadoras",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Inteligência de Frete",
+   "destino": "/inteligencia-frete",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Ir para coletas",
+   "destino": "/coletas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/pages/FretesInternos.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Kanban de Entregas",
+   "destino": "/kanban-entregas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Limite de Requisições",
+   "destino": "/limite-requisicoes",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Lixeira",
+   "destino": "/lixeira",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Logística Reversa",
+   "destino": "/logistica-reversa",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Loja de Recompensas",
+   "destino": "/loja",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Mapa de Rotas",
+   "destino": "/mapa-rotas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Mapa do Site",
+   "destino": "/mapa",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Marcar Entregue",
+   "destino": "entregue",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/pages/FretesInternos.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Matriz de Capacidades",
+   "destino": "/matriz-capacidades",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Melhor Envio",
+   "destino": "/melhor-envio",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Notificações",
+   "destino": "/notificacoes",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Ocorrências",
+   "destino": "/ocorrencias",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Organizações",
+   "destino": "/admin/organizacoes",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Painel OTIF",
+   "destino": "/painel-otif",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Painel SLA",
+   "destino": "/painel-sla",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Parados",
+   "destino": "parado",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Parâmetros de Negócio",
+   "destino": "/admin/parametros-negocio",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Pendências",
+   "destino": "/pendencias",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Portão de Qualidade",
+   "destino": "/admin/portao-qualidade",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Ranking",
+   "destino": "/ranking",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Rastreamento de Motorista",
+   "destino": "/rastreamento-motorista",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Relatório PDF",
+   "destino": "/relatorio-pdf",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Relatórios",
+   "destino": "/relatorios",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Reset de Senha",
+   "destino": "/aprovacao-reset-senha",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Resolver",
+   "destino": "resolve",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/pages/Ocorrencias.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Rodonaves RTE",
+   "destino": "/gestao-rodonaves",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Rotas",
+   "destino": "/rotas-transportadoras",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Rotas por transportadora",
+   "destino": "/rotas-transportadoras",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/pages/Transportadoras.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Saúde do Banco",
+   "destino": "/admin/saude-banco",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Segurança",
+   "destino": "/seguranca",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Só com anomalia",
+   "destino": "risco",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Telemetria",
+   "destino": "/admin/telemetria",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Todos",
+   "destino": "todos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Transportadoras",
+   "destino": "/transportadoras",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Usuários",
+   "destino": "/gerenciamento-usuarios",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Webhooks",
+   "destino": "/webhooks",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/menuSections.ts",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Atalhos",
+   "destino": "__atalhos__",
+   "grupo": "Sistema",
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/MobileBottomNav.tsx",
+   "resolve_para": null
+  },
+  {
+   "rotulo": "Configurações",
+   "destino": "/configuracoes",
+   "grupo": "Sistema",
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/MobileBottomNav.tsx",
+   "resolve_para": null
+  }
+ ],
+ "lazy": {
+  "AIAssistant": "src/components/ai/AIAssistant.tsx",
+  "BrowserNotificationPrompt": "src/components/notifications/BrowserNotificationPrompt.tsx",
+  "GlobalSearch": "src/components/search/GlobalSearch.tsx",
+  "InstallPrompt": "src/components/pwa/InstallPrompt.tsx",
+  "KeyboardShortcutsHelp": "src/components/common/KeyboardShortcutsHelp.tsx",
+  "LazyProviders": "src/components/LazyProviders.tsx",
+  "NotificationCenter": "src/components/notifications/NotificationCenter.tsx",
+  "OnboardingChecklist": "src/components/onboarding/OnboardingChecklist.tsx",
+  "OnboardingProgress": "src/components/onboarding/OnboardingProgress.tsx",
+  "OnboardingWizard": "src/components/onboarding/OnboardingWizard.tsx",
+  "PreferencePanel": "src/features/preferences/components/PreferencePanel.tsx",
+  "SLANotificationSettings": "src/components/notifications/SLANotificationSettings.tsx",
+  "UpdatePrompt": "src/components/pwa/UpdatePrompt.tsx",
+  "UserNotificationCenter": "src/components/notifications/UserNotificationCenter.tsx"
+ }
+}

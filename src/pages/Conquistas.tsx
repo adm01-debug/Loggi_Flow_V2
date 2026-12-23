@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useMemo } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Zap,
   Trophy,
@@ -164,7 +164,7 @@ function OnboardingAchievementCard({
   const rarity = achievement.rarity as keyof typeof rarityColors;
 
   return (
-    <motion.div
+    <m.div
       className={cn(
         "relative overflow-hidden rounded-xl border transition-all duration-300",
         isUnlocked
@@ -219,7 +219,7 @@ function OnboardingAchievementCard({
       {isUnlocked && (
         <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-bl from-success/20 to-transparent" />
       )}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -386,7 +386,7 @@ export default function Conquistas() {
                 / {stats.total}
               </span>
             </p>
-            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+            <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
               Medalhas Atuais
             </p>
           </div>
@@ -397,7 +397,7 @@ export default function Conquistas() {
           </div>
           <div>
             <p className="text-2xl font-black">{stats.totalXp}</p>
-            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+            <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
               XP Acumulado
             </p>
           </div>
@@ -408,7 +408,7 @@ export default function Conquistas() {
           </div>
           <div>
             <p className="text-2xl font-black">Nível {userLevel?.level || 1}</p>
-            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+            <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
               Ranking Atual
             </p>
           </div>
@@ -435,7 +435,7 @@ export default function Conquistas() {
                 <p className="text-3xl font-black text-primary">
                   {Math.round(onboardingStats.progress)}%
                 </p>
-                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
                   Concluído
                 </p>
               </div>
@@ -471,7 +471,7 @@ export default function Conquistas() {
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-sm truncate">{a.name}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {a.description}
                       </p>
                     </div>
@@ -535,7 +535,7 @@ export default function Conquistas() {
           {pagination.paginatedData.map((a, i) => {
             const Icon = a.icon;
             return (
-              <motion.div
+              <m.div
                 key={a.id}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -585,16 +585,16 @@ export default function Conquistas() {
                   <div className="flex items-center gap-2">
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-bold uppercase border-muted-foreground/20"
+                      className="text-xs font-bold uppercase border-muted-foreground/20"
                     >
                       {a.rarity}
                     </Badge>
-                    <Badge className="bg-xp/10 text-xp text-[10px] font-bold hover:bg-xp/20">
+                    <Badge className="bg-xp/10 text-xp text-xs font-bold hover:bg-xp/20">
                       +{a.xpReward} XP
                     </Badge>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>

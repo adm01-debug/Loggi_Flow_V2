@@ -40,5 +40,35 @@ via PostgREST como `authenticated` (tem `auth.uid()`) só passa se for o própri
 automação server-side. Único call site confirmado (`useGamification.ts:210`) já sempre manda o
 próprio `userId` da sessão — a UI não é afetada.
 
-**Status**: PARCIAL — grant OK (ficha original), checagem de dono só na migration (precisa ser
-aplicada em produção pelo dono).
+**Status**: RESOLVIDO (2026-12-17) — grant OK (ficha original) e checagem de dono **no ar**.
+
+## Conferência em produção (2026-12-17)
+
+```sql
+select version from supabase_migrations.schema_migrations where version like '20261209%';
+-- 20261209233000_add_user_xp_exige_dono
+
+select pg_get_functiondef('public.add_user_xp(uuid,integer,integer)'::regprocedure);
+-- corpo vivo traz: if coalesce(auth.role(),'') <> 'service_role'
+--   and coalesce(auth.uid(),'00000000-...'::uuid) <> p_user_id then raise exception ... errcode 42501
+```
+
+A versão que está no banco é mais estrita que a migration (`coalesce(auth.role(),'') <> 'service_role'`
+em vez de `auth.uid() is not null`), então nenhuma aplicação posterior desfez a checagem. Medido também:
+uma única assinatura (`variantes = 1` em `pg_proc`), `proconfig = search_path=""` e
+`has_function_privilege('authenticated', 'public.add_user_xp(uuid,integer,integer)', 'EXECUTE') = true`.
+Único call site (`useGamification.ts`) sempre passa o próprio `userId`.
+
+## Problemas achados no banco ao vivo em 2026-12-17 (não corrigidos de propósito)
+
+- **`search_path = ''`** nesta função. Hoje funciona porque o corpo só usa builtins e nomes
+  `public.`-qualificados — mas `calculate_level` é chamado sem qualificar e a função viva repete a fórmula
+  inline, então qualquer evolução do corpo quebra silenciosamente. O conserto (`search_path = 'public'`)
+  é `alter function` e não muda comportamento; ficou de fora desta rodada para não misturar escopo.
+  As seis funções **ainda** com `search_path` mutável foram fechadas em
+  `supabase/migrations/20261217120000_search_path_explicito_funcoes_restantes.sql`.
+- **`calculate_level` é código morto**: `add_user_xp` não a chama (repetição da fórmula), e a função de
+  nível ficou sem uso. Deduplicar é DDL com efeito em regra de negócio (XP → nível) — decisão do dono.
+- **`coalesce(auth.uid(), '00000000-…')`** trata chamada sem JWT como "outro usuário" e bloqueia; é o
+  comportamento desejado, mas uma futura automação com `service_role` **sem** claim `role` cairia no erro
+  `42501` (correto, mas a mensagem fala de "outro user_id" e confunde no log).

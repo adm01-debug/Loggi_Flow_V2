@@ -1,15 +1,16 @@
-import { Copy, Mail, MessageCircle, PackageCheck } from "lucide-react";
+import { Copy, Mail, MessageCircle, PackageCheck, PhoneCall } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   EMPRESA_PADRAO,
   linkMailto,
-  linkWhatsapp,
   montarEmailSac,
   montarMensagemWhatsapp,
   montarPedidoDeComprovante,
   type DadosDeContato,
 } from "@/lib/ocorrencias/acoes";
+import { buildHelloChamadaUrl } from "@/lib/helloWeb";
+import { buildZappConversaUrl } from "@/lib/zappWeb";
 
 interface EntregasDoFrete {
   numero_entrega?: string | null;
@@ -29,6 +30,9 @@ interface AcoesDeContatoProps {
     created_at: string;
     entrega?: EntregasDoFrete | null;
   };
+  /** WhatsApp operacional da transportadora; sem ele o botao nao aparece. */
+  whatsappTransportadora?: string | null;
+  transportadoraId?: string | null;
 }
 
 /**
@@ -37,7 +41,11 @@ interface AcoesDeContatoProps {
  * escolhido no próprio cliente de e-mail/WhatsApp, porque a etapa 012 (contatos
  * em `transportadoras`) ainda não tem coluna.
  */
-export function AcoesDeContato({ ocorrencia }: AcoesDeContatoProps) {
+export function AcoesDeContato({
+  ocorrencia,
+  whatsappTransportadora,
+  transportadoraId,
+}: AcoesDeContatoProps) {
   const dados: DadosDeContato = {
     tipoOcorrencia: ocorrencia.tipo_ocorrencia,
     descricao: ocorrencia.descricao ?? null,
@@ -56,6 +64,21 @@ export function AcoesDeContato({ ocorrencia }: AcoesDeContatoProps) {
   const email = montarEmailSac(dados);
   const pedido = montarPedidoDeComprovante(dados);
   const whatsapp = montarMensagemWhatsapp(dados);
+
+  // Canal oficial: a conversa abre no Zapp Web V2, do numero da empresa, e
+  // fica com historico e em fila — o `wa.me` levava para o WhatsApp pessoal.
+  const zappWhatsappUrl = buildZappConversaUrl(whatsappTransportadora, {
+    ref: transportadoraId,
+    texto: whatsapp,
+  });
+
+  // Ligar tambem sai pelo canal da empresa: o Hello preenche o softphone da
+  // central (fila, gravacao e historico) em vez de mandar o operador discar do
+  // celular dele. Mesmo numero operacional do WhatsApp; sem numero completo no
+  // cadastro, `null` e o botao nao aparece.
+  const helloChamadaUrl = buildHelloChamadaUrl(whatsappTransportadora, {
+    ref: transportadoraId,
+  });
 
   const copiar = async (texto: string, rotulo: string) => {
     try {
@@ -86,12 +109,22 @@ export function AcoesDeContato({ ocorrencia }: AcoesDeContatoProps) {
             Pedir comprovante
           </a>
         </Button>
-        <Button size="sm" variant="outline" className="gap-1" asChild>
-          <a href={linkWhatsapp(whatsapp)} target="_blank" rel="noreferrer">
-            <MessageCircle className="w-4 h-4" />
-            WhatsApp
-          </a>
-        </Button>
+        {zappWhatsappUrl && (
+          <Button size="sm" variant="outline" className="gap-1" asChild>
+            <a href={zappWhatsappUrl} target="_blank" rel="noreferrer">
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp
+            </a>
+          </Button>
+        )}
+        {helloChamadaUrl && (
+          <Button size="sm" variant="outline" className="gap-1" asChild>
+            <a href={helloChamadaUrl} target="_blank" rel="noreferrer">
+              <PhoneCall className="w-4 h-4" />
+              Ligar
+            </a>
+          </Button>
+        )}
         <Button
           size="sm"
           variant="ghost"

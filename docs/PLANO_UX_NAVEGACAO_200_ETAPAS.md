@@ -431,7 +431,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 
 > **Fase 5 — Cotação multicanal (095-098), 2026-12-08.** `CotacaoMultiCanal.tsx`: as três cotações automáticas saíram de um bloco de promessas com `catch` vazio e viraram `consultarCanaisAutomaticos`, que roda cada canal isolado, guarda status (aguardando/andamento/ok/falha) e a mensagem de erro, e oferece **"Repetir Rodonaves/Melhor Envio/Lalamove"** sem refazer os outros (095). O Nexus Blast agora mostra item atual, quantos de N processados e botão **Cancelar envio** que interrompe antes do próximo e informa quantos saíram (096, 097). Ao terminar, aparece um cartão de **conclusão** com enviadas/falhas, atalho "ver" que rola até a cotação criada, "Repetir só as N com falha" e "Ver cotações registradas" (098); `registrarCotacaoPendente` e `handleCotarAPI` passaram a devolver o id criado e `CotacaoResultsTable` marca cada linha com `id=cotacao-<id>`.
 
-O app tem um unico componente de etapas (`StepProgress`, em `src/components/common/`), usado por `CotacaoMultiCanal`, `ImportacaoMassa`, `MFAEnroll`, `AprovacaoResetSenha` e `PickupConference`; 11 arquivos controlam etapas com `useState` solto e nenhum fluxo salva rascunho.
+O app tem um unico componente de etapas (`StepProgress`, em `src/components/common/`), usado por `CotacaoMultiCanal`, `ImportacaoMassa`, `TwoFactorSetup`/`ConfigurarMfaDialog` (o fluxo vivo do 2FA), `AprovacaoResetSenha` e `PickupConference`; 11 arquivos controlam etapas com `useState` solto e nenhum fluxo salva rascunho.
 
 | #   | Etapa | O que fazer | Pronto quando |
 | --- | ----- | ----------- | ------------- |
@@ -449,7 +449,7 @@ O app tem um unico componente de etapas (`StepProgress`, em `src/components/comm
 > as etapas ja vistas e o resumo "Etapa X de Y". `PickupConference` passou a desenhar as duas etapas
 > (`ConferenciaEtapas.tsx`, 2 testes em `PickupConference.etapas.test.tsx`): o operador ve
 > "Etapa 1 de 2 - Ler etiquetas" antes de escanear e "Etapa 2 de 2 - Volumes e peso" na entrada manual, e o
-> clique na etapa ja vista volta para a leitura. `MFAEnroll` ja usava `StepProgress`; resta
+> clique na etapa ja vista volta para a leitura. o 2FA desenha as etapas em `TwoFactorSetup` (etapa 1) e `ConfigurarMfaDialog` (etapa 2), com os textos em `src/components/security/etapasMfa.ts` — ate 2026-12-18 elas so existiam em `MFAEnroll`, que nunca foi montado em tela; resta
 > `ConciliacaoDialogs`, um dialogo unico que nao tem etapas a mostrar.
 
 | ✅ 085 | Inventário dos fluxos | Mapear os fluxos de mais de uma etapa (cotação multicanal, importação em massa, coleta, conferência de coleta, onboarding, MFA, reset de senha, conciliação) com etapas, campos e saídas | Documento com os 8 fluxos e seus passos |
@@ -767,6 +767,13 @@ mensagem.
 
 - Listas deixaram de mostrar spinner solto e passaram a mostrar esqueleto no formato do conteúdo: Transportadoras e Fornecedores (cartões), Ocorrencias e RotasTransportadoras (tabela), Despachos (colunas da malha com cartões), Coletas (cartões altos) — todas usando os esqueletos que já existiam em `src/components/ui/skeleton.tsx`.
 - Entradas de tela cheia de Transportadoras e Coletas passam a usar `PageLoader` (com texto) em vez de spinner cru.
+- **Fechamento (2026-12-17).** Faltavam ainda `Clientes` e `Coletas` no formato do conteúdo: a lista de
+  clientes mostrava `SkeletonTable` (forma de tabela) por cima de um grid de cartões, e `Coletas` mostrava
+  spinner solto tanto na entrada de tela cheia quanto na atualização da lista. `Clientes`,
+  `Fornecedores` e `Transportadoras` passaram a usar `CardGridSkeleton`; `Coletas` usa `ListItemSkeleton`
+  dentro do cartão de coleta (linha da lista) e `Ocorrencias` também — as duas listas de linha única.
+  `Coletas.estados.test.tsx` passou a exigir o esqueleto (`after\:animate-shimmer`) e a ausência do
+  `animate-spin` no estado de carregamento; `src/pages/__tests__` 15 arquivos / 59 testes verdes.
 
 ### Executado — etapa 118 (transição de tela no lugar certo)
 

@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +26,7 @@ import {
   fallbackNoticeMessage,
   isBlockedResponse,
 } from "@/lib/rodonaves/fallbackNotice";
+import { invokeEdge } from "@/lib/edgeClient";
 
 type Row = Record<string, unknown>;
 
@@ -117,9 +117,18 @@ function NewAddressForm({
   };
 
   return (
-    <div className="p-3 rounded-lg border bg-muted/20 space-y-3">
+    <div
+      className="p-3 rounded-lg border bg-muted/20 space-y-3"
+      role="group"
+      aria-labelledby="rte-clientes-novo-endereco"
+    >
       <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Novo endereço de entrega</Label>
+        <span
+          id="rte-clientes-novo-endereco"
+          className="text-sm font-medium leading-none"
+        >
+          Novo endereço de entrega
+        </span>
         <Button variant="ghost" size="sm" onClick={onCancel}>
           <X className="w-4 h-4" />
         </Button>
@@ -135,7 +144,8 @@ function NewAddressForm({
               if (!neighborhood.trim() && endereco.bairro) {
                 setNeighborhood(endereco.bairro);
               }
-              if (!cityName.trim() && endereco.cidade) setCityName(endereco.cidade);
+              if (!cityName.trim() && endereco.cidade)
+                setCityName(endereco.cidade);
               if (!stateAbbreviation.trim() && endereco.uf) {
                 setStateAbbreviation(endereco.uf.toUpperCase());
               }
@@ -143,46 +153,52 @@ function NewAddressForm({
           />
         </div>
         <div className="col-span-2">
-          <Label>Logradouro *</Label>
+          <Label htmlFor="rte-clientes-logradouro">Logradouro *</Label>
           <Input
+            id="rte-clientes-logradouro"
             value={street}
             onChange={(e) => setStreet(e.target.value)}
             placeholder="Rua, Avenida..."
           />
         </div>
         <div>
-          <Label>Número</Label>
+          <Label htmlFor="rte-clientes-numero">Número</Label>
           <Input
+            id="rte-clientes-numero"
             value={number}
             onChange={(e) => setNumber(e.target.value)}
             placeholder="S/N"
           />
         </div>
         <div>
-          <Label>Complemento</Label>
+          <Label htmlFor="rte-clientes-complemento">Complemento</Label>
           <Input
+            id="rte-clientes-complemento"
             value={complement}
             onChange={(e) => setComplement(e.target.value)}
             placeholder="Sala, andar..."
           />
         </div>
         <div>
-          <Label>Bairro</Label>
+          <Label htmlFor="rte-clientes-bairro">Bairro</Label>
           <Input
+            id="rte-clientes-bairro"
             value={neighborhood}
             onChange={(e) => setNeighborhood(e.target.value)}
           />
         </div>
         <div>
-          <Label>Cidade *</Label>
+          <Label htmlFor="rte-clientes-cidade">Cidade *</Label>
           <Input
+            id="rte-clientes-cidade"
             value={cityName}
             onChange={(e) => setCityName(e.target.value)}
           />
         </div>
         <div>
-          <Label>UF</Label>
+          <Label htmlFor="rte-clientes-uf">UF</Label>
           <Input
+            id="rte-clientes-uf"
             value={stateAbbreviation}
             onChange={(e) => setStateAbbreviation(e.target.value.toUpperCase())}
             maxLength={2}
@@ -190,8 +206,9 @@ function NewAddressForm({
           />
         </div>
         <div>
-          <Label>CEP</Label>
+          <Label htmlFor="rte-clientes-cep">CEP</Label>
           <Input
+            id="rte-clientes-cep"
             value={zipCode}
             onChange={(e) => setZipCode(e.target.value)}
             placeholder="00000-000"
@@ -225,10 +242,13 @@ export function RTECustomerManager() {
   const invoke = async (action: string, body: Record<string, unknown>) => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("rodonaves-api", {
-        body: { action, ...body },
-      });
-      if (error) throw error;
+      const data = await invokeEdge<
+        Record<string, unknown> & {
+          success?: boolean;
+          error?: unknown;
+          data?: unknown;
+        }
+      >("rodonaves-api", { action, ...body });
       if (!data?.success)
         throw new Error(str(data?.error) || "Erro na API Rodonaves");
 
@@ -389,16 +409,20 @@ export function RTECustomerManager() {
           <TabsContent value="search" className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Nome/Razão Social</Label>
+                <Label htmlFor="rte-clientes-nome-razao-social">
+                  Nome/Razão Social
+                </Label>
                 <Input
+                  id="rte-clientes-nome-razao-social"
                   value={searchKey}
                   onChange={(e) => setSearchKey(e.target.value)}
                   placeholder="Buscar por nome..."
                 />
               </div>
               <div>
-                <Label>CNPJ/CPF</Label>
+                <Label htmlFor="rte-clientes-cnpj-cpf">CNPJ/CPF</Label>
                 <Input
+                  id="rte-clientes-cnpj-cpf"
                   value={searchTaxId}
                   onChange={(e) => setSearchTaxId(e.target.value)}
                   placeholder="00.000.000/0000-00"
@@ -410,7 +434,8 @@ export function RTECustomerManager() {
                 onClick={handleSearch}
                 disabled={
                   loading ||
-                  (!searchTaxId.replace(/\D/g, "") && blocked("customer-search"))
+                  (!searchTaxId.replace(/\D/g, "") &&
+                    blocked("customer-search"))
                 }
                 title={reasonOf("customer-search")}
               >
@@ -429,8 +454,11 @@ export function RTECustomerManager() {
             </div>
             <div className="flex gap-2 items-end border-t pt-3">
               <div className="w-40">
-                <Label>ID do Cliente</Label>
+                <Label htmlFor="rte-clientes-id-do-cliente">
+                  ID do Cliente
+                </Label>
                 <Input
+                  id="rte-clientes-id-do-cliente"
                   value={searchById}
                   onChange={(e) => setSearchById(e.target.value)}
                   type="number"
@@ -482,16 +510,20 @@ export function RTECustomerManager() {
           <TabsContent value="list" className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Alterados desde *</Label>
+                <Label htmlFor="rte-clientes-alterados-desde">
+                  Alterados desde *
+                </Label>
                 <Input
+                  id="rte-clientes-alterados-desde"
                   type="date"
                   value={listDate}
                   onChange={(e) => setListDate(e.target.value)}
                 />
               </div>
               <div>
-                <Label>Página</Label>
+                <Label htmlFor="rte-clientes-pagina">Página</Label>
                 <Input
+                  id="rte-clientes-pagina"
                   type="number"
                   value={listPage}
                   onChange={(e) => setListPage(parseInt(e.target.value) || 1)}
@@ -517,8 +549,11 @@ export function RTECustomerManager() {
           <TabsContent value="addresses" className="space-y-4">
             <div className="flex gap-2 items-end">
               <div className="flex-1">
-                <Label>CNPJ/CPF do Cliente *</Label>
+                <Label htmlFor="rte-clientes-cnpj-cpf-do-cliente">
+                  CNPJ/CPF do Cliente *
+                </Label>
                 <Input
+                  id="rte-clientes-cnpj-cpf-do-cliente"
                   value={addressTaxId}
                   onChange={(e) => setAddressTaxId(e.target.value)}
                   placeholder="00.000.000/0000-00"

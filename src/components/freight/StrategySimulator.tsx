@@ -107,7 +107,7 @@ export function StrategySimulator({
                 key={s.name}
                 variant="outline"
                 size="sm"
-                className="h-7 text-[10px] px-2"
+                className="h-7 text-xs px-2"
                 onClick={() => applyScenario(s)}
               >
                 {s.name}
@@ -117,12 +117,13 @@ export function StrategySimulator({
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <Label className="text-xs">Variação Volume</Label>
-              <Badge variant="secondary" className="text-[10px]">
+              <Label id="estrategia-volume-label" className="text-xs">Variação Volume</Label>
+              <Badge variant="secondary" className="text-xs">
                 {volumeChange}%
               </Badge>
             </div>
             <Slider
+              aria-labelledby="estrategia-volume-label"
               value={[volumeChange]}
               onValueChange={(v) => setVolumeChange(v[0])}
               min={-50}
@@ -132,13 +133,14 @@ export function StrategySimulator({
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <Label className="text-xs">Ajuste de Mercado (Taxas)</Label>
-              <Badge variant="secondary" className="text-[10px]">
+              <Label id="estrategia-taxas-label" className="text-xs">Ajuste de Mercado (Taxas)</Label>
+              <Badge variant="secondary" className="text-xs">
                 {rateChange > 0 ? "+" : ""}
                 {rateChange}%
               </Badge>
             </div>
             <Slider
+              aria-labelledby="estrategia-taxas-label"
               value={[rateChange]}
               onValueChange={(v) => setRateChange(v[0])}
               min={-30}
@@ -148,15 +150,16 @@ export function StrategySimulator({
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <Label className="text-xs">Meta de Negociação</Label>
+              <Label id="estrategia-meta-label" className="text-xs">Meta de Negociação</Label>
               <Badge
                 variant="outline"
-                className="text-[10px] text-success border-success/30"
+                className="text-xs text-success border-success/30"
               >
                 -{negotiationTarget}%
               </Badge>
             </div>
             <Slider
+              aria-labelledby="estrategia-meta-label"
               value={[negotiationTarget]}
               onValueChange={(v) => setNegotiationTarget(v[0])}
               min={0}
@@ -166,21 +169,22 @@ export function StrategySimulator({
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <Label className="text-xs">Nível de Consolidação</Label>
+              <Label id="estrategia-consolidacao-label" className="text-xs">Nível de Consolidação</Label>
               <Badge
                 variant="outline"
-                className="text-[10px] text-primary border-primary/30"
+                className="text-xs text-primary border-primary/30"
               >
                 {consolidationLevel}%
               </Badge>
             </div>
             <Slider
+              aria-labelledby="estrategia-consolidacao-label"
               value={[consolidationLevel]}
               onValueChange={(v) => setConsolidationLevel(v[0])}
               min={0}
               max={100}
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Volume direcionado para Hubs de consolidação
             </p>
           </div>

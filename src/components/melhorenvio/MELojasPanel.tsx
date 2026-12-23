@@ -12,7 +12,7 @@ import { TableSkeleton } from '@/components/ui/skeletons';
 import { EmptyState } from '@/components/common/EmptyState';
 import { MEErrorState } from './MEErrorState';
 import { MECepAutoFill } from './MECepAutoFill';
-import { formatCNPJ } from '@/lib/validations';
+import { maskCNPJ } from '@/lib/formatters';
 import type { MEStore, MEAddress } from './types';
 
 interface StorePhone {
@@ -148,10 +148,10 @@ export function MELojasPanel() {
         <DialogContent>
           <DialogHeader><DialogTitle>Cadastrar Nova Loja</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <div><Label>Nome *</Label><Input value={newStore.name} onChange={(e) => setNewStore({ ...newStore, name: e.target.value })} /></div>
-            <div><Label>CNPJ / CPF</Label><Input value={newStore.document} onChange={(e) => setNewStore({ ...newStore, document: formatCNPJ(e.target.value) })} placeholder="00.000.000/0000-00" /></div>
-            <div><Label>Email</Label><Input type="email" value={newStore.email} onChange={(e) => setNewStore({ ...newStore, email: e.target.value })} /></div>
-            <div><Label>Descrição</Label><Input value={newStore.description} onChange={(e) => setNewStore({ ...newStore, description: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-nome">Nome *</Label><Input id="m-e-lojas-panel-nome" value={newStore.name} onChange={(e) => setNewStore({ ...newStore, name: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-cnpj-cpf">CNPJ / CPF</Label><Input id="m-e-lojas-panel-cnpj-cpf" value={newStore.document} onChange={(e) => setNewStore({ ...newStore, document: maskCNPJ(e.target.value) })} placeholder="00.000.000/0000-00" /></div>
+            <div><Label htmlFor="m-e-lojas-panel-email">Email</Label><Input id="m-e-lojas-panel-email" type="email" value={newStore.email} onChange={(e) => setNewStore({ ...newStore, email: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-descricao">Descrição</Label><Input id="m-e-lojas-panel-descricao" value={newStore.description} onChange={(e) => setNewStore({ ...newStore, description: e.target.value })} /></div>
           </div>
           <DialogFooter>
             <Button onClick={handleCreate} disabled={cadastrarLoja.isPending || !newStore.name}>
@@ -224,12 +224,12 @@ export function MELojasPanel() {
                 }));
               }}
             />
-            <div><Label>UF</Label><Input value={newAddress.state_abbr} onChange={(e) => setNewAddress({ ...newAddress, state_abbr: e.target.value.toUpperCase() })} maxLength={2} /></div>
-            <div className="col-span-2"><Label>Endereço</Label><Input value={newAddress.address} onChange={(e) => setNewAddress({ ...newAddress, address: e.target.value })} /></div>
-            <div><Label>Número</Label><Input value={newAddress.number} onChange={(e) => setNewAddress({ ...newAddress, number: e.target.value })} /></div>
-            <div><Label>Complemento</Label><Input value={newAddress.complement} onChange={(e) => setNewAddress({ ...newAddress, complement: e.target.value })} /></div>
-            <div><Label>Bairro</Label><Input value={newAddress.district} onChange={(e) => setNewAddress({ ...newAddress, district: e.target.value })} /></div>
-            <div><Label>Cidade</Label><Input value={newAddress.city} onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-uf">UF</Label><Input id="m-e-lojas-panel-uf" value={newAddress.state_abbr} onChange={(e) => setNewAddress({ ...newAddress, state_abbr: e.target.value.toUpperCase() })} maxLength={2} /></div>
+            <div className="col-span-2"><Label htmlFor="m-e-lojas-panel-endereco">Endereço</Label><Input id="m-e-lojas-panel-endereco" value={newAddress.address} onChange={(e) => setNewAddress({ ...newAddress, address: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-numero">Número</Label><Input id="m-e-lojas-panel-numero" value={newAddress.number} onChange={(e) => setNewAddress({ ...newAddress, number: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-complemento">Complemento</Label><Input id="m-e-lojas-panel-complemento" value={newAddress.complement} onChange={(e) => setNewAddress({ ...newAddress, complement: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-bairro">Bairro</Label><Input id="m-e-lojas-panel-bairro" value={newAddress.district} onChange={(e) => setNewAddress({ ...newAddress, district: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-cidade">Cidade</Label><Input id="m-e-lojas-panel-cidade" value={newAddress.city} onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })} /></div>
           </div>
           <DialogFooter>
             <Button onClick={handleAddAddress} disabled={cadastrarEnderecoLoja.isPending}>Salvar</Button>
@@ -241,7 +241,7 @@ export function MELojasPanel() {
         <DialogContent>
           <DialogHeader><DialogTitle>Novo Telefone</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <div><Label>Telefone</Label><Input placeholder="11999999999" value={newPhone.phone} onChange={(e) => setNewPhone({ ...newPhone, phone: e.target.value })} /></div>
+            <div><Label htmlFor="m-e-lojas-panel-telefone">Telefone</Label><Input id="m-e-lojas-panel-telefone" placeholder="11999999999" value={newPhone.phone} onChange={(e) => setNewPhone({ ...newPhone, phone: e.target.value })} /></div>
           </div>
           <DialogFooter>
             <Button onClick={handleAddPhone} disabled={cadastrarTelefonesLoja.isPending}>Salvar</Button>

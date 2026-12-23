@@ -26,7 +26,7 @@ ALTER TABLE public.app_config ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.app_config FROM PUBLIC, anon, authenticated;
 
 INSERT INTO public.app_config (chave, valor)
-VALUES ('credenciais_transportadora_chave', encode(gen_random_bytes(32), 'hex'))
+VALUES ('credenciais_transportadora_chave', encode(extensions.gen_random_bytes(32), 'hex'))
 ON CONFLICT (chave) DO NOTHING;
 
 -- ---------------------------------------------------------------------------

@@ -6,7 +6,7 @@ Ler quando for confirmar um deploy, mexer em env vars do Vercel, domínio ou dep
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Projeto Vercel             | `loggi-flow-v2-pro` (`prj_bmLuMYfMFAvodCrfUdD4LXs5iEi0`) — medido na API em 2026-12-13; o antigo `loggi-flow-v2` nao existe mais                                                                                                                                                                                                                                    |
 | Team                       | `promo-brindes-2027` (`team_MhzzrRgj5WOTw9VgJ1lmV9HD`) — o antigo `tipromos-projects` responde 404                                                                                                                                                                                                                                               |
-| URL de produção            | `https://loggi-flow-v2-pro.vercel.app` — `ssoProtection` em `all_except_custom_domains` e sem domínio próprio: a URL pede login do time, confirme deploy pela API                                                                                                                                                                                                            |
+| URL de produção            | `https://loggi.gift.app.br` — domínio próprio verificado (HTTP 200, medido em 2026-12-16); os aliases `.vercel.app` (`loggi-flow-v2-pro.vercel.app`) exigem login do time (`ssoProtection`), confirme deploy pela API                                                                                                                                                                                                            |
 | Aliases                    | `loggi-flow-v2-pro-promo-brindes-2027.vercel.app`, `loggi-flow-v2-pro-git-main-promo-brindes-2027.vercel.app`                                                                                                                                                                                                             |
 | Framework / build / output | Vite + React · `npm run build` (roda `prebuild` = `validate-csp`) · `dist/` · Node **24.x** no Vercel (a CI do GitHub usa Node 20)                                                                                                                                                      |
 | Proteção                   | `ssoProtection` ligada para tudo que não é domínio próprio — preview só abre logado no time; `passwordProtection` desligada                                                                                                                                                             |
@@ -23,7 +23,7 @@ isso:
 
 ```sh
 # último deploy de produção, com o SHA que foi publicado
-mcp__Vercel__list_deployments(projectId="prj_nlhANvvSlulm7XwtN46kKeMhEKdw", target="production", limit=1)
+mcp__Vercel__list_deployments(projectId="prj_bmLuMYfMFAvodCrfUdD4LXs5iEi0", target="production", limit=1)
 ```
 
 Verificado em 2026-11-08: `dpl_HWTLWGB7yTen4FgNKNG24KHscykv` · `state: READY` · `githubCommitRef: main` ·
@@ -31,6 +31,42 @@ Verificado em 2026-11-08: `dpl_HWTLWGB7yTen4FgNKNG24KHscykv` · `state: READY` �
 
 Rollback: `mcp__Vercel__request_rollback` para um deploy anterior marcado `isRollbackCandidate` (é ação de
 produção — avise o dono).
+
+### Produção congelada desde 2026-12-07 — cota diária de deploys estourada
+
+**Medido em 2026-12-18**: o último deploy de produção que concluiu foi em **2026-12-07T12:17:27Z**
+(commit `92af2541`). Desde **2026-12-14T18:37:55Z**, todo deploy — produção e preview — volta como
+`failure` com a descrição `Deployment was blocked`, e o commit status da Vercel diz o motivo em texto:
+
+```
+Vercel – loggi-flow-v2: failure — Deployment rate limited — retry in 24 hours.
+```
+
+Não é o build: `npm run build` na `main` de 2026-12-18 fecha com exit 0 aqui. É a **cota diária de deploys
+da conta**, consumida pelo volume de PRs dos agentes — a API do GitHub registra **73 deployments nas
+últimas 24h** e **169 em 72h** (`gh api repos/adm01-debug/Loggi_Flow_V2/deployments`).
+
+O site **continua no ar** servindo a versão de 07/12: `https://loggi.gift.app.br` responde com
+`server: Vercel` e `x-vercel-mitigated: challenge` (proteção anti-bot contra IP de datacenter, não queda).
+Consequência de negócio: **tudo que entrou na `main` depois de 07/12 está no repositório e não está em
+produção.**
+
+Mitigação já no repo: `vercel.json` aponta `ignoreCommand` para `scripts/ci/vercel-ignore.sh`, que pula o
+build de tudo que não é `VERCEL_ENV=production`. Isso corta o **build** do preview, mas a Vercel ainda
+**cria** o deploy de cada push, e é a criação que conta na cota — por isso o bloqueio continua.
+
+**Decisão do dono (custo):** subir o plano da conta Vercel, ou desligar a criação de deploy para branches
+de agente (`git.deploymentEnabled` no `vercel.json` / Settings → Git do projeto). Até uma das duas, cada
+merge na `main` sai bloqueado e produção não anda.
+
+Como conferir sem abrir a URL (a API `api.vercel.com` cai em desafio anti-bot a partir da nuvem):
+
+```sh
+id=$(gh api "repos/adm01-debug/Loggi_Flow_V2/deployments?per_page=40" \
+  --jq '[.[]|select(.environment|startswith("Production"))][0].id')
+gh api "repos/adm01-debug/Loggi_Flow_V2/deployments/$id/statuses?per_page=1" \
+  --jq '.[] | {state, description}'
+```
 
 ### Edge functions (Supabase)
 

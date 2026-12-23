@@ -9,15 +9,24 @@ const EDGE = join(
 );
 const src = readFileSync(EDGE, "utf8");
 
-function entre(inicio: string, fim: string): string {
+// `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
+// termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
+function entre(inicio: string, fim: string | RegExp): string {
   const i = src.indexOf(inicio);
   expect(i).toBeGreaterThan(-1);
-  const j = src.indexOf(fim, i);
+  let j = -1;
+  if (typeof fim === "string") {
+    j = src.indexOf(fim, i);
+  } else {
+    const re = new RegExp(fim.source, "gm");
+    re.lastIndex = i;
+    j = re.exec(src)?.index ?? -1;
+  }
   expect(j).toBeGreaterThan(i);
   return src.slice(i, j);
 }
 
-const blocoCatch = entre("  } catch (error: any) {", "\n});");
+const blocoCatch = entre("  } catch (error: any) {", /^\};?$/m);
 
 describe("nexus-webhook-receiver: erro generico na resposta ao webhook", () => {
   it("a resposta de erro nao carrega a mensagem interna", () => {
@@ -76,13 +85,50 @@ describe("nexus-webhook-receiver: erro generico na resposta ao webhook", () => {
     // Idem: o prettier reparte o objeto de opcoes em varias linhas e acrescenta a
     // virgula final. O que este contrato trava e a chamada com 200/60s antes do HMAC.
     expect(semEspaco(src)).toMatch(
-      /checkRateLimit\(req,"nexus-webhook-receiver",\{maxRequests:200,windowMs:60_000,?\}\)/,
+      /checkRateLimitSafe\(req,"nexus-webhook-receiver",\{maxRequests:200,windowMs:60_000,?\}\)/,
     );
     expect(semEspaco(src)).toContain(
       semEspaco('JSON.stringify({ error: "rate_limited" })'),
     );
-    expect(src.indexOf("checkRateLimit(req,")).toBeLessThan(
+    expect(src.indexOf("checkRateLimitSafe(req,")).toBeLessThan(
       src.indexOf("await verifyWebhookHmac("),
     );
+  });
+});
+
+describe("nexus-webhook-receiver: falhas de negocio no envelope de erro (etapa 044)", () => {
+  // Antes desta etapa as quatro saidas devolviam 200 com `success:false`, e o
+  // gateway do outro lado lia "entregue" e parava de reenviar.
+  it("nao responde nenhuma falha de negocio com success:false", () => {
+    expect(src).not.toContain("success: false");
+  });
+
+  it.each([
+    ['"No text or remoteJid"', "VALIDATION_FAILED"],
+    ['"Invalid phone"', "VALIDATION_FAILED"],
+    ['"Carrier not found"', "NOT_FOUND"],
+    ['"No pending quote"', "CONFLICT"],
+  ])("a falha %s vira ContractFailure %s pelo fail()", (mensagem, codigo) => {
+    expect(semEspaco(src)).toContain(
+      semEspaco(`new ContractFailure("${codigo}", ${mensagem}`),
+    );
+    expect(semEspaco(src)).toContain(
+      semEspaco("return fail(new ContractFailure("),
+    );
+  });
+
+  it("o catalogo de codigos conhece 404 e 409", () => {
+    const catalogo = readFileSync(
+      join(process.cwd(), "supabase/functions/_shared/contracts/errorCodes.ts"),
+      "utf8",
+    );
+    expect(catalogo).toMatch(/NOT_FOUND:\s*404/);
+    expect(catalogo).toMatch(/CONFLICT:\s*409/);
+  });
+
+  it("libera a chave de idempotencia nas 4 falhas e nos 2 caminhos do gateway (6 no total)", () => {
+    expect(
+      src.match(/liberarChaveIdempotencia\(supabaseClient, idem\.key\)/g) ?? [],
+    ).toHaveLength(6);
   });
 });

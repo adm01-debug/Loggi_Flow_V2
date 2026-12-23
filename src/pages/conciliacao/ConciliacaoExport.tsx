@@ -1,8 +1,5 @@
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import type { Conciliacao, ItemImportado } from "@/hooks";
@@ -24,11 +21,15 @@ const STATUS_LABELS: Record<string, string> = {
 const statusLabel = (s: string | null | undefined) => STATUS_LABELS[s ?? ""] ?? "Ignorado";
 
 
-export function exportToPDF(
+export async function exportToPDF(
   conciliacao: Conciliacao,
   itens: ItemImportado[],
   stats: ConciliacaoStats
 ) {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
 
@@ -100,11 +101,12 @@ export function exportToPDF(
   toast.success("PDF exportado com sucesso!");
 }
 
-export function exportToExcel(
+export async function exportToExcel(
   conciliacao: Conciliacao,
   itens: ItemImportado[],
   stats: ConciliacaoStats
 ) {
+  const XLSX = await import("xlsx");
   const summaryData = [
     ["Relatório de Conciliação"],
     [],

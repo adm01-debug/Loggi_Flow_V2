@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -34,6 +34,7 @@ type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { ExpeditionDetailsDialog } from "@/components/shipping/ExpeditionDetailsDialog";
+import { situacaoPrazo } from "@/lib/prazoDespacho";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
@@ -57,6 +58,17 @@ interface Despacho {
   link_rastreamento?: string | null;
   version: number;
   created_at: string;
+  valor_frete?: number | null;
+  peso_kg?: number | null;
+  transportadora_id?: string | null;
+  despacho_limite?: string | null;
+  despacho_limite_sugerido?: string | null;
+  despacho_limite_confirmado_em?: string | null;
+  despacho_limite_motivo?: string | null;
+  entrega_prometida_ate?: string | null;
+  prazo_iniciado_em?: string | null;
+  prioridade_prazo?: string | null;
+  dias_uteis_prometidos?: number | null;
 }
 
 const filterConfig: FilterConfig<Despacho> = {
@@ -101,6 +113,13 @@ const statusConfig: Record<
   },
 };
 
+/** Cor do selo de despacho-limite no card (verde confirmado, ambar a confirmar, vermelho vencido). */
+const CORES_PRAZO: Record<string, string> = {
+  vencido: "bg-red-500/15 text-red-400 border-red-500/30",
+  pendente: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  confirmado: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+};
+
 /**
  * Proximo destino de avanco automatico. Retorna so quando existe exatamente um
  * destino valido: em bifurcacao (ex.: saiu_entrega -> entregue|ocorrencia) quem
@@ -132,7 +151,7 @@ export default function Despachos() {
       const { data, error } = await supabase
         .from("entregas")
         .select(
-          "id, numero_entrega, status, nf_remessa, box_alocado, tags, version, link_rastreamento, endereco_entrega, created_at, cliente:clientes(razao_social, nome_fantasia), transportadora:transportadoras(nome_fantasia)",
+          "id, numero_entrega, status, nf_remessa, box_alocado, tags, version, link_rastreamento, endereco_entrega, created_at, valor_frete, peso_kg, transportadora_id, despacho_limite, despacho_limite_sugerido, despacho_limite_confirmado_em, despacho_limite_motivo, entrega_prometida_ate, prazo_iniciado_em, prioridade_prazo, dias_uteis_prometidos, cliente:clientes(razao_social, nome_fantasia), transportadora:transportadoras(nome_fantasia)",
         )
         .in("status", [
           "pronto_despacho",
@@ -164,6 +183,22 @@ export default function Despachos() {
         link_rastreamento: d.link_rastreamento as string | null,
         version: d.version as number,
         created_at: d.created_at as string,
+        valor_frete: (d.valor_frete as number | null) ?? null,
+        peso_kg: (d.peso_kg as number | null) ?? null,
+        transportadora_id: (d.transportadora_id as string | null) ?? null,
+        despacho_limite: (d.despacho_limite as string | null) ?? null,
+        despacho_limite_sugerido:
+          (d.despacho_limite_sugerido as string | null) ?? null,
+        despacho_limite_confirmado_em:
+          (d.despacho_limite_confirmado_em as string | null) ?? null,
+        despacho_limite_motivo:
+          (d.despacho_limite_motivo as string | null) ?? null,
+        entrega_prometida_ate:
+          (d.entrega_prometida_ate as string | null) ?? null,
+        prazo_iniciado_em: (d.prazo_iniciado_em as string | null) ?? null,
+        prioridade_prazo: (d.prioridade_prazo as string | null) ?? null,
+        dias_uteis_prometidos:
+          (d.dias_uteis_prometidos as number | null) ?? null,
       })) as Despacho[];
     },
   });
@@ -357,11 +392,11 @@ export default function Despachos() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Live_Nexus
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   BOX → NF → DESPACHO
                 </span>
               </div>
@@ -373,7 +408,7 @@ export default function Despachos() {
             variant="outline"
             size="lg"
             onClick={() => refetch()}
-            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all group"
+            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all group"
           >
             <RefreshCw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-700 text-primary" />
             Sincronizar
@@ -410,7 +445,7 @@ export default function Despachos() {
                     {count}
                   </span>
                 </div>
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-60">
+                <p className="text-xs font-black uppercase tracking-[0.4em] opacity-60">
                   {config.label}
                 </p>
               </div>
@@ -436,7 +471,7 @@ export default function Despachos() {
 
       <div className="flex items-center gap-3 px-6 py-4 rounded-[2rem] bg-amber-500/5 border border-amber-500/10 mx-2 backdrop-blur-sm">
         <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 animate-pulse" />
-        <p className="text-[10px] font-black uppercase tracking-widest text-amber-500/80">
+        <p className="text-xs font-black uppercase tracking-widest text-amber-500/80">
           Protocolo de Segurança:{" "}
           <span className="text-white underline decoration-amber-500/30 underline-offset-4">
             NF de Remessa obrigatória
@@ -448,7 +483,7 @@ export default function Despachos() {
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-32 space-y-4">
           <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-          <p className="text-[10px] font-black text-primary uppercase tracking-[0.5em]">
+          <p className="text-xs font-black text-primary uppercase tracking-[0.5em]">
             Carregando Malha Logística...
           </p>
         </div>
@@ -481,7 +516,7 @@ export default function Despachos() {
                     <div className="p-2 rounded-xl bg-black/20">
                       <config.icon className="w-5 h-5" />
                     </div>
-                    <span className="font-black uppercase tracking-[0.3em] text-[11px] italic">
+                    <span className="font-black uppercase tracking-[0.3em] text-xs italic">
                       {config.label}
                     </span>
                   </div>
@@ -496,7 +531,7 @@ export default function Despachos() {
                 <div className="flex-1 space-y-4">
                   <AnimatePresence mode="popLayout">
                     {items.map((item) => (
-                      <motion.div
+                      <m.div
                         key={item.id}
                         layout
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -522,13 +557,31 @@ export default function Despachos() {
                         </div>
 
                         <div className="flex items-center gap-3 mb-4">
-                          <span className="px-3 py-1 rounded-lg bg-black/40 border border-white/5 text-[10px] font-black text-primary tracking-widest uppercase">
+                          <span className="px-3 py-1 rounded-lg bg-black/40 border border-white/5 text-xs font-black text-primary tracking-widest uppercase">
                             #{item.numero_entrega.slice(-6)}
                           </span>
                           {item.box_alocado && (
-                            <span className="text-[10px] font-black text-white/30 uppercase tracking-widest flex items-center gap-1">
+                            <span className="text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1">
                               <LayoutGrid className="w-3 h-3" /> BOX_
                               {item.box_alocado}
+                            </span>
+                          )}
+                          {situacaoPrazo(item, item.status) !== "sem_prazo" && (
+                            <span
+                              className={cn(
+                                "ml-auto flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-black uppercase tracking-tight",
+                                CORES_PRAZO[situacaoPrazo(item, item.status)] ??
+                                  "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+                              )}
+                              title={`Despacho-limite: ${item.despacho_limite ?? item.despacho_limite_sugerido}`}
+                            >
+                              <Clock className="w-2.5 h-2.5" />
+                              {new Date(
+                                `${item.despacho_limite ?? item.despacho_limite_sugerido}T12:00:00`,
+                              ).toLocaleDateString("pt-BR", {
+                                day: "2-digit",
+                                month: "2-digit",
+                              })}
                             </span>
                           )}
                         </div>
@@ -542,7 +595,7 @@ export default function Despachos() {
                             {item.tags.map((tag, idx) => (
                               <span
                                 key={idx}
-                                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/20 text-[8px] font-black text-primary uppercase tracking-tighter border border-primary/30"
+                                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/20 text-xs font-black text-primary uppercase tracking-tighter border border-primary/30"
                               >
                                 <Tag className="w-2 h-2" /> {tag}
                               </span>
@@ -550,7 +603,7 @@ export default function Despachos() {
                           </div>
                         )}
 
-                        <p className="text-[11px] font-medium text-white/40 truncate flex items-center gap-2 mb-4">
+                        <p className="text-xs font-medium text-muted-foreground truncate flex items-center gap-2 mb-4">
                           <MapPin className="w-3 h-3 text-primary/50" />{" "}
                           {item.destino}
                         </p>
@@ -558,11 +611,11 @@ export default function Despachos() {
                         <div className="flex items-center justify-between pt-4 border-t border-white/5">
                           <div className="flex gap-2">
                             {item.nf_remessa ? (
-                              <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[8px] font-black uppercase tracking-widest">
+                              <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-xs font-black uppercase tracking-widest">
                                 NF_LINKED
                               </Badge>
                             ) : (
-                              <Badge className="bg-white/5 text-white/30 border-white/10 text-[8px] font-black uppercase tracking-widest">
+                              <Badge className="bg-white/5 text-muted-foreground border-white/10 text-xs font-black uppercase tracking-widest">
                                 NF_PENDING
                               </Badge>
                             )}
@@ -573,7 +626,7 @@ export default function Despachos() {
                               variant="ghost"
                               size="sm"
                               disabled={moveToNextMutation.isPending}
-                              className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-black text-[10px] uppercase tracking-widest gap-2 group/btn"
+                              className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-black text-xs uppercase tracking-widest gap-2 group/btn"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 moveToNext(item);
@@ -584,14 +637,14 @@ export default function Despachos() {
                             </Button>
                           )}
                         </div>
-                      </motion.div>
+                      </m.div>
                     ))}
                   </AnimatePresence>
 
                   {items.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-20 bg-white/5 rounded-[2.5rem] border-2 border-dashed border-white/5">
                       <History className="w-10 h-10 text-white/10 mb-3" />
-                      <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em]">
+                      <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">
                         Fila Limpa
                       </p>
                     </div>

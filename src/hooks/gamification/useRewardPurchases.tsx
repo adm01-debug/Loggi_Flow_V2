@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from "@/hooks/auth/useAuth";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface RewardPurchase {
   id: string;
@@ -31,7 +32,7 @@ export function useRewardPurchases() {
       return data as RewardPurchase[];
     },
     enabled: !!user?.id,
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 
   const totalSpent = purchases.reduce((acc, p) => acc + p.coins_spent, 0);

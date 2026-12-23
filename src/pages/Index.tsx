@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, memo, lazy, Suspense } from "react";
 import {
   Truck,
   Clock,
@@ -14,7 +14,9 @@ import {
 import { cn } from "@/lib/utils";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
-import { PerformanceChart } from "@/components/dashboard/PerformanceChart";
+const PerformanceChart = lazy(() =>
+  import("@/components/dashboard/PerformanceChart").then((m) => ({ default: m.PerformanceChart }))
+);
 import { TransportadoraRanking } from "@/components/dashboard/TransportadoraRanking";
 import { XPProgressBar } from "@/components/dashboard/XPProgressBar";
 import { QuickActions } from "@/components/dashboard/QuickActions";
@@ -266,14 +268,16 @@ export default function Index() {
       size: "large",
       render: () => (
         <WidgetErrorBoundary widgetName="Gráfico Performance">
-          <PerformanceChart
-            title="Fluxo Operacional"
-            subtitle="Volume de Carga em Tempo Real"
-            data={chartData}
-            dataKey="entregas"
-            secondaryDataKey="coletas"
-            performanceMode={performanceMode}
-          />
+          <Suspense fallback={<div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />}>
+            <PerformanceChart
+              title="Fluxo Operacional"
+              subtitle="Volume de Carga em Tempo Real"
+              data={chartData}
+              dataKey="entregas"
+              secondaryDataKey="coletas"
+              performanceMode={performanceMode}
+            />
+          </Suspense>
         </WidgetErrorBoundary>
       ),
     },
@@ -373,12 +377,12 @@ export default function Index() {
             </div>
             <div className="flex flex-col">
               <span className="drop-shadow-2xl italic bg-gradient-to-r from-white via-white to-white/60 bg-clip-text text-transparent">
-                LogiFlow Command
+                Loggi Flow Command
               </span>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     {greeting}! Operação em escala.
                   </span>
                 </div>
@@ -399,6 +403,7 @@ export default function Index() {
             <Button
               variant="outline"
               size="icon"
+              aria-label="Atualizar dados"
               onClick={handleRefresh}
               className="h-9 w-9 sm:h-10 sm:w-10"
               title="Atualizar dados"

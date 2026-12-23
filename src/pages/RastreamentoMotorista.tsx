@@ -132,11 +132,11 @@ export default function RastreamentoMotorista() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-info/10 border border-info/20">
                   <div className="w-2 h-2 rounded-full bg-info animate-ping" />
-                  <span className="text-[10px] font-black text-info uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-info uppercase tracking-[0.3em]">
                     Driver_Monitor_Nexus
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   LAST MILE • REAL-TIME TRACKING
                 </span>
               </div>
@@ -145,7 +145,7 @@ export default function RastreamentoMotorista() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Select value={selectedOrder} onValueChange={setSelectedOrder}>
-            <SelectTrigger className="w-56 h-14 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[10px]">
+            <SelectTrigger className="w-56 h-14 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs">
               <SelectValue placeholder="Selecione pedido" />
             </SelectTrigger>
             <SelectContent className="rounded-2xl border-white/10 bg-black/90 backdrop-blur-xl">
@@ -165,7 +165,7 @@ export default function RastreamentoMotorista() {
             size="lg"
             disabled={!rastreioAtivo}
             onClick={() => setIsLive(!isLive)}
-            className="h-14 px-8 rounded-2xl font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg"
+            className="h-14 px-8 rounded-2xl font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg"
           >
             <Radio className={cn("w-4 h-4", isLive && "animate-pulse")} />
             {isLive ? "Parar Live" : "Iniciar Live"}
@@ -231,7 +231,7 @@ export default function RastreamentoMotorista() {
                           <Radio className="w-4 h-4 text-primary animate-pulse" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-black text-primary uppercase tracking-widest">
+                          <p className="text-xs font-black text-primary uppercase tracking-widest">
                             Sinal de Telemetria Ativo
                           </p>
                           <p className="text-xs font-bold text-white uppercase truncate max-w-[150px] md:max-w-none">
@@ -243,7 +243,7 @@ export default function RastreamentoMotorista() {
                       {isLive && (
                         <Badge
                           variant="outline"
-                          className="bg-destructive/10 text-destructive border-destructive/30 animate-pulse uppercase text-[10px] font-black"
+                          className="bg-destructive/10 text-destructive border-destructive/30 animate-pulse uppercase text-xs font-black"
                         >
                           LIVE
                         </Badge>

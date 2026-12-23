@@ -19,7 +19,7 @@ import {
   Package,
   Eye,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -319,7 +319,7 @@ export default function ConciliacaoAutomatica() {
       {/* KPIs */}
       {showResults && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
@@ -332,7 +332,7 @@ export default function ConciliacaoAutomatica() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold uppercase tracking-widest text-emerald-500 border-emerald-500/20"
+                    className="text-xs font-bold uppercase tracking-widest text-emerald-500 border-emerald-500/20"
                   >
                     Audit OK
                   </Badge>
@@ -340,14 +340,14 @@ export default function ConciliacaoAutomatica() {
                 <p className="text-3xl font-black tracking-tighter italic text-emerald-500">
                   {conciliados.length}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Conciliados · {pctConciliados}%
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -360,7 +360,7 @@ export default function ConciliacaoAutomatica() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold uppercase tracking-widest text-amber-500 border-amber-500/20"
+                    className="text-xs font-bold uppercase tracking-widest text-amber-500 border-amber-500/20"
                   >
                     Atenção
                   </Badge>
@@ -368,14 +368,14 @@ export default function ConciliacaoAutomatica() {
                 <p className="text-3xl font-black tracking-tighter italic text-amber-500">
                   {divergencias.length}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Divergências de Valor
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
@@ -388,7 +388,7 @@ export default function ConciliacaoAutomatica() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold uppercase tracking-widest text-rose-500 border-rose-500/20"
+                    className="text-xs font-bold uppercase tracking-widest text-rose-500 border-rose-500/20"
                   >
                     Pendência
                   </Badge>
@@ -396,14 +396,14 @@ export default function ConciliacaoAutomatica() {
                 <p className="text-3xl font-black tracking-tighter italic text-rose-500">
                   {semMatch.length}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Sem Registro no Sistema
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
@@ -416,7 +416,7 @@ export default function ConciliacaoAutomatica() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold uppercase tracking-widest text-primary border-primary/20"
+                    className="text-xs font-bold uppercase tracking-widest text-primary border-primary/20"
                   >
                     Economia Potencial
                   </Badge>
@@ -424,12 +424,12 @@ export default function ConciliacaoAutomatica() {
                 <p className="text-3xl font-black tracking-tighter italic text-primary">
                   {formatCurrency(valorDivergencia)}
                 </p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Valor a Reaver (Glosas)
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </m.div>
         </div>
       )}
 
@@ -535,7 +535,7 @@ export default function ConciliacaoAutomatica() {
                   header: "Valor Fatura",
                   headClassName: "text-right",
                   className: "text-right",
-                  render: (r) => `R$ ${r.fatura.valor_fatura.toFixed(2)}`,
+                  render: (r) => formatCurrency(r.fatura.valor_fatura),
                 },
                 {
                   key: "entrega",
@@ -551,7 +551,7 @@ export default function ConciliacaoAutomatica() {
                   headClassName: "text-right",
                   className: "text-right",
                   render: (r) =>
-                    r.valor_sistema ? `R$ ${r.valor_sistema.toFixed(2)}` : "—",
+                    r.valor_sistema ? formatCurrency(r.valor_sistema) : "—",
                 },
                 {
                   key: "diferenca",
@@ -564,7 +564,7 @@ export default function ConciliacaoAutomatica() {
                         r.diferenca > 0.01 ? "text-destructive" : "text-primary"
                       }
                     >
-                      R$ {r.diferenca.toFixed(2)}
+                      {formatCurrency(r.diferenca)}
                     </span>
                   ),
                 },

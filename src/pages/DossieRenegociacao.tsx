@@ -16,11 +16,9 @@ import { compararNaRota, montarDossie } from "@/lib/dossieRenegociacao";
 import { FileText, Download, Loader2, TrendingDown, Truck } from "lucide-react";
 import { subDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { formatCurrency } from "@/lib/formatters";
 
-const brl = (v: number | null) =>
-  v === null
-    ? "—"
-    : `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const brl = (v: number | null) => (v === null ? "—" : formatCurrency(v));
 
 const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
 
@@ -56,7 +54,7 @@ export default function DossieRenegociacao() {
     };
   }, [dossie]);
 
-  const exportar = () => {
+  const exportar = async () => {
     const linhas = dossie.map((d) => ({
       Transportadora: d.transportadora_nome,
       Entregas: d.entregas,
@@ -67,7 +65,7 @@ export default function DossieRenegociacao() {
       Concentracao: pct(d.concentracao_pct),
       UFs: d.ufs.join(", "),
     }));
-    exportToPDF(
+    await exportToPDF(
       linhas,
       [
         "Transportadora",

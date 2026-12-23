@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Clock, Star, Search, Loader2, Truck, Package, AlertTriangle, Database } from 'lucide-react';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { toast } from 'sonner';
-import { formatCEP } from '@/lib/validations';
+import { maskCEP } from '@/lib/formatters';
 import {
   resolveCubageFactor,
   resolveTaxableWeight,
@@ -15,6 +15,7 @@ import {
   custoPorPeso,
   formatarIndicador,
 } from '@/lib/rodonaves/custoFrete';
+import { formatCurrency } from "@/lib/formatters";
 
 /** Etapa 045: data de calendário da validade em pt-BR, tolerante a ISO inválido. */
 function dataCurta(iso?: string): string | undefined {
@@ -137,38 +138,41 @@ export function RodonavesQuotation() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div>
-            <Label>CEP Origem</Label>
+            <Label htmlFor="rodonaves-cep-origem">CEP Origem</Label>
             <Input
+              id="rodonaves-cep-origem"
               value={form.cepOrigem}
-              onChange={e => updateField('cepOrigem', formatCEP(e.target.value))}
+              onChange={e => updateField('cepOrigem', maskCEP(e.target.value))}
               placeholder="00000-000"
               maxLength={9}
             />
           </div>
           <div>
-            <Label>CEP Destino</Label>
+            <Label htmlFor="rodonaves-cep-destino">CEP Destino</Label>
             <Input
+              id="rodonaves-cep-destino"
               value={form.cepDestino}
-              onChange={e => updateField('cepDestino', formatCEP(e.target.value))}
+              onChange={e => updateField('cepDestino', maskCEP(e.target.value))}
               placeholder="00000-000"
               maxLength={9}
             />
           </div>
           <div>
-            <Label>Peso (kg)</Label>
-            <Input type="number" value={form.peso} onChange={e => updateField('peso', e.target.value)} placeholder="10" />
+            <Label htmlFor="rodonaves-peso">Peso (kg)</Label>
+            <Input id="rodonaves-peso" type="number" value={form.peso} onChange={e => updateField('peso', e.target.value)} placeholder="10" />
           </div>
           <div>
-            <Label>Volumes</Label>
-            <Input type="number" value={form.volumes} onChange={e => updateField('volumes', e.target.value)} placeholder="1" />
+            <Label htmlFor="rodonaves-volumes">Volumes</Label>
+            <Input id="rodonaves-volumes" type="number" value={form.volumes} onChange={e => updateField('volumes', e.target.value)} placeholder="1" />
           </div>
           <div>
-            <Label>Valor Mercadoria</Label>
-            <Input type="number" value={form.valorMercadoria} onChange={e => updateField('valorMercadoria', e.target.value)} placeholder="1000" />
+            <Label htmlFor="rodonaves-valor-mercadoria">Valor Mercadoria</Label>
+            <Input id="rodonaves-valor-mercadoria" type="number" value={form.valorMercadoria} onChange={e => updateField('valorMercadoria', e.target.value)} placeholder="1000" />
           </div>
           <div>
-            <Label>CPF/CNPJ do destinatário</Label>
+            <Label htmlFor="rodonaves-documento">CPF/CNPJ do destinatário</Label>
             <Input
+              id="rodonaves-documento"
               value={form.documentoDestinatario}
               onChange={e => updateField('documentoDestinatario', e.target.value)}
               placeholder="Opcional: define prazo PF ou PJ"
@@ -209,9 +213,9 @@ export function RodonavesQuotation() {
                   )}
               </div>
               <div className="text-right">
-                <p className="text-2xl font-bold text-primary">R$ {rodonaves.quotationResult.data.Valor?.toFixed(2)}</p>
+                <p className="text-2xl font-bold text-primary">{formatCurrency(rodonaves.quotationResult.data.Valor)}</p>
                 <p className="text-xs text-muted-foreground">
-                  Frete: R$ {rodonaves.quotationResult.data.ValorFrete?.toFixed(2)} | Pedágio: R$ {rodonaves.quotationResult.data.ValorPedagio?.toFixed(2)}
+                  Frete: {formatCurrency(rodonaves.quotationResult.data.ValorFrete)} | Pedágio: {formatCurrency(rodonaves.quotationResult.data.ValorPedagio)}
                 </p>
                 {(indicadorKm || indicadorKg) && (
                   <p className="text-xs text-muted-foreground">
@@ -263,12 +267,12 @@ export function RodonavesQuotation() {
           <div className="flex items-center gap-2 mb-2"><Clock className="w-5 h-5 text-primary" /><span className="font-semibold">Prazo de Entrega RTE</span></div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>CEP Origem</Label>
-              <Input value={form.cepOrigem} onChange={e => updateField('cepOrigem', formatCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
+              <Label htmlFor="rodonaves-prazo-cep-origem">CEP Origem</Label>
+              <Input id="rodonaves-prazo-cep-origem" value={form.cepOrigem} onChange={e => updateField('cepOrigem', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
             </div>
             <div>
-              <Label>CEP Destino</Label>
-              <Input value={form.cepDestino} onChange={e => updateField('cepDestino', formatCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
+              <Label htmlFor="rodonaves-prazo-cep-destino">CEP Destino</Label>
+              <Input id="rodonaves-prazo-cep-destino" value={form.cepDestino} onChange={e => updateField('cepDestino', maskCEP(e.target.value))} placeholder="00000-000" maxLength={9} />
             </div>
           </div>
           <Button className="w-full" size="sm" onClick={handleDeadline} disabled={rodonaves.isLoadingDeadline}>
@@ -288,8 +292,9 @@ export function RodonavesQuotation() {
         <div className="card-base p-4 space-y-4">
           <div className="flex items-center gap-2 mb-2"><Package className="w-5 h-5 text-primary" /><span className="font-semibold">Fator de Cubagem</span></div>
           <div>
-            <Label>CNPJ do Cliente</Label>
+            <Label htmlFor="rodonaves-cubagem-cnpj">CNPJ do Cliente</Label>
             <Input
+              id="rodonaves-cubagem-cnpj"
               value={cubageCnpj}
               onChange={e => setCubageCnpj(e.target.value)}
               placeholder="00.000.000/0000-00"
@@ -346,7 +351,7 @@ export function RodonavesQuotation() {
               <div className="text-xl font-bold text-primary">
                 Fator: {rodonaves.cubageResult.data.CubingFactor || rodonaves.cubageResult.data.cubingFactor || 'N/A'}
               </div>
-              <p className="text-muted-foreground mt-1">Use este fator para calcular peso cubado: (C × L × A) ÷ fator</p>
+              <p className="text-muted-foreground mt-1">Peso cubado = volume em m³ × fator, ou seja (C × L × A em cm) ÷ 1.000.000 × fator</p>
             </div>
           )}
 

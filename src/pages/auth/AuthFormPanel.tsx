@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Truck,
   Loader2,
@@ -95,20 +95,20 @@ export function AuthFormPanel({
           {/* Mobile logo */}
           <div className="lg:hidden text-center pt-8 pb-4">
             <div className="inline-flex items-center gap-3">
-              <motion.div
+              <m.div
                 whileHover={{ rotate: [0, -10, 10, 0] }}
                 className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-primary/40 flex items-center justify-center shadow-[0_8px_20px_rgba(var(--primary-rgb),0.4)]"
               >
                 <Truck className="w-6 h-6 text-white" />
-              </motion.div>
+              </m.div>
               <span className="font-display text-2xl font-black italic tracking-tighter uppercase">
-                LogiFlow
+                Loggi Flow
               </span>
             </div>
           </div>
 
           <CardHeader className="text-center space-y-3 pt-6 lg:pt-12">
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
@@ -116,8 +116,8 @@ export function AuthFormPanel({
               <CardTitle className="text-3xl font-black italic tracking-tighter uppercase text-white leading-none">
                 {activeTab === "login" ? "Acesso ao Hub" : "Ingressar na Rede"}
               </CardTitle>
-            </motion.div>
-            <motion.div
+            </m.div>
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3 }}
@@ -127,7 +127,7 @@ export function AuthFormPanel({
                   ? "Central de Comando Nexus"
                   : "Protocolo de Expansão Ativo"}
               </CardDescription>
-            </motion.div>
+            </m.div>
           </CardHeader>
 
           <CardContent className="relative z-10 pb-10 px-8">
@@ -139,20 +139,20 @@ export function AuthFormPanel({
               <TabsList className="grid w-full grid-cols-2 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
                 <TabsTrigger
                   value="login"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[11px] transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs transition-all"
                 >
                   Entrar
                 </TabsTrigger>
                 <TabsTrigger
                   value="signup"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[11px] transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs transition-all"
                 >
                   Criar Conta
                 </TabsTrigger>
               </TabsList>
 
               <TabsContent value="login" className="mt-0">
-                <motion.div
+                <m.div
                   key={`tab-login-${activeTab}`}
                   initial={{ opacity: 0, x: activeTab === "login" ? 0 : -20 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -187,7 +187,7 @@ export function AuthFormPanel({
                         <div className="space-y-3">
                           <Label
                             htmlFor="login-email"
-                            className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1"
+                            className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
                           >
                             Protocolo_Email
                           </Label>
@@ -204,7 +204,7 @@ export function AuthFormPanel({
                             />
                           </div>
                           {errors.login_email && (
-                            <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                            <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                               {errors.login_email}
                             </p>
                           )}
@@ -215,14 +215,14 @@ export function AuthFormPanel({
                           <div className="flex items-center justify-between px-1">
                             <Label
                               htmlFor="login-password"
-                              className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40"
+                              className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground"
                             >
                               Código_Acesso
                             </Label>
                             <Button
                               type="button"
                               variant="link"
-                              className="px-0 h-auto text-[10px] font-black uppercase tracking-widest text-primary hover:text-white transition-colors"
+                              className="px-0 h-auto text-xs font-black uppercase tracking-widest text-primary hover:text-white transition-colors"
                               onClick={onForgotPassword}
                             >
                               Resetar Hub
@@ -243,6 +243,11 @@ export function AuthFormPanel({
                               type="button"
                               variant="ghost"
                               size="icon"
+                              aria-label={
+                                showLoginPassword
+                                  ? "Ocultar senha"
+                                  : "Mostrar senha"
+                              }
                               className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 hover:bg-white/5"
                               onClick={() =>
                                 setShowLoginPassword(!showLoginPassword)
@@ -256,7 +261,7 @@ export function AuthFormPanel({
                             </Button>
                           </div>
                           {errors.login_password && (
-                            <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                            <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                               {errors.login_password}
                             </p>
                           )}
@@ -283,11 +288,11 @@ export function AuthFormPanel({
                       <SocialLoginButtons isLoading={isLoading} />
                     </StaggerItem>
                   </StaggerContainer>
-                </motion.div>
+                </m.div>
               </TabsContent>
 
               <TabsContent value="signup" className="mt-0">
-                <motion.div
+                <m.div
                   key={`tab-signup-${activeTab}`}
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -297,7 +302,7 @@ export function AuthFormPanel({
                     <div className="space-y-3">
                       <Label
                         htmlFor="signup-name"
-                        className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1"
+                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
                       >
                         Protocolo_Identidade
                       </Label>
@@ -313,7 +318,7 @@ export function AuthFormPanel({
                         />
                       </div>
                       {errors.signup_fullName && (
-                        <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                           {errors.signup_fullName}
                         </p>
                       )}
@@ -321,7 +326,7 @@ export function AuthFormPanel({
                     <div className="space-y-3">
                       <Label
                         htmlFor="signup-email"
-                        className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1"
+                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
                       >
                         Hub_Email
                       </Label>
@@ -338,7 +343,7 @@ export function AuthFormPanel({
                         />
                       </div>
                       {errors.signup_email && (
-                        <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                           {errors.signup_email}
                         </p>
                       )}
@@ -346,7 +351,7 @@ export function AuthFormPanel({
                     <div className="space-y-3">
                       <Label
                         htmlFor="signup-password"
-                        className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 ml-1"
+                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
                       >
                         Senha_Segurança
                       </Label>
@@ -365,6 +370,11 @@ export function AuthFormPanel({
                           type="button"
                           variant="ghost"
                           size="icon"
+                          aria-label={
+                            showSignupPassword
+                              ? "Ocultar senha"
+                              : "Mostrar senha"
+                          }
                           className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 hover:bg-white/5"
                           onClick={() =>
                             setShowSignupPassword(!showSignupPassword)
@@ -378,7 +388,7 @@ export function AuthFormPanel({
                         </Button>
                       </div>
                       {errors.signup_password && (
-                        <p className="text-[10px] font-black uppercase text-destructive tracking-widest mt-1 ml-1">
+                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
                           {errors.signup_password}
                         </p>
                       )}
@@ -403,7 +413,7 @@ export function AuthFormPanel({
                     </Button>
                     <SocialLoginButtons isLoading={isLoading} />
                   </form>
-                </motion.div>
+                </m.div>
               </TabsContent>
             </Tabs>
           </CardContent>
@@ -411,11 +421,11 @@ export function AuthFormPanel({
       </FadeIn>
 
       <div className="relative w-full max-w-md px-4 pb-6 mt-4 text-center pointer-events-none">
-        <motion.p
+        <m.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1, duration: 1 }}
-          className="text-[11px] leading-relaxed text-muted-foreground/50 max-w-md mx-auto font-medium"
+          className="text-xs leading-relaxed text-muted-foreground/50 max-w-md mx-auto font-medium"
         >
           Este sistema é propriedade intelectual exclusiva da{" "}
           <span className="text-foreground/70 font-bold uppercase tracking-wider">
@@ -426,10 +436,10 @@ export function AuthFormPanel({
           Protegido pela Lei nº 9.609/98. Uso estritamente profissional e
           autorizado.
           <br />
-          <span className="font-black mt-2 inline-block text-[12px] text-primary/60 tracking-widest uppercase">
-            © 2026 LogiFlow • Rumo à Excelência 10/10
+          <span className="font-black mt-2 inline-block text-xs text-primary/60 tracking-widest uppercase">
+            © 2026 Loggi Flow • Rumo à Excelência 10/10
           </span>
-        </motion.p>
+        </m.p>
       </div>
     </div>
   );

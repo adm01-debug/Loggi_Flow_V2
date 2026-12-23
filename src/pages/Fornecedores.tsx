@@ -1,12 +1,31 @@
 /* eslint-disable max-lines */
+import { formatCNPJ } from "@/lib/formatters";
 import { FormFields } from "./FornecedoresForm";
 import { emptyForm } from "./FornecedoresForm.schema";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { VirtualizedList } from "@/components/common/VirtualizedList";
+import { agruparEmLinhas } from "@/lib/agruparEmLinhas";
 import { SortIcon } from "@/components/common/SortIcon";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import {
+  fornecedorSchema,
+  validateForm,
+  mensagemDeValidacao,
+  type ErroDeValidacao,
+} from "@/lib/validations";
+
+/** Regras de formato reaproveitadas do `fornecedorSchema`, sem redeclarar campo. */
+const camposDeFormatoFornecedor = fornecedorSchema.pick({
+  cnpj: true,
+  cep: true,
+  estado: true,
+  contato_email: true,
+  contato_telefone: true,
+});
 import { versaoMudou } from "@/lib/conflitoVersao";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -72,9 +91,11 @@ import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
+import { useFornecedoresContagem } from "@/hooks/fornecedores/useFornecedoresContagem";
 import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
+import { CardGridSkeleton } from "@/components/ui/skeletons";
 
 interface Fornecedor {
   id: string;
@@ -184,42 +205,33 @@ export default function Fornecedores() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("fornecedores")
-        .select("*")
+        .select(
+          "id, razao_social, nome_fantasia, cnpj, endereco_completo, cidade, estado, cep, contato_nome, contato_email, contato_telefone, created_at, updated_at",
+        )
         .is("deleted_at", null)
         .order("razao_social")
         .limit(1000);
 
       if (error) throw error;
-
-      const { data: coletas } = await supabase
-        .from("coletas")
-        .select("fornecedor_id, status, created_at")
-        .is("deleted_at", null)
-        .limit(2000);
-
-      return (data || []).map((f) => {
-        const fc = coletas?.filter((c) => c.fornecedor_id === f.id) || [];
-        const pend = fc.filter((c) =>
-          ["aguardando_liberacao", "solicitada", "em_transito"].includes(
-            c.status,
-          ),
-        ).length;
-        const ult = fc.length
-          ? fc.sort(
-              (a, b) =>
-                new Date(b.created_at).getTime() -
-                new Date(a.created_at).getTime(),
-            )[0].created_at
-          : null;
-        return {
-          ...f,
-          total_coletas: fc.length,
-          coletas_pendentes: pend,
-          ultima_coleta: ult,
-        };
-      }) as Fornecedor[];
+      return (data || []) as unknown as Fornecedor[];
     },
   });
+
+  // Etapa 130: coletas contadas pelo banco, sem baixar ate 2000 linhas.
+  const { data: contagemColetas } = useFornecedoresContagem();
+  const lista = useMemo(
+    () =>
+      list.map((f) => {
+        const contagem = contagemColetas?.get(f.id);
+        return {
+          ...f,
+          total_coletas: contagem?.total ?? 0,
+          coletas_pendentes: contagem?.pendentes ?? 0,
+          ultima_coleta: contagem?.ultima ?? null,
+        } as Fornecedor;
+      }),
+    [list, contagemColetas],
+  );
 
   // Hooks de filtros, ordenação e paginação
   const {
@@ -231,14 +243,54 @@ export default function Fornecedores() {
     hasActiveFilters,
     totalFiltered,
     totalOriginal,
-  } = useFiltersNaUrl(list, filterConfig);
+  } = useFiltersNaUrl(lista, filterConfig);
   const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "razao_social", defaultDirection: "asc" },
   );
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
+  const linhasFornecedores = useMemo(
+    () => agruparEmLinhas(pagination.paginatedData, 3),
+    [pagination.paginatedData],
+  );
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
+
+  // `fornecedorSchema` (src/lib/validations.ts) existia sem nenhum consumidor de
+  // producao: a tela so conferia dois campos vazios e aceitava CNPJ com digito
+  // errado, e-mail e CEP invalidos. Agora o envio passa por ele.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const [erroValidacao, setErroValidacao] = useState<ErroDeValidacao | null>(
+    null,
+  );
+
+  const comValidacao = (
+    caixaId: string,
+    schema: typeof fornecedorSchema | typeof camposDeFormatoFornecedor,
+    gravar: () => void,
+  ) => {
+    const conferido = validateForm(schema, form);
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
+      return;
+    }
+    setErroValidacao(null);
+    gravar();
+  };
+
+  // Cadastro novo passa pelo schema inteiro; a edicao confere so o formato, para
+  // fornecedor antigo com endereco curto no banco seguir editavel.
+  const salvarNovoFornecedor = () =>
+    comValidacao("form-novo-fornecedor", fornecedorSchema, () =>
+      createMut.mutate(form),
+    );
+
+  const salvarEdicaoFornecedor = () =>
+    comValidacao("form-editar-fornecedor", camposDeFormatoFornecedor, () => {
+      if (sel) updateMut.mutate({ id: sel.id, d: form });
+    });
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm) => {
@@ -414,16 +466,10 @@ export default function Fornecedores() {
   };
 
   const stats = {
-    total: list.length,
-    com: list.filter((f) => (f.total_coletas || 0) > 0).length,
-    pend: list.filter((f) => (f.coletas_pendentes || 0) > 0).length,
-    tot: list.reduce((a, f) => a + (f.total_coletas || 0), 0),
-  };
-  const fmtCNPJ = (c: string) => {
-    const n = c.replace(/\D/g, "");
-    return n.length === 14
-      ? n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5")
-      : c;
+    total: lista.length,
+    com: lista.filter((f) => (f.total_coletas || 0) > 0).length,
+    pend: lista.filter((f) => (f.coletas_pendentes || 0) > 0).length,
+    tot: lista.reduce((a, f) => a + (f.total_coletas || 0), 0),
   };
 
   if (error)
@@ -457,11 +503,11 @@ export default function Fornecedores() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Supplier_Nexus_Core
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   LOGÍSTICA DE ENTRADA • PICKUP HUB
                 </span>
               </div>
@@ -475,7 +521,7 @@ export default function Fornecedores() {
               setForm(emptyForm);
               setDlgCreate("novo");
             }}
-            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
+            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
           >
             <Plus className="w-5 h-5" /> Novo Fornecedor
           </Button>
@@ -587,127 +633,134 @@ export default function Fornecedores() {
         />
       )}
 
-      {isLoading && (
-        <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
-      )}
+      {isLoading && <CardGridSkeleton count={6} />}
 
       {!isLoading && (
-        <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {pagination.paginatedData.map((f, i) => (
-            <StaggeredItem key={f.id}>
-              <div
-                className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""} ${destacadoId === f.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
-                style={{ animationDelay: `${i * 50}ms` }}
-              >
-                <div className="flex items-start gap-3 mb-4">
-                  <Checkbox
-                    checked={isSelected(f.id)}
-                    onCheckedChange={() => toggle(f.id)}
-                    className="mt-1"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-lg truncate">
-                      {f.nome_fantasia || f.razao_social}
-                    </p>
-                    {f.nome_fantasia && (
-                      <p className="text-xs text-muted-foreground truncate">
-                        {f.razao_social}
-                      </p>
-                    )}
-                  </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon">
-                        <MoreVertical className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setSel(f);
-                          setDlgView(true);
-                        }}
-                      >
-                        <Eye className="w-4 h-4 mr-2" />
-                        Ver
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => openEdit(f)}>
-                        <Edit className="w-4 h-4 mr-2" />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => {
-                          setSel(f);
-                          setDlgDel(true);
-                        }}
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Excluir
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-                <div className="space-y-2 text-sm">
-                  {f.cnpj && (
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-muted-foreground" />
-                      <span className="font-mono">{fmtCNPJ(f.cnpj)}</span>
-                    </div>
-                  )}
-                  {f.contato_nome && (
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-muted-foreground" />
-                      {f.contato_nome}
-                    </div>
-                  )}
-                  {f.contato_telefone && (
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Phone className="w-4 h-4" />
-                      {f.contato_telefone}
-                    </div>
-                  )}
-                  <div className="flex items-start gap-2 text-muted-foreground">
-                    <MapPin className="w-4 h-4 mt-0.5" />
-                    <div>
-                      <p className="line-clamp-2">{f.endereco_completo}</p>
-                      {f.cidade && (
-                        <p className="font-medium text-foreground">
-                          {f.cidade} - {f.estado}
+          <VirtualizedList
+            items={linhasFornecedores}
+            estimateSize={280}
+            className="max-h-[70vh] pr-2"
+            renderItem={(linha) => (
+              <StaggeredContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+                {linha.map((f, i) => (
+                <StaggeredItem key={f.id}>
+                  <div
+                    className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""} ${destacadoId === f.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
+                    style={{ animationDelay: `${i * 50}ms` }}
+                  >
+                    <div className="flex items-start gap-3 mb-4">
+                      <Checkbox
+                        checked={isSelected(f.id)}
+                        onCheckedChange={() => toggle(f.id)}
+                        className="mt-1"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-lg truncate">
+                          {f.nome_fantasia || f.razao_social}
                         </p>
+                        {f.nome_fantasia && (
+                          <p className="text-xs text-muted-foreground truncate">
+                            {f.razao_social}
+                          </p>
+                        )}
+                      </div>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Ações de ${f.nome_fantasia || f.razao_social}`}
+                          >
+                            <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setSel(f);
+                              setDlgView(true);
+                            }}
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            Ver
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => openEdit(f)}>
+                            <Edit className="w-4 h-4 mr-2" />
+                            Editar
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => {
+                              setSel(f);
+                              setDlgDel(true);
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Excluir
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                    <div className="space-y-2 text-sm">
+                      {f.cnpj && (
+                        <div className="flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-muted-foreground" />
+                          <span className="font-mono">{formatCNPJ(f.cnpj)}</span>
+                        </div>
+                      )}
+                      {f.contato_nome && (
+                        <div className="flex items-center gap-2">
+                          <User className="w-4 h-4 text-muted-foreground" />
+                          {f.contato_nome}
+                        </div>
+                      )}
+                      {f.contato_telefone && (
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                          <Phone className="w-4 h-4" />
+                          {f.contato_telefone}
+                        </div>
+                      )}
+                      <div className="flex items-start gap-2 text-muted-foreground">
+                        <MapPin className="w-4 h-4 mt-0.5" />
+                        <div>
+                          <p className="line-clamp-2">{f.endereco_completo}</p>
+                          {f.cidade && (
+                            <p className="font-medium text-foreground">
+                              {f.cidade} - {f.estado}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                      <div className="flex items-center gap-2">
+                        <Package className="w-4 h-4 text-muted-foreground" />
+                        <span className="font-medium">{f.total_coletas || 0}</span>
+                        {(f.coletas_pendentes || 0) > 0 && (
+                          <Badge
+                            variant="outline"
+                            className="bg-warning/10 text-warning"
+                          >
+                            {f.coletas_pendentes} pend.
+                          </Badge>
+                        )}
+                      </div>
+                      {f.ultima_coleta && (
+                        <span className="text-xs text-muted-foreground">
+                          {format(new Date(f.ultima_coleta), "dd/MM/yy", {
+                            locale: ptBR,
+                          })}
+                        </span>
                       )}
                     </div>
                   </div>
-                </div>
-                <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                  <div className="flex items-center gap-2">
-                    <Package className="w-4 h-4 text-muted-foreground" />
-                    <span className="font-medium">{f.total_coletas || 0}</span>
-                    {(f.coletas_pendentes || 0) > 0 && (
-                      <Badge
-                        variant="outline"
-                        className="bg-warning/10 text-warning"
-                      >
-                        {f.coletas_pendentes} pend.
-                      </Badge>
-                    )}
-                  </div>
-                  {f.ultima_coleta && (
-                    <span className="text-xs text-muted-foreground">
-                      {format(new Date(f.ultima_coleta), "dd/MM/yy", {
-                        locale: ptBR,
-                      })}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </StaggeredItem>
-          ))}
-        </StaggeredContent>
-      )}
+                </StaggeredItem>
+                ))}
+              </StaggeredContent>
+            )}
+          />
+        )}
 
       {!isLoading && sortedData.length === 0 && (
         <div className="card-base flex flex-col items-center py-12">
@@ -748,12 +801,17 @@ export default function Fornecedores() {
         onOpenChange={(open) => (open ? setDlgCreate() : setDlgCreateFechar())}
       >
         <DialogContent
+          id="form-novo-fornecedor"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardNovo}
         >
           <DialogHeader>
             <DialogTitle>Novo Fornecedor</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de cadastrar"
+          />
           {/* Etapa 083: falha de gravação aparece no próprio diálogo. */}
           <FormErrorAlert
             error={createMut.error}
@@ -767,7 +825,7 @@ export default function Fornecedores() {
               Cancelar
             </Button>
             <Button
-              onClick={() => createMut.mutate(form)}
+              onClick={salvarNovoFornecedor}
               disabled={
                 !form.razao_social ||
                 !form.endereco_completo ||
@@ -787,12 +845,17 @@ export default function Fornecedores() {
         onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
       >
         <DialogContent
+          id="form-editar-fornecedor"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardEditar}
         >
           <DialogHeader>
             <DialogTitle>Editar Fornecedor</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
           <FormErrorAlert
             error={updateMut.error}
             title="Não foi possível salvar o fornecedor"
@@ -805,7 +868,7 @@ export default function Fornecedores() {
               Cancelar
             </Button>
             <Button
-              onClick={() => sel && updateMut.mutate({ id: sel.id, d: form })}
+              onClick={salvarEdicaoFornecedor}
               disabled={
                 !form.razao_social ||
                 !form.endereco_completo ||
@@ -830,7 +893,7 @@ export default function Fornecedores() {
               <p className="text-lg font-semibold">
                 {sel.nome_fantasia || sel.razao_social}
               </p>
-              {sel.cnpj && <p className="font-mono">{fmtCNPJ(sel.cnpj)}</p>}
+              {sel.cnpj && <p className="font-mono">{formatCNPJ(sel.cnpj)}</p>}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="text-muted-foreground">Endereço</p>

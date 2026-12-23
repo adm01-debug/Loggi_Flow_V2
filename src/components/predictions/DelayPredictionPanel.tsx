@@ -31,6 +31,7 @@ import { usePredictionAccuracy } from "@/hooks/logistics/usePredictionAccuracy";
 import { PredictionExplainability } from "./PredictionExplainability";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 export function DelayPredictionPanel() {
   const {
@@ -146,7 +147,7 @@ export function DelayPredictionPanel() {
             {isCached && (
               <Badge
                 variant="outline"
-                className="text-[10px] h-5 gap-1 font-normal bg-primary/5 text-primary border-primary/20"
+                className="text-xs h-5 gap-1 font-normal bg-primary/5 text-primary border-primary/20"
               >
                 <Zap className="h-2.5 w-2.5" />
                 Cacheado
@@ -217,6 +218,9 @@ function PredictionCard({
       <div
         className="flex items-center justify-between cursor-pointer"
         onClick={onToggle}
+        {...ACIONAVEL}
+        aria-label="Mostrar ou ocultar a previsão de atraso"
+        onKeyDown={onKeyDownAcionavel(onToggle)}
       >
         <div className="flex items-center gap-3">
           <Icon className="h-5 w-5 text-muted-foreground" />
@@ -333,7 +337,7 @@ function AccuracyCard({ label, loading, summary }: AccuracyCardProps) {
           </div>
         );
       })()}
-      <div className="text-[10px] text-muted-foreground mt-0.5">
+      <div className="text-xs text-muted-foreground mt-0.5">
         {summary.totalConfirmadas} de {summary.totalPredicoes} confirmadas
       </div>
     </div>

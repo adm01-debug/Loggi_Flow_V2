@@ -13,7 +13,7 @@ import { useDashboardMetrics } from "@/hooks/analytics/useDashboardMetrics";
 import { useNexusHealth } from "@/hooks/system/useNexusHealth";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Tooltip,
   TooltipContent,
@@ -109,7 +109,7 @@ export function LiveStatusBar() {
               <Globe className="w-5 h-5 text-primary animate-pulse" />
             </div>
             <div>
-              <p className="text-[8px] font-black text-primary uppercase tracking-[0.3em] leading-none mb-1">
+              <p className="text-xs font-black text-primary uppercase tracking-[0.3em] leading-none mb-1">
                 Global Node
               </p>
               <p className="text-white font-black italic tracking-tighter text-sm uppercase leading-none">
@@ -122,9 +122,9 @@ export function LiveStatusBar() {
             {statusItems.map((item, i) => (
               <Tooltip key={i}>
                 <TooltipTrigger asChild>
-                  <motion.div
+                  <m.div
                     whileHover={{ scale: 1.05 }}
-                    className="flex items-center gap-4 text-[10px] font-black shrink-0 cursor-default group/item transition-all"
+                    className="flex items-center gap-4 text-xs font-black shrink-0 cursor-default group/item transition-all"
                   >
                     <div className="relative">
                       <div
@@ -142,7 +142,7 @@ export function LiveStatusBar() {
                       />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[8px] text-white/30 uppercase tracking-[0.2em] font-black leading-none mb-1.5">
+                      <span className="text-xs text-muted-foreground uppercase tracking-[0.2em] font-black leading-none mb-1.5">
                         {item.subLabel}
                       </span>
                       <div className="flex items-center gap-2">
@@ -154,16 +154,16 @@ export function LiveStatusBar() {
                             ],
                           )}
                         />
-                        <span className="text-white/90 uppercase tracking-[0.1em] font-black italic text-[11px] leading-none">
+                        <span className="text-white/90 uppercase tracking-[0.1em] font-black italic text-xs leading-none">
                           {item.label}
                         </span>
                       </div>
                     </div>
-                  </motion.div>
+                  </m.div>
                 </TooltipTrigger>
                 <TooltipContent
                   side="bottom"
-                  className="text-[10px] font-black uppercase tracking-widest bg-black/95 text-white border-primary/40 backdrop-blur-xl px-5 py-2.5 rounded-2xl shadow-2xl"
+                  className="text-xs font-black uppercase tracking-widest bg-black/95 text-white border-primary/40 backdrop-blur-xl px-5 py-2.5 rounded-2xl shadow-2xl"
                 >
                   <div className="flex items-center gap-3">
                     <div
@@ -186,7 +186,7 @@ export function LiveStatusBar() {
 
         <div className="ml-auto hidden xl:flex items-center gap-8 border-l-2 border-white/5 pl-10 relative z-10">
           <div className="flex flex-col items-end">
-            <span className="text-[8px] font-black text-primary/60 uppercase tracking-[0.4em] mb-1.5">
+            <span className="text-xs font-black text-primary/60 uppercase tracking-[0.4em] mb-1.5">
               Last Sync Sequence
             </span>
             <div className="flex items-center gap-3 bg-white/5 px-4 py-1.5 rounded-full border border-white/5">

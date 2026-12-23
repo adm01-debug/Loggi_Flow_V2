@@ -18,14 +18,18 @@ const ALLOWED_ACTIONS = [
   "delete",
   "rpc",
 ] as const;
-const ALLOWED_TABLES = (Deno.env.get("EXTERNAL_DB_ALLOWED_TABLES") ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
-const ALLOWED_RPCS = (Deno.env.get("EXTERNAL_DB_ALLOWED_RPCS") ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
+// Lidas na hora da chamada, nao no import: o valor do env pode chegar depois
+// (e o teste precisa poder exercitar allowlist vazia e preenchida).
+const tabelasPermitidas = (): string[] =>
+  (Deno.env.get("EXTERNAL_DB_ALLOWED_TABLES") ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+const rpcsPermitidas = (): string[] =>
+  (Deno.env.get("EXTERNAL_DB_ALLOWED_RPCS") ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 const ALLOWED_OPERATORS = new Set([
   "eq",
   "neq",
@@ -38,6 +42,88 @@ const ALLOWED_OPERATORS = new Set([
   "in",
   "is",
 ]);
+
+const COLUMN_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const FILTER_KEYS = new Set(["column", "operator", "value"]);
+
+type FiltroValido = {
+  column: string;
+  operator: string;
+  value: string | number | boolean | null | Array<string | number | boolean | null>;
+};
+
+function valorDeFiltroValido(
+  operator: string,
+  value: unknown,
+): value is FiltroValido["value"] {
+  if (operator === "is") {
+    return value === null || typeof value === "boolean";
+  }
+  if (operator === "in") {
+    return (
+      Array.isArray(value) &&
+      value.length > 0 &&
+      value.every(
+        (v) =>
+          v === null ||
+          typeof v === "string" ||
+          typeof v === "number" ||
+          typeof v === "boolean",
+      )
+    );
+  }
+  return (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  );
+}
+
+function validarFiltros(filters: unknown): FiltroValido[] {
+  if (!Array.isArray(filters)) {
+    throw new ValidationError("filters", "filters must be an array");
+  }
+  return filters.map((f, i) => {
+    if (!f || typeof f !== "object" || Array.isArray(f)) {
+      throw new ValidationError("filters", `filters[${i}] must be an object`);
+    }
+    const bruto = f as Record<string, unknown>;
+    for (const chave of Object.keys(bruto)) {
+      if (!FILTER_KEYS.has(chave)) {
+        throw new ValidationError(
+          "filters",
+          `filters[${i}] has unknown field: ${chave}`,
+        );
+      }
+    }
+    const operator = bruto.operator;
+    if (typeof operator !== "string" || !ALLOWED_OPERATORS.has(operator)) {
+      throw new ValidationError(
+        "filters",
+        `filter operator must be one of: ${[...ALLOWED_OPERATORS].join(", ")}`,
+      );
+    }
+    const column = bruto.column;
+    if (typeof column !== "string" || !COLUMN_PATTERN.test(column.trim())) {
+      throw new ValidationError(
+        "filters",
+        "filter column must be a non-empty identifier",
+      );
+    }
+    if (!valorDeFiltroValido(operator, bruto.value)) {
+      throw new ValidationError(
+        "filters",
+        `filter value is invalid for operator: ${operator}`,
+      );
+    }
+    return {
+      column: column.trim(),
+      operator,
+      value: bruto.value as FiltroValido["value"],
+    };
+  });
+}
 
 interface TelemetryMeta {
   operation: string;
@@ -126,7 +212,7 @@ function classifyStatus(
   return "ok";
 }
 
-Deno.serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return corsResponse(req);
 
   const headers = {
@@ -152,18 +238,17 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // O corpo e conferido ANTES de olhar a configuracao: pedido fora do
+    // contrato e erro do chamador (422), nao "banco externo indisponivel".
+    // Antes, sem EXTERNAL_SUPABASE_URL, um `table` qualquer respondia 500.
+    const body = await req.json().catch(() => null);
+    if (body === null || typeof body !== "object" || Array.isArray(body)) {
+      throw new ValidationError("body", "corpo precisa ser um objeto JSON");
+    }
+    const ALLOWED_TABLES = tabelasPermitidas();
+    const ALLOWED_RPCS = rpcsPermitidas();
     const externalUrl = Deno.env.get("EXTERNAL_SUPABASE_URL");
     const externalKey = Deno.env.get("EXTERNAL_SUPABASE_SERVICE_KEY");
-
-    if (!externalUrl || !externalKey) {
-      return new Response(
-        JSON.stringify({ error: "External database not configured" }),
-        { status: 500, headers },
-      );
-    }
-
-    const externalClient = createClient(externalUrl, externalKey);
-    const body = await req.json();
 
     const {
       action,
@@ -212,27 +297,17 @@ Deno.serve(async (req) => {
         );
       }
     }
-    if (!Array.isArray(filters)) {
-      throw new ValidationError("filters", "filters must be an array");
+    const filtros = validarFiltros(filters);
+
+    // Corpo e allowlist ja conferidos: so agora a configuracao do banco
+    // externo importa. Ausente = indisponivel (503), nao erro do chamador.
+    if (!externalUrl || !externalKey) {
+      return new Response(
+        JSON.stringify({ error: "SERVICE_UNAVAILABLE", message: "External database not configured" }),
+        { status: 503, headers },
+      );
     }
-    for (const f of filters) {
-      if (!f || typeof f !== "object")
-        throw new ValidationError("filters", "each filter must be an object");
-      const op = (f as Record<string, unknown>).operator;
-      const col = (f as Record<string, unknown>).column;
-      if (typeof op !== "string" || !ALLOWED_OPERATORS.has(op)) {
-        throw new ValidationError(
-          "filters",
-          `filter operator must be one of: ${[...ALLOWED_OPERATORS].join(", ")}`,
-        );
-      }
-      if (typeof col !== "string" || col.trim() === "") {
-        throw new ValidationError(
-          "filters",
-          "filter column must be a non-empty string",
-        );
-      }
-    }
+    const externalClient = createClient(externalUrl, externalKey);
 
     // userId vem das claims ja validadas acima; o bloco abaixo so resolve o id
     // para o caso de token de usuario (service_role nao tem sub).
@@ -265,7 +340,7 @@ Deno.serve(async (req) => {
       });
 
       // Apply filters
-      for (const f of filters) {
+      for (const f of filtros) {
         if (f.operator === "eq") query = query.eq(f.column, f.value);
         else if (f.operator === "neq") query = query.neq(f.column, f.value);
         else if (f.operator === "gt") query = query.gt(f.column, f.value);
@@ -353,7 +428,7 @@ Deno.serve(async (req) => {
     if (action === "update") {
       const start = performance.now();
       let query: any = externalClient.from(table).update(payload);
-      for (const f of filters) {
+      for (const f of filtros) {
         if (f.operator === "eq") query = query.eq(f.column, f.value);
       }
       const { data, error } = await query.select();
@@ -387,7 +462,7 @@ Deno.serve(async (req) => {
     if (action === "delete") {
       const start = performance.now();
       let query: any = externalClient.from(table).delete();
-      for (const f of filters) {
+      for (const f of filtros) {
         if (f.operator === "eq") query = query.eq(f.column, f.value);
       }
       const { data, error } = await query.select();
@@ -462,4 +537,6 @@ Deno.serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

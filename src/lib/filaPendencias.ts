@@ -12,6 +12,13 @@ export interface OperacaoPendente {
   entity: string;
   data: unknown;
   timestamp: number;
+  /**
+   * Travamento otimista opcional: coluna e valor que a linha precisa ainda ter
+   * no servidor para a operacao valer. A conferencia de coleta e calculada
+   * contra o manifesto que a tela leu; sem esta guarda, o reenvio gravaria por
+   * cima de manifesto alterado enquanto o aparelho estava sem sinal.
+   */
+  guarda?: { coluna: string; valor: string | number };
 }
 
 export const CHAVE_FILA = "pendingOperations";
@@ -66,6 +73,7 @@ export function enfileirar(
   type: OperacaoPendente["type"],
   entity: string,
   data: unknown,
+  guarda?: OperacaoPendente["guarda"],
 ): string {
   const operacao: OperacaoPendente = {
     id:
@@ -76,6 +84,7 @@ export function enfileirar(
     entity,
     data,
     timestamp: Date.now(),
+    ...(guarda ? { guarda } : {}),
   };
   gravarFila([...lerFila(), operacao]);
   return operacao.id;

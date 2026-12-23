@@ -1,7 +1,6 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString } from "../_shared/validate.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { log } from "../_shared/logger.ts";
 import { parseLocaleNumber } from "../_shared/number.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
@@ -10,10 +9,14 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { requireUser } from "../_shared/auth.ts";
 
-serve(async (req) => {
+/** Formato aceito por `transportadoras.id` / `cotacoes_multicanal.transportadora_id`. */
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar.
@@ -42,9 +45,20 @@ serve(async (req) => {
       "normalize-freight-response",
       body,
       (p) => {
-        requireString(p, "text", { minLength: 1 });
-        if (p.transportadora_id !== undefined) {
-          requireString(p, "transportadora_id", { minLength: 36 }); // UUID when provided
+        // Etapa 059: `minLength: 36` aceitava qualquer texto de 36 caracteres como
+        // id de transportadora — virava consulta a uma linha que nao existe. O
+        // valor vem de `cotacoes_multicanal.transportadora_id`, que e FK para
+        // `transportadoras.id` (uuid). `null`/`undefined` continua valendo: e o
+        // caso do cadastro novo, em que ainda nao ha transportadora salva.
+        requireString(p, "text", { minLength: 1, maxLength: 20000 });
+        if (p.transportadora_id !== undefined && p.transportadora_id !== null) {
+          const id = requireString(p, "transportadora_id", { maxLength: 36 });
+          if (!UUID_PATTERN.test(id)) {
+            throw new ValidationError(
+              "transportadora_id",
+              "transportadora_id precisa ser um uuid",
+            );
+          }
         }
       },
     );
@@ -237,4 +251,6 @@ serve(async (req) => {
       status: 500,
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

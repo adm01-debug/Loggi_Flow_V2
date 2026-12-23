@@ -31,7 +31,7 @@ describe("convite para instalar (etapa 126)", () => {
     act(() => {
       vi.advanceTimersByTime(6000);
     });
-    expect(screen.queryByText(/Instalar LogiFlow/)).toBeNull();
+    expect(screen.queryByText(/Instalar Loggi Flow/)).toBeNull();
     expect(localStorage.getItem(CHAVE_USOS)).toBe("1");
   });
 
@@ -42,7 +42,7 @@ describe("convite para instalar (etapa 126)", () => {
     act(() => {
       vi.advanceTimersByTime(6000);
     });
-    expect(screen.getByText(/Instalar LogiFlow/)).toBeInTheDocument();
+    expect(screen.getByText(/Instalar Loggi Flow/)).toBeInTheDocument();
   });
 
   it("nao insiste por 7 dias depois que a pessoa dispensa", () => {
@@ -53,6 +53,6 @@ describe("convite para instalar (etapa 126)", () => {
     act(() => {
       vi.advanceTimersByTime(6000);
     });
-    expect(screen.queryByText(/Instalar LogiFlow/)).toBeNull();
+    expect(screen.queryByText(/Instalar Loggi Flow/)).toBeNull();
   });
 });

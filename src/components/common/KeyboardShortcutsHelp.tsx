@@ -28,8 +28,7 @@ export function KeyboardShortcutsHelp() {
         setOpen(true);
         return;
       }
-      // Shift+? — prometido em src/lib/constants.ts e nos docs, até aqui sem
-      // handler. Letra isolada: não pode roubar a tecla de quem está digitando.
+      // Letra isolada: não pode roubar a tecla de quem está digitando.
       if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (isTypingTarget(e.target)) return;
         e.preventDefault();
@@ -75,7 +74,7 @@ export function KeyboardShortcutsHelp() {
                       <span className="text-sm">
                         {shortcut.description}
                         {shortcut.conflito && (
-                          <span className="mt-0.5 block max-w-[15rem] text-[11px] leading-snug text-muted-foreground">
+                          <span className="mt-0.5 block max-w-[15rem] text-xs leading-snug text-muted-foreground">
                             {shortcut.conflito}
                           </span>
                         )}

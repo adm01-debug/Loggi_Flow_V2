@@ -158,16 +158,16 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
         <div className="space-y-6 py-4">
           <div className="space-y-4">
             <div className="grid gap-2">
-              <Label>Nome da Regra</Label>
-              <Input
+              <Label htmlFor="rule-editor-nome-da-regra">Nome da Regra</Label>
+              <Input id="rule-editor-nome-da-regra"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex: Notificar atraso de entrega"
               />
             </div>
             <div className="grid gap-2">
-              <Label>Descrição (opcional)</Label>
-              <Textarea
+              <Label htmlFor="rule-editor-descricao-opcional">Descrição (opcional)</Label>
+              <Textarea id="rule-editor-descricao-opcional"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Descreva o que esta regra faz..."
@@ -183,7 +183,7 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label>Entidade</Label>
+                <Label htmlFor="rule-editor-entidade">Entidade</Label>
                 <Select
                   value={entityType}
                   onValueChange={(v) => {
@@ -199,7 +199,7 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
                     if (!suportado) setTriggerEvent("on_status_change");
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="rule-editor-entidade">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -211,12 +211,12 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Evento</Label>
+                <Label htmlFor="rule-editor-evento">Evento</Label>
                 <Select
                   value={triggerEvent}
                   onValueChange={(v) => setTriggerEvent(v as TriggerEvent)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="rule-editor-evento">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -318,9 +318,10 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Remover condição"
                       onClick={() => removeCondition(condition.id)}
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                     </Button>
                   )}
                 </div>
@@ -373,9 +374,10 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Remover ação"
                         onClick={() => removeAction(action.id)}
                       >
-                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                       </Button>
                     )}
                   </div>

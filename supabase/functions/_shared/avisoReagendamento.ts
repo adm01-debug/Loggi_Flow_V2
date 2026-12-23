@@ -45,7 +45,7 @@ export function mensagemDeReagendamento(entrada: {
   if (!nova) return null;
   const anterior = dataCurta(entrada.previsaoAnterior);
   const linhas = [
-    "\u{1F4E6} *LogiFlow - Entrega reagendada*",
+    "\u{1F4E6} *Loggi Flow - Entrega reagendada*",
     "",
     entrada.numeroEntrega ? `Pedido: *${entrada.numeroEntrega}*` : null,
     anterior

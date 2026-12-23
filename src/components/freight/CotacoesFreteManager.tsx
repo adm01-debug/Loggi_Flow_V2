@@ -10,6 +10,7 @@ import { Loader2, Trash2, CheckCircle, FileText } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { EmptyState } from '@/components/common/EmptyState';
+import { formatCurrency } from "@/lib/formatters";
 
 export function CotacoesFreteManager() {
   const { cotacoes, isLoading, selectCotacao, deleteCotacao } = useCotacoesFrete();
@@ -47,7 +48,7 @@ export function CotacoesFreteManager() {
       header: "Valor",
       priority: 1,
       mobileLabel: "Valor",
-      render: (c) => <span className="font-bold text-primary">R$ {c.valor.toFixed(2)}</span>,
+      render: (c) => <span className="font-bold text-primary">{formatCurrency(c.valor)}</span>,
     },
     {
       key: "prazo",
@@ -101,6 +102,7 @@ export function CotacoesFreteManager() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Excluir cotação de frete"
             className="text-destructive"
             onClick={() => deleteCotacao.mutate(c.id)}
             disabled={deleteCotacao.isPending}

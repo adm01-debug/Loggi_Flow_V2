@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { Coleta } from "./types";
+import { withQuery } from "@/test/renderWithQuery";
+
+// A aba Timeline passou a ler `coletas_eventos` pelo TanStack Query
+// (TrilhaDaColeta), entao a ficha so monta sob um QueryClientProvider.
 
 // Abas, custos e timeline da ficha de coleta (o resto: PickupDetailsDialog.cobertura).
 
@@ -154,6 +158,7 @@ function abrir(
       statusConfig={statusConfig}
       {...props}
     />,
+    { wrapper: withQuery() },
   );
   return { ...props, ...view };
 }
@@ -215,8 +220,8 @@ describe("PickupDetailsDialog — abas", () => {
     expect(
       await screen.findByText("Gestão Financeira_Node"),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("R$ 55.50").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("R$ 40.00")).toBeInTheDocument();
+    expect(screen.getAllByText("R$ 55,50").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("R$ 40,00")).toBeInTheDocument();
   });
 
   it("aba de custos sem valores mostra traço e placeholder zerado", async () => {
@@ -289,6 +294,7 @@ describe("PickupDetailsDialog — timeline", () => {
         statusConfig={statusConfig}
         onStatusUpdate={vi.fn()}
       />,
+      { wrapper: withQuery() },
     );
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByText("COL-2026-0001")).toBeNull();
@@ -309,6 +315,7 @@ describe("PickupDetailsDialog — manifesto com dados parciais", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /Gerar\s+Manifesto_PDF/ }),
     );
+    await waitFor(() => expect(mocks.pdf.autoTable).toHaveBeenCalled());
     const corpo = mocks.pdf.autoTable.mock.calls[0][1].body as string[][];
     expect(corpo).toContainEqual(["Fornecedor", "N/A"]);
     expect(corpo).toContainEqual(["Data Prevista", "N/A"]);
@@ -327,6 +334,7 @@ describe("PickupDetailsDialog — manifesto com dados parciais", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /Gerar\s+Manifesto_PDF/ }),
     );
+    await waitFor(() => expect(mocks.pdf.autoTable).toHaveBeenCalled());
     const corpo = mocks.pdf.autoTable.mock.calls[0][1].body as string[][];
     expect(corpo).toContainEqual(["Transporte", "Lalamove"]);
   });

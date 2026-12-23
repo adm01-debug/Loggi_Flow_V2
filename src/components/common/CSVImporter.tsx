@@ -18,7 +18,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { z } from "zod";
 import { toast } from "sonner";
-import * as XLSX from "xlsx";
 import { cn } from "@/lib/utils";
 import { assertSpreadsheetFile } from "@/lib/fileSignature";
 import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
@@ -97,6 +96,7 @@ export function CSVImporter<T>({
 
   const processExcel = async (file: File): Promise<ImportResult<T>> => {
     await assertSpreadsheetFile(file);
+    const XLSX = await import("xlsx");
 
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -210,7 +210,7 @@ export function CSVImporter<T>({
               accept=".csv,.xlsx,.xls"
               onChange={handleFileChange}
               disabled={isImporting}
-              className="relative cursor-pointer h-16 rounded-2xl bg-white/5 hover:bg-white/10 transition-all border-dashed border-2 border-white/20 group-hover/input:border-primary/50 flex items-center pt-5 pl-4 font-black uppercase tracking-widest text-[10px]"
+              className="relative cursor-pointer h-16 rounded-2xl bg-white/5 hover:bg-white/10 transition-all border-dashed border-2 border-white/20 group-hover/input:border-primary/50 flex items-center pt-5 pl-4 font-black uppercase tracking-widest text-xs"
               aria-describedby="csv-instructions"
             />
             <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none p-2 rounded-xl bg-primary/10">
@@ -223,7 +223,7 @@ export function CSVImporter<T>({
             variant="outline"
             size="lg"
             onClick={handleDownloadTemplate}
-            className="h-16 px-8 rounded-2xl border-2 font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-primary/5 transition-all"
+            className="h-16 px-8 rounded-2xl border-2 font-black uppercase tracking-widest text-xs gap-2 hover:bg-primary/5 transition-all"
           >
             <Download className="w-4 h-4" />{" "}
             <span className="hidden sm:inline">Template_NODE</span>
@@ -233,7 +233,7 @@ export function CSVImporter<T>({
 
       <div
         id="csv-instructions"
-        className="text-[10px] font-bold text-white/40 bg-sidebar-accent/30 p-4 rounded-2xl border border-white/5 backdrop-blur-sm"
+        className="text-xs font-bold text-muted-foreground bg-sidebar-accent/30 p-4 rounded-2xl border border-white/5 backdrop-blur-sm"
       >
         <p className="font-black text-primary uppercase tracking-[0.3em] mb-2 flex items-center gap-2">
           <div className="w-1 h-3 bg-primary rounded-full" />
@@ -254,7 +254,7 @@ export function CSVImporter<T>({
 
       {isImporting && (
         <div className="space-y-3 p-6 rounded-3xl bg-black/40 border border-primary/20 shadow-inner">
-          <div className="flex justify-between text-[10px] font-black uppercase tracking-[0.3em] text-primary">
+          <div className="flex justify-between text-xs font-black uppercase tracking-[0.3em] text-primary">
             <span className="flex items-center gap-2">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               Sincronizando Buffer_Node
@@ -303,7 +303,7 @@ export function CSVImporter<T>({
                     ? "Registros_Sync OK"
                     : "Inconsistência Detectada"}
                 </AlertDescription>
-                <p className="text-[10px] font-bold uppercase tracking-widest opacity-70">
+                <p className="text-xs font-bold uppercase tracking-widest opacity-70">
                   {result.success.length} Válidos • {result.errors.length}{" "}
                   Falhas de Protocolo
                 </p>

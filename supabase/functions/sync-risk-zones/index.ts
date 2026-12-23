@@ -3,9 +3,8 @@
 // OpenWeather (`_shared/weather.ts`, mesma fonte de get-weather-data/predict-delays)
 // e grava/atualiza `risk_zones` com validade (`expires_at`). Sem este produtor a
 // tabela fica vazia e a camada de risco do mapa (MapaRotas/MapboxMap) nunca aparece.
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { getWeather } from "../_shared/weather.ts";
@@ -17,16 +16,21 @@ const STATUS_ENCERRADOS = ["entregue", "finalizado"];
 /** Teto de pontos por execução: cada ponto é uma chamada ao OpenWeather. */
 const MAX_PONTOS = 20;
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
   if (req.method !== "POST") {
     return new Response(
-      JSON.stringify({ success: false, message: "Method not allowed" }),
+      JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED", message: "Method not allowed" }),
       {
         status: 405,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          Allow: "POST, OPTIONS",
+        },
       },
     );
   }
@@ -35,7 +39,7 @@ serve(async (req) => {
     const auth = await requireUser(req);
     if (!auth.ok || auth.claims.role !== "service_role") {
       return new Response(
-        JSON.stringify({ success: false, message: "Unauthorized" }),
+        JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Unauthorized" }),
         {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -179,4 +183,6 @@ serve(async (req) => {
       },
     );
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

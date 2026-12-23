@@ -1,9 +1,8 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import {
   bodyHash,
   buildEventKey,
@@ -221,7 +220,7 @@ async function registrarFalhaEntrada(
     const failureClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-      { auth: { persistSession: false } },
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
     const origem = payload?.event_id ?? payload?.id;
     await failureClient.from("webhook_inbound_failures").insert({
@@ -245,10 +244,10 @@ async function registrarFalhaEntrada(
   }
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Etapa 288 (H-14): declarado fora do try para que o catch consiga identificar a
@@ -257,12 +256,7 @@ serve(async (req) => {
   let payload: any;
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
-
-    const rl = await checkRateLimit(req, "carrier-webhook-receiver", {
+    const rl = await checkRateLimitSafe(req, "carrier-webhook-receiver", {
       maxRequests: 100,
       windowMs: 60_000,
     });
@@ -287,6 +281,17 @@ serve(async (req) => {
         headers: { ...headers, "Content-Type": "application/json" },
       });
     }
+
+    // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
+    // POST sem assinatura em 500 — a recusa (401) nao depende de estado.
+    // `autoRefreshToken: false`: sem isso o supabase-js liga um setInterval de
+    // auto-refresh por request (o service_role nao tem sessao de usuario) e o
+    // timer fica pendurado no teste (deno 1.x acusa leak — etapa 108).
+    const supabaseClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { autoRefreshToken: false, persistSession: false } },
+    );
 
     payload = JSON.parse(raw);
     log.info(
@@ -474,7 +479,7 @@ serve(async (req) => {
       const failureClient = createClient(
         Deno.env.get("SUPABASE_URL") ?? "",
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-        { auth: { persistSession: false } },
+        { auth: { autoRefreshToken: false, persistSession: false } },
       );
       const origem = payload?.event_id ?? payload?.id;
       await failureClient.from("webhook_inbound_failures").insert({
@@ -505,4 +510,6 @@ serve(async (req) => {
       status: 500,
     });
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

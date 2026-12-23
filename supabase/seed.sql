@@ -1,4 +1,4 @@
--- Seed data for LogiFlow (Promo Brindes)
+-- Seed data for Loggi Flow (Promo Brindes)
 -- Dimension 4: Database - Onboarding / Dev Environment
 -- Created: 2026-05-13
 
@@ -55,29 +55,33 @@ BEGIN
     SELECT id INTO t_id FROM public.transportadoras LIMIT 1;
     FOR i IN 1..50 LOOP
         INSERT INTO public.entregas (
-            id, 
-            cliente_id, 
-            transportadora_id, 
-            status, 
-            valor_frete, 
-            prazo_estimado,
-            data_postagem,
-            codigo_rastreio
+            id,
+            numero_entrega,
+            endereco_entrega,
+            cliente_id,
+            transportadora_id,
+            status,
+            valor_frete,
+            previsao_entrega,
+            data_despacho,
+            codigo_rastreamento
         )
         VALUES (
             gen_random_uuid(),
+            'ENT-' || lpad(i::text, 6, '0'),
+            'Rua Demo ' || i || ', 100 - Sao Paulo/SP',
             '00000000-0000-0000-0000-000000000005',
             (SELECT id FROM public.transportadoras OFFSET (i % 10) LIMIT 1),
-            CASE 
-                WHEN i % 5 = 0 THEN 'pendente'
+            CASE
+                WHEN i % 5 = 0 THEN 'cotacao_frete'
                 WHEN i % 5 = 1 THEN 'em_transito'
                 WHEN i % 5 = 2 THEN 'entregue'
-                WHEN i % 5 = 3 THEN 'cancelado'
-                ELSE 'devolvido'
-            END,
+                WHEN i % 5 = 3 THEN 'ocorrencia'
+                ELSE 'despachado'
+            END::public.entrega_status,
             (random() * 500 + 50)::numeric(10,2),
-            current_date + (random() * 10 + 1)::int * interval '1 day',
-            current_date - (random() * 5)::int * interval '1 day',
+            (current_date + (random() * 10 + 1)::int * interval '1 day')::timestamptz,
+            (current_date - (random() * 5)::int * interval '1 day')::timestamptz,
             'TRACK-' || lpad(i::text, 6, '0')
         );
     END LOOP;

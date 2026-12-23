@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { COLUMNS } from "./KanbanEntregas.colunas";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
 import { format, isValid } from "date-fns";
@@ -33,11 +33,24 @@ import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import {
-  DragDropContext,
-  Droppable,
-  Draggable,
-  DropResult,
-} from "@hello-pangea/dnd";
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type ClientRect,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragStartEvent,
+  type KeyboardCoordinateGetter,
+  type ScreenReaderInstructions,
+} from "@dnd-kit/core";
+import { FOCO_ACIONAVEL } from "@/lib/cardAcionavel";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -47,6 +60,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { DeliveryReceiptUpload } from "@/components/shipping/DeliveryReceiptUpload";
+import { onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type EntregaStatus =
   | "aguardando_producao"
@@ -79,141 +93,349 @@ interface KanbanEntrega {
   transportadora: { nome_fantasia: string } | null;
 }
 
-function EntregaCard({
-  entrega,
-  index,
-}: {
-  entrega: KanbanEntrega;
-  index: number;
-}) {
+function EntregaCard({ entrega }: { entrega: KanbanEntrega }) {
   const navigate = useNavigate();
   const [showDetails, setShowDetails] = useState(false);
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } =
+    useDraggable({ id: entrega.id });
 
   return (
-    <Draggable draggableId={entrega.id} index={index}>
-      {(provided, snapshot) => (
-        <div
-          ref={provided.innerRef}
-          {...provided.draggableProps}
-          {...provided.dragHandleProps}
-          className={cn(
-            "p-3 rounded-xl border bg-card shadow-sm transition-all select-none group relative cursor-pointer",
-            snapshot.isDragging
-              ? "shadow-xl ring-2 ring-primary border-primary scale-105 z-50"
-              : "hover:border-primary/30",
-          )}
-          onClick={() => navigate(`/entregas/${entrega.id}`)}
-        >
-          <div className="flex items-start justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <GripVertical className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary/50 transition-colors" />
-              <span className="font-mono text-xs font-bold text-primary">
-                {entrega.numero_entrega}
-              </span>
-            </div>
-            {entrega.comprovante_entrega_url && (
-              <Badge
-                variant="outline"
-                className="text-[9px] h-4 bg-success/10 text-success border-success/20"
-              >
-                <CheckCircle2 className="w-2.5 h-2.5 mr-1" /> OK
-              </Badge>
-            )}
-          </div>
-
-          <p className="text-xs font-medium truncate mb-1">
-            {entrega.cliente?.nome_fantasia ||
-              entrega.cliente?.razao_social ||
-              "Sem cliente"}
-          </p>
-
-          <p className="text-[10px] text-muted-foreground line-clamp-2 mb-2">
-            {entrega.endereco_entrega}
-          </p>
-
-          <div className="flex items-center justify-between gap-2 pt-2 border-t mt-auto">
-            <div className="flex items-center gap-1">
-              <Clock className="w-3 h-3 text-muted-foreground/50" />
-              <span className="text-[9px] text-muted-foreground">
-                {entrega.previsao_entrega &&
-                isValid(new Date(entrega.previsao_entrega))
-                  ? format(new Date(entrega.previsao_entrega), "dd/MM", {
-                      locale: ptBR,
-                    })
-                  : "--/--"}
-              </span>
-            </div>
-
-            <Dialog open={showDetails} onOpenChange={setShowDetails}>
-              <DialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowDetails(true);
-                  }}
-                >
-                  <Eye className="w-3 h-3" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
-                    <Package className="w-5 h-5 text-primary" />
-                    Entrega {entrega.numero_entrega}
-                  </DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <label className="text-xs text-muted-foreground uppercase font-bold">
-                        Cliente
-                      </label>
-                      <p className="font-medium">
-                        {entrega.cliente?.razao_social}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground uppercase font-bold">
-                        Status
-                      </label>
-                      <Badge variant="secondary" className="block w-fit">
-                        {entrega.status}
-                      </Badge>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground uppercase font-bold">
-                      Endereço
-                    </label>
-                    <p className="text-sm">{entrega.endereco_entrega}</p>
-                  </div>
-
-                  <div className="pt-4 border-t">
-                    <label className="text-xs text-muted-foreground uppercase font-bold mb-2 block">
-                      Comprovante de Entrega
-                    </label>
-                    <DeliveryReceiptUpload
-                      entregaId={entrega.id}
-                      currentUrl={entrega.comprovante_entrega_url}
-                      auditInfo={entrega.comprovante_audit_info}
-                    />
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
-        </div>
+    <div
+      ref={setNodeRef}
+      className={cn(
+        "p-3 rounded-xl border bg-card shadow-sm transition-shadow select-none group relative cursor-pointer",
+        isDragging
+          ? "opacity-40 ring-2 ring-primary"
+          : "hover:border-primary/30",
       )}
-    </Draggable>
+      onClick={() => navigate(`/entregas/${entrega.id}`)}
+      aria-label={`Abrir entrega ${entrega.numero_entrega}`}
+      onKeyDown={onKeyDownAcionavel(() => navigate(`/entregas/${entrega.id}`))}
+    >
+      <div className="flex items-start justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={`Arrastar entrega ${entrega.numero_entrega}`}
+            className={cn(
+              "rounded p-1 -m-1 cursor-grab touch-none text-muted-foreground/60 hover:text-primary active:cursor-grabbing",
+              FOCO_ACIONAVEL,
+            )}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <GripVertical className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <span className="font-mono text-xs font-bold text-primary">
+            {entrega.numero_entrega}
+          </span>
+        </div>
+        {entrega.comprovante_entrega_url && (
+          <Badge
+            variant="outline"
+            className="text-xs h-4 bg-success/10 text-success border-success/20"
+          >
+            <CheckCircle2 className="w-2.5 h-2.5 mr-1" /> OK
+          </Badge>
+        )}
+      </div>
+
+      <p className="text-xs font-medium truncate mb-1">
+        {entrega.cliente?.nome_fantasia ||
+          entrega.cliente?.razao_social ||
+          "Sem cliente"}
+      </p>
+
+      <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
+        {entrega.endereco_entrega}
+      </p>
+
+      <div className="flex items-center justify-between gap-2 pt-2 border-t mt-auto">
+        <div className="flex items-center gap-1">
+          <Clock className="w-3 h-3 text-muted-foreground/50" />
+          <span className="text-xs text-muted-foreground">
+            {entrega.previsao_entrega &&
+            isValid(new Date(entrega.previsao_entrega))
+              ? format(new Date(entrega.previsao_entrega), "dd/MM", {
+                  locale: ptBR,
+                })
+              : "--/--"}
+          </span>
+        </div>
+
+        <Dialog open={showDetails} onOpenChange={setShowDetails}>
+          <DialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Ver detalhes da entrega"
+              className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDetails(true);
+              }}
+            >
+              <Eye className="w-3 h-3" />
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Package className="w-5 h-5 text-primary" />
+                Entrega {entrega.numero_entrega}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <label className="text-xs text-muted-foreground uppercase font-bold">
+                    Cliente
+                  </label>
+                  <p className="font-medium">{entrega.cliente?.razao_social}</p>
+                </div>
+                <div>
+                  <label className="text-xs text-muted-foreground uppercase font-bold">
+                    Status
+                  </label>
+                  <Badge variant="secondary" className="block w-fit">
+                    {entrega.status}
+                  </Badge>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground uppercase font-bold">
+                  Endereço
+                </label>
+                <p className="text-sm">{entrega.endereco_entrega}</p>
+              </div>
+
+              <div className="pt-4 border-t">
+                <label className="text-xs text-muted-foreground uppercase font-bold mb-2 block">
+                  Comprovante de Entrega
+                </label>
+                <DeliveryReceiptUpload
+                  entregaId={entrega.id}
+                  currentUrl={entrega.comprovante_entrega_url}
+                  auditInfo={entrega.comprovante_audit_info}
+                />
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+}
+
+function tituloDaColuna(id: string): string {
+  return COLUMNS.find((c) => c.id === id)?.title ?? id;
+}
+
+/**
+ * Etapa 159: o quadro funciona só com teclado. O handle de arraste recebe foco,
+ * Espaco/Enter levanta o cartao, as setas trocam de coluna e Espaco/Enter solta.
+ */
+const INSTRUCOES_LEITOR: ScreenReaderInstructions = {
+  draggable:
+    "Para arrastar, pressione Espaco ou Enter. Use as setas Esquerda e Direita para escolher a coluna. Pressione Espaco ou Enter para soltar e Esc para cancelar.",
+};
+
+const ANUNCIOS: Announcements = {
+  onDragStart: ({ active }) =>
+    `Entrega ${String(active.id)} levantada. Use as setas Esquerda e Direita para escolher a coluna.`,
+  onDragOver: ({ active, over }) =>
+    over
+      ? `Entrega ${String(active.id)} sobre a coluna ${tituloDaColuna(String(over.id))}.`
+      : `Entrega ${String(active.id)} fora das colunas.`,
+  onDragEnd: ({ active, over }) =>
+    over
+      ? `Entrega ${String(active.id)} solta na coluna ${tituloDaColuna(String(over.id))}.`
+      : `Entrega ${String(active.id)} solta.`,
+  onDragCancel: ({ active }) =>
+    `Movimento da entrega ${String(active.id)} cancelado.`,
+};
+
+/**
+ * A coluna mais proxima na horizontal decide o destino. As colunas nunca se
+ * sobrepoem, entao o centro do cartao sempre cai em uma unica faixa e o
+ * arraste vertical nao troca de coluna por engano.
+ */
+const colisaoPorColuna: CollisionDetection = ({
+  collisionRect,
+  droppableContainers,
+  droppableRects,
+}) => {
+  const centroX = collisionRect.left + collisionRect.width / 2;
+  let escolhida: { id: string; distancia: number } | null = null;
+  for (const container of droppableContainers) {
+    if (container.disabled) continue;
+    const rect = droppableRects.get(container.id);
+    if (!rect) continue;
+    const dentro = centroX >= rect.left && centroX <= rect.left + rect.width;
+    const distancia = dentro
+      ? 0
+      : Math.min(
+          Math.abs(centroX - rect.left),
+          Math.abs(centroX - (rect.left + rect.width)),
+        );
+    if (!escolhida || distancia < escolhida.distancia) {
+      escolhida = { id: String(container.id), distancia };
+    }
+  }
+  if (!escolhida) return [];
+  const alvo = droppableContainers.find(
+    (container) => String(container.id) === escolhida?.id,
+  );
+  if (!alvo) return [];
+  return [
+    {
+      id: escolhida.id,
+      data: { droppableContainer: alvo, value: escolhida.distancia },
+    },
+  ];
+};
+
+/** Setas trocam para a coluna vizinha; o destino e centralizado na horizontal. */
+const coordenadaPorColuna: KeyboardCoordinateGetter = (
+  event,
+  { context, currentCoordinates },
+) => {
+  if (event.code !== "ArrowLeft" && event.code !== "ArrowRight") return;
+  const largura = context.collisionRect?.width ?? 0;
+  const colunas: Array<{ id: string; rect: ClientRect }> = [];
+  for (const coluna of COLUMNS) {
+    const rect = context.droppableRects.get(coluna.id);
+    if (rect) colunas.push({ id: coluna.id, rect });
+  }
+  colunas.sort((a, b) => a.rect.left - b.rect.left);
+  if (colunas.length === 0) return;
+
+  const centroAtual = currentCoordinates.x + largura / 2;
+  const indiceAtual = colunas.reduce((melhor, coluna, indice) => {
+    const centro = coluna.rect.left + coluna.rect.width / 2;
+    const atual = colunas[melhor].rect.left + colunas[melhor].rect.width / 2;
+    return Math.abs(centro - centroAtual) < Math.abs(atual - centroAtual)
+      ? indice
+      : melhor;
+  }, 0);
+  const indiceAlvo =
+    event.code === "ArrowRight" ? indiceAtual + 1 : indiceAtual - 1;
+  const alvo = colunas[indiceAlvo];
+  if (!alvo) return;
+  return {
+    x: alvo.rect.left + (alvo.rect.width - largura) / 2,
+    y: currentCoordinates.y,
+  };
+};
+
+function ColunaKanban({
+  coluna,
+  indice,
+  entregas,
+}: {
+  coluna: (typeof COLUMNS)[number];
+  indice: number;
+  entregas: KanbanEntrega[];
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: coluna.id });
+  const Icon = coluna.icon;
+
+  return (
+    <m.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: indice * 0.1 }}
+      className={cn(
+        "w-[320px] flex flex-col rounded-[2rem] border bg-muted/20 shadow-sm overflow-hidden",
+      )}
+    >
+      <div className="p-5 flex items-center justify-between bg-background/40 backdrop-blur-md border-b">
+        <div className="flex items-center gap-3">
+          <div className={cn("p-2 rounded-xl shadow-sm", coluna.bgColor)}>
+            <Icon className={cn("w-5 h-5", coluna.color)} />
+          </div>
+          <span className="text-sm font-black tracking-tight uppercase text-foreground/80">
+            {coluna.title}
+          </span>
+        </div>
+        <Badge
+          variant="secondary"
+          className="h-6 px-2 text-xs font-black bg-background border shadow-inner"
+        >
+          {entregas.length}
+        </Badge>
+      </div>
+
+      <ScrollArea className="flex-1">
+        <div
+          ref={setNodeRef}
+          className={cn(
+            "p-4 space-y-4 min-h-[200px] transition-colors duration-300",
+            isOver && "bg-primary/5",
+          )}
+        >
+          <AnimatePresence mode="popLayout">
+            {entregas.map((entrega) => (
+              <m.div
+                key={entrega.id}
+                layout
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              >
+                <EntregaCard entrega={entrega} />
+              </m.div>
+            ))}
+          </AnimatePresence>
+          {entregas.length === 0 && !isOver && (
+            <div className="flex flex-col items-center justify-center py-20 opacity-10 select-none grayscale">
+              <Icon className="w-16 h-16 mb-4" />
+              <span className="text-xs uppercase font-black tracking-widest text-center">
+                Vazio
+              </span>
+            </div>
+          )}
+        </div>
+      </ScrollArea>
+    </m.div>
+  );
+}
+
+function EntregaArrastando({ entrega }: { entrega: KanbanEntrega }) {
+  return (
+    <div className="w-[288px] p-3 rounded-xl border border-primary bg-card shadow-xl ring-2 ring-primary cursor-grabbing">
+      <div className="flex items-center gap-2 mb-2">
+        <GripVertical className="w-4 h-4 text-primary/60" aria-hidden="true" />
+        <span className="font-mono text-xs font-bold text-primary">
+          {entrega.numero_entrega}
+        </span>
+      </div>
+      <p className="text-xs font-medium truncate mb-1">
+        {entrega.cliente?.nome_fantasia ||
+          entrega.cliente?.razao_social ||
+          "Sem cliente"}
+      </p>
+      <p className="text-xs text-muted-foreground line-clamp-2">
+        {entrega.endereco_entrega}
+      </p>
+    </div>
   );
 }
 
 export default function KanbanEntregas() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
+  const [entregaAtivaId, setEntregaAtivaId] = useState<string | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 8 },
+    }),
+    useSensor(KeyboardSensor, { coordinateGetter: coordenadaPorColuna }),
+  );
   const [baixa, setBaixa] = useState<{
     id: string;
     status: EntregaStatus;
@@ -346,19 +568,28 @@ export default function KanbanEntregas() {
     },
   });
 
-  const onDragEnd = (result: DropResult) => {
-    const { destination, source, draggableId } = result;
+  const onDragStart = (event: DragStartEvent) => {
+    setEntregaAtivaId(String(event.active.id));
+  };
 
-    if (!destination) return;
-    if (destination.droppableId === source.droppableId) return;
+  const onDragCancel = () => setEntregaAtivaId(null);
 
-    const item = entregas.find((e) => e.id === draggableId);
+  const onDragEnd = (event: DragEndEvent) => {
+    setEntregaAtivaId(null);
+    const { active, over } = event;
+
+    if (!over) return;
+
+    const item = entregas.find((e) => e.id === String(active.id));
     if (!item) return;
 
+    const status = String(over.id) as EntregaStatus;
+    if (status === item.status) return;
+
     const payload = {
-      id: draggableId,
-      status: destination.droppableId as EntregaStatus,
-      statusAtual: item.status as EntregaStatus,
+      id: item.id,
+      status,
+      statusAtual: item.status,
       version: item.version,
     };
     // Baixa manual: pede quem recebeu antes de gravar (transição inválida segue
@@ -372,6 +603,10 @@ export default function KanbanEntregas() {
     }
     updateStatus.mutate(payload);
   };
+
+  const entregaAtiva = entregaAtivaId
+    ? (entregas.find((e) => e.id === entregaAtivaId) ?? null)
+    : null;
 
   const filteredEntregas = entregas.filter(
     (e) =>
@@ -453,99 +688,35 @@ export default function KanbanEntregas() {
           </div>
         </div>
 
-        <DragDropContext onDragEnd={onDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={colisaoPorColuna}
+          onDragStart={onDragStart}
+          onDragCancel={onDragCancel}
+          onDragEnd={onDragEnd}
+          accessibility={{
+            announcements: ANUNCIOS,
+            screenReaderInstructions: INSTRUCOES_LEITOR,
+          }}
+        >
           <div className="overflow-x-auto pb-6 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
             <div className="flex gap-6 min-w-max h-[calc(100vh-220px)]">
-              {COLUMNS.map((column, colIdx) => {
-                const columnItems = filteredEntregas.filter(
-                  (e) => e.status === column.id,
-                );
-                const Icon = column.icon;
-
-                return (
-                  <motion.div
-                    key={column.id}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: colIdx * 0.1 }}
-                    className={cn(
-                      "w-[320px] flex flex-col rounded-[2rem] border bg-muted/20 shadow-sm overflow-hidden",
-                    )}
-                  >
-                    <div className="p-5 flex items-center justify-between bg-background/40 backdrop-blur-md border-b">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={cn(
-                            "p-2 rounded-xl shadow-sm",
-                            column.bgColor,
-                          )}
-                        >
-                          <Icon className={cn("w-5 h-5", column.color)} />
-                        </div>
-                        <span className="text-sm font-black tracking-tight uppercase text-foreground/80">
-                          {column.title}
-                        </span>
-                      </div>
-                      <Badge
-                        variant="secondary"
-                        className="h-6 px-2 text-xs font-black bg-background border shadow-inner"
-                      >
-                        {columnItems.length}
-                      </Badge>
-                    </div>
-
-                    <Droppable droppableId={column.id}>
-                      {(provided, snapshot) => (
-                        <ScrollArea className="flex-1">
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.droppableProps}
-                            className={cn(
-                              "p-4 space-y-4 min-h-[200px] transition-colors duration-300",
-                              snapshot.isDraggingOver && "bg-primary/5",
-                            )}
-                          >
-                            <AnimatePresence mode="popLayout">
-                              {columnItems.map((entrega, index) => (
-                                <motion.div
-                                  key={entrega.id}
-                                  layout
-                                  initial={{ scale: 0.9, opacity: 0 }}
-                                  animate={{ scale: 1, opacity: 1 }}
-                                  exit={{ scale: 0.8, opacity: 0 }}
-                                  transition={{
-                                    type: "spring",
-                                    stiffness: 300,
-                                    damping: 25,
-                                  }}
-                                >
-                                  <EntregaCard
-                                    entrega={entrega}
-                                    index={index}
-                                  />
-                                </motion.div>
-                              ))}
-                            </AnimatePresence>
-                            {provided.placeholder}
-                            {columnItems.length === 0 &&
-                              !snapshot.isDraggingOver && (
-                                <div className="flex flex-col items-center justify-center py-20 opacity-10 select-none grayscale">
-                                  <Icon className="w-16 h-16 mb-4" />
-                                  <span className="text-xs uppercase font-black tracking-widest text-center">
-                                    Vazio
-                                  </span>
-                                </div>
-                              )}
-                          </div>
-                        </ScrollArea>
-                      )}
-                    </Droppable>
-                  </motion.div>
-                );
-              })}
+              {COLUMNS.map((column, colIdx) => (
+                <ColunaKanban
+                  key={column.id}
+                  coluna={column}
+                  indice={colIdx}
+                  entregas={filteredEntregas.filter(
+                    (e) => e.status === column.id,
+                  )}
+                />
+              ))}
             </div>
           </div>
-        </DragDropContext>
+          <DragOverlay dropAnimation={null}>
+            {entregaAtiva ? <EntregaArrastando entrega={entregaAtiva} /> : null}
+          </DragOverlay>
+        </DndContext>
       </div>
       <RecebedorBaixaDialog
         open={!!baixa}

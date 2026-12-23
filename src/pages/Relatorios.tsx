@@ -47,6 +47,7 @@ import { useDrillDown } from "@/hooks/analytics/useDrillDown";
 import { ScheduledReportsManager } from "@/components/reports/ScheduledReportsManager";
 import { toast } from "sonner";
 import { useExport } from "@/hooks/common/useExport";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type Period = "7d" | "30d" | "90d" | "12m";
 
@@ -352,11 +353,11 @@ export default function Relatorios() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Insights_Engine_Active
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   DATA • ANALYTICS • PERFORMANCE
                 </span>
               </div>
@@ -383,12 +384,12 @@ export default function Relatorios() {
           </Button>
           <Button
             className="gap-2 shadow-lg shadow-primary/20"
-            onClick={() => {
+            onClick={async () => {
               if (performanceMetrics.length === 0) {
                 toast.error("Sem dados de performance para exportar");
                 return;
               }
-              exportToPDF(performanceMetrics, {
+              await exportToPDF(performanceMetrics, {
                 filename: "relatorio_performance",
                 title: "Relatório de Performance e SLA Logístico",
                 subtitle: `Período de Análise: ${period} - Gerado em ${format(new Date(), "dd/MM/yyyy HH:mm")}`,
@@ -435,13 +436,10 @@ export default function Relatorios() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card
               className="cursor-pointer transition-all hover:shadow-md hover:border-info/50"
-              onClick={() =>
-                handleKPIClick(
-                  "coletas",
-                  "Todas as Coletas",
-                  stats.totalColetas,
-                )
-              }
+              onClick={() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas)}
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.totalColetas} coletas`}
+              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -457,13 +455,10 @@ export default function Relatorios() {
             </Card>
             <Card
               className="cursor-pointer transition-all hover:shadow-md hover:border-success/50"
-              onClick={() =>
-                handleKPIClick(
-                  "entregas",
-                  "Todas as Entregas",
-                  stats.totalEntregas,
-                )
-              }
+              onClick={() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas)}
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.totalEntregas} entregas`}
+              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -479,13 +474,10 @@ export default function Relatorios() {
             </Card>
             <Card
               className="cursor-pointer transition-all hover:shadow-md hover:border-primary/50"
-              onClick={() =>
-                handleKPIClick(
-                  "fretes_internos",
-                  "Fretes Internos",
-                  stats.totalFretes,
-                )
-              }
+              onClick={() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes)}
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.totalFretes} fretes internos`}
+              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -741,14 +733,10 @@ export default function Relatorios() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card
               className="border-info/20 bg-info/5 cursor-pointer transition-all hover:shadow-md"
-              onClick={() =>
-                drillDown.openDrillDown({
-                  category: "coletas",
-                  filter: { status: "finalizada" },
-                  title: "Coletas Finalizadas",
-                  value: stats.coletasConcluidas,
-                })
-              }
+              onClick={() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas })}
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.coletasConcluidas} coletas finalizadas`}
+              onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas, }))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
@@ -783,14 +771,10 @@ export default function Relatorios() {
             </Card>
             <Card
               className="border-success/20 bg-success/5 cursor-pointer transition-all hover:shadow-md"
-              onClick={() =>
-                drillDown.openDrillDown({
-                  category: "entregas",
-                  filter: { status: "entregue" },
-                  title: "Entregas Concluídas",
-                  value: stats.entregasConcluidas,
-                })
-              }
+              onClick={() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas })}
+              {...ACIONAVEL}
+              aria-label={`Abrir detalhes de ${stats.entregasConcluidas} entregas concluídas`}
+              onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas, }))}
             >
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">

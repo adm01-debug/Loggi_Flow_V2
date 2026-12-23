@@ -55,7 +55,17 @@ const EXIGEM_SEGREDO_OU_USUARIO = [
  * privilegiada num banco de terceiro com a service key dele — usuário comum não
  * precisa disso.
  */
-const EXIGEM_PAPEL = ["execute-protocol", "external-db-bridge"];
+const EXIGEM_PAPEL = [
+  "execute-protocol",
+  "external-db-bridge",
+  // `eventos-admin` (2026-12-17): reenvia evento da outbox para destino externo
+  // chamando RPCs que só `service_role` executa. Reenvio é ação de operação.
+  "eventos-admin",
+  // `frete-final-apurar` (2026-12-17): grava o custo real da entrega chamando
+  // `loggi_apurar_frete_final`, que só `service_role` executa, e o UPDATE publica
+  // `frete_final.apurado` para o Champions. Não é ação de usuário comum.
+  "frete-final-apurar",
+];
 
 async function fonte(nome: string): Promise<string> {
   return await Deno.readTextFile(
@@ -137,7 +147,7 @@ Deno.test(
 );
 
 Deno.test(
-  "nenhuma das 21 voltou a tratar o Authorization como opcional",
+  "nenhuma das edges listadas voltou a tratar o Authorization como opcional",
   async () => {
     const todas = [
       ...EXIGEM_REQUIRE_USER,
@@ -145,7 +155,25 @@ Deno.test(
       ...EXIGEM_PAPEL,
       ...EXIGEM_SEGREDO_OU_USUARIO,
     ];
-    assertEquals(todas.length, 21);
+    // Duplicata entre as listas faria uma edge ser conferida duas vezes e outra
+    // nenhuma. Checar unicidade em vez de um total fixo: quem acrescenta edge
+    // function nao precisa mais vir corrigir contador.
+    assertEquals(
+      new Set(todas).size,
+      todas.length,
+      "funcao repetida entre as listas",
+    );
+    // Sem isto, esvaziar uma lista deixaria o teste verde sem conferir nada.
+    for (
+      const [rotulo, lista] of [
+        ["EXIGEM_REQUIRE_USER", EXIGEM_REQUIRE_USER],
+        ["EXIGEM_SEGREDO_INTERNO", EXIGEM_SEGREDO_INTERNO],
+        ["EXIGEM_PAPEL", EXIGEM_PAPEL],
+        ["EXIGEM_SEGREDO_OU_USUARIO", EXIGEM_SEGREDO_OU_USUARIO],
+      ] as const
+    ) {
+      assert(lista.length > 0, `${rotulo} ficou vazia`);
+    }
     for (const nome of todas) {
       const src = await fonte(nome);
       const linhas = src.split("\n");

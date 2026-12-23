@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from "framer-motion";
 import { 
   CheckCircle2, Circle, ChevronDown, ChevronUp, Rocket, 
   Gift, Star, X, Sparkles, ArrowRight
@@ -9,6 +9,7 @@ import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { useOnboarding } from "@/hooks/ui/useOnboarding";
 import { useNavigate } from 'react-router-dom';
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 export function OnboardingChecklist() {
   const [isExpanded, setIsExpanded] = useState(true);
@@ -41,7 +42,7 @@ export function OnboardingChecklist() {
 
   if (isMinimized) {
     return (
-      <motion.div
+      <m.div
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         className="fixed acima-barra-celular md:bottom-4 right-4 z-50"
@@ -57,12 +58,12 @@ export function OnboardingChecklist() {
             </span>
           )}
         </Button>
-      </motion.div>
+      </m.div>
     );
   }
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, x: 20, y: 20 }}
       animate={{ opacity: 1, x: 0, y: 0 }}
       className="fixed acima-barra-celular md:bottom-4 right-4 z-50 w-80"
@@ -72,6 +73,10 @@ export function OnboardingChecklist() {
         <div 
           className="p-4 bg-gradient-to-r from-primary/10 to-transparent cursor-pointer"
           onClick={() => setIsExpanded(!isExpanded)}
+          {...ACIONAVEL}
+          aria-expanded={isExpanded}
+          aria-label={isExpanded ? "Recolher checklist de primeiros passos" : "Expandir checklist de primeiros passos"}
+          onKeyDown={onKeyDownAcionavel(() => setIsExpanded(!isExpanded))}
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
@@ -120,7 +125,7 @@ export function OnboardingChecklist() {
         {/* Steps list */}
         <AnimatePresence>
           {isExpanded && (
-            <motion.div
+            <m.div
               initial={{ height: 0 }}
               animate={{ height: 'auto' }}
               exit={{ height: 0 }}
@@ -132,7 +137,7 @@ export function OnboardingChecklist() {
                   const isCurrent = !completed && completedSteps.length === index;
 
                   return (
-                    <motion.div
+                    <m.div
                       key={step.id}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -184,7 +189,7 @@ export function OnboardingChecklist() {
                       {isCurrent && (
                         <ArrowRight className="w-4 h-4 text-primary shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
                       )}
-                    </motion.div>
+                    </m.div>
                   );
                 })}
               </div>
@@ -205,10 +210,10 @@ export function OnboardingChecklist() {
                   </Button>
                 </div>
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

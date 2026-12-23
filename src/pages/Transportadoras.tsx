@@ -29,6 +29,12 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useExport } from "@/hooks/common/useExport";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import {
+  mensagemDeValidacao,
+  transportadoraCadastroSchema,
+  validateForm,
+} from "@/lib/validations";
 import {
   Dialog,
   DialogContent,
@@ -71,6 +77,7 @@ import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { cn } from "@/lib/utils";
+import { CardGridSkeleton } from "@/components/ui/skeletons";
 import { assertAtualizou, assertGravou } from "@/lib/conflitoVersao";
 import { descreverFalha } from "@/lib/mensagensErro";
 
@@ -257,6 +264,39 @@ export default function Transportadoras() {
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["transportadoras-list"] });
+
+  // `transportadoraSchema` (src/lib/validations.ts) tem nomes de campo que esta
+  // tela nunca teve; o formulario aceitava CNPJ com digito errado, e-mail,
+  // WhatsApp e URL invalidos sem nenhum aviso. O envio agora passa pelo
+  // `transportadoraCadastroSchema` antes de gravar.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const [erroValidacao, setErroValidacao] = useState<{
+    message: string;
+  } | null>(null);
+
+  const comValidacao = (caixaId: string, gravar: () => void) => {
+    const conferido = validateForm(transportadoraCadastroSchema, form);
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById(caixaId);
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
+      return;
+    }
+    setErroValidacao(null);
+    gravar();
+  };
+
+  const salvarNovaTransportadora = () =>
+    comValidacao("form-nova-transportadora", () => insertMutation.mutate());
+
+  const salvarEdicaoTransportadora = () =>
+    selected
+      ? comValidacao("form-editar-transportadora", () =>
+          updateMutation.mutate(),
+        )
+      : // Sem transportadora carregada o erro real e a falta de selecao, que o
+        // proprio mutation avisa; validar o formulario vazio esconderia isso.
+        updateMutation.mutate();
 
   // `score_performance`, `prazo_medio_dias` e `api_disponivel` decidem a
   // recomendacao de transportadora e o canal da cotacao, e nenhuma tela os
@@ -527,11 +567,11 @@ export default function Transportadoras() {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                     <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                    <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                       Fleet_Matrix_Active
                     </span>
                   </div>
-                  <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                     SMART CARRIERS • MULTI-API SYNC
                   </span>
                 </div>
@@ -545,7 +585,7 @@ export default function Transportadoras() {
               <Button
                 variant="outline"
                 size="lg"
-                className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-[11px] gap-2 hover:bg-primary/5 transition-all"
+                className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-xs gap-2 hover:bg-primary/5 transition-all"
               >
                 <Download className="w-4 h-4" />{" "}
                 <span className="hidden sm:inline">Exportar</span>
@@ -558,7 +598,7 @@ export default function Transportadoras() {
                     filename: "transportadoras",
                   })
                 }
-                className="font-black uppercase tracking-widest text-[10px]"
+                className="font-black uppercase tracking-widest text-xs"
               >
                 CSV
               </DropdownMenuItem>
@@ -568,7 +608,7 @@ export default function Transportadoras() {
                     filename: "transportadoras",
                   })
                 }
-                className="font-black uppercase tracking-widest text-[10px]"
+                className="font-black uppercase tracking-widest text-xs"
               >
                 JSON
               </DropdownMenuItem>
@@ -591,12 +631,13 @@ export default function Transportadoras() {
                 <Button
                   ref={gatilhoNovaRef}
                   size="lg"
-                  className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
+                  className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-xs gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
                 >
                   <Plus className="w-5 h-5" /> Nova
                 </Button>
               </DialogTrigger>
               <DialogContent
+                id="form-nova-transportadora"
                 {...guardNova}
                 onCloseAutoFocus={(event) => {
                   event.preventDefault();
@@ -609,23 +650,27 @@ export default function Transportadoras() {
                     Nova Transportadora
                   </DialogTitle>
                 </DialogHeader>
+                <FormErrorAlert
+                  error={erroValidacao}
+                  title="Corrija os campos antes de cadastrar"
+                />
                 <FormFields form={form} setForm={setForm} selected={selected} />
                 <DialogFooter>
                   <Button
                     variant="outline"
                     onClick={() => setDialogOpenFechar()}
-                    className="rounded-xl border-2 font-black uppercase tracking-widest text-[10px]"
+                    className="rounded-xl border-2 font-black uppercase tracking-widest text-xs"
                   >
                     Cancelar
                   </Button>
                   <Button
-                    onClick={() => insertMutation.mutate()}
+                    onClick={salvarNovaTransportadora}
                     disabled={
                       !form.razao_social ||
                       !form.nome_fantasia ||
                       insertMutation.isPending
                     }
-                    className="rounded-xl font-black uppercase tracking-widest text-[10px] bg-primary text-white"
+                    className="rounded-xl font-black uppercase tracking-widest text-xs bg-primary text-white"
                   >
                     {insertMutation.isPending ? (
                       <Loader2 className="w-3 h-3 animate-spin mr-1" />
@@ -648,7 +693,7 @@ export default function Transportadoras() {
                 {stats.total}
               </p>
             </div>
-            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
               Total Parceiros
             </p>
           </div>
@@ -661,7 +706,7 @@ export default function Transportadoras() {
                 {stats.ativas}
               </p>
             </div>
-            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
               Ativas_Grid
             </p>
           </div>
@@ -674,7 +719,7 @@ export default function Transportadoras() {
                 {stats.entregas}
               </p>
             </div>
-            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+            <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
               Movimentação Total_Node
             </p>
           </div>
@@ -755,11 +800,7 @@ export default function Transportadoras() {
           />
         )}
 
-        {loading && (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
-        )}
+        {loading && <CardGridSkeleton count={6} />}
 
         {!loading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -794,7 +835,7 @@ export default function Transportadoras() {
                         <p className="font-black text-xl tracking-tighter uppercase italic truncate text-white">
                           {t.nome_fantasia}
                         </p>
-                        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5 truncate">
+                        <p className="text-xs text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5 truncate">
                           {t.razao_social}
                         </p>
                       </div>
@@ -804,9 +845,13 @@ export default function Transportadoras() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Ações de ${t.nome_fantasia || t.razao_social}`}
                           className="h-10 w-10 rounded-xl hover:bg-white/5"
                         >
-                          <MoreVertical className="w-5 h-5 text-white/40" />
+                          <MoreVertical
+                            className="w-5 h-5 text-muted-foreground"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
@@ -815,13 +860,13 @@ export default function Transportadoras() {
                       >
                         <DropdownMenuItem
                           onClick={() => openEdit(t)}
-                          className="font-black uppercase tracking-widest text-[10px] gap-2"
+                          className="font-black uppercase tracking-widest text-xs gap-2"
                         >
                           <Edit className="w-4 h-4" />
                           Editar
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          className="text-destructive font-black uppercase tracking-widest text-[10px] gap-2"
+                          className="text-destructive font-black uppercase tracking-widest text-xs gap-2"
                           onClick={() => setDeleteTarget(t.id)}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -837,7 +882,7 @@ export default function Transportadoras() {
                         <div className="p-2 rounded-lg bg-background shadow-sm">
                           <Phone className="w-3.5 h-3.5 text-primary" />
                         </div>
-                        <span className="uppercase text-[11px] tracking-tight">
+                        <span className="uppercase text-xs tracking-tight">
                           {t.contato_comercial}
                         </span>
                       </div>
@@ -847,7 +892,7 @@ export default function Transportadoras() {
                         <div className="p-2 rounded-lg bg-background shadow-sm">
                           <Mail className="w-3.5 h-3.5 text-primary" />
                         </div>
-                        <span className="uppercase text-[11px] tracking-tight lowercase">
+                        <span className="uppercase text-xs tracking-tight lowercase">
                           {t.email_comercial}
                         </span>
                       </div>
@@ -857,7 +902,7 @@ export default function Transportadoras() {
                         <div className="p-2 rounded-lg bg-background shadow-sm">
                           <CheckCircle2 className="w-3.5 h-3.5 text-success" />
                         </div>
-                        <span className="uppercase text-[11px] tracking-tight">
+                        <span className="uppercase text-xs tracking-tight">
                           Homologada desde{" "}
                           {new Date(t.data_homologacao).toLocaleDateString(
                             "pt-BR",
@@ -870,7 +915,7 @@ export default function Transportadoras() {
                         <div className="p-2 rounded-lg bg-background shadow-sm">
                           <MapPin className="w-3.5 h-3.5 text-primary" />
                         </div>
-                        <span className="uppercase text-[11px] tracking-tight">
+                        <span className="uppercase text-xs tracking-tight">
                           {(
                             t.coverage_details?.states ||
                             t.regioes_atendidas ||
@@ -904,7 +949,7 @@ export default function Transportadoras() {
                     <Badge
                       variant="outline"
                       className={cn(
-                        "px-4 py-1.5 font-black uppercase tracking-widest text-[9px] rounded-xl shadow-sm",
+                        "px-4 py-1.5 font-black uppercase tracking-widest text-xs rounded-xl shadow-sm",
                         t.homologada
                           ? "bg-success/15 text-success border-success/30"
                           : "bg-muted/20 text-muted-foreground border-white/10",
@@ -989,12 +1034,17 @@ export default function Transportadoras() {
         }
       >
         <DialogContent
+          id="form-editar-transportadora"
           className="max-w-2xl max-h-[90vh] overflow-y-auto"
           {...guardEditar}
         >
           <DialogHeader>
             <DialogTitle>Editar Transportadora</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de salvar"
+          />
           <FormErrorAlert
             error={updateMutation.error}
             title="Não foi possível salvar a transportadora"
@@ -1007,7 +1057,7 @@ export default function Transportadoras() {
               Cancelar
             </Button>
             <Button
-              onClick={() => updateMutation.mutate()}
+              onClick={salvarEdicaoTransportadora}
               disabled={updateMutation.isPending}
             >
               {updateMutation.isPending ? (

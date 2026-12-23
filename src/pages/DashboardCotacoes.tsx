@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useMemo, useEffect } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { formatCurrency } from "@/lib/formatters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -134,7 +135,7 @@ function StatusBadge({
             Pendente
           </Badge>
           {retryCount && retryCount > 0 && (
-            <span className="text-[10px] text-muted-foreground font-bold">
+            <span className="text-xs text-muted-foreground font-bold">
               Try: {retryCount}
             </span>
           )}
@@ -332,7 +333,7 @@ export default function DashboardCotacoes() {
         />
         <StatsCard
           title="Economia"
-          value={`R$ ${savings.toFixed(0)}`}
+          value={formatCurrency(savings)}
           icon={TrendingDown}
           color="success"
         />
@@ -438,7 +439,7 @@ export default function DashboardCotacoes() {
                   render: (cotacao) =>
                     cotacao.valor_cotado ? (
                       <span className="font-semibold">
-                        R$ {cotacao.valor_cotado.toFixed(2)}
+                        {formatCurrency(cotacao.valor_cotado)}
                       </span>
                     ) : (
                       <span className="text-muted-foreground">—</span>
@@ -525,8 +526,8 @@ export default function DashboardCotacoes() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Valor (R$) *</Label>
-                <Input
+                <Label htmlFor="dashboard-cotacoes-valor-r">Valor (R$) *</Label>
+                <Input id="dashboard-cotacoes-valor-r"
                   type="number"
                   value={respValor}
                   onChange={(e) => setRespValor(e.target.value)}
@@ -534,8 +535,8 @@ export default function DashboardCotacoes() {
                 />
               </div>
               <div>
-                <Label>Prazo (dias)</Label>
-                <Input
+                <Label htmlFor="dashboard-cotacoes-prazo-dias">Prazo (dias)</Label>
+                <Input id="dashboard-cotacoes-prazo-dias"
                   type="number"
                   value={respPrazo}
                   onChange={(e) => setRespPrazo(e.target.value)}
@@ -544,8 +545,8 @@ export default function DashboardCotacoes() {
               </div>
             </div>
             <div>
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="dashboard-cotacoes-observacoes">Observações</Label>
+              <Textarea id="dashboard-cotacoes-observacoes"
                 value={respObs}
                 onChange={(e) => setRespObs(e.target.value)}
                 placeholder="Detalhes adicionais..."
@@ -581,9 +582,9 @@ export default function DashboardCotacoes() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] uppercase font-black text-muted-foreground">
+              <span className="text-xs uppercase font-black text-muted-foreground">
                 Workflow Logs
-              </Label>
+              </span>
               <div className="border rounded-lg divide-y bg-black/5">
                 {selectedCotacao?.workflow_logs &&
                 selectedCotacao.workflow_logs.length > 0 ? (
@@ -602,7 +603,7 @@ export default function DashboardCotacoes() {
                         </p>
                         <p className="text-muted-foreground">{log.timestamp}</p>
                         {log.details && (
-                          <p className="mt-1 text-[10px] font-mono opacity-70">
+                          <p className="mt-1 text-xs font-mono opacity-70">
                             {log.details}
                           </p>
                         )}
@@ -619,11 +620,11 @@ export default function DashboardCotacoes() {
             </div>
             {selectedCotacao?.normalization_data && (
               <div className="space-y-2">
-                <Label className="text-[10px] uppercase font-black text-muted-foreground">
+                <span className="text-xs uppercase font-black text-muted-foreground">
                   Dados de Normalização (IA/Regex)
-                </Label>
+                </span>
                 <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                  <pre className="text-[10px] font-mono whitespace-pre-wrap">
+                  <pre className="text-xs font-mono whitespace-pre-wrap">
                     {JSON.stringify(
                       selectedCotacao.normalization_data,
                       null,

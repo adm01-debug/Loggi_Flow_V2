@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import { Input } from './input';
 import { cn } from '@/lib/utils';
-import { formatCNPJ, formatPhone, formatCEP, formatCPFCNPJ } from '@/lib/validations';
+import { maskCNPJ, maskPhone, maskCEP, maskCPFCNPJ } from '@/lib/formatters';
 
 interface MaskedInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   maskType: 'cnpj' | 'cpf-cnpj' | 'phone' | 'cep';
@@ -23,16 +23,16 @@ export const MaskedInput = forwardRef<HTMLInputElement, MaskedInputProps>(
       
       switch (maskType) {
         case 'cnpj':
-          value = formatCNPJ(value);
+          value = maskCNPJ(value);
           break;
         case 'cpf-cnpj':
-          value = formatCPFCNPJ(value);
+          value = maskCPFCNPJ(value);
           break;
         case 'phone':
-          value = formatPhone(value);
+          value = maskPhone(value);
           break;
         case 'cep':
-          value = formatCEP(value);
+          value = maskCEP(value);
           break;
       }
       

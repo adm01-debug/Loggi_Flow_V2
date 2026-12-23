@@ -11,11 +11,16 @@ import { CardSkeleton } from '@/components/ui/skeletons';
 import { EmptyState } from '@/components/common/EmptyState';
 import { MEErrorState } from './MEErrorState';
 import type { MEUserInfo, MEBalance, MEAddress } from './types';
+import { formatCurrency } from "@/lib/formatters";
 
 export function MEUsuarioPanel() {
   const { infoUsuario, enderecosUsuario, saldoUsuario, inserirSaldo } = useMelhorEnvio();
   const [showAddBalance, setShowAddBalance] = useState(false);
   const [balanceAmount, setBalanceAmount] = useState('');
+
+  // A API do Melhor Envio devolve o saldo como numero ou como string pt-BR.
+  const saldoBruto = saldoUsuario.data?.balance;
+  const saldoValor = Number.parseFloat(String(saldoBruto ?? "").replace(",", "."));
 
   const usuario = infoUsuario.data as MEUserInfo | undefined;
   const rawEnderecos = enderecosUsuario.data;
@@ -108,7 +113,7 @@ export function MEUsuarioPanel() {
           {saldo ? (
             <div className="text-center py-4">
               <p className="text-4xl font-bold text-primary">
-                R$ {typeof saldo.balance === 'number' ? saldo.balance.toFixed(2) : saldo.balance || '0,00'}
+                {formatCurrency(saldoValor)}
               </p>
               <p className="text-sm text-muted-foreground mt-2">Saldo disponível para compras</p>
             </div>
@@ -153,8 +158,8 @@ export function MEUsuarioPanel() {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Valor (R$)</Label>
-              <Input type="number" min="1" step="0.01" placeholder="50.00" value={balanceAmount} onChange={(e) => setBalanceAmount(e.target.value)} />
+              <Label htmlFor="m-e-usuario-panel-valor-r">Valor (R$)</Label>
+              <Input id="m-e-usuario-panel-valor-r" type="number" min="1" step="0.01" placeholder="50.00" value={balanceAmount} onChange={(e) => setBalanceAmount(e.target.value)} />
               <p className="text-xs text-muted-foreground mt-1">O valor será adicionado à sua carteira Melhor Envio via gateway de pagamento.</p>
             </div>
           </div>

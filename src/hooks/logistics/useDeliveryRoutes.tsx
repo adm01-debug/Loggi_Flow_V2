@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { deslocamentoEstavel } from "@/lib/mapFallback";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { invokeEdge } from "@/lib/edgeClient";
 
 export { getStatusColor, getStatusLabel } from "./deliveryStatus";
 
@@ -81,11 +82,9 @@ const geocodeAddress = async (
   address: string,
 ): Promise<{ lat: number; lng: number } | null> => {
   try {
-    const { data, error } = await supabase.functions.invoke("geocode-address", {
-      body: { address },
-    });
+    const data = await invokeEdge("geocode-address", { address });
 
-    if (error || !data?.coordinates) {
+    if (!data?.coordinates) {
       return null;
     }
 
@@ -155,7 +154,7 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         } | null;
       }
 
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("entregas")
         .select(
           `
@@ -174,8 +173,6 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         )
         .not("status", "in", '("entregue","finalizado")')
         .order("created_at", { ascending: false });
-
-      if (error) throw error;
 
       // Map deliveries with coordinates from DB or fallback
       return (data || []).map((entrega: EntregaRaw) => {

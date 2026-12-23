@@ -113,9 +113,9 @@ export function FreightAudit() {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-2">
-              <Label>Transportadora</Label>
+              <Label htmlFor="auditoria-transportadora">Transportadora</Label>
               <Select value={form.transportadora_id} onValueChange={v => setForm({ ...form, transportadora_id: v })}>
-                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectTrigger id="auditoria-transportadora"><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
                   {transportadoras?.map(t => (
                     <SelectItem key={t.id} value={t.id}>{t.nome_fantasia}</SelectItem>
@@ -124,9 +124,9 @@ export function FreightAudit() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Estado Destino</Label>
+              <Label htmlFor="auditoria-estado">Estado Destino</Label>
               <Select value={form.estado_destino} onValueChange={v => setForm({ ...form, estado_destino: v })}>
-                <SelectTrigger><SelectValue placeholder="UF" /></SelectTrigger>
+                <SelectTrigger id="auditoria-estado"><SelectValue placeholder="UF" /></SelectTrigger>
                 <SelectContent>
                   {ESTADOS_BRASIL.map(uf => (
                     <SelectItem key={uf} value={uf}>{uf}</SelectItem>
@@ -135,8 +135,9 @@ export function FreightAudit() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Peso (kg)</Label>
+              <Label htmlFor="auditoria-peso">Peso (kg)</Label>
               <Input 
+                id="auditoria-peso"
                 type="number" 
                 value={form.peso_kg} 
                 onChange={e => setForm({ ...form, peso_kg: e.target.value })} 
@@ -144,8 +145,9 @@ export function FreightAudit() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Valor Cobrado (R$)</Label>
+              <Label htmlFor="auditoria-valor">Valor Cobrado (R$)</Label>
               <Input 
+                id="auditoria-valor"
                 type="number" 
                 value={form.valor_cobrado} 
                 onChange={e => setForm({ ...form, valor_cobrado: e.target.value })} 

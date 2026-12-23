@@ -9,7 +9,7 @@ import {
   Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 
 interface Transportadora {
@@ -67,14 +67,14 @@ export function TransportadoraRanking({
           border: "border-white/10",
           bg: "bg-white/5",
           icon: ShieldCheck,
-          iconColor: "text-white/40",
+          iconColor: "text-muted-foreground",
           particle: "bg-white/20",
         };
     }
   };
 
   const getScoreColor = (score: number | null) => {
-    if (!score) return "text-white/40";
+    if (!score) return "text-muted-foreground";
     if (score >= 90)
       return "text-success shadow-[0_0_15px_rgba(34,197,94,0.5)]";
     if (score >= 80)
@@ -131,11 +131,11 @@ export function TransportadoraRanking({
             <div className="flex items-center gap-3 mt-1.5">
               <Badge
                 variant="outline"
-                className="text-[9px] font-black uppercase tracking-[0.3em] bg-primary/10 text-primary border-primary/30 px-3 py-1 rounded-full"
+                className="text-xs font-black uppercase tracking-[0.3em] bg-primary/10 text-primary border-primary/30 px-3 py-1 rounded-full"
               >
                 Sincronização Ativa
               </Badge>
-              <span className="text-[8px] font-black text-white/30 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                 <Activity className="w-3 h-3 text-success animate-pulse" />{" "}
                 Real-time KPI
               </span>
@@ -153,7 +153,7 @@ export function TransportadoraRanking({
           <p className="text-lg font-black text-white uppercase italic tracking-tighter">
             Aguardando Frequência
           </p>
-          <p className="text-xs text-white/40 mt-2 uppercase font-bold tracking-[0.2em]">
+          <p className="text-xs text-muted-foreground mt-2 uppercase font-bold tracking-[0.2em]">
             Otimizando rede de transportadoras...
           </p>
         </div>
@@ -164,7 +164,7 @@ export function TransportadoraRanking({
             const RankIcon = styles.icon;
 
             return (
-              <motion.div
+              <m.div
                 key={transportadora.id}
                 initial={{ opacity: 0, y: 30, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -212,7 +212,7 @@ export function TransportadoraRanking({
                     )}
                   </div>
                   <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/50 border border-white/10 text-[9px] font-black text-white/60 uppercase tracking-widest shadow-inner">
+                    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/50 border border-white/10 text-xs font-black text-white/60 uppercase tracking-widest shadow-inner">
                       <Clock className="w-3 h-3 text-primary" />
                       {transportadora.prazo_medio_dias || "-"} DIAS MÉDIOS
                     </div>
@@ -244,11 +244,11 @@ export function TransportadoraRanking({
                       {transportadora.score_performance ?? 0}
                     </span>
                   </div>
-                  <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.3em] mt-0.5 mr-1">
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em] mt-0.5 mr-1">
                     Nexus Score
                   </span>
                 </div>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>
@@ -256,7 +256,7 @@ export function TransportadoraRanking({
 
       {/* Footer Branding */}
       <div className="mt-8 pt-6 border-t border-white/5 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-opacity duration-700">
-        <span className="text-[10px] font-black text-white uppercase tracking-[0.4em]">
+        <span className="text-xs font-black text-white uppercase tracking-[0.4em]">
           Audit Logs Active
         </span>
         <div className="flex gap-2">

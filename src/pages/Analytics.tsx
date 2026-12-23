@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
+import { formatCurrency, formatMoneyAmount } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -49,7 +50,7 @@ function GrowthStatCard({ growthRate }: { growthRate: number }) {
         {positive ? "+" : ""}
         {growthRate}%
       </p>
-      <p className="text-[10px] sm:text-xs text-muted-foreground">
+      <p className="text-xs sm:text-xs text-muted-foreground">
         Crescimento
       </p>
     </div>
@@ -150,14 +151,14 @@ export default function Analytics() {
           <p className="text-xl sm:text-2xl font-bold">
             {stats.totalDeliveries}
           </p>
-          <p className="text-[10px] sm:text-xs text-muted-foreground">
+          <p className="text-xs sm:text-xs text-muted-foreground">
             Entregas
           </p>
         </div>
         <div className="stat-card text-center p-3 sm:p-4">
           <Target className="w-5 h-5 text-success mx-auto mb-2" />
           <p className="text-xl sm:text-2xl font-bold">{stats.onTimeRate}%</p>
-          <p className="text-[10px] sm:text-xs text-muted-foreground">
+          <p className="text-xs sm:text-xs text-muted-foreground">
             No Prazo
           </p>
         </div>
@@ -166,16 +167,16 @@ export default function Analytics() {
           <p className="text-xl sm:text-2xl font-bold">
             {stats.avgDeliveryTime}h
           </p>
-          <p className="text-[10px] sm:text-xs text-muted-foreground">
+          <p className="text-xs sm:text-xs text-muted-foreground">
             Tempo Médio
           </p>
         </div>
         <div className="stat-card text-center p-3 sm:p-4">
           <DollarSign className="w-5 h-5 text-success mx-auto mb-2" />
           <p className="text-xl sm:text-2xl font-bold">
-            R$ {(stats.totalRevenue / 1000).toFixed(0)}k
+            R$ {formatMoneyAmount(stats.totalRevenue / 1000, 0)}k
           </p>
-          <p className="text-[10px] sm:text-xs text-muted-foreground">
+          <p className="text-xs sm:text-xs text-muted-foreground">
             Receita
           </p>
         </div>
@@ -211,8 +212,8 @@ export default function Analytics() {
                 },
                 {
                   label: "Custo Médio",
-                  value: `R$ ${(summaryMetrics?.avgCost ?? 0).toFixed(2)}`,
-                  target: "R$ 15.00",
+                  value: formatCurrency(summaryMetrics?.avgCost ?? 0),
+                  target: formatCurrency(15),
                   status:
                     (summaryMetrics?.avgCost ?? 0) <= 15 ? "above" : "below",
                 },

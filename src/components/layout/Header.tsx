@@ -18,7 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
-import { supabase } from "@/integrations/supabase/client";
+import { registrarEventoSeguranca } from "@/lib/registrarEventoSeguranca";
 import { hapticFeedback } from "@/utils/haptics";
 import { abrirAtalhos } from "@/lib/atalhosTeclado";
 
@@ -52,14 +52,14 @@ export const Header = memo(function Header() {
   const handleSignOut = async () => {
     try {
       // Etapa 146 do plano frontend/contratos: o IP e decidido no servidor
-      // (`log-security-event` le `x-forwarded-for`), nunca no navegador.
-      await supabase.functions.invoke('log-security-event', {
-        body: {
-          event_type: 'logout',
-          description: 'Logout manual realizado pelo usuário',
-          severity: 'info',
-          metadata: { timestamp: new Date().toISOString() },
-        },
+      // (`log-security-event` le `x-forwarded-for`), nunca no navegador. A
+      // chamada montada a mao virou `registrarEventoSeguranca`, o mesmo
+      // caminho que MFA, passkeys e circuit breaker usam.
+      await registrarEventoSeguranca({
+        event_type: 'logout',
+        description: 'Logout manual realizado pelo usuário',
+        severity: 'info',
+        metadata: { timestamp: new Date().toISOString() },
       });
       await signOut();
       navigate("/auth");
@@ -117,7 +117,7 @@ export const Header = memo(function Header() {
                   <p className="text-xs font-medium">
                     Voltar para {backTargetLabel ?? prevPage?.label ?? "Início"}
                   </p>
-                  <kbd className="pointer-events-none inline-flex h-4 select-none items-center gap-1 rounded border bg-muted px-1 font-mono text-[9px] font-medium opacity-100">
+                  <kbd className="pointer-events-none inline-flex h-4 select-none items-center gap-1 rounded border bg-muted px-1 font-mono text-xs font-medium opacity-100">
                     Alt + ←
                   </kbd>
                 </TooltipContent>
@@ -138,7 +138,7 @@ export const Header = memo(function Header() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64 max-h-[70vh] overflow-y-auto">
-              <DropdownMenuLabel className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 py-1.5 flex items-center gap-2">
+              <DropdownMenuLabel className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-2 py-1.5 flex items-center gap-2">
                 <History className="w-3 h-3" />
                 Histórico de Navegação
               </DropdownMenuLabel>
@@ -154,7 +154,7 @@ export const Header = memo(function Header() {
                     )}
                   >
                     <span className="font-semibold text-sm">{page.label}</span>
-                    <span className="text-[10px] text-muted-foreground truncate w-full opacity-70">
+                    <span className="text-xs text-muted-foreground truncate w-full opacity-70">
                       {page.path}
                     </span>
                   </DropdownMenuItem>
@@ -233,7 +233,7 @@ export const Header = memo(function Header() {
                 <span className="text-sm font-bold truncate max-w-[100px]">
                   {profile?.full_name || "Usuário"}
                 </span>
-                <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-tighter opacity-70">
+                <span className="text-xs uppercase font-bold text-muted-foreground tracking-tighter opacity-70">
                   {isAdmin ? "Admin" : profile?.cargo || "Operador"}
                 </span>
               </div>

@@ -18,7 +18,7 @@ Após 30 sprints, o banco atingiu perfeição sustentada em performance e integr
 ### Sprint 32 — Timeouts defensivos por role
 - `anon.statement_timeout = 5s` — endpoints públicos protegidos.
 - `authenticated.statement_timeout = 15s` + `idle_in_transaction_session_timeout = 30s`.
-- `service_role.statement_timeout = 60s` — jobs administrativos.
+- `service_role.statement_timeout = 120s` — jobs administrativos (valor real em producao, conferido em 2026-12-15; a migration original de 2026-07-12 trazia 60s e foi ajustada no banco).
 - `authenticator.lock_timeout = 3s` — evita deadlock no PostgREST.
 
 ## Consequences

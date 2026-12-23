@@ -34,3 +34,19 @@
 - **Falta**: tirar a palavra "opcional" dessas duas variáveis em `scripts/ops/set_missing_secrets.sh` —
   elas deixaram de ser opcionais, porque sem elas a ponte não serve nada. Fica junto da próxima mexida
   no script de secrets, que é do dono.
+
+- **Item 3 — ligado a uma tela (2026-12-17)**: `useExternalDbBridge` deixou de ser órfão. A tela
+  `src/pages/admin/BancoExterno.tsx` faz consulta de **leitura** (`action: "select"`) pela ponte, com rota
+  `/admin/banco-externo` (`src/lib/routes.ts`, `requiresAdmin: true`), alvo `AdminBancoExterno` em
+  `src/lib/rotasComElemento.ts` e entrada "Banco Externo" em `adminItems`
+  (`src/components/layout/menuSections.ts`). Estados de carregando, erro e vazio na própria tela.
+  No caminho, dois defeitos do hook que nunca apareceram por falta de consumidor: ele mandava
+  `operation` onde a function exige `action` (`requireEnum(body, "action", ...)`) e `filters` como objeto
+  onde ela exige array de `{column, operator, value}` — qualquer chamada voltaria 422. O hook agora segue
+  o contrato e expõe o `message` do corpo do erro, que `functions.invoke` resume como "non-2xx status code".
+  Verificado: `npx vitest run src/pages/admin/BancoExterno.test.tsx` (5 casos, incluindo o corpo enviado e
+  a mensagem de allowlist não configurada) e `npx vitest run tests/contracts` (1305 testes).
+  **Ainda falta (decisão do dono)**: os secrets `EXTERNAL_DB_ALLOWED_TABLES` e `EXTERNAL_DB_ALLOWED_RPCS`.
+  Enquanto estiverem vazios, a ponte é fail-closed e a tela mostra "nenhuma tabela é permitida" — correto,
+  mas a tela só serve depois que o dono definir quais tabelas do banco externo podem ser lidas. O valor
+  atual desses secrets em produção segue **NÃO VERIFICADO** (sem Management API nesta sessão).

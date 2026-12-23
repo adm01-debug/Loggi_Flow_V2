@@ -128,3 +128,33 @@ retrato passa de 7 dias, então não mente silenciosamente — só nenhum PR é 
 **Decisão do dono**: adicionar `node scripts/check-quality-report-fresh.mjs` a um job de `.github/workflows/ci.yml`
 (ou criar workflow agendado que roda `npm run quality:report` e abre PR) — edição de CI/workflow, regra 8
 do AGENTS.md, não aplicável sem aprovação explícita.
+
+## Execução (2026-12-17) — retrato passa a ser refeito pela máquina, RESOLVIDO
+
+Escolhida a segunda alternativa da decisão acima: **`npm run quality:report` na CI semanal**, não um portão
+que reprova o PR de outra pessoa. Motivo: o retrato tem `lintWarnings/lintErrors/tsErrors` e o
+`.warning-budget.json` já é zero sem margem — então "retrato velho" nunca esconde aviso novo (o job de Lint
+reprova primeiro). Bloquear PR por idade do retrato castigaria o trabalho de qualquer agente por um arquivo
+gerado, sem ganho de qualidade; refazer o retrato toda semana elimina a causa (ele envelhecia) sem criar
+novo atrito.
+
+Novo `.github/workflows/quality-report-semanal.yml` (segunda 10:47 UTC, depois do inventário às 10:23):
+
+- `npm ci` + `npm run quality:report` (eslint + tsc) — o mesmo comando que o painel pede ao dono;
+- confere `node scripts/check-quality-report-fresh.mjs --max-age-days 1` no retrato recém-gerado (pega
+  orçamento divergente e data inválida antes de abrir PR);
+- entrega por PR na branch `automation/quality-report` com auto-merge, igual ao inventário do estado real;
+  `add-paths` restrito a `public/quality-gate-report.json`.
+
+**Verificado de verdade** (worktree limpa em `131db2ca4`, Node 22):
+
+- `npm ci --ignore-scripts` → 1227 pacotes, exit 0.
+- `npm run quality:report` → `Quality Gate report written`, `0 files · 0 warnings · 0 errors`.
+- `node scripts/check-quality-report-fresh.mjs --max-age-days 1` → **exit 0** ("fresco e coerente com
+  .warning-budget.json"); no retrato velho commitado o mesmo comando sai **1** ("retrato com 13 dia(s)").
+- `actionlint .github/workflows/quality-report-semanal.yml` → exit 0; `node --test scripts/ci/*.unit.mjs`
+  → 457/457.
+
+**Não mergeada por mim**: edição de workflow é regra 8 do AGENTS.md — a PR fica aberta para o dono liberar.
+O retrato commitado continua intocado nesta PR (`git diff` só no workflow e nesta ficha); a primeira
+execução do workflow é que atualiza o arquivo.

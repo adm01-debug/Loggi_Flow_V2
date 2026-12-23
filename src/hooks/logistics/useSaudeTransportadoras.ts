@@ -15,6 +15,8 @@ import {
   type OperacaoTransportadora,
   type ResultadoDoTeste,
 } from "@/lib/saudeTransportadoras";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { invokeEdge } from "@/lib/edgeClient";
 
 /** Colunas de `transportadoras` que a tela usa; credencial nunca vem junto. */
 const CAMPOS_CADASTRO = [
@@ -52,10 +54,7 @@ async function mensagemDaEdge(erro: unknown): Promise<string> {
 }
 
 async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
-  const { data, error } = await supabase.functions.invoke("carrier-gateway", {
-    method: "GET",
-  });
-  if (error) throw new Error(await mensagemDaEdge(error));
+  const data = await invokeEdge("carrier-gateway");
   const corpo = data as {
     ok?: boolean;
     carriers?: CatalogoTransportadora[];
@@ -97,7 +96,7 @@ export function useSaudeTransportadoras() {
         linhas: cruzarIntegracoes(catalogo, cadastros),
       };
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.LOGS,
     enabled: !!session?.access_token,
   });
 
@@ -126,36 +125,23 @@ export function useSaudeTransportadoras() {
       setTestando(linha.slug);
       setErroTeste(null);
       try {
-        const { data, error } = await supabase.functions.invoke(
+        const data = await invokeEdge(
           "carrier-gateway",
           {
-            body: {
-              carrier: linha.slug,
-              operation: operacao,
-              payload: payloadDeTeste(
-                linha.slug,
-                cep,
-                lerOrigens().find(origemCompleta) ?? null,
-              ),
-            },
+            carrier: linha.slug,
+            operation: operacao,
+            payload: payloadDeTeste(
+              linha.slug,
+              cep,
+              lerOrigens().find(origemCompleta) ?? null,
+            ),
+          },
+          {
             headers: {
               Authorization: `Bearer ${session?.access_token ?? ""}`,
             },
           },
         );
-
-        if (error) {
-          const detalhe = await mensagemDaEdge(error);
-          setResultados((atual) => ({
-            ...atual,
-            [linha.slug]: {
-              estado: "indisponivel",
-              titulo: "Gateway recusou a chamada",
-              detalhe,
-            },
-          }));
-          return;
-        }
 
         if (!data || typeof data !== "object" || !("ok" in data)) {
           setResultados((atual) => ({

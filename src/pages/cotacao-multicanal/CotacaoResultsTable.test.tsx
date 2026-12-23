@@ -54,7 +54,7 @@ describe("CotacaoResultsTable", () => {
       />,
     );
     expect(screen.getByText("Transp A")).toBeTruthy();
-    expect(screen.getByText("R$ 120.00")).toBeTruthy();
+    expect(screen.getByText("R$ 120,00")).toBeTruthy();
   });
 
   it("registra a resposta pelo id da cotacao, nao pelo transportadora_id", () => {

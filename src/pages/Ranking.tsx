@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useMemo, useCallback } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -252,7 +252,7 @@ export default function Ranking() {
             label: "Sua Posição",
           },
         ].map((stat, i) => (
-          <motion.div
+          <m.div
             key={i}
             className="stat-card text-center p-3 sm:p-4"
             initial={{ opacity: 0, y: 20 }}
@@ -261,16 +261,16 @@ export default function Ranking() {
           >
             <stat.icon className="w-5 h-5 text-primary mx-auto mb-2" />
             <p className="text-xl sm:text-2xl font-bold">{stat.value}</p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground">
+            <p className="text-xs sm:text-xs text-muted-foreground">
               {stat.label}
             </p>
-          </motion.div>
+          </m.div>
         ))}
       </div>
 
       {/* Current User */}
       {currentUserRank && (
-        <motion.div
+        <m.div
           className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 via-background to-primary/5 p-4"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -284,6 +284,9 @@ export default function Ranking() {
                 <img
                   src={currentUserRank.avatar}
                   alt={`Avatar de ${currentUserRank.name}`}
+                  loading="lazy"
+                  width={48}
+                  height={48}
                   className="w-12 h-12 rounded-full object-cover"
                 />
               ) : (
@@ -324,7 +327,7 @@ export default function Ranking() {
               </p>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
 
       {isLoading ? (
@@ -396,7 +399,7 @@ export default function Ranking() {
         {pagination.paginatedData.map((rankUser, i) => {
           const isCurrentUser = user?.id === rankUser.id;
           return (
-            <motion.div
+            <m.div
               key={rankUser.id}
               className={cn(
                 "card-interactive flex items-center gap-4 transition-all",
@@ -427,6 +430,9 @@ export default function Ranking() {
                   <img
                     src={rankUser.avatar}
                     alt={`Avatar de ${rankUser.name}`}
+                    loading="lazy"
+                    width={40}
+                    height={40}
                     className="w-10 h-10 rounded-full object-cover"
                   />
                 ) : (
@@ -451,7 +457,7 @@ export default function Ranking() {
                   {rankUser.rank_display && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-black uppercase tracking-tighter border-none"
+                      className="text-xs font-black uppercase tracking-tighter border-none"
                       style={{
                         backgroundColor: `${rankUser.rank_display.color}15`,
                         color: rankUser.rank_display.color,
@@ -478,7 +484,7 @@ export default function Ranking() {
                   {rankUser.coins.toLocaleString()}
                 </p>
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
       </div>

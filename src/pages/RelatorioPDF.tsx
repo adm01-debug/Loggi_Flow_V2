@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { StatsCard } from "@/components/common/StatsCard";
 import { EmptyState } from "@/components/common/EmptyState";
+import { formatCurrency } from "@/lib/formatters";
 import { ErrorState } from "@/components/common/ErrorState";
 import {
   FileText,
@@ -116,7 +117,7 @@ export default function RelatorioPDF() {
       // Header
       doc.setFontSize(20);
       doc.setTextColor(33, 33, 33);
-      doc.text("LogiFlow — Relatório", 14, 22);
+      doc.text("Loggi Flow — Relatório", 14, 22);
       doc.setFontSize(10);
       doc.setTextColor(100, 100, 100);
       doc.text(
@@ -148,7 +149,7 @@ export default function RelatorioPDF() {
         doc.setPage(i);
         doc.setFontSize(8);
         doc.setTextColor(150, 150, 150);
-        doc.text(`LogiFlow — Página ${i} de ${pageCount}`, 14, 290);
+        doc.text(`Loggi Flow — Página ${i} de ${pageCount}`, 14, 290);
       }
 
       doc.save(
@@ -182,7 +183,7 @@ export default function RelatorioPDF() {
 
     doc.setFontSize(10);
     doc.text(
-      `Total: ${total}  |  Entregues: ${entregues}  |  Em Trânsito: ${emTransito}  |  Custo Total: R$ ${custoTotal.toFixed(2)}`,
+      `Total: ${total}  |  Entregues: ${entregues}  |  Em Trânsito: ${emTransito}  |  Custo Total: ${formatCurrency(custoTotal)}`,
       14,
       58,
     );
@@ -206,7 +207,7 @@ export default function RelatorioPDF() {
           e.cliente?.razao_social?.substring(0, 25) || "N/A",
           e.status,
           e.transportadora?.nome_fantasia?.substring(0, 20) || "N/A",
-          e.valor_frete ? `R$ ${e.valor_frete.toFixed(2)}` : "—",
+          e.valor_frete ? formatCurrency(e.valor_frete) : "—",
           e.previsao_entrega
             ? format(new Date(e.previsao_entrega), "dd/MM/yy")
             : "—",
@@ -257,8 +258,8 @@ export default function RelatorioPDF() {
           t.total.toString(),
           t.entregues.toString(),
           `${t.total > 0 ? ((t.entregues / t.total) * 100).toFixed(1) : 0}%`,
-          `R$ ${t.custo.toFixed(2)}`,
-          `R$ ${t.total > 0 ? (t.custo / t.total).toFixed(2) : "0.00"}`,
+          formatCurrency(t.custo),
+          t.total > 0 ? formatCurrency(t.custo / t.total) : formatCurrency(0),
         ]),
       styles: { fontSize: 8 },
       headStyles: { fillColor: [16, 185, 129] },
@@ -280,7 +281,7 @@ export default function RelatorioPDF() {
 
     doc.setFontSize(10);
     doc.text(
-      `Custo Total: R$ ${custoTotal.toFixed(2)}  |  Médio: R$ ${custoMedio.toFixed(2)}  |  Maior: R$ ${maiorFrete.toFixed(2)}`,
+      `Custo Total: ${formatCurrency(custoTotal)}  |  Médio: ${formatCurrency(custoMedio)}  |  Maior: ${formatCurrency(maiorFrete)}`,
       14,
       58,
     );
@@ -303,7 +304,7 @@ export default function RelatorioPDF() {
           e.numero_entrega,
           e.transportadora?.nome_fantasia || "N/A",
           e.endereco_entrega?.substring(0, 30) || "",
-          `R$ ${e.valor_frete?.toFixed(2)}`,
+          formatCurrency(e.valor_frete),
           e.tipo_frete || "N/A",
         ]),
       styles: { fontSize: 8 },
@@ -423,7 +424,7 @@ export default function RelatorioPDF() {
             return "SEM TRANSP. VÍNCULADA";
           })(),
           e.transportadora?.nome_fantasia || "N/A",
-          e.valor_frete ? `R$ ${e.valor_frete.toFixed(2)}` : "R$ 0,00",
+          e.valor_frete ? formatCurrency(e.valor_frete) : formatCurrency(0),
           format(new Date(e.created_at), "dd/MM/yy HH:mm"),
         ]),
       styles: { fontSize: 8 },
@@ -507,7 +508,7 @@ export default function RelatorioPDF() {
         />
         <StatsCard
           title="Custo Total"
-          value={`R$ ${(entregas?.reduce((s, e) => s + (e.valor_frete || 0), 0) || 0).toFixed(0)}`}
+          value={formatCurrency((entregas?.reduce((s, e) => s + (e.valor_frete || 0), 0) || 0))}
           icon={DollarSign}
           color="info"
         />

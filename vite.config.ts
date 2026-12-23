@@ -7,18 +7,28 @@ import { VitePWA } from "vite-plugin-pwa";
 // Data-driven vendor chunk mapping keeps `manualChunks` cognitive complexity low.
 // Order matters: first match wins.
 const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
+  // O ajudante `__vitePreload` e injetado no primeiro modulo com import dinamico e,
+  // sem isto, o Rollup o cola no chunk `vendor-pdf` (jspdf tem imports opcionais
+  // dinamicos) — o que faz o entry importar `vendor-pdf` inteiro no primeiro paint.
+  ["vendor-preload", ["vite/preload-helper"]],
   ["vendor-router", ["react-router"]],
   ["vendor-react", ["react-dom", "/react/"]],
   ["vendor-query", ["@tanstack/react-query"]],
   ["vendor-supabase", ["@supabase"]],
   ["vendor-ui", ["@radix-ui"]],
+  // `clsx` e usado pelo `cn()` do entry e tambem por `recharts`; sem chunk proprio,
+  // o Rollup o cola em `vendor-charts` e o entry passa a importar 454 KB de graficos.
+  ["vendor-clsx", ["clsx"]],
   ["vendor-charts", ["recharts", "d3-"]],
-  ["vendor-motion", ["framer-motion"]],
+  // Etapa 162: NAO crie chunk para `framer-motion` aqui. O motor de animacao
+  // carrega sob demanda (`LazyMotion` em `MotionRoot`, src/App.tsx); com a entrada
+  // de manualChunk o chunk fica pendurado em TODA rota (inclusive a home publica)
+  // e a home passou a ficar em tela branca em 2026-12-22, enquanto sem a entrada
+  // o framer sai em chunks proprios e o `index.html` nao o pre-carrega.
   ["vendor-maplibre", ["maplibre-gl"]],
   ["vendor-pdf", ["jspdf", "jspdf-autotable"]],
   ["vendor-html2canvas", ["html2canvas"]],
   ["vendor-xlsx", ["xlsx"]],
-  ["vendor-purify", ["dompurify", "purify"]],
   ["vendor-dates", ["date-fns"]],
   ["vendor-carousel", ["embla-carousel"]],
   ["vendor-dnd", ["@dnd-kit"]],
@@ -69,7 +79,12 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
+      includeAssets: [
+        "favicon.ico",
+        "apple-touch-icon.png",
+        "og-image.png",
+        "icons/*.png",
+      ],
       workbox: {
         // O service worker gerado passa a importar os handlers de Web Push.
         // Sem isto, dist/sw.js (workbox) sobrescrevia o public/sw.js de push e a
@@ -77,35 +92,21 @@ export default defineConfig(({ mode }) => ({
         // escopo, e quem ficava publicado era o do workbox, sem handler 'push'.
         importScripts: ["/push-sw.js"],
       },
-      manifest: {
-        name: "LogiFlow - Gestão Logística",
-        short_name: "LogiFlow",
-        description: "Sistema avançado de gestão logística e rastreamento",
-        theme_color: "#ffffff",
-        icons: [
-          {
-            src: "pwa-192x192.png",
-            sizes: "192x192",
-            type: "image/png",
-          },
-          {
-            src: "pwa-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-          },
-          {
-            src: "pwa-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any maskable",
-          },
-        ],
-      },
+      // O manifest publicado vem de `public/manifest.json` (que o index.html
+      // referencia); o plugin so injeta o service worker. Antes ele gerava um
+      // `manifest.webmanifest` com icones `pwa-192x192.png`/`pwa-512x512.png`
+      // inexistentes e marca `theme_color` #ffffff, diferente do resto do app.
+      manifest: false,
     }),
   ].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // Etapa 081: tipos compartilhados front<->edge.
+      "@contracts": path.resolve(
+        __dirname,
+        "./supabase/functions/_shared/contracts",
+      ),
     },
   },
   build: {

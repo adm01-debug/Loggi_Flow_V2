@@ -1,7 +1,12 @@
 # 5.9 — OpenWeather parcial
 
 - **Origem**: seção 5 (INTEGRAÇÕES PARCIAIS) da auditoria 2026-11-20.
-- **Estado real**: PARCIAL — verificar na execução o que existe e o que falta.
+- **Estado real**: RESOLVIDO no código — o produtor que a seção de 2026-12-02 dava como inexistente foi
+  criado depois: `supabase/functions/sync-risk-zones` grava `risk_zones` (`:137` e `:147`), agendado por
+  `supabase/migrations/20261203220000_risk_zones_produtor.sql:46`, e o consumidor está ligado em
+  `src/pages/MapaRotas.tsx:28,73`. O interruptor de custo é a flag `weather_risk_enabled`
+  (`sync-risk-zones/index.ts:55-70`): desligada, nenhuma consulta de clima sai. Única pendência segue a
+  `OPENWEATHER_API_KEY` real. Retrato de 2026-12-02 abaixo, superado.
 - **Status**: RESOLVIDO no código (2026-12-04) — produtor, consumidor e filtro de vencidas ligados; única pendência é a `OPENWEATHER_API_KEY` real (hoje placeholder, provado em produção)
 - **Evidência (2026-11-29)**: Confirmado: supabase/functions/_shared/weather.ts:1-6 declara explicitamente 'Clima real via OpenWeather — substitui o rótulo fixo' e usa safeFetch contra api.openweathermap.org; comentário interno cita get-weather-data como mesma fonte. predict-delays/index.ts:8,192,200 e ai-logistics-assistant/index.ts:7,160-165 chamam getWeatherForRoutes e usam o resultado no prompt/dados — resolve exatamente a falha 3.24/3.25 do audit original (clima fixo). git log confirma a33c675 (#251, 'clima real OpenWeather nas functions de IA') e 1ca9d74 (#539, placeholder de secret). Continua aberto: `grep -rn get-weather-data src/ supabase/functions/` só retorna APIDocumentation.tsx:68 (doc) e o próprio teste da function — nenhum chamador funcional. useMapWeatherSync.ts:21-22 só faz `.from('risk_zones').select('*')`; LogisticsMapWidget.tsx:49,72 monta o hook mas ele não traz nenhum dado OpenWeather. scripts/ops/set_missing_secrets.sh:43 lista OPENWEATHER_API_KEY como secret esperado, mas sem Management API habilitada não há como confirmar se está configurado em produção.
 - **Falta (2026-11-29)**: 1) Decidir se useMapWeatherSync/LogisticsMapWidget deve consumir get-weather-data (hoje só mostra risk_zones) — ligar ou documentar/renomear. 2) Confirmar OPENWEATHER_API_KEY ativa em produção via chamada real a predict-delays ou get-weather-data que devolva available:true.

@@ -75,6 +75,7 @@ describe("FreightTableManager", () => {
       peso_max_kg: 50,
       preco_por_kg: 3.5,
       prazo_dias: 4,
+      taxa_fixa: 0,
     });
   });
 
@@ -142,7 +143,7 @@ describe("FreightTableManager", () => {
     const precos = screen
       .getAllByText(/\/kg$/)
       .map((n) => n.textContent?.trim());
-    expect(precos[0]).toContain("9.90");
+    expect(precos[0]).toContain("9,90");
   });
 
   it("busca filtra a lista e resetar filtros devolve tudo", () => {

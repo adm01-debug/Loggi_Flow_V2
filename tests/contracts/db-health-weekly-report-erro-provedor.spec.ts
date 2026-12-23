@@ -23,7 +23,7 @@ const blocoProvedor = entre(
 // Fim do handler: desde 2026-12-02 a funcao exporta `handler` e chama
 // `Deno.serve(handler)` no fim (para o teste poder exercitar o handler sem
 // criar listener dentro do teste), entao o arquivo nao termina mais em "});".
-const blocoCatch = entre("  } catch (err) {", "\nDeno.serve(handler);");
+const blocoCatch = entre("  } catch (err) {", "Deno.serve(handler);");
 
 describe("db-health-weekly-report: erro do provedor nao sai no relatorio", () => {
   it("a resposta do provedor nao vira mensagem da excecao", () => {
@@ -72,7 +72,7 @@ describe("db-health-weekly-report: erro do provedor nao sai no relatorio", () =>
     expect(src).toContain("const buildHtml = (params: {");
     expect(src).toContain('admin.rpc("get_capacity_forecast_fast"');
     expect(src).toContain(
-      'from: "LogiFlow <notificacoes@promobrindes.com.br>",',
+      'from: "Loggi Flow <notificacoes@promobrindes.com.br>",',
     );
     expect(src).toContain(
       "JSON.stringify({ ok: true, sent: emails.length, resend_id: data.id })",

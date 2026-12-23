@@ -17,7 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { useNexusHealth } from "@/hooks/system/useNexusHealth";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { RecentAlert } from "@/hooks/analytics/useDashboardMetrics";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -192,7 +192,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                 <div>
                   <div className="flex items-center gap-3 mb-2">
                     <Activity className="w-3.5 h-3.5 text-destructive/60 animate-[ping_2s_infinite]" />
-                    <span className="text-[11px] font-black text-destructive/60 uppercase tracking-[0.5em] font-mono">
+                    <span className="text-xs font-black text-destructive/60 uppercase tracking-[0.5em] font-mono">
                       Status Operacional
                     </span>
                   </div>
@@ -212,7 +212,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 text-white/40 hover:text-primary hover:border-primary/40 transition-all"
+                        className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 transition-all"
                       >
                         <SlidersHorizontal className="h-4 w-4" />
                       </Button>
@@ -225,14 +225,14 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                           </h4>
                           <Badge
                             variant="outline"
-                            className="text-[10px] font-black border-primary/30 text-primary"
+                            className="text-xs font-black border-primary/30 text-primary"
                           >
                             {threshold}%
                           </Badge>
                         </div>
                         <div className="space-y-6">
                           <div className="space-y-2">
-                            <div className="flex justify-between text-[10px] font-bold text-white/40 uppercase tracking-tighter">
+                            <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-tighter">
                               <span>Sensibilidade</span>
                               <span>Limiar de Variação</span>
                             </div>
@@ -244,7 +244,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                               className="py-4"
                             />
                           </div>
-                          <p className="text-[10px] text-white/40 leading-relaxed italic uppercase font-medium">
+                          <p className="text-xs text-muted-foreground leading-relaxed italic uppercase font-medium">
                             Ajuste o limiar delta para filtrar alertas de
                             variação operacional. Valores maiores reduzem o
                             ruído, menores aumentam a precisão.
@@ -261,7 +261,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                     </div>
                   </div>
                 </div>
-                <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.4em] mr-4 flex items-center gap-2">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] mr-4 flex items-center gap-2">
                   <BarChart className="w-2.5 h-2.5" /> Protocolo de Emergência
                   Ativo
                 </span>
@@ -270,7 +270,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
             {/* Main Content Area */}
             {alerts.length === 0 ? (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex flex-col items-center justify-center py-24 text-center bg-white/[0.02] rounded-[3rem] border-2 border-dashed border-white/5 relative group/empty overflow-hidden"
@@ -282,11 +282,11 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                 <h4 className="text-3xl font-black text-white italic uppercase tracking-tighter relative z-10 mb-2">
                   NÚCLEO ESTÁVEL
                 </h4>
-                <p className="text-sm text-white/40 font-bold uppercase tracking-widest relative z-10 max-w-sm mx-auto leading-relaxed">
+                <p className="text-sm text-muted-foreground font-bold uppercase tracking-widest relative z-10 max-w-sm mx-auto leading-relaxed">
                   Todos os protocolos operando em conformidade total. Nenhuma
                   divergência detectada no perímetro Nexus.
                 </p>
-              </motion.div>
+              </m.div>
             ) : (
               <ScrollArea className="h-[480px] pr-8 -mr-4">
                 <AnimatePresence mode="popLayout">
@@ -297,7 +297,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                       alert.delta || (Number(alert.id.charCodeAt(0)) % 20) + 5;
 
                     return (
-                      <motion.div
+                      <m.div
                         key={alert.id}
                         initial={{ opacity: 0, x: -50 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -321,7 +321,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                         {/* Delta Highlight */}
                         {delta > 20 && (
                           <div className="absolute top-0 right-0 p-4">
-                            <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse text-[8px] font-black uppercase tracking-widest">
+                            <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse text-xs font-black uppercase tracking-widest">
                               ALTA VARIAÇÃO: {delta.toFixed(1)}%
                             </Badge>
                           </div>
@@ -344,7 +344,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                               <div className="flex items-center gap-4">
                                 <span
                                   className={cn(
-                                    "px-5 py-1.5 text-[10px] font-black rounded-xl uppercase tracking-[0.3em] border shadow-2xl",
+                                    "px-5 py-1.5 text-xs font-black rounded-xl uppercase tracking-[0.3em] border shadow-2xl",
                                     styles.badge,
                                   )}
                                 >
@@ -360,7 +360,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                                         : "bg-warning",
                                     )}
                                   />
-                                  <span className="text-[10px] font-black text-white/40 uppercase tracking-widest font-mono">
+                                  <span className="text-xs font-black text-muted-foreground uppercase tracking-widest font-mono">
                                     PRIORIDADE_
                                     {alert.severity === "error"
                                       ? "ALPHA"
@@ -371,7 +371,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
                               <div className="flex items-center gap-3 bg-black/60 backdrop-blur-xl px-5 py-2 rounded-2xl border border-white/5">
                                 <Clock className="w-4 h-4 text-primary" />
-                                <span className="text-[13px] font-black text-white tabular-nums tracking-widest font-mono">
+                                <span className="text-xs font-black text-white tabular-nums tracking-widest font-mono">
                                   {new Date(alert.createdAt).toLocaleTimeString(
                                     "pt-BR",
                                     {
@@ -388,7 +388,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                               <h4 className="text-lg sm:text-2xl font-black text-white leading-tight tracking-tighter group-hover/alert:translate-x-2 transition-transform duration-700 uppercase italic">
                                 {alert.message}
                               </h4>
-                              <p className="text-sm font-bold text-white/30 uppercase tracking-[0.2em] font-mono">
+                              <p className="text-sm font-bold text-muted-foreground uppercase tracking-[0.2em] font-mono">
                                 ID_PROTOCOL: NX-{index + 1024}-SRV
                               </p>
                             </div>
@@ -396,13 +396,13 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                             <div className="flex items-center gap-6 pt-2">
                               <div className="flex items-center gap-2">
                                 <div className="w-1.5 h-1.5 rounded-full bg-white/20" />
-                                <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+                                <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                                   Sincronização OK
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">
                                 <div className="w-1.5 h-1.5 rounded-full bg-white/20" />
-                                <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+                                <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                                   Localizador:{" "}
                                   {index % 2 === 0 ? "GRU-01" : "VCP-04"}
                                 </span>
@@ -424,7 +424,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                             </Button>
                           )}
                         </div>
-                      </motion.div>
+                      </m.div>
                     );
                   })}
                 </AnimatePresence>
@@ -434,7 +434,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
             {/* Footer Control */}
             <div className="mt-14 pt-10 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-8">
               <div className="flex flex-col">
-                <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em] mb-1">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] mb-1">
                   Diagnóstico Total
                 </span>
                 <p className="text-xs font-bold text-white/60 tracking-widest uppercase">
@@ -444,7 +444,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
               <Button
                 variant="ghost"
-                className="h-16 px-12 text-[13px] font-black uppercase tracking-[0.5em] text-white/60 hover:text-destructive hover:bg-destructive/5 transition-all rounded-[1.5rem] border border-white/5 hover:border-destructive/40 group/footer italic"
+                className="h-16 px-12 text-xs font-black uppercase tracking-[0.5em] text-white/60 hover:text-destructive hover:bg-destructive/5 transition-all rounded-[1.5rem] border border-white/5 hover:border-destructive/40 group/footer italic"
                 onClick={() => navigate("/admin/telemetria")}
               >
                 ACESSAR TERMINAL COMPLETO

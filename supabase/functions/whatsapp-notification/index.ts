@@ -5,7 +5,6 @@ import {
   type Destino,
 } from "../_shared/zappMensagens.ts";
 import { destinosInternos } from "../_shared/zappAvisoInterno.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -78,10 +77,10 @@ interface WhatsAppRequest {
   variables?: Record<string, string>;
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   // Autenticacao obrigatoria, e ANTES do rate limit: o limitador escreve em
@@ -205,7 +204,7 @@ serve(async (req) => {
         const statusLabel = statusLabels[entrega.status] || entrega.status;
         templateName = "status_update";
         message =
-          `🚚 *LogiFlow - Atualização de Entrega*\n\n` +
+          `🚚 *Loggi Flow - Atualização de Entrega*\n\n` +
           `Pedido: *${entrega.numero_entrega}*\n` +
           `Status: *${statusLabel}*\n` +
           (entrega.codigo_rastreamento
@@ -318,7 +317,7 @@ serve(async (req) => {
 
         templateName = "delivery_confirmed";
         message =
-          `✅ *LogiFlow - Entrega Confirmada*\n\n` +
+          `✅ *Loggi Flow - Entrega Confirmada*\n\n` +
           `Pedido: *${entrega.numero_entrega}*\n` +
           `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n` +
           (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
@@ -366,7 +365,7 @@ serve(async (req) => {
 
         templateName = "delivery_receipt";
         message =
-          `📄 *LogiFlow - Comprovante de Entrega*\n\n` +
+          `📄 *Loggi Flow - Comprovante de Entrega*\n\n` +
           `Pedido: *${entrega.numero_entrega}*\n` +
           (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
           (entrega.data_entrega_efetiva
@@ -643,7 +642,7 @@ serve(async (req) => {
 
         templateName = "collection_alert";
         message =
-          `📦 *LogiFlow - Coleta Agendada*\n\n` +
+          `📦 *Loggi Flow - Coleta Agendada*\n\n` +
           `Coleta: *${coleta.numero_coleta}*\n` +
           `Data prevista: *${formatDate(coleta.data_prevista_coleta)}*\n` +
           `Endereço: ${coleta.endereco_coleta}\n` +
@@ -654,17 +653,17 @@ serve(async (req) => {
       case "send_delay_alert": {
         templateName = "delay_alert";
         message =
-          `⚠️ *LogiFlow - Alerta de Atraso*\n\n` +
+          `⚠️ *Loggi Flow - Alerta de Atraso*\n\n` +
           `A remessa *${body.variables?.numero || "N/A"}* está com atraso detectado.\n` +
           `Ação recomendada: Contatar transportadora *${body.variables?.transportadora || "N/A"}*.\n` +
-          `Link: https://loggi-flow-v2.vercel.app/rastrear?code=${body.entrega_id || ""}`;
+          `Link: https://loggi.gift.app.br/rastrear?code=${body.entrega_id || ""}`;
         break;
       }
 
       case "send_normalization_alert": {
         templateName = "normalization_fail";
         message =
-          `❌ *LogiFlow - Falha de Normalização*\n\n` +
+          `❌ *Loggi Flow - Falha de Normalização*\n\n` +
           `Ocorreu uma falha ao processar a resposta da transportadora *${body.variables?.transportadora || "N/A"}*.\n` +
           `Cotação ID: *${body.variables?.cotacao_id || "N/A"}*\n` +
           `Necessário intervenção manual no painel Nexus.`;
@@ -685,7 +684,7 @@ serve(async (req) => {
           );
         }
         templateName = body.template;
-        message = body.variables?.message || "Mensagem do LogiFlow";
+        message = body.variables?.message || "Mensagem do Loggi Flow";
         break;
       }
 
@@ -695,18 +694,21 @@ serve(async (req) => {
         // colaboradores e para todos os grupos de trabalho configurados, sem
         // exigir `phone`: o destino e identificador do DP/chave de grupo.
         templateName = body.template || "alerta_interno";
-        message = body.variables?.message || "Alerta do LogiFlow";
+        message = body.variables?.message || "Alerta do Loggi Flow";
         break;
       }
 
+      // Etapa 048: acao fora da lista e erro do cliente no campo `action`,
+      // entao 422 — o front usa `fields` para levar o foco ao campo errado.
       default:
         return new Response(
           JSON.stringify({
             success: false,
             error: `Unknown action: ${body.action}`,
+            fields: [{ path: "action", message: "acao nao suportada" }],
           }),
           {
-            status: 400,
+            status: 422,
             headers: { ...headers, "Content-Type": "application/json" },
           },
         );
@@ -942,7 +944,9 @@ serve(async (req) => {
       },
     );
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);
 
 function normalizePhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");

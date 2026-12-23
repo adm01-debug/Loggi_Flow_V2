@@ -1,6 +1,6 @@
 /**
  * Testes de segurança de integrações:
- * - freight_webhooks e bitrix_sync_config: leitura/escrita anônima devem ser bloqueadas por RLS.
+ * - freight_webhooks: leitura/escrita anônima devem ser bloqueadas por RLS.
  * - Endpoints de webhook públicos (rodonaves-webhook, lalamove-webhook, carrier-webhook-receiver)
  *   devem rejeitar payloads inválidos e não vazarem dados sensíveis.
  */
@@ -39,8 +39,17 @@ beforeAll(async () => {
 // não travar quem roda offline.
 describe("pré-condição", () => {
   it("o Supabase está alcançável (obrigatório na CI)", (ctx) => {
-    if (!online && !process.env.CI) {
-      ctx.skip();
+    if (!online) {
+      // Local sem rede: pular é aceitável. Na CI, inalcançável reprova — o
+      // gate nunca volta verde só porque o ambiente não respondeu.
+      if (!process.env.CI) {
+        ctx.skip();
+        return;
+      }
+      expect(
+        online,
+        "Supabase inalcançável na CI: o gate de RLS não pode passar verde sem verificar nada",
+      ).toBe(true);
       return;
     }
     expect(online).toBe(true);
@@ -77,42 +86,6 @@ describe("Integração: freight_webhooks — RLS", () => {
     });
     expect(r.status).not.toBe(201);
     expect(r.status).toBeGreaterThanOrEqual(400);
-  });
-});
-
-describe("Integração: bitrix_sync_config — RLS", () => {
-  it("SELECT anônimo não vaza webhook_url", async (ctx) => {
-    if (!online) ctx.skip();
-    const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/bitrix_sync_config?select=*&limit=1`,
-      {
-        headers: restHeaders,
-      },
-    );
-    const body = await r.text();
-    expect(body).not.toMatch(/https?:\/\/[^"']*bitrix/i);
-    if (r.ok) {
-      const parsed = JSON.parse(body);
-      expect(Array.isArray(parsed) ? parsed.length : 0).toBe(0);
-    }
-  });
-
-  it("UPDATE anônimo é rejeitado", async (ctx) => {
-    if (!online) ctx.skip();
-    const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/bitrix_sync_config?id=eq.00000000-0000-0000-0000-000000000000`,
-      {
-        method: "PATCH",
-        headers: restHeaders,
-        body: JSON.stringify({ webhook_url: "https://evil.example.com" }),
-      },
-    );
-    // 200 com 0 linhas = ok (RLS filtrou); 401/403/404 = ok. 200 com linhas afetadas = falha.
-    expect([401, 403, 404, 200, 204]).toContain(r.status);
-    if (r.status === 200) {
-      const text = await r.text();
-      expect(text === "" || text === "[]").toBe(true);
-    }
   });
 });
 

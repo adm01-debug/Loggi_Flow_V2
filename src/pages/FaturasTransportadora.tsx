@@ -8,7 +8,6 @@
  * alerta vencimento e gera a contestacao para a transportadora.
  */
 import { useMemo, useRef, useState } from "react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ErrorState } from "@/components/common/ErrorState";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -76,6 +75,7 @@ import {
   type StatusItem,
 } from "@/lib/faturas/fatura";
 import { cn } from "@/lib/utils";
+import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface ItemFatura {
   id: string;
@@ -633,12 +633,10 @@ export default function FaturasTransportadora() {
 
   if (isError) {
     return (
-      <MainLayout>
         <ErrorState
           title="Nao foi possivel carregar as faturas"
           description="Tente novamente em instantes."
         />
-      </MainLayout>
     );
   }
 
@@ -672,6 +670,9 @@ export default function FaturasTransportadora() {
                 alerta.nivel === "vencida" && "border-destructive/60",
               )}
               onClick={() => setFaturaAberta(fatura.id)}
+              {...ACIONAVEL}
+              aria-label={`Abrir fatura ${fatura.numero}`}
+              onKeyDown={onKeyDownAcionavel(() => setFaturaAberta(fatura.id))}
             >
               <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div className="min-w-[220px] space-y-1">
@@ -769,7 +770,7 @@ export default function FaturasTransportadora() {
   };
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="Faturas das Transportadoras"
@@ -1402,6 +1403,6 @@ export default function FaturasTransportadora() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </MainLayout>
+    </>
   );
 }

@@ -35,6 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { CarrierAccuracyPanel } from "@/components/predictions/CarrierAccuracyPanel";
+import { DesempenhoPrazoPanel } from "@/components/sla/DesempenhoPrazoPanel";
 import { PredictionAccuracyTimeline } from "@/components/predictions/PredictionAccuracyTimeline";
 import { AccuracyMetaCycleWidget } from "@/components/predictions/AccuracyMetaCycleWidget";
 import { AccuracyMetaAuditPanel } from "@/components/predictions/AccuracyMetaAuditPanel";
@@ -43,6 +44,8 @@ import { DigestPreviewPanel } from "@/components/predictions/DigestPreviewPanel"
 import { RootCausePanel } from "@/components/predictions/RootCausePanel";
 import { MitigationHistoryPanel } from "@/components/predictions/MitigationHistoryPanel";
 import { MitigationROIPanel } from "@/components/predictions/MitigationROIPanel";
+import { CHAVES_CONSULTA } from "@/lib/chavesDeConsulta";
+import { QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
 
 type Risco = "critico" | "alto" | "medio" | "ok";
 
@@ -106,7 +109,7 @@ export default function PainelSLA() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "Painel de SLAs — Metas e Alertas | LogiFlow";
+    document.title = "Painel de SLAs — Metas e Alertas | Loggi Flow";
     let meta = document.querySelector('meta[name="description"]');
     const prevDesc = meta?.getAttribute("content") ?? "";
     if (!meta) {
@@ -130,7 +133,7 @@ export default function PainelSLA() {
     isError: isErrorEntregas,
     error: errorEntregas,
   } = useQuery({
-    queryKey: ["painel-sla-entregas"],
+    queryKey: [CHAVES_CONSULTA.SLA_ENTREGAS],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("entregas")
@@ -148,7 +151,8 @@ export default function PainelSLA() {
       return data ?? [];
     },
     enabled: !!user?.id,
-    refetchInterval: 5 * 60 * 1000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.SLA,
+    refetchIntervalInBackground: false,
   });
 
   const {
@@ -157,7 +161,7 @@ export default function PainelSLA() {
     isError: isErrorColetas,
     error: errorColetas,
   } = useQuery({
-    queryKey: ["painel-sla-coletas"],
+    queryKey: [CHAVES_CONSULTA.SLA_COLETAS],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("coletas")
@@ -174,7 +178,8 @@ export default function PainelSLA() {
       return data ?? [];
     },
     enabled: !!user?.id,
-    refetchInterval: 5 * 60 * 1000,
+    refetchInterval: QUERY_REFETCH_INTERVAL.SLA,
+    refetchIntervalInBackground: false,
   });
 
   const items: SLAItem[] = useMemo(() => {
@@ -302,8 +307,8 @@ export default function PainelSLA() {
               </DialogHeader>
               <div className="space-y-4 py-2">
                 <div className="space-y-2">
-                  <Label>Crítico se restar ≤ (horas)</Label>
-                  <Input
+                  <Label htmlFor="painel-s-l-a-critico-se-restar-horas">Crítico se restar ≤ (horas)</Label>
+                  <Input id="painel-s-l-a-critico-se-restar-horas"
                     type="number"
                     min={0}
                     value={draftMetas.criticoHoras}
@@ -316,8 +321,8 @@ export default function PainelSLA() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Alto se restar ≤ (horas)</Label>
-                  <Input
+                  <Label htmlFor="painel-s-l-a-alto-se-restar-horas">Alto se restar ≤ (horas)</Label>
+                  <Input id="painel-s-l-a-alto-se-restar-horas"
                     type="number"
                     min={0}
                     value={draftMetas.altoHoras}
@@ -330,8 +335,8 @@ export default function PainelSLA() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Médio se restar ≤ (horas)</Label>
-                  <Input
+                  <Label htmlFor="painel-s-l-a-medio-se-restar-horas">Médio se restar ≤ (horas)</Label>
+                  <Input id="painel-s-l-a-medio-se-restar-horas"
                     type="number"
                     min={0}
                     value={draftMetas.medioHoras}
@@ -344,8 +349,8 @@ export default function PainelSLA() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Meta de OTIF (%)</Label>
-                  <Input
+                  <Label htmlFor="painel-s-l-a-meta-de-otif">Meta de OTIF (%)</Label>
+                  <Input id="painel-s-l-a-meta-de-otif"
                     type="number"
                     min={0}
                     max={100}
@@ -517,6 +522,8 @@ export default function PainelSLA() {
         </TabsContent>
       </Tabs>
 
+      {/* Etapa 092 do plano Braspress: % no prazo do que ja fechou. */}
+      <DesempenhoPrazoPanel />
       <PredictionAccuracyTimeline />
       <AccuracyMetaCycleWidget />
       <ChannelHealthPanel />

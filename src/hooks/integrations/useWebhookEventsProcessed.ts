@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 /**
  * Chaves de idempotência dos webhooks aceitos (`webhook_events_processed`), gravadas por
@@ -52,6 +53,6 @@ export function useWebhookEventsProcessed() {
         porProvedor[e.provedor] = (porProvedor[e.provedor] ?? 0) + 1;
       return { eventos, total: count ?? eventos.length, porProvedor };
     },
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
 }

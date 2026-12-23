@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   X,
   ChevronRight,
@@ -51,7 +51,7 @@ function StepCard({
   const Icon = iconMap[step.icon] || Package;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       layout
@@ -96,7 +96,7 @@ function StepCard({
             <Badge
               variant={isCompleted ? "outline" : "secondary"}
               className={cn(
-                "text-[10px] font-black uppercase tracking-widest px-2 py-0.5",
+                "text-xs font-black uppercase tracking-widest px-2 py-0.5",
                 !isCompleted &&
                   "bg-amber-500/10 text-amber-600 border-amber-500/20",
               )}
@@ -119,7 +119,7 @@ function StepCard({
                 onComplete();
               }}
               className={cn(
-                "shrink-0 font-black text-[10px] uppercase tracking-widest h-8 rounded-xl",
+                "shrink-0 font-black text-xs uppercase tracking-widest h-8 rounded-xl",
                 isCurrent && "shadow-lg shadow-primary/25",
               )}
             >
@@ -130,13 +130,13 @@ function StepCard({
       </div>
 
       {isCurrent && !isCompleted && (
-        <motion.div
+        <m.div
           className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5"
           animate={{ x: ["-100%", "100%"] }}
           transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
         />
       )}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -181,7 +181,7 @@ export function OnboardingWizard() {
         <DialogTitle className="sr-only">Apresentação do sistema</DialogTitle>
         <AnimatePresence mode="wait">
           {currentView === "welcome" && (
-            <motion.div
+            <m.div
               key="welcome"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -193,7 +193,7 @@ export function OnboardingWizard() {
               <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-60 h-60 bg-primary/5 rounded-full blur-3xl" />
 
               <div className="relative z-10 text-center space-y-8">
-                <motion.div
+                <m.div
                   initial={{ scale: 0, rotate: -20 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{
@@ -208,18 +208,19 @@ export function OnboardingWizard() {
                   <div className="relative w-full h-full rounded-3xl bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center shadow-2xl shadow-primary/40 rotate-6">
                     <Rocket className="w-16 h-16 text-primary-foreground" />
                   </div>
-                </motion.div>
+                </m.div>
 
                 <div>
                   <h2 className="text-4xl font-black tracking-tight text-foreground sm:text-5xl">
-                    LogiFlow{" "}
+                    Loggi Flow{" "}
                     <span className="text-primary underline decoration-primary/30">
                       Alpha
                     </span>
                   </h2>
                   <p className="text-muted-foreground mt-4 text-xl font-medium max-w-md mx-auto leading-relaxed">
                     Bem-vindo à nova era da logística inteligente. Vamos
-                    configurar seu workspace?
+                    configurar seu workspace? Entregas, analytics, gamificação
+                    e colaboração estão esperando por você.
                   </p>
                 </div>
 
@@ -228,7 +229,7 @@ export function OnboardingWizard() {
                     <div className="text-3xl font-black text-primary">
                       {steps.length}
                     </div>
-                    <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                    <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">
                       Módulos
                     </div>
                   </div>
@@ -236,7 +237,7 @@ export function OnboardingWizard() {
                     <div className="text-3xl font-black text-amber-500">
                       {steps.reduce((acc, s) => acc + s.xpReward, 0)}
                     </div>
-                    <div className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mt-1">
+                    <div className="text-xs font-bold text-amber-600 uppercase tracking-widest mt-1">
                       XP Bonus
                     </div>
                   </div>
@@ -244,7 +245,7 @@ export function OnboardingWizard() {
                     <div className="text-3xl font-black text-primary">
                       ~5min
                     </div>
-                    <div className="text-[10px] font-bold text-primary/70 uppercase tracking-widest mt-1">
+                    <div className="text-xs font-bold text-primary/70 uppercase tracking-widest mt-1">
                       Setup
                     </div>
                   </div>
@@ -266,11 +267,11 @@ export function OnboardingWizard() {
                   </Button>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
 
           {currentView === "steps" && (
-            <motion.div
+            <m.div
               key="steps"
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
@@ -313,7 +314,7 @@ export function OnboardingWizard() {
                     </span>
                   </div>
                   <div className="relative h-3 w-full bg-muted rounded-full overflow-hidden">
-                    <motion.div
+                    <m.div
                       className="absolute inset-y-0 left-0 bg-gradient-to-r from-primary to-primary-glow rounded-full"
                       initial={{ width: 0 }}
                       animate={{ width: `${progressPercentage}%` }}
@@ -344,14 +345,14 @@ export function OnboardingWizard() {
                 <Button
                   variant="ghost"
                   onClick={() => setCurrentView("welcome")}
-                  className="font-black text-[10px] uppercase tracking-widest h-10 px-6"
+                  className="font-black text-xs uppercase tracking-widest h-10 px-6"
                 >
                   <ChevronLeft className="w-4 h-4 mr-2" /> Voltar
                 </Button>
                 <div className="flex items-center gap-4 px-6 py-2 bg-background/50 rounded-2xl border border-border/50">
                   <div className="flex items-center gap-2">
                     <Award className="w-5 h-5 text-amber-500" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                       XP Total Acumulado
                     </span>
                   </div>
@@ -360,11 +361,11 @@ export function OnboardingWizard() {
                   </span>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
 
           {currentView === "complete" && (
-            <motion.div
+            <m.div
               key="complete"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -375,7 +376,7 @@ export function OnboardingWizard() {
               <div className="absolute top-1/3 right-1/4 w-3 h-3 bg-amber-400 rounded-full animate-bounce delay-100" />
               <div className="absolute bottom-1/4 left-1/2 w-2 h-2 bg-success rounded-full animate-ping delay-500" />
 
-              <motion.div
+              <m.div
                 initial={{ scale: 0, rotate: -45 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{
@@ -390,7 +391,7 @@ export function OnboardingWizard() {
                 <div className="relative w-full h-full rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-2xl shadow-amber-500/40">
                   <Trophy className="w-20 h-20 text-white" />
                 </div>
-              </motion.div>
+              </m.div>
 
               <div className="space-y-4 mb-10">
                 <h2 className="text-4xl font-black tracking-tight text-foreground">
@@ -398,7 +399,7 @@ export function OnboardingWizard() {
                 </h2>
                 <p className="text-muted-foreground text-xl font-medium max-w-md mx-auto leading-relaxed">
                   Workspace configurado com sucesso. Você agora tem acesso total
-                  às ferramentas LogiFlow.
+                  às ferramentas Loggi Flow.
                 </p>
               </div>
 
@@ -421,7 +422,7 @@ export function OnboardingWizard() {
               >
                 Ir para o Painel <ChevronRight className="w-5 h-5" />
               </Button>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </DialogContent>

@@ -1,7 +1,7 @@
 # 1.26 — docs/ONBOARDING.md manda usar bun (removido do projeto)
 
 - **Origem**: sweep de documentação 2026-11-29 (achado novo, fora da auditoria 2026-11-20).
-- **Estado real**: ABERTO — `docs/ONBOARDING.md:5` ("2. Dependências: `bun install`") e `:9` ("6. Vite:
+- **Estado real**: RESOLVIDO — `docs/ONBOARDING.md:5` ("2. Dependências: `bun install`") e `:9` ("6. Vite:
   `bun dev`") instruem o novo dev a usar bun, que não existe mais neste projeto.
 - **Status**: RESOLVIDO (reconciliação 2026-11-29) — corrigido nesta revisão.
 - **Evidência (2026-11-29)**: `bun.lock` e `bun.lockb` foram removidos do repositório (commit `b82d798`,

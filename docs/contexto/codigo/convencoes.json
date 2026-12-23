@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (1)"
+  ],
+  "componentes": [
+   "src/components (324)",
+   "src/pages (93)",
+   "src/features (47)"
+  ],
+  "hooks": [
+   "src/hooks (173)",
+   "src/features (47)",
+   "src/components (10)"
+  ],
+  "servicos_logica": [
+   "src/lib (132)",
+   "src/services (6)",
+   "src/integrations (3)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (593)",
+   "tests/ (169)",
+   "outro (58)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (20)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (46)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (88%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (99%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (89%)"
+ },
+ "barrels_index": 14,
+ "extensao_componentes": [
+  ".tsx (474)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix(a11y): alt na foto de perfil e carregamento preguicoso das imagens (#156) (#1236)",
+   "chore(bitrix): remove resíduos da integração descomissionada das docs e do .env.example (#1232)",
+   "fix(docs): AGENTS.md acompanha a 372a migration (#1234)",
+   "fix(scripts): catalogo de secrets acompanha BRASPRESS_CNPJ_TOMADOR lido pela edge (#1233)",
+   "feat(contratos): primitivas de contrato das edge functions (etapas 019-032) (#1205)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}

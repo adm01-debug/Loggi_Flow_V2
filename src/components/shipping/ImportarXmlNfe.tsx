@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { FileText, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { assertGravou } from "@/lib/conflitoVersao";
@@ -101,7 +102,7 @@ export function ImportarXmlNfe({
           <p className="text-muted-foreground">
             {dados.valor_total === null
               ? "Valor nao informado"
-              : `R$ ${dados.valor_total.toFixed(2)}`}
+              : formatCurrency(dados.valor_total)}
             {dados.peso_bruto_kg === null
               ? ""
               : ` · ${dados.peso_bruto_kg} kg`}

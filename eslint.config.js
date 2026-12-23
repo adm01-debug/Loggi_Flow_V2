@@ -127,6 +127,33 @@ export default tseslint.config(
     },
   },
   {
+    // Etapa 084: toda chamada de edge function passa pelo cliente tipado, que
+    // valida contrato e devolve a mensagem real do backend. Chamar o
+    // `functions.invoke` cru esconde a recusa do contrato.
+    files: ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
+    ignores: ["src/lib/edgeClient.ts", "src/lib/**/*.test.{ts,tsx}", "src/lib/**/*.spec.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[property.name='invoke'][object.property.name='functions']",
+          message:
+            "Use `invokeEdge` de @/lib/edgeClient em vez de supabase.functions.invoke (etapa 084).",
+        },
+      ],
+    },
+  },
+  {
+    // `TSaida = any` do `invokeEdge` é o default de compatibilidade do cliente
+    // (a alternativa expôs 60+ erros em 30 pontos não migrados e viraria outra
+    // tarefa). Fica desligado só aqui, documentado; a dívida está visível.
+    files: ["src/lib/edgeClient.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  {
     // Padrão shadcn/ui: os arquivos exportam variants/hooks junto dos componentes.
     // A regra só protege o fast-refresh do dev server; não se aplica a esta pasta.
     files: ["src/components/ui/**"],

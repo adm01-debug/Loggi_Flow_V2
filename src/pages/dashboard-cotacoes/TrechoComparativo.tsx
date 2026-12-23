@@ -2,8 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Clock, Star, Award } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { m } from "framer-motion";
 import type { CotacaoMulticanal } from '@/hooks';
+import { formatCurrency } from "@/lib/formatters";
 
 function CanalBadge({ canal }: { canal: string }) {
   switch (canal) {
@@ -42,7 +43,7 @@ export function TrechoComparativo({ trechoGroups, onSelect }: TrechoComparativoP
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {sorted.map((c, i) => (
-                  <motion.div
+                  <m.div
                     key={c.id}
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -54,7 +55,7 @@ export function TrechoComparativo({ trechoGroups, onSelect }: TrechoComparativoP
                       {i === 0 && <Badge className="bg-success text-xs">Melhor</Badge>}
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold">R$ {c.valor_cotado?.toFixed(2)}</span>
+                      <span className="text-lg font-bold">{formatCurrency(c.valor_cotado)}</span>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Clock className="w-3 h-3" />{c.prazo_dias || '?'}d
                       </div>
@@ -70,7 +71,7 @@ export function TrechoComparativo({ trechoGroups, onSelect }: TrechoComparativoP
                         <Badge className="bg-primary/10 text-primary gap-1"><Award className="w-3 h-3" />Selecionado</Badge>
                       )}
                     </div>
-                  </motion.div>
+                  </m.div>
                 ))}
               </div>
             </div>

@@ -92,9 +92,9 @@ describe("resend-email: contrato antes de gastar envio (etapa 150 / B-04)", () =
     expect(
       parseEmailRequest({
         ...email,
-        from: "LogiFlow <no-reply@promobrindes.com.br>",
+        from: "Loggi Flow <no-reply@promobrindes.com.br>",
       }).from,
-    ).toBe("LogiFlow <no-reply@promobrindes.com.br>");
+    ).toBe("Loggi Flow <no-reply@promobrindes.com.br>");
     expect(
       parseEmailRequest({ ...email, from: "no-reply@promobrindes.com.br" })
         .from,

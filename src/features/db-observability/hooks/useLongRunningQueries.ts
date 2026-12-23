@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 export interface LongRunningQuery {
   pid: number;
@@ -27,7 +29,8 @@ export function useLongRunningQueries(minSeconds = 30, limit = 50) {
       return (data ?? []) as unknown as LongRunningQuery[];
     },
     staleTime: 5 * 1000,
-    refetchInterval: 10 * 1000,
+    refetchInterval: 30 * 1000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -45,5 +48,6 @@ export function useCancelQuery() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["db-observability", "long-running"] });
     },
-  });
+      onError: (e) => toast.error("Erro: " + descreverFalha(e, "cancelar a consulta no banco")),
+});
 }

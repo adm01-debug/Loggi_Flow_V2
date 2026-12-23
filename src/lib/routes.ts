@@ -38,6 +38,9 @@ export interface RotaDoApp {
   redirecionaPara?: string;
 }
 
+// Uma rota por linha: formatada pelo prettier, a tabela passa de 400 linhas
+// (regra max-lines) e todo diff de rota vira churn de 4 linhas por entrada.
+// prettier-ignore
 export const rotas: RotaDoApp[] = [
   // Visão Geral
   { path: "/", label: "Dashboard", section: "Visão Geral" },
@@ -109,9 +112,13 @@ export const rotas: RotaDoApp[] = [
   { path: "/admin/saude-banco", label: "Saúde do Banco", section: "Administração", requiresAdmin: true },
   { path: "/documentacao-api", label: "Documentação da API", section: "Administração", requiresAdmin: true },
   { path: "/admin/telemetria", label: "Telemetria", section: "Administração", requiresAdmin: true },
+  { path: "/admin/banco-externo", label: "Banco Externo", section: "Administração", requiresAdmin: true },
   { path: "/limite-requisicoes", label: "Limite de Requisições", section: "Administração", requiresAdmin: true },
   { path: "/admin/adr", label: "ADR", section: "Administração", requiresAdmin: true },
   { path: "/admin/portao-qualidade", label: "Portão de Qualidade", section: "Administração", requiresAdmin: true },
+  { path: "/admin/barramento-eventos", label: "Barramento de Eventos", section: "Administração", requiresAdmin: true },
+  { path: "/admin/parametros-negocio", label: "Parâmetros de Negócio", section: "Administração", requiresAdmin: true },
+  { path: "/admin/organizacoes", label: "Organizações", section: "Administração", requiresAdmin: true },
   { path: "/mapa", label: "Mapa do Site", section: "Administração" },
 
   // Fora do menu, dentro do shell autenticado
@@ -163,14 +170,18 @@ export const routeLabels: Record<string, string> = Object.fromEntries(
 /** Etapa 047: a secao do menu a que cada rota pertence. */
 export const routeSections: Record<string, string> = Object.fromEntries(
   rotas
-    .filter((rota): rota is RotaDoApp & { section: SecaoDoMenu } => Boolean(rota.section))
+    .filter((rota): rota is RotaDoApp & { section: SecaoDoMenu } =>
+      Boolean(rota.section),
+    )
     .map((rota) => [rota.path, rota.section]),
 );
 
 /** Etapa 032: pai declarado das paginas de detalhe. */
 export const routeParents: Record<string, string> = Object.fromEntries(
   rotas
-    .filter((rota): rota is RotaDoApp & { parent: string } => Boolean(rota.parent))
+    .filter((rota): rota is RotaDoApp & { parent: string } =>
+      Boolean(rota.parent),
+    )
     .map((rota) => [rota.path, rota.parent]),
 );
 

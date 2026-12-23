@@ -2,7 +2,11 @@
 
 - **Origem**: seção 9 (BANCO) da auditoria 2026-11-20.
 - **Detalhe**: ADR 0003/0004.
-- **Estado real**: ABERTO — `src/lib/schemas/common.ts` e `supabase/functions/_shared/schemas/common.ts`
+- **Estado real**: RESOLVIDO — opção (a) executada em `src/lib/schemas/common.ts`: `STATUS_ENTREGA` é
+  `Record<EntregaStatus, true>` montado a partir do enum gerado (`src/integrations/supabase/types.ts`), então
+  `statusEntregaSchema` acompanha o banco e status novo quebra o typecheck. O `@/schemas/` continua mapeado e
+  os dois `common.ts` seguem separados de propósito (o das edges não importa o types do front). Retrato de
+  2026-11-20 abaixo, já corrigido.
   continuam byte-a-byte idênticos (`diff` sem saída). Nenhum arquivo importa `schemas/common`: só
   `docs/audit/2026-11-20_funcionalidades_nao_implementadas.md` e
   `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md` citam o caminho; em `src/`, `supabase/` e `tests/` o import

@@ -1,11 +1,10 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
@@ -18,15 +17,15 @@ import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.
 // 1 = transferencia, 6 = entrega, e a serie 80-85 = extravio/parcial.
 // Nenhum codigo de ocorrencia resulta em "entregue".
 
-serve(async (req: Request) => {
+export const handler = async (req: Request) => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers });
+    return new Response(null, { status: 204, headers });
   }
 
   try {
     // P13: rate limit
-    const rl = await checkRateLimit(req, "rodonaves-webhook", {
+    const rl = await checkRateLimitSafe(req, "rodonaves-webhook", {
       maxRequests: 100,
     });
     if (!rl.allowed) {
@@ -38,12 +37,6 @@ serve(async (req: Request) => {
         },
       );
     }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
 
     const raw = await req.text();
 
@@ -65,6 +58,14 @@ serve(async (req: Request) => {
       }
     }
 
+    // Cliente so depois da assinatura: banco fora do ar nao pode transformar um
+    // POST sem assinatura em 500 — a recusa (401) nao depende de estado.
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
     const payload = JSON.parse(raw);
     log.info("Rodonaves webhook received:", { payload: redact(payload) });
 
@@ -76,6 +77,14 @@ serve(async (req: Request) => {
       (p) => {
         if (!p.nf_numero && !p.codigo_rastreamento) {
           throw new Error("nf_numero or codigo_rastreamento is required");
+        }
+        // Presente, tem de ser texto nao vazio: "  " (so espacos) passava no
+        // `!p.codigo_rastreamento` e virava `.eq("codigo_rastreamento", "  ")`;
+        // o stub do fuzz (etapa 108) devolve `{}` e o handler quebrava em
+        // `entrega.id` -> 500. O schema v1 ja exige `string` nesses dois campos.
+        if (p.nf_numero !== undefined) requireString(p, "nf_numero");
+        if (p.codigo_rastreamento !== undefined) {
+          requireString(p, "codigo_rastreamento");
         }
         requireString(p, "status_code");
       },
@@ -327,4 +336,6 @@ serve(async (req: Request) => {
     });
     return internalErrorResponse(error, headers, "rodonaves-webhook");
   }
-});
+};
+
+if (import.meta.main) Deno.serve(handler);

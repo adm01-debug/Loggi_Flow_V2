@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { m, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 const actions = [
   {
@@ -104,7 +104,7 @@ const ActionButton = ({
   }
 
   return (
-    <motion.button
+    <m.button
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -124,7 +124,7 @@ const ActionButton = ({
       )}
     >
       {/* Dynamic Spotlight */}
-      <motion.div
+      <m.div
         className="absolute inset-0 z-0 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-500 pointer-events-none"
         style={{
           background: useTransform(
@@ -177,7 +177,7 @@ const ActionButton = ({
                   action.accent.replace("border-", "text-"),
                 )}
               />
-              <span className="text-[10px] font-black text-white/40 uppercase tracking-[0.4em] font-mono">
+              <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] font-mono">
                 {action.description}
               </span>
             </div>
@@ -187,10 +187,10 @@ const ActionButton = ({
           </div>
 
           <div className="flex items-center justify-between opacity-0 group-hover/btn:opacity-100 transition-all duration-700 translate-y-4 group-hover/btn:translate-y-0">
-            <span className="text-[9px] font-bold text-white/30 uppercase tracking-widest">
+            <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
               Acessar Módulo
             </span>
-            <ArrowRight className="w-4 h-4 text-white/40 group-hover/btn:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 text-muted-foreground group-hover/btn:translate-x-1 transition-transform" />
           </div>
         </div>
       </div>
@@ -199,7 +199,7 @@ const ActionButton = ({
       <div className="absolute top-0 right-0 p-4 opacity-10 group-hover/btn:opacity-30 transition-opacity">
         <MousePointer2 className="w-4 h-4 text-white rotate-12" />
       </div>
-    </motion.button>
+    </m.button>
   );
 };
 
@@ -236,7 +236,7 @@ const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
                     <div className="flex items-center gap-3 mb-2">
                       <div className="h-[1px] w-8 bg-primary/40" />
                       <Shield className="w-3.5 h-3.5 text-primary/60" />
-                      <span className="text-[11px] font-black text-primary/60 uppercase tracking-[0.5em] font-mono">
+                      <span className="text-xs font-black text-primary/60 uppercase tracking-[0.5em] font-mono">
                         Central de Comando
                       </span>
                     </div>
@@ -245,7 +245,7 @@ const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
                     </h3>
                   </div>
                 </div>
-                <p className="text-white/40 text-sm font-medium tracking-tight max-w-md lg:ml-24">
+                <p className="text-muted-foreground text-sm font-medium tracking-tight max-w-md lg:ml-24">
                   Execute operações críticas com latência zero através da
                   interface de acesso rápido Nexus.
                 </p>
@@ -255,7 +255,7 @@ const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
                 <Button
                   variant="ghost"
                   onClick={() => navigate("/auditoria")}
-                  className="h-12 sm:h-14 px-6 sm:px-10 text-[10px] sm:text-[12px] font-black uppercase tracking-[0.4em] text-white/60 hover:text-primary gap-4 bg-white/5 hover:bg-primary/10 rounded-2xl transition-all border border-white/5 hover:border-primary/40 group/hist font-mono"
+                  className="h-12 sm:h-14 px-6 sm:px-10 text-xs sm:text-xs font-black uppercase tracking-[0.4em] text-white/60 hover:text-primary gap-4 bg-white/5 hover:bg-primary/10 rounded-2xl transition-all border border-white/5 hover:border-primary/40 group/hist font-mono"
                 >
                   <History className="w-5 h-5 group-hover/hist:rotate-[-45deg] transition-transform" />
                   Logs de Atividade
@@ -284,17 +284,17 @@ const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
                 {[1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
-                    className="w-8 h-8 rounded-full border-2 border-[#050505] bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-md flex items-center justify-center text-[10px] font-bold text-white/40"
+                    className="w-8 h-8 rounded-full border-2 border-[#050505] bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-md flex items-center justify-center text-xs font-bold text-muted-foreground"
                   >
                     {i}
                   </div>
                 ))}
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] font-black text-white/80 uppercase tracking-widest">
+                <span className="text-xs font-black text-white/80 uppercase tracking-widest">
                   Operadores Sincronizados
                 </span>
-                <span className="text-[9px] font-bold text-primary/60 uppercase tracking-widest">
+                <span className="text-xs font-bold text-primary/60 uppercase tracking-widest">
                   Cluster Nexus 01-Alpha ativo
                 </span>
               </div>
@@ -302,11 +302,11 @@ const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
 
             <div className="flex items-center gap-8">
               <div className="flex flex-col items-end">
-                <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.3em] mb-1">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em] mb-1">
                   Status do Núcleo
                 </span>
                 <div className="flex items-center gap-3">
-                  <span className="text-[11px] font-black text-primary uppercase tracking-widest">
+                  <span className="text-xs font-black text-primary uppercase tracking-widest">
                     Operacional
                   </span>
                   <div className="relative flex h-2 w-2">
@@ -317,10 +317,10 @@ const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
               </div>
               <div className="h-10 w-[1px] bg-white/10 hidden sm:block" />
               <div className="text-right">
-                <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.3em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">
                   Versão de Interface
                 </span>
-                <p className="text-[11px] font-black text-white/60 tracking-widest">
+                <p className="text-xs font-black text-white/60 tracking-widest">
                   NEXUS-UI/v10.0
                 </p>
               </div>

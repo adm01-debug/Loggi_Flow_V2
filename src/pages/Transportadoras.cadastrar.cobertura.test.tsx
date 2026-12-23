@@ -139,8 +139,21 @@ vi.mock("./TransportadorasForm", () => ({
       >
         invalidos
       </button>
-      <button onClick={() => setForm({ ...form, cnpj: "12.345.678/0001-99" })}>
+      <button onClick={() => setForm({ ...form, cnpj: "12.345.678/0001-95" })}>
         cnpj
+      </button>
+      <button
+        onClick={() =>
+          setForm({
+            ...form,
+            cnpj: "12.345.678/0001-99",
+            email_comercial: "nao-e-email",
+            whatsapp_operacional: "123",
+            url_rastreamento: "nao-e-url",
+          })
+        }
+      >
+        invalidos-formato
       </button>
     </div>
   ),
@@ -156,7 +169,7 @@ const busca = () => screen.getByTestId("busca").textContent;
 const base = {
   razao_social: "Alfa Transportes SA",
   nome_fantasia: "Alfa Cargas",
-  cnpj: "11222333000144",
+  cnpj: "11222333000181",
   contato_comercial: "Maria",
   email_comercial: "m@alfa.com",
   whatsapp_operacional: "11999990000",
@@ -272,7 +285,7 @@ describe("Transportadoras — cadastrar", () => {
     expect(ins).toMatchObject({
       razao_social: "Nova RS",
       nome_fantasia: "Nova NF",
-      cnpj: "12.345.678/0001-99",
+      cnpj: "12.345.678/0001-95",
       contato_comercial: "",
       email_comercial: "",
       homologada: false,
@@ -364,5 +377,21 @@ describe("Transportadoras — cadastrar", () => {
     await waitFor(() =>
       expect(screen.queryByText("Nova Transportadora")).toBeNull(),
     );
+  });
+
+  it("recusa CNPJ, email, WhatsApp e URL invalidos e nao grava", async () => {
+    montar();
+    await abrirNova();
+    fireEvent.click(screen.getByText("preencher"));
+    fireEvent.click(screen.getByText("invalidos-formato"));
+    fireEvent.click(screen.getByRole("button", { name: "Cadastrar" }));
+    const alerta = await screen.findByText(
+      /CNPJ: CNPJ inválido - dígitos verificadores incorretos/,
+    );
+    expect(alerta.textContent).toContain("Email comercial: Email inválido");
+    expect(alerta.textContent).toContain("WhatsApp: Telefone inválido");
+    expect(alerta.textContent).toContain("URL de rastreamento: URL inválida");
+    expect(chamou("insert")).toHaveLength(0);
+    expect(screen.getByText("Nova Transportadora")).toBeInTheDocument();
   });
 });

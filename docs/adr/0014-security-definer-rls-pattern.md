@@ -56,7 +56,7 @@ These are **false positives for our architecture**:
   fails with an `::error file=…` annotation. The 119 migrations written before the gate are frozen in the
   baseline; the file only shrinks — when one is justified, drop its timestamp (the gate fails if the
   baseline names a migration that no longer exists). Ficha `docs/pendencias/07-15-sec-definer.md`.
-- The 57-warning baseline is tracked in `docs/PERFEICAO_10_10.md`; increases above 57
+- The 57-warning baseline is tracked in `docs/audit/historico/PERFEICAO_10_10.md`; increases above 57
   require a follow-up ADR.
 
 ## References

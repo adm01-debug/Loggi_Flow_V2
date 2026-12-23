@@ -62,7 +62,7 @@ export function METransportadorasPanel() {
     { key: 'nome', header: 'Nome', priority: 1, className: 'font-medium', render: (c) => c.name },
     {
       key: 'imagem', header: 'Imagem', priority: 3, mobileLabel: 'Imagem',
-      render: (c) => (c.picture ? <img src={c.picture} alt={c.name} className="h-8" /> : '-'),
+      render: (c) => (c.picture ? <img src={c.picture} alt={c.name} loading="lazy" className="h-8" /> : '-'),
     },
     {
       key: 'acoes', header: '', className: 'w-10', headClassName: 'w-10',
@@ -164,21 +164,21 @@ export function METransportadorasPanel() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <Label>Transportadora (ID)</Label>
-                <Input placeholder="Ex: 1" value={agencyCompany} onChange={(e) => setAgencyCompany(e.target.value)} />
+                <Label htmlFor="m-e-transportadoras-panel-transportadora-id">Transportadora (ID)</Label>
+                <Input id="m-e-transportadoras-panel-transportadora-id" placeholder="Ex: 1" value={agencyCompany} onChange={(e) => setAgencyCompany(e.target.value)} />
               </div>
               <div>
-                <Label>Estado</Label>
+                <Label htmlFor="m-e-transportadoras-panel-estado">Estado</Label>
                 <Select value={agencyState} onValueChange={setAgencyState}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                  <SelectTrigger id="m-e-transportadoras-panel-estado"><SelectValue placeholder="Selecione" /></SelectTrigger>
                   <SelectContent>
                     {UF_LIST.map(uf => <SelectItem key={uf} value={uf}>{uf}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label>Cidade</Label>
-                <Input placeholder="Ex: São Paulo" value={agencyCity} onChange={(e) => setAgencyCity(e.target.value)} />
+                <Label htmlFor="m-e-transportadoras-panel-cidade">Cidade</Label>
+                <Input id="m-e-transportadoras-panel-cidade" placeholder="Ex: São Paulo" value={agencyCity} onChange={(e) => setAgencyCity(e.target.value)} />
               </div>
             </div>
             <Button onClick={handleSearchAgencies} disabled={listarAgencias.isPending}>

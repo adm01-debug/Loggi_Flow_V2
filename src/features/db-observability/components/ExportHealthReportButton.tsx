@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { todayISO } from "@/lib/formatters";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,7 +61,7 @@ export function ExportHealthReportButton() {
         ]);
 
       const parts: string[] = [
-        `# LogiFlow — Relatório de Saúde do Banco`,
+        `# Loggi Flow — Relatório de Saúde do Banco`,
         `# Gerado em ${new Date().toISOString()}`,
         ``,
         toCsv("Snapshots (30d)", (snapshotsRes.data as Row[] | null) ?? []),
@@ -70,7 +71,7 @@ export function ExportHealthReportButton() {
         toCsv("Sugestões de Remediação", (suggestionsRes.data as Row[] | null) ?? []),
       ];
 
-      const filename = `db-health-report-${new Date().toISOString().slice(0, 10)}.csv`;
+      const filename = `db-health-report-${todayISO()}.csv`;
       download(filename, parts.join("\n"));
       toast.success("Relatório exportado com sucesso", { id: "export-health" });
     } catch (err) {

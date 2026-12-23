@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { QueryRegression } from "../types";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export function useDbRegressions() {
   return useQuery({
@@ -10,6 +11,6 @@ export function useDbRegressions() {
       if (error) throw error;
       return (data ?? []) as QueryRegression[];
     },
-    staleTime: 60_000,
+    staleTime: QUERY_STALE_TIME.DASHBOARD,
   });
 }

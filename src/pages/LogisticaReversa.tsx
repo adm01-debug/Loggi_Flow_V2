@@ -3,6 +3,11 @@ import { useState } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaReal";
+import {
+  baseDaTaxaDevolucao,
+  rotuloDaTaxaDevolucao,
+  useTaxaDevolucao,
+} from "@/hooks/logistics/useTaxaDevolucao";
 import { type LogisticaReversa } from "@/hooks";
 import { LogisticaReversaFormDialog } from "@/components/logistics/LogisticaReversaFormDialog";
 import { RTERetiradaUnidade } from "@/components/rodonaves/RTERetiradaUnidade";
@@ -49,6 +54,7 @@ import { toast } from "sonner";
 
 export default function LogisticaReversa() {
   const { list, create, update, updateStatus } = useLogisticaReversaReal();
+  const taxaDevolucao = useTaxaDevolucao();
   const listError = list.isError;
   const listErrorMessage = list.error?.message;
   const { exportToCSV } = useExport();
@@ -194,11 +200,11 @@ export default function LogisticaReversa() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                   <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                  <span className="text-xs font-black text-primary uppercase tracking-[0.3em]">
                     Reverse_Flow_Nexus
                   </span>
                 </div>
-                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em]">
                   SMART RETURNS • ASSET RECOVERY
                 </span>
               </div>
@@ -208,7 +214,7 @@ export default function LogisticaReversa() {
         <div className="flex items-center gap-3">
           <Button
             size="lg"
-            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
+            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
             onClick={() => {
               setEditItem(null);
               setIsCreateOpen(true);
@@ -255,7 +261,20 @@ export default function LogisticaReversa() {
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase">
               Taxa de Devolução
             </CardTitle>
-            <CardTitle className="text-2xl text-primary">4.2%</CardTitle>
+            <CardTitle className="text-2xl text-primary">
+              {rotuloDaTaxaDevolucao(
+                taxaDevolucao.data,
+                taxaDevolucao.isLoading,
+                taxaDevolucao.isError,
+              )}
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">
+              {baseDaTaxaDevolucao(
+                taxaDevolucao.data,
+                taxaDevolucao.isLoading,
+                taxaDevolucao.isError,
+              )}
+            </p>
           </CardHeader>
         </Card>
       </div>

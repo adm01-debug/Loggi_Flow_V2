@@ -34,7 +34,7 @@ import { MECepAutoFill } from "./MECepAutoFill";
 import { MEFormField } from "./MEFormField";
 import { usePagination } from "@/hooks/common/usePagination";
 import { Pagination } from "@/components/common/Pagination";
-import { formatPhone } from "@/lib/validations";
+import { formatCurrency, maskPhone } from "@/lib/formatters";
 import type { MECartItem } from "./types";
 
 export function MECarrinhoPanel() {
@@ -312,7 +312,7 @@ export function MECarrinhoPanel() {
                   { key: "servico", header: "Serviço", priority: 1, className: "font-medium", render: (item) => item.service || "-" },
                   { key: "transportadora", header: "Transportadora", priority: 2, mobileLabel: "Transportadora", render: (item) => item.company?.name || "-" },
                   { key: "destino", header: "Destino", priority: 2, mobileLabel: "Destino", className: "text-xs", render: (item) => item.to?.postal_code || "-" },
-                  { key: "valor", header: "Valor", priority: 1, className: "font-semibold text-primary", render: (item) => `R$ ${item.price || "-"}` },
+                  { key: "valor", header: "Valor", priority: 1, className: "font-semibold text-primary", render: (item) => (item.price ? formatCurrency(parseFloat(item.price)) : "-") },
                   { key: "prazo", header: "Prazo", priority: 2, mobileLabel: "Prazo", render: (item) => `${item.delivery_time || "-"} dias` },
                   {
                     key: "acoes", header: "", priority: 1, className: "w-20", headClassName: "w-20", mobileLabel: "Ações",
@@ -456,7 +456,7 @@ export function MECarrinhoPanel() {
                     onChange={(e) =>
                       setReverseForm((p) => ({
                         ...p,
-                        from_phone: formatPhone(e.target.value),
+                        from_phone: maskPhone(e.target.value),
                       }))
                     }
                     placeholder="(99) 99999-9999"
@@ -630,7 +630,7 @@ export function MECarrinhoPanel() {
                     onChange={(e) =>
                       setReverseForm((p) => ({
                         ...p,
-                        to_phone: formatPhone(e.target.value),
+                        to_phone: maskPhone(e.target.value),
                       }))
                     }
                     placeholder="(99) 99999-9999"

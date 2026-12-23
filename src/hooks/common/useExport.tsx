@@ -1,8 +1,6 @@
 import { useCallback } from 'react';
+import { todayISO } from "@/lib/formatters";
 import { toast } from 'sonner';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
 
 interface ExportOptions {
   filename?: string;
@@ -72,7 +70,7 @@ export function useExport() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
+      link.download = `${filename}_${todayISO()}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -84,12 +82,14 @@ export function useExport() {
   }, []);
 
   // Export to Excel (real .xlsx file)
-  const exportToExcel = useCallback((
+  const exportToExcel = useCallback(async (
     data: Record<string, unknown>[],
     options: ExportOptions = {}
   ) => {
     try {
       const { filename = 'export', sheetName = 'Dados' } = options;
+
+      const XLSX = await import('xlsx');
       
       if (!data.length) {
         toast.error('Nenhum dado para exportar');
@@ -123,7 +123,7 @@ export function useExport() {
       XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
       
       // Generate buffer and download
-      XLSX.writeFile(workbook, `${filename}_${new Date().toISOString().split('T')[0]}.xlsx`);
+      XLSX.writeFile(workbook, `${filename}_${todayISO()}.xlsx`);
       
       toast.success('Exportado para Excel com sucesso!');
     } catch (error) {
@@ -132,7 +132,7 @@ export function useExport() {
   }, []);
 
   // Export to PDF (real PDF with jsPDF)
-  const exportToPDF = useCallback((
+  const exportToPDF = useCallback(async (
     data: Record<string, unknown>[],
     options: ExportOptions & { title?: string; subtitle?: string } = {}
   ) => {
@@ -143,6 +143,11 @@ export function useExport() {
         toast.error('Nenhum dado para exportar');
         return;
       }
+
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+      ]);
 
       // Create PDF document
       const doc = new jsPDF({
@@ -205,7 +210,7 @@ export function useExport() {
       });
 
       // Add total records footer on last page
-      const finalY = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY || 35;
+      const finalY = (doc as InstanceType<typeof jsPDF> & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY || 35;
       if (finalY < doc.internal.pageSize.getHeight() - 30) {
         doc.setFontSize(9);
         doc.setFont('helvetica', 'italic');
@@ -213,7 +218,7 @@ export function useExport() {
       }
 
       // Save the PDF
-      doc.save(`${filename}_${new Date().toISOString().split('T')[0]}.pdf`);
+      doc.save(`${filename}_${todayISO()}.pdf`);
       toast.success('Exportado para PDF com sucesso!');
     } catch (error) {
       toast.error('Erro ao exportar: ' + (error as Error).message);
@@ -232,7 +237,7 @@ export function useExport() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${filename}_${new Date().toISOString().split('T')[0]}.json`;
+      link.download = `${filename}_${todayISO()}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
