@@ -19,8 +19,6 @@ interface NewDeviceAlertRequest {
   login_time: string;
 }
 
-// 254 e o limite de dominio (RFC 1035) + esquema e caminho: `location` e o par
-// cidade/UF inteiro em varios chamadores; 120 recusava o valor legitimo.
 const TEXTO_MAX = 254;
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 const IPV6 = /^[0-9a-f:]+$/i;
