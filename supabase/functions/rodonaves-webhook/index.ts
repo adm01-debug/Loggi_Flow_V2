@@ -6,6 +6,7 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
 import { eventoIndicaEntrega } from "../_shared/comprovanteRodonaves.ts";
@@ -66,7 +67,32 @@ export const handler = async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const payload = JSON.parse(raw);
+    let payload = JSON.parse(raw);
+
+    // Etapas 116-119: a versao negociada define o formato processado. Rodonaves
+    // ainda manda v1; o adaptador normaliza para v2 e o sunset do v1 esta no
+    // registro (etapa 122), que responde 410 quando vencer.
+        const normalizado = resolverVersao(req, "rodonaves", payload);
+    if (!normalizado.negociacao.aceita) {
+      return new Response(
+        JSON.stringify({
+          error: normalizado.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: normalizado.versao,
+        }),
+        {
+          status: normalizado.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...normalizado.negociacao.headers,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    }
+    payload = normalizado.payload;
+
     log.info("Rodonaves webhook received:", { payload: redact(payload) });
 
     // Contract Validation

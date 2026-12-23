@@ -8,6 +8,7 @@ import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
 import { fail, type ContextoDeResposta } from "../_shared/contracts/respond.ts";
 import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { REQUEST_ID_HEADER } from "../_shared/requestId.ts";
@@ -191,6 +192,27 @@ export const handler = async (req: Request): Promise<Response> => {
     log.info("Nexus Webhook received");
 
     // Contract Validation
+    // Etapas 116-119: versao negociada antes da validacao de contrato.
+    const versaoNexus = resolverVersao(req, "nexus", body);
+    if (!versaoNexus.negociacao.aceita) {
+      return new Response(
+        JSON.stringify({
+          error: versaoNexus.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: versaoNexus.versao,
+        }),
+        {
+          status: versaoNexus.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...versaoNexus.negociacao.headers,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    }
+
     const { isValid, errors } = await validateContract(
       supabaseClient,
       "nexus-webhook-receiver",

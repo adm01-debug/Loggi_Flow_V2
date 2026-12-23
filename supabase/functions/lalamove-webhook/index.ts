@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { validateContract } from "../_shared/contract-validator.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
@@ -106,6 +107,27 @@ export const handler = async (req: Request): Promise<Response> => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+
+    const normalizado = resolverVersao(req, "lalamove", webhookData);
+    if (!normalizado.negociacao.aceita) {
+      return new Response(
+        JSON.stringify({
+          error: normalizado.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: normalizado.versao,
+        }),
+        {
+          status: normalizado.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...corsHeaders,
+            ...normalizado.negociacao.headers,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    }
+    webhookData = normalizado.payload;
 
     // Contract Validation
     const { isValid, errors } = await validateContract(
