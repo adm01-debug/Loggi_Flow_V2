@@ -84,7 +84,6 @@ export function useNewDeviceDetection() {
 
     try {
       const deviceInfo = parseUserAgent();
-      const ipAddress = await getClientIP();
 
       // Check if device is already known
       const { data: existingDevice, error: checkError } = await supabase
@@ -104,7 +103,6 @@ export function useNewDeviceDetection() {
           .from("known_devices")
           .update({
             last_seen_at: new Date().toISOString(),
-            ip_address: ipAddress,
           })
           .eq("id", existingDevice.id);
 
@@ -126,7 +124,6 @@ export function useNewDeviceDetection() {
         .insert({
           user_id: user.id,
           device_fingerprint: deviceInfo.fingerprint,
-          ip_address: ipAddress,
           browser: deviceInfo.browser,
           os: deviceInfo.os,
           device_type: deviceInfo.device_type,
@@ -148,7 +145,6 @@ export function useNewDeviceDetection() {
               browser: deviceInfo.browser,
               os: deviceInfo.os,
               device_type: deviceInfo.device_type,
-              ip_address: ipAddress,
             },
             login_time: new Date().toISOString(),
           },
