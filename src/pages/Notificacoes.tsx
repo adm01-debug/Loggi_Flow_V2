@@ -295,7 +295,7 @@ export default function Notificacoes() {
             const config = typeConfig[n.type] || typeConfig.info;
             const Icon = config.icon;
             return (
-              // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- ACIONAVEL traz role=button e tabIndex=0 (etapa 154) */
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions porque ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
               <div
                 key={n.id}
                 className={cn(

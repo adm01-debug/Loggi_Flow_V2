@@ -57,7 +57,7 @@ function RecebedorForm({
         <Label htmlFor="recebedor-baixa">Quem recebeu</Label>
         <Input
           id="recebedor-baixa"
-          // eslint-disable-next-line jsx-a11y/no-autofocus -- campo unico do dialogo de baixa; foco inicial e a intencao
+          // eslint-disable-next-line jsx-a11y/no-autofocus porque campo unico do dialogo de baixa; foco inicial e a intencao
           autoFocus
           autoComplete="off"
           value={nome}

@@ -88,7 +88,7 @@ export function MFAVerify({
             }}
             onKeyDown={handleKeyDown}
             className="text-center text-2xl tracking-widest"
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- o codigo e o unico campo do dialogo; foco inicial e a intencao
+            // eslint-disable-next-line jsx-a11y/no-autofocus porque o codigo e o unico campo do dialogo; foco inicial e a intencao
             autoFocus
             disabled={isLoading}
           />
