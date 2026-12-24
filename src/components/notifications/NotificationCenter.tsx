@@ -123,7 +123,6 @@ export function NotificationCenter() {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Notificações"
                 className={cn(
                   "relative h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-all duration-300",
                   isOpen ? "bg-accent" : "hover:bg-accent/50",
@@ -287,6 +286,7 @@ export function NotificationCenter() {
                             <Button
                               variant="ghost"
                               size="icon"
+                              aria-label={`Descartar notificação: ${alert.title}`}
                               className="h-7 w-7 rounded-lg shrink-0 opacity-0 group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive transition-all"
                               onClick={(e) => {
                                 e.stopPropagation();
