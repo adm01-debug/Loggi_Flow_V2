@@ -88,14 +88,8 @@ export function AuthFormPanel({
   onForgotPassword,
   onPasswordStrengthChange,
 }: AuthFormPanelProps) {
-  // Etapa 160: o login vive fora do MainLayout, entao nao herdava o landmark
-  // <main> — leitor de tela e o atalho "ir para o conteudo" nao tinham para
-  // onde ir. O painel do formulario e o conteudo da tela.
   return (
-    <main
-      id="main-content"
-      className="w-full lg:w-1/2 xl:w-[45%] flex flex-col items-center justify-center gap-4 p-4 sm:p-6 md:p-8 relative z-10 min-h-[100dvh]"
-    >
+    <div className="w-full lg:w-1/2 xl:w-[45%] flex flex-col items-center justify-center gap-4 p-4 sm:p-6 md:p-8 relative z-10 min-h-[100dvh]">
       <FadeIn direction="up" duration={0.6} className="w-full max-w-md">
         <Card className="shadow-[0_20px_80px_rgba(0,0,0,0.5)] border-primary/20 backdrop-blur-3xl bg-black/90 overflow-hidden mx-auto rounded-[2.5rem]">
           {/* Mobile logo */}
@@ -447,6 +441,6 @@ export function AuthFormPanel({
           </span>
         </m.p>
       </div>
-    </main>
+    </div>
   );
 }

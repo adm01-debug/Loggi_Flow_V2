@@ -422,6 +422,7 @@ export function LogisticsMapWidget() {
                     </p>
                   </div>
                   <Button
+                    aria-label="Fechar desempenho"
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowPerformance(false)}
@@ -682,6 +683,7 @@ export function LogisticsMapWidget() {
                     </Badge>
                     <div className="flex gap-2">
                       <Button
+                        aria-label="Detalhes do envio"
                         size="icon"
                         variant="ghost"
                         className="h-6 w-6 text-muted-foreground hover:text-primary transition-colors"
