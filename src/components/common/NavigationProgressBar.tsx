@@ -8,8 +8,8 @@ nprogress.configure({
   showSpinner: false,
   trickleSpeed: 150,
   minimum: 0.1,
-  easing: "ease",
-  speed: 400,
+  easing: 'ease',
+  speed: 400
 });
 
 /**
@@ -24,6 +24,7 @@ function trocarRolesInvalidos(raiz: ParentNode = document): void {
   raiz.querySelector('[role="bar"]')?.setAttribute("role", "progressbar");
   raiz.querySelector('[role="spinner"]')?.setAttribute("role", "presentation");
 }
+
 
 /**
  * Etapa 120 do plano de UX: havia duas barras globais, cada uma com progresso
