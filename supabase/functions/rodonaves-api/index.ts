@@ -2510,7 +2510,7 @@ async function getCubageFactor(taxId: string, companyId?: string) {
         companyId: companyId as string,
       }),
     { fallback: "local", note: notaDoFatorCubagem(cadastrado) },
-    () => ({
+    async () => ({
       // A UI de cotacao le CubingFactor/cubingFactor; os outros dois nomes
       // ficam por compatibilidade com consumidores antigos.
       CubingFactor: fator,
