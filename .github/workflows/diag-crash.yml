@@ -42,13 +42,13 @@ jobs:
           const ctx = await nav.newContext({ viewport: { width: 1280, height: 800 } });
           const page = await ctx.newPage();
           page.on('pageerror', (e) => erros.push({ url: page.url(), msg: e.message, stack: e.stack }));
-          for (const rota of ['/auth', '/coletas', '/transportadoras']) {
+          for (const rota of ['/auth', '/coletas']) {
             try { await page.goto('http://127.0.0.1:8099' + rota, { waitUntil: 'domcontentloaded' }); } catch (e) { console.log('goto falhou', rota, e.message); }
-            await page.waitForTimeout(6000);
+            await page.waitForTimeout(35000);
           }
           await nav.close();
           for (const e of erros) {
-            console.log('=== ' + e.url);
+            console.log('=== ' + page.url());
             console.log('MSG ' + e.msg);
             console.log((e.stack || '').split('\n').slice(0, 12).join('\n'));
           }
