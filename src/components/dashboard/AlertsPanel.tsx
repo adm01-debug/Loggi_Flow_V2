@@ -210,6 +210,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
+                        aria-label="Configurar alertas"
                         variant="ghost"
                         size="icon"
                         className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 transition-all"
@@ -412,6 +413,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
                           {onDismiss && (
                             <Button
+                              aria-label="Dispensar alerta"
                               variant="ghost"
                               size="icon"
                               className="h-14 w-14 shrink-0 opacity-0 group-hover/alert:opacity-100 transition-all hover:bg-destructive hover:text-white rounded-[1.25rem] border border-white/10 group-hover/alert:rotate-90"

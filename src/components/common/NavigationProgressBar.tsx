@@ -12,6 +12,7 @@ nprogress.configure({
   speed: 400,
 });
 
+<<<<<<< HEAD
 // A lib injeta `role="bar"` (valor ARIA invalido, acusado pelo axe como
 // `aria-roles`) e uma barra sem nome (`aria-progressbar-name`). O progresso e
 // indeterminado por natureza — so sinaliza "esperando" — entao a barra fica
@@ -31,6 +32,8 @@ function marcarBarraDecorativa(): void {
   spinner?.setAttribute("aria-hidden", "true");
 }
 
+=======
+>>>>>>> b8d9ee6c6 (fix(a11y): nome acessivel em 26 botoes somente-icone)
 /**
  * Etapa 120 do plano de UX: havia duas barras globais, cada uma com progresso
  * inventado por temporizador (150 ms aqui, 500 ms na GlobalLoadingBar). Ficou
@@ -48,7 +51,10 @@ export function NavigationProgressBar() {
     if (carregando && !ativa.current) {
       ativa.current = true;
       nprogress.start();
+<<<<<<< HEAD
       marcarBarraDecorativa();
+=======
+>>>>>>> b8d9ee6c6 (fix(a11y): nome acessivel em 26 botoes somente-icone)
     } else if (!carregando && ativa.current) {
       ativa.current = false;
       nprogress.done();

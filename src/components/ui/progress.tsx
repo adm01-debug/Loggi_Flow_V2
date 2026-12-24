@@ -60,6 +60,7 @@ interface ProgressProps
   valueLabel?: string;
 }
 
+<<<<<<< HEAD
 // O Radix publica `role="progressbar"` e o axe exige nome acessivel nele
 // (`aria-progressbar-name`, serious). Quem ja descreve a barra com
 // `label`/`valueLabel` ganha o nome daqui; sem nada disso o nome vem do
@@ -78,6 +79,27 @@ function nomeDaBarra({ ariaLabel, label, valueLabel }: NomeDaBarra): string {
 
 const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root>, ProgressProps>(
   ({ className, value, variant, size, color = "default", animation = "none", showValue, label, valueLabel, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => (
+=======
+const Progress = React.forwardRef<
+  React.ElementRef<typeof ProgressPrimitive.Root>,
+  ProgressProps
+>(
+  (
+    {
+      className,
+      value,
+      variant,
+      size,
+      color = "default",
+      animation = "none",
+      showValue,
+      label,
+      valueLabel,
+      ...props
+    },
+    ref,
+  ) => (
+>>>>>>> b8d9ee6c6 (fix(a11y): nome acessivel em 26 botoes somente-icone)
     <div className="w-full">
       {(label || showValue) && (
         <div className="flex justify-between items-center mb-2">
