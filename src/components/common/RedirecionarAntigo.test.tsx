@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { RedirecionarAntigo } from "./RedirecionarAntigo";
-import { REDIRECIONAMENTOS_ANTIGOS } from "@/lib/redirecionamentos";
+import { rotas } from "@/lib/routes";
+
+const REDIRECIONAMENTOS_ANTIGOS = rotas
+  .filter((rota) => rota.redirecionaPara)
+  .map((rota) => ({ de: rota.path, para: rota.redirecionaPara as string }));
 
 describe("RedirecionarAntigo", () => {
   it("leva o parametro da rota antiga para a rota nova", () => {

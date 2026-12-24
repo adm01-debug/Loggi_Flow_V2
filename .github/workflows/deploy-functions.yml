@@ -34,13 +34,29 @@ jobs:
             echo "::error::SUPABASE_ACCESS_TOKEN não configurado (Settings → Secrets and variables → Actions)."
             exit 1
           fi
-      - uses: supabase/setup-cli@v3
+      # Pinado no mesmo SHA que o types-sync.yml ja usa: `@v3` e tag movel, e
+      # este job carrega o SUPABASE_ACCESS_TOKEN.
+      - uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
         with:
           version: latest
       - name: Deploy
+        # A entrada vem por `env`, nunca interpolada no shell: `${{ }}` dentro de
+        # `run:` e substituido antes do bash rodar, entao um nome com `;` ou `$()`
+        # viraria comando neste job, que e exatamente o que guarda o token de
+        # deploy. Padrao que o resto do repo ja segue (aplicar-migration.yml:31).
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
-          if [ -n "${{ github.event.inputs.only }}" ]; then
-            supabase functions deploy "${{ github.event.inputs.only }}" --project-ref "$PROJECT_REF" --yes
+          if [ -n "$ONLY" ]; then
+            # Nome de function e so letra minuscula, digito, hifen e sublinhado.
+            # Barreira extra: valor estranho para aqui em vez de virar argumento.
+            case "$ONLY" in
+              *[!a-z0-9_-]*)
+                echo "::error::Nome de function inválido: use apenas a-z, 0-9, - e _."
+                exit 1
+                ;;
+            esac
+            supabase functions deploy "$ONLY" --project-ref "$PROJECT_REF" --yes
           else
             supabase functions deploy --project-ref "$PROJECT_REF" --yes
           fi

@@ -74,7 +74,7 @@ export const Breadcrumbs = memo(function Breadcrumbs({
                 to="/"
                 className={cn(
                   "flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-300",
-                  "text-muted-foreground hover:text-primary hover:bg-primary/10 hover:shadow-inner",
+                  "text-nav-foreground hover:text-primary hover:bg-primary/10 hover:shadow-inner",
                   "focus:outline-none focus:ring-2 focus:ring-primary/20",
                   "active:scale-90",
                 )}
@@ -113,7 +113,7 @@ export const Breadcrumbs = memo(function Breadcrumbs({
                     to={item.path}
                     className={cn(
                       "px-2.5 py-1.5 rounded-lg transition-all duration-300",
-                      "text-muted-foreground hover:text-primary hover:bg-primary/10 hover:shadow-sm",
+                      "text-nav-foreground hover:text-primary hover:bg-primary/10 hover:shadow-sm",
                       "font-medium whitespace-nowrap active:scale-95 text-xs",
                     )}
                   >

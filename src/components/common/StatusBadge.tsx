@@ -11,7 +11,7 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status, showIcon = true, size = "default", className }: StatusBadgeProps) {
   const config = statusConfigs[status as StatusType] || {
-    label: status,
+    label: status.replace(/_/g, " "),
     variant: "outline" as const,
     className: "bg-muted/50",
     icon: undefined,

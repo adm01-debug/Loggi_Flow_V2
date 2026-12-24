@@ -178,7 +178,7 @@ describe("alto contraste no shell", () => {
   it("a barra inferior e a trilha leem a cor de navegacao", () => {
     for (const caminho of [
       "src/components/layout/MobileBottomNav.tsx",
-      "src/components/ui/breadcrumb.tsx",
+      "src/components/common/Breadcrumbs.tsx",
     ]) {
       const fonte = readFileSync(resolve(process.cwd(), caminho), "utf8");
       expect(fonte).toContain("text-nav-foreground");
