@@ -130,6 +130,7 @@ import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { descreverFalha } from "@/lib/mensagensErro";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
+import { DataExporter } from "@/components/common/DataExporter";
 
 type EntregaStatus =
   | "aguardando_producao"
@@ -783,6 +784,10 @@ export default function Envios() {
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            {/* Exporta o que esta na tela: mesma lista, mesma ordem. */}
+            {sortedData.length > 0 && (
+              <DataExporter data={sortedData} filename="envios" />
+            )}
             <Button
               variant={showLabels ? "default" : "outline"}
               size="lg"
