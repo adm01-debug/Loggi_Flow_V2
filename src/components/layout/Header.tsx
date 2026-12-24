@@ -76,7 +76,7 @@ export const Header = memo(function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between h-[56px] px-4 bg-background/40 backdrop-blur-2xl border-b border-primary/10 shadow-header gap-2 sm:gap-6 transition-all duration-500 group/header overflow-hidden">
+    <header className="sticky top-0 z-40 flex items-center justify-between h-[56px] px-[var(--density-shell-padding-x,1rem)] bg-background/40 backdrop-blur-2xl border-b border-primary/10 shadow-header gap-2 sm:gap-6 transition-all duration-500 group/header overflow-hidden">
       {/* Tactical Scanning Line */}
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover/header:opacity-100 transition-opacity duration-700 animate-scan" />
       
