@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -95,20 +95,27 @@ export function useNotificationPreferences() {
     staleTime: QUERY_STALE_TIME.USER,
   });
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const preferences: NotificationPreferences = dbPreferences
-    ? {
-        notifications_email: dbPreferences.notifications_email,
-        notifications_push: dbPreferences.notifications_push,
-        notifications_whatsapp: dbPreferences.notifications_whatsapp ?? true,
-        notifications_sla: dbPreferences.notifications_sla,
-        notifications_ocorrencias: dbPreferences.notifications_ocorrencias,
-        notifications_coletas: dbPreferences.notifications_coletas,
-        notifications_entregas: dbPreferences.notifications_entregas,
-        notifications_custos: dbPreferences.notifications_custos,
-        notifications_achievements: dbPreferences.notifications_achievements,
-      }
-    : defaultPreferences;
+  // Objeto memoizado: sem isso a identidade mudava a cada render e
+  // derrubava o `useCallback` de `shouldNotify`/`update`.
+  const preferences: NotificationPreferences = useMemo(
+    () =>
+      dbPreferences
+        ? {
+            notifications_email: dbPreferences.notifications_email,
+            notifications_push: dbPreferences.notifications_push,
+            notifications_whatsapp:
+              dbPreferences.notifications_whatsapp ?? true,
+            notifications_sla: dbPreferences.notifications_sla,
+            notifications_ocorrencias: dbPreferences.notifications_ocorrencias,
+            notifications_coletas: dbPreferences.notifications_coletas,
+            notifications_entregas: dbPreferences.notifications_entregas,
+            notifications_custos: dbPreferences.notifications_custos,
+            notifications_achievements:
+              dbPreferences.notifications_achievements,
+          }
+        : defaultPreferences,
+    [dbPreferences],
+  );
 
   const isLoaded = !isLoading && !!dbPreferences;
 
@@ -127,14 +134,16 @@ export function useNotificationPreferences() {
         queryKey: ["notification-preferences", user?.id],
       });
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar as preferências de notificação")),
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "salvar as preferências de notificação"),
+      ),
   });
 
   // Save all preferences — devolve a promessa para a tela só anunciar
   // "salvo" depois que o banco respondeu.
   const savePreferences = useCallback(
-    (newPrefs: NotificationPreferences) =>
-      updateMutation.mutateAsync(newPrefs),
+    (newPrefs: NotificationPreferences) => updateMutation.mutateAsync(newPrefs),
     [updateMutation],
   );
 

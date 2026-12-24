@@ -323,8 +323,9 @@ export function useMultiTableRealtime<T = Record<string, unknown>>(
   const queryClient = useQueryClient();
   const channelsRef = useRef<RealtimeChannel[]>([]);
   const tablesKey = JSON.stringify(tables.map((t) => t.table));
-  const multiTopicRef = useRef(hookInstanceId());
-  const multiTopicId = multiTopicRef.current;
+  // `useState` com inicializador preguicoso: identidade estavel por instancia
+  // sem ler ref durante o render.
+  const [multiTopicId] = useState(hookInstanceId);
 
   useEffect(() => {
     if (!enabled) return;
@@ -377,9 +378,11 @@ export function useMultiTableRealtime<T = Record<string, unknown>>(
       channelsRef.current = [];
       releaseChannelTopic(multiTopicId);
     };
-    // tablesKey is the stable serialized form of the tables array
+    // `tablesKey` e a forma serializada e estavel de `tables`; `multiTopicId`
+    // vem de um ref e so muda quando o topico e re-adquirido.
+    // `tablesKey` e a forma serializada e estavel de `tables`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tablesKey, enabled, queryClient]);
+  }, [tablesKey, enabled, queryClient, multiTopicId]);
 }
 
 export default useRealtime;

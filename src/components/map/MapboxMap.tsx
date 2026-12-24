@@ -6,10 +6,7 @@ import { resolveMapStyle } from "@/lib/mapStyles";
 import { Loader2 } from "lucide-react";
 import { CENTRO_DISTRIBUICAO } from "@/lib/centroDistribuicao";
 import { criarMarcadorEntrega, criarMarcadorOrigem } from "./mapboxMarkers";
-import {
-  avisoDoisDedos,
-  gestosDoMapaParaToque,
-} from "@/lib/gestosDoMapa";
+import { avisoDoisDedos, gestosDoMapaParaToque } from "@/lib/gestosDoMapa";
 
 /** Escapa caracteres especiais HTML para evitar XSS em conteúdo interpolado. */
 
@@ -197,8 +194,7 @@ export function MapboxMap({
       map.current?.remove();
       map.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [center, zoom, riskZones]); // Re-init if core props change significantly
+  }, [center, zoom, riskZones, gestos.dragPan, mapStyle, pitch]); // Re-init if core props change significantly
 
   // Handle Style, Pitch and Traffic changes
   useEffect(() => {
@@ -537,8 +533,7 @@ export function MapboxMap({
     } else {
       map.current.on("style.load", addRouteLayer);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markers, originMarker, showRoute, loading, riskZones]);
+  }, [markers, originMarker, showRoute, loading, riskZones, showRouteLines]);
 
   if (error) {
     return (
