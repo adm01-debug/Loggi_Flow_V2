@@ -54,4 +54,4 @@ jobs:
           }
           if (!erros.length) console.log('nenhum pageerror');
           JS
-          node /tmp/probe.mjs
+          cp /tmp/probe.mjs ./probe-diag.mjs && node ./probe-diag.mjs
