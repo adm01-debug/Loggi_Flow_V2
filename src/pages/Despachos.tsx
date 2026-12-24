@@ -412,14 +412,15 @@ export default function Despachos() {
               data={filteredData.map((d) => ({
                 numero_entrega: d.numero_entrega,
                 cliente: d.cliente,
-                destino: d.endereco_entrega,
+                destino: d.destino,
                 status: d.status,
+                transportadora: d.transportadora ?? "",
                 box_alocado: d.box_alocado ?? "",
-                despacho_limite: d.despacho_limite ?? d.despacho_limite_sugerido ?? "",
+                despacho_limite:
+                  d.despacho_limite ?? d.despacho_limite_sugerido ?? "",
                 nf_remessa: d.nf_remessa ?? "",
-                transportadora:
-                  (d.transportadora as { nome_fantasia?: string } | undefined)
-                    ?.nome_fantasia ?? "",
+                valor_frete: d.valor_frete ?? "",
+                peso_kg: d.peso_kg ?? "",
               }))}
               filename="despachos"
             />
