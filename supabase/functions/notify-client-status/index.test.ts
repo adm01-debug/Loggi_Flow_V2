@@ -34,7 +34,7 @@ function fingirSupabase(
   return stub(
     globalThis,
     "fetch",
-    async (entrada: string | URL | Request, init?: RequestInit) => {
+    (entrada: string | URL | Request, init?: RequestInit) => {
       const url = typeof entrada === "string" ? entrada : entrada.toString();
 
       if (url.includes("/rest/v1/audit_logs")) {
@@ -175,7 +175,7 @@ function fingirMarco(
   return stub(
     globalThis,
     "fetch",
-    async (entrada: string | URL | Request, init?: RequestInit) => {
+    (entrada: string | URL | Request, init?: RequestInit) => {
       const url = typeof entrada === "string" ? entrada : entrada.toString();
 
       if (url.includes("/rest/v1/feature_flags")) {

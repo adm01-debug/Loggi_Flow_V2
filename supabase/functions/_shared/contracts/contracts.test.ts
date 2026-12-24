@@ -134,7 +134,7 @@ Deno.test(
 
 Deno.test(
   "etapa 029: RATE_LIMITED leva Retry-After com os segundos do limitador",
-  async () => {
+  () => {
     const req = pedido("{}");
     const erro = fail(
       new ContractFailure("RATE_LIMITED", "Muitas requisicoes.", [], 42),
@@ -148,7 +148,7 @@ Deno.test(
 
 Deno.test(
   "etapa 029: erro sem retryAfter nao inventa o cabecalho Retry-After",
-  async () => {
+  () => {
     const req = pedido("{}");
     const erro = fail(
       new ContractFailure("RATE_LIMITED", "Muitas requisicoes."),
@@ -163,7 +163,7 @@ Deno.test(
 Deno.test(
   "etapa 032: OPTIONS devolve preflight e metodo errado devolve 405 com Allow",
   async () => {
-    const handler = withContract({ name: "t", methods: ["POST"] }, async () =>
+    const handler = withContract({ name: "t", methods: ["POST"] }, () =>
       ok({}, pedido("{}"), { version: "v1", requestId: null }),
     );
 
