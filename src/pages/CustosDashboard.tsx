@@ -152,7 +152,6 @@ export default function CustosDashboard() {
   }));
   const [dateRange, setDateRange] = usePeriodoNaUrl(defaultRange);
   const startDate = dateRange?.from || subDays(new Date(), 90);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const endDate = dateRange?.to || new Date();
   const {
     costsByCarrier,

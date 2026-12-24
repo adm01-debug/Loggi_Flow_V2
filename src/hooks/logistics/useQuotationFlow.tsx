@@ -63,10 +63,15 @@ export function useQuotationFlow() {
     Array<{ data: CargoData; results: QuotationResult[]; date: string }>
   >(chaveDoUsuario("freight-history", user?.id), []);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const tabelasFrete = freightQuotation?.tabelasFrete || [];
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const transportadoras = freightQuotation?.transportadoras || [];
+  // `|| []` criava array novo a cada render e derrubava a memoizacao de
+  // `tabelasList`/`stats`; os fallbacks ficam estaveis aqui.
+  const tabelasFreteRaw = freightQuotation?.tabelasFrete;
+  const transportadorasRaw = freightQuotation?.transportadoras;
+  const tabelasFrete = useMemo(() => tabelasFreteRaw || [], [tabelasFreteRaw]);
+  const transportadoras = useMemo(
+    () => transportadorasRaw || [],
+    [transportadorasRaw],
+  );
   const isLoadingTabelas = freightQuotation?.isLoadingTabelas || false;
   const isErrorTabelas = freightQuotation?.isErrorTabelas || false;
   const calculateQuotations = freightQuotation?.calculateQuotations;
