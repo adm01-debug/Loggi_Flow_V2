@@ -70,7 +70,35 @@ passa(
   'style-src mantém unsafe-inline (atributo style= exige)',
   pagina(meta(BOA)),
 );
-falha('meta CSP só dentro de string de <script>', pagina(`<script>const m = '${meta(BOA).replaceAll("'", "\\'")}';</script>`), /CSP meta tag not found/);
+// Etapa 172: o header de `vercel.json` e a politica que vale em producao. Ele precisa ser
+// superconjunto da meta (o browser aplica a intersecao) e carregar o que a meta nao consegue.
+const VERCEL_BOM = JSON.stringify({
+  headers: [
+    {
+      source: '/(.*)',
+      headers: [
+        {
+          key: 'Content-Security-Policy',
+          value:
+            BOA +
+            "; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+        },
+      ],
+    },
+  ],
+});
+const comVercel = (vercel) => (html) => {
+  escreve(root, 'vercel.json', vercel);
+  return valida(html);
+};
+
+test('passa: header de vercel.json completo', () => {
+  const r = comVercel(VERCEL_BOM)(pagina(meta(BOA)));
+  assert.equal(r.status, 0, r.saida);
+});
+
+falha('sem frame-ancestors no header de vercel.json', pagina(meta(BOA)), /x/);
+, pagina(`<script>const m = '${meta(BOA).replaceAll("'", "\\'")}';</script>`), /CSP meta tag not found/);
 falha('duas metas CSP', pagina(meta(BOA) + meta(BOA)), /Mais de uma meta CSP/);
 falha('meta sem atributo content', pagina('<meta http-equiv="Content-Security-Policy">'), /style-src está sem/);
 falha('content vazio', pagina(meta('')), /worker-src está sem "blob:"/);

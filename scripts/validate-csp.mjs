@@ -2,8 +2,13 @@
 /**
  * Valida a meta CSP em index.html contra domínios de fontes/estilos necessários.
  * Falha o build se style-src não permitir fonts.googleapis.com ou font-src não permitir fonts.gstatic.com.
+ *
+ * Etapa 172: valida tambem o header `Content-Security-Policy` de `vercel.json`, que e a
+ * politica que vale em producao. A meta do `index.html` nao carrega `frame-ancestors`
+ * (o browser ignora a diretiva em meta) e o header precisa ser um **superconjunto** dela:
+ * se o header esquecer um host que a meta libera, o app quebra so em producao.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -162,9 +167,62 @@ for (const [directive, values] of directives) {
   }
 }
 
+// Header de producao (vercel.json). Comentario de JSON nao existe, entao o arquivo e
+// JSON puro e o `JSON.parse` basta.
+const VERCEL = resolve(__dirname, '..', 'vercel.json');
+const parsePolitica = (politica) => {
+  const mapa = new Map();
+  for (const d of politica.split(';')) {
+    const [name, ...values] = d.trim().split(/\s+/);
+    if (name) mapa.set(name.toLowerCase(), values);
+  }
+  return mapa;
+};
+
+let vercelSemHeader = false;
+try {
+  vercelSemHeader = existsSync(VERCEL);
+  const vercel = vercelSemHeader ? JSON.parse(readFileSync(VERCEL, 'utf8')) : { headers: [] };
+  const cabecalhos = (vercel.headers ?? []).flatMap((h) => h.headers ?? []);
+  const doHeaderBruto = cabecalhos.find((h) => h.key.toLowerCase() === 'content-security-policy')?.value;
+  // `vercel.json` ausente = repo sem deploy na Vercel (fixture dos testes de gate, clone
+  // parcial). Nesse caso nao ha header a comparar; `index.html` ausente continua sendo erro.
+  if (!doHeaderBruto) {
+    if (vercelSemHeader) {
+      errors.push(`  • ${VERCEL} não define o header Content-Security-Policy`);
+    }
+  } else {
+    const politica = doHeaderBruto;
+    const doHeader = parsePolitica(politica);
+    if (!(doHeader.get('frame-ancestors') ?? []).includes("'none'")) {
+      errors.push(
+        "  • header CSP sem frame-ancestors 'none': a meta não consegue aplicar essa diretiva e o app volta a poder ser embutido em iframe",
+      );
+    }
+    if (!(doHeader.get('object-src') ?? []).includes("'none'")) {
+      errors.push("  • header CSP sem object-src 'none'");
+    }
+    // Todo token da meta precisa estar no header: o browser aplica as duas politicas
+    // (interseccao), e um host que so exista em uma delas deixa de ser permitido.
+    for (const [diretiva, tokens] of directives) {
+      const doCabecalho = doHeader.get(diretiva) ?? [];
+      for (const token of tokens) {
+        if (!doCabecalho.some((v) => tokenMatches(v, token))) {
+          errors.push(
+            `  • header CSP de vercel.json não repete "${token}" de ${diretiva}: a interseção com a meta bloqueia o host em produção`,
+          );
+        }
+      }
+    }
+  }
+} catch (err) {
+  errors.push(`  • não foi possível ler ${VERCEL}: ${err.message}`);
+}
+void vercelSemHeader;
+
 if (errors.length) {
   console.error('❌ Validação de CSP falhou:\n' + errors.join('\n'));
   process.exit(1);
 }
 
-console.log('✅ CSP validada: fontes, estilos, scripts, conexões, imagens e workers liberados.');
+console.log('✅ CSP validada (meta + header): fontes, estilos, scripts, conexões, imagens e workers liberados.');
