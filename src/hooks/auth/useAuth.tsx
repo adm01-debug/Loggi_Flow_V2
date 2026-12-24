@@ -133,11 +133,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async () => undefined,
   );
 
-  useEffect(() => {
-    // Sempre a versao mais recente: o efeito de montagem abaixo so le a ref.
-    fetchUserDataRef.current = fetchUserData;
-  });
-
   const fetchUserData = async (userId: string) => {
     try {
       const [profileData, rolesData] = await Promise.all([
@@ -167,6 +162,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       log.error("[auth] falha ao carregar dados do usuario:", err);
     }
   };
+
+  useEffect(() => {
+    // Sempre a versao mais recente: o efeito de montagem abaixo so le a ref.
+    fetchUserDataRef.current = fetchUserData;
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -211,7 +211,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isMounted = false;
       subscription.unsubscribe();
     };
-    }, []);
+    // Sessao inicial vem do cache: monta uma vez e o `onAuthStateChange`
+    // assume depois. `fetchUserData` e lido pela ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const signIn = async (email: string, password: string) => {
     setIsLoading(true);
