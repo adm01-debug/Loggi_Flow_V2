@@ -163,8 +163,14 @@ Deno.test(
 Deno.test(
   "etapa 032: OPTIONS devolve preflight e metodo errado devolve 405 com Allow",
   async () => {
+<<<<<<< HEAD
     const handler = withContract({ name: "t", methods: ["POST"] }, () =>
       Promise.resolve(ok({}, pedido("{}"), { version: "v1", requestId: null })),
+=======
+    // deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato
+    const handler = withContract({ name: "t", methods: ["POST"] }, async () =>
+      ok({}, pedido("{}"), { version: "v1", requestId: null }),
+>>>>>>> 4af6342f2 (ci(deno): Deno 2.9.9 fixo no CI e lint das edge functions (etapa 111))
     );
 
     const preflight = await handler(

@@ -87,8 +87,6 @@ export const handler = async (req: Request) => {
       );
     }
     // O usuário é identificado pelas claims do JWT, nunca por um campo do body.
-    const userId = auth.claims.sub;
-
     const body = await req.json();
     const { message, conversationHistory, stream } =
       parseAssistantRequest(body);

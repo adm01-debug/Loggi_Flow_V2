@@ -11,10 +11,7 @@ import { log } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { telefoneValido } from "../_shared/telefone.ts";
-import {
-  marcoDaFase,
-  marcoNaoAvisado,
-} from "../_shared/marcosDoCliente.ts";
+import { marcoNaoAvisado } from "../_shared/marcosDoCliente.ts";
 
 const FLAG = "whatsapp_notifications_enabled";
 
