@@ -799,6 +799,7 @@ export default function Clientes() {
                           className="mt-1"
                         />
                         <div className="flex-1 min-w-0">
+                          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- ACIONAVEL traz role=button e tabIndex=0 (etapa 154) */
                           <p
                             className="font-semibold text-lg truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
                             onClick={() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado")}
