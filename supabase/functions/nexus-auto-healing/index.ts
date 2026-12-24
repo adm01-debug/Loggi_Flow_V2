@@ -4,6 +4,34 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 
+// trigger, não updated_at (que qualquer edição posterior do registro
+// empurra pra frente). Sem linha de auditoria (registro de antes do
+// trigger, ou status mudado fora do UPDATE normal), cai no updated_at
+// como antes — pior fonte, mas melhor que nada.
+async function dataRealDoStatus(
+  tabela: "entregas" | "coletas",
+  id: string,
+  statusAlvo: string,
+  fallback: string,
+): Promise<{ data: string; fonte: "audit_logs" | "updated_at" }> {
+  const { data } = await supabaseAdmin
+    .from("audit_logs")
+    .select("created_at, new_data")
+    .eq("table_name", tabela)
+    .eq("record_id", id)
+    .contains("changed_fields", ["status"])
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  const linha = (data ?? []).find(
+    (l) =>
+      (l.new_data as { status?: string } | null)?.status === statusAlvo,
+  );
+  return linha
+    ? { data: linha.created_at as string, fonte: "audit_logs" }
+    : { data: fallback, fonte: "updated_at" };
+}
+
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -53,34 +81,6 @@ export const handler = async (req: Request): Promise<Response> => {
 
     // Busca em audit_logs (etapa 024, trigger em produção desde 2026-12-07) o
     // instante real em que o status virou `statusAlvo` — created_at do
-    // trigger, não updated_at (que qualquer edição posterior do registro
-    // empurra pra frente). Sem linha de auditoria (registro de antes do
-    // trigger, ou status mudado fora do UPDATE normal), cai no updated_at
-    // como antes — pior fonte, mas melhor que nada.
-    const dataRealDoStatus = async (
-      tabela: "entregas" | "coletas",
-      id: string,
-      statusAlvo: string,
-      fallback: string,
-    ): Promise<{ data: string; fonte: "audit_logs" | "updated_at" }> {
-      const { data } = await supabaseAdmin
-        .from("audit_logs")
-        .select("created_at, new_data")
-        .eq("table_name", tabela)
-        .eq("record_id", id)
-        .contains("changed_fields", ["status"])
-        .order("created_at", { ascending: false })
-        .limit(5);
-
-      const linha = (data ?? []).find(
-        (l) =>
-          (l.new_data as { status?: string } | null)?.status === statusAlvo,
-      );
-      return linha
-        ? { data: linha.created_at as string, fonte: "audit_logs" }
-        : { data: fallback, fonte: "updated_at" };
-    };
-
     // 1. Repair: Entregas 'entregue' with no delivery date
     const { data: missingDates } = await supabaseAdmin
       .from("entregas")
