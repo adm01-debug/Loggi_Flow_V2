@@ -46,11 +46,7 @@ export default function MatrizCapacidades() {
   });
 
   const linhas = useMemo(
-    () =>
-      linhasDaMatriz(
-        saude.catalogo,
-        cadastros.data ?? [],
-      ),
+    () => linhasDaMatriz(saude.catalogo, cadastros.data ?? []),
     [saude.catalogo, cadastros.data],
   );
 
@@ -116,7 +112,9 @@ export default function MatrizCapacidades() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="sticky left-0 bg-background">Transportadora</TableHead>
+                <TableHead className="sticky left-0 bg-background">
+                  Transportadora
+                </TableHead>
                 {CAPACIDADES.map((coluna) => (
                   <TableHead key={coluna.operacao} className="text-center">
                     {coluna.label}
@@ -132,11 +130,15 @@ export default function MatrizCapacidades() {
                   <TableCell className="sticky left-0 bg-background">
                     <div className="font-medium">{linha.label}</div>
                     <div className="text-xs text-muted-foreground">
-                      {linha.nomeDoCadastro ?? "sem cadastro apontando para a integração"}
+                      {linha.nomeDoCadastro ??
+                        "sem cadastro apontando para a integração"}
                     </div>
                   </TableCell>
                   {CAPACIDADES.map((coluna) => {
-                    const celula = celulaDaMatriz(linha.operacoes, coluna.operacao);
+                    const celula = celulaDaMatriz(
+                      linha.operacoes,
+                      coluna.operacao,
+                    );
                     return (
                       <TableCell
                         key={coluna.operacao}
@@ -148,7 +150,7 @@ export default function MatrizCapacidades() {
                           className={
                             celula.disponivel
                               ? "text-emerald-500"
-                              : "text-muted-foreground/40"
+                              : "text-muted-foreground"
                           }
                           aria-hidden="true"
                         >
