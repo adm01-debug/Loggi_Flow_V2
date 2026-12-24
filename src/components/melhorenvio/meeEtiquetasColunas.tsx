@@ -4,6 +4,25 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import { Info, Printer } from "lucide-react";
+import { formatCurrency } from "@/lib/formatters";
+
+export function statusColor(
+  status: string,
+): "default" | "secondary" | "outline" | "destructive" {
+    switch (status) {
+      case "released":
+        return "default";
+      case "posted":
+        return "secondary";
+      case "delivered":
+        return "outline";
+      case "canceled":
+        return "destructive";
+      default:
+        return "secondary";
+    }
+  };
+
 
 interface Props {
   selecionado: (id: string) => boolean;

@@ -164,23 +164,6 @@ export function MEEtiquetasPanel() {
     });
   };
 
-  const statusColor = (
-    status: string,
-  ): "default" | "secondary" | "outline" | "destructive" => {
-    switch (status) {
-      case "released":
-        return "default";
-      case "posted":
-        return "secondary";
-      case "delivered":
-        return "outline";
-      case "canceled":
-        return "destructive";
-      default:
-        return "secondary";
-    }
-  };
-
   const exportData = filteredOrders.map((o) => ({
     id: o.id,
     service: o.service || "-",
