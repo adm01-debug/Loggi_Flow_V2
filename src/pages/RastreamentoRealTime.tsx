@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable max-lines */
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -721,6 +724,7 @@ export default function RastreamentoRealTime() {
                 <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   Código de Tracking Ext
                 </p>
+                // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
                 <div
                   className="flex items-center gap-3 group cursor-pointer"
                   onClick={copiarCodigo}

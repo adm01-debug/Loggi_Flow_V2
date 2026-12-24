@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-autofocus */
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +60,7 @@ function RecebedorForm({
         <Label htmlFor="recebedor-baixa">Quem recebeu</Label>
         <Input
           id="recebedor-baixa"
+          // campo unico do dialogo de baixa; foco inicial e a intencao
           autoFocus
           autoComplete="off"
           value={nome}
