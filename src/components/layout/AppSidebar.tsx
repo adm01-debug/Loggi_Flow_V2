@@ -36,6 +36,7 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
+  SheetTrigger,
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 // Lazy-load AIAssistant - only needed when user opens the sheet
@@ -88,10 +89,6 @@ export const AppSidebar = memo(function AppSidebar({
   const [openSection, setOpenSection] = useState<string | null>(() =>
     secaoDaRota(location.pathname),
   );
-
-  // Assistente IA: a Sheet e controlada para o gatilho nao ser um <button>
-  // dentro de outro <button> (nested-interactive reprovado pelo axe, etapa 160).
-  const [assistenteAberto, setAssistenteAberto] = useState(false);
 
   /* Etapa 017: chegar na tela por link direto, busca ou Voltar abre a secao
      dela — antes isso so valia no primeiro render, e a secao dona da rota
@@ -243,6 +240,7 @@ export const AppSidebar = memo(function AppSidebar({
             <CollapsibleTrigger asChild>
               <button
                 data-gatilho-secao={section.id}
+                aria-label={section.title}
                 aria-expanded={openSection === section.id || collapsed}
                 title={collapsed ? section.title : undefined}
                 className={cn(
@@ -266,14 +264,10 @@ export const AppSidebar = memo(function AppSidebar({
                     <span className="flex-1 text-left text-xs font-black uppercase tracking-[0.15em]">
                       {section.title}
                     </span>
-                    <span
-                      aria-hidden="true"
-                      className="text-xs font-bold text-muted-foreground/40 tabular-nums mr-1"
-                    >
+                    <span className="text-xs font-bold text-muted-foreground/40 tabular-nums mr-1">
                       {itensVisiveis(section.items, isAdmin).length}
                     </span>
                     <ChevronDown
-                      aria-hidden="true"
                       className={cn(
                         "w-4 h-4 transition-transform duration-500 ease-out-expo",
                         openSection === section.id && "rotate-180 text-primary",
@@ -441,29 +435,27 @@ export const AppSidebar = memo(function AppSidebar({
       )}
       {/* AI Assistant Button */}
       <div className="p-3 border-t border-sidebar-border shrink-0">
-        <Sheet open={assistenteAberto} onOpenChange={setAssistenteAberto}>
-          <button
-            type="button"
-            aria-label="Assistente IA"
-            aria-haspopup="dialog"
-            aria-expanded={assistenteAberto}
-            onClick={() => setAssistenteAberto(true)}
-            className={cn(
-              "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.25)] rounded-xl transition-all duration-200 group w-full",
-              "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent",
-              "text-primary hover:from-primary/25 hover:via-primary/15",
-              "border border-primary/20 hover:border-primary/40",
-              "shadow-sm hover:shadow-md hover:shadow-primary/10",
-            )}
-          >
-            <div className="relative">
-              <Bot className="w-5 h-5 flex-shrink-0" />
-              <Sparkles className="w-2.5 h-2.5 absolute -top-1 -right-1 text-xp animate-pulse" />
-            </div>
-            {!collapsed && (
-              <span className="font-semibold text-sm">Assistente IA</span>
-            )}
-          </button>
+        <Sheet>
+          <SheetTrigger asChild>
+            <button
+              aria-label="Assistente IA"
+              className={cn(
+                "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.25)] rounded-xl transition-all duration-200 group w-full",
+                "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent",
+                "text-primary hover:from-primary/25 hover:via-primary/15",
+                "border border-primary/20 hover:border-primary/40",
+                "shadow-sm hover:shadow-md hover:shadow-primary/10",
+              )}
+            >
+              <div className="relative">
+                <Bot className="w-5 h-5 flex-shrink-0" />
+                <Sparkles className="w-2.5 h-2.5 absolute -top-1 -right-1 text-xp animate-pulse" />
+              </div>
+              {!collapsed && (
+                <span className="font-semibold text-sm">Assistente IA</span>
+              )}
+            </button>
+          </SheetTrigger>
           <SheetContent side="right" className="w-[400px] sm:w-[540px] p-0">
             <SheetHeader className="p-4 border-b bg-gradient-to-r from-primary/5 to-transparent">
               <SheetTitle className="flex items-center gap-2">

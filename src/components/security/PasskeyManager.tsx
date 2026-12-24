@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { useWebAuthn } from "@/hooks/auth/useWebAuthn";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -23,7 +29,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Fingerprint, Plus, Trash2, Edit2, Smartphone, Laptop, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import {
+  Fingerprint,
+  Plus,
+  Trash2,
+  Edit2,
+  Smartphone,
+  Laptop,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+} from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -41,7 +57,9 @@ export function PasskeyManager() {
 
   const [showRegisterDialog, setShowRegisterDialog] = useState(false);
   const [showRenameDialog, setShowRenameDialog] = useState(false);
-  const [selectedCredential, setSelectedCredential] = useState<string | null>(null);
+  const [selectedCredential, setSelectedCredential] = useState<string | null>(
+    null,
+  );
   const [newName, setNewName] = useState("");
   const [passkeyName, setPasskeyName] = useState("");
 
@@ -90,7 +108,8 @@ export function PasskeyManager() {
             <div>
               <p className="font-medium text-destructive">Não suportado</p>
               <p className="text-sm text-muted-foreground">
-                Seu navegador ou dispositivo não suporta autenticação biométrica (WebAuthn).
+                Seu navegador ou dispositivo não suporta autenticação biométrica
+                (WebAuthn).
               </p>
             </div>
           </div>
@@ -112,7 +131,10 @@ export function PasskeyManager() {
               Login sem senha usando biometria do seu dispositivo
             </CardDescription>
           </div>
-          <Button onClick={() => setShowRegisterDialog(true)} disabled={isLoading}>
+          <Button
+            onClick={() => setShowRegisterDialog(true)}
+            disabled={isLoading}
+          >
             <Plus className="h-4 w-4 mr-2" />
             Adicionar Passkey
           </Button>
@@ -150,16 +172,21 @@ export function PasskeyManager() {
                       {credential.friendly_name || "Passkey"}
                     </p>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <span>{credential.device_type || "Dispositivo desconhecido"}</span>
+                      <span>
+                        {credential.device_type || "Dispositivo desconhecido"}
+                      </span>
                       {credential.last_used_at && (
                         <>
                           <span>•</span>
                           <span>
                             Usado{" "}
-                            {formatDistanceToNow(new Date(credential.last_used_at), {
-                              addSuffix: true,
-                              locale: ptBR,
-                            })}
+                            {formatDistanceToNow(
+                              new Date(credential.last_used_at),
+                              {
+                                addSuffix: true,
+                                locale: ptBR,
+                              },
+                            )}
                           </span>
                         </>
                       )}
@@ -175,6 +202,7 @@ export function PasskeyManager() {
                     })}
                   </Badge>
                   <Button
+                    aria-label="Renomear passkey"
                     variant="ghost"
                     size="icon"
                     onClick={() => {
@@ -187,7 +215,12 @@ export function PasskeyManager() {
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-destructive hover:text-destructive"
+                      >
+                        aria-label="Remover passkey"
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </AlertDialogTrigger>
@@ -195,8 +228,9 @@ export function PasskeyManager() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Remover Passkey</AlertDialogTitle>
                         <AlertDialogDescription>
-                          Tem certeza que deseja remover esta passkey? Você não poderá mais usar
-                          este dispositivo para login biométrico.
+                          Tem certeza que deseja remover esta passkey? Você não
+                          poderá mais usar este dispositivo para login
+                          biométrico.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
@@ -225,8 +259,8 @@ export function PasskeyManager() {
                 Registrar Nova Passkey
               </DialogTitle>
               <DialogDescription>
-                Use a biometria do seu dispositivo (impressão digital, Face ID, Windows Hello)
-                para criar uma passkey para login sem senha.
+                Use a biometria do seu dispositivo (impressão digital, Face ID,
+                Windows Hello) para criar uma passkey para login sem senha.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
@@ -245,7 +279,10 @@ export function PasskeyManager() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowRegisterDialog(false)}>
+              <Button
+                variant="outline"
+                onClick={() => setShowRegisterDialog(false)}
+              >
                 Cancelar
               </Button>
               <Button onClick={handleRegister} disabled={isLoading}>
@@ -282,7 +319,10 @@ export function PasskeyManager() {
               />
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowRenameDialog(false)}>
+              <Button
+                variant="outline"
+                onClick={() => setShowRenameDialog(false)}
+              >
                 Cancelar
               </Button>
               <Button onClick={handleRename} disabled={!newName.trim()}>
