@@ -124,7 +124,9 @@ const Progress = React.forwardRef<
             : "Progresso")
         }
         aria-labelledby={ariaLabelledBy}
-        aria-valuenow={Math.round(value || 0)}
+        // `value` do Radix sozinho aceita numero puro; sem teto o axe acusa
+        // `aria-valid-attr-value` quando alguem passa 140%.
+        value={Math.min(100, Math.max(0, value || 0))}
         {...props}
       >
         <ProgressPrimitive.Indicator
