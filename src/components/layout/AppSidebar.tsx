@@ -54,6 +54,7 @@ import {
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { useMenuTeclado } from "@/hooks/ui/useMenuTeclado";
 import { Progress } from "@/components/ui/progress";
+import { onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface AppSidebarProps {
   /** Etapa 102: acao de reabrir o tour; injetada pelo MainLayout para a sidebar nao depender do provider. */
@@ -270,6 +271,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                       {itensVisiveis(section.items, isAdmin).length}
                     </span>
                     <ChevronDown
+                      aria-hidden="true"
                       className={cn(
                         "w-4 h-4 transition-transform duration-500 ease-out-expo",
                         openSection === section.id && "rotate-180 text-primary",
@@ -444,8 +446,11 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
       <div className="p-3 border-t border-sidebar-border shrink-0">
         <Sheet>
           <SheetTrigger asChild>
-            <button
+            <div
+              role="button"
+              tabIndex={0}
               aria-label="Assistente IA"
+              onKeyDown={onKeyDownAcionavel}
               className={cn(
                 "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.25)] rounded-xl transition-all duration-200 group w-full",
                 "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent",
@@ -461,7 +466,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               {!collapsed && (
                 <span className="font-semibold text-sm">Assistente IA</span>
               )}
-            </button>
+            </div>
           </SheetTrigger>
           <SheetContent side="right" className="w-[400px] sm:w-[540px] p-0">
             <SheetHeader className="p-4 border-b bg-gradient-to-r from-primary/5 to-transparent">
