@@ -60,12 +60,12 @@ interface AppSidebarProps {
   reabrirOnboarding?: () => void;
 }
 
-export const AppSidebar = memo(function AppSidebar({
-  reabrirOnboarding,
-}: AppSidebarProps = {}) {
+export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSidebarProps = {}) {
   // Etapa 015 do plano de UX: recarregar mantem a sidebar como o usuario deixou.
-  const [recolhidoPeloUsuario, setRecolhidoPeloUsuario] =
-    useLocalStorage<boolean>("sidebar-collapsed", false);
+  const [recolhidoPeloUsuario, setRecolhidoPeloUsuario] = useLocalStorage<boolean>(
+    "sidebar-collapsed",
+    false,
+  );
   /* Etapa 165: entre 769px e 1024px a barra fica em modo icone por padrao; a
      preferencia salva continua valendo no desktop. */
   const isTablet = useIsTablet();
@@ -126,6 +126,7 @@ export const AppSidebar = memo(function AppSidebar({
       {/* Dynamic Tactical Background */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(234,56,76,0.03),transparent_50%)] pointer-events-none opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-1000" />
       <div className="absolute inset-y-0 right-0 w-[1px] bg-gradient-to-b from-transparent via-primary/20 to-transparent" />
+
       {/* Logo */}
       <div className="flex items-center gap-4 p-8 border-b border-sidebar-border/30 bg-gradient-to-b from-sidebar via-sidebar to-transparent shrink-0">
         <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-primary/40 shadow-[0_8px_30px_rgba(var(--primary-rgb),0.5)] border border-white/20 animate-float">
@@ -142,6 +143,7 @@ export const AppSidebar = memo(function AppSidebar({
           </div>
         )}
       </div>
+
       {/* Etapa 140: o recolher/expandir fica no DOM junto do logo, onde ele
           aparece na tela — antes era o ultimo elemento e o Tab passava por todo
           o menu antes de chegar ao botao que estava no topo. */}
@@ -160,6 +162,7 @@ export const AppSidebar = memo(function AppSidebar({
           <ChevronLeft className="h-3 w-3" />
         )}
       </Button>
+
       {/* XP Progress Bar */}
       {!collapsed && (
         <div className="px-4 py-3 border-b border-sidebar-border/50 bg-sidebar-accent/30 shrink-0">
@@ -219,11 +222,12 @@ export const AppSidebar = memo(function AppSidebar({
           </div>
         </div>
       )}
+
       {/* Scroll indicator top */}
       <div className="absolute top-[145px] left-0 right-0 h-6 bg-gradient-to-b from-sidebar to-transparent z-10 pointer-events-none" />
+
       {/* Navigation */}
-      // o nav usa roving tabindex: setas/Home/End movem o foco entre os links
-      (etapa 139)
+      // o nav usa roving tabindex: setas/Home/End movem o foco entre os links (etapa 139)
       <nav
         id="sidebar-menu"
         aria-label="Módulos do sistema"
@@ -240,14 +244,7 @@ export const AppSidebar = memo(function AppSidebar({
             <CollapsibleTrigger asChild>
               <button
                 data-gatilho-secao={section.id}
-                // O aria-label e o nome inteiro do gatilho; o titulo continua
-                // sendo o comeco dele para o axe (`label-content-name-mismatch`)
-                // e o contador visivel entra como descricao.
-                aria-label={
-                  collapsed
-                    ? section.title
-                    : `${section.title} — ${itensVisiveis(section.items, isAdmin).length} itens`
-                }
+                aria-label={section.title}
                 aria-expanded={openSection === section.id || collapsed}
                 title={collapsed ? section.title : undefined}
                 className={cn(
@@ -361,7 +358,9 @@ export const AppSidebar = memo(function AppSidebar({
             >
               <Sparkles className="w-4 h-4 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" />
               {!collapsed && (
-                <span className="text-sm font-medium">Retomar tour</span>
+                <span className="text-sm font-medium">
+                  Retomar tour
+                </span>
               )}
             </button>
             {gamificationItems.map((item) => (
@@ -399,8 +398,10 @@ export const AppSidebar = memo(function AppSidebar({
           </div>
         </div>
       </nav>
+
       {/* Scroll indicator bottom */}
       <div className="absolute bottom-[180px] left-0 right-0 h-6 bg-gradient-to-t from-sidebar to-transparent z-10 pointer-events-none" />
+
       {/* Admin Section */}
       {isAdmin && (
         <div className="px-3 py-2 border-t border-sidebar-border/50 shrink-0">
@@ -440,6 +441,7 @@ export const AppSidebar = memo(function AppSidebar({
           ))}
         </div>
       )}
+
       {/* AI Assistant Button */}
       <div className="p-3 border-t border-sidebar-border shrink-0">
         <Sheet>
@@ -486,6 +488,7 @@ export const AppSidebar = memo(function AppSidebar({
           </SheetContent>
         </Sheet>
       </div>
+
       {/* Settings */}
       <div className="p-3 border-t border-sidebar-border">
         <NavLink
@@ -512,6 +515,7 @@ export const AppSidebar = memo(function AppSidebar({
           )}
         </NavLink>
       </div>
+
     </div>
   );
 });

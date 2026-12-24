@@ -24,53 +24,36 @@ const progressVariants = cva("relative w-full overflow-hidden rounded-full", {
   },
 });
 
-const indicatorVariants = cva(
-  "h-full transition-all duration-500 ease-out rounded-full relative overflow-hidden",
-  {
-    variants: {
-      color: {
-        default: "bg-primary",
-        success: "bg-success",
-        warning: "bg-warning",
-        danger: "bg-destructive",
-        info: "bg-info",
-        gradient: "bg-gradient-to-r from-primary to-primary-glow",
-        "gradient-success": "bg-gradient-to-r from-success to-emerald-400",
-        "gradient-xp": "bg-gradient-to-r from-xp to-primary",
-        "gradient-gold": "bg-gradient-to-r from-rank-gold to-yellow-400",
-      },
-      animation: {
-        none: "",
-        shimmer:
-          "after:absolute after:inset-0 after:bg-gradient-to-r after:from-transparent after:via-white/30 after:to-transparent after:animate-shimmer",
-        pulse: "animate-pulse",
-        glow: "shadow-[0_0_10px_currentColor]",
-      },
+const indicatorVariants = cva("h-full transition-all duration-500 ease-out rounded-full relative overflow-hidden", {
+  variants: {
+    color: {
+      default: "bg-primary",
+      success: "bg-success",
+      warning: "bg-warning",
+      danger: "bg-destructive",
+      info: "bg-info",
+      gradient: "bg-gradient-to-r from-primary to-primary-glow",
+      "gradient-success": "bg-gradient-to-r from-success to-emerald-400",
+      "gradient-xp": "bg-gradient-to-r from-xp to-primary",
+      "gradient-gold": "bg-gradient-to-r from-rank-gold to-yellow-400",
     },
-    defaultVariants: {
-      color: "default",
-      animation: "none",
+    animation: {
+      none: "",
+      shimmer: "after:absolute after:inset-0 after:bg-gradient-to-r after:from-transparent after:via-white/30 after:to-transparent after:animate-shimmer",
+      pulse: "animate-pulse",
+      glow: "shadow-[0_0_10px_currentColor]",
     },
   },
-);
+  defaultVariants: {
+    color: "default",
+    animation: "none",
+  },
+});
 
 interface ProgressProps
-  extends
-    Omit<
-      React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
-      "color"
-    >,
+  extends Omit<React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>, "color">,
     VariantProps<typeof progressVariants> {
-  color?:
-    | "default"
-    | "success"
-    | "warning"
-    | "danger"
-    | "info"
-    | "gradient"
-    | "gradient-success"
-    | "gradient-xp"
-    | "gradient-gold";
+  color?: "default" | "success" | "warning" | "danger" | "info" | "gradient" | "gradient-success" | "gradient-xp" | "gradient-gold";
   animation?: "none" | "shimmer" | "pulse" | "glow";
   showValue?: boolean;
   label?: string;
@@ -91,33 +74,12 @@ function nomeDaBarra(
   return valueLabel ? `${label}: ${valueLabel}` : label;
 }
 
-const Progress = React.forwardRef<
-  React.ElementRef<typeof ProgressPrimitive.Root>,
-  ProgressProps
->(
-  (
-    {
-      className,
-      value,
-      variant,
-      size,
-      color = "default",
-      animation = "none",
-      showValue,
-      label,
-      valueLabel,
-      "aria-label": ariaLabel,
-      "aria-labelledby": ariaLabelledBy,
-      ...props
-    },
-    ref,
-  ) => (
+const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root>, ProgressProps>(
+  ({ className, value, variant, size, color = "default", animation = "none", showValue, label, valueLabel, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => (
     <div className="w-full">
       {(label || showValue) && (
         <div className="flex justify-between items-center mb-2">
-          {label && (
-            <span className="text-sm font-medium text-foreground">{label}</span>
-          )}
+          {label && <span className="text-sm font-medium text-foreground">{label}</span>}
           {showValue && (
             <span className="text-sm font-semibold text-muted-foreground">
               {valueLabel || `${Math.round(value || 0)}%`}
@@ -127,10 +89,9 @@ const Progress = React.forwardRef<
       )}
       <ProgressPrimitive.Root
         ref={ref}
+        className={cn(progressVariants({ variant, size }), className)}
         aria-label={nomeDaBarra(ariaLabel, label, valueLabel)}
         aria-labelledby={ariaLabelledBy}
-        // `value` do Radix sozinho aceita numero puro; sem teto o axe acusa
-        // `aria-valid-attr-value` quando alguem passa 140%.
         value={Math.min(100, Math.max(0, value || 0))}
         {...props}
       >
@@ -140,7 +101,7 @@ const Progress = React.forwardRef<
         />
       </ProgressPrimitive.Root>
     </div>
-  ),
+  )
 );
 Progress.displayName = ProgressPrimitive.Root.displayName;
 
@@ -181,12 +142,7 @@ function CircularProgress({
   };
 
   return (
-    <div
-      className={cn(
-        "relative inline-flex items-center justify-center",
-        className,
-      )}
-    >
+    <div className={cn("relative inline-flex items-center justify-center", className)}>
       <svg width={size} height={size} className="transform -rotate-90">
         <circle
           cx={size / 2}
@@ -206,20 +162,13 @@ function CircularProgress({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className={cn(
-            "transition-all duration-500 ease-out",
-            colors[progressColor],
-          )}
+          className={cn("transition-all duration-500 ease-out", colors[progressColor])}
         />
       </svg>
       {showValue && (
         <div className="absolute flex flex-col items-center">
           <span className="text-lg font-bold">{Math.round(value)}%</span>
-          {label && (
-            <span className="text-xs text-muted-foreground uppercase">
-              {label}
-            </span>
-          )}
+          {label && <span className="text-xs text-muted-foreground uppercase">{label}</span>}
         </div>
       )}
     </div>
