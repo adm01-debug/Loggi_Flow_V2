@@ -1,3 +1,10 @@
+/**
+ * Atalhos de `EmptyState` por variante.
+ *
+ * Hoje cada tela escreve o proprio `title`/`description`, entao nenhum preset esta
+ * em uso. Mantido para reuso: ao criar uma tela vazia que caia exatamente nestes
+ * textos, use o preset em vez de repetir o JSX. Nao remova sem antes procurar usos.
+ */
 import { EmptyState } from "./EmptyState";
 
 type EmptyStateProps = Parameters<typeof EmptyState>[0];
