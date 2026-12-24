@@ -39,7 +39,7 @@ export function ConciliacaoList({ conciliacoes, isLoading, selectedId, onSelect,
         <ScrollArea className="h-[400px]">
           <div className="space-y-2 pr-4">
             {conciliacoes.map((c) => (
-              {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- ACIONAVEL traz role=button e tabIndex=0 (etapa 154) */
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- ACIONAVEL traz role=button e tabIndex=0 (etapa 154) */
               <div
                 key={c.id}
                 onClick={() => onSelect(c)}

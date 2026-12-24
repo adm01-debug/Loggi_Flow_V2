@@ -1321,7 +1321,7 @@ export default function Ocorrencias() {
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {sel.fotos_urls.map((url, i) => (
-                          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- ACIONAVEL traz role=button e tabIndex=0 (etapa 154) */
+                          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- ACIONAVEL traz role=button e tabIndex=0 (etapa 154) */
                           <img
                             key={i}
                             src={url}

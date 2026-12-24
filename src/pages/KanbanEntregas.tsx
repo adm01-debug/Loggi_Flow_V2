@@ -100,7 +100,7 @@ function EntregaCard({ entrega }: { entrega: KanbanEntrega }) {
     useDraggable({ id: entrega.id });
 
   return (
-    {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- ACIONAVEL traz role=button e tabIndex=0 (etapa 154) */
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- ACIONAVEL traz role=button e tabIndex=0 (etapa 154) */
     <div
       ref={setNodeRef}
       className={cn(
