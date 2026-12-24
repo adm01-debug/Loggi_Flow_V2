@@ -20,12 +20,8 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from "@/components/common/ResponsiveTable";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+
+
 import {
   Select,
   SelectContent,
@@ -35,9 +31,8 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/common/EmptyState";
-import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { TableSkeleton } from "@/components/ui/skeletons";
-import { MEDetailDialog } from "./MEDetailDialog";
+import { MEEtiquetasDialogs } from "./MEEtiquetasDialogs";
 import { MEErrorState } from "./MEErrorState";
 import { DataExporter } from "@/components/common/DataExporter";
 import { usePagination } from "@/hooks/common/usePagination";
@@ -495,46 +490,18 @@ export function MEEtiquetasPanel() {
         </CardContent>
       </Card>
 
-      <ConfirmDialog
-        open={showCancelConfirm}
-        onOpenChange={setShowCancelConfirm}
-        title="Cancelar etiquetas"
-        description={`Tem certeza que deseja cancelar ${selectedIds.length} etiqueta(s)? Esta ação não pode ser desfeita.`}
-        confirmText="Cancelar Etiquetas"
-        type="danger"
-        onConfirm={handleCancel}
+      <MEEtiquetasDialogs
+        previewUrl={previewUrl}
+        aoFecharPreview={() => setPreviewUrl(null)}
+        cancelarAberto={showCancelConfirm}
+        aoMudarCancelar={setShowCancelConfirm}
+        quantidadeSelecionada={selectedIds.length}
+        aoConfirmarCancelamento={handleCancel}
+        detalhe={labelDetail}
+        aoFecharDetalhe={() => setLabelDetail(null)}
+        verificacao={cancellableInfo}
+        aoFecharVerificacao={() => setCancellableInfo(null)}
       />
-
-      {previewUrl && (
-        <Dialog open={!!previewUrl} onOpenChange={() => setPreviewUrl(null)}>
-          <DialogContent className="max-w-4xl max-h-[80vh]">
-            <DialogHeader>
-              <DialogTitle>Pré-visualização da Etiqueta</DialogTitle>
-            </DialogHeader>
-            <iframe
-              src={previewUrl}
-              className="w-full h-[60vh] border rounded"
-              title="Pré-visualização"
-            />
-          </DialogContent>
-        </Dialog>
-      )}
-
-      <MEDetailDialog
-        open={!!labelDetail}
-        onOpenChange={() => setLabelDetail(null)}
-        title="Detalhes da Etiqueta"
-        data={labelDetail}
-      />
-
-      {cancellableInfo && (
-        <MEDetailDialog
-          open={!!cancellableInfo}
-          onOpenChange={() => setCancellableInfo(null)}
-          title="Verificação de Cancelamento"
-          data={cancellableInfo}
-        />
-      )}
     </div>
   );
 }
