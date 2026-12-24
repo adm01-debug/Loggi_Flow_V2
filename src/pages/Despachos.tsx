@@ -540,16 +540,7 @@ export default function Despachos() {
                         exit={{ opacity: 0, scale: 0.9 }}
                         whileHover={{ y: -5 }}
                         className="group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card/40 to-card/20 border border-white/5 backdrop-blur-xl shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all cursor-pointer p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Abrir detalhes do despacho ${item.id}`}
                         onClick={() => handleOpenDetails(item)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            handleOpenDetails(item);
-                          }
-                        }}
                       >
                         <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
                           <div className="p-2 rounded-full bg-primary/10 text-primary">
@@ -587,7 +578,26 @@ export default function Despachos() {
                           )}
                         </div>
 
-                        <h3 className="font-black text-lg tracking-tighter uppercase italic text-white group-hover:text-primary transition-colors truncate mb-1">
+                        {/* O gatilho acessivel e o titulo, nao o card inteiro:
+                            o card contem o botao "PROSSEGUIR", e `role=button`
+                            no card o axe reprovava como `nested-interactive`. */}
+                        <h3
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Abrir detalhes do despacho ${item.cliente}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenDetails(item);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleOpenDetails(item);
+                            }
+                          }}
+                          className="font-black text-lg tracking-tighter uppercase italic text-white group-hover:text-primary transition-colors truncate mb-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                        >
                           {item.cliente}
                         </h3>
 
