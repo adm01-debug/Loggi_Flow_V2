@@ -123,6 +123,7 @@ export function NotificationCenter() {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Notificações"
                 className={cn(
                   "relative h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-all duration-300",
                   isOpen ? "bg-accent" : "hover:bg-accent/50",
@@ -197,6 +198,7 @@ export function NotificationCenter() {
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Fechar notificações"
               className="h-8 w-8 rounded-lg hover:bg-accent"
               onClick={() => setIsOpen(false)}
             >
