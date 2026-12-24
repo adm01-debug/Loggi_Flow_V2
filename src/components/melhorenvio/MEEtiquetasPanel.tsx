@@ -14,10 +14,7 @@ import {
   FileText,
   CheckCircle,
 } from "lucide-react";
-import {
-  ResponsiveTable,
-} from "@/components/common/ResponsiveTable";
-
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 
 import {
   Select,

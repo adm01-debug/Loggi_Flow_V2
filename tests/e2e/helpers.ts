@@ -18,12 +18,17 @@ function apiDoProjeto(): string {
  * Chave `service_role` do projeto, necessária para emitir o link de acesso.
  *
  * A Management API não abre a rota de `generate_link`, por isso a CI fala com o
- * GoTrue do projeto pelo próprio endereço público. A chave é lida a cada
- * execução — rotacionar a chave no Supabase não exige mexer no repositório.
+ * GoTrue do projeto pelo próprio endereço público. A chave é lida uma vez por
+ * processo — rotacionar a chave no Supabase não exige mexer no repositório —
+ * e guardada: sem o cache, cada um dos 21 testes gastava uma ida à Management
+ * API antes de conseguir emitir o link (custava a maior parte do job E2E).
  */
+let chaveEmCache: string | undefined;
+
 async function chaveDeServico(): Promise<string> {
   const pronta = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (pronta) return pronta;
+  if (chaveEmCache) return chaveEmCache;
 
   const token = process.env.SUPABASE_ACCESS_TOKEN;
   const projeto = process.env.SUPABASE_PROJECT_REF?.trim();
@@ -45,6 +50,7 @@ async function chaveDeServico(): Promise<string> {
   const servico = chaves.find((c) => c.name === "service_role")?.api_key;
   if (!servico)
     throw new Error(`o projeto ${projeto} não expôs a chave service_role`);
+  chaveEmCache = servico;
   return servico;
 }
 

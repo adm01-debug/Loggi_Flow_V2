@@ -9,20 +9,19 @@ import { formatCurrency } from "@/lib/formatters";
 export function statusColor(
   status: string,
 ): "default" | "secondary" | "outline" | "destructive" {
-    switch (status) {
-      case "released":
-        return "default";
-      case "posted":
-        return "secondary";
-      case "delivered":
-        return "outline";
-      case "canceled":
-        return "destructive";
-      default:
-        return "secondary";
-    }
-  };
-
+  switch (status) {
+    case "released":
+      return "default";
+    case "posted":
+      return "secondary";
+    case "delivered":
+      return "outline";
+    case "canceled":
+      return "destructive";
+    default:
+      return "secondary";
+  }
+}
 
 interface Props {
   selecionado: (id: string) => boolean;
@@ -42,7 +41,7 @@ export const colunasDasEtiquetas = ({
   verDetalhePendente,
   imprimirPendente,
 }: Props): ResponsiveColumn<MEOrder>[] =>
-    [
+  [
     {
       key: "selecao",
       header: "Selecionar",
@@ -85,9 +84,7 @@ export const colunasDasEtiquetas = ({
       header: "Status",
       priority: 1,
       render: (o) => (
-        <Badge variant={statusColor(o.status || "")}>
-          {o.status || "-"}
-        </Badge>
+        <Badge variant={statusColor(o.status || "")}>{o.status || "-"}</Badge>
       ),
     },
     {
@@ -96,8 +93,7 @@ export const colunasDasEtiquetas = ({
       priority: 2,
       mobileLabel: "Valor",
       className: "font-semibold",
-      render: (o) =>
-        o.price ? formatCurrency(parseFloat(o.price)) : "-",
+      render: (o) => (o.price ? formatCurrency(parseFloat(o.price)) : "-"),
     },
     {
       key: "rastreio",

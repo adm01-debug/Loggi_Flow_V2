@@ -9,10 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  ResponsiveTable,
-} from "@/components/common/ResponsiveTable";
-
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 
 import {
   AlertDialog,
