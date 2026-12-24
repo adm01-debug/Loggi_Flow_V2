@@ -49,6 +49,18 @@ export function OnboardingProgress({
           className,
         )}
         onClick={openWizard}
+        // Era um div clicavel (o axe reprovava como controle sem papel). O role
+        // e o teclado ficam no proprio no; antes ele estava dentro de um
+        // elemento interativo, o que o axe reprovava como `nested-interactive`.
+        role="button"
+        tabIndex={0}
+        aria-label={`Abrir o setup do workspace (${Math.round(progressPercentage)}% concluído)`}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openWizard();
+          }
+        }}
       >
         <div className="relative">
           <div className="absolute inset-0 bg-primary/20 blur-md rounded-full animate-pulse" />
@@ -69,6 +81,7 @@ export function OnboardingProgress({
           <Progress
             value={progressPercentage}
             className="h-1.5 rounded-full bg-primary/10"
+            aria-label="Progresso do setup do workspace"
           />
         </div>
 

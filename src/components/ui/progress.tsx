@@ -60,8 +60,24 @@ interface ProgressProps
   valueLabel?: string;
 }
 
+// O Radix publica `role="progressbar"` e o axe exige nome acessivel nele
+// (`aria-progressbar-name`, serious). Quem ja descreve a barra com
+// `label`/`valueLabel` ganha o nome daqui; sem nada disso o nome vem do
+// chamador. O fallback nunca deixa a barra anonima.
+type NomeDaBarra = {
+  ariaLabel?: string;
+  label?: string;
+  valueLabel?: string;
+};
+
+function nomeDaBarra({ ariaLabel, label, valueLabel }: NomeDaBarra): string {
+  if (ariaLabel) return ariaLabel;
+  if (!label) return "Progresso";
+  return valueLabel ? `${label}: ${valueLabel}` : label;
+}
+
 const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root>, ProgressProps>(
-  ({ className, value, variant, size, color = "default", animation = "none", showValue, label, valueLabel, ...props }, ref) => (
+  ({ className, value, variant, size, color = "default", animation = "none", showValue, label, valueLabel, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => (
     <div className="w-full">
       {(label || showValue) && (
         <div className="flex justify-between items-center mb-2">
@@ -76,6 +92,9 @@ const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root
       <ProgressPrimitive.Root
         ref={ref}
         className={cn(progressVariants({ variant, size }), className)}
+        aria-label={nomeDaBarra({ ariaLabel, label, valueLabel })}
+        aria-labelledby={ariaLabelledBy}
+        value={Math.min(100, Math.max(0, value || 0))}
         {...props}
       >
         <ProgressPrimitive.Indicator
