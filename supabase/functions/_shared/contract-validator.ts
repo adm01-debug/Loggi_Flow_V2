@@ -13,7 +13,7 @@ export async function validateContract(
 ): Promise<{ isValid: boolean; errors?: string[] }> {
   const startTime = Date.now();
   let isValid = true;
-  let errors: string[] = [];
+  const errors: string[] = [];
 
   try {
     validator(payload);
