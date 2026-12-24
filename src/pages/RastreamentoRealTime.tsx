@@ -721,7 +721,8 @@ export default function RastreamentoRealTime() {
                 <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   Código de Tracking Ext
                 </p>
-                // eslint-disable-next-line jsx-a11y/no-static-element-interactions porque ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+                // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+                // eslint-disable-next-line jsx-a11y/no-static-element-interactions
                 <div
                   className="flex items-center gap-3 group cursor-pointer"
                   onClick={copiarCodigo}

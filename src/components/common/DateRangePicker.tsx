@@ -232,7 +232,8 @@ export function DateRangePicker({
             {/* Calendar */}
             <div>
               <Calendar
-                // eslint-disable-next-line jsx-a11y/no-autofocus porque o calendario abre no dialogo so para escolher data; foco inicial e a intencao
+                // o calendario abre no dialogo so para escolher data; foco inicial e a intencao
+                // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
                 mode="range"
                 defaultMonth={value?.from}

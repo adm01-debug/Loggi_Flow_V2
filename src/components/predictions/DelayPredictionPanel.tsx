@@ -215,7 +215,8 @@ function PredictionCard({
     <div
       className={`border rounded-lg p-3 transition-all ${({ critico: 'border-destructive/30 bg-destructive/5', alto: 'border-warning/30 bg-warning/5' } as Record<string,string>)[prediction.risco] ?? 'border-border'}`}
     >
-      // eslint-disable-next-line jsx-a11y/no-static-element-interactions porque ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+      // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions
       <div
         className="flex items-center justify-between cursor-pointer"
         onClick={onToggle}

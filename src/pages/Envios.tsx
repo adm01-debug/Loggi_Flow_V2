@@ -983,7 +983,8 @@ export default function Envios() {
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-3 mb-1.5">
-                          // eslint-disable-next-line jsx-a11y/no-static-element-interactions porque ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+                          // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+                          // eslint-disable-next-line jsx-a11y/no-static-element-interactions
                           <span
                             className="font-black text-xl tracking-tighter uppercase italic cursor-pointer hover:text-primary transition-colors flex items-center gap-2 group/code"
                             onClick={() => {
@@ -1051,7 +1052,8 @@ export default function Envios() {
                         </div>
                       )}
                       {e.nf_remessa && (
-                        // eslint-disable-next-line jsx-a11y/no-static-element-interactions porque ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+                        // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+                        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
                         <div
                           className="flex items-center gap-3 text-sm font-bold text-primary cursor-pointer hover:opacity-80 transition-opacity"
                           onClick={() => {

@@ -577,7 +577,8 @@ export default function MapaRotas() {
             <CardContent className="p-0 flex-1 overflow-y-auto">
               <div className="divide-y divide-white/5">
                 {filteredLogs.map((log) => (
-                  // eslint-disable-next-line jsx-a11y/no-static-element-interactions porque ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+                  // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+                  // eslint-disable-next-line jsx-a11y/no-static-element-interactions
                   <div
                     key={log.id}
                     className={cn(

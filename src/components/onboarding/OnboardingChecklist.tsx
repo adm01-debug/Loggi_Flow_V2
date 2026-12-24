@@ -70,7 +70,8 @@ export function OnboardingChecklist() {
     >
       <div className="bg-card border border-border rounded-xl shadow-xl overflow-hidden">
         {/* Header */}
-        // eslint-disable-next-line jsx-a11y/no-static-element-interactions porque ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+        // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
         <div 
           className="p-4 bg-gradient-to-r from-primary/10 to-transparent cursor-pointer"
           onClick={() => setIsExpanded(!isExpanded)}
