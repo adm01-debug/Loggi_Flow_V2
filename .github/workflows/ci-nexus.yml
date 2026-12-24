@@ -115,7 +115,7 @@ jobs:
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
-          deno-version: v1.x
+          deno-version: 2.9.9
 
       # `--no-check` saiu em 2026-12-02: a checagem de tipos das edge functions
       # nao era feita em lugar nenhum (o `npm run typecheck` so ve `src/`), e
@@ -124,7 +124,10 @@ jobs:
       # undefined (_shared/weather.ts) e `config` inexistente no dotenv do
       # std 0.208 (rodonaves-api/index_test.ts, que por isso nunca carregava o
       # .env de verdade). Os tres foram corrigidos; medido com deno 1.46.3, a
-      # mesma major do `deno-version: v1.x`: 107 passed | 0 failed, 0 erro de tipo.
+      # mesma major do `deno-version` do job na epoca.
+      # Etapa 111: o runner subiu para Deno 2.9.9 fixo. Medido no Deno 2.9.9 em
+      # 2026-12-24: `deno check supabase/functions/` = 0 erro e `deno test` =
+      # 1257 passed | 0 failed | 47 ignored (smoke tests sem credencial).
       # `deno test` tipa apenas o que os testes importam: a entrada `serve(handler)`
       # de cada function fica de fora. O P0 de 12/12 (latencyMs inexistente em
       # carrier-gateway) subiu por esse buraco, porque `supabase functions deploy`
