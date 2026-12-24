@@ -378,8 +378,7 @@ export function useMultiTableRealtime<T = Record<string, unknown>>(
       releaseChannelTopic(multiTopicId);
     };
     // tablesKey is the stable serialized form of the tables array
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tablesKey, enabled, queryClient]);
+    }, [tablesKey, enabled, queryClient]);
 }
 
 export default useRealtime;

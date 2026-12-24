@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -95,7 +95,9 @@ export function useNotificationPreferences() {
     staleTime: QUERY_STALE_TIME.USER,
   });
 
-  const preferences: NotificationPreferences = dbPreferences
+  // Objeto memoizado: sem isso a identidade mudava a cada render e
+  // derrubava o `useCallback` de `shouldNotify`/`update`.
+  const preferences: NotificationPreferences = useMemo(() => dbPreferences
     ? {
         notifications_email: dbPreferences.notifications_email,
         notifications_push: dbPreferences.notifications_push,
@@ -107,7 +109,7 @@ export function useNotificationPreferences() {
         notifications_custos: dbPreferences.notifications_custos,
         notifications_achievements: dbPreferences.notifications_achievements,
       }
-    : defaultPreferences;
+    : defaultPreferences, [dbPreferences]);
 
   const isLoaded = !isLoading && !!dbPreferences;
 

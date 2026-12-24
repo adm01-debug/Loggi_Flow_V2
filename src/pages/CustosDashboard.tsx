@@ -152,7 +152,8 @@ export default function CustosDashboard() {
   }));
   const [dateRange, setDateRange] = usePeriodoNaUrl(defaultRange);
   const startDate = dateRange?.from || subDays(new Date(), 90);
-  const endDate = dateRange?.to || new Date();
+  // `new Date()` recriado a cada render invalidava as consultas memoizadas.
+  const endDate = useMemo(() => dateRange?.to || new Date(), [dateRange?.to]);
   const {
     costsByCarrier,
     costsByRoute,

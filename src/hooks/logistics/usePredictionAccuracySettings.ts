@@ -137,6 +137,5 @@ export function useDebouncedEffect(
   useEffect(() => {
     const t = setTimeout(effect, delay);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+    }, deps);
 }

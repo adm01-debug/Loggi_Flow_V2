@@ -166,8 +166,7 @@ export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
         toast.error("Não foi possível registrar os alertas de SLA");
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [criticos]);
+    }, [criticos]);
 
   return {
     alerts,

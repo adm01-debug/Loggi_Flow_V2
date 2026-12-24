@@ -477,8 +477,7 @@ export const useLalamoveTracking = (
         setError(errorMessage);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderId, orderDetails, coletaId, rastreioAtivo]);
+    }, [orderId, orderDetails, coletaId, rastreioAtivo]);
 
   // Start tracking
   const startTracking = useCallback(async () => {
