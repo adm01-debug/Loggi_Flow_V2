@@ -240,7 +240,14 @@ export const AppSidebar = memo(function AppSidebar({
             <CollapsibleTrigger asChild>
               <button
                 data-gatilho-secao={section.id}
-                aria-label={section.title}
+                // O aria-label e o nome inteiro do gatilho; o titulo continua
+                // sendo o comeco dele para o axe (`label-content-name-mismatch`)
+                // e o contador visivel entra como descricao.
+                aria-label={
+                  collapsed
+                    ? section.title
+                    : `${section.title} — ${itensVisiveis(section.items, isAdmin).length} itens`
+                }
                 aria-expanded={openSection === section.id || collapsed}
                 title={collapsed ? section.title : undefined}
                 className={cn(
