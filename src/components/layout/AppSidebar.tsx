@@ -85,13 +85,13 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
   };
 
   // Exclusive accordion — only one section open at a time
-  // Assistente IA: a Sheet e controlada para o gatilho nao ser um <button>
-  // dentro de outro <button> (nested-interactive reprovado pelo axe, etapa 160).
-  const [assistenteAberto, setAssistenteAberto] = useState(false);
-
   const [openSection, setOpenSection] = useState<string | null>(() =>
     secaoDaRota(location.pathname),
   );
+
+  // Assistente IA: a Sheet e controlada para o gatilho nao ser um <button>
+  // dentro de outro <button> (nested-interactive reprovado pelo axe, etapa 160).
+  const [assistenteAberto, setAssistenteAberto] = useState(false);
 
   /* Etapa 017: chegar na tela por link direto, busca ou Voltar abre a secao
      dela — antes isso so valia no primeiro render, e a secao dona da rota
@@ -266,10 +266,14 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                     <span className="flex-1 text-left text-xs font-black uppercase tracking-[0.15em]">
                       {section.title}
                     </span>
-                    <span aria-hidden="true" className="text-xs font-bold text-muted-foreground/40 tabular-nums mr-1">
+                    <span
+                      aria-hidden="true"
+                      className="text-xs font-bold text-muted-foreground/40 tabular-nums mr-1"
+                    >
                       {itensVisiveis(section.items, isAdmin).length}
                     </span>
                     <ChevronDown
+                      aria-hidden="true"
                       className={cn(
                         "w-4 h-4 transition-transform duration-500 ease-out-expo",
                         openSection === section.id && "rotate-180 text-primary",
@@ -356,9 +360,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
             >
               <Sparkles className="w-4 h-4 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" />
               {!collapsed && (
-                <span className="text-sm font-medium">
-                  Retomar tour
-                </span>
+                <span className="text-sm font-medium">Retomar tour</span>
               )}
             </button>
             {gamificationItems.map((item) => (
@@ -515,7 +517,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           )}
         </NavLink>
       </div>
-
     </div>
   );
 });

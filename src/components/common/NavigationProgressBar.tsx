@@ -25,7 +25,6 @@ function trocarRolesInvalidos(raiz: ParentNode = document): void {
   raiz.querySelector('[role="spinner"]')?.setAttribute("role", "presentation");
 }
 
-
 /**
  * Etapa 120 do plano de UX: havia duas barras globais, cada uma com progresso
  * inventado por temporizador (150 ms aqui, 500 ms na GlobalLoadingBar). Ficou
