@@ -254,6 +254,10 @@ export function useOnboarding() {
     if (user?.id && !isLoading && progress === null) {
       initializeMutation.mutate();
     }
+    // `initializeMutation` e instancia estavel do `useMutation`, mas a
+    // identidade do objeto muda quando o estado da mutacao muda; listar
+    // reiniciaria o efeito em loop (teste cobre: cria o progresso uma vez).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, isLoading, progress]);
 
   // Sem o useMemo o `|| []` cria array novo a cada render e invalida
