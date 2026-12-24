@@ -5,7 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Webhook, Plus, Trash2, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import {
+  Webhook,
+  Plus,
+  Trash2,
+  CheckCircle,
+  XCircle,
+  Loader2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
@@ -115,8 +122,11 @@ export function MEWebhookPanel() {
         <Card>
           <CardContent className="p-4 space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="m-e-webhook-panel-url-do-webhook">URL do Webhook</Label>
-              <Input id="m-e-webhook-panel-url-do-webhook"
+              <Label htmlFor="m-e-webhook-panel-url-do-webhook">
+                URL do Webhook
+              </Label>
+              <Input
+                id="m-e-webhook-panel-url-do-webhook"
                 value={newUrl}
                 onChange={(e) => setNewUrl(e.target.value)}
                 placeholder="https://seu-servidor.com/webhook"
@@ -124,8 +134,17 @@ export function MEWebhookPanel() {
               />
             </div>
             <div className="space-y-2">
-              <span id="m-e-webhook-panel-eventos" className="text-sm font-medium leading-none">Eventos</span>
-              <div className="flex flex-wrap gap-2" role="group" aria-labelledby="m-e-webhook-panel-eventos">
+              <span
+                id="m-e-webhook-panel-eventos"
+                className="text-sm font-medium leading-none"
+              >
+                Eventos
+              </span>
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-labelledby="m-e-webhook-panel-eventos"
+              >
                 {AVAILABLE_EVENTS.map((event) => (
                   <Badge
                     key={event.value}

@@ -22,7 +22,8 @@ interface AnomalyListProps {
   onAction: (id: string) => void;
 }
 
-const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(" ");
+const cn = (...classes: Array<string | false | null | undefined>) =>
+  classes.filter(Boolean).join(" ");
 
 export function AnomalyList({
   anomalies,
@@ -126,7 +127,9 @@ export function AnomalyList({
                       <Line
                         type="monotone"
                         dataKey="bpm"
-                        stroke={anomaly.level === "crit" ? "#f43f5e" : "#06b6d4"}
+                        stroke={
+                          anomaly.level === "crit" ? "#f43f5e" : "#06b6d4"
+                        }
                         strokeWidth={2}
                         dot={false}
                         isAnimationActive={true}

@@ -59,8 +59,11 @@ export function ScheduledReportForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="scheduled-report-form-nome-do-relatorio">Nome do Relatório</Label>
-        <Input id="scheduled-report-form-nome-do-relatorio"
+        <Label htmlFor="scheduled-report-form-nome-do-relatorio">
+          Nome do Relatório
+        </Label>
+        <Input
+          id="scheduled-report-form-nome-do-relatorio"
           value={formData.name}
           onChange={(e) =>
             setFormData((prev) => ({ ...prev, name: e.target.value }))
@@ -72,7 +75,9 @@ export function ScheduledReportForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="scheduled-report-form-tipo-de-relatorio">Tipo de Relatório</Label>
+          <Label htmlFor="scheduled-report-form-tipo-de-relatorio">
+            Tipo de Relatório
+          </Label>
           <Select
             value={formData.report_type}
             onValueChange={(v) =>
@@ -119,7 +124,9 @@ export function ScheduledReportForm({
 
       {formData.frequency === "weekly" && (
         <div className="space-y-2">
-          <Label htmlFor="scheduled-report-form-dia-da-semana">Dia da Semana</Label>
+          <Label htmlFor="scheduled-report-form-dia-da-semana">
+            Dia da Semana
+          </Label>
           <Select
             value={String(formData.day_of_week)}
             onValueChange={(v) =>
@@ -146,7 +153,8 @@ export function ScheduledReportForm({
       {formData.frequency === "monthly" && (
         <div className="space-y-2">
           <Label htmlFor="scheduled-report-form-dia-do-mes">Dia do Mês</Label>
-          <Input id="scheduled-report-form-dia-do-mes"
+          <Input
+            id="scheduled-report-form-dia-do-mes"
             type="number"
             min={1}
             max={28}
@@ -163,7 +171,8 @@ export function ScheduledReportForm({
 
       <div className="space-y-2">
         <Label htmlFor="scheduled-report-form-horario">Horário</Label>
-        <Input id="scheduled-report-form-horario"
+        <Input
+          id="scheduled-report-form-horario"
           type="time"
           value={formData.time_of_day}
           onChange={(e) =>
@@ -176,9 +185,19 @@ export function ScheduledReportForm({
       </div>
 
       <div className="space-y-2">
-        <span id="scheduled-report-form-destinatarios" className="text-sm font-medium leading-none">Destinatários</span>
+        <span
+          id="scheduled-report-form-destinatarios"
+          className="text-sm font-medium leading-none"
+        >
+          Destinatários
+        </span>
         {formData.recipients.map((email, i) => (
-          <div key={i} className="flex gap-2" role="group" aria-labelledby="scheduled-report-form-destinatarios">
+          <div
+            key={i}
+            className="flex gap-2"
+            role="group"
+            aria-labelledby="scheduled-report-form-destinatarios"
+          >
             <Input
               type="email"
               aria-label={`Destinatário ${i + 1}`}
@@ -222,17 +241,10 @@ export function ScheduledReportForm({
       </div>
 
       <div className="flex justify-end gap-2 pt-4">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-        >
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button
-          type="submit"
-          disabled={salvando}
-        >
+        <Button type="submit" disabled={salvando}>
           {isEdit ? "Salvar Alterações" : "Criar Agendamento"}
         </Button>
       </div>

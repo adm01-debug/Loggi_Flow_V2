@@ -59,7 +59,8 @@ function StepCard({
         "relative p-5 rounded-2xl border-2 transition-all duration-500 cursor-pointer group overflow-hidden",
         (() => {
           if (isCompleted) return "border-success/20 bg-success/5 opacity-70";
-          if (isCurrent) return "border-primary bg-primary/5 shadow-2xl shadow-primary/10";
+          if (isCurrent)
+            return "border-primary bg-primary/5 shadow-2xl shadow-primary/10";
           return "border-border/50 hover:border-primary/30 hover:bg-muted/50";
         })(),
       )}
@@ -71,7 +72,8 @@ function StepCard({
             "w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-500 shadow-inner",
             (() => {
               if (isCompleted) return "bg-success text-success-foreground";
-              if (isCurrent) return "bg-primary text-primary-foreground scale-110 rotate-3 shadow-lg shadow-primary/30";
+              if (isCurrent)
+                return "bg-primary text-primary-foreground scale-110 rotate-3 shadow-lg shadow-primary/30";
               return "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary";
             })(),
           )}
@@ -219,8 +221,8 @@ export function OnboardingWizard() {
                   </h2>
                   <p className="text-muted-foreground mt-4 text-xl font-medium max-w-md mx-auto leading-relaxed">
                     Bem-vindo à nova era da logística inteligente. Vamos
-                    configurar seu workspace? Entregas, analytics, gamificação
-                    e colaboração estão esperando por você.
+                    configurar seu workspace? Entregas, analytics, gamificação e
+                    colaboração estão esperando por você.
                   </p>
                 </div>
 

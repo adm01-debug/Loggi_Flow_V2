@@ -7,11 +7,17 @@ import { m, AnimatePresence } from "framer-motion";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
 
 export function BrowserNotificationPrompt() {
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(
-    () => (typeof window !== "undefined" && "Notification" in window ? window.Notification.permission : "unsupported"),
+  const [permission, setPermission] = useState<
+    NotificationPermission | "unsupported"
+  >(() =>
+    typeof window !== "undefined" && "Notification" in window
+      ? window.Notification.permission
+      : "unsupported",
   );
   const [dismissed, setDismissed] = useState(
-    () => typeof window !== "undefined" && !!localStorage.getItem("notification-prompt-dismissed"),
+    () =>
+      typeof window !== "undefined" &&
+      !!localStorage.getItem("notification-prompt-dismissed"),
   );
   const [showPrompt, setShowPrompt] = useState(false);
   const { requestPermission } = useNotifications();
@@ -33,7 +39,7 @@ export function BrowserNotificationPrompt() {
     if (granted) {
       setPermission("granted");
       setShowPrompt(false);
-      
+
       // Show a test notification
       new window.Notification("Notificações Ativadas! 🔔", {
         body: "Você receberá alertas importantes mesmo quando a aba não estiver em foco.",
@@ -51,7 +57,12 @@ export function BrowserNotificationPrompt() {
     localStorage.setItem("notification-prompt-dismissed", "true");
   };
 
-  if (permission === "unsupported" || permission === "granted" || dismissed || !showPrompt) {
+  if (
+    permission === "unsupported" ||
+    permission === "granted" ||
+    dismissed ||
+    !showPrompt
+  ) {
     return null;
   }
 
@@ -69,7 +80,7 @@ export function BrowserNotificationPrompt() {
               <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 shrink-0">
                 <Bell className="w-5 h-5 text-primary" />
               </div>
-              
+
               <div className="flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="font-semibold text-sm">Ativar Notificações</h4>
@@ -83,9 +94,10 @@ export function BrowserNotificationPrompt() {
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
-                
+
                 <p className="text-sm text-muted-foreground mt-1">
-                  Receba alertas de entregas, coletas e conquistas mesmo quando não estiver nesta aba.
+                  Receba alertas de entregas, coletas e conquistas mesmo quando
+                  não estiver nesta aba.
                 </p>
 
                 <div className="flex gap-2 mt-3">
@@ -108,8 +120,12 @@ export function BrowserNotificationPrompt() {
 
 // Status indicator component for header/settings
 export function NotificationPermissionStatus() {
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(
-    () => (typeof window !== "undefined" && "Notification" in window ? window.Notification.permission : "unsupported"),
+  const [permission, setPermission] = useState<
+    NotificationPermission | "unsupported"
+  >(() =>
+    typeof window !== "undefined" && "Notification" in window
+      ? window.Notification.permission
+      : "unsupported",
   );
   const { requestPermission } = useNotifications();
 
@@ -119,7 +135,7 @@ export function NotificationPermissionStatus() {
       alert("Para desativar notificações, use as configurações do navegador.");
       return;
     }
-    
+
     const granted = await requestPermission();
     if (granted) {
       setPermission("granted");

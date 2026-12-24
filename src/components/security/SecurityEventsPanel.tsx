@@ -1,6 +1,12 @@
 import { useSecurityEvents } from "@/hooks/security/useSecurityEvents";
 import { todayISO } from "@/lib/formatters";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,15 +18,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  Loader2, 
-  Shield, 
-  AlertTriangle, 
-  AlertCircle, 
+import {
+  Loader2,
+  Shield,
+  AlertTriangle,
+  AlertCircle,
   Info,
   RefreshCw,
   Search,
-  Download
+  Download,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -37,9 +43,10 @@ export function SecurityEventsPanel() {
     limit: 200,
   });
 
-  const filteredEvents = events.filter((event) =>
-    event.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    event.event_type.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredEvents = events.filter(
+    (event) =>
+      event.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      event.event_type.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const getSeverityIcon = (severity: string) => {
@@ -58,7 +65,11 @@ export function SecurityEventsPanel() {
       case "critical":
         return <Badge variant="destructive">Crítico</Badge>;
       case "warning":
-        return <Badge variant="outline" className="border-warning text-warning">Aviso</Badge>;
+        return (
+          <Badge variant="outline" className="border-warning text-warning">
+            Aviso
+          </Badge>
+        );
       default:
         return <Badge variant="secondary">Info</Badge>;
     }
@@ -83,7 +94,9 @@ export function SecurityEventsPanel() {
 
   const exportEvents = () => {
     const csvContent = [
-      ["Data/Hora", "Tipo", "Severidade", "Descrição", "IP", "User Agent"].join(","),
+      ["Data/Hora", "Tipo", "Severidade", "Descrição", "IP", "User Agent"].join(
+        ",",
+      ),
       ...filteredEvents.map((e) =>
         [
           format(new Date(e.created_at), "dd/MM/yyyy HH:mm:ss"),
@@ -92,7 +105,7 @@ export function SecurityEventsPanel() {
           `"${e.description.replace(/"/g, '""')}"`,
           e.ip_address || "",
           `"${(e.user_agent || "").replace(/"/g, '""')}"`,
-        ].join(",")
+        ].join(","),
       ),
     ].join("\n");
 
@@ -139,11 +152,15 @@ export function SecurityEventsPanel() {
               <p className="text-sm text-muted-foreground">Últimas 24h</p>
             </div>
             <div className="p-4 rounded-lg bg-destructive/10">
-              <p className="text-2xl font-bold text-destructive">{stats.criticalLast7d}</p>
+              <p className="text-2xl font-bold text-destructive">
+                {stats.criticalLast7d}
+              </p>
               <p className="text-sm text-muted-foreground">Críticos (7d)</p>
             </div>
             <div className="p-4 rounded-lg bg-warning/10">
-              <p className="text-2xl font-bold text-warning">{stats.warningsLast7d}</p>
+              <p className="text-2xl font-bold text-warning">
+                {stats.warningsLast7d}
+              </p>
               <p className="text-sm text-muted-foreground">Avisos (7d)</p>
             </div>
           </div>
@@ -207,7 +224,9 @@ export function SecurityEventsPanel() {
                     key={event.id}
                     className="flex items-start gap-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors"
                   >
-                    <div className="mt-0.5">{getSeverityIcon(event.severity)}</div>
+                    <div className="mt-0.5">
+                      {getSeverityIcon(event.severity)}
+                    </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-medium text-sm">
@@ -220,9 +239,13 @@ export function SecurityEventsPanel() {
                       </p>
                       <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2">
                         <span>
-                          {format(new Date(event.created_at), "dd/MM/yyyy HH:mm:ss", {
-                            locale: ptBR,
-                          })}
+                          {format(
+                            new Date(event.created_at),
+                            "dd/MM/yyyy HH:mm:ss",
+                            {
+                              locale: ptBR,
+                            },
+                          )}
                         </span>
                         {event.ip_address && (
                           <span>IP: {event.ip_address}</span>

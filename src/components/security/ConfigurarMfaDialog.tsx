@@ -69,15 +69,28 @@ export function ConfigurarMfaDialog({
 
           {qrCode && (
             <div className="flex justify-center p-4 bg-white rounded-lg">
-              <img src={qrCode} alt="QR Code para 2FA" width={192} height={192} className="w-48 h-48" />
+              <img
+                src={qrCode}
+                alt="QR Code para 2FA"
+                width={192}
+                height={192}
+                className="w-48 h-48"
+              />
             </div>
           )}
 
           {secret && (
             <div className="space-y-2">
-              <Label htmlFor="configurar-mfa-segredo">Ou insira este código manualmente:</Label>
+              <Label htmlFor="configurar-mfa-segredo">
+                Ou insira este código manualmente:
+              </Label>
               <div className="flex items-center gap-2">
-                <Input id="configurar-mfa-segredo" value={secret} readOnly className="font-mono text-xs" />
+                <Input
+                  id="configurar-mfa-segredo"
+                  value={secret}
+                  readOnly
+                  className="font-mono text-xs"
+                />
                 <Button variant="outline" size="icon" onClick={onCopiarSegredo}>
                   aria-label="Copiar segredo"
                   {copied ? (
@@ -91,9 +104,16 @@ export function ConfigurarMfaDialog({
           )}
 
           <div className="space-y-2">
-            <Label id="configurar-mfa-codigo-rotulo">Digite o código de verificação:</Label>
+            <Label id="configurar-mfa-codigo-rotulo">
+              Digite o código de verificação:
+            </Label>
             <div className="flex justify-center">
-              <InputOTP maxLength={6} value={codigo} onChange={onCodigo} aria-labelledby="configurar-mfa-codigo-rotulo">
+              <InputOTP
+                maxLength={6}
+                value={codigo}
+                onChange={onCodigo}
+                aria-labelledby="configurar-mfa-codigo-rotulo"
+              >
                 <InputOTPGroup>
                   <InputOTPSlot index={0} />
                   <InputOTPSlot index={1} />

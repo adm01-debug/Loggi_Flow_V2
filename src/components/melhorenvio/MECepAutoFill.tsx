@@ -1,18 +1,29 @@
-import { useState } from 'react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Search, Loader2 } from 'lucide-react';
-import { maskCEP } from '@/lib/formatters';
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Search, Loader2 } from "lucide-react";
+import { maskCEP } from "@/lib/formatters";
 
 interface MECepAutoFillProps {
   value: string;
   onChange: (cep: string) => void;
-  onAddressFound?: (address: { rua?: string; bairro?: string; cidade?: string; uf?: string }) => void;
+  onAddressFound?: (address: {
+    rua?: string;
+    bairro?: string;
+    cidade?: string;
+    uf?: string;
+  }) => void;
   label?: string;
   disabled?: boolean;
 }
 
-export function MECepAutoFill({ value, onChange, onAddressFound, label = 'CEP', disabled }: MECepAutoFillProps) {
+export function MECepAutoFill({
+  value,
+  onChange,
+  onAddressFound,
+  label = "CEP",
+  disabled,
+}: MECepAutoFillProps) {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (raw: string) => {
@@ -20,7 +31,7 @@ export function MECepAutoFill({ value, onChange, onAddressFound, label = 'CEP', 
   };
 
   const handleSearch = async () => {
-    const clean = value.replace(/\D/g, '');
+    const clean = value.replace(/\D/g, "");
     if (clean.length !== 8) return;
     setLoading(true);
     try {
@@ -50,7 +61,7 @@ export function MECepAutoFill({ value, onChange, onAddressFound, label = 'CEP', 
           placeholder="00000-000"
           maxLength={9}
           disabled={disabled}
-          onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
         />
       </div>
       {onAddressFound && (
@@ -59,9 +70,15 @@ export function MECepAutoFill({ value, onChange, onAddressFound, label = 'CEP', 
           variant="outline"
           size="icon"
           onClick={handleSearch}
-          disabled={loading || value.replace(/\D/g, '').length !== 8 || disabled}
+          disabled={
+            loading || value.replace(/\D/g, "").length !== 8 || disabled
+          }
         >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+          {loading ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Search className="w-4 h-4" />
+          )}
         </Button>
       )}
     </div>

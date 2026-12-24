@@ -92,13 +92,10 @@ export function NormalizationMapping({
 
       // If missing data and AI enabled, call the edge function
       if ((!price || !days) && config.fallback_strategy !== "regex") {
-        const data = await invokeEdge(
-          "normalize-freight-response",
-          {
-            text: testText,
-            transportadora_id: carrierId === "new" ? undefined : carrierId,
-          },
-        );
+        const data = await invokeEdge("normalize-freight-response", {
+          text: testText,
+          transportadora_id: carrierId === "new" ? undefined : carrierId,
+        });
         price = data.price;
         days = data.days;
       }
@@ -133,7 +130,8 @@ export function NormalizationMapping({
               <Hash className="w-4 h-4 text-muted-foreground" />
               Padrão de Valor (Regex)
             </Label>
-            <Input id="normalization-mapping-padrao-de-valor-regex"
+            <Input
+              id="normalization-mapping-padrao-de-valor-regex"
               placeholder="Ex: R\$\s*(\d+[,.]\d+)"
               value={config.price_pattern}
               onChange={(e) =>
@@ -150,7 +148,8 @@ export function NormalizationMapping({
               <Calendar className="w-4 h-4 text-muted-foreground" />
               Padrão de Prazo (Regex)
             </Label>
-            <Input id="normalization-mapping-padrao-de-prazo-regex"
+            <Input
+              id="normalization-mapping-padrao-de-prazo-regex"
               placeholder="Ex: (\d+)\s*dias"
               value={config.term_pattern}
               onChange={(e) =>
@@ -188,8 +187,11 @@ export function NormalizationMapping({
 
           {config.fallback_strategy !== "regex" && (
             <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
-              <Label htmlFor="normalization-mapping-instrucoes-para-ia-prompt">Instruções para IA (Prompt)</Label>
-              <Textarea id="normalization-mapping-instrucoes-para-ia-prompt"
+              <Label htmlFor="normalization-mapping-instrucoes-para-ia-prompt">
+                Instruções para IA (Prompt)
+              </Label>
+              <Textarea
+                id="normalization-mapping-instrucoes-para-ia-prompt"
                 value={config.ai_prompt}
                 onChange={(e) =>
                   setConfig({ ...config, ai_prompt: e.target.value })
@@ -205,7 +207,10 @@ export function NormalizationMapping({
         </div>
 
         <div className="space-y-4 pt-4 border-t">
-          <Label htmlFor="normalization-mapping-simular-resposta" className="text-sm font-semibold">
+          <Label
+            htmlFor="normalization-mapping-simular-resposta"
+            className="text-sm font-semibold"
+          >
             Simular Resposta (WhatsApp/Email)
           </Label>
           <div className="flex gap-2">
@@ -239,9 +244,7 @@ export function NormalizationMapping({
                   Valor
                 </p>
                 <p className="text-lg font-black text-primary">
-                  {testResult.price
-                    ? formatCurrency(testResult.price)
-                    : "???"}
+                  {testResult.price ? formatCurrency(testResult.price) : "???"}
                 </p>
               </div>
               <div className="text-center">
