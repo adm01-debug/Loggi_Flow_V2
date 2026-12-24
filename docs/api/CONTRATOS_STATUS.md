@@ -4,7 +4,7 @@ Documento gerado pela **etapa 112** do `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS
 Não edite à mão: rode `node scripts/contracts/report.mjs` (a CI reprova se o arquivo
 estiver desatualizado — `--check`).
 
-> Medido em 2026-12-23 sobre 55 funções em `supabase/functions/`.
+> Medido em 2026-12-24 sobre 55 funções em `supabase/functions/`.
 
 ## Resumo
 
