@@ -581,6 +581,9 @@ export default function Despachos() {
                         {/* O gatilho acessivel e o titulo, nao o card inteiro:
                             o card contem o botao "PROSSEGUIR", e `role=button`
                             no card o axe reprovava como `nested-interactive`. */}
+                        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role --
+                            o titulo e o unico gatilho; o card nao pode ser o
+                            botao porque contem o botao PROSSEGUIR. */}
                         <h3
                           role="button"
                           tabIndex={0}

@@ -100,6 +100,8 @@ export function LiveStatusBar() {
           precisa de foco proprio para o teclado acompanhar os indicadores.
           Sem `role=button` (nao executa acao) e sem rotulo que repita os
           indicadores: `role=group` deixa o foco no scroller e anuncia uma vez. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex --
+          o foco no scroller e intencional (axe: scrollable-region-focusable). */}
       <div
         role="group"
         tabIndex={0}
