@@ -135,12 +135,11 @@ export function OnboardingChecklist() {
               exit={{ height: 0 }}
               className="overflow-hidden"
             >
-              {/* scrollable-region-focusable: area com rolagem precisa receber
-                  foco para o teclado poder rolar pelos passos. */}
+              {/* scrollable-region-focusable: area com rolagem precisa de foco
+                  proprio para o teclado chegar aos passos escondidos. */}
               <div
                 className="p-3 space-y-2 max-h-64 overflow-y-auto"
-                tabIndex={0}
-                role="group"
+                {...ACIONAVEL}
                 aria-label="Passos de configuração inicial"
               >
                 {steps.map((step, index) => {

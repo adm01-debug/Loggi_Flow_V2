@@ -64,11 +64,13 @@ interface ProgressProps
 // (`aria-progressbar-name`, serious). Quem ja descreve a barra com
 // `label`/`valueLabel` ganha o nome daqui; sem nada disso o nome vem do
 // chamador. O fallback nunca deixa a barra anonima.
-function nomeDaBarra(
-  ariaLabel: string | undefined,
-  label: string | undefined,
-  valueLabel: string | undefined,
-): string {
+type NomeDaBarra = {
+  ariaLabel?: string;
+  label?: string;
+  valueLabel?: string;
+};
+
+function nomeDaBarra({ ariaLabel, label, valueLabel }: NomeDaBarra): string {
   if (ariaLabel) return ariaLabel;
   if (!label) return "Progresso";
   return valueLabel ? `${label}: ${valueLabel}` : label;
@@ -90,7 +92,7 @@ const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root
       <ProgressPrimitive.Root
         ref={ref}
         className={cn(progressVariants({ variant, size }), className)}
-        aria-label={nomeDaBarra(ariaLabel, label, valueLabel)}
+        aria-label={nomeDaBarra({ ariaLabel, label, valueLabel })}
         aria-labelledby={ariaLabelledBy}
         value={Math.min(100, Math.max(0, value || 0))}
         {...props}
