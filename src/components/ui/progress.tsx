@@ -77,6 +77,20 @@ interface ProgressProps
   valueLabel?: string;
 }
 
+// O Radix publica `role="progressbar"` e o axe exige nome acessivel nele
+// (`aria-progressbar-name`, serious). Quem ja descreve a barra com
+// `label`/`valueLabel` ganha o nome daqui; sem nada disso o nome vem do
+// chamador. O fallback nunca deixa a barra anonima.
+function nomeDaBarra(
+  ariaLabel: string | undefined,
+  label: string | undefined,
+  valueLabel: string | undefined,
+): string {
+  if (ariaLabel) return ariaLabel;
+  if (!label) return "Progresso";
+  return valueLabel ? `${label}: ${valueLabel}` : label;
+}
+
 const Progress = React.forwardRef<
   React.ElementRef<typeof ProgressPrimitive.Root>,
   ProgressProps
@@ -113,16 +127,7 @@ const Progress = React.forwardRef<
       )}
       <ProgressPrimitive.Root
         ref={ref}
-        // O Radix publica `role="progressbar"` e o axe exige nome acessivel nele
-        // (`aria-progressbar-name`, serious). Quem ja descreve a barra com
-        // `label`/`valueLabel` ganha o nome daqui; sem nada disso, o nome vem do
-        // chamador. Fallback com numero para a barra nunca ficar anonima.
-        aria-label={
-          ariaLabel ??
-          (label
-            ? `${label}${valueLabel ? `: ${valueLabel}` : ""}`
-            : "Progresso")
-        }
+        aria-label={nomeDaBarra(ariaLabel, label, valueLabel)}
         aria-labelledby={ariaLabelledBy}
         // `value` do Radix sozinho aceita numero puro; sem teto o axe acusa
         // `aria-valid-attr-value` quando alguem passa 140%.
