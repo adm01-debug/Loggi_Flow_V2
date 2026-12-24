@@ -152,7 +152,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
 
     prevPathRef.current = currentPath;
     prevFullPathRef.current = currentFullPath;
-    }, [location.pathname, user?.id]);
+  }, [location.pathname, location.search, user?.id, setRecentPages]);
 
   const getPageLabel = useCallback((path: string) => {
     return rotuloDaRota(path);

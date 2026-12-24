@@ -126,6 +126,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRoles([]);
   }, user !== null);
 
+  // Ref com a versao mais recente: o efeito de montagem precisa da identidade
+  // atual sem re-assinar `onAuthStateChange` a cada render.
+  const fetchUserDataRef = useRef<(userId: string) => Promise<void>>(
+    async () => undefined,
+  );
+
   const fetchUserData = async (userId: string) => {
     try {
       const [profileData, rolesData] = await Promise.all([

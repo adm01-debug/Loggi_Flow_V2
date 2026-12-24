@@ -137,7 +137,7 @@ export const useLalamoveTracking = (
   };
 
   // Check if driver is on route
-  const checkRouteDeviation = (
+  const checkRouteDeviation = useCallback((
     driverLat: number,
     driverLng: number,
     stops: OrderStop[],
@@ -177,7 +177,7 @@ export const useLalamoveTracking = (
     );
 
     return distance > 500;
-  };
+  }, []);
 
   // Save location to database
   const saveLocationToDatabase = async (
@@ -225,7 +225,7 @@ export const useLalamoveTracking = (
   };
 
   // Save alert to database
-  const saveAlertToDatabase = async (
+  const saveAlertToDatabase = useCallback(async (
     type: string,
     severity: string,
     message: string,
@@ -254,7 +254,7 @@ export const useLalamoveTracking = (
   };
 
   // Add alert
-  const addAlert = (
+  const addAlert = useCallback((
     type: TrackingAlert["type"],
     message: string,
     severity: TrackingAlert["severity"],
@@ -281,7 +281,7 @@ export const useLalamoveTracking = (
     } else {
       toast.info(message);
     }
-  };
+  }, [saveAlertToDatabase]);
 
   // Clear alert
   const clearAlert = (alertId: string) => {
@@ -477,7 +477,15 @@ export const useLalamoveTracking = (
         setError(errorMessage);
       }
     }
-    }, [orderId, orderDetails, coletaId, rastreioAtivo]);
+  }, [
+    orderId,
+    orderDetails,
+    coletaId,
+    rastreioAtivo,
+    checkRouteDeviation,
+    saveLocationToDatabase,
+    addAlert,
+  ]);
 
   // Start tracking
   const startTracking = useCallback(async () => {

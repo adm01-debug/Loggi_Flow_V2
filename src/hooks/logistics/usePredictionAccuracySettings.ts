@@ -137,5 +137,5 @@ export function useDebouncedEffect(
   useEffect(() => {
     const t = setTimeout(effect, delay);
     return () => clearTimeout(t);
-    }, deps);
+  }, [effect, delay, ...deps]);
 }

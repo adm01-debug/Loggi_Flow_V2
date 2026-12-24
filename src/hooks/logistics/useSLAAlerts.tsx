@@ -166,7 +166,8 @@ export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
         toast.error("Não foi possível registrar os alertas de SLA");
       }
     });
-    }, [criticos]);
+    // `createNotification` vem de `useMutation` (instancia estavel).
+    }, [criticos, createNotification]);
 
   return {
     alerts,

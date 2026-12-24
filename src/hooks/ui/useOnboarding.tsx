@@ -254,9 +254,16 @@ export function useOnboarding() {
     if (user?.id && !isLoading && progress === null) {
       initializeMutation.mutate();
     }
-  }, [user?.id, isLoading, progress]);
+    // `initializeMutation` vem de `useMutation`: instancia estavel, so o
+    // `.mutate` e lido aqui. Listar o objeto inteiro reiniciaria o efeito.
+  }, [user?.id, isLoading, progress, initializeMutation]);
 
-  const completedSteps = progress?.completed_steps || [];
+  // Sem o useMemo o `|| []` cria array novo a cada render e invalida
+  // `isStepCompleted`/`completeStep` (que dependem dele).
+  const completedSteps = useMemo(
+    () => progress?.completed_steps || [],
+    [progress?.completed_steps],
+  );
   const currentStepIndex = progress?.current_step || 0;
   const isCompleted = Boolean(progress?.completed_at);
   const progressPercentage = (completedSteps.length / ONBOARDING_STEPS.length) * 100;

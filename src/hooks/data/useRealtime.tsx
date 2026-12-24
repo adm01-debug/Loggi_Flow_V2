@@ -377,8 +377,9 @@ export function useMultiTableRealtime<T = Record<string, unknown>>(
       channelsRef.current = [];
       releaseChannelTopic(multiTopicId);
     };
-    // tablesKey is the stable serialized form of the tables array
-    }, [tablesKey, enabled, queryClient]);
+    // `tablesKey` e a forma serializada e estavel de `tables`; `multiTopicId`
+    // vem de um ref e so muda quando o topico e re-adquirido.
+  }, [tablesKey, enabled, queryClient, multiTopicId]);
 }
 
 export default useRealtime;
