@@ -46,6 +46,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
+      - name: Sem ciclo de import
+        run: npm run cycles
 
   typecheck:
     name: Type Check
