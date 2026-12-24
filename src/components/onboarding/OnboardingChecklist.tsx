@@ -82,20 +82,19 @@ export function OnboardingChecklist() {
     >
       <div className="bg-card border border-border rounded-xl shadow-xl overflow-hidden">
         {/* Header */}
-        // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
-        <div
-          className="p-4 bg-gradient-to-r from-primary/10 to-transparent cursor-pointer"
-          onClick={() => setIsExpanded(!isExpanded)}
-          {...ACIONAVEL}
-          aria-expanded={isExpanded}
-          // `aria-label` explicito faria o nome acessivel divergir do texto
-          // visivel do cabecalho (axe: label-content-name-mismatch). O nome
-          // vem do conteudo; o estado vem de `aria-expanded`.
-          aria-label={undefined}
-          onKeyDown={onKeyDownAcionavel(() => setIsExpanded(!isExpanded))}
-        >
+        <div className="p-4 bg-gradient-to-r from-primary/10 to-transparent">
           <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
+            {/* Gatilho do painel: antes o div inteiro era `role=button` e
+                continha o botao "Minimizar", o que o axe reprovava como
+                `nested-interactive`. Agora so o titulo e o gatilho, e os
+                controles ficam irmaos dele. */}
+            <div
+              className="flex items-center gap-2 cursor-pointer flex-1 min-w-0"
+              onClick={() => setIsExpanded(!isExpanded)}
+              {...ACIONAVEL}
+              aria-expanded={isExpanded}
+              onKeyDown={onKeyDownAcionavel(() => setIsExpanded(!isExpanded))}
+            >
               <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
                 <Rocket className="w-4 h-4 text-primary" />
               </div>
@@ -106,6 +105,7 @@ export function OnboardingChecklist() {
                 </p>
               </div>
             </div>
+
             <div className="flex items-center gap-1">
               <Button
                 aria-label="Minimizar checklist"
