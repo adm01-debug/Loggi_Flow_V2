@@ -204,7 +204,11 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               {Math.round(levelProgress.progress)}%
             </span>
           </div>
-          <Progress value={levelProgress.progress} className="h-1 bg-xp/10" />
+          <Progress
+            value={levelProgress.progress}
+            className="h-1 bg-xp/10"
+            aria-label={`Progresso de XP do nível ${levelProgress.currentLevel}`}
+          />
           <div className="flex justify-between items-center mt-1.5">
             <div className="flex items-center gap-1">
               <Coins className="w-3 h-3 text-warning" />
