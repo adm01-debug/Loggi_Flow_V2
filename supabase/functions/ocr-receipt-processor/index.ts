@@ -56,7 +56,7 @@ export const handler = async (req: Request): Promise<Response> => {
     const { storagePath, deliveryId } = parseReceiptRequest(body);
 
     // Get file from storage
-    const { data: fileData, error: downloadError } = await supabaseAdmin.storage
+    const { error: downloadError } = await supabaseAdmin.storage
       .from("documents")
       .download(storagePath);
 

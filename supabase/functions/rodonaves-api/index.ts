@@ -766,10 +766,6 @@ async function fetchJson(
   }
 }
 
-function str(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
 /**
  * Cache em memoria da instancia: cobre repeticoes dentro da mesma execucao
  * mesmo sem Redis, com limite para nao crescer sem freio.
