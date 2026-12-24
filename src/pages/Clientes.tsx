@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-static-element-interactions */
 /* eslint-disable max-lines */
 import { UFS } from "@/lib/ufs";
 import { formatCNPJ } from "@/lib/formatters";
@@ -799,6 +802,7 @@ export default function Clientes() {
                           className="mt-1"
                         />
                         <div className="flex-1 min-w-0">
+                          /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */
                           <p
                             className="font-semibold text-lg truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1"
                             onClick={() => copiarTexto(c.nome_fantasia || c.razao_social, "Copiado")}
@@ -880,6 +884,7 @@ export default function Clientes() {
                             </div>
                           )}
                         {c.cnpj && (
+                          // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
                           <div
                             className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"
                             onClick={() => copiarTexto(c.cnpj!, `CNPJ ${formatCNPJ(c.cnpj!)}`)}

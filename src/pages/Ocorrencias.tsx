@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable max-lines */
 import { useState, useEffect, useMemo } from "react";
 import { VirtualizedList } from "@/components/common/VirtualizedList";
@@ -1321,6 +1324,7 @@ export default function Ocorrencias() {
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {sel.fotos_urls.map((url, i) => (
+                          // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
                           <img
                             key={i}
                             src={url}

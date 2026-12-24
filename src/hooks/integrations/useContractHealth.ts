@@ -6,7 +6,7 @@ import { QUERY_STALE_TIME } from "@/lib/queryConfig";
  * Saúde da validação de contrato das integrações (`contract_test_logs`).
  *
  * Seis edge functions de entrada gravam aqui, por requisição, se o payload recebido
- * passou na validação (`supabase/functions/_shared/contract-validator.ts:49-61`).
+ * passou na validação (`supabase/functions/_shared/registrarContratoLog.ts:31-52`).
  * A tabela tinha só policy de INSERT e nenhuma tela: o app lia zero linha sem erro.
  * A migration `20261207013000` liberou o SELECT para admin e a
  * `20261207013500` criou `contract_health_summary(p_dias)`, que agrega por integração

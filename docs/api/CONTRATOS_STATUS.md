@@ -4,18 +4,18 @@ Documento gerado pela **etapa 112** do `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS
 Não edite à mão: rode `node scripts/contracts/report.mjs` (a CI reprova se o arquivo
 estiver desatualizado — `--check`).
 
-> Medido em 2026-12-22 sobre 54 funções em `supabase/functions/`.
+> Medido em 2026-12-24 sobre 55 funções em `supabase/functions/`.
 
 ## Resumo
 
 | Métrica | Valor |
 | --- | --- |
-| Funções | 54 |
+| Funções | 55 |
 | Com schema de contrato (`contract.ts`) | 8 |
 | Com teste de contrato | 16 |
 | Com `withContract` no handler | 0 |
 | Com 7+ casos de teste | 11 |
-| Sem schema e sem teste | 37 |
+| Sem schema e sem teste | 38 |
 
 **O que o número significa:** schema é o único lugar que define o payload aceito;
 sem ele a função aceita qualquer coisa e o erro só aparece longe (no banco, na
@@ -48,6 +48,7 @@ informativo — a lacuna está listada abaixo.
 | `freight-webhook-dispatch` | nao | — | 0 | nao | — |
 | `frete-final-apurar` | nao | — | 0 | nao | — |
 | `geocode-address` | nao | — | 6 | nao | `contract.test.ts` |
+| `get-client-ip` | nao | — | 0 | nao | — |
 | `get-weather-data` | nao | — | 0 | nao | — |
 | `health` | nao | — | 0 | nao | — |
 | `health-check` | nao | — | 0 | nao | — |
@@ -102,6 +103,7 @@ despercebidas até quebrar em produção):
 - `external-db-bridge`
 - `freight-webhook-dispatch`
 - `frete-final-apurar`
+- `get-client-ip`
 - `get-weather-data`
 - `health`
 - `health-check`
@@ -125,4 +127,4 @@ despercebidas até quebrar em produção):
 - `validate-login`
 - `webhook-status`
 
-Funções com menos de 7 casos (43 de 54).
+Funções com menos de 7 casos (44 de 55).

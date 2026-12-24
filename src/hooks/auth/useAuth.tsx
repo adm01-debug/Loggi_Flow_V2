@@ -9,9 +9,11 @@ import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { authService, Profile } from "@/services/api/authService";
 import { limparTodosOsRascunhos } from "@/lib/rascunhoFluxo";
+import { limparDadosLocaisDoUsuario } from "@/lib/dadosLocaisDoUsuario";
 import { limparTodosOsArquivosRascunho } from "@/lib/rascunhoArquivo";
 import { CHAVE_SESSAO } from "@/lib/chaveSessao";
 import { useSessaoEntreAbas } from "@/hooks/auth/useSessaoEntreAbas";
+import { log } from "@/utils/logSeguro";
 
 // P25: hidratação instantânea via localStorage.
 //
@@ -150,7 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authService.updateStreak(userId);
       }
     } catch (err) {
-      console.error("Error fetching user data:", err);
+      log.error("[auth] falha ao carregar dados do usuario:", err);
     }
   };
 
@@ -169,7 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const timer = user
       ? setTimeout(() => {
           fetchUserData(user.id).catch((err) =>
-            console.error("[auth] fetchUserData failed:", err),
+            log.error("[auth] falha ao carregar dados do usuario:", err),
           );
         }, 0)
       : null;
@@ -184,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (newSession?.user) {
         fetchUserData(newSession.user.id).catch((err) =>
-          console.error("[auth] fetchUserData failed:", err),
+          log.error("[auth] falha ao carregar dados do usuario:", err),
         );
       } else {
         setProfile(null);
@@ -235,6 +237,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Etapa 090: rascunho pertence ao usuario que saiu, nunca ao proximo.
     limparTodosOsRascunhos();
     void limparTodosOsArquivosRascunho();
+    // Etapa 144: fila offline e origens de despacho nao ficam para o proximo usuario.
+    limparDadosLocaisDoUsuario();
     setUser(null);
     setSession(null);
     setProfile(null);

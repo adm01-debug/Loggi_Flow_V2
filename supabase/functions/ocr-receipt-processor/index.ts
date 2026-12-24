@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
-import { validateContract } from "../_shared/contract-validator.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
 import {
   ValidationError,
   validationErrorResponse,
@@ -33,16 +33,22 @@ export const handler = async (req: Request): Promise<Response> => {
     const body = await req.json();
 
     // Contract Validation
-    const { isValid, errors } = await validateContract(
+    const errors: string[] = [];
+    let erroDeContrato: Error | undefined;
+    try {
+      parseReceiptRequest(body);
+    } catch (err) {
+      erroDeContrato = err as Error;
+      errors.push((err as Error).message);
+    }
+    await registrarContratoLog(
       supabaseAdmin,
       "ocr-receipt-processor",
       body,
-      (p) => {
-        parseReceiptRequest(p);
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (errors.length > 0) {
       return new Response(
         JSON.stringify({ error: "Invalid Contract", details: errors }),
         {

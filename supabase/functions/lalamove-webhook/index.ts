@@ -1,10 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
-import { validateContract } from "../_shared/contract-validator.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { requireString } from "../_shared/validate.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { bodyHash, buildEventKey } from "../_shared/idempotency.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
@@ -107,18 +108,50 @@ export const handler = async (req: Request): Promise<Response> => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
+    const normalizado = resolverVersao(req, "lalamove", webhookData);
+    if (!normalizado.negociacao.aceita) {
+      return new Response(
+        JSON.stringify({
+          error: normalizado.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: normalizado.versao,
+        }),
+        {
+          status: normalizado.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...corsHeaders,
+            ...normalizado.negociacao.headers,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    }
+    webhookData = normalizado.payload;
+
     // Contract Validation
-    const { isValid, errors } = await validateContract(
+    const errors: string[] = [];
+    let erroDeContrato: Error | undefined;
+    try {
+      // Etapas 116-119: o handler processa v2 (o adaptador traduz o v1 antes).
+      requireString(webhookData, "event_type");
+      if (!webhookData.payload) throw new Error("payload object is required");
+    } catch (err) {
+      erroDeContrato = err as Error;
+      errors.push(
+        err instanceof ValidationError
+          ? `${err.field}: ${err.message}`
+          : (err as Error).message,
+      );
+    }
+    await registrarContratoLog(
       supabase,
       "lalamove-webhook",
       webhookData,
-      (p) => {
-        requireString(p, "eventType");
-        if (!p.data) throw new Error("data object is required");
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (errors.length > 0) {
       return new Response(
         JSON.stringify({
           error: "Contract Violation",
@@ -132,7 +165,9 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { eventType, data, eventId } = webhookData;
+    // v2: `event_type`/`payload` vem do envelope e `event_id` ja e o id do evento.
+    const { event_type: eventType, payload: data, event_id: eventId } =
+      webhookData;
 
     // Etapa 139 (B-02): chave aleatoria anula a dedupe. `eventId` isolado e o
     // identificador forte; sem ele, orderId + status + momento do evento ainda
@@ -148,12 +183,18 @@ export const handler = async (req: Request): Promise<Response> => {
     const eventKey = await buildEventKey("lalamove", partesEvento);
 
     if (!eventKey) {
+      // Etapa 108: o contrato ja passou aqui, entao o corpo e invalido de um
+      // jeito que o cliente precisa ver — `details` identifica o que faltou em
+      // vez de um texto solto.
       log.error("Lalamove webhook sem identificador estavel, recusando", {
         eventType,
         payload: redact(webhookData),
       });
       return new Response(
-        JSON.stringify({ error: "Event without stable identifier" }),
+        JSON.stringify({
+          error: "Event without stable identifier",
+          details: ["event_id|orderId: identificador do evento ausente"],
+        }),
         {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -204,7 +245,7 @@ export const handler = async (req: Request): Promise<Response> => {
 
     switch (eventType) {
       case "ORDER_STATUS_CHANGED": {
-        const { orderId, status, timestamp } = data;
+        const { orderId, status, timestamp, occurred_at } = data;
 
         const { error: historyError } = await supabase
           .from("rastreamento_historico")
@@ -213,7 +254,8 @@ export const handler = async (req: Request): Promise<Response> => {
             order_status: mapLalamoveStatus(status),
             latitude: data.location?.lat || 0,
             longitude: data.location?.lng || 0,
-            recorded_at: timestamp || new Date().toISOString(),
+            recorded_at:
+              timestamp || occurred_at || new Date().toISOString(),
           });
 
         if (historyError)
@@ -229,13 +271,13 @@ export const handler = async (req: Request): Promise<Response> => {
       }
 
       case "DRIVER_LOCATION_UPDATED": {
-        const { orderId, driverId, location, timestamp } = data;
+        const { orderId, driverId, location, timestamp, occurred_at } = data;
         await supabase.from("rastreamento_historico").insert({
           lalamove_order_id: orderId,
           driver_id: driverId,
           latitude: location.lat,
           longitude: location.lng,
-          recorded_at: timestamp || new Date().toISOString(),
+          recorded_at: timestamp || occurred_at || new Date().toISOString(),
         });
         break;
       }

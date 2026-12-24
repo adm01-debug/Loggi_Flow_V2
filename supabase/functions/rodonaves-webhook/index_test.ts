@@ -5,7 +5,7 @@
  * **ignorado** na CI. Chamando o `handler` direto, a autenticação fail-closed e
  * o limite de método são provados em toda execução, sem rede.
  */
-import { assertEquals, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { handler } from "./index.ts";
 
 function req(method: string, ip: string, headers: Record<string, string> = {}, body?: string) {

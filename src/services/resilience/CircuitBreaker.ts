@@ -1,5 +1,6 @@
 import { CircuitState, ResilienceConfig } from "@/features/incidents/types";
 import { registrarEventoSeguranca } from "@/lib/registrarEventoSeguranca";
+import { log } from "@/utils/logSeguro";
 
 class CircuitBreaker {
   private state: CircuitState = 'CLOSED';
@@ -80,7 +81,7 @@ class CircuitBreaker {
       }
     });
     if (!resultado.ok) {
-      console.error('CB logging failure:', resultado.erro);
+      log.error('CB logging failure:', resultado.erro);
     }
   }
 

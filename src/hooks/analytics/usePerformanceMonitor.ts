@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { useTelemetry } from "@/hooks/analytics/useTelemetry";
 import { registrarWebVital } from "@/lib/webVitalsMonitor";
+import { log } from "@/utils/logSeguro";
 
 /**
  * Etapa 175: a metrica mais recente de cada tipo por rota. O `performance_lcp`
@@ -134,7 +135,7 @@ export function usePerformanceMonitor() {
       };
       inpObserver.observe(opcoesInp);
     } catch (e) {
-      console.warn("PerformanceObserver observation failed:", e);
+      log.warn("PerformanceObserver observation failed:", e);
     }
 
     return () => {

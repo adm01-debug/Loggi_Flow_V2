@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +7,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { invokeEdge } from "@/lib/edgeClient";
 import {
   useIPAccessRules,
   useIPAccessRuleMutations,
@@ -92,9 +93,21 @@ export function IPAccessControl() {
   const { toast } = useToast();
   const { isAdmin } = useAuth();
 
-  useState(() => {
-    fetch("https://api.ipify.org?format=json").then(res => res.json()).then(data => setCurrentIP(data.ip)).catch(() => setCurrentIP(null));
-  });
+  useEffect(() => {
+    // O IP sai da propria edge (header preenchido pela plataforma), nao do
+    // api.ipify.org: terceiro fora da CSP e valor que o usuario podia forjar.
+    let ativo = true;
+    invokeEdge<{ ip: string | null }>("get-client-ip")
+      .then((d) => {
+        if (ativo) setCurrentIP(d?.ip ?? null);
+      })
+      .catch(() => {
+        if (ativo) setCurrentIP(null);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   // Etapa 131: leitura e escrita moram em `useIPAccessRules`; a tela so reage.
   const { data: rules, isLoading } = useIPAccessRules(isAdmin);

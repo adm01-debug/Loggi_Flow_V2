@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, RotateCcw } from "lucide-react";
@@ -39,6 +42,7 @@ export function ConciliacaoList({ conciliacoes, isLoading, selectedId, onSelect,
         <ScrollArea className="h-[400px]">
           <div className="space-y-2 pr-4">
             {conciliacoes.map((c) => (
+              // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
               <div
                 key={c.id}
                 onClick={() => onSelect(c)}

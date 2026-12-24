@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { useState } from 'react';
 import { m, AnimatePresence } from "framer-motion";
 import { 
@@ -70,6 +73,7 @@ export function OnboardingChecklist() {
     >
       <div className="bg-card border border-border rounded-xl shadow-xl overflow-hidden">
         {/* Header */}
+        // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
         <div 
           className="p-4 bg-gradient-to-r from-primary/10 to-transparent cursor-pointer"
           onClick={() => setIsExpanded(!isExpanded)}

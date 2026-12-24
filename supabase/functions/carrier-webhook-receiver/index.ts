@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString } from "../_shared/validate.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import {
@@ -10,6 +10,7 @@ import {
 } from "../_shared/idempotency.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
 import { paraEntregaStatus } from "../_shared/carrierStatusCanonico.ts";
 import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
@@ -299,18 +300,52 @@ export const handler = async (req: Request): Promise<Response> => {
       redact(payload) as Record<string, unknown>,
     );
 
+    // Etapas 116-119: a versao negociada define o formato que o handler processa.
+    // v1 (o que as transportadoras mandam hoje) passa pelo adaptador e sai daqui
+    // como v2; v9 e recusada; versao aposentada responde 410 com `Link`.
+    const normalizado = resolverVersao(req, "carrier", payload);
+    if (!normalizado.negociacao.aceita) {
+      return new Response(
+        JSON.stringify({
+          error: normalizado.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: normalizado.versao,
+        }),
+        {
+          status: normalizado.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...normalizado.negociacao.headers,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    }
+    payload = normalizado.payload;
+
     // Contract Validation
-    const { isValid, errors } = await validateContract(
+    const errors: string[] = [];
+    let erroDeContrato: Error | undefined;
+    try {
+      requireString(payload, "carrier_id", { minLength: 2 });
+      requireString(payload, "event_type", { minLength: 3 });
+    } catch (err) {
+      erroDeContrato = err as Error;
+      errors.push(
+        err instanceof ValidationError
+          ? `${err.field}: ${err.message}`
+          : (err as Error).message,
+      );
+    }
+    await registrarContratoLog(
       supabaseClient,
       "carrier-webhook-receiver",
       payload,
-      (p) => {
-        requireString(p, "carrier_id", { minLength: 2 });
-        requireString(p, "event_type", { minLength: 3 });
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (errors.length > 0) {
       return new Response(
         JSON.stringify({
           error: "Contract Violation",
@@ -330,9 +365,14 @@ export const handler = async (req: Request): Promise<Response> => {
     // `.maybeSingle()` com o erro descartado (2+ linhas = PGRST116, data null, evento
     // processado). Agora o interruptor e lido pelo codigo gravado no proprio gateway OU pelo
     // uuid resolvido, roda sempre, e o erro de consulta nao e mais engolido.
-    const idTransportadora = String(payload.carrier_id ?? "");
-    const trackingCode = payload.codigo_rastreamento || payload.tracking_code;
-    const numeroEntrega = payload.numero_entrega || payload.delivery_code;
+    // Etapas 116-119: depois do adaptador o corpo e o envelope v2, e o corpo v1
+    // do parceiro mora em `payload`.
+    const campos = payload.payload ?? {};
+    const idTransportadora = String(
+      payload.carrier_id ?? campos.carrier_id ?? "",
+    );
+    const trackingCode = campos.codigo_rastreamento || campos.tracking_code;
+    const numeroEntrega = campos.numero_entrega || campos.delivery_code;
 
     const { recusar, alvo } = await deveRecusarEvento(
       supabaseClient,

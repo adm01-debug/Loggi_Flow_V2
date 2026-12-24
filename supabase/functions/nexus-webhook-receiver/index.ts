@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString } from "../_shared/validate.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { buildEventKey, claimIdempotencyKey } from "../_shared/idempotency.ts";
@@ -8,6 +8,7 @@ import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
 import { fail, type ContextoDeResposta } from "../_shared/contracts/respond.ts";
 import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { REQUEST_ID_HEADER } from "../_shared/requestId.ts";
@@ -187,29 +188,61 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const body = JSON.parse(raw);
+    const corpoCru = JSON.parse(raw);
     log.info("Nexus Webhook received");
 
     // Contract Validation
-    const { isValid, errors } = await validateContract(
+    // Etapas 116-119: versao negociada antes da validacao de contrato.
+    const versaoNexus = resolverVersao(req, "nexus", corpoCru);
+    if (!versaoNexus.negociacao.aceita) {
+      return new Response(
+        JSON.stringify({
+          error: versaoNexus.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: versaoNexus.versao,
+        }),
+        {
+          status: versaoNexus.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...versaoNexus.negociacao.headers,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    }
+
+    const errors: string[] = [];
+    let erroDeContrato: Error | undefined;
+    try {
+      const p = versaoNexus.payload as Record<string, any>;
+      if (p.event === "messages.upsert") {
+        requireString(p, "event");
+        if (!p.data) throw new Error("data is required for messages.upsert");
+      } else if (p.source === "generic_api") {
+        requireString(p, "source");
+        requireString(p, "carrier_id");
+        requireString(p, "text");
+      } else {
+        throw new Error("Unsupported event source or type");
+      }
+    } catch (err) {
+      erroDeContrato = err as Error;
+      errors.push(
+        err instanceof ValidationError
+          ? `${err.field}: ${err.message}`
+          : (err as Error).message,
+      );
+    }
+    await registrarContratoLog(
       supabaseClient,
       "nexus-webhook-receiver",
-      body,
-      (p) => {
-        if (p.event === "messages.upsert") {
-          requireString(p, "event");
-          if (!p.data) throw new Error("data is required for messages.upsert");
-        } else if (p.source === "generic_api") {
-          requireString(p, "source");
-          requireString(p, "carrier_id");
-          requireString(p, "text");
-        } else {
-          throw new Error("Unsupported event source or type");
-        }
-      },
+      versaoNexus.payload,
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (errors.length > 0) {
       return new Response(
         JSON.stringify({
           error: "Contract Violation",
@@ -222,6 +255,19 @@ export const handler = async (req: Request): Promise<Response> => {
         },
       );
     }
+
+    // Etapas 116-119: daqui para baixo tudo le o formato v2 — o corpo que o
+    // parceiro mandou mora em `payload` e o tipo em `event_type`.
+    const body = versaoNexus.payload as Record<string, any> & {
+      event?: string;
+      source?: string;
+      event_id?: string;
+      id?: unknown;
+      carrier_id?: string;
+      cotacao_id?: string;
+      text?: string;
+      data?: any;
+    };
 
     // Idempotency guard - etapa 140 (B-02): a chave nao pode depender do relogio do
     // servidor, que muda a cada reenvio. Identificadores reais do evento, na ordem,

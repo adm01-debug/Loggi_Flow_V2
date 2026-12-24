@@ -3501,6 +3501,7 @@ export type Database = {
       }
       freight_webhooks: {
         Row: {
+          contract_version: string
           created_at: string | null
           endpoint_url: string
           event_type: string
@@ -3512,6 +3513,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          contract_version?: string
           created_at?: string | null
           endpoint_url: string
           event_type: string
@@ -3523,6 +3525,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          contract_version?: string
           created_at?: string | null
           endpoint_url?: string
           event_type?: string
@@ -7313,6 +7316,39 @@ export type Database = {
           payload?: Json | null
           processed_at?: string | null
           provider?: string
+        }
+        Relationships: []
+      }
+      webhook_contract_violations: {
+        Row: {
+          campo: string | null
+          codigo: string
+          criado_em: string
+          id: number
+          mensagem: string | null
+          parceiro: string
+          request_id: string | null
+          versao: string
+        }
+        Insert: {
+          campo?: string | null
+          codigo: string
+          criado_em?: string
+          id?: number
+          mensagem?: string | null
+          parceiro: string
+          request_id?: string | null
+          versao: string
+        }
+        Update: {
+          campo?: string | null
+          codigo?: string
+          criado_em?: string
+          id?: number
+          mensagem?: string | null
+          parceiro?: string
+          request_id?: string | null
+          versao?: string
         }
         Relationships: []
       }
