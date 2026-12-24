@@ -1,0 +1,27 @@
+name: Diag temporario
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Coletar crashes de UI
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -sS -H "Authorization: Bearer $TOKEN" \
+            "https://api.supabase.com/v1/projects/jvfhclubfpxrtrrazrgr/api-keys?reveal=true" \
+            | jq -r '.[] | select(.name=="service_role") | .api_key' > /tmp/sr
+          SR=$(cat /tmp/sr)
+          echo "chave len=${#SR}"
+          curl -sS "https://jvfhclubfpxrtrrazrgr.supabase.co/rest/v1/telemetry_logs?select=created_at,message,url,stack_trace,metadata&category=eq.ui_crash&order=created_at.desc&limit=25" \
+            -H "apikey: $SR" -H "Authorization: Bearer $SR" -o /tmp/crashes.json
+          wc -c /tmp/crashes.json
+          jq -r '.[] | "=== \(.created_at[0:19]) \(.url)\nMSG \(.message)\nSTACK \((.stack_trace // "")[0:500])\nCOMP \(((.metadata.componentStack) // "")[0:400])\n"' /tmp/crashes.json

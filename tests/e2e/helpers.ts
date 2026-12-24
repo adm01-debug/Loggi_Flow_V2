@@ -7,7 +7,6 @@ export interface SessaoDaCi {
   valor: Record<string, unknown>;
 }
 
-
 // Usuario semeado dedicado ao E2E. As credenciais vem dos secrets do repositorio
 // (E2E_EMAIL / E2E_PASSWORD) - ver tests/e2e/README.md.
 export const EMAIL = process.env.E2E_EMAIL ?? "";
