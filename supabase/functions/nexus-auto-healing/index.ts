@@ -12,7 +12,8 @@ import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 // O cliente é criado sob demanda: no escopo do módulo, o `createClient`
 // rodava no import e quebrava os testes que carregam a função sem env.
 // (Etapa 111: `no-inner-declarations` exige a função fora do handler.)
-let clienteAdmin: ReturnType<typeof createClient> | undefined;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let clienteAdmin: any;
 function admin() {
   clienteAdmin ??= createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
@@ -37,7 +38,7 @@ async function dataRealDoStatus(
     .limit(5);
 
   const linha = (data ?? []).find(
-    (l) =>
+    (l: { new_data: unknown; created_at: string }) =>
       (l.new_data as { status?: string } | null)?.status === statusAlvo,
   );
   return linha
