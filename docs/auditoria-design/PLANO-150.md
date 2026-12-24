@@ -80,7 +80,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, abrir /envios/<id> pelo link e pelo menu "Ver Detalhes" mostra número, cliente e endereço (hoje só a palavra "Entrega"). Com id inexistente aparece "Envio não encontrado" e o botão leva para /envios.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E003 — Devolver espaço ao menu principal dentro da lateral
 
