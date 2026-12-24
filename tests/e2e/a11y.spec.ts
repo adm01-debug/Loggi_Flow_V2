@@ -48,7 +48,22 @@ function reprovacoes(violations: Result[]): string[] {
     });
 }
 
+/**
+ * Fecha o app no tema claro.
+ *
+ * O axe so avalia o que esta renderizado: com o tema escuro ativo, o contraste
+ * medido seria o do escuro e o do claro passaria sem nunca rodar. Medido aqui:
+ * o `next-themes` grava a escolha em `localStorage.theme` e o app abre no que
+ * ficou da sessao anterior do navegador.
+ */
+async function usarTemaClaro(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("theme", "light");
+  });
+}
+
 async function auditar(page: Page, tela: TelaAvaliada) {
+  await usarTemaClaro(page);
   await page.goto(tela.rota);
   await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
   // A tela carrega dados por react-query depois do shell; auditar no instante
@@ -80,6 +95,7 @@ test.describe("acessibilidade automatizada (axe)", () => {
   test("o login, aberto para quem nao entrou, tambem passa no axe", async ({
     page,
   }) => {
+    await usarTemaClaro(page);
     await page.goto("/auth");
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
     await page.waitForLoadState("networkidle");
