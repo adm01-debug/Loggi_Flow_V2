@@ -1,4 +1,12 @@
-import { expect, type Page } from "@playwright/test";
+import { chromium, expect, type Page } from "@playwright/test";
+
+/** Par de tokens do usuario semeado, pronto para ser injetado em qualquer contexto. */
+export interface SessaoDaCi {
+  origem: string;
+  chave: string;
+  valor: Record<string, unknown>;
+}
+
 
 // Usuario semeado dedicado ao E2E. As credenciais vem dos secrets do repositorio
 // (E2E_EMAIL / E2E_PASSWORD) - ver tests/e2e/README.md.
@@ -132,14 +140,69 @@ async function sessaoPeloLink(page: Page, link: string): Promise<void> {
  * a senha está na mão de quem executa.
  */
 export async function semearSessaoDaCi(page: Page) {
-  await sessaoPeloLink(page, await linkDeAcesso());
+  const sessao = await sessaoDaCi();
+  await page.goto(sessao.origem);
+  await injectSession(page, sessao);
   await sairDoLogin(page);
+}
+
+/**
+ * Sessão da CI em memória, trocada uma vez por processo.
+ *
+ * Medido em 2026-12-24: o job E2E estourava o teto de 20 min porque cada um dos
+ * 21 testes emitia um link novo (`generate_link`) e o trocava subindo o bundle
+ * de novo — ~20 s por teste, fora o tempo do próprio teste. O link de uso único
+ * do GoTrue só pode ser trocado uma vez, então a troca acontece aqui, uma vez,
+ * e os testes seguintes reaproveitam o mesmo par de tokens.
+ */
+let sessaoProntaEmCache: SessaoDaCi | undefined;
+
+async function sessaoDaCi(): Promise<SessaoDaCi> {
+  if (sessaoProntaEmCache) return sessaoProntaEmCache;
+  const browser = await chromium.launch();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  try {
+    await sessaoPeloLink(page, await linkDeAcesso());
+    const origem = new URL(page.url()).origin;
+    const ref = new URL(apiDoProjeto()).hostname.split(".")[0];
+    const chave = `sb-${ref}-auth-token`;
+    const bruto = await page.evaluate(
+      (nome) => window.localStorage.getItem(nome),
+      chave,
+    );
+    if (!bruto) throw new Error("o link de acesso não virou sessão");
+    sessaoProntaEmCache = {
+      origem,
+      chave,
+      valor: JSON.parse(bruto) as Record<string, unknown>,
+    };
+    return sessaoProntaEmCache;
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+}
+
+/** Grava a sessão no storage do app e recarrega para o cliente já nascer logado. */
+export async function injectSession(page: Page, sessao: SessaoDaCi) {
+  await page.addInitScript(
+    ({ chave, valor }) => {
+      window.localStorage.setItem(chave, JSON.stringify(valor));
+    },
+    { chave: sessao.chave, valor: sessao.valor },
+  );
 }
 
 /** Quem já tem sessão não pode ficar em /auth. */
 export async function abrirSessao(page: Page) {
   if (process.env.CI) {
-    await semearSessaoDaCi(page);
+    const sessao = await sessaoDaCi();
+    if (!page.url().startsWith(sessao.origem)) {
+      await page.goto(sessao.origem);
+    }
+    await injectSession(page, sessao);
+    await sairDoLogin(page);
     return;
   }
   await autenticar(page);
