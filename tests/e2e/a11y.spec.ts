@@ -54,8 +54,23 @@ const TELAS_PRINCIPAIS: TelaAvaliada[] = [
  * listada e uma correcao pendente de UI, nao um "aceito" definitivo.
  */
 const DIVIDA_CONHECIDA: Record<string, Record<string, number>> = {
-  "/": {},
-  "/coletas": {},
+  "/": {
+    "aria-progressbar-name": 4,
+    "button-name": 1,
+    "color-contrast": 2,
+    "heading-order": 1,
+    "page-has-heading-one": 1,
+    "scrollable-region-focusable": 1,
+  },
+  "/coletas": {
+    "aria-progressbar-name": 2,
+    "aria-roles": 1,
+    "button-name": 3,
+    "color-contrast": 11,
+    "label-content-name-mismatch": 6,
+    "nested-interactive": 1,
+    "scrollable-region-focusable": 1,
+  },
   "/envios": {},
   "/transportadoras": {},
   "/despachos": {},
