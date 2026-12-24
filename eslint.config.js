@@ -103,7 +103,16 @@ export default tseslint.config(
       // acima): a divida existente fica visivel no orcamento de avisos e o
       // ponto novo nao passa calado. As regras de correcao barata seguem como
       // error porque nao ha codigo legitimo que as viole.
-      ...jsxA11y.configs.recommended.rules,
+      ...Object.fromEntries(
+        Object.entries(jsxA11y.configs.recommended.rules).filter(
+          // `label-has-associated-control` depende de `minimatch`, e o
+          // minimatch 11 (overrides do repo) virou ESM puro: o `require` CJS
+          // do plugin estoura com `(0, _minimatch.default) is not a function`
+          // e aborta o lint inteiro. Medido em 2026-12-24. A checagem
+          // equivalente fica no axe do E2E (etapa 160).
+          ([nome]) => nome !== "jsx-a11y/label-has-associated-control",
+        ),
+      ),
 
       // Kept as errors: these flag genuine correctness / security problems.
       // sonarjs/no-unenclosed-multiline-block, sonarjs/no-hardcoded-secrets and
