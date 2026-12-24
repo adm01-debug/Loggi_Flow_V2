@@ -100,6 +100,10 @@ export const useLalamoveTracking = (
     timestamp: Date;
   } | null>(null);
   const stoppedTimeRef = useRef<Date | null>(null);
+  // `orderDetails` dentro de `fetchDriverLocation` sem virar dependencia: as
+  // paradas mudam a cada 10 s de polling e a identidade do callback estavel
+  // e o que o `setInterval` de `startTracking` espera.
+  const orderDetailsRef = useRef<OrderDetails | null>(null);
   const lastSavedLocationRef = useRef<{ lat: number; lng: number } | null>(
     null,
   );
@@ -305,6 +309,13 @@ export const useLalamoveTracking = (
     }
   }, [orderId]);
 
+  const fetchOrderDetailsRef = useRef<() => Promise<OrderDetails | null>>(
+    async () => null,
+  );
+  const fetchDriverLocationRef = useRef<() => Promise<void>>(
+    async () => undefined,
+  );
+
   // Fetch order details
   const fetchOrderDetails = useCallback(async () => {
     if (!orderId) return null;
@@ -342,6 +353,7 @@ export const useLalamoveTracking = (
         ),
       };
 
+      orderDetailsRef.current = orderInfo;
       setOrderDetails(orderInfo);
       return orderInfo;
     } catch (err) {
@@ -394,7 +406,7 @@ export const useLalamoveTracking = (
       );
 
       // Save to database
-      await saveLocationToDatabase(location, orderDetails);
+      await saveLocationToDatabase(location, orderDetailsRef.current ?? orderDetails);
 
       // Check for alerts
       if (lastLocationRef.current) {
@@ -479,7 +491,6 @@ export const useLalamoveTracking = (
     }
   }, [
     orderId,
-    orderDetails,
     rastreioAtivo,
     checkRouteDeviation,
     saveLocationToDatabase,
@@ -505,7 +516,7 @@ export const useLalamoveTracking = (
       // Load saved history first
       await fetchSavedHistory();
 
-      const order = await fetchOrderDetails();
+      const order = await fetchOrderDetailsRef.current();
 
       if (!order) {
         throw new Error("Não foi possível obter detalhes do pedido");
@@ -519,11 +530,11 @@ export const useLalamoveTracking = (
 
       // Start polling for driver location every 10 seconds
       pollingIntervalRef.current = setInterval(() => {
-        fetchDriverLocation();
+        void fetchDriverLocationRef.current();
       }, 10000);
 
       // Initial fetch
-      fetchDriverLocation();
+      void fetchDriverLocationRef.current();
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Erro desconhecido";
@@ -534,13 +545,17 @@ export const useLalamoveTracking = (
     }
   }, [
     orderId,
-    orderDetails,
-    fetchOrderDetails,
-    fetchDriverLocation,
     fetchSavedHistory,
     carregandoFlags,
     rastreioAtivo,
   ]);
+
+  // O polling e a leitura do pedido usam a versao mais recente sem depender
+  // da identidade de `fetchOrderDetails` (que muda a cada render de flags).
+  useEffect(() => {
+    fetchOrderDetailsRef.current = fetchOrderDetails;
+    fetchDriverLocationRef.current = fetchDriverLocation;
+  });
 
   // Stop tracking
   const stopTracking = useCallback(() => {
