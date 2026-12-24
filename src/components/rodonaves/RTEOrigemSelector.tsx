@@ -47,8 +47,7 @@ export function RTEOrigemSelector({
 
   useEffect(() => {
     if (selecionada) onOrigemSelecionada(selecionada);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selecionadaId]);
+  }, [selecionada, onOrigemSelecionada]);
 
   const abrirConfiguracao = () => {
     if (!selecionada) return;

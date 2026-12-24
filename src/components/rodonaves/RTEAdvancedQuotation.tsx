@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import type { OrigemFrete } from "@/lib/rodonaves/origens";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -174,10 +175,29 @@ export function RTEAdvancedQuotation() {
     rte.createPickupByQuotation({
       body: { QuotationId: quotationIdParaColeta },
     });
-    // `blocked`/`rte` são recriados a cada render; o guard por cotação acima já
-    // garante uma chamada só, então omiti-los é intencional.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coletaPosFaturamentoLigada, modoAprovacaoColeta, quotationIdParaColeta]);
+  }, [
+    coletaPosFaturamentoLigada,
+    modoAprovacaoColeta,
+    quotationIdParaColeta,
+    blocked,
+    rte,
+  ]);
+
+  // Callback stable para o `<RTEOrigemSelector>`: sem isso o `useEffect` dele
+  // dependia so de `selecionadaId` e podia nao ver a origem editada.
+  const aplicarOrigemNoForm = useCallback(
+    function aplicar<T extends { originZip: string; senderTaxId: string }>(
+      setForm: Dispatch<SetStateAction<T>>,
+    ) {
+      return (origem: OrigemFrete) =>
+        setForm((p) => ({
+          ...p,
+          originZip: origem.cep || p.originZip,
+          senderTaxId: origem.cnpj || p.senderTaxId,
+        }));
+    },
+    [],
+  );
 
   return (
     <div className="space-y-4">
@@ -231,13 +251,7 @@ export function RTEAdvancedQuotation() {
             Gera uma cotação completa no sistema TMS da Rodonaves.
           </p>
           <RTEOrigemSelector
-            onOrigemSelecionada={(origem) =>
-              setGenForm((p) => ({
-                ...p,
-                originZip: origem.cep || p.originZip,
-                senderTaxId: origem.cnpj || p.senderTaxId,
-              }))
-            }
+            onOrigemSelecionada={aplicarOrigemNoForm(setGenForm)}
           />
           <OrigemDeDespacho
             params={{
@@ -402,13 +416,7 @@ export function RTEAdvancedQuotation() {
             Gera a primeira cotação para novos clientes.
           </p>
           <RTEOrigemSelector
-            onOrigemSelecionada={(origem) =>
-              setFirstForm((p) => ({
-                ...p,
-                originZip: origem.cep || p.originZip,
-                senderTaxId: origem.cnpj || p.senderTaxId,
-              }))
-            }
+            onOrigemSelecionada={aplicarOrigemNoForm(setFirstForm)}
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
@@ -540,13 +548,7 @@ export function RTEAdvancedQuotation() {
             Gera cotação para transportadora digital.
           </p>
           <RTEOrigemSelector
-            onOrigemSelecionada={(origem) =>
-              setDigitalForm((p) => ({
-                ...p,
-                originZip: origem.cep || p.originZip,
-                senderTaxId: origem.cnpj || p.senderTaxId,
-              }))
-            }
+            onOrigemSelecionada={aplicarOrigemNoForm(setDigitalForm)}
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
