@@ -1,0 +1,3 @@
+# Reformatacao forcada pelo hook lint-staged (eslint+prettier) em arquivos que ja
+# estavam fora do padrao na main. Sem mudanca de comportamento.
+b21a1a945c6ced2ee51fbe6dbf090631007602d7
