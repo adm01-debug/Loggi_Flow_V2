@@ -11,19 +11,47 @@ permissions:
 jobs:
   diag:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
-      - name: Coletar crashes de UI
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Empacotar o bundle num arquivo so
         env:
-          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          set -euo pipefail
-          curl -sS -H "Authorization: Bearer $TOKEN" \
-            "https://api.supabase.com/v1/projects/jvfhclubfpxrtrrazrgr/api-keys?reveal=true" \
-            | jq -r '.[] | select(.name=="service_role") | .api_key' > /tmp/sr
-          SR=$(cat /tmp/sr)
-          echo "chave len=${#SR}"
-          curl -sS "https://jvfhclubfpxrtrrazrgr.supabase.co/rest/v1/telemetry_logs?select=created_at,message,url,stack_trace,metadata&category=eq.ui_crash&order=created_at.desc&limit=25" \
-            -H "apikey: $SR" -H "Authorization: Bearer $SR" -o /tmp/crashes.json
-          wc -c /tmp/crashes.json
-          jq -r '.[] | "=== \(.created_at[0:19]) \(.url)\nMSG \(.message)\nSTACK \((.stack_trace // "")[0:500])\nCOMP \(((.metadata.componentStack) // "")[0:400])\n"' /tmp/crashes.json
+          npm run build
+          npx esbuild dist/assets/*.js --bundle=false --format=iife --outfile=/tmp/bundled.js --loader:.js=js --allow-overwrite 2>&1 | tail -2 || true
+          ls -la dist/assets/*.js | head
+          wc -c /tmp/bundled.js 2>/dev/null || true
+      - name: Abrir as telas e capturar o stack minificado
+        env:
+          SR: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/e2e/preview-sem-service-worker.mjs &
+          npx wait-on http://127.0.0.1:8099 -t 120000 || true
+          cat > /tmp/probe.mjs <<'JS'
+          import { chromium } from '@playwright/test';
+          const erros = [];
+          const nav = await chromium.launch();
+          const ctx = await nav.newContext({ viewport: { width: 1280, height: 800 } });
+          const page = await ctx.newPage();
+          page.on('pageerror', (e) => erros.push({ url: page.url(), msg: e.message, stack: e.stack }));
+          for (const rota of ['/auth', '/coletas', '/transportadoras']) {
+            try { await page.goto('http://127.0.0.1:8099' + rota, { waitUntil: 'domcontentloaded' }); } catch (e) { console.log('goto falhou', rota, e.message); }
+            await page.waitForTimeout(6000);
+          }
+          await nav.close();
+          for (const e of erros) {
+            console.log('=== ' + e.url);
+            console.log('MSG ' + e.msg);
+            console.log((e.stack || '').split('\n').slice(0, 12).join('\n'));
+          }
+          if (!erros.length) console.log('nenhum pageerror');
+          JS
+          node /tmp/probe.mjs
