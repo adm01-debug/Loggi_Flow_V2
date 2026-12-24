@@ -220,7 +220,7 @@ test.describe("acessibilidade automatizada (axe)", () => {
     await usarTemaClaro(page);
     await page.goto("/auth");
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
-    await esperarRenderEstabilizar(page);
+    await esperarRenderEstabilizar(page, /entrar|e-?mail/i, "form");
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
