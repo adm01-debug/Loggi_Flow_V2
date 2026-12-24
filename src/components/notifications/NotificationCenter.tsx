@@ -129,7 +129,8 @@ export function NotificationCenter() {
                   unreadCount > 0 &&
                     "after:content-[''] after:absolute after:inset-0 after:rounded-full after:animate-ping after:bg-destructive/20 after:pointer-events-none",
                 )}
-                aria-label="Alertas do sistema"
+                aria-labelledby="alertas-do-sistema alertas-do-sistema-contagem"
+                id="alertas-do-sistema"
               >
                 <Bell
                   className={cn(
@@ -140,6 +141,7 @@ export function NotificationCenter() {
                 <AnimatePresence>
                   {unreadCount > 0 && (
                     <m.span
+                      id="alertas-do-sistema-contagem"
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
