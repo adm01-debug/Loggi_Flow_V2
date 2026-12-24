@@ -108,7 +108,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1024, 1366, 1440 e 1536 de largura: header.scrollWidth <= header.clientWidth, altura do header 56 px, título com largura maior que 0 e botão do usuário com right <= innerWidth.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E005 — Endireitar os indicadores do início e parar de cortar números e rótulos
 
