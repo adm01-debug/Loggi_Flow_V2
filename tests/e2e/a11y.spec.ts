@@ -207,6 +207,13 @@ test.describe("acessibilidade automatizada (axe)", () => {
   test("o login, aberto para quem nao entrou, tambem passa no axe", async ({
     page,
   }) => {
+    // Sem sessao gravada antes do primeiro acesso. Medido na CI de 2026-12-24:
+    // o contexto do Playwright herda o `storageState` do arquivo de estado da
+    // execucao, entao o "usuario de fora" entrava ja logado, o efeito de
+    // `Auth` navegava para "/" e `#login-email` nunca aparecia.
+    await page.addInitScript(() => {
+      window.localStorage.removeItem("sb-jvfhclubfpxrtrrazrgr-auth-token");
+    });
     await usarTemaClaro(page);
     await page.goto("/auth");
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
