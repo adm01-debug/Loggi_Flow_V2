@@ -201,7 +201,7 @@ export function BioSyncConfig() {
         <Button
           onClick={() => mutation.mutate()}
           disabled={mutation.isPending}
-          className="w-full h-20 rounded-[2rem] bg-primary hover:bg-primary/80 text-black font-black uppercase tracking-[0.3em] text-sm gap-4 shadow-2xl shadow-primary/20 transition-all hover:scale-[0.98] active:scale-95"
+          className="w-full h-20 rounded-[2rem] bg-primary hover:bg-primary/80 text-primary-foreground font-black uppercase tracking-[0.3em] text-sm gap-4 shadow-2xl shadow-primary/20 transition-all hover:scale-[0.98] active:scale-95"
         >
           {mutation.isPending ? (
             <RefreshCw className="w-6 h-6 animate-spin" />
