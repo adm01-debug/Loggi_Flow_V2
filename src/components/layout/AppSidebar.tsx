@@ -220,6 +220,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
       <div className="absolute top-[145px] left-0 right-0 h-6 bg-gradient-to-b from-sidebar to-transparent z-10 pointer-events-none" />
 
       {/* Navigation */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- o nav usa roving tabindex: setas/Home/End movem o foco entre os links (etapa 139) */}
       <nav
         id="sidebar-menu"
         aria-label="Módulos do sistema"

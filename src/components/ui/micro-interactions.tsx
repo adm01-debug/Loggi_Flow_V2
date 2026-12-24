@@ -36,6 +36,7 @@ export function RippleContainer({ children, className, rippleColor = "currentCol
   }, [disabled]);
 
   return (
+    {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- o ripple e efeito visual do mousedown; a acao pertence ao controle filho */}
     <div className={cn("relative overflow-hidden", className)} onMouseDown={createRipple}>
       {children}
       <AnimatePresence>

@@ -188,6 +188,7 @@ export function ResponsiveTable<T>({
         {data.map((item, index) => {
           const marcado = selecionado?.(item) ?? false;
           return (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- propsLinha entrega tabIndex e onKeyDown com Enter/Espaco (etapa 144)
             <li
               key={keyExtractor(item, index)}
               onClick={onRowClick ? () => onRowClick(item) : undefined}
