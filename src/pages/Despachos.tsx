@@ -581,12 +581,8 @@ export default function Despachos() {
                         {/* O gatilho acessivel e o titulo, nao o card inteiro:
                             o card contem o botao "PROSSEGUIR", e `role=button`
                             no card o axe reprovava como `nested-interactive`. */}
-                        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role --
-                            o titulo e o unico gatilho; o card nao pode ser o
-                            botao porque contem o botao PROSSEGUIR. */}
-                        <h3
-                          role="button"
-                          tabIndex={0}
+                        <button
+                          type="button"
                           aria-label={`Abrir detalhes do despacho ${item.cliente}`}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -599,10 +595,10 @@ export default function Despachos() {
                               handleOpenDetails(item);
                             }
                           }}
-                          className="font-black text-lg tracking-tighter uppercase italic text-white group-hover:text-primary transition-colors truncate mb-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                          className="font-black text-lg tracking-tighter uppercase italic text-white group-hover:text-primary transition-colors truncate mb-1 max-w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                         >
                           {item.cliente}
-                        </h3>
+                        </button>
 
                         {item.tags && item.tags.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mb-3">
