@@ -60,6 +60,7 @@ export function OnboardingChecklist() {
       >
         <Button
           onClick={() => setIsMinimized(false)}
+          aria-label="Expandir checklist de primeiros passos"
           className="h-14 w-14 rounded-full shadow-lg shadow-primary/30 relative"
         >
           <Rocket className="h-6 w-6" />
@@ -87,11 +88,10 @@ export function OnboardingChecklist() {
           onClick={() => setIsExpanded(!isExpanded)}
           {...ACIONAVEL}
           aria-expanded={isExpanded}
-          aria-label={
-            isExpanded
-              ? "Recolher checklist de primeiros passos"
-              : "Expandir checklist de primeiros passos"
-          }
+          // `aria-label` explicito faria o nome acessivel divergir do texto
+          // visivel do cabecalho (axe: label-content-name-mismatch). O nome
+          // vem do conteudo; o estado vem de `aria-expanded`.
+          aria-label={undefined}
           onKeyDown={onKeyDownAcionavel(() => setIsExpanded(!isExpanded))}
         >
           <div className="flex items-center justify-between mb-2">
@@ -152,7 +152,13 @@ export function OnboardingChecklist() {
               exit={{ height: 0 }}
               className="overflow-hidden"
             >
-              <div className="p-3 space-y-2 max-h-64 overflow-y-auto">
+              {/* scrollable-region-focusable: area com rolagem precisa de foco
+                  proprio para o teclado chegar aos passos escondidos. */}
+              <div
+                className="p-3 space-y-2 max-h-64 overflow-y-auto"
+                {...ACIONAVEL}
+                aria-label="Passos de configuração inicial"
+              >
                 {steps.map((step, index) => {
                   const completed = isStepCompleted(step.id);
                   const isCurrent =
