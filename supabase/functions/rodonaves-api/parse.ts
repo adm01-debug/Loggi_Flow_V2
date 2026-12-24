@@ -23,7 +23,20 @@ export function parseAcao(
   // Etapa 054 cobre rastreio, coleta, ocorrencias e frete. As outras acoes
   // (cliente, cotacao digital, body livre) seguem como estavam.
   if (!ACOES_COM_REGRA.has(action) && !ACOES_EXTRAS.has(action)) return;
+
+  for (const [campo, valor] of Object.entries(params)) {
+    if (RESERVADOS.has(campo) || camposPermitidos.has(campo)) continue;
+    throw new ValidationError(
+      campo,
+      `campo ${campo} nao pertence a acao ${action}`,
+    );
+  }
   switch (action) {
+    case "track":
+      // A chave da NF-e so segue para a RTE com 44 caracteres: o front manda
+      // o campo com o nome que o handler le.
+      validarOpcional(params, "invoiceKey", { minLength: 44, maxLength: 44 });
+      return;
     case "delivery-receipt-batch":
       parseBodyDeComprovante(params);
       return;
@@ -54,12 +67,6 @@ export function parseAcao(
 
   for (const [campo, valor] of Object.entries(params)) {
     if (RESERVADOS.has(campo)) continue;
-    if (!camposPermitidos.has(campo)) {
-      throw new ValidationError(
-        campo,
-        `campo ${campo} nao pertence a acao ${action}`,
-      );
-    }
     if (valor === null || valor === undefined) continue;
     if (CAMPOS_TEXTO.has(campo) && typeof valor !== "string") {
       throw new ValidationError(campo, `campo ${campo} must be a string`);
@@ -218,7 +225,6 @@ const REGRAS: Record<string, Record<string, Regra>> = {
     nfNumero: { opcoes: { maxLength: 20 } },
     protocolNumber: { opcoes: { maxLength: 40 } },
     cTeNumber: { opcoes: { maxLength: 20 } },
-    nfeKey: { opcoes: { minLength: 44, maxLength: 44 } },
   },
   "track-batch": {
     startDate: { exigido: true, opcoes: { pattern: DATA } },
@@ -322,7 +328,7 @@ const camposPermitidos = new Set<string>([
   "nfNumero",
   "protocolNumber",
   "cTeNumber",
-  "nfeKey",
+  "invoiceKey",
   "startDate",
   "endDate",
   "operationType",
@@ -365,7 +371,7 @@ const CAMPOS_TEXTO = new Set([
   "nfNumero",
   "protocolNumber",
   "cTeNumber",
-  "nfeKey",
+  "invoiceKey",
   "startDate",
   "endDate",
   "operationType",

@@ -6,15 +6,15 @@ const cnpj = "12345678901234";
 
 Deno.test("track aceita os identificadores que o front manda", () => {
   parseAcao("track", { nfNumero: "123", protocolNumber: "P-1" });
-  parseAcao("track", { nfeKey: "0".repeat(44) });
+  parseAcao("track", { invoiceKey: "0".repeat(44) });
 });
 
 Deno.test("track recusa chave da NF-e fora dos 44 digitos", () => {
   const erro = assertThrows(
-    () => parseAcao("track", { nfeKey: "123" }),
+    () => parseAcao("track", { invoiceKey: "123" }),
     ValidationError,
   );
-  assertEquals(erro.field, "nfeKey");
+  assertEquals(erro.field, "invoiceKey");
 });
 
 Deno.test("startDate fora do formato ISO recusa antes do gateway", () => {
