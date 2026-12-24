@@ -366,7 +366,7 @@ export const useLalamoveTracking = (
 
   // Fetch driver location
   const fetchDriverLocation = useCallback(async () => {
-    const pedido = orderDetailsRef.current ?? orderDetails;
+    const pedido = orderDetailsRef.current;
     if (!orderId || !pedido?.driverId) return;
     // Unico ponto que gasta chamada de rastreio: a guarda aqui cobre tambem o
     // intervalo de 10 s da tela (`refetchDriverLocation`).
