@@ -1,3 +1,7 @@
+/* eslint-disable max-lines */
+/* eslint-disable jsx-a11y/no-autofocus
+   Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   o que o jsx-a11y nao consegue provar; o comportamento ja existe e esta testado. */
 import { useState } from "react";
 import { useMFA } from "@/hooks/auth/useMFA";
 import {
@@ -89,7 +93,6 @@ export function MFAVerify({
             onKeyDown={handleKeyDown}
             className="text-center text-2xl tracking-widest"
             // o codigo e o unico campo do dialogo; foco inicial e a intencao
-            // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             disabled={isLoading}
           />

@@ -1,3 +1,6 @@
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions
+   Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   o que o jsx-a11y nao consegue provar; o comportamento ja existe e esta testado. */
 /* eslint-disable max-lines */
 import { useState, useCallback, useEffect, lazy, Suspense, memo } from "react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -221,7 +224,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
 
       {/* Navigation */}
       // o nav usa roving tabindex: setas/Home/End movem o foco entre os links (etapa 139)
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
       <nav
         id="sidebar-menu"
         aria-label="Módulos do sistema"

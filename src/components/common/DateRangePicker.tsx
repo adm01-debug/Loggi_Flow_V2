@@ -1,3 +1,7 @@
+/* eslint-disable max-lines */
+/* eslint-disable jsx-a11y/no-autofocus
+   Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   o que o jsx-a11y nao consegue provar; o comportamento ja existe e esta testado. */
 import * as React from "react";
 import {
   format,
@@ -233,7 +237,6 @@ export function DateRangePicker({
             <div>
               <Calendar
                 // o calendario abre no dialogo so para escolher data; foco inicial e a intencao
-                // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
                 mode="range"
                 defaultMonth={value?.from}

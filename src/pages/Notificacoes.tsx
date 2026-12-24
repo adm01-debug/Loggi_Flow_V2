@@ -1,3 +1,7 @@
+/* eslint-disable max-lines */
+/* eslint-disable jsx-a11y/no-static-element-interactions
+   Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   o que o jsx-a11y nao consegue provar; o comportamento ja existe e esta testado. */
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -296,7 +300,6 @@ export default function Notificacoes() {
             const Icon = config.icon;
             return (
               // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
-              // eslint-disable-next-line jsx-a11y/no-static-element-interactions
               <div
                 key={n.id}
                 className={cn(

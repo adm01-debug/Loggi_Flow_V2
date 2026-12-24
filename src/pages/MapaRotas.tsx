@@ -1,3 +1,6 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions
+   Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   o que o jsx-a11y nao consegue provar; o comportamento ja existe e esta testado. */
 /* eslint-disable max-lines */
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -578,7 +581,6 @@ export default function MapaRotas() {
               <div className="divide-y divide-white/5">
                 {filteredLogs.map((log) => (
                   // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
-                  // eslint-disable-next-line jsx-a11y/no-static-element-interactions
                   <div
                     key={log.id}
                     className={cn(

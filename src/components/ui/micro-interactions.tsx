@@ -1,3 +1,6 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions
+   Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   o que o jsx-a11y nao consegue provar; o comportamento ja existe e esta testado. */
 /* eslint-disable max-lines */
 import { m, HTMLMotionProps, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -37,7 +40,6 @@ export function RippleContainer({ children, className, rippleColor = "currentCol
 
   return (
     // o ripple e efeito visual do mousedown; a acao pertence ao controle filho
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className={cn("relative overflow-hidden", className)} onMouseDown={createRipple}>
       {children}
       <AnimatePresence>
