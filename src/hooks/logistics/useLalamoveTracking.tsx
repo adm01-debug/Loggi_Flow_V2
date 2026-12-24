@@ -222,7 +222,7 @@ export const useLalamoveTracking = (
     } catch {
       // Error saving location - silent fail
     }
-  }, []);
+  }, [orderId, coletaId]);
 
   // Save alert to database
   const saveAlertToDatabase = useCallback(async (
