@@ -240,7 +240,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
             <CollapsibleTrigger asChild>
               <button
                 data-gatilho-secao={section.id}
-                aria-label={section.title}
                 aria-expanded={openSection === section.id || collapsed}
                 title={collapsed ? section.title : undefined}
                 className={cn(
@@ -264,7 +263,10 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                     <span className="flex-1 text-left text-xs font-black uppercase tracking-[0.15em]">
                       {section.title}
                     </span>
-                    <span className="text-xs font-bold text-muted-foreground/40 tabular-nums mr-1">
+                    <span
+                      aria-hidden="true"
+                      className="text-xs font-bold text-muted-foreground/40 tabular-nums mr-1"
+                    >
                       {itensVisiveis(section.items, isAdmin).length}
                     </span>
                     <ChevronDown
