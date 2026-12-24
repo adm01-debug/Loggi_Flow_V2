@@ -20,9 +20,21 @@ export function parseAcao(
   opcoes: OpcoesDeAcao = {},
 ): void {
   opcoes = { ...opcoes };
+  // Etapa 054 cobre rastreio, coleta, ocorrencias e frete. As outras acoes
+  // (cliente, cotacao digital, body livre) seguem como estavam.
+  if (!ACOES_COM_REGRA.has(action) && !ACOES_EXTRAS.has(action)) return;
   switch (action) {
     case "delivery-receipt-batch":
       parseBodyDeComprovante(params);
+      return;
+    case "delivery-receipt-by-protocols":
+      parseBodyDeComprovante(params);
+      if (params.protocols === undefined) {
+        throw new ValidationError(
+          "protocols",
+          "protocols is required and must be a non-empty list",
+        );
+      }
       return;
     case "retry-comprovantes":
       parseRepeticaoDeComprovante(params);
@@ -49,6 +61,12 @@ export function parseAcao(
       );
     }
     if (valor === null || valor === undefined) continue;
+    if (CAMPOS_TEXTO.has(campo) && typeof valor !== "string") {
+      throw new ValidationError(campo, `campo ${campo} must be a string`);
+    }
+    if (CAMPOS_NUMERICO_OU_TEXTO.has(campo) && typeof valor === "object") {
+      throw new ValidationError(campo, `campo ${campo} tem tipo invalido`);
+    }
     if (CAMPOS_NUMERICOS.has(campo)) {
       // O handler aplica `Number(...)` em page e amountByPage: texto livre
       // viraria `page=NaN` na URL do gateway.
@@ -277,6 +295,7 @@ const REGRAS: Record<string, Record<string, Regra>> = {
     cepOrigem: { exigido: true, opcoes: { pattern: CEP } },
     cepDestino: { exigido: true, opcoes: { pattern: CEP } },
     documentoDestinatario: { opcoes: { maxLength: 20 } },
+    ncm: { opcoes: { maxLength: 10 } },
   },
   deadline: {
     cepOrigem: { exigido: true, opcoes: { pattern: CEP } },
@@ -286,6 +305,13 @@ const REGRAS: Record<string, Record<string, Regra>> = {
 
 /** Acoes de rastreio, coleta e ocorrencias cobertas pela etapa 054. */
 const ACOES_COM_REGRA = new Set(Object.keys(REGRAS));
+
+/** Acoes com checagem propria, sem tabela de campos. */
+const ACOES_EXTRAS = new Set([
+  "delivery-receipt-batch",
+  "retry-comprovantes",
+  "delivery-receipt-by-protocols",
+]);
 
 function regrasDe(action: string): Record<string, Regra> {
   return REGRAS[action] ?? {};
@@ -331,13 +357,35 @@ const CAMPOS_NUMERICOS = new Set([
   "page",
   "amountByPage",
   "limite",
+  "customerType",
+]);
+
+/** Datas, textos e ids que o handler repassa ao gateway como string. */
+const CAMPOS_TEXTO = new Set([
+  "nfNumero",
+  "protocolNumber",
+  "cTeNumber",
+  "nfeKey",
+  "startDate",
+  "endDate",
+  "operationType",
+  "occurrenceCode",
+  "entregaId",
+  "cepOrigem",
+  "cepDestino",
+  "documentoDestinatario",
+  "invoiceNumber",
+  "ncm",
+  "cnpjRemetente",
+]);
+
+/** Numero que o front manda como texto (`"123"`) ou como numero. */
+const CAMPOS_NUMERICO_OU_TEXTO = new Set([
   "originCityId",
   "destinationCityId",
   "peso",
   "volumes",
   "valorMercadoria",
-  "customerType",
-  "billOfLadingId",
 ]);
 
 const CAMPOS_LISTA = new Set(["protocols", "entregaIds", "packs", "cnpjs"]);
