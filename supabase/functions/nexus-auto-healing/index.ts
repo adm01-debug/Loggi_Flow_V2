@@ -8,6 +8,11 @@ import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 // empurra pra frente). Sem linha de auditoria (registro de antes do
 // trigger, ou status mudado fora do UPDATE normal), cai no updated_at
 // como antes — pior fonte, mas melhor que nada.
+const supabaseAdmin = createClient(
+  Deno.env.get("SUPABASE_URL") ?? "",
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+);
+
 async function dataRealDoStatus(
   tabela: "entregas" | "coletas",
   id: string,
@@ -70,10 +75,6 @@ export const handler = async (req: Request): Promise<Response> => {
   if (corpoRecusado) return corpoRecusado;
 
   try {
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
 
     log.info("Starting Nexus Auto-Healing Protocol...");
     const start = Date.now();
