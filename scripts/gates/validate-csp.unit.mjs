@@ -151,6 +151,8 @@ const vercelCom = (valor) =>
     ],
   });
 const VERCEL_BOM = vercelCom(BOA + COM_EXTRAS);
+// `vercel.json` e escrito na mesma fixture do resto do arquivo (`valida()` so reescreve
+// `index.html`); o `after(limpa)` apaga tudo no fim.
 const comVercel = (vercel) => () => {
   escreve(root, "vercel.json", vercel);
   return valida(pagina(meta(BOA)));
@@ -303,6 +305,7 @@ test("lista todos os problemas de uma vez", () => {
 });
 
 test("independe do cwd", () => {
+  fs.rmSync(path.join(root, "vercel.json"), { force: true });
   escreve(root, "index.html", pagina(meta(BOA)));
   assert.equal(roda(root, SCRIPT, { cwd: path.join(root, "bin") }).status, 0);
 });
