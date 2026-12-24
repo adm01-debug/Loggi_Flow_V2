@@ -57,7 +57,7 @@ export const handler = async (req: Request): Promise<Response> => {
     // empurra pra frente). Sem linha de auditoria (registro de antes do
     // trigger, ou status mudado fora do UPDATE normal), cai no updated_at
     // como antes — pior fonte, mas melhor que nada.
-    async function dataRealDoStatus(
+    const dataRealDoStatus = async (
       tabela: "entregas" | "coletas",
       id: string,
       statusAlvo: string,
@@ -79,10 +79,10 @@ export const handler = async (req: Request): Promise<Response> => {
       return linha
         ? { data: linha.created_at as string, fonte: "audit_logs" }
         : { data: fallback, fonte: "updated_at" };
-    }
+    };
 
     // 1. Repair: Entregas 'entregue' with no delivery date
-    const { data: missingDates, error: err1 } = await supabaseAdmin
+    const { data: missingDates } = await supabaseAdmin
       .from("entregas")
       .select("id, status, updated_at")
       .eq("status", "entregue")
@@ -111,7 +111,7 @@ export const handler = async (req: Request): Promise<Response> => {
     }
 
     // 2. Repair: Collections 'coletada' with no receipt date
-    const { data: missingColDates, error: err2 } = await supabaseAdmin
+    const { data: missingColDates } = await supabaseAdmin
       .from("coletas")
       .select("id, status, updated_at")
       .eq("status", "coletada")

@@ -230,21 +230,23 @@ export const handler = async (req: Request): Promise<Response> => {
         break;
 
       // === PESQUISA E CANCELAMENTO ===
-      case "pesquisarEtiqueta":
+      case "pesquisarEtiqueta": {
         const searchParams = new URLSearchParams();
         if (params.status) searchParams.set("status", params.status);
         if (params.q) searchParams.set("q", params.q);
         if (params.page) searchParams.set("page", params.page);
         url = `${baseUrl}/me/orders?${searchParams.toString()}`;
         break;
+      }
 
-      case "listarEtiquetas":
+      case "listarEtiquetas": {
         const listParams = new URLSearchParams();
         if (params.status) listParams.set("status", params.status);
         if (params.page) listParams.set("page", params.page);
         if (params.per_page) listParams.set("per_page", params.per_page);
         url = `${baseUrl}/me/orders?${listParams.toString()}`;
         break;
+      }
 
       case "infoEtiqueta":
         url = `${baseUrl}/me/orders/${params.id}`;
