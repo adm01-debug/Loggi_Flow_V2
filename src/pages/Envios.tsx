@@ -516,6 +516,22 @@ export default function Envios() {
     filteredData,
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
+  // Colunas planas: o CSV/Excel nao tem como representar o objeto aninhado
+  // `cliente`/`transportadora`, e e isso que a tela mostra.
+  const dadosParaExportar = sortedData.map((e) => ({
+    numero_entrega: e.numero_entrega,
+    cliente: e.cliente?.razao_social ?? e.cliente?.nome_fantasia ?? "",
+    transportadora: e.transportadora?.nome_fantasia ?? "",
+    status: e.status,
+    destino: e.endereco_entrega,
+    contato: e.contato_cliente,
+    rastreio: e.codigo_rastreamento,
+    previsao: e.previsao_entrega,
+    entregue_em: e.data_entrega_efetiva,
+    tipo_frete: e.tipo_frete,
+    valor_frete: e.valor_frete,
+    nf_remessa: e.nf_remessa,
+  }));
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
@@ -786,7 +802,7 @@ export default function Envios() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Exporta o que esta na tela: mesma lista, mesma ordem. */}
             {sortedData.length > 0 && (
-              <DataExporter data={sortedData} filename="envios" />
+              <DataExporter data={dadosParaExportar} filename="envios" />
             )}
             <Button
               variant={showLabels ? "default" : "outline"}
