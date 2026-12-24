@@ -31,7 +31,11 @@ interface TelaAvaliada {
 }
 
 const TELAS_PRINCIPAIS: TelaAvaliada[] = [
-  { rota: "/", ancora: "#main-navigation", conteudo: /./ },
+  {
+    rota: "/",
+    ancora: "#main-navigation",
+    conteudo: /operacional|entregas|coletas/i,
+  },
   { rota: "/coletas", ancora: "#main-content", conteudo: /coleta/i },
   { rota: "/envios", ancora: "#main-content", conteudo: /envio/i },
   {
