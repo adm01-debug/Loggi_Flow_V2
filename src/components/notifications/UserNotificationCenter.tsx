@@ -247,7 +247,8 @@ export function UserNotificationCenter() {
                   unreadCount > 0 &&
                     "after:content-[''] after:absolute after:inset-[-2px] after:rounded-full after:border-2 after:border-primary/30 after:animate-ping after:pointer-events-none",
                 )}
-                aria-label="Notificações pessoais"
+                aria-labelledby="notificacoes-pessoais notificacoes-pessoais-contagem"
+                id="notificacoes-pessoais"
               >
                 <Mail
                   className={cn(
@@ -258,6 +259,7 @@ export function UserNotificationCenter() {
                 <AnimatePresence>
                   {unreadCount > 0 && (
                     <m.span
+                      id="notificacoes-pessoais-contagem"
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
