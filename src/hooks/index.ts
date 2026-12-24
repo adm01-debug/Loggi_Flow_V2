@@ -16,12 +16,9 @@ export * from "./common/useSorting";
 export * from "./common/useDebounce";
 export * from "./common/useLocalStorage";
 export * from "./common/useMediaQuery";
-export * from "./common/useSearch";
 export * from "./common/useSelection";
-export * from "./common/useBulkActions";
 export * from "./common/useComments";
 export * from "./common/useExport";
-export * from "./common/useImportData";
 export * from "./common/useKeyboardShortcuts";
 export * from "./common/useNavigationHistory";
 export * from "./common/useConfirmExit";
@@ -148,7 +145,6 @@ export * from "./integrations/useGeocoding";
 // ============================================
 // UI & Utilities
 // ============================================
-export { useIsMobile } from "./ui/use-mobile";
 export { useToast, toast } from "./ui/use-toast";
 export * from "./ui/useOnboarding";
 export * from "./ui/useQRScanner";

@@ -39,7 +39,7 @@ describe("contraste dos elementos de navegacao (etapa 129)", () => {
 
   it("bottom nav, trilha e Voltar usam o tom legivel", () => {
     expect(ler("src/components/layout/MobileBottomNav.tsx")).toContain("text-nav-foreground");
-    expect(ler("src/components/ui/breadcrumb.tsx")).toContain("text-nav-foreground");
+    expect(ler("src/components/common/Breadcrumbs.tsx")).toContain("text-nav-foreground");
     expect(ler("src/components/common/PageBackButton.tsx")).toContain("text-nav-foreground");
   });
 
