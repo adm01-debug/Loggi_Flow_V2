@@ -8,8 +8,8 @@ nprogress.configure({
   showSpinner: false,
   trickleSpeed: 150,
   minimum: 0.1,
-  easing: 'ease',
-  speed: 400
+  easing: "ease",
+  speed: 400,
 });
 
 /**
