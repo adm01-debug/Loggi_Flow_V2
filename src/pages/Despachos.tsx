@@ -33,6 +33,7 @@ import { toast } from "sonner";
 type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
+import { DataExporter } from "@/components/common/DataExporter";
 import { ExpeditionDetailsDialog } from "@/components/shipping/ExpeditionDetailsDialog";
 import { situacaoPrazo } from "@/lib/prazoDespacho";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
@@ -405,6 +406,24 @@ export default function Despachos() {
           </h1>
         </div>
         <div className="flex items-center gap-3">
+          {/* Exporta o quadro como esta na tela (filtro aplicado). */}
+          {filteredData.length > 0 && (
+            <DataExporter
+              data={filteredData.map((d) => ({
+                numero_entrega: d.numero_entrega,
+                cliente: d.cliente,
+                destino: d.endereco_entrega,
+                status: d.status,
+                box_alocado: d.box_alocado ?? "",
+                despacho_limite: d.despacho_limite ?? d.despacho_limite_sugerido ?? "",
+                nf_remessa: d.nf_remessa ?? "",
+                transportadora:
+                  (d.transportadora as { nome_fantasia?: string } | undefined)
+                    ?.nome_fantasia ?? "",
+              }))}
+              filename="despachos"
+            />
+          )}
           <Button
             variant="outline"
             size="lg"
