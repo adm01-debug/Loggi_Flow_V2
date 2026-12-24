@@ -579,7 +579,7 @@ async function pedeToken(gateway: string): Promise<string> {
   return data.access_token;
 }
 
-function getToken(gateway: string): Promise<string> {
+async function getToken(gateway: string): Promise<string> {
   const cached = tokenCache[gateway];
   if (cached && validadeDoToken(cached.expiresAt)) return cached.token;
 
@@ -891,7 +891,7 @@ async function resolveAddressByZip(rawZip: string): Promise<EnderecoResolvido> {
  * `getWithHallsByDestinationAddressAndCustomers`, que exige cidade/UF/bairro e
  * os CNPJs consultados.
  */
-function hallsByDestinationAddress(p: {
+async function hallsByDestinationAddress(p: {
   endereco: EnderecoMalha;
   cnpjs: readonly string[];
 }) {
@@ -902,7 +902,7 @@ function hallsByDestinationAddress(p: {
   );
 }
 
-function unitToCity(p: Record<string, unknown>) {
+async function unitToCity(p: Record<string, unknown>) {
   const zipCode = String(p.zipCode ?? "").replace(/\D/g, "");
   if (p.city) {
     return hallsByDestinationAddress({
@@ -1251,7 +1251,7 @@ async function healthAll(persist = false) {
 // TRACKING GATEWAY ACTIONS
 // ==========================================
 
-function trackShipment(p: Record<string, unknown>) {
+async function trackShipment(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking", {
     TaxIdRegistration: p.taxIdRegistration as string,
     InvoiceNumber: p.invoiceNumber as string,
@@ -1262,7 +1262,7 @@ function trackShipment(p: Record<string, unknown>) {
   });
 }
 
-function trackBatch(p: Record<string, unknown>) {
+async function trackBatch(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking/batch", {
     TaxIdRegistration: p.taxIdRegistration as string,
     StartDate: p.startDate as string,
@@ -1276,7 +1276,7 @@ function trackBatch(p: Record<string, unknown>) {
 // NEW: Batch with pagination metadata (amountPages, totalRegisters).
 // batchPagination responde 403 no nosso escopo; o lote simples responde os
 // mesmos registros (sem os totais de página).
-function trackBatchPagination(p: Record<string, unknown>) {
+async function trackBatchPagination(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(TRACKING_GATEWAY, "/api/v1/tracking/batchPagination", {
@@ -1297,7 +1297,7 @@ function trackBatchPagination(p: Record<string, unknown>) {
 }
 
 // NEW: Batch by params (no date required)
-function trackBatchByParams(p: Record<string, unknown>) {
+async function trackBatchByParams(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking/batchpaginationbyparms", {
     TaxIdRegistration: p.taxIdRegistration as string,
     CTeNumber: p.cTeNumber as number,
@@ -1307,7 +1307,7 @@ function trackBatchByParams(p: Record<string, unknown>) {
   });
 }
 
-function trackingSteps(p: Record<string, unknown>) {
+async function trackingSteps(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking/trackingSteps", {
     TaxIdRegistration: p.taxIdRegistration as string,
     InvoiceNumber: p.invoiceNumber as string,
@@ -1676,7 +1676,7 @@ async function backfillDoHistorico(
 }
 
 // NEW: Batch by occurrence date
-function trackBatchByOccurrenceDate(p: Record<string, unknown>) {
+async function trackBatchByOccurrenceDate(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking/batchByOccurrenceDate", {
     TaxIdRegistration: p.taxIdRegistration as string,
     StartDate: p.startDate as string,
@@ -1689,7 +1689,7 @@ function trackBatchByOccurrenceDate(p: Record<string, unknown>) {
 }
 
 // DELIVERY RECEIPTS
-function getDeliveryProof(p: Record<string, unknown>) {
+async function getDeliveryProof(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/deliveryreceipt", {
     TaxIdRegistration: p.taxIdRegistration as string,
     InvoiceNumber: p.invoiceNumber as string,
@@ -1701,7 +1701,7 @@ function getDeliveryProof(p: Record<string, unknown>) {
 
 // NEW: High-quality delivery receipt (without image compression).
 // Rota bloqueada: cai para o comprovante padrão, que é liberado.
-function getDeliveryProofHQ(p: Record<string, unknown>) {
+async function getDeliveryProofHQ(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(
@@ -1723,7 +1723,7 @@ function getDeliveryProofHQ(p: Record<string, unknown>) {
   );
 }
 
-function getDeliveryInfo(p: Record<string, unknown>) {
+async function getDeliveryInfo(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(TRACKING_GATEWAY, "/api/v1/deliveryreceipt/deliveryInformation", {
@@ -1751,7 +1751,7 @@ function getDeliveryInfo(p: Record<string, unknown>) {
 // NEW: Batch delivery receipts → returns S3 zip URL.
 // receipt-key-list responde 403: com protocolos informados, os comprovantes
 // são obtidos pela rota de protocolos liberada.
-function getDeliveryReceiptBatch(p: Record<string, unknown>) {
+async function getDeliveryReceiptBatch(p: Record<string, unknown>) {
   const protocols = Array.isArray(p.protocols) ? (p.protocols as string[]) : [];
   return withFallback(
     () =>
@@ -1776,7 +1776,7 @@ function getDeliveryReceiptBatch(p: Record<string, unknown>) {
 // NEW: Batch delivery receipts by protocols array.
 // A rota em lote responde 403 neste escopo: cada protocolo é consultado
 // individualmente no comprovante liberado, com no máximo 5 chamadas paralelas.
-function getDeliveryReceiptByProtocols(p: Record<string, unknown>) {
+async function getDeliveryReceiptByProtocols(p: Record<string, unknown>) {
   const protocols = (p.protocols as string[]) ?? [];
   return withFallback(
     async () => {
@@ -2202,7 +2202,7 @@ async function repetirComprovantes(
 }
 
 // NEW: OCCURRENCE RECEIPTS (3 endpoints)
-function getOccurrenceReceipt(p: Record<string, unknown>) {
+async function getOccurrenceReceipt(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(TRACKING_GATEWAY, "/api/v1/occurrencereceipt", {
@@ -2217,7 +2217,7 @@ function getOccurrenceReceipt(p: Record<string, unknown>) {
   );
 }
 
-function getOccurrenceReceiptList(p: Record<string, unknown>) {
+async function getOccurrenceReceiptList(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(TRACKING_GATEWAY, "/api/v1/occurrencereceipt/list", {
@@ -2232,7 +2232,7 @@ function getOccurrenceReceiptList(p: Record<string, unknown>) {
   );
 }
 
-function getOccurrenceReceiptImageUrl(p: Record<string, unknown>) {
+async function getOccurrenceReceiptImageUrl(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(TRACKING_GATEWAY, "/api/v1/occurrencereceipt/imageurl", {
@@ -2250,7 +2250,7 @@ function getOccurrenceReceiptImageUrl(p: Record<string, unknown>) {
 // ORDERS
 // ordersbydaterangepagination responde 403: o período é lido pelo rastreio
 // em lote (a doc oficial do MCP indica essa rota como alternativa).
-function getOrders(p: Record<string, unknown>) {
+async function getOrders(p: Record<string, unknown>) {
   const hasRange = Boolean(p.startDate) && Boolean(p.endDate);
   return withFallback(
     () =>
@@ -2287,7 +2287,7 @@ function getOrders(p: Record<string, unknown>) {
 // QUOTATION GATEWAY ACTIONS
 // ==========================================
 
-function simulateQuotation(p: Record<string, unknown>) {
+async function simulateQuotation(p: Record<string, unknown>) {
   const body = montaSimulacaoCotacao({
     cepOrigem: p.cepOrigem,
     cepDestino: p.cepDestino,
@@ -2428,12 +2428,12 @@ async function resolveCityIdByZip(
 }
 
 // NEW: Generate actual quotation (creates in TMS)
-function generateQuotation(p: Record<string, unknown>) {
+async function generateQuotation(p: Record<string, unknown>) {
   return apiMutate(QUOTATION_GATEWAY, "POST", "/api/v1/gera-cotacao", p.body);
 }
 
 // NEW: Generate first quotation
-function generateFirstQuotation(p: Record<string, unknown>) {
+async function generateFirstQuotation(p: Record<string, unknown>) {
   return apiMutate(
     QUOTATION_GATEWAY,
     "POST",
@@ -2443,7 +2443,7 @@ function generateFirstQuotation(p: Record<string, unknown>) {
 }
 
 // NEW: Update quotation contact after creation
-function updateQuotationContact(p: Record<string, unknown>) {
+async function updateQuotationContact(p: Record<string, unknown>) {
   return apiMutate(
     QUOTATION_GATEWAY,
     "PUT",
@@ -2453,7 +2453,7 @@ function updateQuotationContact(p: Record<string, unknown>) {
 }
 
 // NEW: Digital carrier quotation
-function generateDigitalCarrierQuotation(p: Record<string, unknown>) {
+async function generateDigitalCarrierQuotation(p: Record<string, unknown>) {
   return apiMutate(
     QUOTATION_GATEWAY,
     "POST",
@@ -2463,7 +2463,7 @@ function generateDigitalCarrierQuotation(p: Record<string, unknown>) {
 }
 
 // NEW: Update NF-e key for quotation
-function updateQuotationInvoiceKey(p: Record<string, unknown>) {
+async function updateQuotationInvoiceKey(p: Record<string, unknown>) {
   return apiMutate(
     QUOTATION_GATEWAY,
     "PUT",
@@ -2510,7 +2510,7 @@ async function getCubageFactor(taxId: string, companyId?: string) {
         companyId: companyId as string,
       }),
     { fallback: "local", note: notaDoFatorCubagem(cadastrado) },
-    () => ({
+    async () => ({
       // A UI de cotacao le CubingFactor/cubingFactor; os outros dois nomes
       // ficam por compatibilidade com consumidores antigos.
       CubingFactor: fator,
@@ -2590,7 +2590,7 @@ async function prazoPorCotacao(p: Record<string, unknown>) {
 // CUSTOMER GATEWAY ACTIONS (ALL NEW)
 // ==========================================
 
-function saveCustomer(p: Record<string, unknown>) {
+async function saveCustomer(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiMutate(
@@ -2606,7 +2606,7 @@ function saveCustomer(p: Record<string, unknown>) {
   );
 }
 
-function getCustomerById(id: number) {
+async function getCustomerById(id: number) {
   return withFallback(
     () => apiGet(CUSTOMER_GATEWAY, `/api/v1/customer/${id}`, {}),
     {
@@ -2616,7 +2616,7 @@ function getCustomerById(id: number) {
   );
 }
 
-function getCustomersByDate(p: Record<string, unknown>) {
+async function getCustomersByDate(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(CUSTOMER_GATEWAY, "/api/v1/customer", {
@@ -2631,7 +2631,7 @@ function getCustomersByDate(p: Record<string, unknown>) {
   );
 }
 
-function getCustomerByTaxId(p: Record<string, unknown>) {
+async function getCustomerByTaxId(p: Record<string, unknown>) {
   return apiGet(CUSTOMER_GATEWAY, "/api/v1/customer/getbytaxidregistration", {
     TaxIdRegistration: p.taxIdRegistration as string,
     Page: p.page as number,
@@ -2639,7 +2639,7 @@ function getCustomerByTaxId(p: Record<string, unknown>) {
   });
 }
 
-function getCustomerByDescription(p: Record<string, unknown>) {
+async function getCustomerByDescription(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(CUSTOMER_GATEWAY, "/api/v1/customer/getbydescription", {
@@ -2655,7 +2655,7 @@ function getCustomerByDescription(p: Record<string, unknown>) {
   );
 }
 
-function getCustomerFullByDescription(p: Record<string, unknown>) {
+async function getCustomerFullByDescription(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(CUSTOMER_GATEWAY, "/api/v1/customer/getfullbydescription", {
@@ -2671,7 +2671,7 @@ function getCustomerFullByDescription(p: Record<string, unknown>) {
   );
 }
 
-function getAddressesByTaxId(taxId: string) {
+async function getAddressesByTaxId(taxId: string) {
   return withFallback(
     () =>
       apiGet(
@@ -2686,7 +2686,7 @@ function getAddressesByTaxId(taxId: string) {
   );
 }
 
-function createAddress(p: Record<string, unknown>) {
+async function createAddress(p: Record<string, unknown>) {
   return withFallback(
     () => apiMutate(CUSTOMER_GATEWAY, "POST", "/api/v1/address", p.body),
     {
@@ -2696,7 +2696,7 @@ function createAddress(p: Record<string, unknown>) {
   );
 }
 
-function updateAddress(p: Record<string, unknown>) {
+async function updateAddress(p: Record<string, unknown>) {
   return withFallback(
     () => apiMutate(CUSTOMER_GATEWAY, "PUT", "/api/v1/address", p.body),
     {
@@ -2706,7 +2706,7 @@ function updateAddress(p: Record<string, unknown>) {
   );
 }
 
-function deleteAddress(id: number) {
+async function deleteAddress(id: number) {
   return withFallback(
     () => apiMutate(CUSTOMER_GATEWAY, "DELETE", `/api/v1/address/${id}`),
     {
@@ -2716,7 +2716,7 @@ function deleteAddress(id: number) {
   );
 }
 
-function updatePerson(p: Record<string, unknown>) {
+async function updatePerson(p: Record<string, unknown>) {
   return withFallback(
     () => apiMutate(CUSTOMER_GATEWAY, "PUT", "/api/v1/person", p.body),
     {
@@ -2730,15 +2730,15 @@ function updatePerson(p: Record<string, unknown>) {
 // PICKUP GATEWAY ACTIONS (ALL NEW)
 // ==========================================
 
-function getPickupById(id: number) {
+async function getPickupById(id: number) {
   return apiGet(PICKUP_GATEWAY, `/api/v1/pickup/${id}`, {});
 }
 
-function createPickup(p: Record<string, unknown>) {
+async function createPickup(p: Record<string, unknown>) {
   return apiMutate(PICKUP_GATEWAY, "POST", "/api/v1/pickup", p.body);
 }
 
-function createPickupByQuotation(p: Record<string, unknown>) {
+async function createPickupByQuotation(p: Record<string, unknown>) {
   return apiMutate(
     PICKUP_GATEWAY,
     "POST",
@@ -2747,7 +2747,7 @@ function createPickupByQuotation(p: Record<string, unknown>) {
   );
 }
 
-function getAvailablePickupDates(protocol: number) {
+async function getAvailablePickupDates(protocol: number) {
   return apiGet(PICKUP_GATEWAY, "/api/v1/pickup/getavaliablepickupdate", {
     protocol,
   });
@@ -2755,7 +2755,7 @@ function getAvailablePickupDates(protocol: number) {
 
 // getavaliablepickupdatebyparms responde 403: com protocolo informado, as
 // datas vêm da rota por protocolo, que é liberada.
-function getAvailablePickupDatesByParams(p: Record<string, unknown>) {
+async function getAvailablePickupDatesByParams(p: Record<string, unknown>) {
   const protocol = Number(p.protocol ?? 0);
   return withFallback(
     () =>
@@ -2781,13 +2781,13 @@ function getAvailablePickupDatesByParams(p: Record<string, unknown>) {
   );
 }
 
-function getPickupByProtocol(protocol: number) {
+async function getPickupByProtocol(protocol: number) {
   return apiGet(PICKUP_GATEWAY, "/api/v1/pickup/getpickupbyprotocol", {
     protocol,
   });
 }
 
-function reschedulePickup(protocol: number, pickupDate: string) {
+async function reschedulePickup(protocol: number, pickupDate: string) {
   return apiMutate(
     PICKUP_GATEWAY,
     "PUT",
@@ -2797,7 +2797,7 @@ function reschedulePickup(protocol: number, pickupDate: string) {
   );
 }
 
-function cancelPickup(protocol: number) {
+async function cancelPickup(protocol: number) {
   return apiMutate(
     PICKUP_GATEWAY,
     "POST",
@@ -2807,7 +2807,7 @@ function cancelPickup(protocol: number) {
   );
 }
 
-function resendExpressPickup(id: number) {
+async function resendExpressPickup(id: number) {
   return withFallback(
     () =>
       apiMutate(
@@ -2824,7 +2824,7 @@ function resendExpressPickup(id: number) {
   );
 }
 
-function pickupRescheduleOrFinalize(p: Record<string, unknown>) {
+async function pickupRescheduleOrFinalize(p: Record<string, unknown>) {
   return apiMutate(
     PICKUP_GATEWAY,
     "POST",
@@ -2839,7 +2839,7 @@ function pickupRescheduleOrFinalize(p: Record<string, unknown>) {
   );
 }
 
-function generateAutomaticPickup(p: Record<string, unknown>) {
+async function generateAutomaticPickup(p: Record<string, unknown>) {
   return apiMutate(
     PICKUP_GATEWAY,
     "POST",
@@ -2853,7 +2853,7 @@ function generateAutomaticPickup(p: Record<string, unknown>) {
 // ==========================================
 
 // city/description responde 403: a busca é feita pelo CEP.
-function searchCityByDescription(description: string, uf?: string) {
+async function searchCityByDescription(description: string, uf?: string) {
   return withFallback(
     () =>
       apiGet(SELFATTENDANCE_GATEWAY, "/webapi/city/description", {
@@ -2867,14 +2867,14 @@ function searchCityByDescription(description: string, uf?: string) {
   );
 }
 
-function searchCityByZipCode(zipCode: string) {
+async function searchCityByZipCode(zipCode: string) {
   return apiGet(SELFATTENDANCE_GATEWAY, "/webapi/city/zipcode", { zipCode });
 }
 
 // A rota real do CEP -> endereco e tentada primeiro; quando ela responde 403
 // para o nosso escopo, a cadeia local (`resolveAddressByZip`) resolve com cache
 // por CEP e marca a fonte (selfattendance → ViaCEP → BrasilAPI).
-function getAddressByZipCode(zipCode: string) {
+async function getAddressByZipCode(zipCode: string) {
   return withFallback(
     () =>
       apiGet(SELFATTENDANCE_GATEWAY, "/webapi/city/zipcodeaddress", {
@@ -2889,7 +2889,7 @@ function getAddressByZipCode(zipCode: string) {
 }
 
 // tracking-steps-bot responde 403: as etapas vêm do gateway de rastreio.
-function trackingStepsBot(p: Record<string, unknown>) {
+async function trackingStepsBot(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(SELFATTENDANCE_GATEWAY, "/webapi/tracking/v1/tracking-steps-bot", {
@@ -2914,7 +2914,7 @@ function trackingStepsBot(p: Record<string, unknown>) {
 
 // tracking-last-steps-bot responde 403: devolve a trilha completa e o
 // último item é a etapa atual do frete.
-function trackingLastStepsBot(p: Record<string, unknown>) {
+async function trackingLastStepsBot(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(
@@ -2941,13 +2941,13 @@ function trackingLastStepsBot(p: Record<string, unknown>) {
   );
 }
 
-function getUnitData(unitId?: number) {
+async function getUnitData(unitId?: number) {
   return apiGet(SELFATTENDANCE_GATEWAY, "/webapi/unit/v1", {
     unitId: unitId as number,
   });
 }
 
-function getUnitCalendarByProtocol(protocol: number) {
+async function getUnitCalendarByProtocol(protocol: number) {
   return withFallback(
     () =>
       apiGet(SELFATTENDANCE_GATEWAY, "/webapi/unit/v1/calenderunitbyprotocol", {
@@ -2960,7 +2960,7 @@ function getUnitCalendarByProtocol(protocol: number) {
   );
 }
 
-function selfAttendanceQuotation(p: Record<string, unknown>) {
+async function selfAttendanceQuotation(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiMutate(SELFATTENDANCE_GATEWAY, "POST", "/webapi/quotation", p.body),
@@ -2972,7 +2972,7 @@ function selfAttendanceQuotation(p: Record<string, unknown>) {
   );
 }
 
-function selfAttendanceDeliveryTime(p: Record<string, unknown>) {
+async function selfAttendanceDeliveryTime(p: Record<string, unknown>) {
   return apiMutate(
     SELFATTENDANCE_GATEWAY,
     "POST",
@@ -2981,7 +2981,7 @@ function selfAttendanceDeliveryTime(p: Record<string, unknown>) {
   );
 }
 
-function validateCustomerForQuotation(p: Record<string, unknown>) {
+async function validateCustomerForQuotation(p: Record<string, unknown>) {
   return apiGet(SELFATTENDANCE_GATEWAY, "/webapi/customer/byvalidquotation", {
     TaxId: p.taxId as string,
     Origin: p.origin as string,
@@ -3228,3 +3228,1286 @@ export const handler = async (req: Request): Promise<Response> => {
         .filter((valor) => valor.length >= 11);
     };
 
+    switch (action) {
+      // ===== TRACKING =====
+      case "track": {
+        const identificadores = identificadoresDeRastreio(params);
+        if (identificadores.length === 0) {
+          throw new RTEError(
+            "Rastreio sem identificador: nem chave da NF-e, nem protocolo, nem CT-e, nem numero da NF",
+            "RTE_BAD_REQUEST",
+            422,
+            TRACKING_GATEWAY,
+            {
+              publica:
+                "Pedido sem identificador de rastreio · informe a chave da NF-e, o protocolo da cotação, o CT-e ou o número da NF",
+              campos: [],
+            },
+          );
+        }
+        const cadeia = await rastrearComCadeia(
+          identificadores,
+          (grupo) =>
+            trackShipment(
+              parametrosDeRastreio(grupo, {
+                taxIdRegistration: (params.cnpjRemetente as string) ||
+                  cnpjDefault,
+                // Etapa 059: extravio total só aparece fora do portal do
+                // cliente. Ignorar o pedido do chamador é de propósito.
+                isCustomerPortal: false,
+              }),
+            ),
+          (payload) => eventosCrus(payload).length > 0,
+        );
+        result = cadeia.resultado;
+        // Etapa 053: o front guarda qual identificador funcionou e repete a
+        // consulta com ele, sem repetir a cadeia inteira.
+        if (
+          cadeia.usado !== null &&
+          result != null &&
+          typeof result === "object"
+        ) {
+          (result as Record<string, unknown>).IdentificadorRastreio = {
+            tipo: cadeia.usado.tipo,
+            rotulo: cadeia.usado.rotulo,
+            final: mascararIdentificador(cadeia.usado),
+            tentativas: cadeia.tentativas,
+          };
+        }
+
+        // O spec v3 devolve `events[]` (minúsculo, camelCase); chamadas antigas
+        // viam `Events[]`. O RTETrackingPanel e a página Envios leem o shape
+        // legado `Tracking[]`, então normaliza para os dois nomes.
+        const dicionarioCodigos = await carregarDicionarioRodonaves();
+        const eventos = eventosOrdenados(result, dicionarioCodigos);
+        if (
+          result != null &&
+          typeof result === "object" &&
+          eventos.length > 0
+        ) {
+          (result as Record<string, unknown>).Events = eventos.map((ev) => ({
+            EventCode: ev.evento.rawCode,
+            ProcedaCode: ev.evento.rawCode,
+            Description: ev.descricao ?? ev.evento.label,
+            EventDate: ev.data?.slice(0, 10) ?? "",
+            EventTime: ev.data?.slice(11, 16) ?? "",
+          }));
+          (result as Record<string, unknown>).Tracking = eventos.map((ev) => ({
+            DataOcorrencia: ev.data?.slice(0, 10) ?? "",
+            HoraOcorrencia: ev.data?.slice(11, 16) ?? "",
+            DescricaoOcorrencia: ev.descricao ?? ev.evento.label,
+            CodigoOcorrencia: ev.evento.rawCode,
+          }));
+        }
+        break;
+      }
+
+      case "track-batch": {
+        const taxId = resolveCnpj(params);
+        const startDate = requireString(params, "startDate");
+        const endDate = requireString(params, "endDate");
+        result = await trackBatch({
+          taxIdRegistration: taxId || cnpjDefault,
+          startDate,
+          endDate,
+          page: params.page,
+          amountByPage: params.amountByPage || 50,
+        });
+        break;
+      }
+
+      case "track-batch-paginated": {
+        const taxId = resolveCnpj(params);
+        const startDate = requireString(params, "startDate");
+        const endDate = requireString(params, "endDate");
+        result = await trackBatchPagination({
+          taxIdRegistration: taxId || cnpjDefault,
+          startDate,
+          endDate,
+          page: params.page,
+          amountByPage: params.amountByPage || 50,
+          operationType: params.operationType,
+          cTeNumber: params.cTeNumber,
+        });
+        break;
+      }
+
+      case "track-batch-by-params": {
+        const taxId = resolveCnpj(params);
+        result = await trackBatchByParams({
+          taxIdRegistration: taxId || cnpjDefault,
+          cTeNumber: params.cTeNumber,
+          invoiceNumber: params.nfNumero,
+          protocolNumber: params.protocolNumber,
+          page: params.page,
+        });
+        break;
+      }
+
+      case "scan-tracking": {
+        const taxId = resolveCnpj(params) || cnpjDefault;
+        const varredura = await varreduraDoRastreio({
+          taxIdRegistration: taxId,
+          startDate: params.startDate,
+          endDate: params.endDate,
+          amountByPage: params.amountByPage,
+          operationType: params.operationType,
+        });
+        // Etapa 054: frete que viajou sem pedido não pode desaparecer. Se a
+        // pendência falhar, a varredura ainda é útil: reporta e segue.
+        let semPedido = { semPedido: 0, comSugestao: 0 };
+        try {
+          const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+          const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+          const supabase = createClient(supabaseUrl, supabaseKey);
+          semPedido = await registrarFretesAvulsos(supabase, varredura.fretes);
+        } catch (erro) {
+          log.warn("[rodonaves-api] Falha ao registrar fretes sem pedido", {
+            erro: erro instanceof Error ? erro.message : String(erro),
+          });
+        }
+        result = { ...varredura, ...semPedido };
+        break;
+      }
+
+      case "tracking-steps": {
+        result = await trackingSteps({
+          taxIdRegistration: params.cnpjRemetente || cnpjDefault,
+          invoiceNumber: params.nfNumero,
+          invoiceKey: params.invoiceKey,
+          protocolNumber: params.protocolNumber,
+        });
+        break;
+      }
+
+      case "track-batch-by-occurrence": {
+        const taxId = resolveCnpj(params);
+        const startDate = requireString(params, "startDate");
+        const endDate = requireString(params, "endDate");
+        result = await trackBatchByOccurrenceDate({
+          taxIdRegistration: taxId || cnpjDefault,
+          startDate,
+          endDate,
+          page: params.page,
+          amountByPage: params.amountByPage || 50,
+          operationType: params.operationType,
+          cTeNumber: params.cTeNumber,
+        });
+        break;
+      }
+
+      // ===== DELIVERY RECEIPTS =====
+      case "delivery-proof": {
+        result = await getDeliveryProof({
+          taxIdRegistration: params.cnpjRemetente || cnpjDefault,
+          invoiceNumber: params.nfNumero,
+          invoiceKey: params.invoiceKey,
+          protocolNumber: params.protocolNumber,
+        });
+        break;
+      }
+
+      case "delivery-proof-hq": {
+        result = await getDeliveryProofHQ({
+          taxIdRegistration: params.cnpjRemetente || cnpjDefault,
+          invoiceNumber: params.nfNumero,
+          invoiceKey: params.invoiceKey,
+          protocolNumber: params.protocolNumber,
+        });
+        break;
+      }
+
+      case "delivery-info": {
+        result = await getDeliveryInfo({
+          taxIdRegistration: params.cnpjRemetente || cnpjDefault,
+          invoiceNumber: params.nfNumero,
+          protocolNumber: params.protocolNumber,
+        });
+        break;
+      }
+
+      case "delivery-receipt-batch": {
+        result = await getDeliveryReceiptBatch({
+          body: params.body,
+          protocols: params.protocols,
+        });
+        break;
+      }
+
+      case "delivery-receipt-by-protocols": {
+        result = await getDeliveryReceiptByProtocols({
+          protocols: params.protocols,
+        });
+        break;
+      }
+
+      // Etapa 066: comprovante bloqueado na entrega — o que ainda pode ser
+      // tentado e o que ja virou pendencia.
+      case "comprovantes-pendentes": {
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        result = await listarComprovantesPendentes(supabase);
+        break;
+      }
+
+      case "retry-comprovantes": {
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        result = await repetirComprovantes(supabase, {
+          cnpjRemetente: params.cnpjRemetente as string | undefined,
+          limite: typeof params.limite === "number" ? params.limite : undefined,
+          entregaIds: Array.isArray(params.entregaIds)
+            ? (params.entregaIds as string[])
+            : undefined,
+        });
+        break;
+      }
+
+      // Etapa 067: valida o recebedor do comprovante contra o evento.
+      case "validar-comprovante": {
+        const entregaId = requireString(params, "entregaId");
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        result = await validarComprovanteDaEntrega(supabase, entregaId);
+        break;
+      }
+
+      // ===== OCCURRENCE RECEIPTS =====
+      case "occurrence-receipt": {
+        const billId = requireNumber(params, "billOfLadingId", { min: 1 });
+        const code = requireString(params, "occurrenceCode");
+        result = await getOccurrenceReceipt({
+          billOfLadingId: billId,
+          occurrenceCode: code,
+          loadImageContent: params.loadImageContent,
+        });
+        break;
+      }
+
+      case "occurrence-receipt-list": {
+        const billId = requireNumber(params, "billOfLadingId", { min: 1 });
+        const code = requireString(params, "occurrenceCode");
+        result = await getOccurrenceReceiptList({
+          billOfLadingId: billId,
+          occurrenceCode: code,
+          loadImageContent: params.loadImageContent,
+        });
+        break;
+      }
+
+      case "occurrence-receipt-image": {
+        const billId = requireNumber(params, "billOfLadingId", { min: 1 });
+        const code = requireString(params, "occurrenceCode");
+        result = await getOccurrenceReceiptImageUrl({
+          billOfLadingId: billId,
+          occurrenceCode: code,
+          removeImageUrlExpire: params.removeImageUrlExpire,
+        });
+        break;
+      }
+
+      // ===== ORDERS =====
+      case "orders": {
+        const taxId = resolveCnpj(params);
+        const startDate = requireString(params, "startDate");
+        const endDate = requireString(params, "endDate");
+        result = await getOrders({
+          taxIdRegistration: taxId || cnpjDefault,
+          customerType: params.customerType ?? 1,
+          startDate,
+          endDate,
+          page: params.page,
+          amountByPage: params.amountByPage || 20,
+          invoiceNumber: params.invoiceNumber,
+          cTeNumber: params.cTeNumber,
+        });
+        break;
+      }
+
+      // ===== QUOTATION =====
+      case "quotation": {
+        const cepOrigem = requireString(params, "cepOrigem", {
+          pattern: /^\d{5}-?\d{3}$/,
+        });
+        const cepDestino = requireString(params, "cepDestino", {
+          pattern: /^\d{5}-?\d{3}$/,
+        });
+        const peso = requireNumber(params, "peso", { min: 0.01, max: 100000 });
+        const volumes = requireNumber(params, "volumes", {
+          min: 1,
+          max: 10000,
+        });
+        const valorMercadoria = requireNumber(params, "valorMercadoria", {
+          min: 0,
+        });
+
+        // A API v3 exige o id da cidade de origem e destino: usa o informado ou
+        // resolve pelo CEP na busca de cidade da selfattendance.
+        const originCityId =
+          normalizaCityId(params.originCityId) ??
+          (await resolveCityIdByZip(cepOrigem, "originCityId"));
+        const destinationCityId =
+          normalizaCityId(params.destinationCityId) ??
+          (await resolveCityIdByZip(cepDestino, "destinationCityId"));
+
+        // Documento do destinatário decide o prazo (etapa 045): CPF cota como PF
+        // e CNPJ como PJ. Precisa entrar na chave do cache, senão a cotação de
+        // um tipo seria devolvida para o outro.
+        const documentoDestinatario = String(
+          params.documentoDestinatario ??
+            params.cpfCnpjDestinatario ??
+            params.destinatarioDocumento ??
+            "",
+        ).replace(/\D/g, "");
+
+        // Try cache first
+        const redis = getRedisClient();
+        const cacheKey = chaveDeSimulacao({
+          cepOrigem,
+          cepDestino,
+          originCityId,
+          destinationCityId,
+          peso,
+          volumes,
+          valorMercadoria,
+          documentoDestinatario,
+          packs: params.packs,
+          ncm: params.ncm,
+        });
+        if (redis) {
+          const cached = await redis.get(cacheKey);
+          if (cached) {
+            log.info(`[Cache] Cache hit for ${cacheKey}`);
+            // Envelope padrão do gateway: a tela lê data.Valor/data.PrazoEntrega.
+            const corpo = {
+              success: true,
+              data: cached,
+              cache: "HIT",
+            };
+            return corsResponse(corpo, { "X-Cache": "HIT" });
+          }
+        }
+
+        // Etapa 048: CEP fora da malha nunca vira cotacao Rodonaves - a RTE
+        // recusaria depois e o operador perderia tempo. Consulta a cobertura
+        // (com cache de 7 dias) e devolve o motivo para ele escolher outra
+        // transportadora. `pularCobertura` existe para lote e testes.
+        if (params.pularCobertura !== true) {
+          const cobertura = await coberturaDoDestino(cepDestino, cnpjDefault);
+          if (coberturaBloqueiaCotacao(cobertura)) {
+            return corsResponse({
+              success: false,
+              code: "RTE_FORA_DE_COBERTURA",
+              error: mensagemForaDeCobertura(cepDestino),
+              cobertura,
+            });
+          }
+        }
+
+        result = await simulateQuotation({
+          cepOrigem,
+          cepDestino,
+          peso,
+          volumes,
+          valorMercadoria,
+          cnpjRemetente: params.cnpjRemetente || cnpjDefault,
+          originCityId,
+          destinationCityId,
+          packs: params.packs,
+          ncm: params.ncm,
+        });
+
+        // Envelope legado: a tela de cotação lê data.Valor/data.PrazoEntrega.
+        const legado = envelopeLegado(result, documentoDestinatario);
+        if (legado) {
+          result = { ...(result as Record<string, unknown>), ...legado };
+        }
+
+        // Store in cache: nunca além da validade da própria cotação.
+        if (redis) {
+          const validadeEm = validadeDaCotacao(result);
+          const dias = diasAte(validadeEm);
+          const ttl = dias === undefined
+            ? 600
+            : Math.max(60, Math.min(600, dias * 86_400));
+          await redis.set(cacheKey, result, { ex: ttl });
+        }
+
+        // Return with cache miss header if we have result
+        if (result) {
+          // Mesmo envelope do resto do gateway: sem success/data a tela descarta
+          // a cotação como erro.
+          const corpo = {
+            success: true,
+            data: result,
+            cache: "MISS",
+          };
+          return corsResponse(corpo, { "X-Cache": "MISS" });
+        }
+        break;
+      }
+
+      case "generate-quotation": {
+        validarFechamentoDaCotacao(params.body);
+        result = await registrarProtocoloDaCotacao(
+          params,
+          await generateQuotation({ body: params.body }),
+        );
+        break;
+      }
+
+      case "generate-first-quotation": {
+        validarFechamentoDaCotacao(params.body);
+        result = await registrarProtocoloDaCotacao(
+          params,
+          await generateFirstQuotation({ body: params.body }),
+        );
+        break;
+      }
+
+      case "update-quotation-contact": {
+        result = await updateQuotationContact({ body: params.body });
+        break;
+      }
+
+      case "digital-carrier-quotation": {
+        validarFechamentoDaCotacao(params.body);
+        result = await registrarProtocoloDaCotacao(
+          params,
+          await generateDigitalCarrierQuotation({ body: params.body }),
+        );
+        break;
+      }
+
+      case "update-quotation-invoice-key": {
+        result = await updateQuotationInvoiceKey({ body: params.body });
+        break;
+      }
+
+      case "cubage-factor": {
+        const taxId = resolveCnpj(params);
+        result = await getCubageFactor(taxId || cnpjDefault, params.companyId);
+        break;
+      }
+
+      case "deadline": {
+        const cepOrigem = requireString(params, "cepOrigem", {
+          pattern: /^\d{5}-?\d{3}$/,
+        });
+        const cepDestino = requireString(params, "cepDestino", {
+          pattern: /^\d{5}-?\d{3}$/,
+        });
+        result = await prazoPorCotacao({ ...params, cepOrigem, cepDestino });
+        break;
+      }
+
+      // ===== CUSTOMER =====
+      case "customer-save": {
+        result = await saveCustomer({ body: params.body });
+        break;
+      }
+
+      case "customer-get-by-id": {
+        const id = requireNumber(params, "id", { min: 1 });
+        result = await getCustomerById(id);
+        break;
+      }
+
+      case "customer-list": {
+        const lastDate = requireString(params, "lastChangedDate");
+        result = await getCustomersByDate({
+          lastChangedDate: lastDate,
+          page: params.page,
+          amountByPage: params.amountByPage || 20,
+        });
+        break;
+      }
+
+      case "customer-get-by-taxid": {
+        const taxId = requireString(params, "taxIdRegistration", {
+          minLength: 11,
+        });
+        result = await getCustomerByTaxId({
+          taxIdRegistration: taxId,
+          page: params.page,
+          amountByPage: params.amountByPage || 20,
+        });
+        break;
+      }
+
+      case "customer-search": {
+        result = await getCustomerByDescription({
+          key: params.key,
+          description: params.description,
+          page: params.page,
+          amountByPage: params.amountByPage || 20,
+        });
+        break;
+      }
+
+      case "customer-search-full": {
+        result = await getCustomerFullByDescription({
+          key: params.key,
+          description: params.description,
+          page: params.page,
+          amountByPage: params.amountByPage || 20,
+        });
+        break;
+      }
+
+      case "address-list": {
+        const taxId = requireString(params, "taxIdRegistration", {
+          minLength: 11,
+        });
+        result = await getAddressesByTaxId(taxId);
+        break;
+      }
+
+      case "address-create": {
+        result = await createAddress({ body: params.body });
+        break;
+      }
+
+      case "address-update": {
+        result = await updateAddress({ body: params.body });
+        break;
+      }
+
+      case "address-delete": {
+        const id = requireNumber(params, "id", { min: 1 });
+        result = await deleteAddress(id);
+        break;
+      }
+
+      case "person-update": {
+        result = await updatePerson({ body: params.body });
+        break;
+      }
+
+      // ===== PICKUP =====
+      case "pickup-get": {
+        const id = requireNumber(params, "id", { min: 1 });
+        result = await getPickupById(id);
+        break;
+      }
+
+      case "pickup-create": {
+        result = await createPickup({ body: params.body });
+        // Etapa 076: coleta criada a mao tambem guarda id/protocolo da RTE.
+        if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
+          await registrarColetaCriada(clienteAdmin(), params.coletaId, result);
+        }
+        break;
+      }
+
+      case "pickup-create-by-quotation": {
+        result = await createPickupByQuotation({ body: params.body });
+        // Etapa 076: id da coleta na RTE + protocolo da cotacao em `coletas`.
+        if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
+          await registrarColetaCriada(clienteAdmin(), params.coletaId, result);
+        }
+        break;
+      }
+
+      case "pickup-available-dates": {
+        const protocol = requireNumber(params, "protocol", { min: 1 });
+        result = await getAvailablePickupDates(protocol);
+        break;
+      }
+
+      case "pickup-available-dates-by-params": {
+        result = await getAvailablePickupDatesByParams(params);
+        break;
+      }
+
+      case "pickup-get-by-protocol": {
+        const protocol = requireNumber(params, "protocol", { min: 1 });
+        result = await getPickupByProtocol(protocol);
+        // Etapa 079: quando a consulta parte de uma coleta nossa, guarda o que a
+        // RTE devolveu (motorista, placa, setor, limite) sem perder o payload.
+        if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
+          await registrarConsultaDaColeta(clienteAdmin(), params.coletaId, result);
+        }
+        break;
+      }
+
+      case "pickup-reschedule": {
+        const protocol = requireNumber(params, "protocol", { min: 1 });
+        const pickupDate = requireString(params, "pickupDate");
+        result = await reschedulePickup(protocol, pickupDate);
+        break;
+      }
+
+      case "pickup-cancel": {
+        const protocol = requireNumber(params, "protocol", { min: 1 });
+        result = await cancelPickup(protocol);
+        break;
+      }
+
+      case "pickup-resend-express": {
+        const id = requireNumber(params, "id", { min: 1 });
+        result = await resendExpressPickup(id);
+        break;
+      }
+
+      case "pickup-reschedule-or-finalize": {
+        result = await pickupRescheduleOrFinalize(params);
+        break;
+      }
+
+      case "pickup-automatic": {
+        result = await generateAutomaticPickup({ body: params.body });
+        break;
+      }
+
+      // ===== SELFATTENDANCE =====
+      case "city-search": {
+        const description = requireString(params, "description");
+        result = await searchCityByDescription(description, params.uf);
+        break;
+      }
+
+      case "city-by-zipcode": {
+        const zipCode = requireString(params, "zipCode");
+        result = await searchCityByZipCode(zipCode);
+        break;
+      }
+
+      case "address-by-zipcode": {
+        const zipCode = requireString(params, "zipCode");
+        result = await getAddressByZipCode(zipCode);
+        break;
+      }
+
+      case "tracking-steps-bot": {
+        result = await trackingStepsBot({
+          taxIdRegistration: params.cnpjRemetente || cnpjDefault,
+          invoiceNumber: params.nfNumero,
+          invoiceKey: params.invoiceKey,
+          protocolNumber: params.protocolNumber,
+        });
+        break;
+      }
+
+      case "tracking-last-steps-bot": {
+        result = await trackingLastStepsBot({
+          taxIdRegistration: params.cnpjRemetente || cnpjDefault,
+          invoiceNumber: params.nfNumero,
+          invoiceKey: params.invoiceKey,
+          protocolNumber: params.protocolNumber,
+        });
+        break;
+      }
+
+      case "unit-data": {
+        result = await getUnitData(params.unitId);
+        break;
+      }
+
+      case "unit-calendar": {
+        const protocol = requireNumber(params, "protocol", { min: 1 });
+        result = await getUnitCalendarByProtocol(protocol);
+        break;
+      }
+
+      case "self-attendance-quotation": {
+        result = await selfAttendanceQuotation({ body: params.body });
+        break;
+      }
+
+      case "self-attendance-delivery-time": {
+        result = await selfAttendanceDeliveryTime({ body: params.body });
+        break;
+      }
+
+      case "validate-customer-quotation": {
+        result = await validateCustomerForQuotation({
+          taxId: params.taxId,
+          origin: params.origin,
+        });
+        break;
+      }
+
+      // ===== SYNC =====
+      case "sync-tracking": {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+        const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+        const supabase = createClient(supabaseUrl, supabaseKey);
+
+        // Etapa 020: a transportadora e resolvida pelo codigo estavel, nao por
+        // nome. Antes `.or(nome_fantasia.ilike.%rodonaves%)`: renomear o
+        // cadastro fazia o cron parar de sincronizar em silencio.
+        // Etapa 055: `modo: "ocorrencia"` é o cron diário. Ele varre a data de
+        // ocorrência das últimas horas e só reprocessa os envios que apareceram
+        // — um reagendamento em frete do mês passado entra no mesmo dia sem
+        // varrer a base inteira.
+        const modoOcorrencia = params.modo === "ocorrencia";
+
+        const consultaEntregas = supabase
+          .from("entregas")
+          .select(
+            "id, nf_remessa, codigo_rastreamento, numero_entrega, status, previsao_entrega, transportadora_id, cliente:clientes(contato_telefone), transportadoras!inner(nome_fantasia, codigo_integracao)",
+          )
+          .eq("transportadoras.codigo_integracao", "rodonaves")
+          .not("nf_remessa", "is", null);
+
+        // Etapa 058: frete encerrado não volta a ser consultado. Entregue,
+        // devolvido ou cancelado já têm desfecho: cada consulta a mais gasta
+        // cota da RTE sem chance de mudar nada na operação. No modo ocorrência a
+        // varredura é quem filtra, então o encerrado que voltou a ter evento é
+        // reaberto (item 2 da 058).
+        const { data: entregas, error: fetchError } = modoOcorrencia
+          ? await consultaEntregas
+          : await consultaEntregas.not(
+            "status",
+            "in",
+            '("entregue","finalizado","devolvido","cancelado")',
+          );
+
+        if (fetchError) throw fetchError;
+
+        let entregasDoSync = entregas || [];
+        if (modoOcorrencia) {
+          const diasJanela =
+            typeof params.diasJanela === "number" && params.diasJanela > 0
+              ? Math.min(Math.round(params.diasJanela), 7)
+              : 2;
+          const agora = new Date();
+          const inicioDaJanela = new Date(
+            agora.getTime() - diasJanela * 86_400_000,
+          );
+          const isoDaData = (data: Date) => data.toISOString().slice(0, 10);
+          const varredura = await varreduraDoRastreio({
+            taxIdRegistration: params.cnpjRemetente || cnpjDefault,
+            startDate: isoDaData(inicioDaJanela),
+            endDate: isoDaData(agora),
+            amountByPage: params.amountByPage,
+          });
+          const afetados = identificadoresAfetados(varredura.fretes);
+          entregasDoSync = entregasDoSync.filter((entrega) =>
+            entregaAfetada(
+              {
+                nfRemessa: entrega.nf_remessa,
+                codigoRastreamento: entrega.codigo_rastreamento,
+              },
+              afetados,
+            ),
+          );
+          log.info("[rodonaves-api] Sync por ocorrência", {
+            fretesNaJanela: varredura.fretes,
+            enviosAfetados: entregasDoSync.length,
+          });
+        }
+
+        const dicionarioCodigos = await carregarDicionarioRodonaves();
+        const cnpjRemetente = params.cnpjRemetente || cnpjDefault;
+        const updates: Array<{
+          id: string;
+          status: string;
+          lastEvent: string;
+        }> = [];
+        let reagendadosAvisados = 0;
+        const reagendados: Array<{
+          id: string;
+          previsao_entrega: string;
+          motivo: string | null;
+        }> = [];
+
+        // Etapa 19 (coordenacao): a flag e global (nao por cliente) e vale para
+        // todo aviso ao cliente final, inclusive o de prazo. A segunda flag e a
+        // trava do destinatario: a porta unica do Zapp nao endereca cliente
+        // enquanto o contrato de mensagem a cliente nao existir (mural
+        // 2026-12-15). Flag ausente = desligada, entao o aviso nasce fechado.
+        const { data: flagsAviso } = await supabase
+          .from("feature_flags")
+          .select("key, is_enabled")
+          .in("key", ["whatsapp_notifications_enabled", FLAG_AVISO_CLIENTE]);
+        const flags = (flagsAviso ?? []) as FeatureFlagRow[];
+        const podeAvisarCliente = isFlagEnabled(flags, "whatsapp_notifications_enabled") &&
+          isFlagEnabled(flags, FLAG_AVISO_CLIENTE);
+
+        for (const entrega of entregasDoSync) {
+          try {
+            const trackingData = await trackShipment({
+              taxIdRegistration: cnpjRemetente,
+              invoiceNumber: entrega.nf_remessa || "",
+              // Etapa 059: sem `isCustomerPortal`, a RTE esconde extravio
+              // total do histórico. O sync precisa ver tudo.
+              isCustomerPortal: false,
+            });
+
+            const ultimo = ultimoEvento(trackingData, dicionarioCodigos);
+
+            // Etapa 016/027: código que ninguém classificou entra como pendência
+            // (`conhecido = false`) em vez de sumir no rastreio.
+            const pendentes = codigosDesconhecidos(
+              trackingData,
+              dicionarioCodigos,
+            );
+            if (pendentes.length > 0) {
+              try {
+                await supabase.from("codigos_rastreio").upsert(
+                  pendentes.map((pendente) => ({
+                    transportadora: "rodonaves",
+                    sistema: pendente.sistema,
+                    codigo: pendente.codigo,
+                    conhecido: false,
+                    observacoes:
+                      "Visto no sync de rastreio em " +
+                      new Date().toISOString(),
+                  })),
+                  {
+                    onConflict: "transportadora,sistema,codigo",
+                    ignoreDuplicates: true,
+                  },
+                );
+              } catch (erroPendente) {
+                log.warn(
+                  "[rodonaves-api] Falha ao registrar código desconhecido",
+                  {
+                    erro:
+                      erroPendente instanceof Error
+                        ? erroPendente.message
+                        : String(erroPendente),
+                  },
+                );
+              }
+            }
+            const newStatus = statusDoEvento(ultimo);
+            const descricaoEvento =
+              ultimo?.descricao ?? ultimo?.evento.label ?? null;
+
+            // Etapa 051: persiste a trilha (etapa 015) e o envio (etapa 014).
+            // Antes só `entregas.status` mudava: o histórico de fases não
+            // existia e não havia como comparar o mesmo frete entre canais.
+            try {
+              const envioId = await garantirEnvioDaEntrega(supabase, entrega);
+              if (envioId) {
+                const linhas = linhasDeEventos(
+                  trackingData,
+                  envioId,
+                  dicionarioCodigos,
+                );
+                if (linhas.length > 0) {
+                  await supabase.from("eventos_rastreio").upsert(linhas, {
+                    onConflict: "envio_id,ocorrido_em,codigo_original",
+                    ignoreDuplicates: true,
+                  });
+                }
+                // Etapa 057: o detalhe da malha (StepCode + TypeUnity) só é
+                // buscado quando o envio mudou ou está em exceção — pedir
+                // sempre consumiria a cota da RTE sem mostrar nada novo.
+                if (
+                  precisaDosPassos({
+                    emExcecao:
+                      newStatus === "ocorrencia" ||
+                      isCritico(ultimo?.evento.exception),
+                    houveMudanca: newStatus !== null && newStatus !== entrega.status,
+                  })
+                ) {
+                  try {
+                    const detalhe = await trackingSteps({
+                      taxIdRegistration: cnpjRemetente,
+                      invoiceNumber: entrega.nf_remessa || "",
+                      isCustomerPortal: false,
+                    });
+                    const linhasPassos = passosParaLinhas(envioId, detalhe);
+                    if (linhasPassos.length > 0) {
+                      await supabase.from("eventos_rastreio").upsert(
+                        linhasPassos,
+                        {
+                          onConflict: "envio_id,ocorrido_em,codigo_original",
+                          ignoreDuplicates: true,
+                        },
+                      );
+                    }
+                  } catch (passoErro) {
+                    log.warn(
+                      "[rodonaves-api] Falha ao gravar as etapas detalhadas",
+                      {
+                        entrega: entrega.id,
+                        erro: passoErro instanceof Error
+                          ? passoErro.message
+                          : String(passoErro),
+                      },
+                    );
+                  }
+                }
+                if (linhas.length > 0 || newStatus) {
+                  await supabase
+                    .from("envios_transportadora")
+                    .update({
+                      ...(newStatus ? { status_normalizado: newStatus } : {}),
+                      ...(linhas.length > 0
+                        ? {
+                            ultimo_evento_em: linhas[0].ocorrido_em,
+                            ultimo_evento_descricao: linhas[0].descricao,
+                          }
+                        : {}),
+                    })
+                    .eq("id", envioId);
+                }
+              }
+            } catch (trilhaErro) {
+              log.warn("[rodonaves-api] Falha ao gravar a trilha de rastreio", {
+                entrega: entrega.id,
+                erro:
+                  trilhaErro instanceof Error
+                    ? trilhaErro.message
+                    : String(trilhaErro),
+              });
+            }
+            if (ultimo && newStatus && newStatus !== "ocorrencia") {
+              if (newStatus !== entrega.status) {
+                await supabase
+                  .from("entregas")
+                  .update({
+                    status: newStatus,
+                    ...(newStatus === "entregue"
+                      ? { data_entrega_efetiva: new Date().toISOString() }
+                      : {}),
+                  })
+                  .eq("id", entrega.id);
+                updates.push({
+                  id: entrega.id,
+                  status: newStatus,
+                  lastEvent: descricaoEvento ?? "Evento RTE",
+                });
+              }
+            }
+            if (ultimo && newStatus === "ocorrencia") {
+              const recusas = recusasDeNf(trackingData);
+              const recusa = recusas[0] ?? null;
+              // Etapa 062: quando a RTE manda `RefusedInvoice`, a ocorrência é
+              // da recusa daquela NF (e não uma exceção genérica) — é ela que
+              // dispara a devolução e o aviso ao vendedor.
+              const tipo = recusa
+                ? `RTE-RECUSA-NF-${recusa.nf}`
+                : `RTE-${ultimo.evento.rawCode}`;
+              // O cron roda a cada poucos minutos: sem esta checagem a mesma
+              // exceção do rastreio virava uma ocorrência nova a cada rodada.
+              const { data: existente } = await supabase
+                .from("ocorrencias")
+                .select("id")
+                .eq("entrega_id", entrega.id)
+                .eq("tipo_ocorrencia", tipo)
+                .limit(1)
+                .maybeSingle();
+              if (!existente) {
+                await supabase.from("ocorrencias").insert({
+                  entrega_id: entrega.id,
+                  tipo_ocorrencia: tipo,
+                  descricao: recusa
+                    ? `NF ${recusa.nf} recusada · ${
+                      recusa.motivo ?? descricaoEvento ?? "sem motivo informado"
+                    }`
+                    : descricaoEvento ?? ultimo.evento.label,
+                  // Etapa 059: extravio/avaria/devolução chegam marcados como
+                  // urgente — a triagem de ocorrências ordena por isso, então
+                  // o extravio não espera na fila como uma tentativa comum.
+                  ...(isCritico(ultimo.evento.exception) || recusa
+                    ? { acao_tomada: ACAO_OCORRENCIA_CRITICA }
+                    : {}),
+                });
+                // Etapa 173 item 1: recusa ou devolução abre a solicitação
+                // de logística reversa. A tabela e a tela já existiam — o que
+                // faltava era a origem escrever nela, então a mercadoria
+                // voltando só entrava no sistema se alguém abrisse à mão.
+                const sinaisReversa = {
+                  exception: ultimo.evento.exception,
+                  codigo: ultimo.evento.rawCode,
+                  recusaNf: recusa?.nf ?? null,
+                  motivo: recusa?.motivo ?? null,
+                  descricao: descricaoEvento,
+                };
+                if (precisaLogisticaReversa(sinaisReversa)) {
+                  try {
+                    // Uma solicitação aberta por entrega basta: o cron roda a
+                    // cada poucos minutos e reinserir duplicaria a fila.
+                    const { data: reversaAberta } = await supabase
+                      .from("logistica_reversa")
+                      .select("id")
+                      .eq("entrega_id", entrega.id)
+                      .in("status", ["pendente", "aprovado", "em_transito"])
+                      .limit(1)
+                      .maybeSingle();
+                    if (!reversaAberta) {
+                      const { error: reversaErro } = await supabase
+                        .from("logistica_reversa")
+                        .insert({
+                          entrega_id: entrega.id,
+                          motivo: motivoDaReversa(sinaisReversa),
+                          prioridade: prioridadeDaReversa(sinaisReversa),
+                          status: "pendente",
+                          descricao_detalhada: descricaoDaReversa(
+                            sinaisReversa,
+                            {
+                              numeroEntrega: entrega.numero_entrega,
+                              nf: entrega.nf_remessa,
+                            },
+                          ),
+                        });
+                      if (reversaErro) throw reversaErro;
+                    }
+                  } catch (reversaErro) {
+                    log.warn(
+                      "[rodonaves-api] Falha ao abrir logística reversa",
+                      {
+                        entrega: entrega.id,
+                        erro:
+                          reversaErro instanceof Error
+                            ? reversaErro.message
+                            : String(reversaErro),
+                      },
+                    );
+                  }
+                }
+                // Etapa 059/062: o alerta entra como aviso interno (canal
+                // `interna`) — para a operação em extravio/avaria/devolução,
+                // para o vendedor quando a NF é recusada e para o financeiro,
+                // que precisa do estorno (etapa 173 item 2).
+                const alertar = isCritico(ultimo.evento.exception) ||
+                  recusa !== null;
+                if (alertar) {
+                  try {
+                    const avisoBase = {
+                      entrega_id: entrega.id,
+                      canal: "interna" as const,
+                      gatilho: tipo,
+                      destinatario_tipo: "interno",
+                      status: "pendente",
+                      payload: {
+                        nf: recusa?.nf ?? entrega.nf_remessa,
+                        codigo: ultimo.evento.rawCode,
+                        fase: ultimo.evento.phase,
+                        descricao: descricaoEvento,
+                        ...(recusa
+                          ? {
+                            motivo: recusa.motivo,
+                            devolucaoPendente: true,
+                          }
+                          : {}),
+                      },
+                    };
+                    const { error: alertaErro } = await supabase
+                      .from("notificacoes_envio")
+                      .insert([
+                        {
+                          ...avisoBase,
+                          destinatario: recusa ? "vendedor" : "operacao",
+                        },
+                        ...(recusa
+                          ? [{ ...avisoBase, destinatario: "financeiro" }]
+                          : []),
+                      ]);
+                    // 23505 = o mesmo marco já foi avisado; não é erro.
+                    if (alertaErro && alertaErro.code !== "23505") {
+                      throw alertaErro;
+                    }
+                  } catch (alertaErro) {
+                    log.warn(
+                      "[rodonaves-api] Falha ao registrar alerta crítico",
+                      {
+                        entrega: entrega.id,
+                        erro:
+                          alertaErro instanceof Error
+                            ? alertaErro.message
+                            : String(alertaErro),
+                      },
+                    );
+                  }
+                }
+              }
+            }
+
+            // Etapa 061: reagendamento da RTE atualiza a previsão do pedido.
+            // Antes a nova data chegava no evento e era descartada; alguém
+            // precisava digitar a previsão à mão no pedido.
+            const reagendamento = reagendamentosDosEventos(trackingData)[0];
+            if (reagendamento?.novaData) {
+              const previsaoAtual = entrega.previsao_entrega
+                ? new Date(entrega.previsao_entrega).toISOString()
+                : null;
+              if (reagendamento.novaData !== previsaoAtual) {
+                const { error: reagendamentoErro } = await supabase
+                  .from("entregas")
+                  .update({ previsao_entrega: reagendamento.novaData })
+                  .eq("id", entrega.id);
+                if (reagendamentoErro) throw reagendamentoErro;
+                reagendados.push({
+                  id: entrega.id,
+                  previsao_entrega: reagendamento.novaData,
+                  motivo: reagendamento.motivo,
+                });
+
+                // Etapa 061 (item 3) / 166 (itens 1 e 2): a data nova so evita
+                // viagem perdida se o cliente souber. A flag, o teto de avisos
+                // por envio e a validacao da data ficam na edge; aqui so
+                // decidimos se existe telefone para chamar.
+                const telefoneDoAviso = telefoneDoCliente(entrega);
+                if (podeAvisarCliente && telefoneValido(telefoneDoAviso)) {
+                  const aviso = await invokeFunction("whatsapp-notification", {
+                    action: "send_reschedule_notice",
+                    phone: telefoneDoAviso,
+                    entrega_id: entrega.id,
+                    variables: {
+                      numero: String(entrega.numero_entrega ?? ""),
+                      previsao_nova: reagendamento.novaData,
+                      previsao_anterior: previsaoAtual ?? "",
+                      motivo: reagendamento.motivo ?? "",
+                    },
+                  });
+                  if (aviso.ok) {
+                    reagendadosAvisados += 1;
+                  } else {
+                    log.warn("[rodonaves-api] Aviso de reagendamento nao enviado", {
+                      entrega: entrega.id,
+                      motivo: aviso.reason ?? aviso.error ?? "desconhecido",
+                    });
+                  }
+                }
+              }
+            }
+
+            // Etapa 19 (coordenacao): depois de gravar a trilha e a previsao,
+            // o prazo do envio e reavaliado. A previsao nova do reagendamento
+            // acima vale para esta conta; a antiga marcaria atraso falso.
+            try {
+              await avisarPrazoDoEnvio(supabase, {
+                entrega,
+                status: newStatus ?? entrega.status ?? null,
+                ultimoEventoEm: ultimo?.data ?? null,
+                previsaoEntrega:
+                  reagendamento?.novaData ?? entrega.previsao_entrega ?? null,
+                transportadora: nomeDaTransportadora(entrega),
+                telefone: telefoneDoCliente(entrega),
+                podeAvisarCliente,
+              });
+            } catch (prazoErro) {
+              log.warn("[rodonaves-api] Falha ao avaliar o prazo do envio", {
+                entrega: entrega.id,
+                erro: prazoErro instanceof Error
+                  ? prazoErro.message
+                  : String(prazoErro),
+              });
+            }
+          } catch (trackErr) {
+            log.error(
+              `[rodonaves-api] Error tracking entrega ${entrega.id}:`,
+              { error: String(trackErr) },
+            );
+          }
+        }
+        const coletasDoCron = await consultarColetasDoDia(supabase);
+        result = {
+          synced: updates.length,
+          consultadas: entregasDoSync.length,
+          coletasConsultadas: coletasDoCron.consultadas,
+          coletasComErro: coletasDoCron.erros,
+          modo: modoOcorrencia ? "ocorrencia" : "completo",
+          updates,
+          reagendados,
+          reagendadosAvisados,
+        };
+        break;
+      }
+
+      // ===== CARGA HISTÓRICA (etapa 056) =====
+      case "backfill-tracking": {
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        result = await backfillDoHistorico(supabase, params, cnpjDefault);
+        break;
+      }
+
+      // ===== R5: ENDEREÇO COM FALLBACK (DNE offline) =====
+      case "resolve-address": {
+        result = await resolveAddressByZip(
+          String(params.cep ?? params.zipCode ?? ""),
+        );
+        break;
+      }
+
+      // ===== R6: MALHA DE ATENDIMENTO =====
+      case "unit-to-city": {
+        result = await unitToCity({
+          zipCode: params.cep ?? params.zipCode,
+          cityId: params.cityId,
+        });
+        break;
+      }
+      case "check-coverage": {
+        // Etapa 091/092: usa banco e cache antes de pagar a consulta na API.
+        result = await coberturaDoDestino(
+          String(params.cep ?? params.zipCode ?? ""),
+          cnpjsDaRequisicao(params)[0] ?? "",
+        );
+        break;
+      }
+
+      // ===== R7: HEALTH DOS 8 GATEWAYS =====
+      case "health-all": {
+        result = await healthAll(params.persist !== false);
+        break;
+      }
+
+      default:
+        return new Response(
+          JSON.stringify({ error: `Unknown action: ${action}` }),
+          {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+    }
+
+    return new Response(JSON.stringify({ success: true, data: result }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (error: unknown) {
+    if (error instanceof ValidationError) {
+      return validationErrorResponse(error, corsHeaders);
+    }
+    if (error instanceof RTEError) {
+      log.error(`[rodonaves-api] ${error.code} @ ${error.gateway}:`, {
+        message: error.message,
+      });
+      const status =
+        error.code === "RTE_SCOPE_BLOCKED"
+          ? 403
+          : error.code === "RTE_TIMEOUT"
+            ? 504
+            : error.code === "RTE_BAD_REQUEST"
+              ? 422
+              : error.code === "RTE_NOT_CONFIGURED"
+                ? 503
+                : 502;
+      return new Response(
+        JSON.stringify({
+          success: false,
+          code: error.code,
+          gateway: error.gateway,
+          error: error.detalhe?.publica ?? MENSAGEM_POR_CODIGO[error.code],
+          campos: error.detalhe?.campos.length
+            ? error.detalhe.campos
+            : undefined,
+        }),
+        {
+          status,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+    return internalErrorResponse(error, corsHeaders, "rodonaves-api");
+  }
+};
+
+if (import.meta.main) Deno.serve(handler);
