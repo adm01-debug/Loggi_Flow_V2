@@ -36,6 +36,30 @@ const TELAS_PRINCIPAIS: TelaAvaliada[] = [
   { rota: "/configuracoes", ancora: "#main-content" },
 ];
 
+/**
+ * Divida medida na primeira execucao real (CI, 2026-12-24): as telas abrem e
+ * montam, mas o axe achou violacoes `critical`/`serious` de contraste, nome de
+ * botao e ARIA. Elas nao aparecem no build local porque exigem sessao e dados.
+ *
+ * A divida fica **congelada por tela**: o teste falha se surgir violacao nova
+ * (ou se a mesma regra aparecer em mais elementos) e tambem se sobrar item
+ * aqui que deixou de acontecer — a entrada entao precisa sair. Cada regra
+ * listada e uma correcao pendente de UI, nao um "aceito" definitivo.
+ */
+const DIVIDA_CONHECIDA: Record<string, Record<string, number>> = {
+  "/": {},
+  "/coletas": {},
+  "/envios": {},
+  "/transportadoras": {},
+  "/despachos": {},
+  "/cotacao-frete": {},
+  "/rastreamento": {},
+  "/custos": {},
+  "/relatorios": {},
+  "/configuracoes": {},
+  "/auth": {},
+};
+
 const NIVEIS_QUE_REPROVAM = new Set(["critical", "serious"]);
 
 /** Violacoes que derrubam a suite, ja com resumo legivel para o log da CI. */
@@ -46,6 +70,58 @@ function reprovacoes(violations: Result[]): string[] {
       const alvo = v.nodes[0]?.target?.join(" ") ?? "(sem alvo)";
       return `[${v.impact ?? "sem impacto"}] ${v.help} (${v.id}) — ${v.nodes.length}x, ex.: ${alvo}`;
     });
+}
+
+/**
+ * Compara o resultado do axe com a divida congelada da tela.
+ *
+ * O numero de nos entra na comparacao de proposito: deixar a divida "id" livre
+ * permitiria que a mesma regra piorasse (2x -> 9x) sem ninguem ver.
+ */
+function conferirDivida(rota: string, violations: Result[]): string[] {
+  const contagem = new Map<string, number>();
+  for (const v of violations) {
+    if (NIVEIS_QUE_REPROVAM.has(String(v.impact))) {
+      contagem.set(v.id, (contagem.get(v.id) ?? 0) + v.nodes.length);
+    }
+  }
+  const esperado = DIVIDA_CONHECIDA[rota] ?? {};
+  const problemas: string[] = [];
+  for (const [id, n] of contagem) {
+    const combinado = esperado[id];
+    if (combinado === undefined) {
+      const detalhe = reprovacoes(violations.filter((v) => v.id === id))[0];
+      problemas.push(`NOVA violacao em ${rota}: ${detalhe}`);
+    } else if (n > combinado) {
+      problemas.push(
+        `piorou em ${rota}: ${id} subiu de ${combinado}x para ${n}x`,
+      );
+    }
+  }
+  for (const [id, combinado] of Object.entries(esperado)) {
+    const medido = contagem.get(id) ?? 0;
+    if (medido < combinado) {
+      problemas.push(
+        `resolvido em ${rota}: ${id} caiu de ${combinado}x para ${medido}x — remova da DIVIDA_CONHECIDA`,
+      );
+    }
+  }
+  return problemas;
+}
+
+/**
+ * Espera o conteudo assincrono pintar sem depender de `networkidle`.
+ *
+ * `networkidle` estourou o timeout de 30s na `/` na CI: o app mantem canal do
+ * Supabase e polling abertos, entao a rede nunca fica 500ms parada. O sinal
+ * observavel e a propria tela de destino: o `<main>` precisa ter texto, e o
+ * axe so roda depois disso.
+ */
+async function esperarRenderEstabilizar(page: Page): Promise<void> {
+  await expect(page.locator("#main-content, main").first()).toContainText(
+    /\S/,
+    { timeout: 20_000 },
+  );
 }
 
 /**
@@ -68,13 +144,13 @@ async function auditar(page: Page, tela: TelaAvaliada) {
   await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
   // A tela carrega dados por react-query depois do shell; auditar no instante
   // em que o `<main>` aparece mediria o esqueleto, nao a tela.
-  await page.waitForLoadState("networkidle");
+  await esperarRenderEstabilizar(page);
 
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
 
-  expect(reprovacoes(violations), `axe reprovou ${tela.rota}`).toEqual([]);
+  expect(conferirDivida(tela.rota, violations), `axe reprovou ${tela.rota}`).toEqual([]);
   // A tela nao pode ter caido no Error Boundary durante a auditoria: sem isso
   // "sem violacao" tambem seria o resultado de uma pagina branca.
   await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
@@ -98,12 +174,12 @@ test.describe("acessibilidade automatizada (axe)", () => {
     await usarTemaClaro(page);
     await page.goto("/auth");
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
-    await page.waitForLoadState("networkidle");
+    await esperarRenderEstabilizar(page);
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
-    expect(reprovacoes(violations), "axe reprovou /auth").toEqual([]);
+    expect(conferirDivida("/auth", violations), "axe reprovou /auth").toEqual([]);
   });
 
   test("os atalhos de teclado apontam para os tres destinos existentes", async ({
