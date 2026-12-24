@@ -8,22 +8,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
   ResponsiveTable,
 } from "@/components/common/ResponsiveTable";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,7 +31,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Globe, Plus, Shield, ShieldOff } from "lucide-react";
 import { GeoBlockingStats } from "./GeoBlockingStats";
@@ -57,6 +46,7 @@ import {
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { ErrorState } from "@/components/common/ErrorState";
 import { COLUNAS, type GeoAccessRule } from "./geoBlockingColunas";
+import { GeoBlockingAddDialog } from "./GeoBlockingAddDialog";
 
 const COUNTRIES = [
   { code: "BR", name: "Brasil" },
@@ -296,7 +286,6 @@ export function GeoBlockingPanel() {
               <Plus className="h-4 w-4 mr-2" />
               Adicionar País
             </Button>
-            </Dialog>
           </div>
         </CardHeader>
         <CardContent>
@@ -349,6 +338,22 @@ export function GeoBlockingPanel() {
       <GeoBlockingRulesList />
 
       <GeoBlockingAttemptsLog attempts={blockedAttempts} />
+
+      <GeoBlockingAddDialog
+        aberto={isAddDialogOpen}
+        aoMudarAberto={setIsAddDialogOpen}
+        paises={availableCountries}
+        selecionado={selectedCountry}
+        aoSelecionar={setSelectedCountry}
+        manual={useCustom}
+        aoMudarManual={setUseCustom}
+        codigo={customCode}
+        aoMudarCodigo={setCustomCode}
+        nome={customName}
+        aoMudarNome={setCustomName}
+        aoAdicionar={handleAddCountry}
+        adicionando={addCountryMutation.isPending}
+      />
 
       <AlertDialog
         open={!!deleteConfirmId}
