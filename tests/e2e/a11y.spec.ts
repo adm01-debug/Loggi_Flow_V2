@@ -207,10 +207,10 @@ test.describe("acessibilidade automatizada (axe)", () => {
   test("o login, aberto para quem nao entrou, tambem passa no axe", async ({
     page,
   }) => {
-    // Sem sessao gravada antes do primeiro acesso. Medido na CI de 2026-12-24:
-    // o contexto do Playwright herda o `storageState` do arquivo de estado da
-    // execucao, entao o "usuario de fora" entrava ja logado, o efeito de
-    // `Auth` navegava para "/" e `#login-email` nunca aparecia.
+    // Este e o unico teste que mede o visitante **sem** sessao. Quem escreve o
+    // token no `localStorage` e `abrirSessao` (addInitScript); para o caso oposto
+    // o initScript espelha a inversao, senao basta um contexto reaproveitado com
+    // o token gravado para `Auth` navegar para "/" e `#login-email` nunca montar.
     await page.addInitScript(() => {
       window.localStorage.removeItem("sb-jvfhclubfpxrtrrazrgr-auth-token");
     });
