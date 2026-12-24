@@ -150,11 +150,14 @@ function conferirDivida(rota: string, violations: Result[]): string[] {
 async function esperarRenderEstabilizar(
   page: Page,
   conteudo: RegExp = /\S/,
+  // A tela de login nao tem o shell (nem `#main-content` nem `<main>`): o
+  // `<form>` e o unico container estavel. Medido na CI de 2026-12-24: o teste
+  // de `/auth` estourava 20 s esperando um `<main>` que nunca ia existir.
+  container = "#main-content, main",
 ): Promise<void> {
-  await expect(page.locator("#main-content, main").first()).toContainText(
-    conteudo,
-    { timeout: 20_000 },
-  );
+  await expect(page.locator(container).first()).toContainText(conteudo, {
+    timeout: 20_000,
+  });
 }
 
 /**
