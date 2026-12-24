@@ -36,7 +36,6 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 // Lazy-load AIAssistant - only needed when user opens the sheet
@@ -54,7 +53,6 @@ import {
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { useMenuTeclado } from "@/hooks/ui/useMenuTeclado";
 import { Progress } from "@/components/ui/progress";
-import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 interface AppSidebarProps {
   /** Etapa 102: acao de reabrir o tour; injetada pelo MainLayout para a sidebar nao depender do provider. */
@@ -449,12 +447,13 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
       {/* AI Assistant Button */}
       <div className="p-3 border-t border-sidebar-border shrink-0">
         <Sheet open={assistenteAberto} onOpenChange={setAssistenteAberto}>
-          <SheetTrigger asChild>
-            <div
-              {...ACIONAVEL}
-              aria-label="Assistente IA"
-              onKeyDown={onKeyDownAcionavel(() => setAssistenteAberto(true))}
-              className={cn(
+          <button
+            type="button"
+            aria-label="Assistente IA"
+            aria-haspopup="dialog"
+            aria-expanded={assistenteAberto}
+            onClick={() => setAssistenteAberto(true)}
+            className={cn(
                 "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.25)] rounded-xl transition-all duration-200 group w-full",
                 "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent",
                 "text-primary hover:from-primary/25 hover:via-primary/15",
@@ -469,8 +468,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               {!collapsed && (
                 <span className="font-semibold text-sm">Assistente IA</span>
               )}
-            </div>
-          </SheetTrigger>
+          </button>
           <SheetContent side="right" className="w-[400px] sm:w-[540px] p-0">
             <SheetHeader className="p-4 border-b bg-gradient-to-r from-primary/5 to-transparent">
               <SheetTitle className="flex items-center gap-2">
