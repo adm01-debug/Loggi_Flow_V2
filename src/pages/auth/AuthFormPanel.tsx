@@ -146,8 +146,6 @@ export function AuthFormPanel({
                 <TabsTrigger
                   value="signup"
                   className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs transition-all"
-                >
-                  Criar Conta
                 </TabsTrigger>
               </TabsList>
 
