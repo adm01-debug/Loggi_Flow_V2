@@ -126,11 +126,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRoles([]);
   }, user !== null);
 
-  // Ref com a versao mais recente: o efeito de montagem precisa da identidade
-  // atual sem re-assinar `onAuthStateChange` a cada render.
+  // O efeito de montagem precisa da versao mais atual de `fetchUserData` sem
+  // re-assinar `onAuthStateChange` a cada render.
   const fetchUserDataRef = useRef<(userId: string) => Promise<void>>(
     async () => undefined,
   );
+
+  useEffect(() => {
+    // Sempre a versao mais recente: o efeito de montagem abaixo so le a ref.
+    fetchUserDataRef.current = fetchUserData;
+  });
 
   const fetchUserData = async (userId: string) => {
     try {
@@ -176,7 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // ProtectedRoute se a rede estiver lenta.
     const timer = user
       ? setTimeout(() => {
-          fetchUserData(user.id).catch((err) =>
+          fetchUserDataRef.current(user.id).catch((err) =>
             log.error("[auth] falha ao carregar dados do usuario:", err),
           );
         }, 0)
@@ -191,7 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(newSession?.user ?? null);
 
       if (newSession?.user) {
-        fetchUserData(newSession.user.id).catch((err) =>
+        fetchUserDataRef.current(newSession.user.id).catch((err) =>
           log.error("[auth] falha ao carregar dados do usuario:", err),
         );
       } else {

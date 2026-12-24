@@ -251,7 +251,7 @@ export const useLalamoveTracking = (
     } catch {
       // Silent fail
     }
-  };
+  }, [orderId, coletaId]);
 
   // Add alert
   const addAlert = useCallback((
@@ -535,6 +535,9 @@ export const useLalamoveTracking = (
     }
   }, [
     orderId,
+    orderDetails,
+    coletaId,
+    refetchDriverLocation,
     fetchOrderDetails,
     fetchDriverLocation,
     fetchSavedHistory,

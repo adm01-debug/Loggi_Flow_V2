@@ -90,13 +90,13 @@ export default function RastreamentoMotorista() {
       const interval = setInterval(() => refetchDriverLocation?.(), 10000);
       return () => clearInterval(interval);
     }
-    }, [isLive, selectedOrder]);
+  }, [isLive, selectedOrder, refetchDriverLocation]);
 
   useEffect(() => {
     if (selectedOrder && !isTracking && rastreioAtivo) {
       startTracking();
     }
-    }, [selectedOrder]);
+  }, [selectedOrder, isTracking, rastreioAtivo, startTracking]);
 
   const driver = driverLocation || {
     name: "",
