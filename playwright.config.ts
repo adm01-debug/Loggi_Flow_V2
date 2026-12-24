@@ -7,6 +7,10 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
+  // Um teste travado para em 2 min em vez de consumir o teto de 20 min do job
+  // inteiro (medido em 2026-12-24: a suite passou 19 min sem fechar nenhuma
+  // tela e o job foi cancelado sem dizer qual teste travou).
+  timeout: 120_000,
   use: {
     baseURL: "http://127.0.0.1:8099",
     trace: "on-first-retry",
