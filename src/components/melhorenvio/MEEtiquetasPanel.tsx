@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
 import {
@@ -13,12 +12,10 @@ import {
   Loader2,
   RefreshCw,
   FileText,
-  Info,
   CheckCircle,
 } from "lucide-react";
 import {
   ResponsiveTable,
-  type ResponsiveColumn,
 } from "@/components/common/ResponsiveTable";
 
 
@@ -33,12 +30,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/common/EmptyState";
 import { TableSkeleton } from "@/components/ui/skeletons";
 import { MEEtiquetasDialogs } from "./MEEtiquetasDialogs";
+import { colunasDasEtiquetas } from "./meeEtiquetasColunas";
 import { MEErrorState } from "./MEErrorState";
 import { DataExporter } from "@/components/common/DataExporter";
 import { usePagination } from "@/hooks/common/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 import type { MEOrder } from "./types";
-import { formatCurrency } from "@/lib/formatters";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "Todos" },
@@ -369,104 +366,14 @@ export function MEEtiquetasPanel() {
                 selecionado={(o) => selectedIds.includes(o.id)}
                 keyExtractor={(o) => o.id}
                 ariaLabel="Etiquetas do Melhor Envio"
-                columns={
-                  [
-                    {
-                      key: "selecao",
-                      header: "Selecionar",
-                      priority: 1,
-                      className: "w-10",
-                      headClassName: "w-10",
-                      mobileLabel: "Selecionar",
-                      render: (o) => (
-                        <Checkbox
-                          checked={selectedIds.includes(o.id)}
-                          onCheckedChange={() => toggleSelect(o.id)}
-                          aria-label={`Selecionar etiqueta ${o.id?.substring(0, 8)}`}
-                        />
-                      ),
-                    },
-                    {
-                      key: "id",
-                      header: "ID",
-                      priority: 3,
-                      mobileLabel: "ID",
-                      className: "font-mono text-xs",
-                      render: (o) => `${o.id?.substring(0, 8)}...`,
-                    },
-                    {
-                      key: "servico",
-                      header: "Serviço",
-                      priority: 1,
-                      render: (o) => o.service || "-",
-                    },
-                    {
-                      key: "destino",
-                      header: "Destino",
-                      priority: 2,
-                      mobileLabel: "Destino",
-                      className: "text-xs",
-                      render: (o) => o.to?.postal_code || "-",
-                    },
-                    {
-                      key: "status",
-                      header: "Status",
-                      priority: 1,
-                      render: (o) => (
-                        <Badge variant={statusColor(o.status || "")}>
-                          {o.status || "-"}
-                        </Badge>
-                      ),
-                    },
-                    {
-                      key: "valor",
-                      header: "Valor",
-                      priority: 2,
-                      mobileLabel: "Valor",
-                      className: "font-semibold",
-                      render: (o) =>
-                        o.price ? formatCurrency(parseFloat(o.price)) : "-",
-                    },
-                    {
-                      key: "rastreio",
-                      header: "Rastreio",
-                      priority: 2,
-                      mobileLabel: "Rastreio",
-                      className: "font-mono text-xs",
-                      render: (o) => o.tracking || "-",
-                    },
-                    {
-                      key: "acoes",
-                      header: "",
-                      priority: 1,
-                      className: "w-20",
-                      headClassName: "w-20",
-                      mobileLabel: "Ações",
-                      render: (o) => (
-                        <div className="flex gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Detalhes da etiqueta"
-                            onClick={() => handleViewDetail(o.id)}
-                            disabled={infoEtiqueta.isPending}
-                          >
-                            <Info className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Imprimir etiqueta"
-                            onClick={() => handlePrintFile(o.id)}
-                            disabled={imprimirEtiquetasArquivo.isPending}
-                          >
-                            <Printer className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      ),
-                    },
-                  ] as ResponsiveColumn<MEOrder>[]
-                }
+                columns={colunasDasEtiquetas({
+                  selecionado: (id) => selectedIds.includes(id),
+                  aoAlternarSelecao: toggleSelect,
+                  verDetalhe: handleViewDetail,
+                  imprimirArquivo: handlePrintFile,
+                  verDetalhePendente: infoEtiqueta.isPending,
+                  imprimirPendente: imprimirEtiquetasArquivo.isPending,
+                })}
               />
               <Pagination
                 currentPage={pagination.currentPage}
