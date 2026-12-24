@@ -98,9 +98,8 @@ export function LiveStatusBar() {
     <TooltipProvider>
       {/* scrollable-region-focusable: a faixa de status rola na horizontal e
           precisa de foco proprio para o teclado acompanhar os indicadores.
-          Sem `role=button`: ela nao executa acao. O nome acessivel vem do texto
-          visivel — um `aria-label` aqui divergia do conteudo e o axe reprovava
-          como `label-content-name-mismatch`. */}
+          Sem `role=button` (nao executa acao) e sem rotulo que repita os
+          indicadores: `role=group` deixa o foco no scroller e anuncia uma vez. */}
       <div
         role="group"
         tabIndex={0}
