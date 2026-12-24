@@ -34,7 +34,11 @@ const TELAS_PRINCIPAIS: TelaAvaliada[] = [
   { rota: "/", ancora: "#main-navigation", conteudo: /./ },
   { rota: "/coletas", ancora: "#main-content", conteudo: /coleta/i },
   { rota: "/envios", ancora: "#main-content", conteudo: /envio/i },
-  { rota: "/transportadoras", ancora: "#main-content", conteudo: /transportadora/i },
+  {
+    rota: "/transportadoras",
+    ancora: "#main-content",
+    conteudo: /transportadora/i,
+  },
   { rota: "/despachos", ancora: "#main-content", conteudo: /despacho/i },
   { rota: "/cotacao-frete", ancora: "#main-content", conteudo: /cota/i },
   { rota: "/rastreamento", ancora: "#main-content", conteudo: /rastre/i },

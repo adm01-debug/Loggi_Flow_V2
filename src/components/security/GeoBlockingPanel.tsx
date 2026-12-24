@@ -14,7 +14,6 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
   ResponsiveTable,
-  type ResponsiveColumn,
 } from "@/components/common/ResponsiveTable";
 import {
   Dialog,
@@ -44,9 +43,7 @@ import {
 } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Globe, Plus, Trash2, Shield, ShieldOff, MapPin } from "lucide-react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { Globe, Plus, Shield, ShieldOff } from "lucide-react";
 import { GeoBlockingStats } from "./GeoBlockingStats";
 import { GeoBlockingAttemptsLog } from "./GeoBlockingAttemptsLog";
 import { GeoBlockingRulesList } from "./GeoBlockingRulesList";
@@ -59,6 +56,7 @@ import {
 } from "@/hooks/security/useGeoBlocking";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { ErrorState } from "@/components/common/ErrorState";
+import { COLUNAS, type GeoAccessRule } from "./geoBlockingColunas";
 
 const COUNTRIES = [
   { code: "BR", name: "Brasil" },
@@ -102,76 +100,6 @@ const COUNTRIES = [
   { code: "AE", name: "Emirados Árabes" },
   { code: "IL", name: "Israel" },
 ].sort((a, b) => a.name.localeCompare(b.name));
-
-interface GeoAccessRule {
-  id: string;
-  country_code: string;
-  country_name: string;
-  is_active: boolean;
-  created_at: string;
-}
-
-const COLUNAS = (
-  alternar: (rule: GeoAccessRule, ativo: boolean) => void,
-  excluir: (id: string) => void,
-): ResponsiveColumn<GeoAccessRule>[] => [
-  {
-    key: "pais",
-    header: "País",
-    priority: 1,
-    render: (rule) => (
-      <div className="flex items-center gap-2 font-medium">
-        <MapPin className="h-4 w-4 text-muted-foreground" />
-        {rule.country_name}
-      </div>
-    ),
-  },
-  {
-    key: "codigo",
-    header: "Código",
-    priority: 1,
-    render: (rule) => <Badge variant="outline">{rule.country_code}</Badge>,
-  },
-  {
-    key: "status",
-    header: "Status",
-    priority: 1,
-    render: (rule) => (
-      <Switch
-        checked={rule.is_active}
-        onCheckedChange={(checked) => alternar(rule, checked)}
-      />
-    ),
-  },
-  {
-    key: "criado",
-    header: "Adicionado em",
-    priority: 2,
-    render: (rule) => (
-      <span className="text-muted-foreground">
-        {format(new Date(rule.created_at), "dd/MM/yyyy HH:mm", {
-          locale: ptBR,
-        })}
-      </span>
-    ),
-  },
-  {
-    key: "acoes",
-    header: "Ações",
-    priority: 1,
-    render: (rule) => (
-      <Button
-        aria-label="Excluir regra"
-        variant="ghost"
-        size="icon"
-        className="text-destructive hover:text-destructive"
-        onClick={() => excluir(rule.id)}
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
-    ),
-  },
-];
 
 export function GeoBlockingPanel() {
   const { isAdmin } = useAuth();
@@ -364,106 +292,10 @@ export function GeoBlockingPanel() {
                 Apenas usuários de países na whitelist podem fazer login
               </CardDescription>
             </div>
-            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Adicionar País
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Adicionar País à Whitelist</DialogTitle>
-                  <DialogDescription>
-                    Permita acesso de um novo país ao sistema
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={useCustom}
-                      onCheckedChange={setUseCustom}
-                      id="custom-mode"
-                    />
-                    <Label htmlFor="custom-mode">
-                      Inserir país manualmente
-                    </Label>
-                  </div>
-                  {useCustom ? (
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="geo-blocking-panel-codigo-iso-2-caracteres">
-                          Código ISO (2 caracteres)
-                        </Label>
-                        <Input
-                          id="geo-blocking-panel-codigo-iso-2-caracteres"
-                          placeholder="Ex: BR"
-                          value={customCode}
-                          onChange={(e) =>
-                            setCustomCode(
-                              e.target.value.toUpperCase().slice(0, 2),
-                            )
-                          }
-                          maxLength={2}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="geo-blocking-panel-nome-do-pais">
-                          Nome do País
-                        </Label>
-                        <Input
-                          id="geo-blocking-panel-nome-do-pais"
-                          placeholder="Ex: Brasil"
-                          value={customName}
-                          onChange={(e) => setCustomName(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <Label htmlFor="geo-blocking-panel-selecione-o-pais">
-                        Selecione o País
-                      </Label>
-                      <Select
-                        value={selectedCountry}
-                        onValueChange={setSelectedCountry}
-                      >
-                        <SelectTrigger id="geo-blocking-panel-selecione-o-pais">
-                          <SelectValue placeholder="Escolha um país..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <ScrollArea className="h-[200px]">
-                            {availableCountries.map((country) => (
-                              <SelectItem
-                                key={country.code}
-                                value={country.code}
-                              >
-                                {country.name} ({country.code})
-                              </SelectItem>
-                            ))}
-                          </ScrollArea>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-                </div>
-                <DialogFooter className="sticky bottom-0">
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsAddDialogOpen(false)}
-                  >
-                    Cancelar
-                  </Button>
-                  <Button
-                    onClick={handleAddCountry}
-                    disabled={addCountryMutation.isPending}
-                  >
-                    {addCountryMutation.isPending
-                      ? "Adicionando..."
-                      : "Adicionar"}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
+            <Button onClick={() => setIsAddDialogOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Adicionar País
+            </Button>
             </Dialog>
           </div>
         </CardHeader>

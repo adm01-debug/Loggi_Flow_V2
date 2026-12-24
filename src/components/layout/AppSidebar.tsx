@@ -218,8 +218,7 @@ export const AppSidebar = memo(function AppSidebar({
       {/* Scroll indicator top */}
       <div className="absolute top-[145px] left-0 right-0 h-6 bg-gradient-to-b from-sidebar to-transparent z-10 pointer-events-none" />
       {/* Navigation */}
-      // o nav usa roving tabindex: setas/Home/End movem o foco entre os links
-      (etapa 139)
+      {/* o nav usa roving tabindex: setas/Home/End movem o foco entre os links (etapa 139) */}
       <nav
         id="sidebar-menu"
         aria-label="Módulos do sistema"
@@ -236,7 +235,6 @@ export const AppSidebar = memo(function AppSidebar({
             <CollapsibleTrigger asChild>
               <button
                 data-gatilho-secao={section.id}
-                aria-label={section.title}
                 aria-expanded={openSection === section.id || collapsed}
                 title={collapsed ? section.title : undefined}
                 className={cn(
