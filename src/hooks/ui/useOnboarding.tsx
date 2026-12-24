@@ -254,9 +254,7 @@ export function useOnboarding() {
     if (user?.id && !isLoading && progress === null) {
       initializeMutation.mutate();
     }
-    // `initializeMutation` vem de `useMutation`: instancia estavel, so o
-    // `.mutate` e lido aqui. Listar o objeto inteiro reiniciaria o efeito.
-  }, [user?.id, isLoading, progress, initializeMutation]);
+  }, [user?.id, isLoading, progress]);
 
   // Sem o useMemo o `|| []` cria array novo a cada render e invalida
   // `isStepCompleted`/`completeStep` (que dependem dele).
