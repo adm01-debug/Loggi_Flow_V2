@@ -149,7 +149,11 @@ export default tseslint.config(
     // valida contrato e devolve a mensagem real do backend. Chamar o
     // `functions.invoke` cru esconde a recusa do contrato.
     files: ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
-    ignores: ["src/lib/edgeClient.ts", "src/lib/**/*.test.{ts,tsx}", "src/lib/**/*.spec.{ts,tsx}"],
+    ignores: [
+      "src/lib/edgeClient.ts",
+      "src/lib/**/*.test.{ts,tsx}",
+      "src/lib/**/*.spec.{ts,tsx}",
+    ],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -204,5 +208,5 @@ export default tseslint.config(
     rules: {
       "no-console": "error",
     },
-  }
+  },
 );
