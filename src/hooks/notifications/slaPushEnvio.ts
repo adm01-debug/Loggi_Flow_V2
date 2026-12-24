@@ -1,4 +1,5 @@
 import { invokeEdge } from "@/lib/edgeClient";
+import { log } from "@/utils/logSeguro";
 
 /**
  * Dispara o alerta de SLA como push do navegador.
@@ -32,7 +33,7 @@ export async function enviarAlertaSLAPush(params: {
     });
     return typeof data?.sent === "number" && data.sent > 0;
   } catch (erro) {
-    console.warn("[sla-push] falha inesperada:", erro);
+    log.warn("[sla-push] falha inesperada:", erro);
     return false;
   }
 }

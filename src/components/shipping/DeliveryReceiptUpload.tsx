@@ -24,6 +24,7 @@ import {
   type AvisoOcr,
 } from "@/lib/ocrComprovante";
 import { invokeEdge } from "@/lib/edgeClient";
+import { log } from "@/utils/logSeguro";
 
 interface ComprovanteAuditInfo {
   uploaded_at?: string | null;
@@ -66,7 +67,7 @@ export function DeliveryReceiptUpload({
       });
     } catch (erro) {
       ocrError = erro;
-      console.error("OCR Error:", erro);
+      log.error("OCR Error:", erro);
     }
     const aviso = montarAvisoOcr(estadoOcrDaResposta(ocrError, data));
     setAvisoOcr(aviso);

@@ -3,6 +3,7 @@ import { RefreshCw, Home, ArrowLeft, ShieldAlert, LifeBuoy } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import * as Sentry from "@sentry/react";
 import { supabase } from "@/integrations/supabase/client";
+import { log } from "@/utils/logSeguro";
 
 interface Props {
   children: ReactNode;
@@ -39,7 +40,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     this.setState({ error, errorInfo });
-    console.error("ErrorBoundary caught an error:", error, errorInfo);
+    log.error("ErrorBoundary capturou um erro", { error, errorInfo });
     // Sem isto o crash de render só aparecia no console do navegador do usuário.
     // Sem DSN configurado o Sentry não inicializa e a chamada é no-op.
     Sentry.captureException(error, {
@@ -71,11 +72,11 @@ export class ErrorBoundary extends Component<Props, State> {
       .then(
         ({ error: rpcError }) => {
           if (rpcError) {
-            console.warn("Falha ao registrar crash em telemetry_logs:", rpcError.message);
+            log.warn("Falha ao registrar crash em telemetry_logs:", rpcError.message);
           }
         },
         (falha: unknown) => {
-          console.warn(
+          log.warn(
             "Falha ao registrar crash em telemetry_logs:",
             falha instanceof Error ? falha.message : String(falha),
           );

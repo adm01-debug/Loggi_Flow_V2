@@ -7,6 +7,7 @@ import { useSmartCarrierSelection } from "@/hooks/logistics/useSmartCarrierSelec
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { log } from "@/utils/logSeguro";
 
 // Ficha UI-CotacaoFrete-03: templates e historico ficavam no localStorage sem
 // escopo de usuario — em maquina compartilhada, quem entrasse depois via o
@@ -142,7 +143,7 @@ export function useQuotationFlow() {
               event_type: data.event_type,
             })) || [];
         } catch (erro) {
-          console.error("[cotacao] calculo falhou", erro);
+          log.error("[cotacao] calculo falhou", erro);
         }
         const withAnomalies = detectPriceAnomaly(results);
         setQuotationResults(withAnomalies);

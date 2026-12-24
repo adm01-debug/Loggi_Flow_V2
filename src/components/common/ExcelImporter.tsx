@@ -18,6 +18,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
 import { useRascunhoArquivo } from "@/hooks/common/useRascunhoArquivo";
+import { log } from "@/utils/logSeguro";
 
 interface ExcelImporterProps<T> {
   schema: z.ZodSchema<T>;
@@ -62,7 +63,7 @@ export function ExcelImporter<T>({
       toast.error(
         "Erro ao processar planilha. Verifique a estrutura do arquivo.",
       );
-      console.error("Excel process error:", err);
+      log.error("Excel process error:", err);
     } finally {
       setIsImporting(false);
     }
@@ -82,7 +83,7 @@ export function ExcelImporter<T>({
       toast.error(
         "Não foi possível ler o arquivo Excel. Verifique se o formato é .xlsx ou .xls.",
       );
-      console.error("Excel read error:", err);
+      log.error("Excel read error:", err);
     }
   };
 
@@ -118,7 +119,7 @@ export function ExcelImporter<T>({
       }, 2000);
     } catch (err) {
       toast.error("Erro ao importar dados para o sistema. Tente novamente.");
-      console.error("Import confirm error:", err);
+      log.error("Import confirm error:", err);
     } finally {
       setIsImporting(false);
     }

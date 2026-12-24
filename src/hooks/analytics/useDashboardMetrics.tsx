@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useExecutiveMetrics } from "@/hooks/analytics/useExecutiveMetrics";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { QUERY_STALE_TIME, QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
+import { log } from "@/utils/logSeguro";
 
 export interface DashboardMetrics {
   totalColetas: number;
@@ -183,9 +184,9 @@ export function useRecentAlerts() {
       const alerts: RecentAlert[] = [];
 
       if (coletasRes.error)
-        console.error("useRecentAlerts coletas:", coletasRes.error.message);
+        log.error("useRecentAlerts coletas:", coletasRes.error.message);
       if (entregasRes.error)
-        console.error("useRecentAlerts entregas:", entregasRes.error.message);
+        log.error("useRecentAlerts entregas:", entregasRes.error.message);
 
       coletasRes.data?.forEach((coleta) => {
         const created = new Date(coleta.created_at);

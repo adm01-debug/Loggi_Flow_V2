@@ -43,6 +43,7 @@ import {
   mensagemRecusaTransicao,
 } from "@/lib/statusTransitions";
 import { assertAtualizou } from "@/lib/conflitoVersao";
+import { log } from "@/utils/logSeguro";
 
 interface Despacho {
   id: string;
@@ -276,7 +277,7 @@ export default function Despachos() {
           action_by: user?.id,
           notes: `Transição automática no Kanban: ${item.status} -> ${nextStatus}`,
         });
-      if (histError) console.warn("kanban_history insert:", histError.message);
+      if (histError) log.warn("kanban_history insert:", histError.message);
 
       return nextStatus;
     },
@@ -338,7 +339,7 @@ export default function Despachos() {
           action_by: user?.id,
           notes: "Despacho final autorizado",
         });
-      if (histError) console.warn("kanban_history insert:", histError.message);
+      if (histError) log.warn("kanban_history insert:", histError.message);
     },
     onSuccess: () => {
       playSuccess();

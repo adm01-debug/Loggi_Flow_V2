@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateContract } from "../_shared/contract-validator.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
 import { requireString, ValidationError } from "../_shared/validate.ts";
 import { log } from "../_shared/logger.ts";
 import { parseLocaleNumber } from "../_shared/number.ts";
@@ -40,30 +40,40 @@ export const handler = async (req: Request): Promise<Response> => {
     });
 
     // Contract Validation — transportadora_id is optional (omitted for new/unsaved carriers)
-    const { isValid, errors } = await validateContract(
+    const errors: string[] = [];
+    let erroDeContrato: Error | undefined;
+    try {
+      // Etapa 059: `minLength: 36` aceitava qualquer texto de 36 caracteres como
+      // id de transportadora — virava consulta a uma linha que nao existe. O
+      // valor vem de `cotacoes_multicanal.transportadora_id`, que e FK para
+      // `transportadoras.id` (uuid). `null`/`undefined` continua valendo: e o
+      // caso do cadastro novo, em que ainda nao ha transportadora salva.
+      requireString(body, "text", { minLength: 1, maxLength: 20000 });
+      if (body.transportadora_id !== undefined && body.transportadora_id !== null) {
+        const id = requireString(body, "transportadora_id", { maxLength: 36 });
+        if (!UUID_PATTERN.test(id)) {
+          throw new ValidationError(
+            "transportadora_id",
+            "transportadora_id precisa ser um uuid",
+          );
+        }
+      }
+    } catch (err) {
+      erroDeContrato = err as Error;
+      errors.push(
+        err instanceof ValidationError
+          ? `${err.field}: ${err.message}`
+          : (err as Error).message,
+      );
+    }
+    await registrarContratoLog(
       supabaseClient,
       "normalize-freight-response",
       body,
-      (p) => {
-        // Etapa 059: `minLength: 36` aceitava qualquer texto de 36 caracteres como
-        // id de transportadora — virava consulta a uma linha que nao existe. O
-        // valor vem de `cotacoes_multicanal.transportadora_id`, que e FK para
-        // `transportadoras.id` (uuid). `null`/`undefined` continua valendo: e o
-        // caso do cadastro novo, em que ainda nao ha transportadora salva.
-        requireString(p, "text", { minLength: 1, maxLength: 20000 });
-        if (p.transportadora_id !== undefined && p.transportadora_id !== null) {
-          const id = requireString(p, "transportadora_id", { maxLength: 36 });
-          if (!UUID_PATTERN.test(id)) {
-            throw new ValidationError(
-              "transportadora_id",
-              "transportadora_id precisa ser um uuid",
-            );
-          }
-        }
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (errors.length > 0) {
       return new Response(
         JSON.stringify({
           error: "Contract Violation",

@@ -23,6 +23,7 @@ import {
 import { formatCurrency, parseLocaleNumber } from "@/lib/formatters";
 import { toast } from "sonner";
 import { invokeEdge } from "@/lib/edgeClient";
+import { log } from "@/utils/logSeguro";
 
 export type NormalizationConfig = {
   price_pattern?: string;
@@ -105,7 +106,7 @@ export function NormalizationMapping({
       setTestResult({ price, days });
       toast.success("Teste concluído!");
     } catch (error) {
-      console.error(error);
+      log.error("falha ao processar a resposta do teste", { error });
       toast.error("Erro ao processar resposta");
     } finally {
       setIsTesting(false);

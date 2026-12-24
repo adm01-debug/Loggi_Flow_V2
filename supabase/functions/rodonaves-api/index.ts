@@ -174,6 +174,7 @@ import {
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
+import { parseAcao } from "./parse.ts";
 import {
   type EntregaSemComprovante,
   classificarSemComprovante,
@@ -3203,6 +3204,10 @@ export const handler = async (req: Request): Promise<Response> => {
         },
       );
     }
+
+    // Etapa 054: formato e tamanho dos parametros antes de qualquer chamada
+    // ao gateway. ValidationError sai como 422 com o campo, nunca como 502.
+    parseAcao(action, params);
 
     let result: unknown;
     const cnpjDefault = Deno.env.get("RODONAVES_CNPJ_REMETENTE") || "";
