@@ -366,7 +366,8 @@ export const useLalamoveTracking = (
 
   // Fetch driver location
   const fetchDriverLocation = useCallback(async () => {
-    if (!orderId || !orderDetails?.driverId) return;
+    const pedido = orderDetailsRef.current ?? orderDetails;
+    if (!orderId || !pedido?.driverId) return;
     // Unico ponto que gasta chamada de rastreio: a guarda aqui cobre tambem o
     // intervalo de 10 s da tela (`refetchDriverLocation`).
     if (!rastreioAtivo) return;
@@ -375,7 +376,7 @@ export const useLalamoveTracking = (
       const data = await invokeEdge("lalamove-tracking", {
         action: "getDriverLocation",
         orderId,
-        driverId: orderDetails.driverId,
+        driverId: pedido.driverId,
       });
 
       assertCircuitoFechado(data, "Rastreio Lalamove");
@@ -406,7 +407,7 @@ export const useLalamoveTracking = (
       );
 
       // Save to database
-      await saveLocationToDatabase(location, orderDetailsRef.current ?? orderDetails);
+      await saveLocationToDatabase(location, pedido);
 
       // Check for alerts
       if (lastLocationRef.current) {
@@ -441,9 +442,10 @@ export const useLalamoveTracking = (
         }
 
         // Check route deviation
+        const paradas = pedido.stops;
         if (
-          orderDetails?.stops &&
-          checkRouteDeviation(currentLat, currentLng, orderDetails.stops)
+          paradas &&
+          checkRouteDeviation(currentLat, currentLng, paradas)
         ) {
           addAlert(
             "route_deviation",
@@ -455,7 +457,7 @@ export const useLalamoveTracking = (
         }
 
         // Check if arrived at destination
-        const destination = orderDetails?.stops[orderDetails.stops.length - 1];
+        const destination = paradas?.[paradas.length - 1];
         if (destination) {
           const distanceToDestination = calculateDistance(
             currentLat,
