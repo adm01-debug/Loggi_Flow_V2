@@ -535,7 +535,6 @@ export const useLalamoveTracking = (
   }, [
     orderId,
     orderDetails,
-    coletaId,
     fetchOrderDetails,
     fetchDriverLocation,
     fetchSavedHistory,
