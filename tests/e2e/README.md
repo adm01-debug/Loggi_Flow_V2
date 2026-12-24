@@ -21,10 +21,11 @@ E2E_EMAIL=... E2E_PASSWORD=... npm run test:e2e -- --project=chromium
 
 ## O que cada suite exige
 
-| Suite                    | O que faz                                                                                                                                                                                                                                         | Precisa de login? |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `critical-paths.spec.ts` | `/coletas` sem sessao redireciona para `/auth` com `#login-email` visivel; login real chega na home com `#main-navigation` e sem Error Boundary; `/coletas`, `/transportadoras`, `/despachos` e `/configuracoes` abrem sem cair no Error Boundary | 2 de 3 testes     |
-| `dashboard.spec.ts`      | home autenticada com titulo contendo `Loggi Flow` e `#main-navigation`; rota inexistente mostra `404`; formulario de login em viewport 375x667                                                                                                      | 1 de 3 testes     |
+| Suite                    | O que faz                                                                                                                                                                                                                                                                       | Precisa de login? |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `critical-paths.spec.ts` | `/coletas` sem sessao redireciona para `/auth` com `#login-email` visivel; login real chega na home com `#main-navigation` e sem Error Boundary; `/coletas`, `/transportadoras`, `/despachos` e `/configuracoes` abrem sem cair no Error Boundary                               | 2 de 3 testes     |
+| `a11y.spec.ts`           | Axe (`@axe-core/playwright`, tags `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa`) nas 10 telas principais mais `/auth` sem sessao, com o tema fixado em claro; reprova em `critical`/`serious` e ainda confere que os 3 atalhos de teclado apontam para ancoras existentes (etapa 160) | todas             |
+| `dashboard.spec.ts`      | home autenticada com titulo contendo `Loggi Flow` e `#main-navigation`; rota inexistente mostra `404`; formulario de login em viewport 375x667                                                                                                                                  | 1 de 3 testes     |
 
 `tests/e2e/helpers.ts` centraliza tudo: le `E2E_EMAIL`/`E2E_PASSWORD`, falha com mensagem explicita
 quando faltam (`exigirCredenciais()`), faz o login de verdade (`autenticar()`) e exporta o texto do
