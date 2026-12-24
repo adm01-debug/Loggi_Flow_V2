@@ -1,7 +1,6 @@
-/* eslint-disable max-lines */
-/* eslint-disable jsx-a11y/no-static-element-interactions
-   Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
-   o que o jsx-a11y nao consegue provar; o comportamento ja existe e esta testado. */
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, RotateCcw } from "lucide-react";
