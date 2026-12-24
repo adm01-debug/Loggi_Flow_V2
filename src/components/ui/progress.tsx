@@ -84,8 +84,8 @@ const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root
       <ProgressPrimitive.Root
         ref={ref}
         className={cn(progressVariants({ variant, size }), className)}
-        aria-label={rotuloAria ?? label ?? "Progresso"}
         {...props}
+        aria-label={rotuloAria ?? label ?? "Progresso"}
       >
         <ProgressPrimitive.Indicator
           className={cn(indicatorVariants({ color, animation }))}
