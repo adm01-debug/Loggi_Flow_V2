@@ -102,7 +102,8 @@ export function LiveStatusBar() {
           indicadores: `role=group` deixa o foco no scroller e anuncia uma vez. */}
       <div
         aria-label="Indicadores de status operacional"
-        className="flex items-center gap-6 sm:gap-12 overflow-x-auto scrollbar-none py-5 px-6 sm:px-10 bg-black/90 rounded-[1.5rem] sm:rounded-[2.5rem] border-2 border-primary/20 backdrop-blur-[50px] shadow-2xl group/status relative overflow-hidden">
+        className="flex items-center gap-6 sm:gap-12 overflow-x-auto scrollbar-none py-5 px-6 sm:px-10 bg-black/90 rounded-[1.5rem] sm:rounded-[2.5rem] border-2 border-primary/20 backdrop-blur-[50px] shadow-2xl group/status relative overflow-hidden"
+      >
         {/* Scanning Line Effect */}
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/40 to-transparent animate-scan" />
 

@@ -191,8 +191,8 @@ export default tseslint.config(
   {
     // Etapa 186: `console.*` direto no front nao tem destino nem nivel, e o
     // console do usuario e o unico lugar onde esses logs morrem. Os 51 pontos
-    // existentes entram no orcamento de avisos (mesma politica do bloco
-    // sonarjs acima); ponto novo passa a ser barrado. `src/lib/telemetria.ts`
+    // que existiam foram eliminados (orcamento zerado), entao a regra virou
+    // error: ponto novo barra o CI em vez de virar divida. `src/lib/telemetria.ts`
     // e a saida legitima — o console e a ultima rede quando o insert falha.
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
@@ -202,7 +202,7 @@ export default tseslint.config(
       "src/utils/logSeguro.ts",
     ],
     rules: {
-      "no-console": "warn",
+      "no-console": "error",
     },
   }
 );
