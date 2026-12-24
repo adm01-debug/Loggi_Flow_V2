@@ -71,4 +71,34 @@ describe("NavigationProgressBar (etapa 120)", () => {
     await act(async () => { liberar("ok"); });
     await waitFor(() => expect(done).toHaveBeenCalled());
   });
+
+  /**
+   * `NProgress.render()` acha a barra por `[role="bar"]` e escreve
+   * `bar.style.transform` sem checar nulo. Trocar esse role quebra o app
+   * inteiro: o TypeError sobe pelo render do React, cai no Error Boundary e a
+   * tela nem monta (medido na CI em 2026-12-24, run 51627076018).
+   */
+  it("mantem o seletor [role=bar] que o nprogress usa para achar a barra", async () => {
+    const barra = document.createElement("div");
+    barra.id = "nprogress";
+    barra.innerHTML =
+      '<div class="bar" role="bar"><div class="peg"></div></div>' +
+      '<div class="spinner"><div class="spinner-icon"></div></div>';
+    document.body.appendChild(barra);
+    document
+      .querySelector("#nprogress .spinner")
+      ?.remove();
+
+    const qc = new QueryClient();
+    montar(qc);
+    const liberar = lenta(qc, "seletor");
+    await waitFor(() => expect(start).toHaveBeenCalled());
+
+    const elemento = document.querySelector("#nprogress .bar");
+    expect(elemento?.getAttribute("role")).toBe("bar");
+    expect(elemento?.getAttribute("aria-hidden")).toBe("true");
+
+    await liberar();
+    barra.remove();
+  });
 });
