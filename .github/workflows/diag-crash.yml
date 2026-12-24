@@ -1,6 +1,8 @@
 name: Diag temporario
 
 on:
+  push:
+    branches: [claude/chore-diag-crash-ui-241224-1500]
   workflow_dispatch:
 
 permissions:
