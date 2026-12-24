@@ -45,6 +45,7 @@
     "test:fuzz": "vitest tests/integration/fuzzing.spec.ts",
     "typecheck": "tsc --noEmit",
     "check-circular": "madge --circular --extensions ts,tsx --ts-config tsconfig.json src",
+    "size": "size-limit",
     "security-scan": "node scripts/audit-gate.mjs",
     "seed": "tsx scripts/seed-database.ts",
     "prepare": "husky",
