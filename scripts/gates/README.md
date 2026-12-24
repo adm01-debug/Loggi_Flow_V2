@@ -5,7 +5,7 @@ somar mais arquivo solto lá.
 
 | Teste                                 | Gate                                     | Quem roda o gate                                                              |
 | ------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
-| `cycles-gate.unit.mjs`              | `scripts/cycles-gate.mjs`                | `npm run cycles`, `ci.yml`                              |
+| `cycles-gate.unit.mjs`                | `scripts/cycles-gate.mjs`                | `npm run cycles`, `ci.yml`                                                    |
 | `validate-csp.unit.mjs`               | `scripts/validate-csp.mjs`               | `npm run validate:csp`, `prebuild` (todo build do Vercel), `ci-nexus.yml`     |
 | `validate-no-console.unit.mjs`        | `scripts/validate-no-console.mjs`        | `npm run validate:no-console`, `ci-nexus.yml`                                 |
 | `audit-gate.unit.mjs`                 | `scripts/audit-gate.mjs`                 | `npm run security-scan`, `ci.yml`, `security.yml`, `ci-nexus.yml`             |
