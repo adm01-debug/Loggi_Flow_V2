@@ -28,6 +28,7 @@ import { useUrlState } from "@/hooks/common/useUrlState";
 import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { ErrorState } from "@/components/common/ErrorState";
+import { PageLoader } from "@/components/common/LoadingSpinner";
 import { StatsCard } from "@/components/common/StatsCard";
 import {
   Clock,
@@ -257,12 +258,7 @@ export default function DashboardCotacoes() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-          Carregando cotações...
-        </p>
-      </div>
+      <PageLoader text="Carregando cotações..." />
     );
   }
 

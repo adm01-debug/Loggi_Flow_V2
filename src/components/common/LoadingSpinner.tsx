@@ -22,11 +22,18 @@ export function LoadingSpinner({
   );
 }
 
+/** Substitui o bloco repetido em /conciliacao-automatica, /dashboard-cotacoes e /relatorios. */
 export function PageLoader({ text = "Carregando..." }: { text?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[400px]">
-      <LoadingSpinner size="lg" />
-      <p className="text-muted-foreground mt-4">{text}</p>
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex flex-col items-center justify-center gap-4 min-h-[60vh]"
+    >
+      <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
+        {text}
+      </p>
     </div>
   );
 }

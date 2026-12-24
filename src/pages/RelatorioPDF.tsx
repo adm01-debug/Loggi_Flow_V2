@@ -14,6 +14,7 @@ import { StatsCard } from "@/components/common/StatsCard";
 import { EmptyState } from "@/components/common/EmptyState";
 import { formatCurrency } from "@/lib/formatters";
 import { ErrorState } from "@/components/common/ErrorState";
+import { PageLoader } from "@/components/common/LoadingSpinner";
 import {
   FileText,
   Download,
@@ -436,12 +437,7 @@ export default function RelatorioPDF() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-          Gerando relatório...
-        </p>
-      </div>
+      <PageLoader text="Gerando relatório..." />
     );
   }
 
