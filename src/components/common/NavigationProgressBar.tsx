@@ -4,11 +4,6 @@ import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import nprogress from "nprogress";
 
 // Configure nprogress for premium feel
-// `role: "progressbar"` (padrao da lib) cria uma barra sem nome: o axe acusa
-// `aria-progressbar-name` e `aria-roles` (o `.bar` fica com `role="bar"`, valor
-// invalido). A barra e puramente decorativa — o progresso real e indeterminado e
-// a espera ja e anunciada pelo estado de carregamento — entao sai da arvore de
-// acessibilidade em vez de virar uma barra anonima.
 nprogress.configure({
   showSpinner: false,
   trickleSpeed: 150,
@@ -16,15 +11,23 @@ nprogress.configure({
   easing: "ease",
   speed: 400,
 });
-nprogress.configure({ showSpinner: false });
 
-/** `role="bar"` publicado pela lib nao corresponde a nenhum papel ARIA valido. */
-function tornarBarraDecorativa() {
-  const barra = document.querySelector<HTMLElement>("#nprogress .bar");
-  if (!barra) return;
-  barra.setAttribute("role", "presentation");
-  barra.setAttribute("aria-hidden", "true");
+// A lib injeta `role="bar"` (valor ARIA invalido, acusado pelo axe como
+// `aria-roles`) e uma barra sem nome (`aria-progressbar-name`). O progresso e
+// indeterminado por natureza — so sinaliza "esperando" — entao a barra fica
+// decorativa e a espera e anunciada pela regiao de carregamento.
+// `configure()` so aceita chave ja existente em `Settings`, por isso `template`
+// e trocado aqui antes de qualquer `start()`.
+declare module "nprogress" {
+  interface NProgressConfiguration {
+    template?: string;
+  }
 }
+nprogress.configure({
+  template:
+    '<div class="bar" role="presentation" aria-hidden="true"><div class="peg"></div></div>' +
+    '<div class="spinner" role="presentation" aria-hidden="true"><div class="spinner-icon"></div></div>',
+});
 
 /**
  * Etapa 120 do plano de UX: havia duas barras globais, cada uma com progresso
@@ -43,7 +46,6 @@ export function NavigationProgressBar() {
     if (carregando && !ativa.current) {
       ativa.current = true;
       nprogress.start();
-      tornarBarraDecorativa();
     } else if (!carregando && ativa.current) {
       ativa.current = false;
       nprogress.done();
