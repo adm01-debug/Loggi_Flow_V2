@@ -1,3 +1,10 @@
+/**
+ * Botao de exclusao com confirmacao, para listas e tabelas administrativas.
+ *
+ * Pronto para reuso: as telas que ja tem fluxo proprio de exclusao (com texto
+ * especifico no dialogo) mantem o `ConfirmDialog` delas. Use este componente
+ * quando o dialogo for o generico "excluir <nome>?".
+ */
 import { useState } from "react";
 import { Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
