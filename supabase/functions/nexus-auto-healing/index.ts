@@ -8,10 +8,18 @@ import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 // empurra pra frente). Sem linha de auditoria (registro de antes do
 // trigger, ou status mudado fora do UPDATE normal), cai no updated_at
 // como antes — pior fonte, mas melhor que nada.
-const supabaseAdmin = createClient(
-  Deno.env.get("SUPABASE_URL") ?? "",
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-);
+//
+// O cliente é criado sob demanda: no escopo do módulo, o `createClient`
+// rodava no import e quebrava os testes que carregam a função sem env.
+// (Etapa 111: `no-inner-declarations` exige a função fora do handler.)
+let clienteAdmin: ReturnType<typeof createClient> | undefined;
+function admin() {
+  clienteAdmin ??= createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+  return clienteAdmin;
+}
 
 async function dataRealDoStatus(
   tabela: "entregas" | "coletas",
@@ -19,7 +27,7 @@ async function dataRealDoStatus(
   statusAlvo: string,
   fallback: string,
 ): Promise<{ data: string; fonte: "audit_logs" | "updated_at" }> {
-  const { data } = await supabaseAdmin
+  const { data } = await admin()
     .from("audit_logs")
     .select("created_at, new_data")
     .eq("table_name", tabela)
@@ -83,7 +91,7 @@ export const handler = async (req: Request): Promise<Response> => {
     // Busca em audit_logs (etapa 024, trigger em produção desde 2026-12-07) o
     // instante real em que o status virou `statusAlvo` — created_at do
     // 1. Repair: Entregas 'entregue' with no delivery date
-    const { data: missingDates } = await supabaseAdmin
+    const { data: missingDates } = await admin()
       .from("entregas")
       .select("id, status, updated_at")
       .eq("status", "entregue")
@@ -97,7 +105,7 @@ export const handler = async (req: Request): Promise<Response> => {
           "entregue",
           item.updated_at,
         );
-        await supabaseAdmin
+        await admin()
           .from("entregas")
           .update({ data_entrega_efetiva: dataEfetiva })
           .eq("id", item.id);
@@ -112,7 +120,7 @@ export const handler = async (req: Request): Promise<Response> => {
     }
 
     // 2. Repair: Collections 'coletada' with no receipt date
-    const { data: missingColDates } = await supabaseAdmin
+    const { data: missingColDates } = await admin()
       .from("coletas")
       .select("id, status, updated_at")
       .eq("status", "coletada")
@@ -126,7 +134,7 @@ export const handler = async (req: Request): Promise<Response> => {
           "coletada",
           item.updated_at,
         );
-        await supabaseAdmin
+        await admin()
           .from("coletas")
           .update({ data_efetiva_coleta: dataEfetiva })
           .eq("id", item.id);
@@ -150,7 +158,7 @@ export const handler = async (req: Request): Promise<Response> => {
 
     // 3. Log repairs if any
     if (repairs.length > 0) {
-      await supabaseAdmin.from("system_integrity_logs").insert(
+      await admin().from("system_integrity_logs").insert(
         repairs.map((r) => ({
           action_type: r.type,
           description: `Auto-reparo Nexus: ${r.fix}`,
