@@ -579,6 +579,7 @@ async function pedeToken(gateway: string): Promise<string> {
   return data.access_token;
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato
 async function getToken(gateway: string): Promise<string> {
   const cached = tokenCache[gateway];
   if (cached && validadeDoToken(cached.expiresAt)) return cached.token;
@@ -891,6 +892,7 @@ async function resolveAddressByZip(rawZip: string): Promise<EnderecoResolvido> {
  * `getWithHallsByDestinationAddressAndCustomers`, que exige cidade/UF/bairro e
  * os CNPJs consultados.
  */
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato
 async function hallsByDestinationAddress(p: {
   endereco: EnderecoMalha;
   cnpjs: readonly string[];
@@ -2510,6 +2512,7 @@ async function getCubageFactor(taxId: string, companyId?: string) {
         companyId: companyId as string,
       }),
     { fallback: "local", note: notaDoFatorCubagem(cadastrado) },
+    // deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato
     async () => ({
       // A UI de cotacao le CubingFactor/cubingFactor; os outros dois nomes
       // ficam por compatibilidade com consumidores antigos.
