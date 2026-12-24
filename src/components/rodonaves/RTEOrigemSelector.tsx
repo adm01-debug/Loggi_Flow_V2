@@ -47,8 +47,7 @@ export function RTEOrigemSelector({
 
   useEffect(() => {
     if (selecionada) onOrigemSelecionada(selecionada);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selecionadaId]);
+  }, [selecionada, onOrigemSelecionada]);
 
   const abrirConfiguracao = () => {
     if (!selecionada) return;
@@ -112,19 +111,27 @@ export function RTEOrigemSelector({
           <div className="space-y-3">
             <div>
               <Label htmlFor="rte-origem-cep-de-origem">CEP de origem *</Label>
-              <Input id="rte-origem-cep-de-origem"
+              <Input
+                id="rte-origem-cep-de-origem"
                 inputMode="numeric"
                 value={form.cep}
-                onChange={(e) => setForm((p) => ({ ...p, cep: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, cep: e.target.value }))
+                }
                 placeholder="00000-000"
               />
             </div>
             <div>
-              <Label htmlFor="rte-origem-cnpj-remetente">CNPJ remetente *</Label>
-              <Input id="rte-origem-cnpj-remetente"
+              <Label htmlFor="rte-origem-cnpj-remetente">
+                CNPJ remetente *
+              </Label>
+              <Input
+                id="rte-origem-cnpj-remetente"
                 inputMode="numeric"
                 value={form.cnpj}
-                onChange={(e) => setForm((p) => ({ ...p, cnpj: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, cnpj: e.target.value }))
+                }
                 placeholder="00.000.000/0000-00"
               />
             </div>
@@ -140,4 +147,3 @@ export function RTEOrigemSelector({
     </div>
   );
 }
-

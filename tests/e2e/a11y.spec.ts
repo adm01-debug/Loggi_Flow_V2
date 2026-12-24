@@ -21,19 +21,26 @@ interface TelaAvaliada {
   rota: string;
   /** Ancora que prova que a tela (e nao o esqueleto) montou. */
   ancora: string;
+  /**
+   * O que o `<main>` precisa mostrar. `#main-content` existe desde o primeiro
+   * paint, antes dos dados: medir a estabilidade por ele daria por pronto o
+   * esqueleto (14 falhas na CI de 2026-12-24 — `[data-filtro-busca]` nunca
+   * aparecia). Cada tela declara a linha real que precisa chegar.
+   */
+  conteudo: RegExp;
 }
 
 const TELAS_PRINCIPAIS: TelaAvaliada[] = [
-  { rota: "/", ancora: "#main-navigation" },
-  { rota: "/coletas", ancora: "#main-content" },
-  { rota: "/envios", ancora: "#main-content" },
-  { rota: "/transportadoras", ancora: "#main-content" },
-  { rota: "/despachos", ancora: "#main-content" },
-  { rota: "/cotacao-frete", ancora: "#main-content" },
-  { rota: "/rastreamento", ancora: "#main-content" },
-  { rota: "/custos", ancora: "#main-content" },
-  { rota: "/relatorios", ancora: "#main-content" },
-  { rota: "/configuracoes", ancora: "#main-content" },
+  { rota: "/", ancora: "#main-navigation", conteudo: /./ },
+  { rota: "/coletas", ancora: "#main-content", conteudo: /coleta/i },
+  { rota: "/envios", ancora: "#main-content", conteudo: /envio/i },
+  { rota: "/transportadoras", ancora: "#main-content", conteudo: /transportadora/i },
+  { rota: "/despachos", ancora: "#main-content", conteudo: /despacho/i },
+  { rota: "/cotacao-frete", ancora: "#main-content", conteudo: /cota/i },
+  { rota: "/rastreamento", ancora: "#main-content", conteudo: /rastre/i },
+  { rota: "/custos", ancora: "#main-content", conteudo: /custo/i },
+  { rota: "/relatorios", ancora: "#main-content", conteudo: /relat/i },
+  { rota: "/configuracoes", ancora: "#main-content", conteudo: /configur/i },
 ];
 
 /**
@@ -117,9 +124,12 @@ function conferirDivida(rota: string, violations: Result[]): string[] {
  * observavel e a propria tela de destino: o `<main>` precisa ter texto, e o
  * axe so roda depois disso.
  */
-async function esperarRenderEstabilizar(page: Page): Promise<void> {
+async function esperarRenderEstabilizar(
+  page: Page,
+  conteudo: RegExp = /\S/,
+): Promise<void> {
   await expect(page.locator("#main-content, main").first()).toContainText(
-    /\S/,
+    conteudo,
     { timeout: 20_000 },
   );
 }
@@ -144,13 +154,16 @@ async function auditar(page: Page, tela: TelaAvaliada) {
   await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
   // A tela carrega dados por react-query depois do shell; auditar no instante
   // em que o `<main>` aparece mediria o esqueleto, nao a tela.
-  await esperarRenderEstabilizar(page);
+  await esperarRenderEstabilizar(page, tela.conteudo);
 
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
 
-  expect(conferirDivida(tela.rota, violations), `axe reprovou ${tela.rota}`).toEqual([]);
+  expect(
+    conferirDivida(tela.rota, violations),
+    `axe reprovou ${tela.rota}`,
+  ).toEqual([]);
   // A tela nao pode ter caido no Error Boundary durante a auditoria: sem isso
   // "sem violacao" tambem seria o resultado de uma pagina branca.
   await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
@@ -179,7 +192,9 @@ test.describe("acessibilidade automatizada (axe)", () => {
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
-    expect(conferirDivida("/auth", violations), "axe reprovou /auth").toEqual([]);
+    expect(conferirDivida("/auth", violations), "axe reprovou /auth").toEqual(
+      [],
+    );
   });
 
   test("os atalhos de teclado apontam para os tres destinos existentes", async ({

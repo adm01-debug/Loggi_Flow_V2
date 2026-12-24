@@ -4,6 +4,7 @@ import {
   useEffect,
   useState,
   ReactNode,
+  useRef,
 } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -126,6 +127,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRoles([]);
   }, user !== null);
 
+  // O efeito de montagem precisa da versao mais atual de `fetchUserData` sem
+  // re-assinar `onAuthStateChange` a cada render.
+  const fetchUserDataRef = useRef<(userId: string) => Promise<void>>(
+    async () => undefined,
+  );
+
   const fetchUserData = async (userId: string) => {
     try {
       const [profileData, rolesData] = await Promise.all([
@@ -157,6 +164,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    // Sempre a versao mais recente: o efeito de montagem abaixo so le a ref.
+    fetchUserDataRef.current = fetchUserData;
+  });
+
+  useEffect(() => {
     let isMounted = true;
 
     // P25: já temos a sessão em cache (do localStorage), então só
@@ -170,9 +182,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // ProtectedRoute se a rede estiver lenta.
     const timer = user
       ? setTimeout(() => {
-          fetchUserData(user.id).catch((err) =>
-            log.error("[auth] falha ao carregar dados do usuario:", err),
-          );
+          fetchUserDataRef
+            .current(user.id)
+            .catch((err) =>
+              log.error("[auth] falha ao carregar dados do usuario:", err),
+            );
         }, 0)
       : null;
 
@@ -185,9 +199,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(newSession?.user ?? null);
 
       if (newSession?.user) {
-        fetchUserData(newSession.user.id).catch((err) =>
-          log.error("[auth] falha ao carregar dados do usuario:", err),
-        );
+        fetchUserDataRef
+          .current(newSession.user.id)
+          .catch((err) =>
+            log.error("[auth] falha ao carregar dados do usuario:", err),
+          );
       } else {
         setProfile(null);
         setRoles([]);
@@ -199,6 +215,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isMounted = false;
       subscription.unsubscribe();
     };
+    // Sessao inicial vem do cache: monta uma vez e o `onAuthStateChange`
+    // assume depois. `fetchUserData` e lido pela ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
