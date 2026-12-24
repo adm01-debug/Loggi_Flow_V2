@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Result } from "axe-core";
 import { expect, test, type Page } from "@playwright/test";
 import { FALHA_CRITICA, abrirSessao, exigirCredenciais } from "./helpers";
 
@@ -37,15 +38,14 @@ const TELAS_PRINCIPAIS: TelaAvaliada[] = [
 
 const NIVEIS_QUE_REPROVAM = new Set(["critical", "serious"]);
 
-/** Resumo legivel de uma violacao, com o seletor do primeiro alvo. */
-function descrever(v: {
-  id: string;
-  impact: string | null | undefined;
-  help: string;
-  nodes: { target: unknown[] }[];
-}): string {
-  const alvo = v.nodes[0]?.target?.join(" ") ?? "(sem alvo)";
-  return `[${v.impact ?? "sem impacto"}] ${v.help} (${v.id}) — ${v.nodes.length}x, ex.: ${alvo}`;
+/** Violacoes que derrubam a suite, ja com resumo legivel para o log da CI. */
+function reprovacoes(violations: Result[]): string[] {
+  return violations
+    .filter((v) => NIVEIS_QUE_REPROVAM.has(String(v.impact)))
+    .map((v) => {
+      const alvo = v.nodes[0]?.target?.join(" ") ?? "(sem alvo)";
+      return `[${v.impact ?? "sem impacto"}] ${v.help} (${v.id}) — ${v.nodes.length}x, ex.: ${alvo}`;
+    });
 }
 
 async function auditar(page: Page, tela: TelaAvaliada) {
@@ -59,11 +59,7 @@ async function auditar(page: Page, tela: TelaAvaliada) {
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
 
-  const reprovam = violations
-    .filter((v) => NIVEIS_QUE_REPROVAM.has(String(v.impact)))
-    .map(descrever);
-
-  expect(reprovam, `axe reprovou ${tela.rota}`).toEqual([]);
+  expect(reprovacoes(violations), `axe reprovou ${tela.rota}`).toEqual([]);
   // A tela nao pode ter caido no Error Boundary durante a auditoria: sem isso
   // "sem violacao" tambem seria o resultado de uma pagina branca.
   await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
@@ -91,11 +87,7 @@ test.describe("acessibilidade automatizada (axe)", () => {
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
-    const reprovam = violations
-      .filter((v) => NIVEIS_QUE_REPROVAM.has(String(v.impact)))
-      .map(descrever);
-
-    expect(reprovam, "axe reprovou /auth").toEqual([]);
+    expect(reprovacoes(violations), "axe reprovou /auth").toEqual([]);
   });
 
   test("os atalhos de teclado apontam para os tres destinos existentes", async ({
