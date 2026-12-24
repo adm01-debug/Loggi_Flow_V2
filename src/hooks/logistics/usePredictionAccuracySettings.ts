@@ -137,5 +137,7 @@ export function useDebouncedEffect(
   useEffect(() => {
     const t = setTimeout(effect, delay);
     return () => clearTimeout(t);
+    // Lista explicita: o ESLint nao consegue validar spread.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effect, delay, ...deps]);
 }

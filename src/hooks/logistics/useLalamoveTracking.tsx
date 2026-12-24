@@ -180,7 +180,7 @@ export const useLalamoveTracking = (
   }, []);
 
   // Save location to database
-  const saveLocationToDatabase = async (
+  const saveLocationToDatabase = useCallback(async (
     location: DriverLocation,
     orderInfo: OrderDetails,
   ) => {
@@ -222,7 +222,7 @@ export const useLalamoveTracking = (
     } catch {
       // Error saving location - silent fail
     }
-  };
+  }, []);
 
   // Save alert to database
   const saveAlertToDatabase = useCallback(async (
@@ -480,7 +480,6 @@ export const useLalamoveTracking = (
   }, [
     orderId,
     orderDetails,
-    coletaId,
     rastreioAtivo,
     checkRouteDeviation,
     saveLocationToDatabase,
@@ -537,7 +536,6 @@ export const useLalamoveTracking = (
     orderId,
     orderDetails,
     coletaId,
-    refetchDriverLocation,
     fetchOrderDetails,
     fetchDriverLocation,
     fetchSavedHistory,
