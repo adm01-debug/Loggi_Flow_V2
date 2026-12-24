@@ -1,32 +1,40 @@
 /* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
    que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import { useState } from 'react';
+import { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import { 
-  CheckCircle2, Circle, ChevronDown, ChevronUp, Rocket, 
-  Gift, Star, X, Sparkles, ArrowRight
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { cn } from '@/lib/utils';
+import {
+  CheckCircle2,
+  Circle,
+  ChevronDown,
+  ChevronUp,
+  Rocket,
+  Gift,
+  Star,
+  X,
+  Sparkles,
+  ArrowRight,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import { useOnboarding } from "@/hooks/ui/useOnboarding";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 export function OnboardingChecklist() {
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMinimized, setIsMinimized] = useState(false);
   const navigate = useNavigate();
-  
+
   const {
     steps,
     completedSteps,
     progressPercentage,
     isCompleted,
-    
+
     isStepCompleted,
-    isLoading
+    isLoading,
   } = useOnboarding();
 
   if (isLoading || isCompleted) return null;
@@ -37,10 +45,10 @@ export function OnboardingChecklist() {
     }
   };
 
-  const remainingSteps = steps.filter(s => !isStepCompleted(s.id));
+  const remainingSteps = steps.filter((s) => !isStepCompleted(s.id));
   const totalXP = steps.reduce((acc, s) => acc + s.xpReward, 0);
   const earnedXP = steps
-    .filter(s => isStepCompleted(s.id))
+    .filter((s) => isStepCompleted(s.id))
     .reduce((acc, s) => acc + s.xpReward, 0);
 
   if (isMinimized) {
@@ -74,12 +82,16 @@ export function OnboardingChecklist() {
       <div className="bg-card border border-border rounded-xl shadow-xl overflow-hidden">
         {/* Header */}
         // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
-        <div 
+        <div
           className="p-4 bg-gradient-to-r from-primary/10 to-transparent cursor-pointer"
           onClick={() => setIsExpanded(!isExpanded)}
           {...ACIONAVEL}
           aria-expanded={isExpanded}
-          aria-label={isExpanded ? "Recolher checklist de primeiros passos" : "Expandir checklist de primeiros passos"}
+          aria-label={
+            isExpanded
+              ? "Recolher checklist de primeiros passos"
+              : "Expandir checklist de primeiros passos"
+          }
           onKeyDown={onKeyDownAcionavel(() => setIsExpanded(!isExpanded))}
         >
           <div className="flex items-center justify-between mb-2">
@@ -95,11 +107,14 @@ export function OnboardingChecklist() {
               </div>
             </div>
             <div className="flex items-center gap-1">
-              <Button 
-                variant="ghost" 
-                size="icon" 
+              <Button
+                variant="ghost"
+                size="icon"
                 className="h-7 w-7"
-                onClick={(e) => { e.stopPropagation(); setIsMinimized(true); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMinimized(true);
+                }}
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -117,7 +132,9 @@ export function OnboardingChecklist() {
           <div className="flex items-center justify-between mt-2 text-xs">
             <div className="flex items-center gap-1 text-muted-foreground">
               <Gift className="w-3 h-3" />
-              <span>{earnedXP}/{totalXP} XP</span>
+              <span>
+                {earnedXP}/{totalXP} XP
+              </span>
             </div>
             <div className="flex items-center gap-1 text-primary">
               <Star className="w-3 h-3" />
@@ -125,20 +142,27 @@ export function OnboardingChecklist() {
             </div>
           </div>
         </div>
-
         {/* Steps list */}
         <AnimatePresence>
           {isExpanded && (
             <m.div
               initial={{ height: 0 }}
-              animate={{ height: 'auto' }}
+              animate={{ height: "auto" }}
               exit={{ height: 0 }}
               className="overflow-hidden"
             >
-              <div className="p-3 space-y-2 max-h-64 overflow-y-auto">
+              {/* scrollable-region-focusable: area com rolagem precisa receber
+                  foco para o teclado poder rolar pelos passos. */}
+              <div
+                className="p-3 space-y-2 max-h-64 overflow-y-auto"
+                tabIndex={0}
+                role="group"
+                aria-label="Passos de configuração inicial"
+              >
                 {steps.map((step, index) => {
                   const completed = isStepCompleted(step.id);
-                  const isCurrent = !completed && completedSteps.length === index;
+                  const isCurrent =
+                    !completed && completedSteps.length === index;
 
                   return (
                     <m.div
@@ -150,21 +174,25 @@ export function OnboardingChecklist() {
                         "flex items-center gap-3 p-2 rounded-lg transition-colors cursor-pointer group",
                         (() => {
                           if (completed) return "bg-primary/5";
-                          if (isCurrent) return "bg-primary/10 border border-primary/30";
+                          if (isCurrent)
+                            return "bg-primary/10 border border-primary/30";
                           return "hover:bg-muted/50";
-                        })()
+                        })(),
                       )}
                       onClick={() => handleStepClick(step.id, step.route)}
                     >
                       {/* Icon */}
-                      <div className={cn(
-                        "w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors",
-                        (() => {
-                          if (completed) return "bg-primary text-primary-foreground";
-                          if (isCurrent) return "bg-primary/20 text-primary";
-                          return "bg-muted text-muted-foreground";
-                        })()
-                      )}>
+                      <div
+                        className={cn(
+                          "w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors",
+                          (() => {
+                            if (completed)
+                              return "bg-primary text-primary-foreground";
+                            if (isCurrent) return "bg-primary/20 text-primary";
+                            return "bg-muted text-muted-foreground";
+                          })(),
+                        )}
+                      >
                         {completed ? (
                           <CheckCircle2 className="w-4 h-4" />
                         ) : (
@@ -174,10 +202,12 @@ export function OnboardingChecklist() {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <p className={cn(
-                          "text-sm font-medium truncate",
-                          completed && "text-muted-foreground line-through"
-                        )}>
+                        <p
+                          className={cn(
+                            "text-sm font-medium truncate",
+                            completed && "text-muted-foreground line-through",
+                          )}
+                        >
                           {step.title}
                         </p>
                       </div>
@@ -201,8 +231,8 @@ export function OnboardingChecklist() {
               {/* Footer */}
               {remainingSteps.length > 0 && (
                 <div className="p-3 border-t border-border">
-                  <Button 
-                    size="sm" 
+                  <Button
+                    size="sm"
                     className="w-full gap-2"
                     onClick={() => {
                       const nextStep = remainingSteps[0];
