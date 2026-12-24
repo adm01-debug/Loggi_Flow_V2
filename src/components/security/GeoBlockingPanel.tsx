@@ -98,6 +98,7 @@ const COLUNAS = (
     priority: 1,
     render: (rule) => (
       <Button
+        aria-label="Excluir regra"
         variant="ghost"
         size="icon"
         className="text-destructive hover:text-destructive"

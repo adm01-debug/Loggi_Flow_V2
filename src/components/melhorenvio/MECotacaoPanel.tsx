@@ -232,6 +232,7 @@ export function MECotacaoPanel() {
                   />
                 </div>
                 <Button
+                  aria-label="Remover volume"
                   variant="ghost"
                   size="icon"
                   onClick={() => removeVolume(i)}

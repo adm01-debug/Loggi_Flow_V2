@@ -171,6 +171,7 @@ export function DeviceManagement() {
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button
+                        aria-label="Encerrar esta sessao"
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive hover:bg-destructive/10"

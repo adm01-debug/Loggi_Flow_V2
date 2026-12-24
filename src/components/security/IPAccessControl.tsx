@@ -77,6 +77,7 @@ const COLUNAS = (
     priority: 1,
     render: (rule) => (
       <Button variant="ghost" size="icon" onClick={() => excluir(rule.id)} className="text-destructive hover:text-destructive">
+        aria-label="Excluir regra"
         <Trash2 className="h-4 w-4" />
       </Button>
     ),

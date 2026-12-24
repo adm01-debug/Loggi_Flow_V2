@@ -96,6 +96,7 @@ export function OnboardingChecklist() {
             </div>
             <div className="flex items-center gap-1">
               <Button 
+                aria-label="Minimizar checklist"
                 variant="ghost" 
                 size="icon" 
                 className="h-7 w-7"

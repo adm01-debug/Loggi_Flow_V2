@@ -169,6 +169,7 @@ export function MEEtiquetasPanel() {
             <div className="flex gap-1">
               <Input placeholder="Buscar etiqueta..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-48" />
               <Button variant="outline" size="icon" onClick={handleSearch} disabled={pesquisarEtiqueta.isPending}>
+                aria-label="Pesquisar etiqueta"
                 <Search className="w-4 h-4" />
               </Button>
             </div>

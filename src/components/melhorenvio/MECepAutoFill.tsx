@@ -55,6 +55,7 @@ export function MECepAutoFill({ value, onChange, onAddressFound, label = 'CEP', 
       </div>
       {onAddressFound && (
         <Button
+          aria-label="Buscar CEP"
           variant="outline"
           size="icon"
           onClick={handleSearch}

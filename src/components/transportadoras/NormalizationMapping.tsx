@@ -217,6 +217,7 @@ export function NormalizationMapping({
               className="text-xs h-20"
             />
             <Button
+              aria-label="Testar mapeamento"
               size="icon"
               variant="outline"
               onClick={handleTest}

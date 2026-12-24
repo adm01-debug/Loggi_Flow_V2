@@ -74,6 +74,7 @@ export function BrowserNotificationPrompt() {
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="font-semibold text-sm">Ativar Notificações</h4>
                   <Button
+                    aria-label="Dispensar aviso de notificacoes"
                     variant="ghost"
                     size="icon"
                     className="h-6 w-6 -mt-1 -mr-1"

@@ -79,6 +79,7 @@ export function ConfigurarMfaDialog({
               <div className="flex items-center gap-2">
                 <Input id="configurar-mfa-segredo" value={secret} readOnly className="font-mono text-xs" />
                 <Button variant="outline" size="icon" onClick={onCopiarSegredo}>
+                  aria-label="Copiar segredo"
                   {copied ? (
                     <CheckCircle className="h-4 w-4 text-success" />
                   ) : (

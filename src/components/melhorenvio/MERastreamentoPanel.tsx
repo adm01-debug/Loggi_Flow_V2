@@ -45,6 +45,7 @@ export function MERastreamentoPanel() {
                 <Input placeholder="ID da etiqueta / pedido" value={id} onChange={(e) => updateField(i, e.target.value)} />
                 {orderIds.length > 1 && (
                   <Button variant="ghost" size="icon" onClick={() => removeField(i)}>
+                    aria-label="Remover identificador"
                     <Trash2 className="w-4 h-4 text-destructive" />
                   </Button>
                 )}

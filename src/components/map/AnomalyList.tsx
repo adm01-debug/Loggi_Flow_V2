@@ -46,6 +46,7 @@ export function AnomalyList({
           </p>
         </div>
         <Button
+          aria-label="Fechar anomalias"
           variant="ghost"
           size="icon"
           onClick={onClose}

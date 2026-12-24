@@ -295,6 +295,7 @@ export function OnboardingWizard() {
                     </div>
                   </div>
                   <Button
+                    aria-label="Fechar tour"
                     variant="ghost"
                     size="icon"
                     onClick={dismissWizard}

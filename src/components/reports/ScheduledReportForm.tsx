@@ -188,6 +188,7 @@ export function ScheduledReportForm({
             />
             {formData.recipients.length > 1 && (
               <Button
+                aria-label="Remover destinatario"
                 type="button"
                 variant="ghost"
                 size="icon"

@@ -175,6 +175,7 @@ export function PasskeyManager() {
                     })}
                   </Badge>
                   <Button
+                    aria-label="Renomear passkey"
                     variant="ghost"
                     size="icon"
                     onClick={() => {
@@ -188,6 +189,7 @@ export function PasskeyManager() {
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                        aria-label="Remover passkey"
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </AlertDialogTrigger>
