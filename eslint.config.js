@@ -5,6 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import sonarjs from "eslint-plugin-sonarjs";
 import unusedImports from "eslint-plugin-unused-imports";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 
 export default tseslint.config(
   // `coverage` entra aqui pelo mesmo motivo de `dist`: e saida gerada, nao codigo nosso.
@@ -35,6 +36,7 @@ export default tseslint.config(
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
       "unused-imports": unusedImports,
+      "jsx-a11y": jsxA11y,
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
@@ -95,6 +97,13 @@ export default tseslint.config(
       "@typescript-eslint/no-require-imports": "warn",
       "@typescript-eslint/no-empty-object-type": "warn",
       "sonarjs/class-name": "warn",
+
+      // Etapa 147: acessibilidade nao tinha lint. O preset recomendado do
+      // jsx-a11y entra como aviso (mesma politica das regras de refactor
+      // acima): a divida existente fica visivel no orcamento de avisos e o
+      // ponto novo nao passa calado. As regras de correcao barata seguem como
+      // error porque nao ha codigo legitimo que as viole.
+      ...jsxA11y.configs.recommended.rules,
 
       // Kept as errors: these flag genuine correctness / security problems.
       // sonarjs/no-unenclosed-multiline-block, sonarjs/no-hardcoded-secrets and
