@@ -995,6 +995,7 @@ export default function Envios() {
                       <Checkbox
                         checked={isSelected(e.id)}
                         onCheckedChange={() => toggle(e.id)}
+                        aria-label={`Selecionar entrega ${e.numero_entrega}`}
                         className="mt-4 rounded-md h-5 w-5 border-2"
                       />
                       <div
