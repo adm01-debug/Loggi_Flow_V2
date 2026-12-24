@@ -66,7 +66,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: No tema escuro, logado com a preferência padrão, getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() é "199 89% 48%" (hoje "#ea384c"). Com qualquer outra amostra, o valor casa com /^\d+(\.\d+)? \d+(\.\d+)?% \d+(\.\d+)?%$/. Nos dois casos um elemento bg-primary tem fundo diferente de rgba(0,0,0,0). No tema escuro com a preferência padrão, o texto de um botão bg-primary tem contraste de 4,5 ou mais com o fundo.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E002 — Mostrar os dados do envio na janela de detalhe em Envios
 
