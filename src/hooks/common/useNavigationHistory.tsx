@@ -26,10 +26,7 @@ import { useTelemetriaAcoes } from "@/hooks/analytics/useTelemetriaAcoes";
 
 const MAX_RECENT = 12;
 
-
-export type NavigationDirection = 'forward' | 'back' | 'none';
-
-
+export type NavigationDirection = "forward" | "back" | "none";
 
 /**
  * Fonte única da navegacao (etapa 013 do PLANO_UX_NAVEGACAO_200_ETAPAS).
@@ -96,8 +93,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     // Skip auth pages
     if (currentPath === "/auth" || currentPath === "/reset-password") return;
 
-    const label =
-      rotuloDaRota(currentPath);
+    const label = rotuloDaRota(currentPath);
 
     // Detect navigation direction by comparing with the stack. A comparacao
     // usa `prevPathRef` antes de qualquer setState: dentro do updater do
@@ -152,8 +148,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
 
     prevPathRef.current = currentPath;
     prevFullPathRef.current = currentFullPath;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname, user?.id]);
+  }, [location.pathname, location.search, user?.id, setRecentPages]);
 
   const getPageLabel = useCallback((path: string) => {
     return rotuloDaRota(path);
@@ -265,8 +260,7 @@ export function useNavigationHistory(): NavigationContextValue {
   const { pathname } = useLocation();
   useEffect(() => {
     if (pathname === "/auth" || pathname === "/reset-password") return;
-    const label =
-      rotuloDaRota(pathname);
+    const label = rotuloDaRota(pathname);
     document.title = `${label} · Loggi Flow`;
   }, [pathname]);
   if (ctx) return ctx;
@@ -305,11 +299,7 @@ function useStandaloneNavigation(): NavigationContextValue {
     prevRef.current = currentPath;
   }, [location.pathname]);
 
-  const getPageLabel = useCallback(
-    (path: string) =>
-      rotuloDaRota(path),
-    [],
-  );
+  const getPageLabel = useCallback((path: string) => rotuloDaRota(path), []);
 
   // Etapa 194: sem provider o destino e o pai declarado e a origem vem de quem chamou.
   const goBack = useCallback(
