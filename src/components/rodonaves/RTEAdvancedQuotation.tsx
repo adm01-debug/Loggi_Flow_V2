@@ -44,7 +44,7 @@ export function RTEAdvancedQuotation() {
   // Acao sabidamente bloqueada na RTE nao sai: o botao mostra o motivo.
   const reasonOf = (action: string) => dispatchBlockReason(action) ?? undefined;
   const warningOf = (action: string) => capabilityWarning(action) ?? undefined;
-  const blocked = (action: string) => !canDispatch(action);
+  const blocked = useCallback((action: string) => !canDispatch(action), []);
   const [tab, setTab] = useState("generate");
   // Etapa 077: coleta sugerida depois da NF-e vinculada.
   const coletaPosFaturamentoLigada = useFeatureFlag(

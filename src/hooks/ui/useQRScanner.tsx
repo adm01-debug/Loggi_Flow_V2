@@ -268,8 +268,7 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
       clearTimeout(timer);
       stopScanning();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [getCameras, checkPermission, stopScanning]);
 
   // Check if BarcodeDetector is supported
   const isSupported = "BarcodeDetector" in window;

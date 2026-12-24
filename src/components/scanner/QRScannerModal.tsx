@@ -74,8 +74,7 @@ export function QRScannerModal({
     return () => {
       stopScanning();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, hasPermission]);
+  }, [open, hasPermission, startScanning, stopScanning]);
 
   const handleClose = () => {
     stopScanning();
