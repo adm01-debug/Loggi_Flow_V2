@@ -579,7 +579,7 @@ async function pedeToken(gateway: string): Promise<string> {
   return data.access_token;
 }
 
-function getToken(gateway: string): Promise<string> {
+async function getToken(gateway: string): Promise<string> {
   const cached = tokenCache[gateway];
   if (cached && validadeDoToken(cached.expiresAt)) return cached.token;
 
@@ -891,7 +891,7 @@ async function resolveAddressByZip(rawZip: string): Promise<EnderecoResolvido> {
  * `getWithHallsByDestinationAddressAndCustomers`, que exige cidade/UF/bairro e
  * os CNPJs consultados.
  */
-function hallsByDestinationAddress(p: {
+async function hallsByDestinationAddress(p: {
   endereco: EnderecoMalha;
   cnpjs: readonly string[];
 }) {
