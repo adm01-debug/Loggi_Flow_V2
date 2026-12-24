@@ -61,9 +61,7 @@ jobs:
       - name: Deno Type Check (entradas das edge functions)
         run: deno check supabase/functions/
       - name: Deno Edge Function Tests
-        run: |
-          if [ -f package-lock.json ]; then npm ci; fi
-          deno test --allow-net --allow-env --allow-read supabase/functions/
+        run: deno test --allow-net --allow-env --allow-read supabase/functions/
 
   deploy:
     runs-on: ubuntu-latest
@@ -82,10 +80,10 @@ jobs:
           fi
       # Pinado no mesmo SHA que o types-sync.yml ja usa: `@v3` e tag movel, e
       # este job carrega o SUPABASE_ACCESS_TOKEN. `latest` tambem era movel
-      # (etapa 183): o deploy passa a rodar sempre o CLI 2.75.0.
+      # (etapa 183): o deploy usa a mesma versao fixa do types-sync.yml.
       - uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
         with:
-          version: 2.75.0
+          version: 2.116.0
       - name: Deploy
         # A entrada vem por `env`, nunca interpolada no shell: `${{ }}` dentro de
         # `run:` e substituido antes do bash rodar, entao um nome com `;` ou `$()`
