@@ -30,16 +30,22 @@ Deno.test("startDate fora do formato ISO recusa antes do gateway", () => {
   assertEquals(erro.field, "startDate");
 });
 
-Deno.test("cnpjRemetente e obrigatorio nas acoes da malha", () => {
-  const erro = assertThrows(
-    () =>
-      parseAcao("track-batch", {
-        startDate: "2026-12-01",
-        endDate: "2026-12-31",
-      }),
-    ValidationError,
+Deno.test("cnpjRemetente enviado curto recusa; ausente usa a env", () => {
+  // O handler resolve pelo fallback RODONAVES_CNPJ_REMETENTE: exigir aqui
+  // quebraria a malha onde a env esta configurada.
+  assertEquals(
+    assertThrows(
+      () =>
+        parseAcao("track-batch", {
+          startDate: "2026-12-01",
+          endDate: "2026-12-31",
+          cnpjRemetente: "123",
+        }),
+      ValidationError,
+    ).field,
+    "cnpjRemetente",
   );
-  assertEquals(erro.field, "cnpjRemetente");
+  parseAcao("track-batch", { startDate: "2026-12-01", endDate: "2026-12-31" });
 });
 
 Deno.test("page que nao e numero inteiro recusa", () => {
@@ -112,6 +118,6 @@ Deno.test("campo que nao pertence a acao recusa", () => {
   assertEquals(erro.field, "bilhete");
 });
 
-Deno.test("acao sem regra conhecida segue sem bloquear", () => {
+Deno.test("acao fora da etapa 054 segue como estava", () => {
   parseAcao("customer-list", { lastChangedDate: "2026-12-01", page: 1 });
 });
