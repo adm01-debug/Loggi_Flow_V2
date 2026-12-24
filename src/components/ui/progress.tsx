@@ -58,10 +58,18 @@ interface ProgressProps
   showValue?: boolean;
   label?: string;
   valueLabel?: string;
+  /**
+   * Nome acessivel da barra. O Radix marca a raiz com role="progressbar", e o axe
+   * (aria-progressbar-name) reprova quando ela nao tem nome: quem usa leitor de
+   * tela ouve "barra de progresso" sem saber de que. `label` (visivel) tem
+   * precedencia; sem nenhum dos dois assume "Progresso" para a barra nao ficar
+   * anonima — para uma descricao util, passe `label` ou `aria-label`.
+   */
+  "aria-label"?: string;
 }
 
 const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root>, ProgressProps>(
-  ({ className, value, variant, size, color = "default", animation = "none", showValue, label, valueLabel, ...props }, ref) => (
+  ({ className, value, variant, size, color = "default", animation = "none", showValue, label, valueLabel, "aria-label": rotuloAria, ...props }, ref) => (
     <div className="w-full">
       {(label || showValue) && (
         <div className="flex justify-between items-center mb-2">
@@ -76,6 +84,7 @@ const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root
       <ProgressPrimitive.Root
         ref={ref}
         className={cn(progressVariants({ variant, size }), className)}
+        aria-label={rotuloAria ?? label ?? "Progresso"}
         {...props}
       >
         <ProgressPrimitive.Indicator
