@@ -150,8 +150,11 @@
     /* ETAPA 160: o axe mediu o cinza de rotulo (#6b7280) sobre o branco do
        cartao em 4,34:1 — abaixo do 4,5:1 do WCAG AA, e ele e o texto de toda
        legenda de campo do app. 215 16% 42% (#5a6475) sobe para ~5,8:1 sem
-       mudar a leitura do tema claro. */
-    --muted-foreground: 215 16% 42%;
+       mudar a leitura do tema claro.
+       Ajuste de 2026-12-24: rotulos com `tracking` sobre `bg-muted/50` (fundo
+       composto #e8ecf0) ainda davam 4,2:1; 215 20% 30% (#3d4c5e) mede 8,2:1
+       no branco e 7,3:1 sobre esse cinza. */
+    --muted-foreground: 215 20% 30%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222 47% 11.2%;
     --border: 214.3 31.8% 91.4%;
