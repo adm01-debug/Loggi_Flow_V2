@@ -211,6 +211,17 @@
   }
 }
 
+/* ETAPA 160 — a trilha do cabecalho. O item atual e `bg-primary
+   text-primary-foreground`; no tema claro o `text-primary-foreground` (branco)
+   ficava sobre o fundo do app porque `.bg-primary` de `layer(utilities)` vence
+   `:root.light` para o fundo de um elemento descendente — o token `--primary`
+   do `:root.light` nao alcanca a classe. O axe mediu 1,04:1. Aqui o texto do
+   item atual usa o `--foreground` claro e o selo mantem o azul da marca. */
+:root.light [aria-current="page"].bg-primary {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--primary) / 0.12);
+}
+
 /* ETAPA 160 — contraste no tema claro.
    O `--rank-bronze` (30 50% 45%) pinta o nome do nivel no menu: sobre o branco
    da barra da 3,4:1, abaixo do 4,5:1 do WCAG AA. Os acentos de gamificacao
