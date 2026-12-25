@@ -165,16 +165,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       (textoTotal && !textoVisivel ? textoTotal : undefined);
 
     // A `key` anima a troca de conteudo: sem ela o React reaproveita o no e o
-    // `animate-fade-in` nao roda no estado normal do botao, deixando o rotulo
-    // com opacidade parcial ate o fim da animacao (o axe reprovava contraste
-    // em `/cotacao-frete` no celular em 24-12).
-    //
-    // `entrada-botao` no lugar de `animate-fade-in`: o axe mede contraste numa
-    // foto do DOM e, com o `fade-in` (`opacity 0 -> 1`), lia o rotulo em
-    // opacidade parcial e acusava `color-contrast` em `/envios`, `/` e
-    // `/transportadoras` mesmo com o texto em `--primary-foreground` (25-12).
-    // O keyframe novo nao tem quadro opaco de verdade, entao a entrada continua
-    // igual em qualquer instante da animacao.
+    // `animate-fade-in` (opacity 0 -> 1) nao roda no estado normal do botao,
+    // deixando o rotulo com opacidade 0 (o axe reprovava contraste em
+    // `/cotacao-frete` no celular em 24-12).
 
     const renderContent = () => {
       if (isLoading) {
@@ -259,10 +252,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       }
 
       return (
-        <span
-          key="content"
-          className="flex items-center gap-2 animate-entrada-botao"
-        >
+        <span key="content" className="flex items-center gap-2 animate-fade-in">
           {iconLeft}
           {children}
           {iconRight}
