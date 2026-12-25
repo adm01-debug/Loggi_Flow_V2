@@ -95,7 +95,7 @@ const tabsTriggerVariants = cva(
         pills: [
           "rounded-full px-4 py-2 text-sm text-muted-foreground border border-transparent",
           "hover:text-foreground hover:bg-muted",
-          "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-md",
+          "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground hover:data-[state=active]:bg-primary hover:data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-md",
         ].join(" "),
         underline: [
           "relative px-4 py-3 text-sm text-muted-foreground rounded-none",
