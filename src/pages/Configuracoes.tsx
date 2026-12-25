@@ -237,38 +237,38 @@ export default function Configuracoes() {
           const validTab: string = abaInicial;
           return (
             <Tabs key={validTab} defaultValue={validTab}>
-              <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+              <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-border mb-8">
                 <TabsTrigger
                   value="integrations"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Link className="w-4 h-4" />
                   Integrações
                 </TabsTrigger>
                 <TabsTrigger
                   value="preferences"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Palette className="w-4 h-4" />
                   Personalização
                 </TabsTrigger>
                 <TabsTrigger
                   value="automation"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Zap className="w-4 h-4" />
                   Automações
                 </TabsTrigger>
                 <TabsTrigger
                   value="notifications"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Bell className="w-4 h-4" />
                   Notificações
                 </TabsTrigger>
                 <TabsTrigger
                   value="security"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Shield className="w-4 h-4" />
                   Segurança

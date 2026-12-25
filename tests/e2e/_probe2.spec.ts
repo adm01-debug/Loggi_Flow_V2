@@ -1,7 +1,7 @@
 import { test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { abrirSessao } from "./helpers";
-const ROTAS = ["/", "/envios", "/despachos", "/cotacao-frete", "/rastreamento", "/configuracoes", "/coletas", "/transportadoras", "/custos", "/relatorios"];
+const ROTAS = ["/", "/configuracoes"];
 for (const rota of ROTAS) {
   test(`p ${rota}`, async ({ page }) => {
     await abrirSessao(page);
@@ -25,6 +25,7 @@ for (const rota of ROTAS) {
           return { html: el.outerHTML.slice(0, 160), out };
         }, n.target.join(" "));
         console.log(JSON.stringify(info));
+        console.log("HTML", n.html);
       }
     }
   });
