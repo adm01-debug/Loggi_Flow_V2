@@ -165,9 +165,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       (textoTotal && !textoVisivel ? textoTotal : undefined);
 
     // A `key` anima a troca de conteudo: sem ela o React reaproveita o no e o
-    // `animate-fade-in` (opacity 0 -> 1) nao roda no estado normal do botao,
-    // deixando o rotulo com opacidade 0 (o axe reprovava contraste em
-    // `/cotacao-frete` no celular em 24-12).
+    // `animate-fade-in` nao roda no estado normal do botao, deixando o rotulo
+    // com opacidade parcial ate o fim da animacao (o axe reprovava contraste
+    // em `/cotacao-frete` no celular em 24-12).
+    //
+    // `backwards` (e nao o preenchimento padrao `none`): sem ele o `from` do
+    // keyframe (`opacity: 0`) so vale durante a animacao, mas o axe, que roda
+    // numa foto do DOM, mede o rotulo com a opacidade parcial daquele instante
+    // e acusa `color-contrast` em `/envios` e `/transportadoras` mesmo com o
+    // texto em `--primary-foreground` (25-12). Com `backwards` o elemento
+    // entrega o primeiro quadro do keyframe ja opaco — mesma entrada visual,
+    // sem janela de contraste falso.
 
     const renderContent = () => {
       if (isLoading) {
@@ -252,7 +260,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       }
 
       return (
-        <span key="content" className="flex items-center gap-2 animate-fade-in">
+        <span
+          key="content"
+          className="flex items-center gap-2 animate-fade-in [animation-fill-mode:backwards]"
+        >
           {iconLeft}
           {children}
           {iconRight}
