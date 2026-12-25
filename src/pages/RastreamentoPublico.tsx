@@ -286,12 +286,12 @@ export default function RastreamentoPublico() {
   const fromApp = Boolean((location.state as { from?: string } | null)?.from);
 
   return (
-    <div className="min-h-screen bg-slate-50 selection:bg-primary/10">
+    <div className="light min-h-screen bg-background text-foreground selection:bg-primary/10">
       <div className="max-w-2xl mx-auto px-4 py-12">
         {fromApp && (
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 mb-6 text-sm font-medium text-slate-500 hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1.5 mb-6 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             Voltar ao sistema
@@ -299,13 +299,13 @@ export default function RastreamentoPublico() {
         )}
         {/* Header Section */}
         <div className="text-center mb-10 animate-in fade-in slide-in-from-top-4 duration-700">
-          <div className="w-20 h-20 rounded-3xl bg-white shadow-xl shadow-primary/10 flex items-center justify-center mx-auto mb-6 border border-primary/5">
+          <div className="w-20 h-20 rounded-3xl bg-card shadow-xl shadow-primary/10 flex items-center justify-center mx-auto mb-6 border border-primary/5">
             <Package className="w-10 h-10 text-primary animate-pulse" />
           </div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-3xl font-black tracking-tight text-foreground">
             Rastrear Entrega
           </h1>
-          <p className="text-slate-500 mt-2 font-medium">
+          <p className="text-muted-foreground mt-2 font-medium">
             Loggi Flow 10/10 — Transparência em cada quilômetro.
           </p>
         </div>
@@ -315,13 +315,13 @@ export default function RastreamentoPublico() {
           <div className="absolute inset-0 bg-primary/20 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full" />
           <div className="relative flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="Código de rastreio ou número da NF"
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                className="h-14 pl-12 pr-4 bg-white border-none shadow-lg shadow-slate-200/50 text-base font-medium focus-visible:ring-primary rounded-2xl"
+                className="h-14 pl-12 pr-4 bg-card border-none shadow-sm text-base font-medium focus-visible:ring-primary rounded-2xl"
               />
             </div>
             <Button
@@ -337,7 +337,7 @@ export default function RastreamentoPublico() {
         {isLoading && (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <Loader2 className="w-10 h-10 animate-spin text-primary" />
-            <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">
+            <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">
               Sincronizando...
             </p>
           </div>
@@ -346,7 +346,7 @@ export default function RastreamentoPublico() {
         {tracking && !isLoading && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
             {/* Main Status Card */}
-            <Card className="border-none shadow-2xl shadow-slate-200/50 overflow-hidden rounded-[2rem] bg-white">
+            <Card className="border-none shadow-sm overflow-hidden rounded-[2rem] bg-card">
               <div
                 className={cn(
                   "h-2 w-full",
@@ -375,7 +375,7 @@ export default function RastreamentoPublico() {
                       >
                         {statusInfo.label}
                       </Badge>
-                      <h2 className="text-xl font-black text-slate-900 leading-tight">
+                      <h2 className="text-xl font-black text-foreground leading-tight">
                         {statusInfo.description}
                       </h2>
                     </div>
@@ -386,7 +386,7 @@ export default function RastreamentoPublico() {
                       size="icon"
                       aria-label="Copiar link de rastreio"
                       onClick={copyLink}
-                      className="rounded-xl hover:bg-slate-100"
+                      className="rounded-xl hover:bg-muted"
                     >
                       <Copy className="w-4 h-4" aria-hidden="true" />
                     </Button>
@@ -395,7 +395,7 @@ export default function RastreamentoPublico() {
                       size="icon"
                       aria-label="Compartilhar no WhatsApp"
                       onClick={shareWhatsApp}
-                      className="rounded-xl text-green-600 hover:bg-green-50"
+                      className="rounded-xl text-foreground hover:bg-muted"
                     >
                       <MessageCircle className="w-4 h-4" aria-hidden="true" />
                     </Button>
@@ -405,7 +405,7 @@ export default function RastreamentoPublico() {
                 {/* Tracking Progress */}
                 <div className="px-2 mb-10">
                   <div className="flex items-center justify-between relative">
-                    <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-slate-100 rounded-full" />
+                    <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-muted rounded-full" />
                     <div
                       className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-primary rounded-full transition-all duration-1000"
                       style={{
@@ -422,7 +422,7 @@ export default function RastreamentoPublico() {
                               "w-4 h-4 rounded-full border-4 border-white transition-all duration-500",
                               isCompleted
                                 ? "bg-primary scale-125"
-                                : "bg-slate-200",
+                                : "bg-border",
                               isCurrent && "ring-4 ring-primary/20",
                             )}
                           />
@@ -431,10 +431,10 @@ export default function RastreamentoPublico() {
                     })}
                   </div>
                   <div className="flex justify-between mt-4">
-                    <span className="text-xs font-black text-slate-400 uppercase tracking-tighter">
+                    <span className="text-xs font-black text-muted-foreground uppercase tracking-tighter">
                       Início
                     </span>
-                    <span className="text-xs font-black text-slate-400 uppercase tracking-tighter">
+                    <span className="text-xs font-black text-muted-foreground uppercase tracking-tighter">
                       Destino
                     </span>
                   </div>
@@ -444,7 +444,7 @@ export default function RastreamentoPublico() {
                   <div className="mb-8">
                     <Button
                       variant="outline"
-                      className="w-full h-12 rounded-2xl font-bold border-slate-200 text-slate-700 hover:bg-slate-50"
+                      className="w-full h-12 rounded-2xl font-bold border-border text-foreground hover:bg-muted"
                       asChild
                     >
                       <a
@@ -460,15 +460,15 @@ export default function RastreamentoPublico() {
                 )}
 
                 {/* Details Grid */}
-                <div className="grid grid-cols-2 gap-8 py-8 border-t border-slate-50">
+                <div className="grid grid-cols-2 gap-8 py-8 border-t border-border">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-slate-400 mb-1">
+                    <div className="flex items-center gap-2 text-muted-foreground mb-1">
                       <Calendar className="w-4 h-4" />
                       <span className="text-xs font-bold uppercase tracking-wider">
                         Previsão
                       </span>
                     </div>
-                    <p className="text-lg font-black text-slate-900">
+                    <p className="text-lg font-black text-foreground">
                       {tracking.previsao_entrega
                         ? format(
                             new Date(tracking.previsao_entrega),
@@ -479,13 +479,13 @@ export default function RastreamentoPublico() {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-slate-400 mb-1">
+                    <div className="flex items-center gap-2 text-muted-foreground mb-1">
                       <MapPin className="w-4 h-4" />
                       <span className="text-xs font-bold uppercase tracking-wider">
                         Destino
                       </span>
                     </div>
-                    <p className="text-sm font-bold text-slate-900 truncate">
+                    <p className="text-sm font-bold text-foreground truncate">
                       {tracking.cliente_razao_social || "Em trânsito"}
                     </p>
                   </div>
@@ -495,7 +495,7 @@ export default function RastreamentoPublico() {
 
             {/* Receipt Section if delivered */}
             {tracking.comprovante_entrega_url && (
-              <Card className="border-none shadow-xl shadow-slate-200/50 rounded-[2rem] bg-emerald-50/50 border border-emerald-100 overflow-hidden">
+              <Card className="border-none shadow-sm rounded-[2rem] bg-emerald-50/50 border border-emerald-100 overflow-hidden">
                 <CardContent className="p-6 flex items-center justify-between">
                   <div className="flex gap-4">
                     <div className="p-3 rounded-2xl bg-emerald-100">
@@ -522,7 +522,7 @@ export default function RastreamentoPublico() {
                       tracking.comprovante_entrega_url,
                     )}
                     variant="outline"
-                    className="rounded-xl border-emerald-200 text-emerald-700 bg-white hover:bg-emerald-50"
+                    className="rounded-xl border-emerald-200 text-emerald-700 bg-card hover:bg-emerald-50"
                   >
                     {linkDoComprovanteVencido(
                       tracking.comprovante_entrega_url,
@@ -546,9 +546,9 @@ export default function RastreamentoPublico() {
 
             {/* Timeline & Support */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-none shadow-xl shadow-slate-200/50 rounded-[2rem] bg-white">
+              <Card className="border-none shadow-sm rounded-[2rem] bg-card">
                 <CardContent className="p-6">
-                  <h3 className="text-sm font-black text-slate-900 mb-6 flex items-center gap-2 uppercase tracking-tight">
+                  <h3 className="text-sm font-black text-foreground mb-6 flex items-center gap-2 uppercase tracking-tight">
                     <Clock className="w-4 h-4 text-primary" /> Histórico
                   </h3>
                   <Timeline events={timelineEvents} />
@@ -556,7 +556,7 @@ export default function RastreamentoPublico() {
               </Card>
 
               <div className="space-y-6">
-                <Card className="border-none shadow-xl shadow-slate-200/50 rounded-[2rem] bg-primary text-primary-foreground">
+                <Card className="border-none shadow-sm rounded-[2rem] bg-primary text-primary-foreground">
                   <CardContent className="p-6">
                     <h3 className="text-sm font-black mb-4 flex items-center gap-2 uppercase tracking-tight">
                       <User className="w-4 h-4" /> Suporte Loggi Flow
@@ -567,7 +567,7 @@ export default function RastreamentoPublico() {
                     </p>
                     <div className="flex gap-2">
                       <Button
-                        className="flex-1 bg-white text-primary hover:bg-slate-50 font-bold rounded-xl h-12"
+                        className="flex-1 bg-card text-primary hover:bg-muted font-bold rounded-xl h-12"
                         onClick={() => {
                           const codigo = tracking?.codigo_rastreamento
                             ? ` (código: ${tracking.codigo_rastreamento})`
@@ -589,10 +589,10 @@ export default function RastreamentoPublico() {
                 <Button
                   onClick={shareWhatsApp}
                   variant="outline"
-                  className="w-full h-16 rounded-[1.5rem] border-2 border-slate-100 hover:border-primary/20 hover:bg-primary/5 transition-all group"
+                  className="w-full h-16 rounded-[1.5rem] border-2 border-border hover:border-primary/20 hover:bg-primary/5 transition-all group"
                 >
-                  <Share2 className="w-5 h-5 mr-3 text-slate-400 group-hover:text-primary transition-colors" />
-                  <span className="font-bold text-slate-600 group-hover:text-primary">
+                  <Share2 className="w-5 h-5 mr-3 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <span className="font-bold text-foreground group-hover:text-primary">
                     Compartilhar com alguém
                   </span>
                 </Button>
@@ -603,13 +603,13 @@ export default function RastreamentoPublico() {
 
         {!tracking && !isLoading && searchCode && (
           <div className="text-center py-20 animate-in zoom-in-95 duration-500">
-            <div className="w-24 h-24 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-6">
-              <AlertTriangle className="w-10 h-10 text-slate-300" />
+            <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center mx-auto mb-6">
+              <AlertTriangle className="w-10 h-10 text-muted-foreground" />
             </div>
-            <h2 className="text-xl font-black text-slate-900">
+            <h2 className="text-xl font-black text-foreground">
               {aviso.titulo}
             </h2>
-            <p className="text-slate-500 mt-2 max-w-xs mx-auto">
+            <p className="text-muted-foreground mt-2 max-w-xs mx-auto">
               {aviso.descricao}
             </p>
             {aviso.permiteNovaBusca && (
