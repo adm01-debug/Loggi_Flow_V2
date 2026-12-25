@@ -234,7 +234,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, deslizar de x=4 a x=240 em /coletas mantém a URL e deixa #menu-celular-lateral aberto após 2 s. `grep -rl useTouchGestures src | wc -l` retorna 0 (hoje 6).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E014 — Encaixar avisos e assistente na largura da tela
 
