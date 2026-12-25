@@ -140,6 +140,10 @@
     --popover-foreground: 222 47% 4%;
     --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
+    /* ETAPA 160: no tema escuro o `--primary-glow` e o ciano de 60%; sobre as
+       duas pontas do gradiente o branco do rotulo do botao dava 1,6:1. No tema
+       claro o brilho desce para 30% e o branco volta a passar em 7:1. */
+    --primary-glow: 199 89% 30%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
     --muted: 210 40% 96.1%;
@@ -208,6 +212,7 @@
        escuro; 45% de luminosidade volta a passar em 4,5:1 mantendo o mesmo
        azul da marca. */
     --primary: 221 83% 45%;
+    --primary-glow: 221 83% 40%;
 
     /* O tema escuro pinta o texto branco sobre o acento do menu, e no claro o
        acento `0 0% 0%` deixava o rotulo da aba ativa invisivel. */
