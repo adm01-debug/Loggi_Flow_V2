@@ -106,7 +106,7 @@ export function FilterBar({
             <div className="p-2 rounded-lg bg-background shadow-sm">
               <Filter className="w-4 h-4 text-primary" />
             </div>
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground/60 pr-2 hidden sm:inline">Refinar Grid</span>
+            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground pr-2 hidden sm:inline">Refinar Grid</span>
           </div>
 
           {statusOptions && onStatusChange && (
@@ -176,7 +176,7 @@ export function FilterBar({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60"
+              className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-muted-foreground"
             >
               <div
                 aria-hidden="true"
@@ -186,11 +186,6 @@ export function FilterBar({
                 {totalFiltered === totalOriginal
                   ? `${totalOriginal} REGISTROS_SYNC`
                   : `${totalFiltered} DE ${totalOriginal} FILTRADOS`}
-              </span>
-              <span className="sr-only">
-                {totalFiltered === totalOriginal
-                  ? `${totalOriginal} registros`
-                  : `${totalFiltered} de ${totalOriginal} registros`}
               </span>
             </div>
           )}

@@ -119,6 +119,9 @@ export function OnboardingTooltip({
                   <h4 className="font-semibold text-sm">{title}</h4>
                   <button 
                     onClick={handleDismiss}
+                    // `button-name`: o botao so tem o icone `X` (aria-hidden),
+                    // entao nao tinha nome acessivel.
+                    aria-label="Fechar dica"
                     className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
                   >
                     <X className="w-4 h-4" />

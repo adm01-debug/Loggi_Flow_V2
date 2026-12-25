@@ -153,10 +153,16 @@ export function OnboardingChecklist() {
               className="overflow-hidden"
             >
               {/* scrollable-region-focusable: area com rolagem precisa de foco
-                  proprio para o teclado chegar aos passos escondidos. */}
+                  proprio para o teclado chegar aos passos escondidos.
+                  O `role=button` saiu: o container nao executa acao (cada passo
+                  tem o proprio `onClick`) e, como botao, o `aria-label` apagava
+                  o texto dos passos do nome acessivel, o que reprovava
+                  `label-content-name-mismatch`. `role=group` mantem o foco no
+                  scroller e preserva os passos no nome. */}
               <div
                 className="p-3 space-y-2 max-h-64 overflow-y-auto"
-                {...ACIONAVEL}
+                role="group"
+                tabIndex={0}
                 aria-label="Passos de configuração inicial"
               >
                 {steps.map((step, index) => {
