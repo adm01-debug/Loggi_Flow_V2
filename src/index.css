@@ -203,23 +203,28 @@
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222 47% 11.2%;
 
-    /* ETAPA 160 — contraste no tema claro. Os acentos de gamificacao nasceram
-       para fundo escuro e reprovavam sobre branco: `--xp` a 2,78:1 e os
-       `text-white` de titulo de pagina a 1,04:1 (branco sobre #f8fafc). O
-       `--rank-*` fica: so pinta icone (nao texto), com 3:1 exigido e 1.9:1
-       medido — aceito como debito visual, nao como falha de leitura. */
-    --xp: 199 89% 33%;
-    --coins: 38 92% 32%;
-    --streak: 12 88% 42%;
-  }
-
-  /* Titulo de pagina escrito em `text-white` (padrao das 10 telas): no tema
-     escuro o branco e o proprio `--foreground`, no claro ele some no fundo.
-     Fora de layer: e um remendo de tema, nao utilitario — dentro de
-     `@layer base` perderia para qualquer classe utilitaria. */
-  :root.light .text-white {
-    color: hsl(var(--foreground));
-  }
+/* ETAPA 160 — contraste no tema claro.
+   O `--rank-bronze` (30 50% 45%) e a cor do *nome do nivel* no menu: sobre o
+   branco da barra da 3,4:1 e o axe reprova `label-content-name-mismatch` nao,
+   mas `color-contrast` sim. Escurecer para 30% de luminosidade mantem o tom de
+   bronze. Os acentos de gamificacao (`--xp`, `--coins`, `--streak`) e os
+   `text-white` de titulo de pagina nasceram para fundo escuro e reprovavam
+   sobre branco (2,78:1 e 1,04:1 medidos); entram na mesma regra. */
+:root.light {
+  --rank-bronze: 30 50% 30%;
+}
+:root.light .text-xp {
+  color: hsl(199 89% 30%);
+}
+:root.light .text-coins {
+  color: hsl(38 92% 30%);
+}
+:root.light .text-streak {
+  color: hsl(12 88% 38%);
+}
+:root.light .text-white {
+  color: hsl(var(--foreground));
+}
 }
 
 /* ACCESSIBILITY & DENSITY UTILITIES */
