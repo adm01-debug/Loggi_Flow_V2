@@ -1,5 +1,5 @@
-import { test } from "@playwright/test";
-import { abrirSessao, esperarRenderEstabilizar } from "./helpers";
+import { test, expect } from "@playwright/test";
+import { abrirSessao } from "./helpers";
 test("probe", async ({ page }) => {
   test.setTimeout(120000);
   await page.addInitScript(() => {
@@ -7,26 +7,27 @@ test("probe", async ({ page }) => {
   });
   await abrirSessao(page);
   await page.goto("/relatorios");
-  await esperarRenderEstabilizar(page, "main");
+  await expect(page.locator("#main-content, main").first()).toContainText(/\S/, { timeout: 20000 });
   await page.waitForTimeout(3000);
   const r = await page.evaluate(() => {
-    const el = document.querySelector(".tracking-widest.text-muted-foreground, .tracking-widest.uppercase.text-muted-foreground") as HTMLElement | null;
+    const all = Array.from(document.querySelectorAll("*")) as HTMLElement[];
+    const el = all.find((e) => e.className && typeof e.className === "string" && e.className.includes("tracking-widest") && e.offsetParent !== null) || null;
     const get = (e: Element, k: string) => getComputedStyle(e).getPropertyValue(k);
     const raiz = document.documentElement;
+    const chain: string[] = [];
+    let cur: HTMLElement | null = el;
+    while (cur && chain.length < 8) { chain.push(cur.tagName + "." + String(cur.className).slice(0, 80) + " | bg=" + get(cur, "background-color")); cur = cur.parentElement; }
     return {
       htmlClass: raiz.className,
       bodyClass: document.body.className,
       htmlBg: get(raiz, "background-color"),
       bodyBg: get(document.body, "background-color"),
       mfHtml: get(raiz, "--muted-foreground"),
-      mfBody: get(document.body, "--muted-foreground"),
       fgHtml: get(raiz, "--foreground"),
-      fgBody: get(document.body, "--foreground"),
-      prefsStored: window.localStorage.getItem("logiflow-user-prefs"),
-      el: el ? { cls: el.className, color: get(el, "color"), bg: get(el, "background-color") } : null,
-      mainBg: (() => { const m = document.querySelector("main"); return m ? get(m, "background-color") : null; })(),
-      primeiroCard: (() => { const c = document.querySelector(".rounded-lg, .card, [class*=card]") as HTMLElement | null; return c ? { cls: c.className, bg: get(c, "background-color") } : null; })(),
+      prefs: window.localStorage.getItem("logiflow-user-prefs"),
+      el: el ? { cls: el.className, color: get(el, "color"), text: (el.textContent||"").slice(0,40) } : null,
+      chain,
     };
   });
-  console.log(JSON.stringify(r, null, 2));
+  console.log("PROBE " + JSON.stringify(r, null, 2));
 });
