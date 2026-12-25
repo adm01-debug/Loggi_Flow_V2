@@ -271,7 +271,7 @@
 }
 
 :root.light .text-success {
-  color: hsl(160 84% 26%);
+  color: hsl(160 84% 20%);
 }
 
 :root.light .text-warning {
