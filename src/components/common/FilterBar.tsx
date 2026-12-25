@@ -113,6 +113,7 @@ export function FilterBar({
             <Select value={status} onValueChange={onStatusChange}>
               <SelectTrigger
                 data-filtro-status=""
+                aria-label="Filtrar por status"
                 className="min-w-[160px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-xs gap-2"
               >
                 <SelectValue placeholder={statusLabel} />

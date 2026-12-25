@@ -397,6 +397,10 @@ export function LogisticsMapWidget() {
                   max={24}
                   step={1}
                   minStepsBetweenThumbs={1}
+                  // `aria-input-field-name`: o `Slider` do Radix expoe cada
+                  // thumb como `role=slider` e, sem rotulo, o axe nao tem o que
+                  // anunciar para quem usa leitor de tela.
+                  aria-label="Faixa de viagem no tempo (horas)"
                 />
               </div>
             </div>

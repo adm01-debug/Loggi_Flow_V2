@@ -208,7 +208,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover:opacity-100 animate-scan transition-opacity duration-700" />
 
         {/* Tech Corner Labels */}
-        <div className="absolute top-4 right-8 flex items-center gap-2 text-white/70 group-hover:text-white transition-colors">
+        <div aria-hidden="true" className="absolute top-4 right-8 flex items-center gap-2 text-white/70 group-hover:text-white transition-colors">
           <span className="text-xs font-black text-white uppercase tracking-[0.4em]">Nexus_Protocol_{config.tag}</span>
           <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
         </div>
