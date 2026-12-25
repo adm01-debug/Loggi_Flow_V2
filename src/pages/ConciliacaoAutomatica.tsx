@@ -265,9 +265,7 @@ export default function ConciliacaoAutomatica() {
       : 0;
 
   if (isLoadingEntregas || isLoadingItens) {
-    return (
-      <PageLoader text="Carregando conciliação..." />
-    );
+    return <PageLoader text="Carregando conciliação..." />;
   }
 
   if (isErrorEntregas || isErrorItens) {

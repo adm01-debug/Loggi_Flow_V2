@@ -248,7 +248,9 @@ export function UserNotificationCenter() {
                     "after:content-[''] after:absolute after:inset-[-2px] after:rounded-full after:border-2 after:border-primary/30 after:animate-ping after:pointer-events-none",
                 )}
                 aria-label="Notificações pessoais"
-                aria-describedby={unreadCount > 0 ? "notificacoes-pessoais-contagem" : undefined}
+                aria-describedby={
+                  unreadCount > 0 ? "notificacoes-pessoais-contagem" : undefined
+                }
               >
                 <Mail
                   className={cn(

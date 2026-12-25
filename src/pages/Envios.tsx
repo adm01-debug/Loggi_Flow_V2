@@ -1038,7 +1038,8 @@ export default function Envios() {
                           {e.cliente && (
                             <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-tight text-foreground/80">
                               <User className="w-4 h-4 text-primary" />
-                              {e.cliente.nome_fantasia || e.cliente.razao_social}
+                              {e.cliente.nome_fantasia ||
+                                e.cliente.razao_social}
                             </div>
                           )}
                           <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-tight">
@@ -1123,14 +1124,15 @@ export default function Envios() {
                               navigate(`/envios/${e.id}`);
                             }}
                           >
-                            <Eye className="w-4 h-4 text-primary" /> Ver Detalhes
+                            <Eye className="w-4 h-4 text-primary" /> Ver
+                            Detalhes
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="rounded-xl h-11 font-bold gap-2"
                             onClick={() => handlePrintLabel(e)}
                           >
-                            <Printer className="w-4 h-4 text-primary" /> Imprimir
-                            Etiqueta
+                            <Printer className="w-4 h-4 text-primary" />{" "}
+                            Imprimir Etiqueta
                           </DropdownMenuItem>
                           <AvisarClienteWhatsApp
                             entregaId={e.id}
@@ -1187,7 +1189,6 @@ export default function Envios() {
                     </div>
                   </div>
                 </div>
-
               </div>
             );
           }}
@@ -1265,7 +1266,8 @@ export default function Envios() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="envios-endereco">Endereço *</Label>
-              <Textarea id="envios-endereco"
+              <Textarea
+                id="envios-endereco"
                 value={form.endereco_entrega}
                 {...ariaDoCampoInvalido(camposInvalidos, "endereco_entrega")}
                 onChange={(e) =>
@@ -1276,7 +1278,8 @@ export default function Envios() {
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="envios-contato">Contato</Label>
-                <Input id="envios-contato"
+                <Input
+                  id="envios-contato"
                   value={form.contato_cliente}
                   onChange={(e) =>
                     setForm({ ...form, contato_cliente: e.target.value })
@@ -1325,7 +1328,8 @@ export default function Envios() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="envios-previsao">Previsão</Label>
-                <Input id="envios-previsao"
+                <Input
+                  id="envios-previsao"
                   type="date"
                   value={form.previsao_entrega}
                   onChange={(e) =>
@@ -1336,7 +1340,8 @@ export default function Envios() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="envios-observacoes">Observações</Label>
-              <Textarea id="envios-observacoes"
+              <Textarea
+                id="envios-observacoes"
                 value={form.observacoes}
                 onChange={(e) =>
                   setForm({ ...form, observacoes: e.target.value })

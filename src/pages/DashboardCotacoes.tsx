@@ -256,9 +256,7 @@ export default function DashboardCotacoes() {
   }, [trechoGroups]);
 
   if (isLoading) {
-    return (
-      <PageLoader text="Carregando cotações..." />
-    );
+    return <PageLoader text="Carregando cotações..." />;
   }
 
   if (error) {
@@ -522,7 +520,8 @@ export default function DashboardCotacoes() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="dashboard-cotacoes-valor-r">Valor (R$) *</Label>
-                <Input id="dashboard-cotacoes-valor-r"
+                <Input
+                  id="dashboard-cotacoes-valor-r"
                   type="number"
                   value={respValor}
                   onChange={(e) => setRespValor(e.target.value)}
@@ -530,8 +529,11 @@ export default function DashboardCotacoes() {
                 />
               </div>
               <div>
-                <Label htmlFor="dashboard-cotacoes-prazo-dias">Prazo (dias)</Label>
-                <Input id="dashboard-cotacoes-prazo-dias"
+                <Label htmlFor="dashboard-cotacoes-prazo-dias">
+                  Prazo (dias)
+                </Label>
+                <Input
+                  id="dashboard-cotacoes-prazo-dias"
                   type="number"
                   value={respPrazo}
                   onChange={(e) => setRespPrazo(e.target.value)}
@@ -540,8 +542,11 @@ export default function DashboardCotacoes() {
               </div>
             </div>
             <div>
-              <Label htmlFor="dashboard-cotacoes-observacoes">Observações</Label>
-              <Textarea id="dashboard-cotacoes-observacoes"
+              <Label htmlFor="dashboard-cotacoes-observacoes">
+                Observações
+              </Label>
+              <Textarea
+                id="dashboard-cotacoes-observacoes"
                 value={respObs}
                 onChange={(e) => setRespObs(e.target.value)}
                 placeholder="Detalhes adicionais..."

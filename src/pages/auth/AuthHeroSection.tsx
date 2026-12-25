@@ -267,7 +267,9 @@ function StatCard({ stat, index }: { stat: (typeof stats)[0]; index: number }) {
             // discordaria do número que entra no lugar dele.
             formatValue={(v) =>
               `${stat.prefix}${
-                stat.decimals ? v.toFixed(stat.decimals) : v.toLocaleString("pt-BR")
+                stat.decimals
+                  ? v.toFixed(stat.decimals)
+                  : v.toLocaleString("pt-BR")
               }${stat.suffix}`
             }
           />

@@ -404,7 +404,7 @@ export default function CentralRastreamento() {
           value={filter}
           onValueChange={(v) => setFilter(v as TrackingFilter)}
         >
-          <TabsList>
+          <TabsList aria-label="Filtrar rastreamentos por situação">
             {FILTER_TABS.map((tab) => (
               <TabsTrigger
                 key={tab.value}

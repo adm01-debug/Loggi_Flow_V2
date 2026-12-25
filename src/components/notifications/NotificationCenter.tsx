@@ -130,7 +130,9 @@ export function NotificationCenter() {
                     "after:content-[''] after:absolute after:inset-0 after:rounded-full after:animate-ping after:bg-destructive/20 after:pointer-events-none",
                 )}
                 aria-label="Alertas do sistema"
-                aria-describedby={unreadCount > 0 ? "alertas-do-sistema-contagem" : undefined}
+                aria-describedby={
+                  unreadCount > 0 ? "alertas-do-sistema-contagem" : undefined
+                }
               >
                 <Bell
                   className={cn(

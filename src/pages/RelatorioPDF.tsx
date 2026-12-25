@@ -436,9 +436,7 @@ export default function RelatorioPDF() {
   const totalEntregas = entregas?.length || 0;
 
   if (isLoading) {
-    return (
-      <PageLoader text="Gerando relatório..." />
-    );
+    return <PageLoader text="Gerando relatório..." />;
   }
 
   if (isError) {
@@ -504,7 +502,9 @@ export default function RelatorioPDF() {
         />
         <StatsCard
           title="Custo Total"
-          value={formatCurrency((entregas?.reduce((s, e) => s + (e.valor_frete || 0), 0) || 0))}
+          value={formatCurrency(
+            entregas?.reduce((s, e) => s + (e.valor_frete || 0), 0) || 0,
+          )}
           icon={DollarSign}
           color="info"
         />
