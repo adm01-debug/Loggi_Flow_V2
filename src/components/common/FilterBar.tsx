@@ -143,7 +143,12 @@ export function FilterBar({
               value={filter.value}
               onValueChange={filter.onChange}
             >
-              <SelectTrigger className="min-w-[150px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-xs gap-2">
+              {/* `button-name`: mesmo caso do filtro de status — o placeholder
+                  vira `span` com `pointer-events:none` e nao conta como nome. */}
+              <SelectTrigger
+                aria-label={`Filtrar por ${filter.label}`}
+                className="min-w-[150px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-xs gap-2"
+              >
                 <SelectValue placeholder={filter.label} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
