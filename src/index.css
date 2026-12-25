@@ -141,7 +141,11 @@
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* ETAPA 160: o axe mediu o cinza de rotulo (#6b7280) sobre o branco do
+       cartao em 4,34:1 — abaixo do 4,5:1 do WCAG AA, e ele e o texto de toda
+       legenda de campo do app. 215 16% 42% (#5a6475) sobe para ~5,8:1 sem
+       mudar a leitura do tema claro. */
+    --muted-foreground: 215 16% 42%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222 47% 11.2%;
     --border: 214.3 31.8% 91.4%;

@@ -27,6 +27,8 @@ test("probe", async ({ page }) => {
       prefs: window.localStorage.getItem("logiflow-user-prefs"),
       el: el ? { cls: el.className, color: get(el, "color"), text: (el.textContent||"").slice(0,40) } : null,
       chain,
+      bodyTokens: ["--background","--foreground","--card","--muted-foreground","--sidebar-background"].map((v) => v + "=" + get(document.body, v)),
+      rootStyle: (document.documentElement.getAttribute("style") || "").slice(0, 400),
     };
   });
   console.log("PROBE " + JSON.stringify(r, null, 2));
