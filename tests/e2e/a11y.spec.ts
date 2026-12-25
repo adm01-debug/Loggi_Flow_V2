@@ -158,39 +158,50 @@ async function esperarRenderEstabilizar(
  * o `next-themes` grava a escolha em `localStorage.theme` e o app abre no que
  * ficou da sessao anterior do navegador.
  */
-async function usarTemaClaro(page: Page): Promise<void> {
-  // A preferencia de tema vive em `user_panel_preferences.ui_preferences` no
-  // banco e e aplicada por `useUserPreferences` quando a query responde; o
-  // cache local por baixo garante o valor antes disso.
-  await page.addInitScript(() => {
-    window.localStorage.setItem(
-      "logiflow-user-prefs",
-      JSON.stringify({ theme: "light" }),
-    );
-  });
-}
 
 /**
- * Desfaz a troca de tema que quebra a sessao.
+ * Trava o tema claro antes de abrir a tela.
  *
- * O nprogress (barra da troca de rota) escreve `document.documentElement.
- * className` e, ao terminar, reescreve a partir do valor lido ao iniciar: em
- * toda navegacao ele apagava as classes `dark`/`high-contrast`/
- * `reduced-motion`/`font-dyslexic` que o `useUserPreferences` pos. O `<body>`
- * fica com o fundo escuro do CSS base e sem a classe `dark` — metade das
- * execucoes do audit media esse estado intermediario (a `class` ficava vazia
- * depois do `goto`). Aqui o tema claro fixado pelo teste e reaplicado antes de
- * medir; a correcao de produto (o nprogress preservar as classes) fica
- * registrada como pendencia.
+ * O nprogress reescreve `document.documentElement.className` de forma global
+ * (barra de progresso entre paginas) e atropela qualquer classe de tema: nao
+ * ha como fixar so a classe. O que o app le e `--background`, entao o tema
+ * claro e fixado pelas variaveis CSS — vale para a navegacao, para o
+ * nprogress e para o `useUserPreferences` que responde depois. Medido em
+ * 2026-12-25: sem isso a `class` do `<html>` ficava vazia (nprogress) e/ou
+ * `dark` (preferencia do usuario semeado) e metade das execucoes media um tema
+ * diferente (`/`, `/coletas`, `/transportadoras` alternavam).
  */
-async function fixarTemaClaro(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    document.documentElement.className = "light";
-    document.documentElement.style.colorScheme = "light";
+async function usarTemaClaro(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const estilo = document.createElement("style");
+    estilo.textContent = "html{color-scheme:light!important}" + String.raw`
+      html {
+        --background: 210 40% 98%;
+        --foreground: 222 47% 4%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 47% 4%;
+        --card-elevated: 210 40% 95%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222 47% 4%;
+        --primary: 221 83% 53%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 210 40% 96.1%;
+        --secondary-foreground: 222 47% 11.2%;
+        --muted: 210 40% 96.1%;
+        --muted-foreground: 215.4 16.3% 46.9%;
+        --accent: 210 40% 96.1%;
+        --accent-foreground: 222 47% 11.2%;
+        --border: 214.3 31.8% 91.4%;
+        --input: 214.3 31.8% 91.4%;
+        --nav-foreground: 215 25% 30%;
+        --sidebar-background: 210 40% 98%;
+        --sidebar-foreground: 222 47% 4%;
+        --sidebar-accent: 210 40% 96.1%;
+        --sidebar-accent-foreground: 222 47% 11.2%;
+        --sidebar-border: 214.3 31.8% 91.4%;
+      }`;
+    document.head.insertAdjacentHTML("beforeend", estilo.outerHTML);
   });
-  // Deixa o efeito de `useUserPreferences` (que roda depois da query de
-  // preferencias) terminar antes da medida.
-  await page.waitForTimeout(500);
 }
 
 async function auditar(page: Page, tela: TelaAvaliada) {
@@ -200,7 +211,6 @@ async function auditar(page: Page, tela: TelaAvaliada) {
   // A tela carrega dados por react-query depois do shell; auditar no instante
   // em que o `<main>` aparece mediria o esqueleto, nao a tela.
   await esperarRenderEstabilizar(page, tela.conteudo);
-  await fixarTemaClaro(page);
 
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
