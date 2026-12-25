@@ -126,6 +126,9 @@ describe("PickupConference - etapas do fluxo", () => {
     fireEvent.click(
       screen.getByRole("button", { name: /pular para entrada manual/i }),
     );
+    // O passo concluido expoe o nome acessivel por `aria-label` (etapa 160:
+    // o rotulo visivel `hidden sm:inline` desaparecia no celular e o axe
+    // reprovava `button-name`), por isso a busca por papel/nome continua valendo.
     fireEvent.click(screen.getByRole("button", { name: "Concluído" }));
     expect(screen.getByText("Etapa 1 de 2 · Ler etiquetas")).toBeTruthy();
   });
