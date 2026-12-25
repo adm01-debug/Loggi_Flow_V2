@@ -100,12 +100,12 @@ const statusConfig: Record<
   },
   cotacao_frete: {
     label: "Cotação",
-    color: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+    color: "bg-amber-500/10 text-amber-700 border-amber-500/20",
     icon: Clock,
   },
   nf_emitida: {
     label: "NF",
-    color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+    color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
     icon: FileText,
   },
   despachado: {
@@ -492,7 +492,7 @@ export default function Despachos() {
 
       <div className="flex items-center gap-3 px-6 py-4 rounded-[2rem] bg-amber-500/5 border border-amber-500/10 mx-2 backdrop-blur-sm">
         <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 animate-pulse" />
-        <p className="text-xs font-black uppercase tracking-widest text-amber-600">
+        <p className="text-xs font-black uppercase tracking-widest text-amber-700">
           Protocolo de Segurança:{" "}
           <span className="text-foreground underline decoration-amber-500/30 underline-offset-4">
             NF de Remessa obrigatória
