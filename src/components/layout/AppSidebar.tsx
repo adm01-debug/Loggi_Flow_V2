@@ -245,7 +245,7 @@ export const AppSidebar = memo(function AppSidebar({
                   "flex items-center gap-3 w-full px-[var(--density-shell-padding-x,1rem)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.5)] rounded-xl transition-all duration-300 group active-press",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   isSectionActive(section)
-                    ? "bg-primary/10 text-primary-foreground shadow-sm shadow-primary/5 border border-primary/10"
+                    ? "bg-primary/10 text-primary shadow-sm shadow-primary/5 border border-primary/10"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground border border-transparent",
                 )}
               >
