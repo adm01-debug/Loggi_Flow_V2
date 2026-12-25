@@ -1,25 +1,29 @@
 import { test } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
 import { abrirSessao } from "./helpers";
-async function temaClaro(page: any) {
+test("dump", async ({ page }) => {
+  await abrirSessao(page);
   await page.addInitScript(() => {
     window.localStorage.setItem("logiflow-user-prefs", JSON.stringify({ theme: "light", gamification: { accentColor: "#ea384c" } }));
   });
-}
-test("dump", async ({ page }) => {
-  await abrirSessao(page);
-  await temaClaro(page);
-  await page.goto("/envios");
-  await page.waitForTimeout(6000);
-  const info = await page.evaluate(() => {
-    const out: string[] = ["html=" + document.documentElement.className];
-    const el = document.querySelector(".hover\\:bg-muted\\/50.p-2.cursor-pointer:nth-child(5) .truncate") as HTMLElement | null;
-    if (el) {
-      const c = getComputedStyle(el);
-      let p: any = el.parentElement; let chain = "";
-      for (let k = 0; k < 9 && p; k++) { const pc = getComputedStyle(p); chain += `\n   <${p.tagName}.${(p.className||"").toString().slice(0,60)} bg=${pc.backgroundColor} col=${pc.color} opacity=${pc.opacity}`; p = p.parentElement; }
-      out.push(`EL ${el.outerHTML.slice(0,120)} col=${c.color}${chain}`);
-    } else out.push("nao achou");
-    return out;
-  });
-  for (const l of info) console.log("DUMP", l);
+  for (const rota of ["/"]) {
+    await page.goto(rota);
+    await page.waitForTimeout(9000);
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+    for (const v of violations) {
+      for (const n of v.nodes) {
+        console.log("VIOL", rota, n.target);
+        const info = await page.evaluate((sel) => {
+          const el = document.querySelector(sel as string) as HTMLElement | null;
+          if (!el) return "sumiu";
+          const c = getComputedStyle(el);
+          let p: any = el.parentElement; let chain = "";
+          for (let k = 0; k < 8 && p; k++) { const pc = getComputedStyle(p); chain += ` | <${p.tagName}.${(p.className||"").toString().slice(0,50)} bg=${pc.backgroundColor} opa=${pc.opacity} filter=${pc.filter}`; p = p.parentElement; }
+          const r = el.getBoundingClientRect();
+          return `text="${(el.textContent||"").slice(0,60)}" col=${c.color} opa=${c.opacity} rect=${Math.round(r.width)}x${Math.round(r.height)} at ${Math.round(r.top)}${chain}`;
+        }, n.target as string);
+        console.log("DET", info);
+      }
+    }
+  }
 });
