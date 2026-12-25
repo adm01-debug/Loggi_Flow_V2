@@ -219,12 +219,14 @@ async function fixarTemaClaro(page: Page): Promise<void> {
       .filter((c) => c && c !== "dark")
       .join(" ");
     raiz.style.colorScheme = "light";
+    raiz.style.setProperty("--background", "210 40% 98%");
+    // As demais variaveis vao para o <body>: no <html> colidiriam com o script
+    // do tema em producao, no <body> nao ha escritor.
     for (const [nome, valor] of Object.entries(claro)) {
       document.body.style.setProperty(nome, valor);
     }
   });
 }
-
 async function auditar(page: Page, tela: TelaAvaliada) {
   await usarTemaClaro(page);
   await page.goto(tela.rota);
