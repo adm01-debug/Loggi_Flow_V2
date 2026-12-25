@@ -166,17 +166,45 @@ async function esperarRenderEstabilizar(
  */
 async function usarTemaClaro(page: Page): Promise<void> {
   await page.addInitScript(() => {
+    // A preferencia e salva inteira (nao so o tema): o hook reconstroi o objeto
+    // com os campos que faltam zerados e `accentColor` viraria `undefined`.
     window.localStorage.setItem(
       "logiflow-user-prefs",
-      JSON.stringify({ theme: "light" }),
+      JSON.stringify({
+        theme: "light",
+        gamification: { accentColor: "#ea384c" },
+      }),
     );
   });
+}
+
+/**
+ * Mede a tela so depois que o `useUserPreferences` aplicou tema e acento.
+ *
+ * `document.documentElement.className` volta a ser so `nprogress-busy` quando o
+ * nprogress inicia a barra (ele reescreve a lista de classes) e o hook recoloca
+ * `light` logo depois. Auditar entre os dois estados mede as superficies de
+ * texto do tema escuro sobre o fundo claro — foi o que derrubou `/` e
+ * `/coletas` na rodada de 3 repeticoes de 2026-12-24 (`#0b7a55`/`#05080f`
+ * medidos sobre fundo claro). Esperar a classe estarvel elimina a corrida.
+ */
+async function esperarTemaAplicado(page: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          document.documentElement.classList.contains("light"),
+        ),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
 }
 
 async function auditar(page: Page, tela: TelaAvaliada) {
   await usarTemaClaro(page);
   await page.goto(tela.rota);
   await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
+  await esperarTemaAplicado(page);
   // A tela carrega dados por react-query depois do shell; auditar no instante
   // em que o `<main>` aparece mediria o esqueleto, nao a tela.
   await esperarRenderEstabilizar(page, tela.conteudo);
@@ -219,6 +247,7 @@ test.describe("acessibilidade automatizada (axe)", () => {
     await usarTemaClaro(page);
     await page.goto("/auth");
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
+    await esperarTemaAplicado(page);
     await esperarRenderEstabilizar(page, /entrar|e-?mail/i, "form");
 
     const { violations } = await new AxeBuilder({ page })
