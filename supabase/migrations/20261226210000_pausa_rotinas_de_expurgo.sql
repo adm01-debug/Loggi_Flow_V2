@@ -38,6 +38,7 @@ BEGIN
 END
 $pausa$;
 
+-- SECURITY DEFINER justificado: a rotina agendada lê as estatísticas do banco e grava a amostra em schema interno (mesmo corpo de antes, sem o apagamento).
 CREATE OR REPLACE FUNCTION internal.snapshot_query_baseline()
  RETURNS jsonb
  LANGUAGE plpgsql
