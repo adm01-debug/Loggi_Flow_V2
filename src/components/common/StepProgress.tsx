@@ -98,7 +98,10 @@ const StepIndicator = ({
       whileHover={isClickable ? { scale: 1.15 } : {}}
       whileTap={isClickable ? { scale: 0.95 } : {}}
       aria-current={isCurrent ? "step" : undefined}
-      aria-label={getStatusLabel()}
+      // O numero do circulo ("1") e o rotulo visual do passo: o `aria-label`
+      // sozinho ("Atual"/"Pendente") nao o continha e o axe reprovava
+      // `label-content-name-mismatch` em todas as cinco etapas.
+      aria-label={`Etapa ${index + 1}: ${getStatusLabel()}`}
     >
       {isCompleted ? (
         <m.div
