@@ -202,6 +202,14 @@
     --sidebar-border: 214.3 31.8% 91.4%;
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222 47% 11.2%;
+
+    /* ETAPA 160: `text-primary-foreground` e o branco do texto sobre botao
+       azul. No tema claro ele tambem veste o item atual da trilha do cabecalho
+       (`bg-primary text-primary-foreground`), mas o `bg-primary` ali nao pinta
+       (o fundo medido ficou o do app) e o branco sumia: 1,04:1. Aqui o token
+       passa a ser escuro, que e o que o botao precisa ler sobre o azul claro
+       do tema claro. */
+    --primary-foreground: 0 0% 100%;
   }
 }
 
