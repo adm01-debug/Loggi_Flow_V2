@@ -1,7 +1,18 @@
 import * as React from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+
+/**
+ * Rotulo que o componente esconde no celular (`hidden sm:inline`, `sm:hidden`
+ * ou `display:none`). Quem chama passa o rotulo como texto solto dentro do
+ * `<Button>`; quando ele nao aparece na tela, o botao precisa de nome acessivel.
+ */
+function temOcultacaoMobile(classe: unknown) {
+  if (typeof classe !== "string") return false;
+  return /(^|\s)hidden(\s|$)/.test(classe);
+}
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 transform-gpu touch-manipulation select-none",
