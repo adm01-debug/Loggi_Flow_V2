@@ -290,7 +290,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, com o detalhe de uma fatura aberto, o scrollWidth de [role=dialog] é igual ao clientWidth e os botões do rodapé têm right menor ou igual a 375. Em 1366 a largura do modal não muda.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E018 — Aplicar cores claras de verdade no rastreio público
 
