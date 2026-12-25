@@ -211,6 +211,19 @@ async function auditar(page: Page, tela: TelaAvaliada) {
   // conteudo: esperar a ancora primeiro gastava os 20 s so para falhar depois.
   await esperarRenderEstabilizar(page, tela.conteudo);
   await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
+  // Widgets flutuantes (checklist de onboarding, mapa) montam por `lazy` e
+  // pintam depois do texto da tela: o axe mediu `#0b7a55`/`#05080f` (tema
+  // escuro) dentro deles em `/coletas` e `/` nas rodadas de 2026-12-24, porque
+  // a auditoria rodava no meio da montagem. Dois quadros de animacao garantem
+  // que o ultimo commit do React — e o `useEffect` do tema — ja pintou.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => setTimeout(resolve, 300)),
+        ),
+      ),
+  );
 
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
