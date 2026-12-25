@@ -1882,6 +1882,22 @@
         "manual"
       ],
       "reason": "Gerador do OpenAPI, hook do Zod e gate de frescor; acionados por npm run openapi:gen, npm run openapi:check e npm run test:contracts (package.json) e pelo job de contratos em .github/workflows/ci-nexus.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "cycles-gate",
+      "kind": "legacy",
+      "files": [
+        "scripts/cycles-gate.mjs",
+        "scripts/gates/cycles-gate.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/cycles-gate.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava ciclos de dependência (etapa 181); acionado por npm run cycles no job de lint em .github/workflows/ci.yml. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
