@@ -1,0 +1,291 @@
+id,estado_25_12,prova
+#7,resolvido,_shared/rodonaves-quotation.ts:139 envia OriginZipCode; src/pages/CotacaoMultiCanal.tsx:618 cotarRodonaves propaga o erro
+#8,resolvido,rodonaves-api:907 usa getWithHallsByDestinationAddressAndCustomers; falha vira null só com log (:958)
+A-29,resolvido,src/pages/CotacaoMultiCanal.tsx:618-645 lança erro e :1622 mostra a falha de cada canal
+F38,obsoleto,docs/adr/0017-rodonaves-webhook-fora-do-fluxo.md: a RTE não publica webhook; status vem do sync-tracking
+RTE-027,resolvido,supabase/functions/_shared/carrierRegistry.ts:54-61 adaptador rodonaves; _shared/carrierDicionarioCodigos.ts
+RTE-085,resolvido,src/pages/Coletas.tsx:596 banner de coletas não realizadas; ação send_carrier_pickup_alert
+RTE-091–094,resolvido,"_shared/malhaCep.ts, coberturaEstados.ts, prazoRealista.ts; painéis RTEMalhaPanel e RTEPrazoRealPanel montados"
+RTE-099,resolvido,"src/pages/FaturasTransportadora.tsx:798 importa CSV/XLSX, :104 linha digitável e :663 alerta de vencimento"
+RTE-182,resolvido,src/lib/xmlNfe.ts lerXmlNfe; ImportarXmlNfe.tsx:43 grava em entregas
+2.2,resolvido,"src/pages/CotacaoFrete.tsx:27,282 monta RodonavesQuotation"
+H1-109,obsoleto,docs/adr/0017-rodonaves-webhook-fora-do-fluxo.md: a RTE não publica webhook; usa consulta ativa
+H1-120,resolvido,"src/components/rodonaves/RTEAdvancedQuotation.tsx:84,310 confere documento exato; Clientes.tsx:376 grava rte_customer_id"
+H1-127,resolvido,rodonaves-api:45 registrarProtocoloNoEnvio e upsert eventos_rastreio no sync; ImportarXmlCte; src/pages/FaturasTransportadora.tsx
+H2-143,resolvido,carrierStatusCanonico.ts: saiu para entrega = em_rota; rodonaves-tracking.ts:173 exceção (recusa) = ocorrencia
+#13,resolvido,"custoDaTabela usa taxa_fixa+preco_por_kg: smart-carrier-selection/custoTabela.ts:35-45, index.ts:260"
+#20,resolvido,index.html:6 connect-src inclui viacep (commit 3d6df65c); conferir de novo quando a #1309 mergear
+F21,resolvido,requireUser em lalamove-tracking:121; erro do parceiro traduzido por ErroDeParceiro em :185 e :213
+D02,resolvido,ADR 0017: braspressAdapter no carrier-gateway no lugar da edge própria (carrierRegistry.ts:456)
+BRP-011,resolvido,"seed.sql:31-35: Rodonaves com CNPJ real e demais declaradas fictícias, com dígito verificador válido"
+BRP-013,resolvido,"migrations 20261207211000, 212000, 213000 e 220000 criam envios, eventos, codigos e faturas; fora da lista de pendentes no banco"
+BRP-019 a 020,resolvido,ADR 0017: braspressAdapter no carrier-gateway no lugar da edge própria (carrierRegistry.ts:456)
+BRP-063 a 064,resolvido,adaptador só usa JSON (carrierRegistry.ts:297); braspressErros.ts:22-42 traduz o erro e sugere a ação
+BRP-087,resolvido,"useUnifiedTracking.tsx:278-370 lê envio vigente, fase, previsão e eventos_rastreio"
+BRP-090 a 091,resolvido,CentralRastreamento.tsx:113-115 e :230 (atualizar agora e falhas seguidas do sync)
+BRP-170,resolvido,"src/pages/CotacaoMultiCanal.tsx:905-925 envia por send-cotacao-email; sem e-mail registra pendente, sem dizer que enviou (:951)"
+H1-052,resolvido,"cnpjSchema com dígito verificador em Transportadoras.tsx:278, Clientes.tsx:352 e Fornecedores.tsx:286"
+H1-062,resolvido,"cnpjSchema com dígito verificador em Transportadoras.tsx:278, Clientes.tsx:352 e Fornecedores.tsx:286"
+H1-066,resolvido,trigger_update_carrier_ranking em entregas (schema-manifest) grava carrier_rankings; lido em useCarrierRankings.ts:32
+H1-068,resolvido,RastreamentoPublico.tsx:443-458 mostra o link; RPC 20261206140807 já o devolve
+H1-086,resolvido,"src/pages/CotacaoMultiCanal.tsx:1113-1138: chama a API real dos 4 provedores; sem integração, registra pendente e avisa"
+H1-087,resolvido,"src/pages/CotacaoMultiCanal.tsx:905-925 envia por send-cotacao-email; sem e-mail registra pendente, sem dizer que enviou (:951)"
+H1-090,resolvido,src/pages/CotacaoMultiCanal.tsx:486-501 geocodifica os dois CEPs; falha aparece por canal (:746)
+H1-138,resolvido,"useTrackingAnalytics.tsx:66 descarta os pontos 0,0 antes de somar a distância"
+H1-158,resolvido,ADR 0017: braspressAdapter no carrier-gateway no lugar da edge própria (carrierRegistry.ts:456)
+H1-173,resolvido,"useUnifiedTracking.tsx:278-370: fase, previsão, exceção e linha do tempo do envio"
+H1-206,resolvido,"DossieRenegociacao.tsx:42 usa compararNaRota: transportadoras na mesma UF, com frete médio e a mais barata"
+H1-213,resolvido,scheduled-reports:416 (expedicao_diaria com transportadora e WhatsApp); atalho em ScheduledReportsManager.tsx:131; cron 105 ativo
+H2-058,resolvido,"produtor 20261214025000 e cron 122 sla-alerts-30m; performance_metrics em 20261202150000 e cron 109, ativos no banco"
+H2-067,resolvido,"useTrackingAnalytics.tsx:66 descarta os pontos 0,0 antes de somar a distância"
+H2-082,resolvido,"custoDaTabela usa taxa_fixa+preco_por_kg: smart-carrier-selection/custoTabela.ts:35-45, index.ts:260"
+H2-109,resolvido,lalamove-tracking:121 requireUser; :185 e :213 traduzem o erro do parceiro
+#24,resolvido,GerenciamentoUsuarios.tsx:123-141 insere o novo papel e apaga os antigos (#1081)
+#40,resolvido,"grep setIsBiometricAuthorized em src = 0; modal removido, ver useWebAuthn.tsx:237-240"
+O-11,resolvido,"LGPD_COMPLIANCE.md:37 cita /auditoria (rota real, rotasComElemento.ts:195) e :40-50 descreve a RPC de leitura"
+O-24,resolvido,"cors.ts:4-8,43 falha fechada sem a lista; secret medido em produção (07-08-cors-prod.md, 10/12)"
+S2-02,resolvido,quality-report-semanal.yml:58 roda check-quality-report-fresh.mjs (#1193)
+S2-04,resolvido,"LogisticsMapWidget.tsx:84,604-608 botão liga a camada (#1063)"
+S2-05,resolvido,App.tsx:136 monta ConfirmProvider; useConfirm em PickupDialog.tsx:184 e outros
+S2-06,resolvido,App.tsx:83-94 useAnunciarRota chama useRouteAnnouncer
+S2-07,resolvido,"ResponsiveTable em uso, ex.: CotacoesFreteManager.tsx:143, TelemetryViewer.tsx:133"
+A-08,obsoleto,Nota de prioridade do #2; o balão já escapa o texto (RastreamentoRealTime.tsx:203-246)
+A-22,resolvido,freight-webhook-dispatch/index.ts:83-117 lê e dispara; assinatura em _shared/freightWebhookDispatch.ts:159 (#1067)
+A-27,resolvido,index.html:6 connect-src inclui viacep.com.br (#1091)
+F25,resolvido,"registrarEventoSeguranca.ts chama a edge; usado em useMFA.ts:80, Header.tsx:51 e CircuitBreaker.ts:66 (#1218)"
+1.6,resolvido,20261214110000_insert_de_registro_so_backend.sql cria INSERT só para service_role; validate-login grava :248
+7.4,resolvido,"cors.ts:4-8,43 falha fechada sem a lista; secret medido em produção (07-08-cors-prod.md, 10/12)"
+PER-6,resolvido,20261215150000_service_role_statement_timeout_120s.sql:6 versiona 120s; doc corrigido (#1150)
+OLD-1128-02,resolvido,"requireUser/segredo interno em rodonaves-api, normalize-freight:23, ocr:19, geocode:165, weather:44, predict-delays:54"
+OLD-1128-09,resolvido,"rodonaves-api/index.ts:568-575 valida o token, :507-527 cache no Redis, :661 renova em 401"
+OLD-1128-12,resolvido,security.yml:48-61 actionlint bloqueia; :70-90 zizmor roda como relatório (#1282)
+H1-001,resolvido,"Envios.tsx:432 valida com entregaSchema, :566-580 número vem do banco; INSERT liberado a logado"
+H1-032,resolvido,20261207054500_storage_remocao_so_dono.sql:22-50 só dono do arquivo ou admin altera e apaga
+H1-067,resolvido,freight-webhook-dispatch/index.ts:83-117 lê e dispara; assinatura em _shared/freightWebhookDispatch.ts:159 (#1067)
+H1-128,resolvido,"requireUser/segredo interno em rodonaves-api, normalize-freight:23, ocr:19, geocode:165, weather:44, predict-delays:54"
+H1-129,resolvido,"rodonaves-api/index.ts:568-575 valida o token, :507-527 cache no Redis, :661 renova em 401"
+H1-151,resolvido,index.html:6 connect-src inclui viacep.com.br (#1091)
+H1-168,resolvido,"carrier-gateway/index.ts com requireUser e _shared/carrierRegistry.ts:110-145; plano RTE 025, 026 e 036 feitas"
+H1-188,resolvido,"RastreamentoRealTime.tsx:123 gera /rastrear?code=; também /rastrear/:trackingCode (#1087, #1064)"
+H1-189,resolvido,RastreamentoPublico.tsx:497-540 mostra e trata vencimento; rodonaves-api/index.ts:2190-2200 assina e grava
+H1-224,resolvido,GerenciamentoUsuarios.tsx:123-141 insere o novo papel e apaga os antigos (#1081)
+H2-002,resolvido,"Auth.tsx:67,132 usa replace e destinoPosLogin; ProtectedRoute.tsx:46 guarda a rota"
+H2-008,resolvido,Profile.tsx:112-128 exige e confere a senha atual (#1120)
+H2-015,resolvido,useSessaoEntreAbas.ts:13-31 ligado em useAuth.tsx:123
+H2-017,resolvido,"new-device-alert/index.ts:357,382 grava o resultado real e escapa device_info (#1152)"
+H2-020,resolvido,ProtectedRoute.tsx:118-125 mostra 'Acesso restrito a administradores'
+H2-027,resolvido,GerenciamentoUsuarios.tsx:123-141 insere o novo papel e apaga os antigos (#1081)
+H2-034,resolvido,useNavigationHistory.tsx:138-147 tira a navegação de security_events; banco: INSERT só do dono
+H2-036,resolvido,"log-security-event/index.ts:214-237 só admin ou interno grava critical; remetente real (#1097, #1215)"
+H2-041,resolvido,20261207054500_storage_remocao_so_dono.sql:22-50 só dono do arquivo ou admin altera e apaga
+H2-042,resolvido,"cors.ts:4-8,43 falha fechada sem a lista; secret medido em produção (07-08-cors-prod.md, 10/12)"
+H2-053,resolvido,"LGPD_COMPLIANCE.md:37 cita /auditoria (rota real, rotasComElemento.ts:195) e :40-50 descreve a RPC de leitura"
+H2-064,resolvido,20261206064000_notificacoes_custo_update_admin.sql:9; useCostAlerts.tsx:273-277 confere count
+H2-077,resolvido,"20261211094250_cron_predict_delays_service_role_fix.sql:24-35; cron 113 ativo, sem 401 nas últimas 24h"
+H2-108,resolvido,index.html:6 connect-src inclui viacep.com.br (#1091)
+H2-141,resolvido,freight-webhook-dispatch/index.ts:83-117 lê e dispara; assinatura em _shared/freightWebhookDispatch.ts:159 (#1067)
+REG-02,resolvido,20261214014400_rte_cron_sync_auth.sql:43 manda Authorization e segredo; hoje responde 503 por falta de credencial RTE
+REG-05,resolvido,"cors.ts:4-8,43 falha fechada sem a lista; secret medido em produção (07-08-cors-prod.md, 10/12)"
+REG-07,resolvido,validate-login/index.ts:190-243 lê geo_blocking_settings e geo_blocking_rules (#1059)
+#19,resolvido,src/pages/MapaRotas.tsx:323 isAnomaly = status 'ocorrencia' (#1090)
+#22,resolvido,supabase/functions/db-regression-monitor/index.ts:97-110 grava type/message; :120-140 deduplica 24h (#1142)
+#39,resolvido,src/pages/Ranking.tsx:72 passa period_filter; migration 20261210020000_get_leaderboard_periodo.sql:36
+M-09,resolvido,src/components/notifications/PushNotificationCard.tsx:37 chama sendPushNotification (#1194)
+A-30,resolvido,src/hooks/logistics/useSLANotifications.tsx:138-145 inclui 'finalizado' como encerrado
+03-22,resolvido,src/pages/MapaRotas.tsx:323 (anomalia por status) e :84-86 lastSync = dataUpdatedAt
+F11,resolvido,src/pages/CotacaoMultiCanal.tsx:46 usa useEvolutionWhatsApp
+F15,resolvido,src/hooks/logistics/useClimaAtual.ts:54 invoca; ClimaAtualCard usado em src/pages/MapaRotas.tsx:460
+F27,resolvido,"supabase/functions/new-device-alert/index.ts:357,382 grava email_sent = emailResponse.ok (#1152)"
+GMAPS-007,resolvido,index.html:6 connect-src inclui https://viacep.com.br (#1091); domínio Google só quando houver provedor
+GMAPS-091,resolvido,src/pages/CotacaoMultiCanal.tsx:484-507 geocodifica o CEP e recusa cotar sem coordenada
+GMAPS-123,resolvido,"src/components/dashboard/LogisticsMapWidget.tsx:84,604-608 botão liga a camada (#1063)"
+H1-037,resolvido,src/lib/rotasComElemento.ts:122 /ocorrencias/:id; src/pages/Ocorrencias.tsx:226
+H1-177,resolvido,src/pages/MapaRotas.tsx:323 (status) e :84-86 (dataUpdatedAt)
+H1-184,resolvido,"src/lib/rotasComElemento.ts:124,126 (/envios/:id, /coletas/:id); Coletas.tsx:204; Envios.tsx:398 (#1322)"
+H1-194,resolvido,src/lib/rotasComElemento.ts:234 /rastrear/:trackingCode; RastreamentoPublico.tsx:151-154 (#1064)
+H2-099,resolvido,src/pages/MapaRotas.tsx:323 (status) e :84-86 (dataUpdatedAt)
+H2-100,resolvido,#1086 tirou o botão/camada de trânsito: grep traffic em MapboxMap.tsx só acha comentário :199
+H2-102,resolvido,"src/components/dashboard/LogisticsMapWidget.tsx:84,604-608 botão liga a camada (#1063)"
+H2-111,resolvido,src/pages/RastreamentoRealTime.tsx:123 usa /rastrear?code=; RastreamentoPublico.tsx:154 lê code (#1087)
+H2-135,resolvido,useSLANotifications.tsx:138-145; cron 122 sla-alerts-30m ativo; PainelSLA.tsx:105 usa useSLAAlerts (#1068)
+#21,resolvido,"aplicar-migration.yml: VERSION=$(basename ""$ARQUIVO"" .sql) e INSERT com ON CONFLICT"
+#27,resolvido,nexus-auto-healing/index.ts:142-148 removeu a gravação de operational; quem mede é health-probe
+#41,resolvido,DORAMetrics.tsx:193-197: card agora se chama 'Resolução de Entregas'
+#43,resolvido,MapaRotas.tsx:84 lastSync vem de deliveryRoutes.dataUpdatedAt
+#68,resolvido,grep VITE_ENABLE em src e .env.example = 0; regras-dominio.md:48 diz que não existem mais
+#76,resolvido,"docs/adr/0011:21 diz 120s, conferido em 15/12; migration 20261215150000 fixa o valor"
+O-26,resolvido,"vitest.config.ts:44 include src/** e _shared/**; medição honesta de 50,11% de linhas (etapa 178)"
+M-01..M-06,resolvido,"WhatsApp em Coletas, Evolution em CotacaoMultiCanal, Bridge em BancoExterno, SoftDelete em Lixeira; os outros 2 apagados"
+M-11,resolvido,"grep VITE_N8N em src, supabase, .github e .env.example = 0"
+M-12,resolvido,src/i18n não existe mais; main.tsx:1-6 sem import; sem i18n no package.json
+A-04,resolvido,"db-regression-monitor/index.ts:95-107 grava type/message/metadata, colunas reais da tabela"
+A-06,resolvido,AGENTS.md:102-103: ref morto 'já saiu do código' (medido em 13/12)
+A-07,resolvido,O workflow recomendado pela ficha 10-11 agora grava a versão sem .sql (aplicar-migration.yml)
+A-10,resolvido,"regras-dominio.md:48-50 diz que as flags foram apagadas do Vercel em 05/12, igual a deploy.md"
+03-13,resolvido,MapaRotas.tsx:84-87: lastSync de dataUpdatedAt; CinematicHUD mostra a hora real
+PER-7,resolvido,"Jobs 58, 59 e 62 succeeded até 16/12 (docs/contexto/supabase/cron-runs.md:83-123)"
+REL-2,resolvido,"public/manifest.json aponta icons/icon-192/512/maskable-512.png, que existem; vite manifest: false"
+OLD-1128-06,resolvido,WidgetErrorBoundary.tsx reportError chama Sentry.captureException antes de gravar no banco
+OLD-1128-15,resolvido,enfileirar() em Ocorrencias.tsx:354-460 e conferenciaDeColeta.ts:81; DrenarFilaOffline reenvia
+H1-180,resolvido,Cron 113 responde 200; predict-delays/index.ts:54 exige sessão e :485 avisa por WhatsApp; 0 previsões por 0 entregas
+H1-181,resolvido,Migrations 20261214025000 (produtor) e 20261214025100 (cron); job 122 sla-alerts-30m ativo
+H2-170,resolvido,manifest.json com PNG reais em public/icons; theme-color #f97316 igual no index.html:15
+H2-171,resolvido,"InstallPrompt.tsx:12,53: só convida a partir de 3 usos, após 5 s, e respeita 7 dias de dispensa"
+H2-175,resolvido,enfileirar() em Ocorrencias.tsx:354-460 e conferenciaDeColeta.ts:81; DrenarFilaOffline reenvia
+H2-176,resolvido,"OfflineBanner.tsx diz o que funciona, quantas operações estão na fila e leva a /pendencias"
+H2-177,resolvido,ResponsiveTable usado em 71 arquivos de src
+H2-180,resolvido,health-probe grava status medido (job 107) e a auto-cura não escreve mais em system_heartbeat
+H2-182,resolvido,"health-check/index.ts mede banco, storage, auth e IA separados; SystemPulse.tsx:53-72 usa cada um"
+H2-185,resolvido,db-regression-monitor/index.ts:115-140 deduplica 24 h por admin e consulta; log grava nas colunas reais
+H2-187,resolvido,"compute-db-slo-daily succeeded em 14, 15 e 16/12 (docs/contexto/supabase/cron-runs.md:117-123)"
+H2-191,resolvido,"usePerformanceMonitor.ts:98 mede INP; FID removido (fd915dac, adc4baa8); painel WebVitalsPorRota"
+H2-192,resolvido,AdminTelemetria.tsx:96-103 pede confirmação antes de limpar
+H2-193,resolvido,DORAMetrics.tsx:193-197 rotulado 'Resolução de Entregas'
+H2-195,resolvido,rodonaves-api/index.ts:1161 tirou o gateway DNE (NXDOMAIN) da sonda; era o 1 de 8 sempre offline
+REG-01,resolvido,carrierStatusCanonico.ts NEGACAO_DE_FASE_FINAL; produção já responde código posterior (#1135)
+REG-03,resolvido,ls supabase/migrations sem versão repetida; a outra virou 20261207023200 (a89f83e6)
+REG-06,resolvido,enfileirar() em Ocorrencias.tsx:354-460 e conferenciaDeColeta.ts:81; DrenarFilaOffline reenvia
+#23,resolvido,"20261214123000_dashboard_metrics_otif_real.sql:75-79 divide pelas concluídas, ELSE 0; aplicada em produção"
+#30,resolvido,"src/hooks/logistics/useTrackingAnalytics.tsx:62-68 filtra lat/lng 0,0 antes de somar distância"
+#47,obsoleto,"Camadas e botão de trânsito removidos (#1086, 59e3a79b); grep ""traffic"" em src/ só acha um comentário"
+#57,resolvido,src/components/common/NavigationProgressBar.tsx:40-56 usa useIsFetching/useIsMutating; GlobalLoadingBar não existe mais
+#60,resolvido,src/hooks/common/useKeyboardShortcuts.ts:160-167 ignora tecla quando isTypingTarget
+#73,resolvido,"VirtualizedList/useVirtualTable em Envios, Clientes, Fornecedores, Ocorrencias, Coletas e AuditTrailViewer (#1275)"
+O-03,resolvido,src/pages/PainelSLA.tsx:252-262 avisa no onSuccess; src/hooks/sla/useSLAMetas.ts:91-104 confere count
+O-04,resolvido,src/pages/Profile.tsx:90-95 grava phone em user_metadata via auth.updateUser
+O-09,resolvido,20261214025000_produtor_sla_alerts.sql (rebuild_sla_alerts) e cron 122 sla-alerts-30m ativo; 0 linhas porque há 0 entregas
+O-13,resolvido,src/pages/Lixeira.tsx:36-55 restaura 6 tabelas; rota /lixeira em src/lib/routes.ts:111 e no menu admin
+M-13,resolvido,useBulkActions foi apagado; LixeiraEnvios.tsx e src/pages/Lixeira.tsx (useSoftDelete) fazem a restauração
+A-05,resolvido,supabase/functions/db-regression-monitor/index.ts:94-96 grava em nexus_tactical_logs com as colunas reais (#1142)
+A-16,resolvido,src/pages/PainelSLA.tsx:252-262 avisa no onSuccess; src/hooks/sla/useSLAMetas.ts:91-104 confere count
+A-17,resolvido,src/pages/Profile.tsx:90-95 grava phone em user_metadata via auth.updateUser
+A-18,resolvido,src/pages/Lixeira.tsx:36-55 restaura 6 tabelas; rota /lixeira em src/lib/routes.ts:111 e no menu admin
+09-03,resolvido,20261214025000_produtor_sla_alerts.sql (rebuild_sla_alerts) e cron 122 sla-alerts-30m ativo; 0 linhas porque há 0 entregas
+UI-Rotas-10,resolvido,src/lib/routes.ts:142 e src/lib/rotasComElemento.ts:234 registram /rastrear/:trackingCode (#1064)
+UI-Index-01,resolvido,src/hooks/analytics/useDashboardMetrics.tsx:78-88 conta coletas vencidas de verdade; OTIF e taxa vêm da RPC (#1102)
+UI-MapaRotas-01,resolvido,"src/pages/MapaRotas.tsx:320-323 isAnomaly = status ""ocorrencia"" (#1090)"
+UI-MapaRotas-02,resolvido,src/pages/MapaRotas.tsx:84-86 lastSync vem de dataUpdatedAt da consulta (#1110)
+UI-RastreamentoRealTime-01,resolvido,"src/pages/RastreamentoRealTime.tsx:203-246 aplica escapeHtml em destino, status, número e previsão"
+UI-RastreamentoRealTime-02,resolvido,"src/pages/RastreamentoRealTime.tsx:123 gera /rastrear?code=, o parâmetro que a página pública lê (#1087)"
+UI-CotacaoMultiCanal-01,resolvido,src/pages/CotacaoMultiCanal.tsx:1109-1138 cota no provedor real ou registra pendente sem valor (#1115)
+UI-CotacaoMultiCanal-02,resolvido,src/pages/CotacaoMultiCanal.tsx:905-921 envia pela edge send-cotacao-email antes de registrar
+UI-CotacaoMultiCanal-03,resolvido,src/pages/CotacaoMultiCanal.tsx:158-178 conta só quem respondeu com preço e separa falha de pendente
+UI-Configuracoes-01,resolvido,src/pages/Configuracoes.tsx:86-112 savePreferences grava as pendências e só então avisa (#1109)
+UI-Configuracoes-03,resolvido,src/hooks/security/useIntegrationValidation.tsx:23-48 consulta o PostgREST e devolve connected ou error
+UI-ConciliacaoAutomatica-01,resolvido,src/pages/ConciliacaoAutomatica.tsx:53-76 persistirResultado faz upsert em conciliacao_itens_importados (#1105)
+UI-GerenciamentoUsuarios-01,resolvido,src/pages/GerenciamentoUsuarios.tsx:124-141 insere o papel novo e remove os antigos (#1081)
+UI-Seguranca-02,resolvido,supabase/functions/validate-login/index.ts:190-245 lê geo_blocking_settings e geo_blocking_rules (#1059)
+UI-GestaoRodonaves-01,resolvido,src/components/rodonaves/RTEPickupActions.tsx:84-94 pede confirmação antes de cancelPickup
+UI-Transportadoras-01,resolvido,src/lib/webhooksFrete.ts:14-24 chama freight-webhook-dispatch; os 3 eventos da tela têm disparo (#1067)
+UI-Cadastros-01,resolvido,"validateForm com schema em Clientes:336, Fornecedores:272, Transportadoras:278, FretesInternos:241 e Envios:432"
+UI-AuditTrail-02,resolvido,src/pages/Lixeira.tsx:36-55 restaura 6 tabelas; rota /lixeira em src/lib/routes.ts:111 e no menu admin
+UI-AdminTelemetria-01,resolvido,src/pages/AdminTelemetria.tsx:96-104 pede confirmação com botão Limpar (#1088)
+UI-QualityGate-01,resolvido,.github/workflows/quality-report-semanal.yml regera toda segunda; relatório de 2026-12-21
+UI-GestaoBox-01,resolvido,src/lib/boxAlocacao.ts:13-21 exige igualdade do número ou do id (#1118)
+UI-Profile-01,resolvido,src/pages/Profile.tsx:112-130 exige e confere a senha atual antes de trocar (#1120)
+UI-LGPD-01,resolvido,src/pages/GerenciamentoUsuarios.tsx:425-443 botão Apagar dados (LGPD) chama lgpd-erase-user via useLgpdErase
+UI-Morto-01,resolvido,"Hooks citados foram ligados a telas ou apagados; varredura em src/hooks não achou nenhum sem consumidor (#1181, #1311)"
+UI-Morto-03,resolvido,"constants, lib/schemas, features/analytics, utils/index e lib/index apagados; BaseService e CircuitBreaker têm consumidor"
+UI-Morto-06,resolvido,"Restam 13 index.ts em src/; barris têm importador ou são tipos usados por caminho relativo (#1299, #1311)"
+UI-Morto-07,resolvido,"AvisarClienteWhatsApp.tsx, CotacaoMultiCanal.tsx e admin/BancoExterno.tsx usam os 3 hooks (#1183)"
+UI-Morto-08,resolvido,"src/pages/Seguranca.tsx:13 monta SecureStorePanel, que chama a edge secure-store"
+D05,obsoleto,"Ficha 03-19 cita só ""possível edge nexus-api inexistente""; cotação real já usa os provedores (src/pages/CotacaoMultiCanal.tsx:1121-1124)"
+4.1,resolvido,"VirtualizedList em Envios, Clientes, Fornecedores, Ocorrencias e Coletas (#1275)"
+5.2,resolvido,"src/hooks/common/useKeyboardShortcuts.ts:274-288 executa os globais; src/hooks/ui/useAcoesDeListagem.ts:42-44, N/E/F"
+OLD-1128-07,resolvido,"src/hooks/analytics/usePerformanceMonitor.ts:93-128 mede INP, sem FID; chamado só em MainLayout.tsx:74"
+H1-096,resolvido,src/pages/CotacaoMultiCanal.tsx:1790-1808 passa onNegotiate (abre o Zapp) e onAccept (grava a escolha)
+H1-232,resolvido,src/pages/PainelSLA.tsx:252-262 avisa no onSuccess; src/hooks/sla/useSLAMetas.ts:91-104 confere count
+H2-059,resolvido,src/pages/PainelSLA.tsx:252-262 avisa no onSuccess; src/hooks/sla/useSLAMetas.ts:91-104 confere count
+H2-094,obsoleto,BiometricConsentModal removido; IntelligentLogisticsWidget.tsx não cita biometria; motivo em useWebAuthn.tsx:238
+H2-137,resolvido,src/hooks/logistics/useBusinessRules.tsx:106-130 oferece on_create e on_update para coleta e entrega
+H2-145,resolvido,src/pages/Lixeira.tsx:36-55 restaura 6 tabelas; rota /lixeira em src/lib/routes.ts:111 e no menu admin
+H2-156,resolvido,src/components/accessibility/MotionSeguro.tsx:38 MotionConfig; ReducedMotion.tsx:24-28 lê o sistema; index.css:422
+H2-160,resolvido,src/pages/Configuracoes.tsx:78-112 alterações ficam pendentes e só gravam no Salvar (#1109)
+H2-164,resolvido,src/pages/Profile.tsx:90-95 grava phone em user_metadata via auth.updateUser
+H2-166,resolvido,src/hooks/common/useKeyboardShortcuts.ts:160-167 protege a digitação; Alt+← só na :274 (Header.tsx:44-46)
+#9,resolvido,rodonaves-events.ts:137 código 3=recusa; rodonaves-tracking.ts:175 exceção=ocorrencia; rodonaves-api/index.ts:4193-4216 insere
+#17,resolvido,CotacaoFrete.tsx:148-157 renderiza DespacharCotacao no passo despachar; logisticsService.ts createCotacao grava
+#37,resolvido,"useSLANotifications.tsx:138-143 exclui entregue, finalizado e cancelada"
+#55,resolvido,"ErrorBoundary.tsx:38 gera código uma vez, grava em p_message/contexto :62-66 e mostra :175"
+O-02,resolvido,NegotiationAssistant.tsx:52-79 (2 botões); ExpeditionDetailsDialog.tsx:483 Log Detalhado; item não lista os 4
+M-07,resolvido,RTEAdvancedPickup.tsx:217 e RTECustomerManager.tsx:138 usam RTECepAutoFill
+A-01,resolvido,CotacaoMultiCanal.tsx:156-176 separa responderam/falharam; registrarCotacaoPendente com await mutateAsync :841-847
+A-02,resolvido,useDashboardMetrics.tsx:85-93 conta pendentes com data_prevista_coleta vencida
+A-03,resolvido,"useConciliacao.tsx:349-353 upsertError é lançado; totais com assertGravou (o upsert em si falha, ver #35)"
+03-29,resolvido,quality-report-semanal.yml:14-15 refaz por PR semanal; retrato de 2026-12-21; QualityGate.tsx:95 avisa retrato velho
+04-SECAO4-geral,resolvido,Profile.tsx grava telefone via auth.updateUser; ExpeditionDetailsDialog.tsx:483 com handler (fichas 04-03/04-05)
+D04,obsoleto,ficha 01-06 ENCERRADA; grep n8n em src só acha o teste useIntegrationValidation.test.tsx:52
+3.7,resolvido,"validations.ts:51-59,159; Transportadoras.tsx:278 validateForm; Clientes.tsx:347 e Fornecedores.tsx:286"
+INV-8,resolvido,densityTokens.ts:18-62 aplicado por useUserPreferences.ts:9; table.tsx:40 e AppSidebar.tsx leem --density-*
+PRD-6,resolvido,grep TODO/FIXME em src e supabase/functions: só 'TODO mundo' em comentários (2)
+OLD-1128-01,resolvido,"_shared/number.ts:9,27 AGRUPAMENTO_MILHAR_BR trata 1.500 como milhar"
+OLD-1128-18,resolvido,ci-nexus.yml:132-133 'deno check supabase/functions/' em push e pull_request
+OLD-1128-19,resolvido,nexus-auto-healing/index.ts:34-37 não grava mais status fixo; quem mede é health-probe/probe.ts
+H1-012,resolvido,"Envios.tsx:834-848 lê o código e navega para /envios/:id, com erro se não achar"
+H1-020,resolvido,Lixeira.tsx:38-39; useDeletedRecords.ts:14-21 inclui coletas; rota /lixeira em rotasComElemento.ts:196
+H1-028,resolvido,"FretesInternos.tsx:330 assertGravou(count, 'Excluir o frete')"
+H1-035,resolvido,rodonaves-events.ts:137; rodonaves-tracking.ts:175 (exceção) e :186-187 (desconhecido=null)
+H1-043,resolvido,src/lib/boxAlocacao.ts:13-22 compara número ou id por igualdade; GestaoBox.tsx:184
+H1-051,resolvido,"Clientes.tsx:328-353 validateForm com clienteSchema (CNPJ com dígito, e-mail, CEP)"
+H1-053,resolvido,useDeletedRecords.ts:15 inclui clientes; Lixeira.tsx:38 restaura; /lixeira no menu admin
+H1-057,resolvido,Fornecedores.tsx:259-286 valida com fornecedorSchema
+H1-058,resolvido,useDeletedRecords.ts:18 inclui fornecedores; rota /lixeira em rotasComElemento.ts:196
+H1-088,resolvido,CotacaoMultiCanal.tsx:156-176 conta só quem mandou preço e mostra falhas
+H1-098,resolvido,smart-carrier-selection/index.ts:294-313 cotarEmParalelo chama carrier-gateway operation quote
+H1-200,resolvido,FaturasTransportadora.tsx:205-262 casa CT-e/NF-e com entrega e compara cotado x cobrado; importa planilha :561
+H1-204,resolvido,FreteSobreNfPanel.tsx:24-130 em AlertasCusto; useFreteSobreNf.ts:48-119 (limite guardado só no navegador)
+H1-210,resolvido,useCostAlerts.tsx:271-277 count exact e assertGravou; tela restrita a admin
+H1-211,resolvido,"AlertasCusto.tsx:102,583 confirmDelete; ConfirmProvider no App.tsx; exclusão segue física por opção"
+H1-216,resolvido,"rotasComElemento.ts:229 /exportacao privada, no menu (menuSections.ts:91), layout persistente 70a25b0a"
+H1-231,resolvido,useSLANotifications.tsx:138-143 inclui finalizado
+H2-087,resolvido,NegotiationAssistant.tsx:52-79; CotacaoMultiCanal.tsx:1790-1812 abre o Zapp e handleEscolherCotacao
+H2-149,resolvido,"_shared/number.ts:9,27"
+H2-155,resolvido,src/index.css:240-242 html font-size usa --font-scale
+H2-161,obsoleto,Cartão n8n removido de Configuracoes; ficha 01-06 ENCERRADA em 2026-12-05
+H2-162,obsoleto,Dependências i18n removidas do package.json; ficha 01-08: app só em pt-BR
+H2-168,resolvido,useOnboarding.tsx:290 isCompleted só com completed_at; dispensa guardada :116; MainLayout.tsx:141-145
+#75,obsoleto,7 BRIN removidos de propósito em 20260831130000:3-46; restam 3; doc arquivado com aviso (historico/PERFEICAO_10_10.md:3)
+O-15,resolvido,docs/ARCHITECTURE.md:159 agora cita audit_logs e diz que activity_logs nunca existiu
+O-28,resolvido,Alerta crítico sai pelo WhatsApp interno: ingest-biosync/index.ts:143; trigger Bitrix dropado em 20261215200000:21
+M-10,obsoleto,"Pasta src/lib/schemas apagada (ea2906bd); validação vive em src/lib/validations.ts, usada em Envios.tsx:432"
+A-12,obsoleto,common.ts corrigido em c9986662 e depois apagado em ea2906bd; entregaSchema (validations.ts:191) não tem status
+A-28,resolvido,src/pages/CotacaoFrete.tsx sem nenhuma menção a Bitrix; texto novo em :353-356
+02-12,obsoleto,edge/tela removidas em c252a24f; nenhum arquivo bitrix em src/ nem supabase/functions/
+05-01,obsoleto,Ficha 05-01 ENCERRADA; tabelas dropadas em 20261215200000:26-27
+09-02,resolvido,"carrier_rankings lida em useCarrierRankings.ts:32; freight_webhooks despachado por freight-webhook-dispatch, chamado em Envios.tsx:597"
+UI-Index-07,resolvido,"Botão removido de LogisticsMapWidget e MissionDetail em c252a24f; 0 ""bitrix"" em src/components"
+UI-Configuracoes-02,resolvido,"0 ""bitrix"" em Configuracoes.tsx e useIntegrationValidation.tsx (c252a24f)"
+UI-IntegracaoBitrix-01,resolvido,"IntegracaoBitrix.tsx, useBitrixEntregaSync.tsx, rota e menu apagados em c252a24f"
+F04,resolvido,supabase/functions/bitrix24-integration apagada em c252a24f; biosync usa whatsapp-notification
+F13,resolvido,Tela /admin/banco-externo usa o hook: src/pages/admin/BancoExterno.tsx:78; rota admin em src/lib/routes.ts:115
+RTE-169–171,obsoleto,docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md:2897-2919 ainda com [ ]; Bitrix descomissionado (20261215200000)
+BRP-056,obsoleto,PLANO_BRASPRESS…:276 sem marca de cancelada; Bitrix descomissionado
+BRP-182,obsoleto,PLANO_BRASPRESS…:576 sem marca de cancelada; Bitrix descomissionado
+FRONT-045,obsoleto,PLANO_FRONTEND_CONTRATOS…:274; edge apagada em c252a24f
+2.5,obsoleto,"docs/PLANO_MELHORIAS_2026.md:31,140; edge apagada em c252a24f"
+MEL-2,resolvido,"useDashboardMetrics.tsx usa data.otifRate || 0, sem 92% fixo; RPC refeita em 20261214123000 (aplicada)"
+INV-6,obsoleto,docs/INVENTARIO_FUNCIONALIDADES.md:74; integração removida em c252a24f
+OLD-1128-24,obsoleto,edge/tela removidas em c252a24f; nenhum arquivo bitrix em src/ nem supabase/functions/
+H1-004,resolvido,src/components/entregas/LixeiraEnvios.tsx ligada em Envios.tsx (f08905da) e tela src/pages/Lixeira.tsx
+H1-056,resolvido,"0 ""bitrix"" em src/pages/Clientes.tsx (c252a24f)"
+H1-085,resolvido,"src/components/freight/QuotationForm.tsx:87 (useRascunhoFluxo, localStorage por usuário) com aviso de retomada"
+H1-097,resolvido,"smart-carrier-selection/index.ts:167,203 usa valor_frete e o motor pontua custo, prazo e desempenho; valor_total saiu"
+H1-237,resolvido,20261210020000_get_leaderboard_periodo.sql soma XP da janela; Ranking.tsx passa period_filter
+H1-240,obsoleto,Bitrix removido (c252a24f); entrada nova pelo barramento em 20261218130000
+H1-241,obsoleto,"Bitrix descomissionado (c252a24f, 20261215200000); planos ainda listam as etapas"
+H1-242,obsoleto,"Bitrix descomissionado (c252a24f, 20261215200000); planos ainda listam as etapas"
+H2-019,resolvido,"Nenhuma rota requiresAdmin sem adminOnly em menuSections.ts; MobileBottomNav.tsx:78,116 e busca (telasVisiveis) filtram"
+H2-056,resolvido,20261214123000_dashboard_metrics_otif_real.sql filtra deleted_at e tirou o 100% sem base; aplicada
+H2-121,resolvido,20261210020000 soma o ganho no período via audit_logs; Ranking.tsx usa o XP da janela na ordenação
+H2-154,resolvido,AppSidebar.tsx:251 e MobileBottomNav.tsx:154 usam --density-nav-item-padding
+H2-157,resolvido,"useUserPreferences.ts:122,134 lê e grava em user_panel_preferences.ui_preferences"
+H2-201,resolvido,"Edge, rota e menu fora (c252a24f); tabelas bitrix_sync_* ausentes do retrato do banco de 16/12 (20261215200000)"
+H2-202,obsoleto,Cartão e chamada removidos de Configuracoes.tsx e useIntegrationValidation.tsx (c252a24f)
+H2-203,resolvido,webhookSeguranca.ts e a edge bitrix24-integration apagados em c252a24f
+H2-204,obsoleto,Importação do Bitrix removida; porta nova por eventos em 20261218130000 (decisão da fonte: H1-009)
+H2-205,resolvido,useBitrixEntregaSync.tsx apagado em c252a24f
+H2-206,resolvido,ingest-biosync/index.ts:143 usa send_internal_alert (WhatsApp interno)
+H2-207,resolvido,Botão removido de LogisticsMapWidget.tsx e MissionDetail.tsx (c252a24f)
+H2-208,resolvido,"0 ""bitrix"" em CotacaoFrete, AuthHeroSection, Clientes e BioSyncConfig (sobra da IA: ver O-06)"
+H2-212,resolvido,docs/agentes/regras-dominio.md:48 diz que as flags VITE_ENABLE_* não existem mais (9c0bf0d1)
+REG-04,resolvido,Tudo removido em c252a24f e 408ef4a3; decisão registrada em scripts/auditoria/consolidar-itens.mjs:118
