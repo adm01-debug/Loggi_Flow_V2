@@ -202,6 +202,23 @@
     --sidebar-border: 214.3 31.8% 91.4%;
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222 47% 11.2%;
+
+    /* ETAPA 160 — contraste no tema claro. Os acentos de gamificacao nasceram
+       para fundo escuro e reprovavam sobre branco: `--xp` a 2,78:1 e os
+       `text-white` de titulo de pagina a 1,04:1 (branco sobre #f8fafc). O
+       `--rank-*` fica: so pinta icone (nao texto), com 3:1 exigido e 1.9:1
+       medido — aceito como debito visual, nao como falha de leitura. */
+    --xp: 199 89% 33%;
+    --coins: 38 92% 32%;
+    --streak: 12 88% 42%;
+  }
+
+  /* Titulo de pagina escrito em `text-white` (padrao das 10 telas): no tema
+     escuro o branco e o proprio `--foreground`, no claro ele some no fundo.
+     Fora de layer: e um remendo de tema, nao utilitario — dentro de
+     `@layer base` perderia para qualquer classe utilitaria. */
+  :root.light .text-white {
+    color: hsl(var(--foreground));
   }
 }
 
