@@ -160,17 +160,31 @@ async function esperarRenderEstabilizar(
  */
 async function usarTemaClaro(page: Page): Promise<void> {
   // A preferencia de tema vive em `user_panel_preferences.ui_preferences` no
-  // banco e e aplicada por `useUserPreferences` quando a query responde. So
-  // trocar `localStorage`/`classList` antes da navegacao valia ate a resposta
-  // chegar: depois dela o app reaplicava o tema salvo (escuro) e o audit
-  // media um estado diferente do de metade das execucoes (flaky em `/`,
-  // `/coletas` e `/transportadoras`). Este cache local sobrevive a navegacao
-  // e e o valor de partida ate o banco responder.
+  // banco e e aplicada por `useUserPreferences` quando a query responde, entao
+  // precisa tambem estar no cache local que sobrevive a navegacao.
   await page.addInitScript(() => {
     window.localStorage.setItem(
       "logiflow-user-prefs",
       JSON.stringify({ theme: "light" }),
     );
+
+    // O nprogress escreve `document.documentElement.className` (barra de
+    // progresso da troca de rota) e, ao terminar, reescreve a partir do valor
+    // que leu ao iniciar: com isso apagava a classe `dark`/`high-contrast`
+    // aplicada pelo `useUserPreferences` e a tela ficava com o fundo escuro do
+    // CSS base sem nenhuma classe de tema. Era a origem da instabilidade do
+    // audit em `/`, `/coletas` e `/transportadoras` — metade das execucoes
+    // media o tema quebrado no meio da navegacao. Aqui o atributo e travado no
+    // tema claro fixado pelo teste.
+    const definir = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      "className",
+    )!;
+    Object.defineProperty(document.documentElement, "className", {
+      configurable: true,
+      get: () => definir.get!.call(document.documentElement),
+      set: () => definir.set!.call(document.documentElement, "light"),
+    });
   });
 }
 
