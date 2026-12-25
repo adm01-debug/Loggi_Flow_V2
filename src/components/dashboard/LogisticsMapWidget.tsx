@@ -197,7 +197,7 @@ export function LogisticsMapWidget() {
   return (
     <Card className="relative overflow-hidden group border-none bg-transparent p-[2px] rounded-[2rem] shadow-2xl h-[700px] animate-in fade-in duration-700">
       <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-white/5 to-primary/10 rounded-[2rem]" />
-      <div className="relative h-full bg-black/90 backdrop-blur-3xl rounded-[1.9rem] flex flex-col">
+      <div className="relative h-full bg-card/95 backdrop-blur-3xl rounded-[1.9rem] flex flex-col">
         <CardHeader className="p-6 pb-2">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -227,6 +227,11 @@ export function LogisticsMapWidget() {
                   <button
                     key={f.id}
                     onClick={() => setStatusFilter(f.id)}
+                    // O rotulo some no celular (`hidden sm:inline`): sem
+                    // `aria-label` o botao ficava so com o icone e o axe
+                    // reprovava `button-name` na varredura mobile.
+                    aria-label={`Filtrar: ${f.label}`}
+                    aria-pressed={statusFilter === f.id}
                     className={cn(
                       "flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest transition-all",
                       statusFilter === f.id
@@ -397,6 +402,10 @@ export function LogisticsMapWidget() {
                   max={24}
                   step={1}
                   minStepsBetweenThumbs={1}
+                  // `aria-input-field-name`: o `Slider` do Radix expoe cada
+                  // thumb como `role=slider` e, sem rotulo, o axe nao tem o que
+                  // anunciar para quem usa leitor de tela.
+                  aria-label="Faixa de viagem no tempo (horas)"
                 />
               </div>
             </div>
@@ -519,7 +528,7 @@ export function LogisticsMapWidget() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="absolute top-20 right-6 z-50 w-64 bg-black/90 backdrop-blur-3xl border border-white/10 rounded-3xl p-6 shadow-2xl space-y-6"
+                className="absolute top-20 right-6 z-50 w-64 bg-popover backdrop-blur-3xl border border-border/50 rounded-3xl p-6 shadow-2xl space-y-6"
               >
                 <div className="flex justify-between items-center">
                   <h4 className="text-xs font-black text-primary uppercase tracking-[0.3em]">
@@ -622,12 +631,12 @@ export function LogisticsMapWidget() {
 
           {/* Sidebar Info */}
           <div className="w-full md:w-72 flex flex-col gap-3 z-10">
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
+            <div className="bg-muted/50 border border-border/50 rounded-2xl p-4 backdrop-blur-md">
               <p className="text-xs font-black uppercase text-primary tracking-widest mb-3 flex items-center gap-2">
                 <Truck className="w-3 h-3" /> Status da Frota
               </p>
               <div className="grid grid-cols-2 gap-2">
-                <div className="bg-black/40 p-2.5 rounded-xl border border-white/5">
+                <div className="bg-card p-2.5 rounded-xl border border-border/50">
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">
                     Ativos
                   </p>
@@ -635,7 +644,7 @@ export function LogisticsMapWidget() {
                     {activeShipments.length}
                   </p>
                 </div>
-                <div className="bg-black/40 p-2.5 rounded-xl border border-white/5">
+                <div className="bg-card p-2.5 rounded-xl border border-border/50">
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">
                     Filtrados
                   </p>
@@ -703,7 +712,7 @@ export function LogisticsMapWidget() {
                 </button>
               ))}
               {filteredShipments.length === 0 && (
-                <div className="text-center py-8 opacity-40">
+                <div className="text-center py-8">
                   <Package className="w-8 h-8 mx-auto mb-2 text-white" />
                   <p className="text-xs font-black uppercase tracking-widest text-white">
                     Nenhuma remessa encontrada
@@ -733,7 +742,14 @@ export function LogisticsMapWidget() {
                 maxzoom={15}
               />
 
-              <GeolocateControl position="top-right" />
+              <GeolocateControl
+                position="top-right"
+                // O botao nativo do MapLibre so traz um icone: sem rotulo ele
+                // reprova no axe como botao sem nome acessivel (etapa 160).
+                // O `aria-label` nao vale aqui: o controle do MapLibre cria o
+                // proprio <button> e descarta props que nao esteja no construtor.
+                // O rotulo entra por regra de CSS, no `src/index.css`.
+              />
               <NavigationControl position="top-right" />
               <FullscreenControl position="top-right" />
               <ScaleControl position="bottom-right" />

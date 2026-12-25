@@ -79,7 +79,7 @@ export default function LogisticaReversa() {
       },
       aprovado: {
         label: "Aprovado",
-        color: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+        color: "bg-blue-500/10 text-blue-600 border-blue-500/20",
         icon: CheckCircle2,
       },
       em_transito: {
@@ -449,7 +449,7 @@ export default function LogisticaReversa() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        className="gap-2 text-blue-500"
+                        className="gap-2 text-blue-600"
                         onClick={() =>
                           updateStatus.mutate({
                             id: item.id,

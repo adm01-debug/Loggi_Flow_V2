@@ -284,6 +284,7 @@ export default function GestaoBox() {
             variant="outline"
             className="gap-2 border-primary/20 hover:bg-primary/5"
             onClick={smartAllocate}
+            aria-label="Alocar entregas automaticamente"
           >
             <Zap className="w-4 h-4 text-primary" />
             <span className="hidden sm:inline">Smart Allocate</span>
@@ -356,9 +357,7 @@ export default function GestaoBox() {
                 {pendingDeliveries.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-10 opacity-30 text-center">
                     <CheckCircle2 className="w-8 h-8 mb-2" />
-                    <p className="text-xs uppercase font-bold">
-                      Tudo alocado
-                    </p>
+                    <p className="text-xs uppercase font-bold">Tudo alocado</p>
                   </div>
                 ) : (
                   pendingDeliveries.map((d) => (

@@ -373,6 +373,7 @@ export default function RastreamentoRealTime() {
                 variant="outline"
                 size="lg"
                 className="h-12 px-6 rounded-xl border-2 font-black uppercase tracking-widest text-xs gap-2 hover:bg-primary/5 transition-all"
+                aria-label="Compartilhar rastreio"
               >
                 <Share2 className="w-4 h-4" />{" "}
                 <span className="hidden sm:inline">Partilha Segura</span>

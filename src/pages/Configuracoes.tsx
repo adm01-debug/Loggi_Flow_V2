@@ -180,7 +180,7 @@ export default function Configuracoes() {
     <div className="space-y-6">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
         <div className="space-y-2">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-foreground flex items-center gap-4 tracking-tighter uppercase italic">
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
               <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
@@ -237,38 +237,38 @@ export default function Configuracoes() {
           const validTab: string = abaInicial;
           return (
             <Tabs key={validTab} defaultValue={validTab}>
-              <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+              <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-border mb-8">
                 <TabsTrigger
                   value="integrations"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Link className="w-4 h-4" />
                   Integrações
                 </TabsTrigger>
                 <TabsTrigger
                   value="preferences"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Palette className="w-4 h-4" />
                   Personalização
                 </TabsTrigger>
                 <TabsTrigger
                   value="automation"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Zap className="w-4 h-4" />
                   Automações
                 </TabsTrigger>
                 <TabsTrigger
                   value="notifications"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Bell className="w-4 h-4" />
                   Notificações
                 </TabsTrigger>
                 <TabsTrigger
                   value="security"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
+                  className="rounded-xl py-3 data-[state=active]:bg-muted data-[state=active]:text-foreground font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   <Shield className="w-4 h-4" />
                   Segurança

@@ -934,7 +934,7 @@ export default function DashboardExecutivo() {
               {carrierData.slice(0, 10).map((c, i) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/20 transition-all group"
+                  className="flex items-center justify-between p-4 rounded-2xl bg-muted/50 border border-border/50 hover:border-primary/20 transition-all group"
                 >
                   <div className="flex items-center gap-4">
                     <span className="text-xs font-black text-muted-foreground w-4">

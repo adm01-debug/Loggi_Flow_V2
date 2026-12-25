@@ -47,7 +47,6 @@ import { useDrillDown } from "@/hooks/analytics/useDrillDown";
 import { ScheduledReportsManager } from "@/components/reports/ScheduledReportsManager";
 import { toast } from "sonner";
 import { useExport } from "@/hooks/common/useExport";
-import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 type Period = "7d" | "30d" | "90d" | "12m";
 
@@ -420,7 +419,10 @@ export default function Relatorios() {
               value={period}
               onValueChange={(v) => setPeriod(v as Period)}
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger
+                className="w-[180px]"
+                aria-label="Período do relatório"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -432,15 +434,14 @@ export default function Relatorios() {
             </Select>
           </div>
 
-          {/* KPI Cards - Now clickable */}
+          {/* KPI Cards - Now clickable. O cartao e `<Card>` e nao
+              `role="button"`: dentro de um botao o conteudo vira presentational
+              e o axe so aceita `aria-label` que reproduza o texto visivel
+              caractere por caractere (`label-content-name-mismatch`). Quem
+              aciona os detalhes e o `<Button>` de cada cartao — alvo real,
+              focavel e com nome proprio (etapa 160). */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card
-              className="cursor-pointer transition-all hover:shadow-md hover:border-info/50"
-              onClick={() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas)}
-              {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.totalColetas} coletas`}
-              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas))}
-            >
+            <Card className="transition-all hover:shadow-md hover:border-info/50">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
                   <div className="p-3 rounded-xl bg-info/10">
@@ -451,15 +452,23 @@ export default function Relatorios() {
                     <p className="text-sm text-muted-foreground">Coletas</p>
                   </div>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-3 -ml-2 h-8 px-2 text-xs"
+                  onClick={() => {
+                    handleKPIClick(
+                      "coletas",
+                      "Todas as Coletas",
+                      stats.totalColetas,
+                    );
+                  }}
+                >
+                  Ver detalhes de Coletas
+                </Button>
               </CardContent>
             </Card>
-            <Card
-              className="cursor-pointer transition-all hover:shadow-md hover:border-success/50"
-              onClick={() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas)}
-              {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.totalEntregas} entregas`}
-              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas))}
-            >
+            <Card className="transition-all hover:shadow-md hover:border-success/50">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
                   <div className="p-3 rounded-xl bg-success/10">
@@ -470,15 +479,23 @@ export default function Relatorios() {
                     <p className="text-sm text-muted-foreground">Entregas</p>
                   </div>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-3 -ml-2 h-8 px-2 text-xs"
+                  onClick={() => {
+                    handleKPIClick(
+                      "entregas",
+                      "Todas as Entregas",
+                      stats.totalEntregas,
+                    );
+                  }}
+                >
+                  Ver detalhes de Entregas
+                </Button>
               </CardContent>
             </Card>
-            <Card
-              className="cursor-pointer transition-all hover:shadow-md hover:border-primary/50"
-              onClick={() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes)}
-              {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.totalFretes} fretes internos`}
-              onKeyDown={onKeyDownAcionavel(() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes))}
-            >
+            <Card className="transition-all hover:shadow-md hover:border-primary/50">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
                   <div className="p-3 rounded-xl bg-primary/10">
@@ -489,6 +506,20 @@ export default function Relatorios() {
                     <p className="text-sm text-muted-foreground">Fretes Int.</p>
                   </div>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-3 -ml-2 h-8 px-2 text-xs"
+                  onClick={() => {
+                    handleKPIClick(
+                      "fretes_internos",
+                      "Fretes Internos",
+                      stats.totalFretes,
+                    );
+                  }}
+                >
+                  Ver detalhes de Fretes Internos
+                </Button>
               </CardContent>
             </Card>
             <Card>
@@ -731,13 +762,7 @@ export default function Relatorios() {
 
           {/* Summary Cards - Clickable */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card
-              className="border-info/20 bg-info/5 cursor-pointer transition-all hover:shadow-md"
-              onClick={() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas })}
-              {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.coletasConcluidas} coletas finalizadas`}
-              onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas, }))}
-            >
+            <Card className="border-info/20 bg-info/5 transition-all hover:shadow-md">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -767,15 +792,24 @@ export default function Relatorios() {
                     %
                   </div>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-3 -ml-2 h-8 px-2 text-xs"
+                  onClick={() => {
+                    drillDown.openDrillDown({
+                      category: "coletas",
+                      filter: { status: "finalizada" },
+                      title: "Coletas Finalizadas",
+                      value: stats.coletasConcluidas,
+                    });
+                  }}
+                >
+                  Ver detalhes de Coletas Finalizadas
+                </Button>
               </CardContent>
             </Card>
-            <Card
-              className="border-success/20 bg-success/5 cursor-pointer transition-all hover:shadow-md"
-              onClick={() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas })}
-              {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.entregasConcluidas} entregas concluídas`}
-              onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas, }))}
-            >
+            <Card className="border-success/20 bg-success/5 transition-all hover:shadow-md">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -806,6 +840,21 @@ export default function Relatorios() {
                     %
                   </div>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-3 -ml-2 h-8 px-2 text-xs"
+                  onClick={() => {
+                    drillDown.openDrillDown({
+                      category: "entregas",
+                      filter: { status: "entregue" },
+                      title: "Entregas Concluídas",
+                      value: stats.entregasConcluidas,
+                    });
+                  }}
+                >
+                  Ver detalhes de Entregas Concluídas
+                </Button>
               </CardContent>
             </Card>
             <Card className="border-primary/20 bg-primary/5">

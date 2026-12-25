@@ -114,6 +114,19 @@ export default tseslint.config(
         ),
       ),
 
+      // Etapa 160: area com rolagem precisa de `tabIndex=0` para o teclado
+      // alcancar o conteudo escondido (o axe reprova
+      // `scrollable-region-focusable` sem isso). O `region` e o papel padrao
+      // para isso — o preset so libera `tabpanel`.
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        {
+          tags: [],
+          roles: ["tabpanel", "region"],
+          allowExpressionValues: true,
+        },
+      ],
+
       // Kept as errors: these flag genuine correctness / security problems.
       // sonarjs/no-unenclosed-multiline-block, sonarjs/no-hardcoded-secrets and
       // sonarjs/link-with-target-blank remain at their recommended "error" severity.

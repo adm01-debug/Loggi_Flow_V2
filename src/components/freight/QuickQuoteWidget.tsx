@@ -61,7 +61,10 @@ export function QuickQuoteWidget() {
       </div>
       <div className="flex gap-2">
         <Select value={uf} onValueChange={setUf}>
-          <SelectTrigger className="w-20 h-9">
+          {/* `button-name`: o `aria-label` e obrigatorio aqui. O Radix poe o
+              placeholder num `<span style="pointer-events:none">`, que o axe
+              nao aceita como texto visivel, e o gatilho ficava sem nome. */}
+          <SelectTrigger className="w-20 h-9" aria-label="UF de destino">
             <SelectValue placeholder="UF" />
           </SelectTrigger>
           <SelectContent>

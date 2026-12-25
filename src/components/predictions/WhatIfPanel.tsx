@@ -206,7 +206,9 @@ export function WhatIfPanel({ ranked, baselineOtif }: WhatIfPanelProps) {
                           <p className="text-xs uppercase tracking-wide text-muted-foreground">
                             {ROOT_CAUSE_LABELS[m.category]}
                           </p>
-                          <p className="truncate font-medium">{m.headline}</p>
+                          <p className="truncate font-medium text-foreground">
+                            {m.headline}
+                          </p>
                         </div>
                         {contribution ? (
                           <Badge
