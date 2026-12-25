@@ -229,8 +229,16 @@ async function medirAxe(
       return violations;
     } catch (erro) {
       if (tentativa === 2) throw erro;
+      // O retry existe para o caso de o `include()` nao achar o container no
+      // instante da chamada. Esperar o estado de carga do documento e o proximo
+      // quadro de animacao da ao commit do React a chance de pintar o `<main>`
+      // sem dormir um tempo fixo.
       await page.waitForLoadState("domcontentloaded");
-      await page.waitForTimeout(2_000);
+      await page
+        .waitForFunction(() => !!document.querySelector("main, #main-content"), undefined, {
+          timeout: 5_000,
+        })
+        .catch(() => undefined);
     }
   }
   return [];
