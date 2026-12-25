@@ -352,8 +352,7 @@ export function PreferencePanel() {
               aria-labelledby="preference-panel-cor-destaque"
             >
               {[
-                { name: "Nexus Red", color: "#ea384c" },
-                { name: "Cyber Blue", color: "#0ea5e9" },
+                { name: "Azul do sistema", color: "#0ea5e9" },
                 { name: "Emerald", color: "#10b981" },
                 { name: "Amber", color: "#f59e0b" },
                 { name: "Violet", color: "#8b5cf6" },

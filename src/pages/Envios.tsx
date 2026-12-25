@@ -126,7 +126,7 @@ import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { VirtualizedList } from "@/components/common/VirtualizedList";
-import { SkeletonTable } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { descreverFalha } from "@/lib/mensagensErro";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
@@ -468,6 +468,35 @@ export default function Envios() {
       return data as Entrega[];
     },
   });
+
+  // A ficha le o envio pelo id da URL: `sel` se perdia na troca de rota e o
+  // link direto abria vazio. Fora dos 500 da lista, busca o registro sozinho.
+  const naLista = idSelecionada
+    ? list.find((e) => e.id === idSelecionada)
+    : undefined;
+  const { data: avulso, isLoading: carregandoAvulso } = useQuery({
+    queryKey: ["entregas", "detalhe", idSelecionada],
+    enabled: !!idSelecionada && !isLoading && !naLista,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("entregas")
+        .select(
+          `id, numero_entrega, endereco_entrega, contato_cliente, status,
+           codigo_rastreamento, previsao_entrega, data_entrega_efetiva,
+           tipo_frete, valor_frete, nf_remessa, nf_remessa_url,
+           comprovante_entrega_url, observacoes, created_at,
+           cliente:clientes(id, razao_social, nome_fantasia),
+           transportadora:transportadoras(id, nome_fantasia)`,
+        )
+        .eq("id", idSelecionada!)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (error) throw error;
+      return data as Entrega | null;
+    },
+  });
+  const detalhe = naLista ?? avulso ?? null;
+  const carregandoDetalhe = !detalhe && (isLoading || carregandoAvulso);
 
   const { data: clientes = [] } = useQuery({
     queryKey: ["clientes-select"],
@@ -831,7 +860,6 @@ export default function Envios() {
                     e.numero_entrega === result.text,
                 );
                 if (entrega) {
-                  setSel(entrega);
                   navigate(`/envios/${entrega.id}`);
                 } else {
                   toast.error(`Código não encontrado: ${result.text}`);
@@ -1119,10 +1147,7 @@ export default function Envios() {
                         >
                           <DropdownMenuItem
                             className="rounded-xl h-11 font-bold gap-2"
-                            onClick={() => {
-                              setSel(e);
-                              navigate(`/envios/${e.id}`);
-                            }}
+                            onClick={() => navigate(`/envios/${e.id}`)}
                           >
                             <Eye className="w-4 h-4 text-primary" /> Ver
                             Detalhes
@@ -1371,22 +1396,37 @@ export default function Envios() {
         onOpenChange={(aberto) => {
           if (!aberto) navigate("/envios");
         }}
-        title={sel?.numero_entrega ?? "Entrega"}
+        title={detalhe?.numero_entrega ?? "Envio"}
       >
         <>
-          {sel && (
+          {carregandoDetalhe && (
+            <div className="space-y-4" aria-busy="true">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+            </div>
+          )}
+          {!carregandoDetalhe && !detalhe && (
+            <div className="space-y-4 py-6 text-center">
+              <p className="text-muted-foreground">Envio não encontrado</p>
+              <Button variant="outline" onClick={() => navigate("/envios")}>
+                Voltar para Envios
+              </Button>
+            </div>
+          )}
+          {detalhe && (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Badge className={statusConfig[sel.status].color}>
-                  {statusConfig[sel.status].label}
+                <Badge className={statusConfig[detalhe.status].color}>
+                  {statusConfig[detalhe.status].label}
                 </Badge>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Cliente</p>
                   <p>
-                    {sel.cliente?.nome_fantasia ||
-                      sel.cliente?.razao_social ||
+                    {detalhe.cliente?.nome_fantasia ||
+                      detalhe.cliente?.razao_social ||
                       "-"}
                   </p>
                 </div>
@@ -1394,22 +1434,22 @@ export default function Envios() {
                   <p className="text-sm text-muted-foreground">
                     Transportadora
                   </p>
-                  <p>{sel.transportadora?.nome_fantasia || "-"}</p>
+                  <p>{detalhe.transportadora?.nome_fantasia || "-"}</p>
                 </div>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Endereço</p>
-                <p>{sel.endereco_entrega}</p>
+                <p>{detalhe.endereco_entrega}</p>
               </div>
-              {sel.observacoes && (
+              {detalhe.observacoes && (
                 <div>
                   <p className="text-sm text-muted-foreground">Observações</p>
-                  <p>{sel.observacoes}</p>
+                  <p>{detalhe.observacoes}</p>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-4">
                 <DocumentUploadField
-                  value={sel.comprovante_entrega_url}
+                  value={detalhe.comprovante_entrega_url}
                   onChange={async (url) => {
                     const { error, count } = await supabase
                       .from("entregas")
@@ -1417,30 +1457,30 @@ export default function Envios() {
                         { comprovante_entrega_url: url },
                         { count: "exact" },
                       )
-                      .eq("id", sel.id);
+                      .eq("id", detalhe.id);
                     if (error) throw error;
                     assertGravou(count, "Salvar o comprovante de entrega");
-                    refetch();
+                    qc.invalidateQueries({ queryKey: ["entregas"] });
                   }}
-                  folder={`entregas/${sel.id}/comprovantes`}
+                  folder={`entregas/${detalhe.id}/comprovantes`}
                   label="Comprovante de Entrega"
                 />
                 <DocumentUploadField
-                  value={sel.nf_remessa_url}
+                  value={detalhe.nf_remessa_url}
                   onChange={async (url) => {
                     const { error, count } = await supabase
                       .from("entregas")
                       .update({ nf_remessa_url: url }, { count: "exact" })
-                      .eq("id", sel.id);
+                      .eq("id", detalhe.id);
                     if (error) throw error;
                     assertGravou(count, "Salvar a NF de remessa");
-                    refetch();
+                    qc.invalidateQueries({ queryKey: ["entregas"] });
                   }}
-                  folder={`entregas/${sel.id}/nf`}
+                  folder={`entregas/${detalhe.id}/nf`}
                   label="NF Remessa"
                 />
               </div>
-              <RodonavesActions entrega={sel} />
+              <RodonavesActions entrega={detalhe} />
             </div>
           )}
         </>
