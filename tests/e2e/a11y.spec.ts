@@ -275,23 +275,6 @@ async function auditar(page: Page, tela: TelaAvaliada) {
   // transparente — mas o `computedStyle.color` do filho ainda reporta a cor do
   // tema escuro no log, o que confundiu o diagnostico de 2026-12-24. Medir so
   // depois das animacoes elimina o falso positivo.
-  // Escopo `document.body`, nao so `main`: o botao flutuante "Algo confuso?"
-  // (`CanalConfuso`, montado em `App.tsx` fora do `<main>`) envolve o rotulo em
-  // `animate-fade-in` (0,2 s), e o axe media a cor do `span` com opacidade
-  // parcial nas telas `/` e `/envios` (25-12).
-  await page
-    .waitForFunction(
-      () =>
-        Array.from(
-          document.querySelectorAll<HTMLElement>(
-            "body *:not(script):not(style), [data-radix-popper-content-wrapper] *",
-          ),
-        ).every((el) => Number(getComputedStyle(el).opacity) >= 1),
-      undefined,
-      { timeout: 10_000 },
-    )
-    .catch(() => undefined);
-
   const violations = await medirAxe(page);
 
   // Contraste medido no repouso, nao numa foto do DOM. O axe roda sobre um
