@@ -177,7 +177,7 @@ export function MapIntelligenceOverlay() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-cyan-500">
+            <div className="flex items-center gap-2 text-cyan-700">
               <Zap className="w-3.5 h-3.5" />
               <span className="text-xs font-black uppercase tracking-widest">
                 {data
