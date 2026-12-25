@@ -6,7 +6,7 @@ test("dump", async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem("logiflow-user-prefs", JSON.stringify({ theme: "light", gamification: { accentColor: "#ea384c" } }));
   });
-  for (const rota of ["/"]) {
+  for (const rota of ["/transportadoras", "/custos"]) {
     await page.goto(rota);
     await page.waitForTimeout(9000);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
@@ -18,7 +18,7 @@ test("dump", async ({ page }) => {
           if (!el) return "sumiu";
           const c = getComputedStyle(el);
           let p: any = el.parentElement; let chain = "";
-          for (let k = 0; k < 8 && p; k++) { const pc = getComputedStyle(p); chain += ` | <${p.tagName}.${(p.className||"").toString().slice(0,50)} bg=${pc.backgroundColor} opa=${pc.opacity} filter=${pc.filter}`; p = p.parentElement; }
+          for (let k = 0; k < 8 && p; k++) { const pc = getComputedStyle(p); chain += ` | <${p.tagName}.${(p.className||"").toString().slice(0,50)} bg=${pc.backgroundColor} opa=${pc.opacity}`; p = p.parentElement; }
           const r = el.getBoundingClientRect();
           return `text="${(el.textContent||"").slice(0,60)}" col=${c.color} opa=${c.opacity} rect=${Math.round(r.width)}x${Math.round(r.height)} at ${Math.round(r.top)}${chain}`;
         }, n.target as string);

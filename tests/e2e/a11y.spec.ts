@@ -256,7 +256,9 @@ async function auditar(page: Page, tela: TelaAvaliada) {
     .waitForFunction(
       () =>
         Array.from(
-          document.querySelectorAll<HTMLElement>("#main-content *, main *"),
+          document.querySelectorAll<HTMLElement>(
+            "#main-content *, main *, [data-radix-popper-content-wrapper] *",
+          ),
         ).every((el) => Number(getComputedStyle(el).opacity) >= 1),
       undefined,
       { timeout: 10_000 },
