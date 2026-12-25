@@ -741,7 +741,9 @@ export function LogisticsMapWidget() {
                 position="top-right"
                 // O botao nativo do MapLibre so traz um icone: sem rotulo ele
                 // reprova no axe como botao sem nome acessivel (etapa 160).
-                aria-label="Centralizar no meu dispositivo"
+                // O `aria-label` nao vale aqui: o controle do MapLibre cria o
+                // proprio <button> e descarta props que nao esteja no construtor.
+                // O rotulo entra por regra de CSS, no `src/index.css`.
               />
               <NavigationControl position="top-right" />
               <FullscreenControl position="top-right" />

@@ -205,10 +205,12 @@ async function usarTemaClaro(page: Page): Promise<void> {
 async function auditar(page: Page, tela: TelaAvaliada) {
   await usarTemaClaro(page);
   await page.goto(tela.rota);
-  await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
   // A tela carrega dados por react-query depois do shell; auditar no instante
-  // em que o `<main>` aparece mediria o esqueleto, nao a tela.
+  // em que o `<main>` aparece mediria o esqueleto, nao a tela. O conteudo vem
+  // antes da visibilidade da ancora porque ela pode estar dentro do proprio
+  // conteudo: esperar a ancora primeiro gastava os 20 s so para falhar depois.
   await esperarRenderEstabilizar(page, tela.conteudo);
+  await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
 
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

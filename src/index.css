@@ -263,6 +263,19 @@
   color: hsl(var(--foreground));
 }
 
+/* ETAPA 160: os botoes de controle do MapLibre sao criados por JS e so trazem
+   o icone; o axe os reprova como "botao sem nome acessivel". O texto abaixo
+   vira o nome do botao (e o `title` nativo o tooltip) sem mexer no componente. */
+:root button.maplibregl-ctrl-geolocate::after {
+  content: "Centralizar no meu dispositivo";
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ETAPA 160: os textos de status usam o tom de 39% de luminosidade sobre 10%
    do mesmo tom — no fundo escuro da 5,5:1, sobre branco da 2,2:1. No tema
    claro o texto escurece mantendo a mesma familia de cor do selo.
