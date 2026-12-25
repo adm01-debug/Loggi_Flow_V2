@@ -432,15 +432,18 @@ export default function Relatorios() {
             </Select>
           </div>
 
-          {/* KPI Cards - Now clickable. O `aria-label` tem de conter o texto
-              visivel do cartao (valor + rotulo): sem isso o axe reprova
-              `label-content-name-mismatch` nos cinco cartoes (etapa 160). */}
+          {/* KPI Cards - Now clickable. O `aria-label` tem de conter, caractere
+              por caractere, a concatencao do texto visivel do cartao (valor +
+              rotulo). O axe (`label-content-name-mismatch`) tambem conta a
+              pontuacao: por isso o "Abrir detalhes" vai sem ponto final — com
+              ". " o nome acessivel deixava de conter a sequencia visivel e os
+              cinco cartoes reprovavam (etapa 160). */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card
               className="cursor-pointer transition-all hover:shadow-md hover:border-info/50"
               onClick={() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas)}
               {...ACIONAVEL}
-              aria-label={`${stats.totalColetas} Coletas. Abrir detalhes`}
+              aria-label={`${stats.totalColetas} Coletas Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas))}
             >
               <CardContent className="pt-6">
@@ -459,7 +462,7 @@ export default function Relatorios() {
               className="cursor-pointer transition-all hover:shadow-md hover:border-success/50"
               onClick={() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas)}
               {...ACIONAVEL}
-              aria-label={`${stats.totalEntregas} Entregas. Abrir detalhes`}
+              aria-label={`${stats.totalEntregas} Entregas Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas))}
             >
               <CardContent className="pt-6">
@@ -737,7 +740,7 @@ export default function Relatorios() {
               className="border-info/20 bg-info/5 cursor-pointer transition-all hover:shadow-md"
               onClick={() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas })}
               {...ACIONAVEL}
-              aria-label={`${stats.coletasConcluidas} Coletas Finalizadas. Abrir detalhes`}
+              aria-label={`${stats.coletasConcluidas} Coletas Finalizadas Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas, }))}
             >
               <CardContent className="pt-6">
@@ -775,7 +778,7 @@ export default function Relatorios() {
               className="border-success/20 bg-success/5 cursor-pointer transition-all hover:shadow-md"
               onClick={() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas })}
               {...ACIONAVEL}
-              aria-label={`${stats.entregasConcluidas} Entregas Concluídas. Abrir detalhes`}
+              aria-label={`${stats.entregasConcluidas} Entregas Concluídas Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas, }))}
             >
               <CardContent className="pt-6">
