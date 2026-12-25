@@ -432,13 +432,15 @@ export default function Relatorios() {
             </Select>
           </div>
 
-          {/* KPI Cards - Now clickable */}
+          {/* KPI Cards - Now clickable. O `aria-label` tem de conter o texto
+              visivel do cartao (valor + rotulo): sem isso o axe reprova
+              `label-content-name-mismatch` nos cinco cartoes (etapa 160). */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card
               className="cursor-pointer transition-all hover:shadow-md hover:border-info/50"
               onClick={() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas)}
               {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.totalColetas} coletas`}
+              aria-label={`${stats.totalColetas} Coletas. Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas))}
             >
               <CardContent className="pt-6">
@@ -457,7 +459,7 @@ export default function Relatorios() {
               className="cursor-pointer transition-all hover:shadow-md hover:border-success/50"
               onClick={() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas)}
               {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.totalEntregas} entregas`}
+              aria-label={`${stats.totalEntregas} Entregas. Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas))}
             >
               <CardContent className="pt-6">
@@ -476,7 +478,7 @@ export default function Relatorios() {
               className="cursor-pointer transition-all hover:shadow-md hover:border-primary/50"
               onClick={() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes)}
               {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.totalFretes} fretes internos`}
+              aria-label={`${stats.totalFretes} Fretes Int. Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes))}
             >
               <CardContent className="pt-6">
@@ -735,7 +737,7 @@ export default function Relatorios() {
               className="border-info/20 bg-info/5 cursor-pointer transition-all hover:shadow-md"
               onClick={() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas })}
               {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.coletasConcluidas} coletas finalizadas`}
+              aria-label={`${stats.coletasConcluidas} Coletas Finalizadas. Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas, }))}
             >
               <CardContent className="pt-6">
@@ -773,7 +775,7 @@ export default function Relatorios() {
               className="border-success/20 bg-success/5 cursor-pointer transition-all hover:shadow-md"
               onClick={() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas })}
               {...ACIONAVEL}
-              aria-label={`Abrir detalhes de ${stats.entregasConcluidas} entregas concluídas`}
+              aria-label={`${stats.entregasConcluidas} Entregas Concluídas. Abrir detalhes`}
               onKeyDown={onKeyDownAcionavel(() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas, }))}
             >
               <CardContent className="pt-6">
