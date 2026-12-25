@@ -203,11 +203,16 @@
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222 47% 11.2%;
 
-    /* ETAPA 160: `opacity-80` no subtitulo escurece o `text-primary` sobre o
+    /* ETAPA 160: `opacity-80` no subtitulo escurecia o `text-primary` sobre o
        vidro da barra para 3,43:1. No tema claro o azul e mais claro que no
        escuro; 45% de luminosidade volta a passar em 4,5:1 mantendo o mesmo
        azul da marca. */
     --primary: 221 83% 45%;
+
+    /* O tema escuro pinta o texto branco sobre o acento do menu, e no claro o
+       acento `0 0% 0%` deixava o rotulo da aba ativa invisivel. */
+    --sidebar-accent-foreground: 222 47% 11.2%;
+    --accent-foreground: 222 47% 11.2%;
   }
 }
 
