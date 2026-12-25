@@ -150,7 +150,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812, na janela Nova coleta e na de edição, scrollWidth é menor ou igual a clientWidth (hoje 550 e 540 para 373). Em 1366, os retângulos dos botões Urgente e Fechar não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E008 — Separar as abas sobrepostas nas janelas de coleta e despacho no celular
 
@@ -164,7 +164,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 px, na janela da coleta e na do despacho, cada aba tem scrollWidth menor ou igual a clientWidth e altura de 44 px ou mais, e os retângulos das abas não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E009 — Dar leitura ao botão Novo envio em Envios
 
@@ -234,7 +234,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, deslizar de x=4 a x=240 em /coletas mantém a URL e deixa #menu-celular-lateral aberto após 2 s. `grep -rl useTouchGestures src | wc -l` retorna 0 (hoje 6).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E014 — Encaixar avisos e assistente na largura da tela
 
@@ -290,7 +290,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, com o detalhe de uma fatura aberto, o scrollWidth de [role=dialog] é igual ao clientWidth e os botões do rodapé têm right menor ou igual a 375. Em 1366 a largura do modal não muda.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E018 — Aplicar cores claras de verdade no rastreio público
 
@@ -304,7 +304,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'bg-white|slate-|green-' src/pages/RastreamentoPublico.tsx` retorna 0 (hoje 36). Em 375 e 1366, com o tema escuro no sistema, o contraste do texto digitado e o dos 3 botões (copiar, WhatsApp e Compartilhar) é de 4,5:1 ou mais.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E019 — Colocar o nome de cada etapa embaixo do número na barra de etapas
 

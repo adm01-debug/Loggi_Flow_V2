@@ -74,6 +74,7 @@ const CHECKS = [
   "Type Check",
   "Warning Budget Gate",
   "Unit & Integration Tests",
+  "Contract Tests",
   "Build Artifact",
   "quality-gate",
   "Security Audits",
@@ -274,7 +275,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
   const bl = baselineReal();
   assert.deepEqual(problemasDoBaseline(bl), { erros: [], avisos: [] });
   assert.deepEqual(bl.branch_protection_main.required_status_checks, CHECKS);
-  assert.equal(bl.branch_protection_main.required_status_checks.length, 10);
+  assert.equal(bl.branch_protection_main.required_status_checks.length, 11);
   assert.equal(bl.branch_protection_main.strict, false);
   assert.equal(bl.branch_protection_main.enforce_admins, false);
   assert.equal(bl.branch_protection_main.required_pull_request_reviews, null);
@@ -294,7 +295,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
   assert.match(bl.medido_em, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("a tabela canonica da doc lista os mesmos 10 required checks do baseline", () => {
+test("a tabela canonica da doc lista os mesmos 11 required checks do baseline", () => {
   const doc = fs.readFileSync(
     new URL("../../docs/agentes/github-ci.md", import.meta.url),
     "utf8",
