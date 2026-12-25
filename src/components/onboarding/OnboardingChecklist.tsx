@@ -178,10 +178,14 @@ export function OnboardingChecklist() {
                       transition={{ delay: index * 0.05 }}
                       className={cn(
                         "flex items-center gap-3 p-2 rounded-lg transition-colors cursor-pointer group",
+                        // ETAPA 160: `bg-primary/10` sobre o cartao branco dava
+                        // 4,0:1 para o titulo do passo atual (o axe mediu 4x no
+                        // widget flutuante). O tom desce para 5% e o anel do
+                        // passo atual fica no `border`, sem tingir o fundo.
                         (() => {
                           if (completed) return "bg-primary/5";
                           if (isCurrent)
-                            return "bg-primary/10 border border-primary/30";
+                            return "bg-primary/5 border border-primary/40";
                           return "hover:bg-muted/50";
                         })(),
                       )}
