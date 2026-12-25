@@ -150,7 +150,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812, na janela Nova coleta e na de edição, scrollWidth é menor ou igual a clientWidth (hoje 550 e 540 para 373). Em 1366, os retângulos dos botões Urgente e Fechar não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E008 — Separar as abas sobrepostas nas janelas de coleta e despacho no celular
 
