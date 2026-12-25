@@ -52,6 +52,13 @@ interface RankUser {
 
 const filterConfig: FilterConfig<RankUser> = { search: { fields: ["name"] } };
 
+const ROTULO_CAMPO_ORDENACAO: Record<string, string> = {
+  achievements: "conquistas",
+  xp: "XP",
+  level: "nivel",
+  streak: "sequencia",
+};
+
 export default function Ranking() {
   const { user } = useAuth();
   useGamification();
@@ -375,7 +382,7 @@ export default function Ranking() {
               size="sm"
               onClick={() => toggleSort(field)}
               className="gap-1 shrink-0"
-              aria-label={`Ordenar por ${field === "achievements" ? "conquistas" : field === "xp" ? "XP" : field === "level" ? "nivel" : "sequencia"}`}
+              aria-label={`Ordenar por ${ROTULO_CAMPO_ORDENACAO[field] ?? field}`}
             >
               {(() => {
                 if (field === "achievements") {
