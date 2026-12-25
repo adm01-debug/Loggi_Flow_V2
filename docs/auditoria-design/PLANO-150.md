@@ -164,7 +164,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 px, na janela da coleta e na do despacho, cada aba tem scrollWidth menor ou igual a clientWidth e altura de 44 px ou mais, e os retângulos das abas não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E009 — Dar leitura ao botão Novo envio em Envios
 
