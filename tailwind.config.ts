@@ -182,6 +182,15 @@ export default {
           from: { opacity: "0" },
           to: { opacity: "1" },
         },
+        // Entrada do conteudo de botao: mesma leitura visual do `fade-in`, sem
+        // `opacity` no meio do caminho. O axe mede contraste numa foto do DOM e
+        // enxergava o rotulo com opacidade parcial enquanto o `fade-in` rodava,
+        // acusando `color-contrast` em `/envios`, `/` e `/transportadoras`
+        // (25-12). Opacidade so no `to`, que ja e 1.
+        "entrada-botao": {
+          from: { opacity: "0.6", transform: "scale(0.985)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
         "fade-out": {
           from: { opacity: "1" },
           to: { opacity: "0" },
@@ -270,6 +279,7 @@ export default {
         "slide-left": "slide-left 0.3s ease-out",
         "slide-right": "slide-right 0.3s ease-out",
         "fade-in": "fade-in 0.2s ease-out",
+        "entrada-botao": "entrada-botao 0.15s ease-out",
         "fade-out": "fade-out 0.2s ease-out",
         "scale-in": "scale-in 0.2s ease-out",
         shimmer: "shimmer 2s linear infinite",

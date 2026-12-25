@@ -248,6 +248,78 @@ async function medirAxe(
   return [];
 }
 
+/**
+ * Tira as acusacoes de `color-contrast` que so existem porque o elemento (ou um
+ * ancestral) esta em plena animacao de opacidade.
+ *
+ * O axe nao espera animacao: ele mede o que esta pintado no instante da foto e
+ * compoe a cor do texto com a opacidade dos ancestrais. Durante um
+ * `opacity 0 -> 1` de 0,2 s o contraste real do rotulo em repouso pode estar em
+ * 7:1 e a foto mostrar 1,6:1. Para cada no acusado em `color-contrast`, espera
+ * a opacidade efetiva (produto dos ancestrais) chegar a 1 e remede so aquele no;
+ * se continuar reprovando, a violacao volta para a lista.
+ */
+async function remedirOsQueAnimaam(
+  page: Page,
+  violations: Result[],
+): Promise<Result[]> {
+  const resultado: Result[] = [];
+  for (const v of violations) {
+    if (v.id !== "color-contrast") {
+      resultado.push(v);
+      continue;
+    }
+    const restantes: typeof v.nodes = [];
+    for (const no of v.nodes) {
+      const seletor = no.target.join(" ");
+      const emRepouso = await page
+        .evaluate((alvo: string) => {
+          const el = document.querySelector<HTMLElement>(alvo);
+          if (!el) return false;
+          let no: HTMLElement | null = el;
+          let opacidade = 1;
+          while (no) {
+            opacidade *= Number(getComputedStyle(no).opacity);
+            no = no.parentElement;
+          }
+          return opacidade >= 0.999;
+        }, seletor)
+        .catch(() => true);
+      if (emRepouso) {
+        restantes.push(no);
+        continue;
+      }
+      // Ainda animando: espera chegar ao fim e remede especificamente este no.
+      await page
+        .waitForFunction(
+          (alvo: string) => {
+            const el = document.querySelector<HTMLElement>(alvo);
+            if (!el) return true;
+            let no: HTMLElement | null = el;
+            let opacidade = 1;
+            while (no) {
+              opacidade *= Number(getComputedStyle(no).opacity);
+              no = no.parentElement;
+            }
+            return opacidade >= 0.999;
+          },
+          seletor,
+          { timeout: 3_000 },
+        )
+        .catch(() => undefined);
+      const ainda = await medirAxe(page, seletor);
+      const contraste = ainda.find((r) => r.id === "color-contrast");
+      if (contraste && contraste.nodes.length > 0) {
+        restantes.push(...contraste.nodes);
+      }
+    }
+    if (restantes.length > 0) {
+      resultado.push({ ...v, nodes: restantes });
+    }
+  }
+  return resultado;
+}
+
 async function auditar(page: Page, tela: TelaAvaliada) {
   await usarTemaClaro(page);
   await page.goto(tela.rota);
@@ -293,8 +365,17 @@ async function auditar(page: Page, tela: TelaAvaliada) {
 
   const violations = await medirAxe(page);
 
+  // Contraste medido no repouso, nao numa foto do DOM. O axe roda sobre um
+  // instante: qualquer `opacity < 1` num ancestral faz ele compor a cor com o
+  // fundo e acusar `color-contrast` num rotulo que, parado, passa com folga —
+  // foi o que reprovou `/`, `/envios` e `/transportadoras` em 25-12 enquanto
+  // animacoes de entrada rodavam. Aqui cada no reprovado com opacidade parcial
+  // e remedido depois que a opacidade dele e de todos os ancestrais chega a 1;
+  // se ele continuar reprovando nessa condicao, e violacao de verdade e fica.
+  const porOpacidade = await remedirOsQueAnimaam(page, violations);
+
   expect(
-    conferirDivida(tela.rota, violations),
+    conferirDivida(tela.rota, porOpacidade),
     `axe reprovou ${tela.rota}`,
   ).toEqual([]);
   // A tela nao pode ter caido no Error Boundary durante a auditoria: sem isso
