@@ -8,7 +8,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/preferences", () => ({ useUserPreferences: () => ({}) }));
-vi.mock("@/hooks/ui/useTouchGestures", () => ({ useTouchGestures: () => {} }));
 vi.mock("@/hooks/ui/useGestoBordaEsquerda", () => ({
   useGestoBordaEsquerda: () => {},
 }));
