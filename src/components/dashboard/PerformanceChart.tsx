@@ -499,7 +499,7 @@ const PerformanceChart = React.forwardRef<
               </Button>
             </div>
 
-            <div className="h-16 px-8 flex items-center gap-5 bg-gradient-to-r from-black/60 via-primary/10 to-transparent rounded-[2rem] border border-white/10 shadow-2xl group-hover/chart:border-primary/50 transition-all duration-700 group/status">
+            <div className="h-16 px-8 flex items-center gap-5 bg-gradient-to-r from-muted/60 via-primary/10 to-transparent rounded-[2rem] border border-border/50 shadow-2xl group-hover/chart:border-primary/50 transition-all duration-700 group/status">
               <div className="relative">
                 <div className="w-3.5 h-3.5 rounded-full bg-primary shadow-[0_0_15px_#3b82f6]" />
                 <div className="absolute inset-0 w-3.5 h-3.5 rounded-full bg-primary animate-ping opacity-40" />
@@ -563,7 +563,7 @@ const PerformanceChart = React.forwardRef<
             )}
           </div>
 
-          <div className="flex items-center gap-5 px-8 py-4 rounded-3xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all duration-500 shadow-2xl">
+          <div className="flex items-center gap-5 px-8 py-4 rounded-3xl bg-muted/50 border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-all duration-500 shadow-2xl">
             <div className="flex flex-col items-end">
               <span className="text-xs font-black text-white/50 uppercase tracking-[0.5em]">
                 SYSTEM ARCHITECT
