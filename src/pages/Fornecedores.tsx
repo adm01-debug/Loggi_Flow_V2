@@ -521,7 +521,7 @@ export default function Fornecedores() {
               setForm(emptyForm);
               setDlgCreate("novo");
             }}
-            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
+            className="h-14 px-8 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
           >
             <Plus className="w-5 h-5" /> Novo Fornecedor
           </Button>

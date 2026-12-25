@@ -1,4 +1,4 @@
-import type { LogisticaReversa } from "./useLogisticaReversaReal";
+import type { LogisticaReversa } from "./logisticaReversaTipos";
 
 /** numeric(10,2) na coluna valor_estorno: até 99.999.999,99. */
 export const VALOR_ESTORNO_MAXIMO = 99999999.99;

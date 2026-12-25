@@ -115,8 +115,9 @@ describe("Header — conteudo", () => {
   it("mostra o titulo da pagina e os blocos laterais", async () => {
     render(<Header />);
     expect(screen.getByText("Entregas")).toBeTruthy();
-    expect(screen.getByText("realtime-status")).toBeTruthy();
-    expect(screen.getByText("system-pulse")).toBeTruthy();
+    // E004: status em tempo real e pulso sairam do cabecalho (foram para Telemetria).
+    expect(screen.queryByText("realtime-status")).toBeNull();
+    expect(screen.queryByText("system-pulse")).toBeNull();
     expect(await screen.findByText("busca-global")).toBeTruthy();
     expect(await screen.findByText("central-notificacoes")).toBeTruthy();
     expect(await screen.findByText("notificacoes-usuario")).toBeTruthy();
@@ -154,18 +155,13 @@ describe("Header — conteudo", () => {
     expect(screen.queryByText("Gerente")).toBeNull();
   });
 
-  it("sem dados de gamificacao mostra zeros", () => {
-    render(<Header />);
-    expect(screen.getByText("0 dias")).toBeTruthy();
-    expect(screen.getAllByText("0")).toHaveLength(2);
-  });
-
-  it("com dados de gamificacao mostra XP, moedas e sequencia", () => {
+  // E004: XP e moedas ficam no cartao do menu lateral e os dias no perfil.
+  it("nao mostra mais XP, moedas nem sequencia", () => {
     mocks.cfg.userLevel = { total_xp: 12500, coins: 340, streak_days: 7 };
     render(<Header />);
-    expect(screen.getByText((12500).toLocaleString())).toBeTruthy();
-    expect(screen.getByText("340")).toBeTruthy();
-    expect(screen.getByText("7 dias")).toBeTruthy();
+    expect(screen.queryByText((12500).toLocaleString())).toBeNull();
+    expect(screen.queryByText("340")).toBeNull();
+    expect(screen.queryByText("7 dias")).toBeNull();
   });
 });
 
