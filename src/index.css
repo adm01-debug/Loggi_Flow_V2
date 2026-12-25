@@ -49,16 +49,6 @@
 }
 
 @layer base {
-  .light {
-    /*
-     * ETAPA 160: o axe mediu `--muted-foreground` (#6b7280) sobre o branco do
-     * cartao em 4.34:1 — abaixo do 4.5:1 do WCAG AA, e o texto cinza de
-     * rotulo (`text-muted-foreground`) aparece em toda tela. Escurecer para
-     * #5c6677 (215 16% 42%) sobe o contraste sem mudar a leitura do tema.
-     */
-    --muted-foreground: 215 16% 42%;
-  }
-
   :root {
     --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
     --font-display: "Outfit", system-ui, sans-serif;
@@ -108,6 +98,18 @@
        --muted-foreground (46%) nao passava no contraste minimo sobre o fundo do
        app; 62% de luminosidade passa e continua abaixo do branco do selecionado. */
     --nav-foreground: 215 25% 72%;
+
+    /* ===== SIDEBAR (menu lateral) ===== */
+    --sidebar-width: 240px;
+    --sidebar-collapsed-width: 64px;
+    --sidebar-background: 222 47% 5%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 25 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 15% 15%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 220 15% 20%;
+    --sidebar-ring: 25 95% 53%;
 
     /* ===== STATUS COLORS ===== */
     --success: 160 84% 39%;
@@ -187,19 +189,13 @@
   }
 
   /*
-   * ETAPA 160: o `<body>` inteiro herda os tokens de `:root` e so trocava de
-   * tema por classe. Sem `<html>` no tema claro a tela ficava escura; com
-   * `class="light"` o cartao clareava mas a barra lateral continuava com os
-   * tokens de `:root` (fundo #070a13), porque a unica regra de menu claro
-   * existia dentro de `.high-contrast.light`. O axe mediu o cinza de rotulo
-   * `#5a687c` sobre `#070a13` em 3,49:1 e sobre `#0f121b` em 3,30:1 — o
-   * `--muted-foreground` clareado nao passava. A navegacao clara vem para a
-   * regra do tema; o alto contraste continua por cima, com mais peso.
+   * ETAPA 160: com `class="light"` no `<html>` o cartao clareava mas a barra
+   * lateral continuava escura (fundo #070a13), porque estes tokens so eram
+   * redefinidos dentro de `.high-contrast.light`. O axe mediu o cinza de
+   * rotulo `#5a687c` sobre `#070a13` em 3,49:1 e sobre `#0f121b` em 3,30:1.
+   * `:root.light` sobe a especificidade para (0,2,0) — vence o `:root` de
+   * `layer(utilities)`. O alto contraste continua por cima, com mais peso.
    */
-  /* `:root.light` e nao `.light`: no mesmo `@layer base` a especificidade
-     decide, e `.light` (0,1,0) perde para `:root` (0,1,0)?? — empate resolvido
-     pela ordem, que deixava o menu escuro. Ancorado no `<html>` o seletor sobe
-     para (0,2,0) e vence sem `!important`. */
   :root.light {
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 47% 11.2%;
@@ -249,14 +245,6 @@
   /* Sidebar Config */
   --sidebar-width: 240px;
   --sidebar-collapsed-width: 64px;
-  --sidebar-background: 222 47% 5%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 25 95% 53%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 15% 15%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 220 15% 20%;
-  --sidebar-ring: 25 95% 53%;
 
   /* Chart Colors */
   --chart-1: 25 95% 53%;
