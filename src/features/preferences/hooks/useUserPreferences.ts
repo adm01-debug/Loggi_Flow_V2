@@ -186,9 +186,16 @@ export function useUserPreferences() {
       lg: "1.15",
       xl: "1.3",
     };
+    // Sem escala conhecida vale o tamanho padrao (`1`), nao o maior: o `?? "1.3"`
+    // anterior ampliava a pagina em 30% para qualquer perfil sem `fontSize`
+    // gravado — inclusive no primeiro acesso e nos builds de E2E, cujo seed de
+    // preferencias nao traz a chave. Com o texto ampliado, os rotulos de 10px do
+    // shell e dos widgets passavam do limiar de contraste do axe (medido em
+    // webkit, 2026-12-24: `.sm:inline` de "Algo confuso?" a 10.5px sobre
+    // `bg-secondary/80`).
     root.style.setProperty(
       "--font-scale",
-      fontScaleMap[preferences.accessibility.fontSize] ?? "1.3",
+      fontScaleMap[preferences.accessibility.fontSize] ?? "1",
     );
 
     // Apply Dyslexic Font
