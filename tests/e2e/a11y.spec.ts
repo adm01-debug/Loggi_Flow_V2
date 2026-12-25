@@ -159,8 +159,18 @@ async function esperarRenderEstabilizar(
  * ficou da sessao anterior do navegador.
  */
 async function usarTemaClaro(page: Page): Promise<void> {
+  // A preferencia de tema vive em `user_panel_preferences.ui_preferences` no
+  // banco e e aplicada por `useUserPreferences` quando a query responde. So
+  // trocar `localStorage`/`classList` antes da navegacao valia ate a resposta
+  // chegar: depois dela o app reaplicava o tema salvo (escuro) e o audit
+  // media um estado diferente do de metade das execucoes (flaky em `/`,
+  // `/coletas` e `/transportadoras`). Este cache local sobrevive a navegacao
+  // e e o valor de partida ate o banco responder.
   await page.addInitScript(() => {
-    window.localStorage.setItem("theme", "light");
+    window.localStorage.setItem(
+      "logiflow-user-prefs",
+      JSON.stringify({ theme: "light" }),
+    );
   });
 }
 
