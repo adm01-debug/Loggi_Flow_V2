@@ -157,11 +157,11 @@ export function OnboardingChecklist() {
                   O `role=button` saiu: o container nao executa acao (cada passo
                   tem o proprio `onClick`) e, como botao, o `aria-label` apagava
                   o texto dos passos do nome acessivel, o que reprovava
-                  `label-content-name-mismatch`. `role=group` mantem o foco no
+                  `label-content-name-mismatch`. `role=region` mantem o foco no
                   scroller e preserva os passos no nome. */}
               <div
                 className="p-3 space-y-2 max-h-64 overflow-y-auto"
-                role="group"
+                role="region"
                 tabIndex={0}
                 aria-label="Passos de configuração inicial"
               >
