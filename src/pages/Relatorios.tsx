@@ -432,17 +432,14 @@ export default function Relatorios() {
             </Select>
           </div>
 
-          {/* KPI Cards - Now clickable. O `aria-label` tem de conter, caractere
-              por caractere, a concatencao do texto visivel do cartao (valor +
-              rotulo). O axe (`label-content-name-mismatch`) tambem conta a
-              pontuacao: por isso o "Abrir detalhes" vai sem ponto final — com
-              ". " o nome acessivel deixava de conter a sequencia visivel e os
-              cinco cartoes reprovavam (etapa 160). */}
+          {/* KPI Cards - Now clickable. O cartao e `<Card>` e nao
+              `role="button"`: dentro de um botao o conteudo vira presentational
+              e o axe so aceita `aria-label` que reproduza o texto visivel
+              caractere por caractere (`label-content-name-mismatch`). Quem
+              aciona os detalhes e o `<Button>` de cada cartao — alvo real,
+              focavel e com nome proprio (etapa 160). */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card
-              className="transition-all hover:shadow-md hover:border-info/50"
-              onClick={() => handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas)}
-            >
+            <Card className="transition-all hover:shadow-md hover:border-info/50">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
                   <div className="p-3 rounded-xl bg-info/10">
@@ -457,8 +454,7 @@ export default function Relatorios() {
                   variant="ghost"
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
-                  onClick={(evento) => {
-                    evento.stopPropagation();
+                  onClick={() => {
                     handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas);
                   }}
                 >
@@ -466,10 +462,7 @@ export default function Relatorios() {
                 </Button>
               </CardContent>
             </Card>
-            <Card
-              className="transition-all hover:shadow-md hover:border-success/50"
-              onClick={() => handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas)}
-            >
+            <Card className="transition-all hover:shadow-md hover:border-success/50">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
                   <div className="p-3 rounded-xl bg-success/10">
@@ -484,8 +477,7 @@ export default function Relatorios() {
                   variant="ghost"
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
-                  onClick={(evento) => {
-                    evento.stopPropagation();
+                  onClick={() => {
                     handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas);
                   }}
                 >
@@ -493,10 +485,7 @@ export default function Relatorios() {
                 </Button>
               </CardContent>
             </Card>
-            <Card
-              className="transition-all hover:shadow-md hover:border-primary/50"
-              onClick={() => handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes)}
-            >
+            <Card className="transition-all hover:shadow-md hover:border-primary/50">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
                   <div className="p-3 rounded-xl bg-primary/10">
@@ -511,8 +500,7 @@ export default function Relatorios() {
                   variant="ghost"
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
-                  onClick={(evento) => {
-                    evento.stopPropagation();
+                  onClick={() => {
                     handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes);
                   }}
                 >
@@ -760,10 +748,7 @@ export default function Relatorios() {
 
           {/* Summary Cards - Clickable */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card
-              className="border-info/20 bg-info/5 transition-all hover:shadow-md"
-              onClick={() => drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas })}
-            >
+            <Card className="border-info/20 bg-info/5 transition-all hover:shadow-md">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -797,8 +782,7 @@ export default function Relatorios() {
                   variant="ghost"
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
-                  onClick={(evento) => {
-                    evento.stopPropagation();
+                  onClick={() => {
                     drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas });
                   }}
                 >
@@ -806,10 +790,7 @@ export default function Relatorios() {
                 </Button>
               </CardContent>
             </Card>
-            <Card
-              className="border-success/20 bg-success/5 transition-all hover:shadow-md"
-              onClick={() => drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas })}
-            >
+            <Card className="border-success/20 bg-success/5 transition-all hover:shadow-md">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -844,8 +825,7 @@ export default function Relatorios() {
                   variant="ghost"
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
-                  onClick={(evento) => {
-                    evento.stopPropagation();
+                  onClick={() => {
                     drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas });
                   }}
                 >
