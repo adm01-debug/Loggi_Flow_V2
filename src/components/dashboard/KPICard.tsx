@@ -152,8 +152,8 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
         tag: 'CRITICAL',
       },
       neutral: {
-        border: 'border-white/10 hover:border-primary/50',
-        bg: 'bg-black/80 backdrop-blur-3xl',
+        border: 'border-border/50 hover:border-primary/50',
+        bg: 'bg-card/90 backdrop-blur-3xl',
         iconBg: 'bg-black text-primary border-primary/40 shadow-[0_0_20px_rgba(234,56,76,0.2)]',
         sparkColor: 'hsl(var(--primary))',
         trendColor: 'text-muted-foreground',
@@ -208,8 +208,8 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover:opacity-100 animate-scan transition-opacity duration-700" />
 
         {/* Tech Corner Labels */}
-        <div aria-hidden="true" className="absolute top-4 right-8 flex items-center gap-2 text-white/70 group-hover:text-white transition-colors">
-          <span className="text-xs font-black text-white uppercase tracking-[0.4em]">Nexus_Protocol_{config.tag}</span>
+        <div aria-hidden="true" className="absolute top-4 right-8 flex items-center gap-2 text-muted-foreground group-hover:text-foreground transition-colors">
+          <span className="text-xs font-black text-foreground uppercase tracking-[0.4em]">Nexus_Protocol_{config.tag}</span>
           <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
         </div>
 
@@ -228,7 +228,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
             
             <div className="flex flex-col items-end gap-4">
               {sparklineData && (
-                <div className="bg-black/60 backdrop-blur-xl px-4 py-3 rounded-2xl border-2 border-white/10 group-hover:border-primary/40 transition-all duration-500 shadow-xl">
+                <div className="bg-muted/60 backdrop-blur-xl px-4 py-3 rounded-2xl border-2 border-border/50 group-hover:border-primary/40 transition-all duration-500 shadow-xl">
                   <TacticalSparkline data={sparklineData} color={config.sparkColor} />
                 </div>
               )}
@@ -236,8 +236,8 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                 const trendClass = {
                   up: "bg-success/20 text-success border-success/40",
                   down: "bg-destructive/20 text-destructive border-destructive/40",
-                  neutral: "bg-white/10 text-white/60 border-white/20",
-                }[trend ?? 'neutral'] ?? "bg-white/10 text-white/60 border-white/20";
+                  neutral: "bg-muted text-muted-foreground border-border",
+                }[trend ?? 'neutral'] ?? "bg-muted text-muted-foreground border-border";
                 let TrendIcon: JSX.Element;
                 if (trend === 'up') TrendIcon = <Activity className="w-3 h-3" />;
                 else if (trend === 'down') TrendIcon = <Activity className="w-3 h-3 rotate-180" />;
@@ -262,12 +262,12 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
           <div className="mt-auto space-y-2">
             <div className="flex items-center gap-3 mb-2">
               <div className={cn("w-4 h-1 rounded-full", config.accent, "shadow-[0_0_10px_currentColor]")} />
-              <span className="text-xs font-black text-white/50 tracking-[0.4em] uppercase italic italic">{title}</span>
+              <span className="text-xs font-black text-muted-foreground tracking-[0.4em] uppercase italic">{title}</span>
             </div>
             
             <div className="flex items-baseline gap-3">
               <m.span 
-                className="text-4xl sm:text-6xl font-display font-black tracking-tighter tabular-nums bg-gradient-to-br from-white via-white to-white/40 bg-clip-text text-transparent italic"
+                className="text-4xl sm:text-6xl font-display font-black tracking-tighter tabular-nums text-foreground italic"
               >
                 {typeof value === 'string' && (value.includes('R$') || value.includes('%')) ? value : animatedValue}
               </m.span>
@@ -301,15 +301,15 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                     <ShieldCheck className="w-3 h-3 text-success/60" />
                     <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em]">Efficiency Grid Matrix</span>
                   </div>
-                  <span className="text-sm font-black text-white tracking-tighter tabular-nums">
+                  <span className="text-sm font-black text-foreground tracking-tighter tabular-nums">
                     {progressPercent.toFixed(1)}% <span className="text-xs text-primary/60 uppercase ml-1">Threshold</span>
                   </span>
                 </div>
-                <Badge variant="outline" className="bg-white/5 border-white/10 text-xs font-black tracking-widest uppercase py-1 px-3 rounded-lg">
+                <Badge variant="outline" className="bg-muted/50 border-border/50 text-xs font-black tracking-widest uppercase py-1 px-3 rounded-lg">
                   OBJETIVO: {target}
                 </Badge>
               </div>
-              <div className="h-3 bg-white/5 rounded-full overflow-hidden p-[2px] border-2 border-white/10 relative shadow-inner">
+              <div className="h-3 bg-muted/60 rounded-full overflow-hidden p-[2px] border-2 border-border/50 relative shadow-inner">
                 <m.div
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercent}%` }}

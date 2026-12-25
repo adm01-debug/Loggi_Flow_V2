@@ -85,7 +85,7 @@ export function MapIntelligenceOverlay() {
                 )}
               </div>
             </div>
-            <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+            <div className="h-1 bg-muted/50 rounded-full overflow-hidden">
               <m.div
                 initial={{ width: 0 }}
                 animate={{ width: `${sla ?? 0}%` }}
@@ -100,12 +100,12 @@ export function MapIntelligenceOverlay() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white/5 p-4 rounded-[1.5rem] border border-white/5 hover:bg-white/10 transition-all group/stat">
+            <div className="bg-muted/50 p-4 rounded-[1.5rem] border border-border/50 hover:bg-white/10 transition-all group/stat">
               <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                 <TrendingUp className="w-3 h-3 text-cyan-500" /> Latência
               </p>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-white italic tracking-tight">
+                <span className="text-xs font-black text-foreground italic tracking-tight">
                   {data ? `${data.latenciaMs}ms` : "--"}
                 </span>
                 <div className="flex gap-0.5 items-end h-3">
@@ -115,12 +115,12 @@ export function MapIntelligenceOverlay() {
                 </div>
               </div>
             </div>
-            <div className="bg-white/5 p-4 rounded-[1.5rem] border border-white/5 hover:bg-white/10 transition-all group/stat">
+            <div className="bg-muted/50 p-4 rounded-[1.5rem] border border-border/50 hover:bg-white/10 transition-all group/stat">
               <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                 <Activity className="w-3 h-3 text-rose-500" /> Em rota
               </p>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-white italic tracking-tight">
+                <span className="text-xs font-black text-foreground italic tracking-tight">
                   {data ? data.emRota : "--"}
                 </span>
                 {!!data?.emRota && (
@@ -130,7 +130,7 @@ export function MapIntelligenceOverlay() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/5 space-y-3">
+          <div className="pt-3 border-t border-border/50 space-y-3">
             <div className="flex items-center justify-between">
               {data?.rotaAtencao ? (
                 <>
@@ -165,7 +165,7 @@ export function MapIntelligenceOverlay() {
                   {data ? data.ocorrencias : "--"}
                 </span>
               </div>
-              <div className="h-0.5 w-full bg-white/5 rounded-full overflow-hidden">
+              <div className="h-0.5 w-full bg-muted/50 rounded-full overflow-hidden">
                 <m.div
                   animate={{
                     x: ["-100%", "100%"],
@@ -189,7 +189,7 @@ export function MapIntelligenceOverlay() {
         </CardContent>
       </Card>
 
-      <Card className="bg-black/90 backdrop-blur-3xl border-white/10 shadow-2xl pointer-events-auto rounded-2xl overflow-hidden group/sla">
+      <Card className="bg-black/90 backdrop-blur-3xl border-border/50 shadow-2xl pointer-events-auto rounded-2xl overflow-hidden group/sla">
         <CardContent className="p-4 relative">
           <div className="absolute top-0 left-0 w-1 h-full bg-success opacity-20 group-hover/sla:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between">

@@ -107,7 +107,7 @@ export function IntelligentLogisticsWidget() {
 
         <CardContent className="p-0 flex-1 flex flex-col space-y-12">
           {/* Advanced Health Matrix */}
-          <div className="relative p-8 rounded-[2rem] bg-gradient-to-br from-white/5 to-transparent border border-white/10 overflow-hidden group/score shadow-inner">
+          <div className="relative p-8 rounded-[2rem] bg-gradient-to-br from-white/5 to-transparent border border-border/50 overflow-hidden group/score shadow-inner">
             <div className="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-[100px] group-hover/score:bg-primary/20 transition-all duration-1000" />
             <div className="absolute -left-20 -bottom-20 w-64 h-64 bg-primary/5 rounded-full blur-[100px]" />
 
@@ -118,7 +118,7 @@ export function IntelligentLogisticsWidget() {
                     <HeartPulse className="h-7 w-7 text-primary" />
                   </div>
                   <div>
-                    <span className="text-xs font-black uppercase tracking-[0.3em] text-white/80">
+                    <span className="text-xs font-black uppercase tracking-[0.3em] text-foreground/80">
                       Eficiência de Rede
                     </span>
                     <div className="flex items-center gap-2 mt-1">
@@ -143,7 +143,7 @@ export function IntelligentLogisticsWidget() {
                 </div>
                 <div className="text-right">
                   <div className="relative inline-block">
-                    <span className="text-6xl font-black text-white italic tracking-tighter leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                    <span className="text-6xl font-black text-foreground italic tracking-tighter leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
                       {nexusScore}
                     </span>
                     <span className="text-2xl font-black text-primary italic ml-1">
@@ -159,7 +159,7 @@ export function IntelligentLogisticsWidget() {
                   <span>Setor Operacional</span>
                   <span>100%</span>
                 </div>
-                <div className="h-4 w-full bg-black/40 rounded-full border border-white/10 p-[2px] relative overflow-hidden">
+                <div className="h-4 w-full bg-black/40 rounded-full border border-border/50 p-[2px] relative overflow-hidden">
                   <m.div
                     initial={{ width: 0 }}
                     animate={{ width: `${nexusScore}%` }}
@@ -178,11 +178,11 @@ export function IntelligentLogisticsWidget() {
             <div className="flex items-center justify-between px-2">
               <div className="flex items-center gap-4">
                 <div className="w-3 h-8 bg-primary rounded-full shadow-[0_0_15px_rgba(234,56,76,0.6)] animate-pulse" />
-                <div className="text-base font-black uppercase tracking-[0.4em] text-white italic">
+                <div className="text-base font-black uppercase tracking-[0.4em] text-foreground italic">
                   Neural Insights
                 </div>
               </div>
-              <Badge className="bg-white/5 text-xs font-black text-muted-foreground border-white/10 uppercase py-1 px-3">
+              <Badge className="bg-muted/50 text-xs font-black text-muted-foreground border-border/50 uppercase py-1 px-3">
                 {optimizations.length} Pendentes
               </Badge>
             </div>
@@ -201,12 +201,12 @@ export function IntelligentLogisticsWidget() {
                         type: "spring",
                         stiffness: 100,
                       }}
-                      className="group/opt relative p-6 rounded-3xl border border-white/5 bg-gradient-to-r from-white/5 to-transparent hover:from-primary/10 hover:to-primary/5 hover:border-primary/40 transition-all duration-500 cursor-pointer shadow-xl"
+                      className="group/opt relative p-6 rounded-3xl border border-border/50 bg-gradient-to-r from-white/5 to-transparent hover:from-primary/10 hover:to-primary/5 hover:border-primary/40 transition-all duration-500 cursor-pointer shadow-xl"
                     >
                       <div className="flex items-start gap-6 relative z-10">
                         <div className="relative">
                           <div className="absolute inset-0 bg-primary/20 blur-md rounded-2xl group-hover/opt:scale-150 transition-transform" />
-                          <div className="relative p-4 rounded-2xl bg-black text-primary border border-primary/20 group-hover/opt:bg-primary group-hover/opt:text-white transition-all duration-500 shadow-2xl">
+                          <div className="relative p-4 rounded-2xl bg-black text-primary border border-primary/20 group-hover/opt:bg-primary group-hover/opt:text-foreground transition-all duration-500 shadow-2xl">
                             <Icon className="h-6 w-6" />
                           </div>
                         </div>
@@ -219,14 +219,14 @@ export function IntelligentLogisticsWidget() {
                               className={cn(
                                 "text-xs h-6 px-4 uppercase font-black border-none tracking-widest",
                                 opt.impact === "Alta"
-                                  ? "bg-primary text-white shadow-[0_0_20px_rgba(234,56,76,0.5)]"
-                                  : "bg-white/10 text-white/60",
+                                  ? "bg-primary text-foreground shadow-[0_0_20px_rgba(234,56,76,0.5)]"
+                                  : "bg-white/10 text-foreground/60",
                               )}
                             >
                               Impacto {opt.impact}
                             </Badge>
                           </div>
-                          <p className="text-xs text-white/50 leading-relaxed font-medium group-hover/opt:text-white/80 transition-colors">
+                          <p className="text-xs text-foreground/50 leading-relaxed font-medium group-hover/opt:text-foreground/80 transition-colors">
                             {opt.description}
                           </p>
                           <div className="mt-5 flex items-center justify-between">
@@ -236,7 +236,7 @@ export function IntelligentLogisticsWidget() {
                               onClick={() =>
                                 navigate(rotaPorTipo[opt.type] ?? "/despachos")
                               }
-                              className="h-10 px-6 text-xs font-black uppercase tracking-[0.2em] text-primary hover:bg-primary hover:text-white border-2 border-primary/20 rounded-full gap-3 transition-all active:scale-95"
+                              className="h-10 px-6 text-xs font-black uppercase tracking-[0.2em] text-primary hover:bg-primary hover:text-foreground border-2 border-primary/20 rounded-full gap-3 transition-all active:scale-95"
                             >
                               Iniciar Processamento{" "}
                               <ChevronRight className="h-4 w-4" />

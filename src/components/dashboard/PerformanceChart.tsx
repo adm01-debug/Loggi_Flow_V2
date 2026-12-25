@@ -114,14 +114,14 @@ const PerformanceChart = React.forwardRef<
           <div className="relative group/tooltip">
             {/* Holographic Border Effect */}
             <div className="absolute -inset-0.5 bg-gradient-to-br from-primary via-primary/40 to-white/20 blur-sm opacity-50 group-hover/tooltip:opacity-100 transition-opacity" />
-            <div className="relative bg-[#050505]/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-6 shadow-[0_20px_80px_rgba(0,0,0,0.9)] min-w-[260px]">
-              <div className="flex items-center justify-between mb-5 border-b border-white/10 pb-4">
+            <div className="relative bg-[#050505]/95 backdrop-blur-2xl border border-border/50 rounded-2xl p-6 shadow-[0_20px_80px_rgba(0,0,0,0.9)] min-w-[260px]">
+              <div className="flex items-center justify-between mb-5 border-b border-border/50 pb-4">
                 <div className="flex flex-col">
                   <span className="text-xs font-black text-primary uppercase tracking-[0.5em] mb-1.5 flex items-center gap-2">
                     <Shield className="w-2.5 h-2.5" />
                     DATA NODE SECURED
                   </span>
-                  <p className="text-sm font-black text-white uppercase tracking-widest italic">
+                  <p className="text-sm font-black text-foreground uppercase tracking-widest italic">
                     {label}
                   </p>
                 </div>
@@ -157,12 +157,12 @@ const PerformanceChart = React.forwardRef<
                           }}
                         />
                       </div>
-                      <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em] group-hover/item:text-white transition-colors">
+                      <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em] group-hover/item:text-foreground transition-colors">
                         {entry.name}
                       </span>
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-2xl font-black text-white tabular-nums drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]">
+                      <span className="text-2xl font-black text-foreground tabular-nums drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]">
                         {entry.value}
                       </span>
                       <span className="text-xs font-black text-muted-foreground uppercase tracking-tighter">
@@ -172,7 +172,7 @@ const PerformanceChart = React.forwardRef<
                   </div>
                 ))}
               </div>
-              <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+              <div className="mt-6 pt-4 border-t border-border/50 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                   <span className="text-xs font-black text-primary/80 uppercase tracking-[0.3em]">
@@ -421,7 +421,7 @@ const PerformanceChart = React.forwardRef<
         viewport={{ once: true }}
         transition={{ duration: 1.2, ease: [0.23, 1, 0.32, 1] }}
         className={cn(
-          "relative rounded-[2rem] sm:rounded-[4rem] border-2 border-white/5 p-6 sm:p-16 transition-all duration-700 overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.6)] bg-[#050505]/80 backdrop-blur-[40px] group/chart",
+          "relative rounded-[2rem] sm:rounded-[4rem] border-2 border-border/50 p-6 sm:p-16 transition-all duration-700 overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.6)] bg-[#050505]/80 backdrop-blur-[40px] group/chart",
           "hover:border-primary/30 hover:shadow-[0_0_120px_rgba(59,130,246,0.15)]",
           className,
         )}
@@ -442,7 +442,7 @@ const PerformanceChart = React.forwardRef<
               transition={{ duration: 0.8, ease: "circOut" }}
               className="mt-2 p-3 sm:p-5 rounded-[1.25rem] sm:rounded-[2rem] bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/30 shadow-[0_0_30px_rgba(59,130,246,0.2)] relative group/icon"
             >
-              <Cpu className="w-7 h-7 sm:w-10 sm:h-10 text-primary group-hover/icon:text-white transition-colors duration-500" />
+              <Cpu className="w-7 h-7 sm:w-10 sm:h-10 text-primary group-hover/icon:text-foreground transition-colors duration-500" />
               <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary rounded-full animate-ping opacity-60" />
               <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-white rounded-full animate-pulse opacity-40" />
             </m.div>
@@ -453,11 +453,11 @@ const PerformanceChart = React.forwardRef<
                 </span>
                 <div className="h-px flex-1 bg-gradient-to-r from-primary/30 to-transparent min-w-[60px]" />
               </div>
-              <h3 className="font-display font-black text-3xl sm:text-5xl tracking-tighter uppercase italic text-white leading-none group-hover/chart:text-primary transition-colors duration-700 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+              <h3 className="font-display font-black text-3xl sm:text-5xl tracking-tighter uppercase italic text-foreground leading-none group-hover/chart:text-primary transition-colors duration-700 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
                 {title}
               </h3>
               {subtitle && (
-                <p className="text-xs font-black text-white/50 uppercase tracking-[0.4em] mt-5 italic flex items-center gap-3">
+                <p className="text-xs font-black text-foreground/50 uppercase tracking-[0.4em] mt-5 italic flex items-center gap-3">
                   <Terminal className="w-4 h-4 text-primary" />
                   {subtitle}
                 </p>
@@ -474,11 +474,11 @@ const PerformanceChart = React.forwardRef<
           </div>
 
           <div className="flex items-center gap-5">
-            <div className="flex p-2 bg-white/5 backdrop-blur-2xl rounded-3xl border border-white/10 shadow-inner">
+            <div className="flex p-2 bg-muted/50 backdrop-blur-2xl rounded-3xl border border-border/50 shadow-inner">
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-14 h-14 rounded-2xl hover:bg-primary hover:text-white transition-all active:scale-90 group/btn"
+                className="w-14 h-14 rounded-2xl hover:bg-primary hover:text-foreground transition-all active:scale-90 group/btn"
                 onClick={handleRefresh}
                 aria-label="Atualizar dados do gráfico"
               >
@@ -489,7 +489,7 @@ const PerformanceChart = React.forwardRef<
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-14 h-14 rounded-2xl hover:bg-primary hover:text-white transition-all active:scale-90 group/btn"
+                className="w-14 h-14 rounded-2xl hover:bg-primary hover:text-foreground transition-all active:scale-90 group/btn"
                 onClick={handleMaximize}
                 aria-label={
                   isFullscreen ? "Sair da tela cheia" : "Expandir tela cheia"
@@ -505,7 +505,7 @@ const PerformanceChart = React.forwardRef<
                 <div className="absolute inset-0 w-3.5 h-3.5 rounded-full bg-primary animate-ping opacity-40" />
               </div>
               <div className="flex flex-col">
-                <span className="text-xs font-black text-white uppercase tracking-[0.3em] leading-none mb-1 group-hover/status:text-primary transition-colors">
+                <span className="text-xs font-black text-foreground uppercase tracking-[0.3em] leading-none mb-1 group-hover/status:text-primary transition-colors">
                   NEXUS LINK
                 </span>
                 <span className="text-xs font-black text-primary/60 uppercase tracking-widest">
@@ -522,7 +522,7 @@ const PerformanceChart = React.forwardRef<
           <div className="relative z-0">{renderChart()}</div>
         </div>
 
-        <div className="mt-16 flex flex-col lg:flex-row items-center justify-between border-t border-white/10 pt-10 gap-8">
+        <div className="mt-16 flex flex-col lg:flex-row items-center justify-between border-t border-border/50 pt-10 gap-8">
           <div className="flex flex-wrap gap-10">
             <m.div
               whileHover={{ x: 8 }}
@@ -536,7 +536,7 @@ const PerformanceChart = React.forwardRef<
                 <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em] mb-1">
                   DATA CORE 01
                 </span>
-                <span className="text-sm font-black text-white/70 group-hover/legend:text-primary uppercase tracking-[0.2em] italic transition-colors">
+                <span className="text-sm font-black text-foreground/70 group-hover/legend:text-primary uppercase tracking-[0.2em] italic transition-colors">
                   {dataKey}
                 </span>
               </div>
@@ -555,7 +555,7 @@ const PerformanceChart = React.forwardRef<
                   <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.5em] mb-1">
                     DATA CORE 02
                   </span>
-                  <span className="text-sm font-black text-white/70 group-hover/legend:text-emerald-400 uppercase tracking-[0.2em] italic transition-colors">
+                  <span className="text-sm font-black text-foreground/70 group-hover/legend:text-emerald-400 uppercase tracking-[0.2em] italic transition-colors">
                     {secondaryDataKey}
                   </span>
                 </div>
@@ -565,7 +565,7 @@ const PerformanceChart = React.forwardRef<
 
           <div className="flex items-center gap-5 px-8 py-4 rounded-3xl bg-muted/50 border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-all duration-500 shadow-2xl">
             <div className="flex flex-col items-end">
-              <span className="text-xs font-black text-white/50 uppercase tracking-[0.5em]">
+              <span className="text-xs font-black text-foreground/50 uppercase tracking-[0.5em]">
                 SYSTEM ARCHITECT
               </span>
               <span className="text-xs font-black text-primary uppercase tracking-[0.3em] flex items-center gap-2">
@@ -573,7 +573,7 @@ const PerformanceChart = React.forwardRef<
                 ELITE PROTOCOL 10/10
               </span>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-black/40 border border-border/50 flex items-center justify-center">
               <Activity className="w-6 h-6 text-primary animate-pulse" />
             </div>
           </div>
