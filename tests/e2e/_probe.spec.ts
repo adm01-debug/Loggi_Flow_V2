@@ -7,7 +7,7 @@ const ROTAS = ["/", "/custos"];
 for (const rota of ROTAS) {
   test(`probe ${rota}`, async ({ page }) => {
     await abrirSessao(page);
-    await page.goto(rota, { waitUntil: "networkidle" });
+    await page.goto(rota, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1500);
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     for (const v of r.violations) {
