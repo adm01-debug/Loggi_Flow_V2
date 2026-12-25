@@ -420,7 +420,7 @@ export default function Relatorios() {
               value={period}
               onValueChange={(v) => setPeriod(v as Period)}
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[180px]" aria-label="Período do relatório">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
