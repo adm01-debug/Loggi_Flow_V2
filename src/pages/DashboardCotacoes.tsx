@@ -48,7 +48,6 @@ import {
   Send,
   History,
   RotateCcw,
-  Loader2,
 } from "lucide-react";
 import { useCotacoesMulticanal } from "@/hooks/logistics/useCotacoesMulticanal";
 import { type CotacaoMulticanal } from "@/hooks";
