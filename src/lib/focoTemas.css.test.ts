@@ -12,8 +12,9 @@ describe("foco visivel nos dois temas (etapa 141)", () => {
   const bloco = css.slice(css.indexOf("ETAPA 141"));
 
   it("inverte o contorno tambem fora do conteudo, no tema claro", () => {
-    expect(bloco).toContain(".light :is(");
-    expect(bloco).toContain(".high-contrast.light :is(");
+    // O Prettier formata o seletor em varias linhas (".light\n  :is(").
+    expect(bloco).toMatch(/\.light\s*:is\(/);
+    expect(bloco).toMatch(/\.high-contrast\.light\s*:is\(/);
     expect(bloco).toMatch(/outline-color:\s*hsl\(var\(--foreground\)/);
   });
 

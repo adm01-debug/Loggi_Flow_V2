@@ -20,7 +20,8 @@ describe("foco visivel na navegacao (etapa 127)", () => {
   });
 
   it("inverte o contorno sobre fundo claro para nao sumir", () => {
-    expect(bloco).toMatch(/main :is\(/);
+    // O Prettier formata o seletor em varias linhas ("main\n  :is(").
+    expect(bloco).toMatch(/main\s*:is\(/);
     expect(bloco).toContain("outline-color");
   });
 });
