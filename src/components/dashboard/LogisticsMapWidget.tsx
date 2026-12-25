@@ -703,7 +703,7 @@ export function LogisticsMapWidget() {
                 </button>
               ))}
               {filteredShipments.length === 0 && (
-                <div className="text-center py-8 opacity-40">
+                <div className="text-center py-8">
                   <Package className="w-8 h-8 mx-auto mb-2 text-white" />
                   <p className="text-xs font-black uppercase tracking-widest text-white">
                     Nenhuma remessa encontrada

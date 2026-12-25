@@ -466,7 +466,7 @@ export default function Despachos() {
                     {count}
                   </span>
                 </div>
-                <p className="text-xs font-black uppercase tracking-[0.4em] opacity-60">
+                <p className="text-xs font-black uppercase tracking-[0.4em]">
                   {config.label}
                 </p>
               </div>
