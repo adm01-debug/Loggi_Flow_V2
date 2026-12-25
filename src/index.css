@@ -262,7 +262,14 @@
 
 /* ETAPA 160: os textos de status usam o tom de 39% de luminosidade sobre 10%
    do mesmo tom — no fundo escuro da 5,5:1, sobre branco da 2,2:1. No tema
-   claro o texto escurece mantendo a mesma familia de cor do selo. */
+   claro o texto escurece mantendo a mesma familia de cor do selo.
+   O `--destructive-foreground` (98% de luminosidade) serve ao vermelho escuro
+   do tema escuro; sobre o vermelho do tema claro (#ef4343) da 3,6:1, entao o
+   texto inverte para quase preto: 5,2:1. */
+:root.light .text-destructive-foreground {
+  color: hsl(0 0% 8%);
+}
+
 :root.light .text-success {
   color: hsl(160 84% 26%);
 }
