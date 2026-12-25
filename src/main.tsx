@@ -5,7 +5,9 @@ import App from "./App.tsx";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import "./index.css";
 import {
-  criarFiltroDeEvento,
+  assinaturaDoEvento,
+  criarTetoPorSessao,
+  limparEvento,
   limparSpan,
   limparTrilha,
 } from "./lib/sentryPrivacidade";
@@ -13,6 +15,7 @@ import {
 // Sentry só inicializa quando o DSN está configurado (opt-in por ambiente).
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
 if (sentryDsn) {
+  const cabeNoTeto = criarTetoPorSessao();
   Sentry.init({
     dsn: sentryDsn,
     environment: import.meta.env.MODE,
@@ -45,7 +48,11 @@ if (sentryDsn) {
       stackFrameVariables: false,
     },
     beforeBreadcrumb: limparTrilha,
-    beforeSend: criarFiltroDeEvento(),
+    beforeSend(event) {
+      const limpo = limparEvento(event);
+      // Teto por aba: a cota de erros do plano é de todos os sistemas somados.
+      return cabeNoTeto(assinaturaDoEvento(limpo)) ? limpo : null;
+    },
     beforeSendSpan: limparSpan,
     denyUrls: [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari(-web)?-extension:\/\//],
   });
