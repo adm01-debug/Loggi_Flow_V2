@@ -126,6 +126,38 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isSuccess = internalState === "success";
     const isError = internalState === "error";
 
+    // Nome acessivel que sobrevive ao mobile: varios botoes escondem o rotulo
+    // no celular (`hidden sm:inline`) e ficam so com o icone, o que reprova
+    // `button-name` no axe em qualquer tela. Quando `children` deixa de produzir
+    // texto visivel, o `aria-label` recebe o texto original do rotulo — assim o
+    // nome vem do proprio conteudo, sem duplicar rotulo em cada chamada.
+    const arvore = Children.toArray(children);
+    const ehOpaco = (no: ReactNode) =>
+      no === null ||
+      no === undefined ||
+      typeof no === "boolean" ||
+      isValidElement(no) ||
+      typeof no !== "string";
+    const textoDe = (nos: ReactNode[]) =>
+      nos
+        .filter((no) => !ehOpaco(no))
+        .join(" ")
+        .trim();
+    const textoTotal = textoDe(arvore);
+    const textoVisivel = textoDe(
+      arvore.filter(
+        (no) => !isValidElement(no) || !temOcultacaoMobile(no.props?.className),
+      ),
+    );
+    const nomeAcessivel =
+      props["aria-label"] ??
+      (textoTotal && !textoVisivel ? textoTotal : undefined);
+
+    // A `key` anima a troca de conteudo: sem ela o React reaproveita o no e o
+    // `animate-fade-in` (opacity 0 -> 1) nao roda no estado normal do botao,
+    // deixando o rotulo com opacidade 0 (o axe reprovava contraste em
+    // `/cotacao-frete` no celular em 24-12).
+
     const renderContent = () => {
       if (isLoading) {
         return (
@@ -211,7 +243,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <span key="content" className="flex items-center gap-2 animate-fade-in">
           {iconLeft}
-          {conteudo}
+          {children}
           {iconRight}
         </span>
       );
@@ -248,6 +280,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         onMouseDown={createRipple}
+        aria-label={nomeAcessivel}
         {...props}
       >
         {renderContent()}
