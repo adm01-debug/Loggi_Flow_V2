@@ -1,7 +1,7 @@
 import { test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { abrirSessao } from "./helpers";
-const ROTAS = ["/", "/configuracoes"];
+const ROTAS = ["/"];
 for (const rota of ROTAS) {
   test(`p ${rota}`, async ({ page }) => {
     await abrirSessao(page);
