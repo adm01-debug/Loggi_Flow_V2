@@ -283,11 +283,10 @@ export default function LogisticaReversa() {
         <CardHeader className="pb-0">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
             <div className="relative w-full md:w-96">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
+                leftIcon={<Search className="h-4 w-4" />}
                 data-filtro-busca=""
                 placeholder="Pesquisar por motivo, cliente ou rastreio..."
-                className="pl-10"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />

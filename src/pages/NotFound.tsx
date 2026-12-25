@@ -154,14 +154,14 @@ const NotFound = () => {
             Buscar uma tela
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              leftIcon={<Search className="h-4 w-4" />}
               id="busca-404"
               value={termo}
               onChange={(e) => setTermo(e.target.value)}
               placeholder="Buscar uma tela: clientes, coletas, custos…"
               autoComplete="off"
-              className="pl-9 min-h-[44px]"
+              className="min-h-[44px]"
             />
           </div>
           <p className="mt-3 text-xs font-medium text-muted-foreground">

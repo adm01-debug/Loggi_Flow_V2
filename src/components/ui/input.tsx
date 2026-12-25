@@ -44,7 +44,6 @@ export interface InputProps
   hint?: string;
   clearable?: boolean;
   onClear?: () => void;
-  animated?: boolean;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -60,7 +59,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       hint,
       clearable,
       onClear,
-      animated = true,
       ...props
     },
     ref,
@@ -78,15 +76,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="relative w-full">
         <div className="relative group">
-          {/* Animated focus ring */}
-          {animated && (
-            <m.div
-              className="absolute -inset-0.5 rounded-lg bg-gradient-to-r from-primary/50 via-primary to-primary/50 opacity-0 blur-sm transition-opacity pointer-events-none"
-              animate={{ opacity: isFocused ? 0.3 : 0 }}
-              transition={{ duration: 0.2 }}
-            />
-          )}
-
           {leftIcon && (
             <m.div
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none z-10"
@@ -107,7 +96,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               inputVariants({ variant: error ? "error" : variant, inputSize }),
               leftIcon && "pl-10",
               (rightIcon || isPassword || clearable) && "pr-10",
-              "relative z-0",
               className,
             )}
             ref={ref}

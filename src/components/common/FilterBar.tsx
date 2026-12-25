@@ -70,14 +70,14 @@ export function FilterBar({
         <div className="relative w-full group">
           <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none group-focus-within:text-primary transition-colors" />
             <Input
+              leftIcon={<Search className="h-4 w-4" />}
               data-filtro-busca=""
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
               className={cn(
-                "pl-12 h-14 rounded-2xl bg-sidebar-accent/50 border-white/5 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium placeholder:font-normal placeholder:text-muted-foreground/60",
+                "h-14 rounded-2xl bg-sidebar-accent/50 border-white/5 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium placeholder:font-normal placeholder:text-muted-foreground/60",
                 acoes ? "pr-28" : "pr-12",
               )}
             />

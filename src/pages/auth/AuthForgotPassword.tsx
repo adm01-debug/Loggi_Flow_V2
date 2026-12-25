@@ -81,8 +81,7 @@ export function AuthForgotPassword({ onBack }: AuthForgotPasswordProps) {
                   <div className="space-y-2">
                     <Label htmlFor="forgot-email" className="font-bold uppercase tracking-widest text-xs text-muted-foreground">Email de Cadastro</Label>
                     <div className="relative group">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                      <Input id="forgot-email" type="email" placeholder="seu@email.com" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} className="pl-10 h-12 rounded-xl border-2 focus-visible:ring-primary/20" />
+                      <Input leftIcon={<Mail className="h-4 w-4" />} id="forgot-email" type="email" placeholder="seu@email.com" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} className="h-12 rounded-xl border-2 focus-visible:ring-primary/20" />
                     </div>
                     {errors.forgot_email && <p className="text-xs font-bold text-destructive uppercase tracking-wide mt-1">{errors.forgot_email}</p>}
                   </div>
