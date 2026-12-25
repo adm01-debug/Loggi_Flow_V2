@@ -185,6 +185,24 @@
     --sidebar-accent: 0 0% 0%;
     --sidebar-accent-foreground: 0 0% 100%;
   }
+
+  /*
+   * ETAPA 160: o `<body>` inteiro herda os tokens de `:root` e so trocava de
+   * tema por classe. Sem `<html>` no tema claro a tela ficava escura; com
+   * `class="light"` o cartao clareava mas a barra lateral continuava com os
+   * tokens de `:root` (fundo #070a13), porque a unica regra de menu claro
+   * existia dentro de `.high-contrast.light`. O axe mediu o cinza de rotulo
+   * `#5a687c` sobre `#070a13` em 3,49:1 e sobre `#0f121b` em 3,30:1 — o
+   * `--muted-foreground` clareado nao passava. A navegacao clara vem para a
+   * regra do tema; o alto contraste continua por cima, com mais peso.
+   */
+  .light {
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11.2%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 222 47% 11.2%;
+  }
 }
 
 /* ACCESSIBILITY & DENSITY UTILITIES */
