@@ -283,6 +283,9 @@ test.describe("acessibilidade automatizada (axe)", () => {
 
   for (const tela of TELAS_PRINCIPAIS) {
     test(`${tela.rota} sem violacao critical/serious`, async ({ page }) => {
+      // O build + boot do app em webkit passa de 60 s; o timeout de 120 s do
+      // `auditar` estourava em `/transportadoras` e `/custos` (webkit, 24-12).
+      test.slow();
       await abrirSessao(page);
       await auditar(page, tela);
     });
