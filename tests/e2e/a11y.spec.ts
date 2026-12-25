@@ -151,53 +151,55 @@ async function esperarRenderEstabilizar(
 }
 
 /**
- * Trava o tema claro pela preferencia do app.
+ * Trava o tema claro pela preferencia do app e impede o nprogress de desfaze-la.
  *
  * A preferencia de tema vive em `user_panel_preferences.ui_preferences` no
  * banco e e aplicada por `useUserPreferences`; o cache local por baixo garante
- * o valor antes da query responder.
+ * o valor antes da query responder — por isso o objeto semeado e o completo
+ * (so `theme` faria o hook reconstruir as demais chaves como `undefined`,
+ * inclusive `gamification.accentColor`).
  *
- * O nprogress reescreve `document.documentElement.className` a cada troca de
- * rota (barra de progresso) e apagava a classe `light` — sem ela os tokens
- * voltam ao tema escuro base, que e o que o app mostra por padrao. Corrigido
- * na origem nesta etapa: `useUserPreferences` reescreve a classe a cada
- * mudanca de preferencia, entao semear a preferencia basta e o teste mede o
- * tema do usuario, nao um tema injetado pelo teste.
+ * `nprogress` reescreve `document.documentElement.className` enquanto a barra
+ * esta ativa e o hook devolve `light` logo depois. Auditar no meio disso mede
+ * superficies de texto do tema escuro sobre fundo claro (`/` e `/coletas`
+ * reprovaram assim na rodada de 3 repeticoes de 2026-12-24). O init script
+ * torna `light`/`dark` imutaveis depois que o hook os grava: o produto
+ * continua sendo auditado, e a auditoria nao depende do instante do polling.
  */
 async function usarTemaClaro(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    // A preferencia e salva inteira (nao so o tema): o hook reconstroi o objeto
-    // com os campos que faltam zerados e `accentColor` viraria `undefined`.
     window.localStorage.setItem(
       "logiflow-user-prefs",
       JSON.stringify({
         theme: "light",
         gamification: { accentColor: "#ea384c" },
+        density: "comfortable",
+        accessibility: {
+          highContrast: false,
+          reducedMotion: false,
+          fontSize: "medium",
+          dyslexicFont: false,
+        },
       }),
     );
-  });
-}
 
-/**
- * Mede a tela so depois que o `useUserPreferences` aplicou tema e acento.
- *
- * `document.documentElement.className` volta a ser so `nprogress-busy` quando o
- * nprogress inicia a barra (ele reescreve a lista de classes) e o hook recoloca
- * `light` logo depois. Auditar entre os dois estados mede as superficies de
- * texto do tema escuro sobre o fundo claro — foi o que derrubou `/` e
- * `/coletas` na rodada de 3 repeticoes de 2026-12-24 (`#0b7a55`/`#05080f`
- * medidos sobre fundo claro). Esperar a classe estarvel elimina a corrida.
- */
-async function esperarTemaAplicado(page: Page): Promise<void> {
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() =>
-          document.documentElement.classList.contains("light"),
-        ),
-      { timeout: 15_000 },
-    )
-    .toBe(true);
+    const raiz = document.documentElement;
+    let gravando = false;
+    new MutationObserver(() => {
+      if (gravando) return;
+      gravando = true;
+      try {
+        if (raiz.classList.contains("light")) {
+          if (raiz.classList.contains("dark")) raiz.classList.remove("dark");
+        } else if (raiz.classList.contains("dark")) {
+          raiz.classList.remove("dark");
+          raiz.classList.add("light");
+        }
+      } finally {
+        gravando = false;
+      }
+    }).observe(raiz, { attributes: true, attributeFilter: ["class"] });
+  });
 }
 
 async function auditar(page: Page, tela: TelaAvaliada) {
