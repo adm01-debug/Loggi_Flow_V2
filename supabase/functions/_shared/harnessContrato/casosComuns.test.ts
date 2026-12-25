@@ -16,6 +16,8 @@ import {
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { invoke } from "./invoke.ts";
 import { HANDLERS } from "./registroHandlers.ts";
+// Sem rede real: ver `stubFetch.ts` (cada timeout de DNS custava ~15 s).
+import { stubarFetch, restaurarFetch } from "./stubFetch.ts";
 
 const UM_MEGA = 1024 * 1024;
 
@@ -64,7 +66,13 @@ const SO_LEITURA = new Set(["health", "health-check", "get-client-ip"]);
 for (const entrada of HANDLERS) {
   if (SO_LEITURA.has(entrada.nome)) continue;
   Deno.test(`${entrada.nome}: JSON invalido nao vira 500`, async () => {
-    const res = await invoke(entrada.handler, { body: "{nao-e-json" });
+    stubarFetch();
+    let res;
+    try {
+      res = await invoke(entrada.handler, { body: "{nao-e-json" });
+    } finally {
+      restaurarFetch();
+    }
     assert(
       res.status !== 500,
       `${entrada.nome} respondeu 500 para JSON invalido: ${res.texto.slice(0, 200)}`,
@@ -79,7 +87,13 @@ for (const entrada of HANDLERS) {
 
   Deno.test(`${entrada.nome}: corpo de 1 MB nao e aceito`, async () => {
     const grande = JSON.stringify({ lixo: "a".repeat(UM_MEGA + 1024) });
-    const res = await invoke(entrada.handler, { body: grande });
+    stubarFetch();
+    let res;
+    try {
+      res = await invoke(entrada.handler, { body: grande });
+    } finally {
+      restaurarFetch();
+    }
     assert(
       res.status !== 200 && res.status !== 204,
       `${entrada.nome} aceitou corpo de 1 MB com status ${res.status}`,
@@ -88,7 +102,13 @@ for (const entrada of HANDLERS) {
   });
 
   Deno.test(`${entrada.nome}: metodo fora da lista nao vira 500`, async () => {
-    const res = await invoke(entrada.handler, { method: "PUT", semCorpo: true });
+    stubarFetch();
+    let res;
+    try {
+      res = await invoke(entrada.handler, { method: "PUT", semCorpo: true });
+    } finally {
+      restaurarFetch();
+    }
     assert(
       res.status !== 500,
       `${entrada.nome} respondeu 500 para PUT: ${res.texto.slice(0, 200)}`,
