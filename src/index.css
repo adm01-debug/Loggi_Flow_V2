@@ -202,29 +202,49 @@
     --sidebar-border: 214.3 31.8% 91.4%;
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222 47% 11.2%;
+  }
+}
 
 /* ETAPA 160 — contraste no tema claro.
-   O `--rank-bronze` (30 50% 45%) e a cor do *nome do nivel* no menu: sobre o
-   branco da barra da 3,4:1 e o axe reprova `label-content-name-mismatch` nao,
-   mas `color-contrast` sim. Escurecer para 30% de luminosidade mantem o tom de
-   bronze. Os acentos de gamificacao (`--xp`, `--coins`, `--streak`) e os
-   `text-white` de titulo de pagina nasceram para fundo escuro e reprovavam
-   sobre branco (2,78:1 e 1,04:1 medidos); entram na mesma regra. */
+   O `--rank-bronze` (30 50% 45%) pinta o nome do nivel no menu: sobre o branco
+   da barra da 3,4:1, abaixo do 4,5:1 do WCAG AA. Os acentos de gamificacao
+   (`--xp`, `--coins`, `--streak`) e os `text-white` de titulo de pagina
+   nasceram para fundo escuro e reprovavam sobre branco (2,78:1 e 1,04:1
+   medidos). Fora de `@layer`: sao remendos de tema e, dentro de `base`,
+   perderiam para qualquer classe utilitaria. */
 :root.light {
   --rank-bronze: 30 50% 30%;
 }
+
 :root.light .text-xp {
   color: hsl(199 89% 30%);
 }
+
 :root.light .text-coins {
   color: hsl(38 92% 30%);
 }
+
 :root.light .text-streak {
   color: hsl(12 88% 38%);
 }
+
 :root.light .text-white {
   color: hsl(var(--foreground));
 }
+
+/* ETAPA 160: os textos de status usam o tom de 39% de luminosidade sobre 10%
+   do mesmo tom — no fundo escuro da 5,5:1, sobre branco da 2,2:1. No tema
+   claro o texto escurece mantendo a mesma familia de cor do selo. */
+:root.light .text-success {
+  color: hsl(160 84% 26%);
+}
+
+:root.light .text-warning {
+  color: hsl(38 92% 30%);
+}
+
+:root.light .text-info {
+  color: hsl(199 89% 30%);
 }
 
 /* ACCESSIBILITY & DENSITY UTILITIES */
