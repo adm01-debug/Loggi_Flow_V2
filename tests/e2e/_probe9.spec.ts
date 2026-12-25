@@ -11,7 +11,8 @@ test("dump", async ({ page }) => {
     await page.waitForTimeout(8000);
     const out = await page.evaluate(() => {
       const res: string[] = [];
-      document.querySelectorAll("main button").forEach((b, i) => {
+      const toggles = document.querySelectorAll("[data-sidebar=\"trigger\"], [data-mobile-nav-trigger], button[aria-expanded]"); res.push("toggles=" + toggles.length + " " + Array.from(toggles).slice(0,6).map((t:any)=>t.outerHTML.slice(0,120)).join(" ## "));
+      document.querySelectorAll("#main-navigation button, aside button").forEach((b, i) => {
         const hasName = !!(b.getAttribute("aria-label") || (b.textContent||"").trim() || b.getAttribute("title"));
         if (!hasName) {
           const r = b.getBoundingClientRect();
