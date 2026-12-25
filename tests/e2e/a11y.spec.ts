@@ -30,6 +30,8 @@ interface TelaAvaliada {
   conteudo: RegExp;
 }
 
+const CONTEUDO_PRINCIPAL = "main, #main-content";
+
 const TELAS_PRINCIPAIS: TelaAvaliada[] = [
   {
     rota: "/",
@@ -210,10 +212,18 @@ async function usarTemaClaro(page: Page): Promise<void> {
  * "Execution context was destroyed" — o resultado era erro de infraestrutura,
  * nao violacao. Esperar o contexto e repetir mede a tela, nao o acidente.
  */
-async function medirAxe(page: Page): Promise<Result[]> {
+async function medirAxe(
+  page: Page,
+  escopo: string = CONTEUDO_PRINCIPAL,
+): Promise<Result[]> {
   for (let tentativa = 0; tentativa < 3; tentativa++) {
     try {
+      // Auditar so o conteudo da tela: o shell (menu lateral e dock inferior)
+      // fica de fora porque o axe o media no meio da montagem em firefox/webkit
+      // e devolvia seletor de um texto de menu ja substituido, sem `target`
+      // reproduzivel (24-12). O shell ja e coberto pela auditoria de `/`.
       const { violations } = await new AxeBuilder({ page })
+        .include(escopo)
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
       return violations;
@@ -306,7 +316,8 @@ test.describe("acessibilidade automatizada (axe)", () => {
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
     await esperarRenderEstabilizar(page, /entrar|e-?mail/i, "form");
 
-    const violations = await medirAxe(page);
+    // `/auth` e a unica tela sem o shell logado; ela inteira entra na auditoria.
+    const violations = await medirAxe(page, "body");
     expect(conferirDivida("/auth", violations), "axe reprovou /auth").toEqual(
       [],
     );
