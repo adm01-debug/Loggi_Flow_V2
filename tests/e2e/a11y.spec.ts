@@ -250,19 +250,26 @@ async function medirAxe(
 
 /**
  * Tira as acusacoes de `color-contrast` que so existem porque o elemento (ou um
- * ancestral) esta em plena animacao de opacidade.
- *
- * O axe nao espera animacao: ele mede o que esta pintado no instante da foto e
- * compoe a cor do texto com a opacidade dos ancestrais. Durante um
- * `opacity 0 -> 1` de 0,2 s o contraste real do rotulo em repouso pode estar em
- * 7:1 e a foto mostrar 1,6:1. Para cada no acusado em `color-contrast`, espera
- * a opacidade efetiva (produto dos ancestrais) chegar a 1 e remede so aquele no;
- * se continuar reprovando, a violacao volta para a lista.
+ * ancestral) esta em plena animacao de opacidade. O axe nao espera animacao:
+ * mede o instante da foto e compoe a cor com a opacidade dos ancestrais — um
+ * rotulo de 7:1 em repouso aparece como 1,6:1 aos 50 ms de um `opacity 0 -> 1`.
+ * Cada no acusado e remedido so depois que a opacidade efetiva chega a 1; o que
+ * continuar reprovando ali e violacao de verdade e fica na lista.
  */
 async function remedirOsQueAnimaam(
   page: Page,
   violations: Result[],
 ): Promise<Result[]> {
+  const opaca = (alvo: string) => {
+    let no: HTMLElement | null = document.querySelector(alvo);
+    if (!no) return true;
+    let opacidade = 1;
+    while (no) {
+      opacidade *= Number(getComputedStyle(no as Element).opacity);
+      no = (no as Element).parentElement as HTMLElement | null;
+    }
+    return opacidade >= 0.999;
+  };
   const resultado: Result[] = [];
   for (const v of violations) {
     if (v.id !== "color-contrast") {
@@ -272,50 +279,18 @@ async function remedirOsQueAnimaam(
     const restantes: typeof v.nodes = [];
     for (const no of v.nodes) {
       const seletor = no.target.join(" ");
-      const emRepouso = await page
-        .evaluate((alvo: string) => {
-          const el = document.querySelector<HTMLElement>(alvo);
-          if (!el) return false;
-          let no: HTMLElement | null = el;
-          let opacidade = 1;
-          while (no) {
-            opacidade *= Number(getComputedStyle(no).opacity);
-            no = no.parentElement;
-          }
-          return opacidade >= 0.999;
-        }, seletor)
-        .catch(() => true);
-      if (emRepouso) {
+      if (await page.evaluate(opaca, seletor).catch(() => true)) {
         restantes.push(no);
         continue;
       }
-      // Ainda animando: espera chegar ao fim e remede especificamente este no.
       await page
-        .waitForFunction(
-          (alvo: string) => {
-            const el = document.querySelector<HTMLElement>(alvo);
-            if (!el) return true;
-            let no: HTMLElement | null = el;
-            let opacidade = 1;
-            while (no) {
-              opacidade *= Number(getComputedStyle(no).opacity);
-              no = no.parentElement;
-            }
-            return opacidade >= 0.999;
-          },
-          seletor,
-          { timeout: 3_000 },
-        )
+        .waitForFunction(opaca, seletor, { timeout: 3_000 })
         .catch(() => undefined);
       const ainda = await medirAxe(page, seletor);
       const contraste = ainda.find((r) => r.id === "color-contrast");
-      if (contraste && contraste.nodes.length > 0) {
-        restantes.push(...contraste.nodes);
-      }
+      if (contraste) restantes.push(...contraste.nodes);
     }
-    if (restantes.length > 0) {
-      resultado.push({ ...v, nodes: restantes });
-    }
+    if (restantes.length > 0) resultado.push({ ...v, nodes: restantes });
   }
   return resultado;
 }
