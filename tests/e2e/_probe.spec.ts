@@ -2,30 +2,28 @@ import { test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { abrirSessao } from "./helpers";
 
-const ROTAS = ["/", "/custos"];
-
-for (const rota of ROTAS) {
-  test(`probe ${rota}`, async ({ page }) => {
+for (const rota of ["/", "/configuracoes"]) {
+  test(`bg ${rota}`, async ({ page }) => {
     await abrirSessao(page);
     await page.goto(rota, { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(6000);
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     for (const v of r.violations) {
-      for (const n of v.nodes) {
+      for (let i = 0; i < Math.min(2, v.nodes.length); i++) {
+        const n = v.nodes[i];
         const info = await page.evaluate((sel) => {
-          const el = document.querySelector(sel.replace(/ > /g, " > ")) as HTMLElement | null;
+          const el = document.querySelector(sel) as HTMLElement | null;
           if (!el) return null;
-          const cs = getComputedStyle(el);
-          const chain: string[] = [];
+          const out: string[] = [];
           let p: HTMLElement | null = el;
-          for (let i = 0; i < 4 && p; i++) {
+          for (let k = 0; k < 8 && p; k++) {
             const c = getComputedStyle(p);
-            chain.push(`${p.tagName}.${(p.className || "").toString().slice(0, 160)} => bg=${c.backgroundColor} color=${c.color} op=${c.opacity}`);
+            out.push(`${p.tagName} cls="${(p.className||"").toString().slice(0,120)}" bg=${c.backgroundColor} bgimg=${c.backgroundImage.slice(0,120)} op=${c.opacity} pos=${c.position}`);
             p = p.parentElement;
           }
-          return { html: el.outerHTML.slice(0, 300), color: cs.color, bg: cs.backgroundColor, chain, htmlClass: document.documentElement.className };
+          return { html: el.outerHTML.slice(0, 400), chain: out };
         }, n.target.join(" "));
-        console.log("###", rota, v.id, JSON.stringify(n.target), n.failureSummary?.split("\n").slice(0, 4).join(" | "));
+        console.log("###", rota, JSON.stringify(n.target.slice(0, 5)));
         console.log(JSON.stringify(info, null, 1));
       }
     }
