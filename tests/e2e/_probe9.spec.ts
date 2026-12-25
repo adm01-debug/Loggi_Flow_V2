@@ -20,7 +20,9 @@ test("dump", async ({ page }) => {
           let p: any = el.parentElement, chain = "";
           for (let k = 0; k < 7 && p; k++) { const pc = getComputedStyle(p); chain += ` | <${p.tagName}.${(p.className||"").toString().slice(0,55)} bg=${pc.backgroundColor} opa=${pc.opacity}`; p = p.parentElement; }
           const r = el.getBoundingClientRect();
-          return `html=${el.outerHTML.slice(0,160)} col=${c.color} rect=${Math.round(r.width)}x${Math.round(r.height)} top=${Math.round(r.top)}${chain}`;
+          const kids = Array.from(el.querySelectorAll("*")).slice(0,6).map((k:any)=>`<${k.nodeName}.${(k.getAttribute?.("class")||"").slice(0,45)} d=${getComputedStyle(k).display}>`).join(" ");
+          const txt = (el.innerText||"").trim();
+          return `txt=${JSON.stringify(txt)} kids=[${kids}] rect=${Math.round(r.width)}x${Math.round(r.height)} top=${Math.round(r.top)}${chain}`;
         }, n.target as string);
         console.log("VIOL", rota, v.id, n.target, "\n   ", info);
       }
