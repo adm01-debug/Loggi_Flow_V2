@@ -140,8 +140,10 @@ async function sessaoPeloLink(page: Page, link: string): Promise<void> {
  */
 export async function semearSessaoDaCi(page: Page) {
   const sessao = await sessaoDaCi();
-  await page.goto(sessao.origem);
   await injectSession(page, sessao);
+  // Mesma ordem do `abrirSessao`: o token só entra no app na navegação que vem
+  // depois do `addInitScript`.
+  await page.goto(sessao.origem);
   await sairDoLogin(page);
 }
 
@@ -197,10 +199,14 @@ export async function injectSession(page: Page, sessao: SessaoDaCi) {
 export async function abrirSessao(page: Page) {
   if (process.env.CI) {
     const sessao = await sessaoDaCi();
-    if (!page.url().startsWith(sessao.origem)) {
-      await page.goto(sessao.origem);
-    }
     await injectSession(page, sessao);
+    // A gravação do token é um `addInitScript`: ele vale para a próxima
+    // navegação, não para a página que já está aberta. Sem este `goto` depois
+    // do `injectSession`, nada recarregava e o app nunca enxergava a sessão —
+    // eram as 66 falhas "login nao saiu de /auth" da CI de 2026-12-25. A ordem
+    // anterior (`goto` antes, sem recarga depois) também caía em `/auth`, porque
+    // `sessao.origem` não tem barra final e o app redireciona para o login.
+    await page.goto(sessao.origem);
     await sairDoLogin(page);
     return;
   }
