@@ -284,6 +284,7 @@ export default function GestaoBox() {
             variant="outline"
             className="gap-2 border-primary/20 hover:bg-primary/5"
             onClick={smartAllocate}
+            aria-label="Alocar entregas automaticamente"
           >
             <Zap className="w-4 h-4 text-primary" />
             <span className="hidden sm:inline">Smart Allocate</span>

@@ -136,6 +136,7 @@ export default function Analytics() {
                 })
               }
               className="shrink-0 h-10"
+              aria-label="Atualizar dados"
             >
               <RefreshCw className="w-4 h-4 sm:mr-2" />
               <span className="hidden sm:inline">Atualizar</span>

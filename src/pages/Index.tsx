@@ -452,6 +452,9 @@ export default function Index() {
               variant={performanceMode ? "default" : "outline"}
               size="sm"
               onClick={() => setPerformanceMode(!performanceMode)}
+              aria-label={
+                performanceMode ? "Desativar modo performance" : "Ativar modo performance"
+              }
               className={cn(
                 "whitespace-nowrap transition-all duration-500",
                 performanceMode
@@ -465,6 +468,7 @@ export default function Index() {
                   performanceMode && "fill-current animate-pulse",
                 )}
               />
+              {/* O rotulo some no celular: o `aria-label` mantem o nome. */}
               <span className="hidden sm:inline">
                 {performanceMode ? "Performance ON" : "Modo Performance"}
               </span>
@@ -475,6 +479,9 @@ export default function Index() {
               variant={isEditMode ? "default" : "outline"}
               size="sm"
               onClick={toggleEditMode}
+              aria-label={
+                isEditMode ? "Salvar personalizacao" : "Personalizar painel"
+              }
               className="whitespace-nowrap"
             >
               <Settings2 className="w-4 h-4 sm:mr-2" />

@@ -375,6 +375,7 @@ export default function Ranking() {
               size="sm"
               onClick={() => toggleSort(field)}
               className="gap-1 shrink-0"
+              aria-label={`Ordenar por ${field === "achievements" ? "conquistas" : field === "xp" ? "XP" : field === "level" ? "nivel" : "sequencia"}`}
             >
               {(() => {
                 if (field === "achievements") {
