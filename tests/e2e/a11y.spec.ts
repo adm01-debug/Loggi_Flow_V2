@@ -202,6 +202,30 @@ async function usarTemaClaro(page: Page): Promise<void> {
   });
 }
 
+/**
+ * Roda o axe tolerando a remontagem do app entre a injecao e a leitura.
+ *
+ * Na `/` a tela troca de rota/refaz a sessao sozinha em alguns ciclos (o
+ * polling do painel remonta a arvore) e o `axe.analyze()` falhava com
+ * "Execution context was destroyed" — o resultado era erro de infraestrutura,
+ * nao violacao. Esperar o contexto e repetir mede a tela, nao o acidente.
+ */
+async function medirAxe(page: Page): Promise<Result[]> {
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    try {
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      return violations;
+    } catch (erro) {
+      if (tentativa === 2) throw erro;
+      await page.waitForLoadState("domcontentloaded");
+      await page.waitForTimeout(2_000);
+    }
+  }
+  return [];
+}
+
 async function auditar(page: Page, tela: TelaAvaliada) {
   await usarTemaClaro(page);
   await page.goto(tela.rota);
@@ -225,9 +249,7 @@ async function auditar(page: Page, tela: TelaAvaliada) {
       ),
   );
 
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
+  const violations = await medirAxe(page);
 
   expect(
     conferirDivida(tela.rota, violations),
@@ -265,9 +287,7 @@ test.describe("acessibilidade automatizada (axe)", () => {
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
     await esperarRenderEstabilizar(page, /entrar|e-?mail/i, "form");
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
+    const violations = await medirAxe(page);
     expect(conferirDivida("/auth", violations), "axe reprovou /auth").toEqual(
       [],
     );
