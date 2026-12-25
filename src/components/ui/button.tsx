@@ -211,7 +211,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <span key="content" className="flex items-center gap-2 animate-fade-in">
           {iconLeft}
-          {children}
+          {conteudo}
           {iconRight}
         </span>
       );
