@@ -359,7 +359,7 @@ export default function MapaRotas() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between px-4 py-6 bg-black/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 shadow-2xl relative overflow-hidden group">
+      <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between px-4 py-6 bg-card/80 backdrop-blur-3xl rounded-[3rem] border border-border/50 shadow-2xl relative overflow-hidden group">
         <div className="space-y-4 relative z-10">
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-white flex flex-col gap-1 tracking-tighter uppercase italic leading-none">
             <span className="text-cyan-500">Nexus</span>

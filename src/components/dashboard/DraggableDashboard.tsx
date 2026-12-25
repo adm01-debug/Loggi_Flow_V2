@@ -265,7 +265,7 @@ export function DraggableDashboard({
   return (
     <div className="space-y-8 animate-in fade-in duration-1000">
       {/* Tactical Toolbar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 px-4 py-6 bg-black/40 backdrop-blur-xl rounded-[2rem] border border-white/5 shadow-2xl">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 px-4 py-6 bg-card/80 backdrop-blur-xl rounded-[2rem] border border-border/50 shadow-2xl">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
