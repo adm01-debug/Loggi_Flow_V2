@@ -196,7 +196,11 @@
    * `--muted-foreground` clareado nao passava. A navegacao clara vem para a
    * regra do tema; o alto contraste continua por cima, com mais peso.
    */
-  .light {
+  /* `:root.light` e nao `.light`: no mesmo `@layer base` a especificidade
+     decide, e `.light` (0,1,0) perde para `:root` (0,1,0)?? — empate resolvido
+     pela ordem, que deixava o menu escuro. Ancorado no `<html>` o seletor sobe
+     para (0,2,0) e vence sem `!important`. */
+  :root.light {
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 47% 11.2%;
     --sidebar-border: 214.3 31.8% 91.4%;
