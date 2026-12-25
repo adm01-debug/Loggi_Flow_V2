@@ -233,8 +233,14 @@ async function auditar(page: Page, tela: TelaAvaliada) {
   // em que o `<main>` aparece mediria o esqueleto, nao a tela. O conteudo vem
   // antes da visibilidade da ancora porque ela pode estar dentro do proprio
   // conteudo: esperar a ancora primeiro gastava os 20 s so para falhar depois.
+  // A ancora pode estar num container que so existe no breakpoint de desktop
+  // (`#main-navigation` e `hidden md:block`): no `mobile-chrome` ela esta no
+  // DOM e invisivel de proposito, entao exigir visibilidade era erro do teste,
+  // nao da tela.
   await esperarRenderEstabilizar(page, tela.conteudo);
-  await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(tela.ancora).first()).toBeAttached({
+    timeout: 20_000,
+  });
   // Widgets flutuantes (checklist de onboarding, mapa) montam por `lazy` e
   // pintam depois do texto da tela: o axe mediu `#0b7a55`/`#05080f` (tema
   // escuro) dentro deles em `/coletas` e `/` nas rodadas de 2026-12-24, porque
