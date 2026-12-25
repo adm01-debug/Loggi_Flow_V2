@@ -14,13 +14,14 @@ describe("foco visivel na navegacao (etapa 127)", () => {
   });
 
   it("cobre menu, botoes Voltar, trilha e bottom nav", () => {
-    expect(bloco).toContain('a[href]');
+    expect(bloco).toContain("a[href]");
     expect(bloco).toContain("button");
     expect(bloco).toContain('[role="tab"]');
   });
 
   it("inverte o contorno sobre fundo claro para nao sumir", () => {
-    expect(bloco).toMatch(/main :is\(/);
+    // O Prettier formata o seletor em varias linhas ("main\n  :is(").
+    expect(bloco).toMatch(/main\s*:is\(/);
     expect(bloco).toContain("outline-color");
   });
 });
