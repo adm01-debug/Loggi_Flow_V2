@@ -160,32 +160,37 @@ async function esperarRenderEstabilizar(
  */
 async function usarTemaClaro(page: Page): Promise<void> {
   // A preferencia de tema vive em `user_panel_preferences.ui_preferences` no
-  // banco e e aplicada por `useUserPreferences` quando a query responde, entao
-  // precisa tambem estar no cache local que sobrevive a navegacao.
+  // banco e e aplicada por `useUserPreferences` quando a query responde; o
+  // cache local por baixo garante o valor antes disso.
   await page.addInitScript(() => {
     window.localStorage.setItem(
       "logiflow-user-prefs",
       JSON.stringify({ theme: "light" }),
     );
-
-    // O nprogress escreve `document.documentElement.className` (barra de
-    // progresso da troca de rota) e, ao terminar, reescreve a partir do valor
-    // que leu ao iniciar: com isso apagava a classe `dark`/`high-contrast`
-    // aplicada pelo `useUserPreferences` e a tela ficava com o fundo escuro do
-    // CSS base sem nenhuma classe de tema. Era a origem da instabilidade do
-    // audit em `/`, `/coletas` e `/transportadoras` — metade das execucoes
-    // media o tema quebrado no meio da navegacao. Aqui o atributo e travado no
-    // tema claro fixado pelo teste.
-    const definir = Object.getOwnPropertyDescriptor(
-      Element.prototype,
-      "className",
-    )!;
-    Object.defineProperty(document.documentElement, "className", {
-      configurable: true,
-      get: () => definir.get!.call(document.documentElement),
-      set: () => definir.set!.call(document.documentElement, "light"),
-    });
   });
+}
+
+/**
+ * Desfaz a troca de tema que quebra a sessao.
+ *
+ * O nprogress (barra da troca de rota) escreve `document.documentElement.
+ * className` e, ao terminar, reescreve a partir do valor lido ao iniciar: em
+ * toda navegacao ele apagava as classes `dark`/`high-contrast`/
+ * `reduced-motion`/`font-dyslexic` que o `useUserPreferences` pos. O `<body>`
+ * fica com o fundo escuro do CSS base e sem a classe `dark` — metade das
+ * execucoes do audit media esse estado intermediario (a `class` ficava vazia
+ * depois do `goto`). Aqui o tema claro fixado pelo teste e reaplicado antes de
+ * medir; a correcao de produto (o nprogress preservar as classes) fica
+ * registrada como pendencia.
+ */
+async function fixarTemaClaro(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.documentElement.className = "light";
+    document.documentElement.style.colorScheme = "light";
+  });
+  // Deixa o efeito de `useUserPreferences` (que roda depois da query de
+  // preferencias) terminar antes da medida.
+  await page.waitForTimeout(500);
 }
 
 async function auditar(page: Page, tela: TelaAvaliada) {
@@ -195,6 +200,7 @@ async function auditar(page: Page, tela: TelaAvaliada) {
   // A tela carrega dados por react-query depois do shell; auditar no instante
   // em que o `<main>` aparece mediria o esqueleto, nao a tela.
   await esperarRenderEstabilizar(page, tela.conteudo);
+  await fixarTemaClaro(page);
 
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
