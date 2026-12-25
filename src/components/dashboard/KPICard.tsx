@@ -3,19 +3,16 @@ import { LucideIcon, Cpu, Activity, Zap, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   m,
-  animate,
   useMotionValue,
   useTransform,
   useSpring,
 } from "framer-motion";
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 // Extraido para caber no limite de linhas (max-lines 400); o conteudo e o
 // mesmo que estava neste arquivo.
-import {
-  TacticalSparkline,
-  useAnimatedCounter,
-} from "@/components/dashboard/kpiCardAnimacoes";
+import { TacticalSparkline } from "@/components/dashboard/kpiCardAnimacoes";
+import { useAnimatedCounter } from "@/components/dashboard/useAnimatedCounter";
 
 interface KPICardProps {
   title: string;
