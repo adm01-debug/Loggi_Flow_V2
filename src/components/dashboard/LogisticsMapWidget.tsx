@@ -737,7 +737,12 @@ export function LogisticsMapWidget() {
                 maxzoom={15}
               />
 
-              <GeolocateControl position="top-right" />
+              <GeolocateControl
+                position="top-right"
+                // O botao nativo do MapLibre so traz um icone: sem rotulo ele
+                // reprova no axe como botao sem nome acessivel (etapa 160).
+                aria-label="Centralizar no meu dispositivo"
+              />
               <NavigationControl position="top-right" />
               <FullscreenControl position="top-right" />
               <ScaleControl position="bottom-right" />
