@@ -668,10 +668,10 @@ export default function KanbanEntregas() {
 
           <div className="flex items-center gap-2">
             <div className="relative group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input
+                leftIcon={<Search className="h-4 w-4" />}
                 placeholder="Filtrar por NF, Código ou Cliente..."
-                className="pl-9 w-[280px] bg-muted/30 border-none shadow-inner"
+                className="w-[280px] bg-muted/30 border-none shadow-inner"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />

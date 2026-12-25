@@ -451,10 +451,9 @@ export default function FreightConfig() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="relative">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
+                    leftIcon={<Search className="h-4 w-4" />}
                     placeholder="Buscar..."
-                    className="pl-8"
                     value={carrierFilter}
                     onChange={(e) => setCarrierFilter(e.target.value)}
                   />
