@@ -304,7 +304,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'bg-white|slate-|green-' src/pages/RastreamentoPublico.tsx` retorna 0 (hoje 36). Em 375 e 1366, com o tema escuro no sistema, o contraste do texto digitado e o dos 3 botões (copiar, WhatsApp e Compartilhar) é de 4,5:1 ou mais.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E019 — Colocar o nome de cada etapa embaixo do número na barra de etapas
 
