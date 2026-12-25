@@ -1379,6 +1379,7 @@ export type Database = {
           qtd_recebida: number | null
           qtd_volumes: number | null
           responsavel_recebimento: string | null
+          singu_fornecedor_id: string | null
           status: Database["public"]["Enums"]["coleta_status"]
           supply_pedido_compra_id: string | null
           tipo_coleta: Database["public"]["Enums"]["coleta_tipo"]
@@ -1421,6 +1422,7 @@ export type Database = {
           qtd_recebida?: number | null
           qtd_volumes?: number | null
           responsavel_recebimento?: string | null
+          singu_fornecedor_id?: string | null
           status?: Database["public"]["Enums"]["coleta_status"]
           supply_pedido_compra_id?: string | null
           tipo_coleta?: Database["public"]["Enums"]["coleta_tipo"]
@@ -1463,6 +1465,7 @@ export type Database = {
           qtd_recebida?: number | null
           qtd_volumes?: number | null
           responsavel_recebimento?: string | null
+          singu_fornecedor_id?: string | null
           status?: Database["public"]["Enums"]["coleta_status"]
           supply_pedido_compra_id?: string | null
           tipo_coleta?: Database["public"]["Enums"]["coleta_tipo"]
@@ -1723,6 +1726,30 @@ export type Database = {
           latency_ms?: number | null
           payload?: Json | null
           payload_hash?: string | null
+        }
+        Relationships: []
+      }
+      contratos_produzidos: {
+        Row: {
+          chave_negocio: string | null
+          criado_em: string
+          dono: string
+          tipo: string
+          versao: number
+        }
+        Insert: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dono: string
+          tipo: string
+          versao?: number
+        }
+        Update: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dono?: string
+          tipo?: string
+          versao?: number
         }
         Relationships: []
       }
@@ -2512,33 +2539,83 @@ export type Database = {
         }
         Relationships: []
       }
+      evento_inbox_erros: {
+        Row: {
+          erro: string
+          evento_id: string
+          primeiro_em: string
+          resolvido_em: string | null
+          tentativas: number
+          tipo: string
+          ultimo_em: string
+        }
+        Insert: {
+          erro: string
+          evento_id: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo: string
+          ultimo_em?: string
+        }
+        Update: {
+          erro?: string
+          evento_id?: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo?: string
+          ultimo_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evento_inbox_erros_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: true
+            referencedRelation: "evento_inbox"
+            referencedColumns: ["evento_id"]
+          },
+        ]
+      }
       evento_publicacao_falha: {
         Row: {
           chave_negocio: string | null
           criado_em: string
+          dados: Json | null
           evento_id: string | null
           id: number
+          ids: Json | null
           motivo: string
           origem: string | null
+          republicado_em: string | null
           tipo: string
+          versao: number | null
         }
         Insert: {
           chave_negocio?: string | null
           criado_em?: string
+          dados?: Json | null
           evento_id?: string | null
           id?: number
+          ids?: Json | null
           motivo: string
           origem?: string | null
+          republicado_em?: string | null
           tipo: string
+          versao?: number | null
         }
         Update: {
           chave_negocio?: string | null
           criado_em?: string
+          dados?: Json | null
           evento_id?: string | null
           id?: number
+          ids?: Json | null
           motivo?: string
           origem?: string | null
+          republicado_em?: string | null
           tipo?: string
+          versao?: number | null
         }
         Relationships: []
       }
@@ -3825,18 +3902,21 @@ export type Database = {
           idempotency_key: string
           processed_at: string | null
           provider: string
+          status: string
         }
         Insert: {
           id?: string
           idempotency_key: string
           processed_at?: string | null
           provider: string
+          status?: string
         }
         Update: {
           id?: string
           idempotency_key?: string
           processed_at?: string | null
           provider?: string
+          status?: string
         }
         Relationships: []
       }
@@ -4698,6 +4778,13 @@ export type Database = {
             columns: ["destino"]
             isOneToOne: false
             referencedRelation: "evento_fila_saude"
+            referencedColumns: ["destino"]
+          },
+          {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_rota_saude"
             referencedColumns: ["destino"]
           },
           {
@@ -7254,6 +7341,39 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_contract_violations: {
+        Row: {
+          campo: string | null
+          codigo: string
+          criado_em: string
+          id: number
+          mensagem: string | null
+          parceiro: string
+          request_id: string | null
+          versao: string
+        }
+        Insert: {
+          campo?: string | null
+          codigo: string
+          criado_em?: string
+          id?: number
+          mensagem?: string | null
+          parceiro: string
+          request_id?: string | null
+          versao: string
+        }
+        Update: {
+          campo?: string | null
+          codigo?: string
+          criado_em?: string
+          id?: number
+          mensagem?: string | null
+          parceiro?: string
+          request_id?: string | null
+          versao?: string
+        }
+        Relationships: []
+      }
       webhook_deliveries: {
         Row: {
           created_at: string
@@ -7319,39 +7439,6 @@ export type Database = {
         }
         Relationships: []
       }
-      webhook_contract_violations: {
-        Row: {
-          campo: string | null
-          codigo: string
-          criado_em: string
-          id: number
-          mensagem: string | null
-          parceiro: string
-          request_id: string | null
-          versao: string
-        }
-        Insert: {
-          campo?: string | null
-          codigo: string
-          criado_em?: string
-          id?: number
-          mensagem?: string | null
-          parceiro: string
-          request_id?: string | null
-          versao: string
-        }
-        Update: {
-          campo?: string | null
-          codigo?: string
-          criado_em?: string
-          id?: number
-          mensagem?: string | null
-          parceiro?: string
-          request_id?: string | null
-          versao?: string
-        }
-        Relationships: []
-      }
       webhook_inbound_failures: {
         Row: {
           created_at: string
@@ -7384,6 +7471,15 @@ export type Database = {
       }
     }
     Views: {
+      evento_fila_motivos: {
+        Row: {
+          destino: string | null
+          mais_antiga: string | null
+          motivo: string | null
+          quantidade: number | null
+        }
+        Relationships: []
+      }
       evento_fila_saude: {
         Row: {
           ativo: boolean | null
@@ -7393,6 +7489,27 @@ export type Database = {
           mortos: number | null
           pendentes: number | null
           sem_destino: number | null
+        }
+        Relationships: []
+      }
+      evento_rota_entrada: {
+        Row: {
+          origem: string | null
+          testes_recebidos: number | null
+          ultimo_teste_recebido_em: string | null
+        }
+        Relationships: []
+      }
+      evento_rota_saude: {
+        Row: {
+          ativo: boolean | null
+          destino: string | null
+          situacao: string | null
+          ultima_entrega_real_em: string | null
+          ultimo_teste_em: string | null
+          ultimo_teste_entregue_em: string | null
+          ultimo_teste_erro: string | null
+          ultimo_teste_status: string | null
         }
         Relationships: []
       }
@@ -7555,6 +7672,26 @@ export type Database = {
         Args: { p_month: number; p_parent: string; p_year: number }
         Returns: string
       }
+      evento_inbox_processar: {
+        Args: { p_evento_id: string; p_processar?: string }
+        Returns: Json
+      }
+      eventos_cron_valido: { Args: { p_token: string }; Returns: boolean }
+      eventos_destino_ativar: {
+        Args: { p_ativo: boolean; p_nome: string }
+        Returns: boolean
+      }
+      eventos_destino_salvar: {
+        Args: {
+          p_ativo?: boolean
+          p_max_tentativas?: number
+          p_nome: string
+          p_segredo_env: string
+          p_tipos: string[]
+          p_url: string
+        }
+        Returns: string
+      }
       eventos_finalizar: {
         Args: {
           p_destino: string
@@ -7582,6 +7719,7 @@ export type Database = {
           p_ids: Json
           p_ocorrido_em: string
           p_origem: string
+          p_processar?: string
           p_tipo: string
         }
         Returns: boolean
@@ -7598,7 +7736,16 @@ export type Database = {
         Args: { p_evento_id: string }
         Returns: boolean
       }
+      eventos_republicar_sem_destino: {
+        Args: { p_limite?: number; p_tipo?: string }
+        Returns: number
+      }
       eventos_reservar_lote: { Args: { p_limite?: number }; Returns: Json }
+      eventos_rota_testar: {
+        Args: { p_destino?: string; p_origem: string }
+        Returns: Json
+      }
+      eventos_segredo_destino: { Args: { p_nome: string }; Returns: string }
       execute_nexus_protocol: {
         Args: { protocol_name: string; vehicle_id: string }
         Returns: Json
@@ -7738,23 +7885,6 @@ export type Database = {
           threshold: number
         }[]
       }
-      get_clientes_contagem_entregas: {
-        Args: never
-        Returns: {
-          cliente_id: string
-          entregas_pendentes: number
-          total_entregas: number
-        }[]
-      }
-      get_fornecedores_contagem_coletas: {
-        Args: never
-        Returns: {
-          coletas_pendentes: number
-          fornecedor_id: string
-          total_coletas: number
-          ultima_coleta: string
-        }[]
-      }
       get_carrier_performance_stats: {
         Args: never
         Returns: {
@@ -7764,6 +7894,14 @@ export type Database = {
           tempo_medio_coleta_horas: number
           total_entregas: number
           transportadora_id: string
+        }[]
+      }
+      get_clientes_contagem_entregas: {
+        Args: never
+        Returns: {
+          cliente_id: string
+          entregas_pendentes: number
+          total_entregas: number
         }[]
       }
       get_cron_jobs_status: {
@@ -7809,6 +7947,15 @@ export type Database = {
           schema_name: string
           severity: string
           update_available: boolean
+        }[]
+      }
+      get_fornecedores_contagem_coletas: {
+        Args: never
+        Returns: {
+          coletas_pendentes: number
+          fornecedor_id: string
+          total_coletas: number
+          ultima_coleta: string
         }[]
       }
       get_global_health_score_fast: {
@@ -7965,6 +8112,14 @@ export type Database = {
           recebedor: string
           status: Database["public"]["Enums"]["entrega_status"]
           updated_at: string
+        }[]
+      }
+      get_public_tracking_events: {
+        Args: { p_code: string }
+        Returns: {
+          descricao: string
+          fase: string
+          ocorrido_em: string
         }[]
       }
       get_query_detail_fast: {
@@ -8240,6 +8395,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      loggi_cliente_do_evento: {
+        Args: {
+          p_cep: string
+          p_cidade: string
+          p_cnpj: string
+          p_contato_email: string
+          p_contato_nome: string
+          p_contato_telefone: string
+          p_endereco: string
+          p_estado: string
+          p_nome: string
+        }
+        Returns: string
+      }
       loggi_confirmar_despacho: {
         Args: {
           p_despacho_limite: string
@@ -8248,9 +8417,31 @@ export type Database = {
         }
         Returns: boolean
       }
+      loggi_criar_coleta_da_compra: {
+        Args: { p_evento_id: string }
+        Returns: boolean
+      }
+      loggi_criar_entrega_do_pedido: {
+        Args: { p_evento_id: string }
+        Returns: boolean
+      }
       loggi_entrega_total: {
         Args: { p_entrega_id: string; p_pedido_id: string }
         Returns: boolean
+      }
+      loggi_fornecedor_do_evento: {
+        Args: {
+          p_cep: string
+          p_cidade: string
+          p_cnpj: string
+          p_contato_email: string
+          p_contato_nome: string
+          p_contato_telefone: string
+          p_endereco: string
+          p_estado: string
+          p_nome: string
+        }
+        Returns: string
       }
       loggi_planejar_coleta_autorizada: {
         Args: { p_evento_id: string }
