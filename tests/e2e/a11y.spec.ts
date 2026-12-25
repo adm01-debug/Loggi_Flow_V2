@@ -158,10 +158,11 @@ async function esperarRenderEstabilizar(
  * o valor antes da query responder.
  *
  * O nprogress reescreve `document.documentElement.className` a cada troca de
- * rota e apagava a classe `dark`, mas **nao** apaga variavel de estilo: o
- * `useUserPreferences` tambem publica os tokens do tema em
- * `root.style` (`--background`, `--muted-foreground`...). Por isso nao se
- * mexe mais no CSS da pagina no teste: mediria um tema que o usuario nunca ve.
+ * rota (barra de progresso) e apagava a classe `light` — sem ela os tokens
+ * voltam ao tema escuro base, que e o que o app mostra por padrao. Corrigido
+ * na origem nesta etapa: `useUserPreferences` reescreve a classe a cada
+ * mudanca de preferencia, entao semear a preferencia basta e o teste mede o
+ * tema do usuario, nao um tema injetado pelo teste.
  */
 async function usarTemaClaro(page: Page): Promise<void> {
   await page.addInitScript(() => {

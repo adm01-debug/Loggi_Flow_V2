@@ -206,8 +206,10 @@ export function useUserPreferences() {
 
     if (isDark) {
       root.classList.add("dark");
+      root.classList.remove("light");
     } else {
       root.classList.remove("dark");
+      root.classList.add("light");
     }
 
     // Apply Gamification Accent
