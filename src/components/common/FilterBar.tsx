@@ -183,10 +183,19 @@ export function FilterBar({
                 aria-hidden="true"
                 className="w-1.5 h-1.5 rounded-full bg-primary/40 animate-pulse"
               />
+              {/* O texto visual (`REGISTROS_SYNC`) fica fora do nome acessivel:
+                  o leitor de tela recebe a frase por extenso. Antes havia as
+                  duas versoes — a visual em `aria-hidden` e a `sr-only` — e o
+                  contraste da visual reprovava no axe (etapa 160). */}
               <span aria-hidden="true">
                 {totalFiltered === totalOriginal
                   ? `${totalOriginal} REGISTROS_SYNC`
                   : `${totalFiltered} DE ${totalOriginal} FILTRADOS`}
+              </span>
+              <span className="sr-only">
+                {totalFiltered === totalOriginal
+                  ? `${totalOriginal} registros`
+                  : `${totalFiltered} de ${totalOriginal} registros`}
               </span>
             </div>
           )}
