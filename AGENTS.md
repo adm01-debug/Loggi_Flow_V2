@@ -78,9 +78,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   responsabilidade, ninguém o cobra no caminho.
 - PR sempre: título = o que muda; corpo = causa + o que foi verificado, com evidência.
 - Mergeie sem aprovação (squash; **apague a branch à mão** — `delete_branch_on_merge` está desligado) PR sua
-  pronta: os 11 required checks verdes, sem conflito, escopo comum (front, edge function, config).
-  Os 11 sao: Security Scan, Lint, Type Check, Warning Budget Gate, Unit & Integration Tests,
-  Contract Tests, Build Artifact, quality-gate, Security Audits, Agents Docs Integrity e Contratos da automacao local
+  pronta: os 10 required checks verdes, sem conflito, escopo comum (front, edge function, config).
+  Os 10 sao: Security Scan, Lint, Type Check, Warning Budget Gate, Unit & Integration Tests,
+  Build Artifact, quality-gate, Security Audits, Agents Docs Integrity e Contratos da automacao local
   (fonte: `scripts/ci/github-settings-baseline.json`; medido na API em 2026-11-23).
   **Deixe aberta e chame o dono**: DDL/migration em produção; CI/workflows, segredos, Dockerfile; deleção de
   dado, arquitetura ou custo; conflito com PR de outro agente.
@@ -135,7 +135,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Lovable** — o repo nasceu no Lovable e ainda carrega `lovable-tagger` no build e `.lovable/`; o que você
   muda aqui não volta para lá sozinho.
 - **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em settings, branch protection ou workflows
-  (11 checks obrigatórios — inclui `Agents Docs Integrity` — `strict=false`, sem revisor obrigatório).
+  (10 checks obrigatórios — inclui `Agents Docs Integrity` — `strict=false`, sem revisor obrigatório).
 - **Regras de domínio** — ler `docs/agentes/regras-dominio.md` ao mexer em coleta, entrega, frete,
   gamificação, papéis de usuário ou CSP.
 - **Fonte dos cadastros** — produtos, clientes, fornecedores, transportadoras e colaboradores **não nascem

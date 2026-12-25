@@ -78,7 +78,7 @@ Fatos que já custaram retrabalho:
   Nunca adicione `service_role`, `sb_secret_`, senha ou token privado ali.
 - **E2E roda em toda PR, mas não é required check** (conferido em 2026-12-02): `.github/workflows/e2e.yml`
   dispara em `pull_request` para `main` e em `workflow_dispatch` (etapa 283), e o run aparece como
-  `E2E (chromium)`. Ele **não** está na lista dos 11 checks obrigatórios, então uma PR mergeia com E2E
+  `E2E (chromium)`. Ele **não** está na lista dos 10 checks obrigatórios, então uma PR mergeia com E2E
   vermelho — leia o run antes de mergear. Precisa dos secrets `E2E_EMAIL`/`E2E_PASSWORD` e das variables
   `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`; sem eles o job falha de propósito. O texto anterior
   dizia que o workflow tinha sido removido em 20/11/2026 — foi recriado depois (ficha 11-08).
