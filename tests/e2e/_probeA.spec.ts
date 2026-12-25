@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { abrirSessao, exigirCredenciais } from "./helpers";
 
 test("probe", async ({ page }) => {
@@ -13,22 +12,39 @@ test("probe", async ({ page }) => {
   });
   await abrirSessao(page);
   await page.goto("/transportadoras");
-  await expect(page.locator("#main-content, main").first()).toContainText(/transportadora/i, { timeout: 20000 });
   await expect(page.locator("#main-content").first()).toBeAttached({ timeout: 20000 });
-  console.log("MAIN count", await page.locator("main").count(), "MAINC count", await page.locator("#main-content").count());
-  const r = await new AxeBuilder({ page })
-    .include("#main-content, main")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  const v = r.violations.filter((x) => x.impact === "critical" || x.impact === "serious");
-  for (const x of v) {
-    console.log("VIOL", x.id, x.nodes.length);
-    for (const n of x.nodes.slice(0, 6)) {
-      console.log("  TARGET", JSON.stringify(n.target));
-      console.log("  HTML", n.html.slice(0, 300));
-      console.log("  ANY", JSON.stringify(n.any.map((a) => a.message)).slice(0, 400));
+  const info = await page.locator("[aria-label='Exportar transportadoras']").first().evaluate((el) => {
+    const s = getComputedStyle(el);
+    const raiz = getComputedStyle(document.documentElement);
+    return {
+      fontPx: s.fontSize,
+      peso: s.fontWeight,
+      letterSpacing: s.letterSpacing,
+      cor: s.color,
+      uiPadding: raiz.getPropertyValue("--ui-padding"),
+      densFont: raiz.getPropertyValue("--density-font-size"),
+      varsInline: document.documentElement.getAttribute("style")?.slice(0, 600) ?? "",
+      avoOp: getComputedStyle(el.parentElement!.parentElement!).opacity,
+    };
+  });
+  console.log("INFO", JSON.stringify(info));
+  const estilos = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const sh of Array.from(document.styleSheets)) {
+      let regras: CSSRuleList | undefined;
+      try {
+        regras = sh.cssRules;
+      } catch {
+        continue;
+      }
+      if (!regras) continue;
+      for (const r of Array.from(regras)) {
+        const texto = r.cssText;
+        if (texto.includes("font-size: 0.7") || texto.includes("font-size:0.7") || /font-size:\s*0\.[0-7]/.test(texto)) out.push(texto.slice(0, 200));
+      }
     }
-  }
-  console.log("TOTAL", v.length);
-  expect(v.length).toBe(0);
+    return out.slice(0, 20);
+  });
+  for (const e of estilos) console.log("REGRA", e);
+  expect(true).toBe(true);
 });
