@@ -357,8 +357,8 @@ export function PickupDialog({
         {...guard}
         className="sm:max-w-[700px] max-h-[95vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-2xl rounded-[2.5rem] p-8 scrollbar-none shadow-2xl"
       >
-        <DialogHeader className="mb-8">
-          <div className="flex items-center justify-between">
+        <DialogHeader className="mb-8 pr-12">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <DialogTitle className="font-black text-3xl tracking-tighter uppercase italic text-white flex items-center gap-3">
               <div className="p-2 rounded-xl bg-primary/20">
                 {pickup ? (
@@ -369,7 +369,7 @@ export function PickupDialog({
               </div>
               {pickup ? "Editar Protocolo" : "Injetar Coleta_Grid"}
             </DialogTitle>
-            <div className="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/10">
+            <div className="flex flex-wrap items-center gap-2 bg-white/5 p-1 rounded-xl border border-white/10 sm:shrink-0">
               <Button
                 type="button"
                 variant={!isReverse ? "secondary" : "ghost"}

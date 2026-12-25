@@ -150,7 +150,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812, na janela Nova coleta e na de edição, scrollWidth é menor ou igual a clientWidth (hoje 550 e 540 para 373). Em 1366, os retângulos dos botões Urgente e Fechar não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E008 — Separar as abas sobrepostas nas janelas de coleta e despacho no celular
 
@@ -164,7 +164,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 px, na janela da coleta e na do despacho, cada aba tem scrollWidth menor ou igual a clientWidth e altura de 44 px ou mais, e os retângulos das abas não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E009 — Dar leitura ao botão Novo envio em Envios
 
@@ -234,7 +234,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, deslizar de x=4 a x=240 em /coletas mantém a URL e deixa #menu-celular-lateral aberto após 2 s. `grep -rl useTouchGestures src | wc -l` retorna 0 (hoje 6).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E014 — Encaixar avisos e assistente na largura da tela
 
