@@ -134,8 +134,11 @@ export const menuSections: MenuSection[] = [
       { title: "Fretes Internos", url: "/fretes-internos", icon: Truck },
       { title: "Gestão de BOX", url: "/gestao-box", icon: Box },
       { title: "Ocorrências", url: "/ocorrencias", icon: AlertTriangle },
+      // O `href` e derivado do titulo visivel. Antes so o `aria-label` do
+      // link tinha o acento ("Logística"), e o `label-content-name-mismatch`
+      // do axe reprovava de forma intermitente enquanto o menu montava.
       {
-        title: "Logística Reversa",
+        title: "Logistica Reversa",
         url: "/logistica-reversa",
         icon: RotateCcw,
       },

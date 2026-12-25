@@ -58,7 +58,13 @@ export function Pagination({
             value={pageSize.toString()}
             onValueChange={(v) => onPageSizeChange(Number(v))}
           >
-            <SelectTrigger className="h-9 w-[70px] min-h-[44px]">
+            {/* `button-name`: `<SelectValue />` sem placeholder e sem filho
+                renderiza o valor num span com `pointer-events:none`; ate o
+                valor assentar o gatilho fica sem nome. */}
+            <SelectTrigger
+              aria-label="Registros por pagina"
+              className="h-9 w-[70px] min-h-[44px]"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
