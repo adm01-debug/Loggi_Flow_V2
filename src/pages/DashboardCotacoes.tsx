@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -364,7 +364,7 @@ export default function DashboardCotacoes() {
             </Select>
           </div>
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="grid grid-cols-4 w-full max-w-md">
+            <TabsListSegmentada className="grid grid-cols-4 w-full max-w-md">
               <TabsTrigger value="ativas">Ativas ({ativas.length})</TabsTrigger>
               <TabsTrigger value="pendentes">
                 Pendentes ({pendentes.length})
@@ -373,7 +373,7 @@ export default function DashboardCotacoes() {
                 Respondidas ({respondidas.length})
               </TabsTrigger>
               <TabsTrigger value="todas">Todas ({cotacoes.length})</TabsTrigger>
-            </TabsList>
+            </TabsListSegmentada>
           </Tabs>
         </CardHeader>
         <CardContent>

@@ -6,7 +6,7 @@ import { ErrorState } from "@/components/common/ErrorState";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import {
   Trophy,
   Star,
@@ -225,7 +225,7 @@ export default function Ranking() {
             onValueChange={(v) => setPeriod(v as "weekly" | "monthly" | "all")}
             className="w-full md:w-auto"
           >
-            <TabsList className="grid grid-cols-3 w-full md:w-auto">
+            <TabsListSegmentada className="grid grid-cols-3 w-full md:w-auto">
               <TabsTrigger value="weekly" className="text-xs sm:text-sm">
                 Semanal
               </TabsTrigger>
@@ -235,7 +235,7 @@ export default function Ranking() {
               <TabsTrigger value="all" className="text-xs sm:text-sm">
                 Geral
               </TabsTrigger>
-            </TabsList>
+            </TabsListSegmentada>
           </Tabs>
         }
       />

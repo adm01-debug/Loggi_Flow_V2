@@ -1,4 +1,4 @@
-import { TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import {
   Activity,
   HeartPulse,
@@ -10,7 +10,7 @@ import {
 
 export function TelemetriaAbas() {
   return (
-        <TabsList className="bg-background border">
+        <TabsListSegmentada className="bg-background border">
           <TabsTrigger value="database" className="gap-2">
             <Activity className="h-4 w-4" />
             Banco de Dados
@@ -35,6 +35,6 @@ export function TelemetriaAbas() {
             <ShieldAlert className="h-4 w-4" />
             Incidentes
           </TabsTrigger>
-        </TabsList>
+        </TabsListSegmentada>
   );
 }

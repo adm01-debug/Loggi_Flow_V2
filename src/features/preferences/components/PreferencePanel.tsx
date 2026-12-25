@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { hapticFeedback } from "@/utils/haptics";
 import type {
@@ -69,7 +69,7 @@ export function PreferencePanel() {
               className="w-full"
               aria-labelledby="preference-panel-tema"
             >
-              <TabsList className="grid grid-cols-3 w-full h-12 p-1 bg-muted/50 border border-white/5">
+              <TabsListSegmentada className="grid grid-cols-3 w-full h-12 p-1 bg-muted/50 border border-white/5">
                 <TabsTrigger value="light" className="gap-2">
                   <Sun className="w-4 h-4" />{" "}
                   <span className="hidden sm:inline">Claro</span>
@@ -82,7 +82,7 @@ export function PreferencePanel() {
                   <Monitor className="w-4 h-4" />{" "}
                   <span className="hidden sm:inline">Auto</span>
                 </TabsTrigger>
-              </TabsList>
+              </TabsListSegmentada>
             </Tabs>
           </div>
 

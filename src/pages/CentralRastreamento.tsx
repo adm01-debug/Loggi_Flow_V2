@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { useUrlState } from "@/hooks/common/useUrlState";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import { StatsCard } from "@/components/common/StatsCard";
 import { TrackingAlertsPanel } from "@/components/logistics/TrackingAlertsPanel";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -404,7 +404,7 @@ export default function CentralRastreamento() {
           value={filter}
           onValueChange={(v) => setFilter(v as TrackingFilter)}
         >
-          <TabsList aria-label="Filtrar rastreamentos por situação">
+          <TabsListSegmentada aria-label="Filtrar rastreamentos por situação">
             {FILTER_TABS.map((tab) => (
               <TabsTrigger
                 key={tab.value}
@@ -420,7 +420,7 @@ export default function CentralRastreamento() {
                 )}
               </TabsTrigger>
             ))}
-          </TabsList>
+          </TabsListSegmentada>
         </Tabs>
       </div>
 
