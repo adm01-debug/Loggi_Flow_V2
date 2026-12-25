@@ -86,7 +86,7 @@ export function PageHeader({
                 {title}
               </Heading>
               {description && (
-                <p className="text-sm md:text-base text-muted-foreground font-medium opacity-80 max-w-2xl leading-relaxed">
+                <p className="text-sm md:text-base text-muted-foreground font-medium max-w-2xl leading-relaxed">
                   {description}
                 </p>
               )}

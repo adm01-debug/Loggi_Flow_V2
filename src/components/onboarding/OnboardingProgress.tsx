@@ -168,7 +168,8 @@ export function OnboardingProgress({
 
           <Button
             onClick={openWizard}
-            className="font-black text-xs uppercase tracking-widest px-8 h-12 rounded-2xl shadow-xl shadow-primary/25 gap-3"
+            variant="outline"
+            className="font-black text-xs uppercase tracking-widest px-8 h-12 rounded-2xl border-primary/40 text-primary hover:bg-primary/10 hover:text-primary gap-3"
           >
             Configurar Módulo Seguinte
             <ChevronRight className="w-4 h-4" />

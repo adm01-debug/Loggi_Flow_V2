@@ -136,7 +136,7 @@ export const AppSidebar = memo(function AppSidebar({
             <span className="font-display font-black text-2xl tracking-tighter uppercase italic bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent drop-shadow-sm">
               Loggi Flow
             </span>
-            <span className="text-xs text-primary font-black tracking-[0.4em] uppercase opacity-80">
+            <span className="text-xs text-primary font-black tracking-[0.4em] uppercase">
               Nexus Edition
             </span>
           </div>
