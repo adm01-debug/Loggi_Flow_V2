@@ -14,7 +14,7 @@ describe("foco visivel na navegacao (etapa 127)", () => {
   });
 
   it("cobre menu, botoes Voltar, trilha e bottom nav", () => {
-    expect(bloco).toContain('a[href]');
+    expect(bloco).toContain("a[href]");
     expect(bloco).toContain("button");
     expect(bloco).toContain('[role="tab"]');
   });

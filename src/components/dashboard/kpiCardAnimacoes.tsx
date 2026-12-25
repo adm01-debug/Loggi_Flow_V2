@@ -2,7 +2,13 @@ import * as React from "react";
 import { m } from "framer-motion";
 
 // Ultra-precise Sparkline with tactical aesthetic
-export function TacticalSparkline({ data, color }: { data: number[]; color: string }) {
+export function TacticalSparkline({
+  data,
+  color,
+}: {
+  data: number[];
+  color: string;
+}) {
   if (!data || data.length < 2) return null;
 
   const max = Math.max(...data);

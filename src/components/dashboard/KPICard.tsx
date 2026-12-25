@@ -1,12 +1,7 @@
 import * as React from "react";
 import { LucideIcon, Cpu, Activity, Zap, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  m,
-  useMotionValue,
-  useTransform,
-  useSpring,
-} from "framer-motion";
+import { m, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 // Extraido para caber no limite de linhas (max-lines 400); o conteudo e o
@@ -28,7 +23,6 @@ interface KPICardProps {
   performanceMode?: boolean;
   className?: string;
 }
-
 
 const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
   (
