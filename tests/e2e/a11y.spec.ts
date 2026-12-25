@@ -240,14 +240,22 @@ async function auditar(page: Page, tela: TelaAvaliada) {
   // escuro) dentro deles em `/coletas` e `/` nas rodadas de 2026-12-24, porque
   // a auditoria rodava no meio da montagem. Dois quadros de animacao garantem
   // que o ultimo commit do React — e o `useEffect` do tema — ja pintou.
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => setTimeout(resolve, 300)),
-        ),
-      ),
-  );
+  // Esperar a opacidade do conteudo: os itens do checklist de onboarding
+  // entram com `motion` de `opacity 0 -> 1` escalonado. O axe calcula a cor
+  // composta com a opacidade do ancestral e, com `opacity 0`, enxerga fundo
+  // transparente — mas o `computedStyle.color` do filho ainda reporta a cor do
+  // tema escuro no log, o que confundiu o diagnostico de 2026-12-24. Medir so
+  // depois das animacoes elimina o falso positivo.
+  await page
+    .waitForFunction(
+      () =>
+        Array.from(
+          document.querySelectorAll<HTMLElement>("#main-content *, main *"),
+        ).every((el) => Number(getComputedStyle(el).opacity) >= 1),
+      undefined,
+      { timeout: 10_000 },
+    )
+    .catch(() => undefined);
 
   const violations = await medirAxe(page);
 
