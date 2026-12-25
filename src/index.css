@@ -255,7 +255,8 @@
   color: hsl(12 88% 38%);
 }
 
-:root.light .text-white {
+:root.light .text-white,
+:root.light .text-primary-foreground {
   color: hsl(var(--foreground));
 }
 

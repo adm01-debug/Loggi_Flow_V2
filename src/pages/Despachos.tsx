@@ -100,7 +100,7 @@ const statusConfig: Record<
   },
   cotacao_frete: {
     label: "Cotação",
-    color: "bg-amber-500/10 text-amber-700 border-amber-500/20",
+    color: "bg-amber-500/10 text-amber-800 border-amber-500/20",
     icon: Clock,
   },
   nf_emitida: {

@@ -75,7 +75,7 @@ export function SystemHealthWidget() {
   };
 
   return (
-    <Card className="card-base border-primary/20 bg-black/40 backdrop-blur-xl rounded-[2rem] overflow-hidden group">
+    <Card className="card-base border-primary/20 bg-card/80 backdrop-blur-xl rounded-[2rem] overflow-hidden group">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-xs font-black uppercase tracking-[0.4em] text-primary flex items-center gap-2">
@@ -107,7 +107,7 @@ export function SystemHealthWidget() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-10 w-full bg-white/5 animate-pulse rounded-xl"
+                className="h-10 w-full bg-muted/60 animate-pulse rounded-xl"
               />
             ))}
           </div>
