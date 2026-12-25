@@ -98,14 +98,45 @@ const GATILHOS: { nome: string; invocar: (h: (typeof HANDLERS)[0]["handler"]) =>
   },
 ];
 
+/**
+ * O `SUPABASE_URL` acima e falso, mas alguns handlers falam com o PostgREST
+ * antes de recusar (`checkRateLimit` le e grava `rate_limit_logs`). Sem stub
+ * cada `fetch` ia a DNS real, esperava o timeout e o arquivo sozinho levava
+ * ~10 min (medido em 2026-12-24); com ele o mesmo arquivo roda em <1 s.
+ *
+ * A resposta imita o PostgREST de verdade: lista vazia no corpo (nada
+ * bloqueado, contagem zero) e `Content-Range: 0-0/0` para `.select(...,
+ * { count: "exact", head: true })` ler zero em vez de `null`. A semantica
+ * "primeira requisicao passa" e a que o banco real devolveria num projeto
+ * limpo; o mesmo padrao de stub e usado em `etapa108.test.ts`.
+ */
+const fetchOriginal = globalThis.fetch;
+function stubarFetch(): void {
+  globalThis.fetch = (() =>
+    Promise.resolve(
+      new Response(JSON.stringify([]), {
+        status: 200,
+        headers: {
+          "content-type": "application/json",
+          "content-range": "0-0/0",
+        },
+      }),
+    )) as typeof fetch;
+}
+
 for (const entrada of HANDLERS) {
   Deno.test(`${entrada.nome}: resposta de erro cabe no catalogo`, async () => {
-    for (const gatilho of GATILHOS) {
-      const r = await gatilho.invocar(entrada.handler);
-      // `health` e diagnostico: 503 traz o relatorio de servicos, nao um
-      // codigo de contrato. E a unica funcao que responde assim.
-      if (entrada.nome === "health" && r.status === 503) continue;
-      verificar(entrada.nome, r, gatilho.nome);
+    stubarFetch();
+    try {
+      for (const gatilho of GATILHOS) {
+        const r = await gatilho.invocar(entrada.handler);
+        // `health` e diagnostico: 503 traz o relatorio de servicos, nao um
+        // codigo de contrato. E a unica funcao que responde assim.
+        if (entrada.nome === "health" && r.status === 503) continue;
+        verificar(entrada.nome, r, gatilho.nome);
+      }
+    } finally {
+      globalThis.fetch = fetchOriginal;
     }
   });
 }
