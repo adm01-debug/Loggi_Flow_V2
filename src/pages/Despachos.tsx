@@ -95,7 +95,7 @@ const statusConfig: Record<
 > = {
   pronto_despacho: {
     label: "BOX",
-    color: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    color: "bg-blue-500/10 text-blue-600 border-blue-500/20",
     icon: Package,
   },
   cotacao_frete: {

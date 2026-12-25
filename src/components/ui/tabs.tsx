@@ -88,7 +88,7 @@ const tabsTriggerVariants = cva(
     variants: {
       variant: {
         default: [
-          "rounded-lg px-4 py-2 text-sm text-muted-foreground",
+          "rounded-lg px-4 py-2 text-sm text-foreground/70",
           "hover:text-foreground hover:bg-background/50",
           "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-md",
         ].join(" "),
