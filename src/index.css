@@ -49,20 +49,6 @@
 }
 
 @layer base {
-  /*
-   * ETAPA 160: o tema escuro e decisao do produto (base), mas precisa ter
-   * seletor proprio. O nprogress reescreve `document.documentElement.className`
-   * a cada troca de rota e apaga a classe `dark`; sem `.dark` abaixo os tokens
-   * escuros so existiam porque estavam dentro de `:root`, e nada no app podia
-   * reafirmar "escuro" depois do nprogress (o `useUserPreferences` aplicava
-   * `dark` e nao havia regra para ela). Os mesmos valores de `:root` aqui
-   * garantem o tema escuro por classe e por ausencia de classe.
-   */
-  .dark {
-    --background: 222 47% 4%;
-    --foreground: 214 32% 91%;
-  }
-
   .light {
     /*
      * ETAPA 160: o axe mediu `--muted-foreground` (#6b7280) sobre o branco do
