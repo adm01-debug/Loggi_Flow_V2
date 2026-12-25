@@ -28,6 +28,7 @@ import { useUrlState } from "@/hooks/common/useUrlState";
 import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { ErrorState } from "@/components/common/ErrorState";
+import { PageLoader } from "@/components/common/LoadingSpinner";
 import { StatsCard } from "@/components/common/StatsCard";
 import {
   Clock,
@@ -47,7 +48,6 @@ import {
   Send,
   History,
   RotateCcw,
-  Loader2,
 } from "lucide-react";
 import { useCotacoesMulticanal } from "@/hooks/logistics/useCotacoesMulticanal";
 import { type CotacaoMulticanal } from "@/hooks";
@@ -256,14 +256,7 @@ export default function DashboardCotacoes() {
   }, [trechoGroups]);
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-          Carregando cotações...
-        </p>
-      </div>
-    );
+    return <PageLoader text="Carregando cotações..." />;
   }
 
   if (error) {
@@ -527,7 +520,8 @@ export default function DashboardCotacoes() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="dashboard-cotacoes-valor-r">Valor (R$) *</Label>
-                <Input id="dashboard-cotacoes-valor-r"
+                <Input
+                  id="dashboard-cotacoes-valor-r"
                   type="number"
                   value={respValor}
                   onChange={(e) => setRespValor(e.target.value)}
@@ -535,8 +529,11 @@ export default function DashboardCotacoes() {
                 />
               </div>
               <div>
-                <Label htmlFor="dashboard-cotacoes-prazo-dias">Prazo (dias)</Label>
-                <Input id="dashboard-cotacoes-prazo-dias"
+                <Label htmlFor="dashboard-cotacoes-prazo-dias">
+                  Prazo (dias)
+                </Label>
+                <Input
+                  id="dashboard-cotacoes-prazo-dias"
                   type="number"
                   value={respPrazo}
                   onChange={(e) => setRespPrazo(e.target.value)}
@@ -545,8 +542,11 @@ export default function DashboardCotacoes() {
               </div>
             </div>
             <div>
-              <Label htmlFor="dashboard-cotacoes-observacoes">Observações</Label>
-              <Textarea id="dashboard-cotacoes-observacoes"
+              <Label htmlFor="dashboard-cotacoes-observacoes">
+                Observações
+              </Label>
+              <Textarea
+                id="dashboard-cotacoes-observacoes"
                 value={respObs}
                 onChange={(e) => setRespObs(e.target.value)}
                 placeholder="Detalhes adicionais..."

@@ -451,9 +451,9 @@ export function DraggableDashboard({
               <Settings2 className="w-16 h-16 text-primary/40" />
             </div>
             <div className="max-w-md mx-auto space-y-4">
-              <h3 className="text-4xl font-black italic text-white tracking-tighter uppercase">
+              <h2 className="text-4xl font-black italic text-white tracking-tighter uppercase">
                 Dashboard Desativado
-              </h3>
+              </h2>
               <p className="text-sm text-muted-foreground font-bold uppercase tracking-[0.2em] leading-relaxed">
                 Nenhum módulo Nexus detectado na matriz operacional. Inicie a
                 personalização para injetar novos widgets de comando.
