@@ -4,7 +4,7 @@ import * as maplibregl from "maplibre-gl";
 import { cn } from "@/lib/utils";
 import { escapeHtml, safeColor } from "./MapboxMap.helpers";
 
-import type { MapMarker } from "./MapboxMap";
+import type { MapMarker } from "./mapboxTipos";
 
 type OrigemMarcador = { lat: number; lng: number; label?: string };
 

@@ -1,6 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const estado = {
@@ -111,5 +113,88 @@ describe("useUserPreferences por usuário (etapa 192)", () => {
       accessibility: { fontSize: string };
     };
     expect(enviado.accessibility.fontSize).toBe("xl");
+  });
+});
+
+describe("cor de destaque vira token HSL (E001)", () => {
+  const HSL = /^\d+(\.\d+)? \d+(\.\d+)?% \d+(\.\d+)?%$/;
+  const estilo = () => document.documentElement.style;
+
+  beforeEach(() => {
+    localStorage.clear();
+    estado.usuario = { id: "u1" };
+    estado.linha = null;
+    estado.upserts = [];
+    document.documentElement.removeAttribute("style");
+  });
+
+  it("padrão não escreve --primary inline e deixa valer o token do tema", async () => {
+    estado.linha = { ui_preferences: { theme: "dark" } };
+    const { result } = renderHook(() => useUserPreferences(), {
+      wrapper: envolver(criarCliente()),
+    });
+    await waitFor(() => expect(result.current.preferences.theme).toBe("dark"));
+    expect(result.current.preferences.gamification.accentColor).toBe("#0ea5e9");
+    expect(estilo().getPropertyValue("--primary")).toBe("");
+    expect(estilo().getPropertyValue("--primary-foreground")).toBe("");
+  });
+
+  it("o vermelho antigo salvo no banco volta para o azul do sistema", async () => {
+    estado.linha = {
+      ui_preferences: { theme: "dark", gamification: { accentColor: "#ea384c" } },
+    };
+    const { result } = renderHook(() => useUserPreferences(), {
+      wrapper: envolver(criarCliente()),
+    });
+    await waitFor(() => expect(result.current.preferences.theme).toBe("dark"));
+    expect(result.current.preferences.gamification.accentColor).toBe("#0ea5e9");
+    expect(estilo().getPropertyValue("--primary")).toBe("");
+  });
+
+  it("outra amostra grava H S% L% e o texto de maior contraste", async () => {
+    const { result } = renderHook(() => useUserPreferences(), {
+      wrapper: envolver(criarCliente()),
+    });
+    act(() => result.current.updateGamification("accentColor", "#10b981"));
+    await waitFor(() =>
+      expect(estilo().getPropertyValue("--primary")).toBe("160 84% 39%"),
+    );
+    expect(estilo().getPropertyValue("--primary")).toMatch(HSL);
+    expect(estilo().getPropertyValue("--primary-foreground")).toBe("222 47% 4%");
+
+    act(() => result.current.updateGamification("accentColor", "#0ea5e9"));
+    await waitFor(() => expect(estilo().getPropertyValue("--primary")).toBe(""));
+    expect(estilo().getPropertyValue("--primary-foreground")).toBe("");
+  });
+
+  it("no tema escuro o texto sobre o azul padrão passa de 4,5:1", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/index.css"), "utf8");
+    const raiz = css.slice(css.indexOf(":root {"), css.indexOf(".light {"));
+    const claro = css.slice(css.indexOf(".light {"), css.indexOf(".high-contrast {"));
+    const token = (bloco: string, nome: string) =>
+      new RegExp(`--${nome}:\\s*([^;]+);`).exec(bloco)?.[1].trim();
+    expect(token(raiz, "primary")).toBe("199 89% 48%");
+    expect(token(raiz, "primary-foreground")).toBe("222 47% 4%");
+    expect(token(claro, "primary-foreground")).toBe("0 0% 100%");
+
+    const rgb = (hsl: string) => {
+      const [h, s, l] = hsl.split(" ").map((v) => parseFloat(v));
+      const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+      const f = (n: number) => {
+        const k = (n + h / 30) % 12;
+        return l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      };
+      return [f(0), f(8), f(4)];
+    };
+    const lum = (hsl: string) => {
+      const [r, g, b] = rgb(hsl).map((c) =>
+        c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+      );
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const fundo = lum(token(raiz, "primary")!);
+    const texto = lum(token(raiz, "primary-foreground")!);
+    const contraste = (Math.max(fundo, texto) + 0.05) / (Math.min(fundo, texto) + 0.05);
+    expect(contraste).toBeGreaterThanOrEqual(4.5);
   });
 });

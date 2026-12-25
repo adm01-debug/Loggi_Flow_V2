@@ -690,8 +690,8 @@ export default function Relatorios() {
                         [
                           "bg-warning",
                           "bg-muted-foreground",
-                          "bg-destructive/80",
-                        ][idx] ?? "bg-muted";
+                          "bg-destructive/80 text-destructive-foreground",
+                        ][idx] ?? "bg-muted text-foreground";
                       return (
                         <div key={idx} className="flex items-center gap-4">
                           <div
