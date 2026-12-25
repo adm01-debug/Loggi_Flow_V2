@@ -150,11 +150,14 @@ function conferirDivida(rota: string, violations: Result[]): string[] {
 async function esperarRenderEstabilizar(
   page: Page,
   conteudo: RegExp = /\S/,
+  // A tela de login nao tem o shell (nem `#main-content` nem `<main>`): o
+  // `<form>` e o unico container estavel. Medido na CI de 2026-12-24: o teste
+  // de `/auth` estourava 20 s esperando um `<main>` que nunca ia existir.
+  container = "#main-content, main",
 ): Promise<void> {
-  await expect(page.locator("#main-content, main").first()).toContainText(
-    conteudo,
-    { timeout: 20_000 },
-  );
+  await expect(page.locator(container).first()).toContainText(conteudo, {
+    timeout: 20_000,
+  });
 }
 
 /**
@@ -207,10 +210,17 @@ test.describe("acessibilidade automatizada (axe)", () => {
   test("o login, aberto para quem nao entrou, tambem passa no axe", async ({
     page,
   }) => {
+    // Este e o unico teste que mede o visitante **sem** sessao. Quem escreve o
+    // token no `localStorage` e `abrirSessao` (addInitScript); para o caso oposto
+    // o initScript espelha a inversao, senao basta um contexto reaproveitado com
+    // o token gravado para `Auth` navegar para "/" e `#login-email` nunca montar.
+    await page.addInitScript(() => {
+      window.localStorage.removeItem("sb-jvfhclubfpxrtrrazrgr-auth-token");
+    });
     await usarTemaClaro(page);
     await page.goto("/auth");
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
-    await esperarRenderEstabilizar(page);
+    await esperarRenderEstabilizar(page, /entrar|e-?mail/i, "form");
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

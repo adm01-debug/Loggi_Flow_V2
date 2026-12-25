@@ -818,6 +818,7 @@ export default function Transportadoras() {
                         <Checkbox
                           checked={isSelected(t.id)}
                           onCheckedChange={() => toggle(t.id)}
+                          aria-label={`Selecionar ${t.nome_fantasia || t.razao_social}`}
                           className="w-6 h-6 rounded-lg border-2 border-white/20"
                         />
                       </div>

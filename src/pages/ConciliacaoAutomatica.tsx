@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
+import { PageLoader } from "@/components/common/LoadingSpinner";
 import {
   ArrowLeftRight,
   CheckCircle2,
@@ -264,14 +265,7 @@ export default function ConciliacaoAutomatica() {
       : 0;
 
   if (isLoadingEntregas || isLoadingItens) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-          Carregando conciliação...
-        </p>
-      </div>
-    );
+    return <PageLoader text="Carregando conciliação..." />;
   }
 
   if (isErrorEntregas || isErrorItens) {

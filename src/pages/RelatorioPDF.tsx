@@ -14,6 +14,7 @@ import { StatsCard } from "@/components/common/StatsCard";
 import { EmptyState } from "@/components/common/EmptyState";
 import { formatCurrency } from "@/lib/formatters";
 import { ErrorState } from "@/components/common/ErrorState";
+import { PageLoader } from "@/components/common/LoadingSpinner";
 import {
   FileText,
   Download,
@@ -435,14 +436,7 @@ export default function RelatorioPDF() {
   const totalEntregas = entregas?.length || 0;
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-          Gerando relatório...
-        </p>
-      </div>
-    );
+    return <PageLoader text="Gerando relatório..." />;
   }
 
   if (isError) {
@@ -508,7 +502,9 @@ export default function RelatorioPDF() {
         />
         <StatsCard
           title="Custo Total"
-          value={formatCurrency((entregas?.reduce((s, e) => s + (e.valor_frete || 0), 0) || 0))}
+          value={formatCurrency(
+            entregas?.reduce((s, e) => s + (e.valor_frete || 0), 0) || 0,
+          )}
           icon={DollarSign}
           color="info"
         />
