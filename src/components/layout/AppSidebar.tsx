@@ -247,6 +247,12 @@ export const AppSidebar = memo(function AppSidebar({
                   isSectionActive(section)
                     ? "bg-primary/10 text-primary shadow-sm shadow-primary/5 border border-primary/10"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground border border-transparent",
+                  // `--density-font-size` (0.875rem no padrao) em vez de `.text-xs`:
+                  // o rotulo usa `text-muted-foreground`, que fica em 4.3:1 sobre o
+                  // `bg-primary/10` da secao ativa — abaixo do 4.5:1 exigido para
+                  // texto normal. Em 14 px ele entra na faixa de texto grande e o
+                  // contraste passa (webkit, `/transportadoras`, 2026-12-24).
+                  "text-[length:var(--density-font-size,0.875rem)]",
                 )}
               >
                 <section.icon
