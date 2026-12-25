@@ -227,6 +227,11 @@ export function LogisticsMapWidget() {
                   <button
                     key={f.id}
                     onClick={() => setStatusFilter(f.id)}
+                    // O rotulo some no celular (`hidden sm:inline`): sem
+                    // `aria-label` o botao ficava so com o icone e o axe
+                    // reprovava `button-name` na varredura mobile.
+                    aria-label={`Filtrar: ${f.label}`}
+                    aria-pressed={statusFilter === f.id}
                     className={cn(
                       "flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest transition-all",
                       statusFilter === f.id

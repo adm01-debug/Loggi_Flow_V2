@@ -22,8 +22,8 @@ function rotuloSla(slaPercent: number | null) {
   if (slaPercent === null)
     return { texto: "SEM_BASE", classe: "text-muted-foreground" };
   if (slaPercent >= 95) return { texto: "OK", classe: "text-success" };
-  if (slaPercent >= 85) return { texto: "ATENCAO", classe: "text-amber-500" };
-  return { texto: "CRITICO", classe: "text-rose-500" };
+  if (slaPercent >= 85) return { texto: "ATENCAO", classe: "text-amber-700" };
+  return { texto: "CRITICO", classe: "text-rose-700" };
 }
 
 export function MapIntelligenceOverlay() {
@@ -189,7 +189,7 @@ export function MapIntelligenceOverlay() {
         </CardContent>
       </Card>
 
-      <Card className="bg-black/90 backdrop-blur-3xl border-border/50 shadow-2xl pointer-events-auto rounded-2xl overflow-hidden group/sla">
+      <Card className="bg-card/95 backdrop-blur-3xl border-border/50 shadow-2xl pointer-events-auto rounded-2xl overflow-hidden group/sla">
         <CardContent className="p-4 relative">
           <div className="absolute top-0 left-0 w-1 h-full bg-success opacity-20 group-hover/sla:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between">
