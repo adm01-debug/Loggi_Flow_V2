@@ -235,9 +235,13 @@ async function medirAxe(
       // sem dormir um tempo fixo.
       await page.waitForLoadState("domcontentloaded");
       await page
-        .waitForFunction(() => !!document.querySelector("main, #main-content"), undefined, {
-          timeout: 5_000,
-        })
+        .waitForFunction(
+          () => !!document.querySelector("main, #main-content"),
+          undefined,
+          {
+            timeout: 5_000,
+          },
+        )
         .catch(() => undefined);
     }
   }

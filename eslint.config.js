@@ -120,7 +120,11 @@ export default tseslint.config(
       // para isso — o preset so libera `tabpanel`.
       "jsx-a11y/no-noninteractive-tabindex": [
         "error",
-        { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true },
+        {
+          tags: [],
+          roles: ["tabpanel", "region"],
+          allowExpressionValues: true,
+        },
       ],
 
       // Kept as errors: these flag genuine correctness / security problems.

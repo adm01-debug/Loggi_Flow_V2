@@ -94,19 +94,19 @@ export function PageHeader({
           </div>
 
           <div className="flex items-center gap-2">
-          {/* Etapa 185: link desta visao, com os filtros que estao na URL. */}
-          <BotaoCopiarLink />
-          {(actions || children) && (
-            <m.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="flex items-center gap-3 p-1 bg-accent/20 backdrop-blur-sm rounded-xl border border-border/50"
-            >
-              {actions}
-              {children}
-            </m.div>
-          )}
+            {/* Etapa 185: link desta visao, com os filtros que estao na URL. */}
+            <BotaoCopiarLink />
+            {(actions || children) && (
+              <m.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2 }}
+                className="flex items-center gap-3 p-1 bg-accent/20 backdrop-blur-sm rounded-xl border border-border/50"
+              >
+                {actions}
+                {children}
+              </m.div>
+            )}
           </div>
         </div>
       </div>

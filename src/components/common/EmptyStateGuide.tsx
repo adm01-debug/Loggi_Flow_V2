@@ -44,9 +44,7 @@ export function EmptyStateGuide({
       )}
       {(action || link) && (
         <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
-          {action && (
-            <Button onClick={action.onClick}>{action.label}</Button>
-          )}
+          {action && <Button onClick={action.onClick}>{action.label}</Button>}
           {link && (
             <Button variant="outline" asChild>
               <Link to={link.to}>

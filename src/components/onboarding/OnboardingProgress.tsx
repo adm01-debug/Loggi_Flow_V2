@@ -87,7 +87,10 @@ export function OnboardingProgress({
           />
         </div>
 
-        <div className="w-8 h-8 rounded-full bg-accent/50 flex items-center justify-center opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" aria-hidden="true">
+        <div
+          className="w-8 h-8 rounded-full bg-accent/50 flex items-center justify-center opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all"
+          aria-hidden="true"
+        >
           <ChevronRight className="w-4 h-4 text-primary" />
         </div>
       </m.div>

@@ -53,23 +53,24 @@ const sizeConfig: Record<string, StepConfig> = {
   },
 };
 
-const StepIndicator = ({ 
-  index, 
-  isCompleted, 
-  isCurrent, 
-  isClickable, 
-  onStepClick, 
-  config 
-}: { 
-  index: number; 
-  isCompleted: boolean; 
-  isCurrent: boolean; 
-  isClickable: boolean; 
+const StepIndicator = ({
+  index,
+  isCompleted,
+  isCurrent,
+  isClickable,
+  onStepClick,
+  config,
+}: {
+  index: number;
+  isCompleted: boolean;
+  isCurrent: boolean;
+  isClickable: boolean;
   onStepClick?: (idx: number) => void;
   config: StepConfig;
 }) => {
   const getIndicatorStyle = () => {
-    if (isCompleted) return "bg-primary text-primary-foreground shadow-md shadow-primary/30";
+    if (isCompleted)
+      return "bg-primary text-primary-foreground shadow-md shadow-primary/30";
     if (isCurrent) return "bg-primary/20 text-primary border-2 border-primary";
     return "bg-muted text-muted-foreground border-2 border-border";
   };
@@ -89,7 +90,7 @@ const StepIndicator = ({
         config.circle,
         getIndicatorStyle(),
         isClickable && "cursor-pointer hover:scale-110",
-        !isClickable && "cursor-default"
+        !isClickable && "cursor-default",
       )}
       initial={false}
       animate={{
@@ -150,103 +151,129 @@ export function StepProgress({
   return (
     <div className={cn("w-full", className)}>
       {resumo && (
-        <p className="mb-2 text-xs font-medium text-muted-foreground">{resumo}</p>
+        <p className="mb-2 text-xs font-medium text-muted-foreground">
+          {resumo}
+        </p>
       )}
-    <div
-      className={cn(
-        "flex",
-        isHorizontal ? "flex-row items-center" : "flex-col"
-      )}
-      role="navigation"
-      aria-label="Progresso do fluxo"
-    >
-      {steps.map((step, index) => {
-        const isCompleted = index < currentStep;
-        const isCurrent = index === currentStep;
-        const isClickable = !!onStepClick && index <= currentStep;
+      <div
+        className={cn(
+          "flex",
+          isHorizontal ? "flex-row items-center" : "flex-col",
+        )}
+        role="navigation"
+        aria-label="Progresso do fluxo"
+      >
+        {steps.map((step, index) => {
+          const isCompleted = index < currentStep;
+          const isCurrent = index === currentStep;
+          const isClickable = !!onStepClick && index <= currentStep;
 
-        let connectorWidth = config.lineVertical;
-        if (isHorizontal) {
-          connectorWidth = isCompleted ? "100%" : "0%";
-        }
+          let connectorWidth = config.lineVertical;
+          if (isHorizontal) {
+            connectorWidth = isCompleted ? "100%" : "0%";
+          }
 
-        let connectorHeight = config.line;
-        if (!isHorizontal) {
-          connectorHeight = isCompleted ? "100%" : "0%";
-        }
+          let connectorHeight = config.line;
+          if (!isHorizontal) {
+            connectorHeight = isCompleted ? "100%" : "0%";
+          }
 
-        return (
-          <div
-            key={step.id}
-            className={cn(
-              "flex",
-              isHorizontal ? "flex-1 items-center" : "items-start",
-              config.gap
-            )}
-          >
-            <div className={cn("flex items-center", isHorizontal ? "" : "flex-col")}>
-              <StepIndicator 
-                index={index}
-                isCompleted={isCompleted}
-                isCurrent={isCurrent}
-                isClickable={isClickable}
-                onStepClick={onStepClick}
-                config={config}
-              />
+          return (
+            <div
+              key={step.id}
+              className={cn(
+                "flex",
+                isHorizontal ? "flex-1 items-center" : "items-start",
+                config.gap,
+              )}
+            >
+              <div
+                className={cn(
+                  "flex items-center",
+                  isHorizontal ? "" : "flex-col",
+                )}
+              >
+                <StepIndicator
+                  index={index}
+                  isCompleted={isCompleted}
+                  isCurrent={isCurrent}
+                  isClickable={isClickable}
+                  onStepClick={onStepClick}
+                  config={config}
+                />
 
-              {!isHorizontal && (
-                <div className="ml-4 pb-8">
-                  <p className={cn("font-medium", config.text, isCurrent && "text-primary")}>
+                {!isHorizontal && (
+                  <div className="ml-4 pb-8">
+                    <p
+                      className={cn(
+                        "font-medium",
+                        config.text,
+                        isCurrent && "text-primary",
+                      )}
+                    >
+                      {step.title}
+                    </p>
+                    {step.description && (
+                      <p
+                        className={cn(
+                          "text-muted-foreground mt-1",
+                          config.text,
+                        )}
+                      >
+                        {step.description}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {index < steps.length - 1 && (
+                <div
+                  className={cn(
+                    "flex-1 relative",
+                    isHorizontal ? "mx-2" : "ml-4 h-full",
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "bg-border rounded-full",
+                      isHorizontal
+                        ? `${config.line} w-full`
+                        : `${config.lineVertical} h-8`,
+                    )}
+                  />
+                  <m.div
+                    className={cn(
+                      "absolute top-0 left-0 bg-primary rounded-full",
+                      isHorizontal ? config.line : config.lineVertical,
+                    )}
+                    initial={{ width: 0, height: 0 }}
+                    animate={{
+                      width: connectorWidth,
+                      height: connectorHeight,
+                    }}
+                    transition={{ duration: 0.3, delay: 0.1 }}
+                  />
+                </div>
+              )}
+
+              {isHorizontal && (
+                <div className="hidden sm:block absolute -bottom-8 left-1/2 -translate-x-1/2 text-center w-24">
+                  <p
+                    className={cn(
+                      "font-medium truncate",
+                      config.text,
+                      isCurrent && "text-primary",
+                    )}
+                  >
                     {step.title}
                   </p>
-                  {step.description && (
-                    <p className={cn("text-muted-foreground mt-1", config.text)}>
-                      {step.description}
-                    </p>
-                  )}
                 </div>
               )}
             </div>
-
-            {index < steps.length - 1 && (
-              <div
-                className={cn(
-                  "flex-1 relative",
-                  isHorizontal ? "mx-2" : "ml-4 h-full"
-                )}
-              >
-                <div
-                  className={cn(
-                    "bg-border rounded-full",
-                    isHorizontal ? `${config.line} w-full` : `${config.lineVertical} h-8`
-                  )}
-                />
-                <m.div
-                  className={cn(
-                    "absolute top-0 left-0 bg-primary rounded-full",
-                    isHorizontal ? config.line : config.lineVertical
-                  )}
-                  initial={{ width: 0, height: 0 }}
-                  animate={{
-                    width: connectorWidth,
-                    height: connectorHeight,
-                  }}
-                  transition={{ duration: 0.3, delay: 0.1 }}
-                />
-              </div>
-            )}
-
-            {isHorizontal && (
-              <div className="hidden sm:block absolute -bottom-8 left-1/2 -translate-x-1/2 text-center w-24">
-                <p className={cn("font-medium truncate", config.text, isCurrent && "text-primary")}>
-                  {step.title}
-                </p>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -288,7 +315,9 @@ export function LinearProgress({
     <div className={cn("w-full", className)}>
       {(label || showValue) && (
         <div className="flex justify-between items-center mb-2">
-          {label && <span className="text-sm font-medium text-foreground">{label}</span>}
+          {label && (
+            <span className="text-sm font-medium text-foreground">{label}</span>
+          )}
           {showValue && (
             <span className="text-sm font-medium text-muted-foreground">
               {percentage.toFixed(0)}%
@@ -296,11 +325,16 @@ export function LinearProgress({
           )}
         </div>
       )}
-      <div className={cn("w-full bg-muted rounded-full overflow-hidden", heightClass)}>
+      <div
+        className={cn(
+          "w-full bg-muted rounded-full overflow-hidden",
+          heightClass,
+        )}
+      >
         <m.div
           className={cn(
             "h-full rounded-full relative overflow-hidden",
-            variantColors[variant]
+            variantColors[variant],
           )}
           initial={{ width: 0 }}
           animate={{ width: `${percentage}%` }}

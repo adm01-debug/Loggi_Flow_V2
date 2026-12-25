@@ -158,7 +158,9 @@ export function FavoriteMetricsBar() {
         changeType: "neutral" as const,
       },
       "economia-mes": {
-        value: formatCurrency(costSummary?.total_spent ? costSummary.total_spent * 0.05 : 0),
+        value: formatCurrency(
+          costSummary?.total_spent ? costSummary.total_spent * 0.05 : 0,
+        ),
         change: undefined,
         changeType: "positive" as const,
       },
@@ -477,8 +479,18 @@ export function FavoriteMetricsBar() {
                                 )}
                               >
                                 {(() => {
-                                  if (data.changeType === ("positive" as string)) return <TrendingUp className="h-2.5 w-2.5 mr-1" />;
-                                  if (data.changeType === ("negative" as string)) return <TrendingDown className="h-2.5 w-2.5 mr-1" />;
+                                  if (
+                                    data.changeType === ("positive" as string)
+                                  )
+                                    return (
+                                      <TrendingUp className="h-2.5 w-2.5 mr-1" />
+                                    );
+                                  if (
+                                    data.changeType === ("negative" as string)
+                                  )
+                                    return (
+                                      <TrendingDown className="h-2.5 w-2.5 mr-1" />
+                                    );
                                   return <Minus className="h-2.5 w-2.5 mr-1" />;
                                 })()}
                                 {typeof data.change === "number" &&

@@ -32,7 +32,9 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 };
 
 /** Preferências salvas antes de um campo novo existir ficam com o padrão do campo. */
-function mesclar(salvas: Partial<UserPreferences> | null | undefined): UserPreferences {
+function mesclar(
+  salvas: Partial<UserPreferences> | null | undefined,
+): UserPreferences {
   if (!salvas) return DEFAULT_PREFERENCES;
   return {
     ...DEFAULT_PREFERENCES,
@@ -108,8 +110,9 @@ export function useUserPreferences() {
     onSuccess: (_data, proximas) => {
       queryClient.setQueryData(["user-ui-preferences", user?.id], proximas);
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar as preferências")),
-});
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "salvar as preferências")),
+  });
 
   const persistir = useCallback(
     (proximas: UserPreferences) => {

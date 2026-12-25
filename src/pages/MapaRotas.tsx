@@ -190,7 +190,8 @@ export default function MapaRotas() {
         if (rules && data.heart_rate > (rules.bpm_critical_threshold || 110)) {
           toast.error("BIOSYNC_CRITICAL: Limite excedido!", {
             description: `BPM: ${data.heart_rate} (Limite: ${rules.bpm_critical_threshold})`,
-            className: "bg-red-500/90 border-red-500 text-foreground font-black",
+            className:
+              "bg-red-500/90 border-red-500 text-foreground font-black",
             duration: 8000,
           });
         }
@@ -379,7 +380,9 @@ export default function MapaRotas() {
             <Zap
               className={cn(
                 "h-4 w-4",
-                isLiveData ? "text-cyan-500 animate-pulse" : "text-muted-foreground",
+                isLiveData
+                  ? "text-cyan-500 animate-pulse"
+                  : "text-muted-foreground",
               )}
             />{" "}
             {isLiveData ? "LIVE_GRID_ACTIVE" : "RESTORE_LIVE_SYNC"}
@@ -591,7 +594,9 @@ export default function MapaRotas() {
                     onClick={() => jumpToTime(log.event_time)}
                     {...ACIONAVEL}
                     aria-label={`Ir para o evento ${log.event_time}`}
-                    onKeyDown={onKeyDownAcionavel(() => jumpToTime(log.event_time))}
+                    onKeyDown={onKeyDownAcionavel(() =>
+                      jumpToTime(log.event_time),
+                    )}
                   >
                     <div className="flex gap-4">
                       <div

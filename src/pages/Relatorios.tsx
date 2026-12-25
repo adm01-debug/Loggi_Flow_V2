@@ -48,7 +48,6 @@ import { ScheduledReportsManager } from "@/components/reports/ScheduledReportsMa
 import { toast } from "sonner";
 import { useExport } from "@/hooks/common/useExport";
 
-
 type Period = "7d" | "30d" | "90d" | "12m";
 
 const COLORS = {
@@ -420,7 +419,10 @@ export default function Relatorios() {
               value={period}
               onValueChange={(v) => setPeriod(v as Period)}
             >
-              <SelectTrigger className="w-[180px]" aria-label="Período do relatório">
+              <SelectTrigger
+                className="w-[180px]"
+                aria-label="Período do relatório"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -455,7 +457,11 @@ export default function Relatorios() {
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
                   onClick={() => {
-                    handleKPIClick("coletas", "Todas as Coletas", stats.totalColetas);
+                    handleKPIClick(
+                      "coletas",
+                      "Todas as Coletas",
+                      stats.totalColetas,
+                    );
                   }}
                 >
                   Ver detalhes de Coletas
@@ -478,7 +484,11 @@ export default function Relatorios() {
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
                   onClick={() => {
-                    handleKPIClick("entregas", "Todas as Entregas", stats.totalEntregas);
+                    handleKPIClick(
+                      "entregas",
+                      "Todas as Entregas",
+                      stats.totalEntregas,
+                    );
                   }}
                 >
                   Ver detalhes de Entregas
@@ -501,7 +511,11 @@ export default function Relatorios() {
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
                   onClick={() => {
-                    handleKPIClick("fretes_internos", "Fretes Internos", stats.totalFretes);
+                    handleKPIClick(
+                      "fretes_internos",
+                      "Fretes Internos",
+                      stats.totalFretes,
+                    );
                   }}
                 >
                   Ver detalhes de Fretes Internos
@@ -783,7 +797,12 @@ export default function Relatorios() {
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
                   onClick={() => {
-                    drillDown.openDrillDown({ category: "coletas", filter: { status: "finalizada" }, title: "Coletas Finalizadas", value: stats.coletasConcluidas });
+                    drillDown.openDrillDown({
+                      category: "coletas",
+                      filter: { status: "finalizada" },
+                      title: "Coletas Finalizadas",
+                      value: stats.coletasConcluidas,
+                    });
                   }}
                 >
                   Ver detalhes de Coletas Finalizadas
@@ -826,7 +845,12 @@ export default function Relatorios() {
                   size="sm"
                   className="mt-3 -ml-2 h-8 px-2 text-xs"
                   onClick={() => {
-                    drillDown.openDrillDown({ category: "entregas", filter: { status: "entregue" }, title: "Entregas Concluídas", value: stats.entregasConcluidas });
+                    drillDown.openDrillDown({
+                      category: "entregas",
+                      filter: { status: "entregue" },
+                      title: "Entregas Concluídas",
+                      value: stats.entregasConcluidas,
+                    });
                   }}
                 >
                   Ver detalhes de Entregas Concluídas

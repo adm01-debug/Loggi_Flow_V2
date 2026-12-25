@@ -453,7 +453,9 @@ export default function Index() {
               size="sm"
               onClick={() => setPerformanceMode(!performanceMode)}
               aria-label={
-                performanceMode ? "Desativar modo performance" : "Ativar modo performance"
+                performanceMode
+                  ? "Desativar modo performance"
+                  : "Ativar modo performance"
               }
               className={cn(
                 "whitespace-nowrap transition-all duration-500",

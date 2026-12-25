@@ -392,29 +392,39 @@ body {
   }
 
   /* Sobre fundo claro (conteudo, trilha, tabela) o anel branco some: inverte. */
-  main :is(a[href], button, [role="tab"], [role="menuitem"], [role="button"], summary):focus-visible {
+  main
+    :is(
+      a[href],
+      button,
+      [role="tab"],
+      [role="menuitem"],
+      [role="button"],
+      summary
+    ):focus-visible {
     outline-color: hsl(var(--foreground) / 0.9);
   }
 
   /* ETAPA 141 — o mesmo vale fora do conteudo. O app abre no tema escuro, mas
      no tema claro o cabecalho, a trilha, a barra inferior e os botoes de acao
      tambem ficam claros, e ali o contorno branco desaparecia. */
-  .light :is(
-    a[href],
-    button,
-    [role="tab"],
-    [role="menuitem"],
-    [role="button"],
-    summary
-  ):focus-visible,
-  .high-contrast.light :is(
-    a[href],
-    button,
-    [role="tab"],
-    [role="menuitem"],
-    [role="button"],
-    summary
-  ):focus-visible {
+  .light
+    :is(
+      a[href],
+      button,
+      [role="tab"],
+      [role="menuitem"],
+      [role="button"],
+      summary
+    ):focus-visible,
+  .high-contrast.light
+    :is(
+      a[href],
+      button,
+      [role="tab"],
+      [role="menuitem"],
+      [role="button"],
+      summary
+    ):focus-visible {
     outline-color: hsl(var(--foreground) / 0.95);
   }
   body {
@@ -507,7 +517,9 @@ body {
   :is(a[href], button, [role="button"], [role="menuitem"]):active {
     transform: scale(0.97);
     filter: brightness(1.12);
-    transition: transform 80ms ease-out, filter 80ms ease-out;
+    transition:
+      transform 80ms ease-out,
+      filter 80ms ease-out;
   }
 }
 

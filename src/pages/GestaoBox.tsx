@@ -357,9 +357,7 @@ export default function GestaoBox() {
                 {pendingDeliveries.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-10 opacity-30 text-center">
                     <CheckCircle2 className="w-8 h-8 mb-2" />
-                    <p className="text-xs uppercase font-bold">
-                      Tudo alocado
-                    </p>
+                    <p className="text-xs uppercase font-bold">Tudo alocado</p>
                   </div>
                 ) : (
                   pendingDeliveries.map((d) => (

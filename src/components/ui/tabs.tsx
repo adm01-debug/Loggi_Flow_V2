@@ -50,12 +50,17 @@ const TabsListSegmentada = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   TabsListProps
 >((props, ref) => {
-  const proprio = React.useRef<React.ElementRef<typeof TabsPrimitive.List> | null>(null);
-  const apontarPara = React.useCallback((no: React.ElementRef<typeof TabsPrimitive.List> | null) => {
-    proprio.current = no;
-    if (typeof ref === "function") ref(no);
-    else if (ref) (ref as React.MutableRefObject<typeof no>).current = no;
-  }, [ref]);
+  const proprio = React.useRef<React.ElementRef<
+    typeof TabsPrimitive.List
+  > | null>(null);
+  const apontarPara = React.useCallback(
+    (no: React.ElementRef<typeof TabsPrimitive.List> | null) => {
+      proprio.current = no;
+      if (typeof ref === "function") ref(no);
+      else if (ref) (ref as React.MutableRefObject<typeof no>).current = no;
+    },
+    [ref],
+  );
 
   React.useEffect(() => {
     const lista = proprio.current;
@@ -63,7 +68,8 @@ const TabsListSegmentada = React.forwardRef<
     const limpar = () => {
       lista.querySelectorAll<HTMLElement>("[aria-controls]").forEach((el) => {
         const alvo = el.getAttribute("aria-controls");
-        if (alvo && !document.getElementById(alvo)) el.removeAttribute("aria-controls");
+        if (alvo && !document.getElementById(alvo))
+          el.removeAttribute("aria-controls");
       });
     };
     limpar();

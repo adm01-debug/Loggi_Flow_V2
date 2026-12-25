@@ -3,7 +3,13 @@ import { Search, X, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { DateRangePicker } from "./DateRangePicker";
 import { DateRange } from "react-day-picker";
 import { cn } from "@/lib/utils";
@@ -17,15 +23,15 @@ interface FilterBarProps {
   search: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
-  
+
   status?: string;
   onStatusChange?: (value: string) => void;
   statusOptions?: FilterOption[];
   statusLabel?: string;
-  
+
   dateRange?: DateRange;
   onDateRangeChange?: (range: DateRange | undefined) => void;
-  
+
   extraFilters?: {
     key: string;
     value: string;
@@ -33,10 +39,10 @@ interface FilterBarProps {
     options: FilterOption[];
     label: string;
   }[];
-  
+
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
-  
+
   totalFiltered?: number;
   totalOriginal?: number;
 
@@ -106,7 +112,9 @@ export function FilterBar({
             <div className="p-2 rounded-lg bg-background shadow-sm">
               <Filter className="w-4 h-4 text-primary" />
             </div>
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground pr-2 hidden sm:inline">Refinar Grid</span>
+            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground pr-2 hidden sm:inline">
+              Refinar Grid
+            </span>
           </div>
 
           {statusOptions && onStatusChange && (
@@ -119,9 +127,18 @@ export function FilterBar({
                 <SelectValue placeholder={statusLabel} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
-                <SelectItem value="all" className="font-black uppercase tracking-widest text-xs">Todos os Status</SelectItem>
+                <SelectItem
+                  value="all"
+                  className="font-black uppercase tracking-widest text-xs"
+                >
+                  Todos os Status
+                </SelectItem>
                 {statusOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="font-black uppercase tracking-widest text-xs">
+                  <SelectItem
+                    key={opt.value}
+                    value={opt.value}
+                    className="font-black uppercase tracking-widest text-xs"
+                  >
                     {opt.label}
                   </SelectItem>
                 ))}
@@ -152,9 +169,18 @@ export function FilterBar({
                 <SelectValue placeholder={filter.label} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
-                <SelectItem value="all" className="font-black uppercase tracking-widest text-xs">Todos</SelectItem>
+                <SelectItem
+                  value="all"
+                  className="font-black uppercase tracking-widest text-xs"
+                >
+                  Todos
+                </SelectItem>
                 {filter.options.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="font-black uppercase tracking-widest text-xs">
+                  <SelectItem
+                    key={opt.value}
+                    value={opt.value}
+                    className="font-black uppercase tracking-widest text-xs"
+                  >
                     {opt.label}
                   </SelectItem>
                 ))}
@@ -177,7 +203,7 @@ export function FilterBar({
               Resetar Filtros
             </Button>
           )}
-          
+
           {totalFiltered !== undefined && totalOriginal !== undefined && (
             <div
               role="status"
