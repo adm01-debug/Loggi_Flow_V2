@@ -295,7 +295,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
   assert.match(bl.medido_em, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("a tabela canonica da doc lista os mesmos 10 required checks do baseline", () => {
+test("a tabela canonica da doc lista os mesmos 11 required checks do baseline", () => {
   const doc = fs.readFileSync(
     new URL("../../docs/agentes/github-ci.md", import.meta.url),
     "utf8",
