@@ -158,7 +158,9 @@ export function FavoriteMetricsBar() {
         changeType: "neutral" as const,
       },
       "economia-mes": {
-        value: formatCurrency(costSummary?.total_spent ? costSummary.total_spent * 0.05 : 0),
+        value: formatCurrency(
+          costSummary?.total_spent ? costSummary.total_spent * 0.05 : 0,
+        ),
         change: undefined,
         changeType: "positive" as const,
       },
@@ -184,7 +186,7 @@ export function FavoriteMetricsBar() {
               <Pin className="h-10 w-10 text-primary" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-xl font-black italic uppercase tracking-widest text-white">
+              <h3 className="text-xl font-black italic uppercase tracking-widest text-foreground">
                 Nenhum Registro Fixado
               </h3>
               <p className="text-sm text-muted-foreground font-bold uppercase tracking-[0.2em] max-w-xs mx-auto leading-relaxed">
@@ -196,7 +198,7 @@ export function FavoriteMetricsBar() {
               variant="outline"
               size="lg"
               onClick={toggleEditMode}
-              className="h-12 px-10 rounded-full bg-primary/10 border-primary/30 text-primary hover:bg-primary hover:text-white transition-all font-black uppercase tracking-[0.2em]"
+              className="h-12 px-10 rounded-full bg-primary/10 border-primary/30 text-primary hover:bg-primary hover:text-foreground transition-all font-black uppercase tracking-[0.2em]"
             >
               <Settings className="h-4 w-4 mr-3 group-hover:rotate-90 transition-transform" />
               INICIAR CONFIGURAÇÃO
@@ -211,7 +213,7 @@ export function FavoriteMetricsBar() {
     <TooltipProvider>
       <Card className="relative overflow-hidden group border-none bg-transparent p-[2px] rounded-[1.5rem] sm:rounded-[2.5rem] shadow-2xl">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/40 via-white/5 to-primary/10 rounded-[1.5rem] sm:rounded-[2.5rem]" />
-        <div className="relative bg-black/95 backdrop-blur-[50px] rounded-[1.4rem] sm:rounded-[2.4rem] p-4 sm:p-6 border border-white/5">
+        <div className="relative bg-card/95 backdrop-blur-[50px] rounded-[1.4rem] sm:rounded-[2.4rem] p-4 sm:p-6 border border-border/50">
           {/* Scanning Line Effect */}
           <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-50 animate-scan" />
 
@@ -237,7 +239,7 @@ export function FavoriteMetricsBar() {
               </div>
               <Badge
                 variant="outline"
-                className="text-xs font-black bg-white/5 text-primary border-primary/30 px-3 rounded-lg h-6"
+                className="text-xs font-black bg-muted/50 text-primary border-primary/30 px-3 rounded-lg h-6"
               >
                 {favorites.length} ATIVAS
               </Badge>
@@ -260,7 +262,7 @@ export function FavoriteMetricsBar() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-10 px-6 text-xs font-black uppercase tracking-widest bg-primary/10 border-primary/30 text-primary hover:bg-primary hover:text-white rounded-xl transition-all shadow-lg"
+                          className="h-10 px-6 text-xs font-black uppercase tracking-widest bg-primary/10 border-primary/30 text-primary hover:bg-primary hover:text-foreground rounded-xl transition-all shadow-lg"
                         >
                           <Plus className="h-4 w-4 mr-2" />
                           INJETAR DADO
@@ -271,8 +273,8 @@ export function FavoriteMetricsBar() {
                         align="end"
                       >
                         <div className="space-y-6">
-                          <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                            <h4 className="font-black text-sm italic tracking-widest uppercase text-white">
+                          <div className="flex items-center justify-between border-b border-border/50 pb-4">
+                            <h4 className="font-black text-sm italic tracking-widest uppercase text-foreground">
                               Central de Métricas
                             </h4>
                             <Badge
@@ -307,13 +309,13 @@ export function FavoriteMetricsBar() {
                                           "w-full flex items-center gap-4 p-3 rounded-xl text-left transition-all duration-300 group/btn border",
                                           isFavorite
                                             ? "bg-primary/20 border-primary/40 text-primary"
-                                            : "bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20 text-white/60",
+                                            : "bg-muted/50 border-border/50 hover:bg-white/10 hover:border-border/50 text-foreground/60",
                                         )}
                                       >
                                         {IconComponent && (
                                           <div
                                             className={cn(
-                                              "p-2 rounded-lg bg-black border border-white/10 group-hover/btn:border-primary/40 transition-colors",
+                                              "p-2 rounded-lg bg-black border border-border/50 group-hover/btn:border-primary/40 transition-colors",
                                             )}
                                           >
                                             <IconComponent
@@ -341,7 +343,7 @@ export function FavoriteMetricsBar() {
                           )}
                           <Button
                             variant="ghost"
-                            className="w-full h-10 text-xs font-black text-muted-foreground hover:text-white"
+                            className="w-full h-10 text-xs font-black text-muted-foreground hover:text-foreground"
                             onClick={resetFavorites}
                           >
                             <RotateCcw className="h-3 w-3 mr-2" /> RESETAR
@@ -360,8 +362,8 @@ export function FavoriteMetricsBar() {
                 className={cn(
                   "h-10 px-6 text-xs font-black uppercase tracking-widest rounded-xl transition-all duration-500",
                   isEditMode
-                    ? "bg-primary text-white shadow-[0_0_20px_rgba(234,56,76,0.5)] scale-105 border-b-[4px] border-black/40"
-                    : "bg-white/5 text-white/60 hover:text-primary hover:bg-primary/10 border border-white/5",
+                    ? "bg-primary text-foreground shadow-[0_0_20px_rgba(234,56,76,0.5)] scale-105 border-b-[4px] border-black/40"
+                    : "bg-muted/50 text-foreground/60 hover:text-primary hover:bg-primary/10 border border-border/50",
                 )}
                 onClick={toggleEditMode}
               >
@@ -417,7 +419,7 @@ export function FavoriteMetricsBar() {
                         <div
                           className={cn(
                             "relative p-4 sm:p-5 rounded-[1.5rem] sm:rounded-[2rem] border-2 transition-all duration-500 overflow-hidden",
-                            "bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-transparent border-white/5",
+                            "bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-transparent border-border/50",
                             isEditMode
                               ? "ring-2 ring-primary/40 cursor-move"
                               : "hover:border-primary/40 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] hover:-translate-y-2",
@@ -432,7 +434,7 @@ export function FavoriteMetricsBar() {
                                 e.stopPropagation();
                                 toggleFavorite(metric.id);
                               }}
-                              className="absolute top-2 right-2 p-1.5 rounded-full bg-primary text-white shadow-xl hover:scale-125 transition-all z-20"
+                              className="absolute top-2 right-2 p-1.5 rounded-full bg-primary text-foreground shadow-xl hover:scale-125 transition-all z-20"
                             >
                               <X className="h-3 w-3 stroke-[3]" />
                             </button>
@@ -441,7 +443,7 @@ export function FavoriteMetricsBar() {
                           <div className="flex items-center gap-3 mb-5 relative z-10">
                             <div
                               className={cn(
-                                "p-2 rounded-xl bg-black border border-white/10 group-hover/metric:border-primary/40 group-hover/metric:shadow-[0_0_15px_rgba(234,56,76,0.3)] transition-all duration-500",
+                                "p-2 rounded-xl bg-black border border-border/50 group-hover/metric:border-primary/40 group-hover/metric:shadow-[0_0_15px_rgba(234,56,76,0.3)] transition-all duration-500",
                               )}
                             >
                               {IconComponent && (
@@ -461,13 +463,13 @@ export function FavoriteMetricsBar() {
                           </div>
 
                           <div className="flex items-baseline justify-between relative z-10">
-                            <span className="text-2xl font-black italic tracking-tighter text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] tabular-nums">
+                            <span className="text-2xl font-black italic tracking-tighter text-foreground drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] tabular-nums">
                               {data.value}
                             </span>
                             {data.change !== undefined && (
                               <div
                                 className={cn(
-                                  "flex items-center text-xs font-black tracking-widest px-2 py-0.5 rounded-full bg-black/40 border border-white/5",
+                                  "flex items-center text-xs font-black tracking-widest px-2 py-0.5 rounded-full bg-black/40 border border-border/50",
                                   data.changeType === ("positive" as string) &&
                                     "text-success border-success/30",
                                   data.changeType === ("negative" as string) &&
@@ -477,8 +479,18 @@ export function FavoriteMetricsBar() {
                                 )}
                               >
                                 {(() => {
-                                  if (data.changeType === ("positive" as string)) return <TrendingUp className="h-2.5 w-2.5 mr-1" />;
-                                  if (data.changeType === ("negative" as string)) return <TrendingDown className="h-2.5 w-2.5 mr-1" />;
+                                  if (
+                                    data.changeType === ("positive" as string)
+                                  )
+                                    return (
+                                      <TrendingUp className="h-2.5 w-2.5 mr-1" />
+                                    );
+                                  if (
+                                    data.changeType === ("negative" as string)
+                                  )
+                                    return (
+                                      <TrendingDown className="h-2.5 w-2.5 mr-1" />
+                                    );
                                   return <Minus className="h-2.5 w-2.5 mr-1" />;
                                 })()}
                                 {typeof data.change === "number" &&
@@ -488,7 +500,7 @@ export function FavoriteMetricsBar() {
                           </div>
 
                           {/* Detail Bar */}
-                          <div className="mt-4 h-[2px] w-full bg-white/5 rounded-full overflow-hidden">
+                          <div className="mt-4 h-[2px] w-full bg-muted/50 rounded-full overflow-hidden">
                             <m.div
                               initial={{ width: 0 }}
                               animate={{ width: "100%" }}
@@ -538,7 +550,7 @@ export function FavoriteMetricsBar() {
                   align="center"
                 >
                   <div className="space-y-4">
-                    <h4 className="font-black text-sm italic tracking-widest uppercase text-white pb-3 border-b border-white/10">
+                    <h4 className="font-black text-sm italic tracking-widest uppercase text-foreground pb-3 border-b border-border/50">
                       Injetar Novo Módulo
                     </h4>
                     <div className="grid gap-2 max-h-[300px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
@@ -550,16 +562,16 @@ export function FavoriteMetricsBar() {
                           <button
                             key={metric.id}
                             onClick={() => toggleFavorite(metric.id)}
-                            className="w-full flex items-center gap-4 p-3 rounded-xl text-left bg-white/5 border border-white/5 hover:border-primary/30 hover:bg-primary/10 transition-all group/btn"
+                            className="w-full flex items-center gap-4 p-3 rounded-xl text-left bg-muted/50 border border-border/50 hover:border-primary/30 hover:bg-primary/10 transition-all group/btn"
                           >
                             {IconComponent && (
-                              <div className="p-2 rounded-lg bg-black border border-white/10 group-hover/btn:border-primary/30">
+                              <div className="p-2 rounded-lg bg-black border border-border/50 group-hover/btn:border-primary/30">
                                 <IconComponent
                                   className={cn("h-4 w-4", metric.color)}
                                 />
                               </div>
                             )}
-                            <span className="text-xs font-bold uppercase tracking-tight text-white/70 group-hover/btn:text-white">
+                            <span className="text-xs font-bold uppercase tracking-tight text-foreground/70 group-hover/btn:text-foreground">
                               {metric.label}
                             </span>
                           </button>

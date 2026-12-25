@@ -32,7 +32,9 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 };
 
 /** Preferências salvas antes de um campo novo existir ficam com o padrão do campo. */
-function mesclar(salvas: Partial<UserPreferences> | null | undefined): UserPreferences {
+function mesclar(
+  salvas: Partial<UserPreferences> | null | undefined,
+): UserPreferences {
   if (!salvas) return DEFAULT_PREFERENCES;
   return {
     ...DEFAULT_PREFERENCES,
@@ -108,8 +110,9 @@ export function useUserPreferences() {
     onSuccess: (_data, proximas) => {
       queryClient.setQueryData(["user-ui-preferences", user?.id], proximas);
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar as preferências")),
-});
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "salvar as preferências")),
+  });
 
   const persistir = useCallback(
     (proximas: UserPreferences) => {
@@ -186,9 +189,16 @@ export function useUserPreferences() {
       lg: "1.15",
       xl: "1.3",
     };
+    // Sem escala conhecida vale o tamanho padrao (`1`), nao o maior: o `?? "1.3"`
+    // anterior ampliava a pagina em 30% para qualquer perfil sem `fontSize`
+    // gravado — inclusive no primeiro acesso e nos builds de E2E, cujo seed de
+    // preferencias nao traz a chave. Com o texto ampliado, os rotulos de 10px do
+    // shell e dos widgets passavam do limiar de contraste do axe (medido em
+    // webkit, 2026-12-24: `.sm:inline` de "Algo confuso?" a 10.5px sobre
+    // `bg-secondary/80`).
     root.style.setProperty(
       "--font-scale",
-      fontScaleMap[preferences.accessibility.fontSize] ?? "1.3",
+      fontScaleMap[preferences.accessibility.fontSize] ?? "1",
     );
 
     // Apply Dyslexic Font
@@ -206,8 +216,10 @@ export function useUserPreferences() {
 
     if (isDark) {
       root.classList.add("dark");
+      root.classList.remove("light");
     } else {
       root.classList.remove("dark");
+      root.classList.add("light");
     }
 
     // Apply Gamification Accent

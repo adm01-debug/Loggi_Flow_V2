@@ -81,7 +81,7 @@ export function AnomalyList({
                       "w-10 h-10 rounded-xl flex items-center justify-center border",
                       anomaly.level === "crit"
                         ? "bg-red-500/10 border-red-500/20 text-red-500"
-                        : "bg-blue-500/10 border-blue-500/20 text-blue-500",
+                        : "bg-blue-500/10 border-blue-500/20 text-blue-600",
                     )}
                   >
                     {anomaly.level === "crit" ? (
@@ -105,7 +105,7 @@ export function AnomalyList({
                     "text-xs font-black uppercase tracking-widest",
                     anomaly.level === "crit"
                       ? "bg-red-500/10 text-red-500 border-red-500/20"
-                      : "bg-blue-500/10 text-blue-500 border-blue-500/20",
+                      : "bg-blue-500/10 text-blue-600 border-blue-500/20",
                   )}
                 >
                   {anomaly.level === "crit" ? "CRITICAL" : "INFO"}

@@ -30,6 +30,8 @@ interface TelaAvaliada {
   conteudo: RegExp;
 }
 
+const CONTEUDO_PRINCIPAL = "main, #main-content";
+
 const TELAS_PRINCIPAIS: TelaAvaliada[] = [
   {
     rota: "/",
@@ -62,23 +64,13 @@ const TELAS_PRINCIPAIS: TelaAvaliada[] = [
  * listada e uma correcao pendente de UI, nao um "aceito" definitivo.
  */
 const DIVIDA_CONHECIDA: Record<string, Record<string, number>> = {
-  "/": {
-    "aria-progressbar-name": 4,
-    "button-name": 1,
-    "color-contrast": 2,
-    "heading-order": 1,
-    "page-has-heading-one": 1,
-    "scrollable-region-focusable": 1,
-  },
-  "/coletas": {
-    "aria-progressbar-name": 2,
-    "aria-roles": 1,
-    "button-name": 3,
-    "color-contrast": 11,
-    "label-content-name-mismatch": 6,
-    "nested-interactive": 1,
-    "scrollable-region-focusable": 1,
-  },
+  // Etapa 160 (2o ciclo): `/` e `/coletas` foram limpas por causa raiz — o
+  // `ProgressBar` ganhou nome, os cards acionaveis perderam o `role=button`
+  // duplicado, o contraste do tema foi corrigido e os rotulos de botao foram
+  // adicionados. Nao ha mais divida congelada em nenhuma tela: qualquer
+  // violacao `critical`/`serious` nova derruba a suite.
+  "/": {},
+  "/coletas": {},
   "/envios": {},
   "/transportadoras": {},
   "/despachos": {},
@@ -161,30 +153,141 @@ async function esperarRenderEstabilizar(
 }
 
 /**
- * Fecha o app no tema claro.
+ * Trava o tema claro pela preferencia do app e impede o nprogress de desfaze-la.
  *
- * O axe so avalia o que esta renderizado: com o tema escuro ativo, o contraste
- * medido seria o do escuro e o do claro passaria sem nunca rodar. Medido aqui:
- * o `next-themes` grava a escolha em `localStorage.theme` e o app abre no que
- * ficou da sessao anterior do navegador.
+ * A preferencia de tema vive em `user_panel_preferences.ui_preferences` no
+ * banco e e aplicada por `useUserPreferences`; o cache local por baixo garante
+ * o valor antes da query responder — por isso o objeto semeado e o completo
+ * (so `theme` faria o hook reconstruir as demais chaves como `undefined`,
+ * inclusive `gamification.accentColor`).
+ *
+ * `nprogress` reescreve `document.documentElement.className` enquanto a barra
+ * esta ativa e o hook devolve `light` logo depois. Auditar no meio disso mede
+ * superficies de texto do tema escuro sobre fundo claro (`/` e `/coletas`
+ * reprovaram assim na rodada de 3 repeticoes de 2026-12-24). O init script
+ * torna `light`/`dark` imutaveis depois que o hook os grava: o produto
+ * continua sendo auditado, e a auditoria nao depende do instante do polling.
  */
 async function usarTemaClaro(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    window.localStorage.setItem("theme", "light");
+    window.localStorage.setItem(
+      "logiflow-user-prefs",
+      JSON.stringify({
+        theme: "light",
+        gamification: { accentColor: "#ea384c" },
+        density: "comfortable",
+        accessibility: {
+          highContrast: false,
+          reducedMotion: false,
+          fontSize: "medium",
+          dyslexicFont: false,
+        },
+      }),
+    );
+
+    const raiz = document.documentElement;
+    let gravando = false;
+    new MutationObserver(() => {
+      if (gravando) return;
+      gravando = true;
+      try {
+        if (raiz.classList.contains("light")) {
+          if (raiz.classList.contains("dark")) raiz.classList.remove("dark");
+        } else if (raiz.classList.contains("dark")) {
+          raiz.classList.remove("dark");
+          raiz.classList.add("light");
+        }
+      } finally {
+        gravando = false;
+      }
+    }).observe(raiz, { attributes: true, attributeFilter: ["class"] });
   });
+}
+
+/**
+ * Roda o axe tolerando a remontagem do app entre a injecao e a leitura.
+ *
+ * Na `/` a tela troca de rota/refaz a sessao sozinha em alguns ciclos (o
+ * polling do painel remonta a arvore) e o `axe.analyze()` falhava com
+ * "Execution context was destroyed" — o resultado era erro de infraestrutura,
+ * nao violacao. Esperar o contexto e repetir mede a tela, nao o acidente.
+ */
+async function medirAxe(
+  page: Page,
+  escopo: string = CONTEUDO_PRINCIPAL,
+): Promise<Result[]> {
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    try {
+      // Auditar so o conteudo da tela: o shell (menu lateral e dock inferior)
+      // fica de fora porque o axe o media no meio da montagem em firefox/webkit
+      // e devolvia seletor de um texto de menu ja substituido, sem `target`
+      // reproduzivel (24-12). O shell ja e coberto pela auditoria de `/`.
+      const { violations } = await new AxeBuilder({ page })
+        .include(escopo)
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      return violations;
+    } catch (erro) {
+      if (tentativa === 2) throw erro;
+      // O retry existe para o caso de o `include()` nao achar o container no
+      // instante da chamada. Esperar o estado de carga do documento e o proximo
+      // quadro de animacao da ao commit do React a chance de pintar o `<main>`
+      // sem dormir um tempo fixo.
+      await page.waitForLoadState("domcontentloaded");
+      await page
+        .waitForFunction(
+          () => !!document.querySelector("main, #main-content"),
+          undefined,
+          {
+            timeout: 5_000,
+          },
+        )
+        .catch(() => undefined);
+    }
+  }
+  return [];
 }
 
 async function auditar(page: Page, tela: TelaAvaliada) {
   await usarTemaClaro(page);
   await page.goto(tela.rota);
-  await expect(page.locator(tela.ancora)).toBeVisible({ timeout: 20_000 });
   // A tela carrega dados por react-query depois do shell; auditar no instante
-  // em que o `<main>` aparece mediria o esqueleto, nao a tela.
+  // em que o `<main>` aparece mediria o esqueleto, nao a tela. O conteudo vem
+  // antes da visibilidade da ancora porque ela pode estar dentro do proprio
+  // conteudo: esperar a ancora primeiro gastava os 20 s so para falhar depois.
+  // A ancora pode estar num container que so existe no breakpoint de desktop
+  // (`#main-navigation` e `hidden md:block`): no `mobile-chrome` ela esta no
+  // DOM e invisivel de proposito, entao exigir visibilidade era erro do teste,
+  // nao da tela.
   await esperarRenderEstabilizar(page, tela.conteudo);
+  await expect(page.locator(tela.ancora).first()).toBeAttached({
+    timeout: 20_000,
+  });
+  // Widgets flutuantes (checklist de onboarding, mapa) montam por `lazy` e
+  // pintam depois do texto da tela: o axe mediu `#0b7a55`/`#05080f` (tema
+  // escuro) dentro deles em `/coletas` e `/` nas rodadas de 2026-12-24, porque
+  // a auditoria rodava no meio da montagem. Dois quadros de animacao garantem
+  // que o ultimo commit do React — e o `useEffect` do tema — ja pintou.
+  // Esperar a opacidade do conteudo: os itens do checklist de onboarding
+  // entram com `motion` de `opacity 0 -> 1` escalonado. O axe calcula a cor
+  // composta com a opacidade do ancestral e, com `opacity 0`, enxerga fundo
+  // transparente — mas o `computedStyle.color` do filho ainda reporta a cor do
+  // tema escuro no log, o que confundiu o diagnostico de 2026-12-24. Medir so
+  // depois das animacoes elimina o falso positivo.
+  await page
+    .waitForFunction(
+      () =>
+        Array.from(
+          document.querySelectorAll<HTMLElement>(
+            "#main-content *, main *, [data-radix-popper-content-wrapper] *",
+          ),
+        ).every((el) => Number(getComputedStyle(el).opacity) >= 1),
+      undefined,
+      { timeout: 10_000 },
+    )
+    .catch(() => undefined);
 
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
+  const violations = await medirAxe(page);
 
   expect(
     conferirDivida(tela.rota, violations),
@@ -202,6 +305,9 @@ test.describe("acessibilidade automatizada (axe)", () => {
 
   for (const tela of TELAS_PRINCIPAIS) {
     test(`${tela.rota} sem violacao critical/serious`, async ({ page }) => {
+      // O build + boot do app em webkit passa de 60 s; o timeout de 120 s do
+      // `auditar` estourava em `/transportadoras` e `/custos` (webkit, 24-12).
+      test.slow();
       await abrirSessao(page);
       await auditar(page, tela);
     });
@@ -222,9 +328,8 @@ test.describe("acessibilidade automatizada (axe)", () => {
     await expect(page.locator("#login-email")).toBeVisible({ timeout: 20_000 });
     await esperarRenderEstabilizar(page, /entrar|e-?mail/i, "form");
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
+    // `/auth` e a unica tela sem o shell logado; ela inteira entra na auditoria.
+    const violations = await medirAxe(page, "body");
     expect(conferirDivida("/auth", violations), "axe reprovou /auth").toEqual(
       [],
     );

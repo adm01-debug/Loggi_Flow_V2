@@ -153,10 +153,16 @@ export function OnboardingChecklist() {
               className="overflow-hidden"
             >
               {/* scrollable-region-focusable: area com rolagem precisa de foco
-                  proprio para o teclado chegar aos passos escondidos. */}
+                  proprio para o teclado chegar aos passos escondidos.
+                  O `role=button` saiu: o container nao executa acao (cada passo
+                  tem o proprio `onClick`) e, como botao, o `aria-label` apagava
+                  o texto dos passos do nome acessivel, o que reprovava
+                  `label-content-name-mismatch`. `role=region` mantem o foco no
+                  scroller e preserva os passos no nome. */}
               <div
                 className="p-3 space-y-2 max-h-64 overflow-y-auto"
-                {...ACIONAVEL}
+                role="region"
+                tabIndex={0}
                 aria-label="Passos de configuração inicial"
               >
                 {steps.map((step, index) => {
@@ -165,17 +171,26 @@ export function OnboardingChecklist() {
                     !completed && completedSteps.length === index;
 
                   return (
-                    <m.div
+                    // ETAPA 160: o item era uma `div` com `onClick` — o axe
+                    // reprova div acionavel por teclado (aria-keyshortcuts) e o
+                    // teclado do usuario nao alcancava o passo. Vira `button`
+                    // com o mesmo layout.
+                    <m.button
+                      type="button"
                       key={step.id}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.05 }}
                       className={cn(
-                        "flex items-center gap-3 p-2 rounded-lg transition-colors cursor-pointer group",
+                        "flex w-full items-center gap-3 p-2 rounded-lg transition-colors cursor-pointer group text-left",
+                        // ETAPA 160: `bg-primary/10` sobre o cartao branco dava
+                        // 4,0:1 para o titulo do passo atual (o axe mediu 4x no
+                        // widget flutuante). O tom desce para 5% e o anel do
+                        // passo atual fica no `border`, sem tingir o fundo.
                         (() => {
                           if (completed) return "bg-primary/5";
                           if (isCurrent)
-                            return "bg-primary/10 border border-primary/30";
+                            return "bg-primary/5 border border-primary/40";
                           return "hover:bg-muted/50";
                         })(),
                       )}
@@ -223,7 +238,7 @@ export function OnboardingChecklist() {
                       {isCurrent && (
                         <ArrowRight className="w-4 h-4 text-primary shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
                       )}
-                    </m.div>
+                    </m.button>
                   );
                 })}
               </div>
