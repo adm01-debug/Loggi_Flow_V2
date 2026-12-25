@@ -40,16 +40,16 @@ export function MapIntelligenceOverlay() {
       animate={{ opacity: 1, x: 0 }}
       className="absolute top-4 right-4 z-10 w-72 space-y-3 pointer-events-none"
     >
-      <Card className="bg-black/90 backdrop-blur-3xl border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.8)] pointer-events-auto overflow-hidden rounded-[2rem]">
+      <Card className="bg-card/95 backdrop-blur-3xl border-border/50 shadow-2xl pointer-events-auto overflow-hidden rounded-[2rem]">
         <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-cyan-500 via-blue-500 to-cyan-500 animate-pulse" />
 
         <CardHeader className="p-5 pb-2">
-          <CardTitle className="text-xs font-black uppercase tracking-[0.4em] text-cyan-500 flex items-center justify-between">
+          <CardTitle className="text-xs font-black uppercase tracking-[0.4em] text-cyan-700 flex items-center justify-between">
             <span className="flex items-center gap-2 italic">
               <Brain className="w-4 h-4 animate-pulse" />
               Nexus_Core_AI
             </span>
-            <Badge className="bg-cyan-500/10 text-cyan-400 text-xs font-black border-cyan-500/20">
+            <Badge className="bg-cyan-500/10 text-cyan-700 text-xs font-black border-cyan-500/20">
               {rotuloConexao(isLoading, isError)}
             </Badge>
           </CardTitle>
@@ -63,9 +63,9 @@ export function MapIntelligenceOverlay() {
                 <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest block mb-1">
                   SLA_30d
                 </span>
-                <span className="text-2xl font-black text-white italic leading-none tracking-tighter">
+                <span className="text-2xl font-black text-foreground italic leading-none tracking-tighter">
                   {slaTexto}
-                  <span className="text-cyan-500/50">%</span>
+                  <span className="text-cyan-700/70">%</span>
                 </span>
               </div>
               <div className="h-8 w-24">
