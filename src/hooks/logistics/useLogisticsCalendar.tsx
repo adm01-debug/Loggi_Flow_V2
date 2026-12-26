@@ -1,13 +1,13 @@
 /* eslint-disable sonarjs/cognitive-complexity */
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
 export interface CalendarEvent {
   id: string;
   title: string;
   date: Date;
-  type: "coleta" | "entrega";
+  type: 'coleta' | 'entrega';
   status: string;
   transportadora: string | null;
   transportadoraId: string | null;
@@ -22,33 +22,23 @@ export interface CalendarEvent {
 export interface CalendarFilters {
   status: string[];
   transportadoraId: string | null;
-  type: "all" | "coleta" | "entrega";
+  type: 'all' | 'coleta' | 'entrega';
   from: Date;
   to: Date;
 }
 
-export const useLogisticsCalendar = ({
-  from,
-  to,
-  ...filters
-}: CalendarFilters) => {
+export const useLogisticsCalendar = ({ from, to, ...filters }: CalendarFilters) => {
   return useQuery({
     // from/to na chave: trocar de mes muda a consulta, entao tem que mudar o cache
-    queryKey: [
-      "logistics-calendar",
-      filters,
-      from.toISOString(),
-      to.toISOString(),
-    ],
+    queryKey: ['logistics-calendar', filters, from.toISOString(), to.toISOString()],
     queryFn: async () => {
       const events: CalendarEvent[] = [];
 
       // Fetch coletas
-      if (filters.type === "all" || filters.type === "coleta") {
+      if (filters.type === 'all' || filters.type === 'coleta') {
         let coletasQuery = supabase
-          .from("coletas")
-          .select(
-            `
+          .from('coletas')
+          .select(`
             id,
             numero_coleta,
             endereco_coleta,
@@ -57,46 +47,26 @@ export const useLogisticsCalendar = ({
             transportadora_id,
             transportadoras!fk_coletas_transportadora (nome_fantasia),
             fornecedores!fk_coletas_fornecedor (razao_social)
-          `,
-          )
-          .not("data_prevista_coleta", "is", null)
+          `)
+          .not('data_prevista_coleta', 'is', null)
           // recorte pelo mes exibido (etapa 209); o teto abaixo segue como rede
-          .gte("data_prevista_coleta", from.toISOString())
-          .lte("data_prevista_coleta", to.toISOString())
+          .gte('data_prevista_coleta', from.toISOString())
+          .lte('data_prevista_coleta', to.toISOString())
           // teto operacional (mesmo de Coletas.tsx/Envios.tsx); a ordem evita corte arbitrario
-          .order("data_prevista_coleta", { ascending: true })
+          .order('data_prevista_coleta', { ascending: true })
           .limit(500);
 
         if (filters.status.length > 0) {
-          const coletaStatuses = filters.status.filter((s) =>
-            [
-              "aguardando_liberacao",
-              "solicitada",
-              "em_transito",
-              "chegou_expedicao",
-              "conferencia_ok",
-              "divergencia",
-              "finalizada",
-            ].includes(s),
-          ) as (
-            | "aguardando_liberacao"
-            | "solicitada"
-            | "em_transito"
-            | "chegou_expedicao"
-            | "conferencia_ok"
-            | "divergencia"
-            | "finalizada"
-          )[];
+          const coletaStatuses = filters.status.filter(s => 
+            ['aguardando_liberacao', 'solicitada', 'em_transito', 'chegou_expedicao', 'conferencia_ok', 'divergencia', 'finalizada'].includes(s)
+          ) as ('aguardando_liberacao' | 'solicitada' | 'em_transito' | 'chegou_expedicao' | 'conferencia_ok' | 'divergencia' | 'finalizada')[];
           if (coletaStatuses.length > 0) {
-            coletasQuery = coletasQuery.in("status", coletaStatuses);
+            coletasQuery = coletasQuery.in('status', coletaStatuses);
           }
         }
 
         if (filters.transportadoraId) {
-          coletasQuery = coletasQuery.eq(
-            "transportadora_id",
-            filters.transportadoraId,
-          );
+          coletasQuery = coletasQuery.eq('transportadora_id', filters.transportadoraId);
         }
 
         const { data: coletas } = await coletasQuery;
@@ -118,7 +88,7 @@ export const useLogisticsCalendar = ({
               id: coleta.id,
               title: coleta.numero_coleta,
               date: new Date(coleta.data_prevista_coleta),
-              type: "coleta",
+              type: 'coleta',
               status: coleta.status,
               transportadora: coleta.transportadoras?.nome_fantasia || null,
               transportadoraId: coleta.transportadora_id,
@@ -133,11 +103,10 @@ export const useLogisticsCalendar = ({
       }
 
       // Fetch entregas
-      if (filters.type === "all" || filters.type === "entrega") {
+      if (filters.type === 'all' || filters.type === 'entrega') {
         let entregasQuery = supabase
-          .from("entregas")
-          .select(
-            `
+          .from('entregas')
+          .select(`
             id,
             numero_entrega,
             endereco_entrega,
@@ -146,52 +115,26 @@ export const useLogisticsCalendar = ({
             transportadora_id,
             transportadoras (nome_fantasia),
             clientes (razao_social)
-          `,
-          )
-          .not("previsao_entrega", "is", null)
+          `)
+          .not('previsao_entrega', 'is', null)
           // recorte pelo mes exibido (etapa 209); o teto abaixo segue como rede
-          .gte("previsao_entrega", from.toISOString())
-          .lte("previsao_entrega", to.toISOString())
+          .gte('previsao_entrega', from.toISOString())
+          .lte('previsao_entrega', to.toISOString())
           // teto operacional (mesmo de Coletas.tsx/Envios.tsx); a ordem evita corte arbitrario
-          .order("previsao_entrega", { ascending: true })
+          .order('previsao_entrega', { ascending: true })
           .limit(500);
 
         if (filters.status.length > 0) {
-          const entregaStatuses = filters.status.filter((s) =>
-            [
-              "aguardando_producao",
-              "pronto_despacho",
-              "cotacao_frete",
-              "nf_emitida",
-              "despachado",
-              "em_transito",
-              "saiu_entrega",
-              "entregue",
-              "ocorrencia",
-              "finalizado",
-            ].includes(s),
-          ) as (
-            | "aguardando_producao"
-            | "pronto_despacho"
-            | "cotacao_frete"
-            | "nf_emitida"
-            | "despachado"
-            | "em_transito"
-            | "saiu_entrega"
-            | "entregue"
-            | "ocorrencia"
-            | "finalizado"
-          )[];
+          const entregaStatuses = filters.status.filter(s => 
+            ['aguardando_producao', 'pronto_despacho', 'cotacao_frete', 'nf_emitida', 'despachado', 'em_transito', 'saiu_entrega', 'entregue', 'ocorrencia', 'finalizado'].includes(s)
+          ) as ('aguardando_producao' | 'pronto_despacho' | 'cotacao_frete' | 'nf_emitida' | 'despachado' | 'em_transito' | 'saiu_entrega' | 'entregue' | 'ocorrencia' | 'finalizado')[];
           if (entregaStatuses.length > 0) {
-            entregasQuery = entregasQuery.in("status", entregaStatuses);
+            entregasQuery = entregasQuery.in('status', entregaStatuses);
           }
         }
 
         if (filters.transportadoraId) {
-          entregasQuery = entregasQuery.eq(
-            "transportadora_id",
-            filters.transportadoraId,
-          );
+          entregasQuery = entregasQuery.eq('transportadora_id', filters.transportadoraId);
         }
 
         const { data: entregas } = await entregasQuery;
@@ -213,7 +156,7 @@ export const useLogisticsCalendar = ({
               id: entrega.id,
               title: entrega.numero_entrega,
               date: new Date(entrega.previsao_entrega),
-              type: "entrega",
+              type: 'entrega',
               status: entrega.status,
               transportadora: entrega.transportadoras?.nome_fantasia || null,
               transportadoraId: entrega.transportadora_id,
@@ -235,14 +178,14 @@ export const useLogisticsCalendar = ({
 
 export const useTransportadoras = () => {
   return useQuery({
-    queryKey: ["calendario-transportadoras"],
+    queryKey: ['calendario-transportadoras'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("transportadoras")
-        .select("id, nome_fantasia")
-        .eq("homologada", true)
-        .is("deleted_at", null)
-        .order("nome_fantasia");
+        .from('transportadoras')
+        .select('id, nome_fantasia')
+        .eq('homologada', true)
+        .is('deleted_at', null)
+        .order('nome_fantasia');
       if (error) throw error;
       return data || [];
     },
