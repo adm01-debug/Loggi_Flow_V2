@@ -1,4 +1,4 @@
-import { ReactNode, Suspense, lazy, useState } from "react";
+import { ReactNode, Suspense, lazy, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { AppSidebar } from "./AppSidebar";
 import { Header } from "./Header";
@@ -18,6 +18,7 @@ import { useUserPreferences } from "@/features/preferences";
 import { useGestoBordaEsquerda } from "@/hooks/ui/useGestoBordaEsquerda";
 import { usePerformanceMonitor } from "@/hooks/analytics/usePerformanceMonitor";
 import { useOnboarding } from "@/hooks/ui/useOnboarding";
+import { setMuted } from "@/utils/celebrationSounds";
 
 const OnboardingWizard = lazy(() =>
   import("@/components/onboarding/OnboardingWizard").then((m) => ({
@@ -65,7 +66,10 @@ interface MainLayoutProps {
 }
 
 export function MainLayout({ children }: MainLayoutProps) {
-  useUserPreferences(); // Applies global styles and classes based on stored preferences
+  // Applies global styles and classes based on stored preferences
+  const { preferences } = useUserPreferences();
+  const efeitosSonoros = preferences.gamification.soundEffects;
+  useEffect(() => setMuted(!efeitosSonoros), [efeitosSonoros]);
   // Etapa 163: deslizar da borda esquerda abre o mesmo menu do botao.
   const [menuCelularAberto, setMenuCelularAberto] = useState(false);
   useGestoBordaEsquerda(() => setMenuCelularAberto(true));
