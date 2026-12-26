@@ -5,7 +5,7 @@ import { RTECodigosRastreioPanel } from "./RTECodigosRastreioPanel";
 
 const mock = vi.hoisted(() => ({
   lista: { data: [] as unknown[], error: null as Error | null },
-  gravacao: { data: [{ id: "1" }] as unknown[], error: null as Error | null },
+  gravacao: { data: { id: "1" } as unknown, error: null as Error | null },
   update: vi.fn(),
   isAdmin: true,
 }));
@@ -20,13 +20,18 @@ vi.mock("@/integrations/supabase/client", () => ({
       const leitura = {
         eq: () => leitura,
         order: () => leitura,
+        limit: () => leitura,
         then: (resolver: (valor: unknown) => unknown) => resolver(mock.lista),
       };
       return {
         select: () => leitura,
         update: (valores: unknown) => {
           mock.update(valores);
-          return { eq: () => ({ select: async () => mock.gravacao }) };
+          return {
+            eq: () => ({
+              select: () => ({ maybeSingle: async () => mock.gravacao }),
+            }),
+          };
         },
       };
     },
@@ -58,7 +63,7 @@ function montar() {
 describe("RTECodigosRastreioPanel", () => {
   beforeEach(() => {
     mock.lista = { data: [linha], error: null };
-    mock.gravacao = { data: [{ id: "1" }], error: null };
+    mock.gravacao = { data: { id: "1" }, error: null };
     mock.isAdmin = true;
     mock.update.mockClear();
   });

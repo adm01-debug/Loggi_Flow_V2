@@ -94,11 +94,17 @@ function Formulario({
             : { fase: classe === SEM_EFEITO ? null : classe, conhecido: true },
         )
         .eq("id", linha.id)
-        .select("id");
+        .select("id")
+        .maybeSingle();
       if (error) throw error;
       // RLS recusa sem erro: nenhuma linha volta.
-      if (!data?.length)
+      if (!data)
         throw new Error("Só um administrador pode classificar códigos.");
+    },
+    onError: (falha) => {
+      toast.error("Não foi possível classificar o código", {
+        description: (falha as Error).message,
+      });
     },
     onSuccess: () => {
       toast.success(`Código ${linha.codigo} classificado.`);
@@ -241,7 +247,8 @@ export function RTECodigosRastreioPanel() {
         .eq("transportadora", "rodonaves")
         .order("conhecido")
         .order("sistema")
-        .order("codigo");
+        .order("codigo")
+        .limit(1000);
       if (falha) throw falha;
       return data ?? [];
     },
