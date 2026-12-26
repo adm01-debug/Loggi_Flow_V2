@@ -8,7 +8,9 @@ const estado = vi.hoisted(() => ({
 }));
 
 vi.mock("@/components/layout/MainLayout", () => ({
-  MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  MainLayout: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
 }));
 
 vi.mock("@/hooks/logistics/useLogisticsCalendar", () => ({
@@ -18,6 +20,7 @@ vi.mock("@/hooks/logistics/useLogisticsCalendar", () => ({
     isError: false,
     error: null,
   }),
+  useTransportadoras: () => ({ data: [], isLoading: false, isError: false }),
 }));
 
 import CalendarioLogistico from "@/pages/CalendarioLogistico";
@@ -60,7 +63,9 @@ describe("CalendarioLogistico — agenda de doca (etapa 086)", () => {
   });
 
   it("resume o dia aberto com o excedente na doca", () => {
-    estado.eventos = Array.from({ length: 10 }, (_, i) => coleta(`a${i}`, DIA_CHEIO));
+    estado.eventos = Array.from({ length: 10 }, (_, i) =>
+      coleta(`a${i}`, DIA_CHEIO),
+    );
     render(<CalendarioLogistico />);
 
     fireEvent.click(screen.getByText("15"));
