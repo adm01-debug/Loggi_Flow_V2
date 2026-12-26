@@ -7,18 +7,23 @@
 --   * `eventos_reprocessar_sem_tratador(tipo, desde)`: trata depois o que ficou guardado;
 --   * `evento_fila_motivos` so tem linha quando ha problema ('inbox_com_erro' vinha
 --     sempre, com zero).
+--   * `eventos_tratador_do_sistema`: o tratador do Loggi, para separar aviso que ninguem
+--     trata de aviso que o Loggi trata e ainda nao concluiu (nota sem entrega vinculada).
 --
 -- O QUE NAO MUDA: `evento_destinos`, `outbox`, `outbox_entregas`, `evento_inbox` e o que
 -- ha nelas, os gatilhos que publicam e o agendamento do despachante. Nada e enviado aqui.
 --
 -- COPIA LITERAL de supabase/promo-tarefas/promo_eventos_modelo.sql (kit 0.23.0, commit
--- ca589910), mais o bloco final de prova. Nao editar aqui: mudanca no modelo vem do kit,
+-- ca589910), mais o tratador do Loggi e o bloco final de prova. Nao editar aqui: mudanca no modelo vem do kit,
 -- em nova migration. Idempotente: `if not exists`, `create or replace`, `drop ... if exists`.
 -- Volta: reaplicar a migration anterior do kit; a coluna `motivo` pode ficar (e opcional).
 --
 -- SECURITY DEFINER justificado: as funcoes do barramento gravam e leem filas que so o
 -- service_role alcanca; todas tem `set search_path = ''` e EXECUTE revogado do app.
 -- RLS: nenhuma tabela nova. A visao nova e as funcoes novas sao so de service_role.
+
+-- Espera no maximo 5 segundos por uma trava. Passando disso, nada e aplicado e o app segue.
+set local lock_timeout = '5s';
 
 -- =============================================================================
 -- promo-tarefas — kit de EVENTOS, migration-MODELO (RB-004 · Parte 7 §3)
@@ -1138,6 +1143,95 @@ grant all on public.evento_destinos, public.outbox, public.outbox_entregas, publ
 grant select, insert, update on public.contratos_produzidos to service_role;
 grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 -- Sem policy para anon/authenticated = nenhuma linha (deny por padrão); service_role ignora RLS.
+
+-- -----------------------------------------------------------------------------
+-- Tratador do Loggi. O kit pergunta a esta funcao o que fazer com cada aviso recebido.
+-- Sem ela, nota, romaneio, prazo e compra que o Loggi trata, mas ainda nao concluiu (ex.: a
+-- entrega nao foi vinculada), apareceriam como "ninguem trata", e reprocessar nao os
+-- alcancaria. Agora: tipo que o Loggi nao conhece = sem tratador; tipo conhecido que nao
+-- concluiu = erro aberto, com o motivo em `evento_publicacao_falha`, e volta ao reprocessar.
+-- A regra de cada aviso continua em `loggi_processar_inbox`; nada nela muda de criterio.
+-- -----------------------------------------------------------------------------
+create or replace function public.eventos_tratador_do_sistema(p_evento_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_tipo       text;
+  v_processado timestamptz;
+begin
+  select i.tipo, i.processado_em into v_tipo, v_processado
+    from public.evento_inbox i where i.evento_id = p_evento_id;
+  if not found then
+    raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023';
+  end if;
+  if v_tipo = 'kit.rota.teste' then
+    return jsonb_build_object('tratador', 'loggi', 'tipo', v_tipo, 'resultado', 'teste_de_rota');
+  end if;
+  if v_tipo not like 'nf.autorizada%' and v_tipo not like 'romaneio.pronto%'
+     and v_tipo not like 'pedido.prazo_iniciado%' and v_tipo not like 'pedido.aprovado%'
+     and v_tipo not like 'compra.emitida%' and v_tipo not like 'compra.coleta_autorizada%' then
+    return jsonb_build_object('tratador', 'loggi', 'tipo', v_tipo, 'sem_tratador', true);
+  end if;
+  -- O gatilho proprio do Loggi roda antes, no mesmo insert: o que ele concluiu ja vem carimbado.
+  if v_processado is null and not public.loggi_processar_inbox(p_evento_id) then
+    raise exception 'loggi_nao_concluiu: %', v_tipo;
+  end if;
+  return jsonb_build_object('tratador', 'loggi', 'tipo', v_tipo);
+end;
+$$;
+revoke all on function public.eventos_tratador_do_sistema(uuid) from public, anon, authenticated;
+grant execute on function public.eventos_tratador_do_sistema(uuid) to service_role;
+
+-- Igual a que esta no banco, com uma linha a mais: ao concluir, fecha o erro que ficou aberto.
+create or replace function public.loggi_processar_inbox(p_evento_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_tipo    text;
+  v_ok      boolean := false;
+begin
+  select i.tipo into v_tipo from public.evento_inbox i where i.evento_id = p_evento_id;
+  if v_tipo is null then
+    return false;
+  end if;
+
+  begin
+    if v_tipo like 'nf.autorizada%' then
+      v_ok := public.loggi_vincular_nf_autorizada(p_evento_id);
+    elsif v_tipo like 'romaneio.pronto%' then
+      v_ok := public.loggi_vincular_romaneio(p_evento_id);
+    elsif v_tipo like 'pedido.prazo_iniciado%' then
+      v_ok := public.loggi_aplicar_prazo_iniciado(p_evento_id);
+    elsif v_tipo like 'pedido.aprovado%' then
+      v_ok := public.loggi_criar_entrega_do_pedido(p_evento_id);
+    elsif v_tipo like 'compra.emitida%' then
+      v_ok := public.loggi_criar_coleta_da_compra(p_evento_id);
+    elsif v_tipo like 'compra.coleta_autorizada%' then
+      v_ok := public.loggi_planejar_coleta_autorizada(p_evento_id);
+    else
+      return false;
+    end if;
+  exception when others then
+    perform public.loggi_registrar_falha(v_tipo, p_evento_id::text, 'vinculo_falhou: ' || sqlerrm);
+    return false;
+  end;
+
+  if v_ok then
+    update public.evento_inbox set processado_em = now(), motivo = null where evento_id = p_evento_id;
+    update public.evento_inbox_erros set resolvido_em = now()
+     where evento_id = p_evento_id and resolvido_em is null;
+  end if;
+  return v_ok;
+end;
+$$;
+revoke all on function public.loggi_processar_inbox(uuid) from public, anon, authenticated;
+grant execute on function public.loggi_processar_inbox(uuid) to service_role;
 
 -- -----------------------------------------------------------------------------
 -- Prova do que esta migration criou.
