@@ -48,7 +48,7 @@ function clonar(payload: Record<string, unknown>): Record<string, unknown> {
 }
 
 export function gerarCasosNegativos(
-  _payloadValido: Record<string, unknown>,
+  payloadValido: Record<string, unknown>,
   campos: CampoDoPayload[],
 ): CasoNegativo[] {
   const casos: CasoNegativo[] = [];

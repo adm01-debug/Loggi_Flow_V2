@@ -239,28 +239,28 @@ export function ExpeditionDetailsDialog({
             onValueChange={handleTabChange}
             className="w-full"
           >
-            <TabsList className="flex w-full justify-start overflow-x-auto sm:grid sm:grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+            <TabsList className="grid w-full grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
               <TabsTrigger
                 value="detalhes"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Detalhes
               </TabsTrigger>
               <TabsTrigger
                 value="itens"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Itens
               </TabsTrigger>
               <TabsTrigger
                 value="historico"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Histórico_Logs
               </TabsTrigger>
               <TabsTrigger
                 value="comprovante"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Comprovante
               </TabsTrigger>

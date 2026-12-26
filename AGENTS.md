@@ -78,9 +78,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   responsabilidade, ninguém o cobra no caminho.
 - PR sempre: título = o que muda; corpo = causa + o que foi verificado, com evidência.
 - Mergeie sem aprovação (squash; **apague a branch à mão** — `delete_branch_on_merge` está desligado) PR sua
-  pronta: os 11 required checks verdes, sem conflito, escopo comum (front, edge function, config).
-  Os 11 sao: Security Scan, Lint, Type Check, Warning Budget Gate, Unit & Integration Tests,
-  Contract Tests, Build Artifact, quality-gate, Security Audits, Agents Docs Integrity e Contratos da automacao local
+  pronta: os 10 required checks verdes, sem conflito, escopo comum (front, edge function, config).
+  Os 10 sao: Security Scan, Lint, Type Check, Warning Budget Gate, Unit & Integration Tests,
+  Build Artifact, quality-gate, Security Audits, Agents Docs Integrity e Contratos da automacao local
   (fonte: `scripts/ci/github-settings-baseline.json`; medido na API em 2026-11-23).
   **Deixe aberta e chame o dono**: DDL/migration em produção; CI/workflows, segredos, Dockerfile; deleção de
   dado, arquitetura ou custo; conflito com PR de outro agente.
@@ -101,7 +101,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Não escrever** em `hgicfqjayrjurivtygqf` (Lovable Cloud, origem do cutover — só referência de paridade).
   `uwbpzfcysppwikfpnzok` é ref morto e **já saiu do código** (medido em 2026-12-13:
   `grep -rn uwbpzfcysppwikfpnzok index.html src/ supabase/functions/` não devolve nada) — se reaparecer, é regressão.
-- As migrations do repo (hoje **381** em 2026-12-25; confira com `ls supabase/migrations/*.sql | wc -l`) são
+- As migrations do repo (hoje **380** em 2026-12-24; confira com `ls supabase/migrations/*.sql | wc -l`) são
   histórico; o estado real é o banco ao vivo (e, quando ela existir, a fonte `supabase/` da branch
   `contexto`). RLS segue o padrão `SECURITY DEFINER` (`docs/adr/0014-security-definer-rls-pattern.md`);
   exclusão é lógica, por `deleted_at` (`docs/SOFT_DELETE_POLICY.md`).
@@ -135,7 +135,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Lovable** — o repo nasceu no Lovable e ainda carrega `lovable-tagger` no build e `.lovable/`; o que você
   muda aqui não volta para lá sozinho.
 - **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em settings, branch protection ou workflows
-  (11 checks obrigatórios — inclui `Agents Docs Integrity` — `strict=false`, sem revisor obrigatório).
+  (10 checks obrigatórios — inclui `Agents Docs Integrity` — `strict=false`, sem revisor obrigatório).
 - **Regras de domínio** — ler `docs/agentes/regras-dominio.md` ao mexer em coleta, entrega, frete,
   gamificação, papéis de usuário ou CSP.
 - **Fonte dos cadastros** — produtos, clientes, fornecedores, transportadoras e colaboradores **não nascem

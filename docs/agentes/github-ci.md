@@ -25,18 +25,18 @@ workflow falhar de forma estranha.
 Lido da API em 2026-11-08 (atualizado no mesmo dia: `Agents Docs Integrity` passou a required check após o
 merge da #110). Qualquer mudança nesses campos atualiza **esta tabela no mesmo PR**.
 
-| Campo                                              | Estado canônico                                                                                                                                                                                                                            |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Branch protection — required checks                | **11**: `Security Scan` · `Lint` · `Type Check` · `Warning Budget Gate` · `Unit & Integration Tests` · `Contract Tests` · `Build Artifact` · `quality-gate` · `Security Audits` · `Agents Docs Integrity` · `Contratos da automação local` |
-| Branch protection — `strict` (branch atualizada)   | **`false`** — PR atrasada da `main` mergeia sem atualizar                                                                                                                                                                                  |
-| Branch protection — `enforce_admins`               | `false`                                                                                                                                                                                                                                    |
-| Branch protection — histórico linear               | `false`                                                                                                                                                                                                                                    |
-| Branch protection — review obrigatório             | **nenhum** (deliberado: vários agentes com merge próprio)                                                                                                                                                                                  |
-| Branch protection — force push / deleção da `main` | bloqueados                                                                                                                                                                                                                                 |
-| Merge                                              | `allow_squash_merge=true` · `allow_merge_commit=true` · `allow_rebase_merge=true` · `allow_auto_merge=false` · `delete_branch_on_merge=false`                                                                                              |
-| Squash                                             | `squash_merge_commit_message=COMMIT_MESSAGES` · `squash_merge_commit_title=COMMIT_OR_PR_TITLE`                                                                                                                                             |
-| Apps de review no PR                               | `Vercel` (deploy de preview), `Vercel Agent Review`, `Devin Review`, `Vercel Preview Comments` — **nenhum é required check**                                                                                                               |
-| Dependabot                                         | npm + github-actions, semanal, até 10 PRs; majors travados de `eslint`, `@eslint/js`, `vite`, `react`, `react-dom`, `@types/react*` (ver `.github/dependabot.yml` para o motivo de cada um)                                                |
+| Campo                                              | Estado canônico                                                                                                                                                                                                         |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Branch protection — required checks                | **10**: `Security Scan` · `Lint` · `Type Check` · `Warning Budget Gate` · `Unit & Integration Tests` · `Build Artifact` · `quality-gate` · `Security Audits` · `Agents Docs Integrity` · `Contratos da automação local` |
+| Branch protection — `strict` (branch atualizada)   | **`false`** — PR atrasada da `main` mergeia sem atualizar                                                                                                                                                               |
+| Branch protection — `enforce_admins`               | `false`                                                                                                                                                                                                                 |
+| Branch protection — histórico linear               | `false`                                                                                                                                                                                                                 |
+| Branch protection — review obrigatório             | **nenhum** (deliberado: vários agentes com merge próprio)                                                                                                                                                               |
+| Branch protection — force push / deleção da `main` | bloqueados                                                                                                                                                                                                              |
+| Merge                                              | `allow_squash_merge=true` · `allow_merge_commit=true` · `allow_rebase_merge=true` · `allow_auto_merge=false` · `delete_branch_on_merge=false`                                                                           |
+| Squash                                             | `squash_merge_commit_message=COMMIT_MESSAGES` · `squash_merge_commit_title=COMMIT_OR_PR_TITLE`                                                                                                                          |
+| Apps de review no PR                               | `Vercel` (deploy de preview), `Vercel Agent Review`, `Devin Review`, `Vercel Preview Comments` — **nenhum é required check**                                                                                            |
+| Dependabot                                         | npm + github-actions, semanal, até 10 PRs; majors travados de `eslint`, `@eslint/js`, `vite`, `react`, `react-dom`, `@types/react*` (ver `.github/dependabot.yml` para o motivo de cada um)                             |
 
 Consequências práticas:
 
@@ -78,7 +78,7 @@ Fatos que já custaram retrabalho:
   Nunca adicione `service_role`, `sb_secret_`, senha ou token privado ali.
 - **E2E roda em toda PR, mas não é required check** (conferido em 2026-12-02): `.github/workflows/e2e.yml`
   dispara em `pull_request` para `main` e em `workflow_dispatch` (etapa 283), e o run aparece como
-  `E2E (chromium)`. Ele **não** está na lista dos 11 checks obrigatórios, então uma PR mergeia com E2E
+  `E2E (chromium)`. Ele **não** está na lista dos 10 checks obrigatórios, então uma PR mergeia com E2E
   vermelho — leia o run antes de mergear. Precisa dos secrets `E2E_EMAIL`/`E2E_PASSWORD` e das variables
   `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`; sem eles o job falha de propósito. O texto anterior
   dizia que o workflow tinha sido removido em 20/11/2026 — foi recriado depois (ficha 11-08).

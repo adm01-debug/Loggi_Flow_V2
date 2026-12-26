@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Etapa 161/162: envolve um mapa e o libera no toque.
- * - `data-no-swipe`: o gesto de abrir o menu (useGestoBordaEsquerda) nao dispara ao arrastar
+ * - `data-no-swipe`: o gesto de voltar (useTouchGestures) nao dispara ao arrastar
  *   o mapa para a direita.
  * - Dois dedos movem o mapa; um dedo rola a pagina. Essa parte fica no
  *   `MapboxMap`, que passa `cooperativeGestures` ao MapLibre na criacao do

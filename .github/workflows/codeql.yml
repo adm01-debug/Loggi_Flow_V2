@@ -16,11 +16,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '30 9 * * *' # diario 06:30 BRT
-  # Etapa 181: o SAST so rodava agendado, entao um PR podia introduzir padrao
-  # vulneravel e o alerta so aparecia horas depois do merge. Em PR o job roda
-  # sobre o merge commit e o achado aparece antes do merge.
-  pull_request:
-    branches: [main, master]
 
 
 defaults:

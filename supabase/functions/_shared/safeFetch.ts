@@ -62,7 +62,7 @@ export interface SafeFetchOptions extends RequestInit {
   circuitBreakerName?: string | null; // default: hostname; null desativa breaker
 }
 
-export function safeFetch(
+export async function safeFetch(
   url: string,
   options: SafeFetchOptions = {},
 ): Promise<Response> {

@@ -24,7 +24,7 @@ export function parseAcao(
   // (cliente, cotacao digital, body livre) seguem como estavam.
   if (!ACOES_COM_REGRA.has(action) && !ACOES_EXTRAS.has(action)) return;
 
-  for (const [campo] of Object.entries(params)) {
+  for (const [campo, valor] of Object.entries(params)) {
     if (RESERVADOS.has(campo) || camposPermitidos.has(campo)) continue;
     throw new ValidationError(
       campo,
@@ -152,10 +152,7 @@ function parseBodyDeComprovante(params: Record<string, unknown>): void {
   const protocols = params.protocols;
   if (protocols === undefined) return;
   if (!Array.isArray(protocols) || protocols.length === 0) {
-    throw new ValidationError(
-      "protocols",
-      "protocols must be a non-empty list",
-    );
+    throw new ValidationError("protocols", "protocols must be a non-empty list");
   }
   if (protocols.length > 100) {
     throw new ValidationError("protocols", "protocols accepts up to 100 items");
@@ -187,10 +184,7 @@ function parseRepeticaoDeComprovante(params: Record<string, unknown>): void {
     throw new ValidationError("entregaIds", "entregaIds must be a list");
   }
   if (ids.length > 200) {
-    throw new ValidationError(
-      "entregaIds",
-      "entregaIds accepts up to 200 items",
-    );
+    throw new ValidationError("entregaIds", "entregaIds accepts up to 200 items");
   }
   ids.forEach((id, indice) => {
     if (typeof id !== "string") {

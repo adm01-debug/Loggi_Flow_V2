@@ -37,7 +37,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'none'; default-src 'self'; script-src 'self' https://*.supabase.co https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.cartocdn.com https://server.arcgisonline.com https://s3.amazonaws.com https://*.sentry.io https://viacep.com.br; img-src 'self' data: blob: https://*.supabase.co https://*.cartocdn.com https://server.arcgisonline.com https://s3.amazonaws.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+          "value": "frame-ancestors 'none'"
         }
       ]
     },

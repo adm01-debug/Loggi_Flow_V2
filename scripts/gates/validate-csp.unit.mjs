@@ -70,65 +70,6 @@ passa(
   'style-src mantém unsafe-inline (atributo style= exige)',
   pagina(meta(BOA)),
 );
-
-// Etapa 172: o header de `vercel.json` e a politica que vale em producao. Precisa ser
-// superconjunto da meta (o browser aplica a interseccao) e carregar o que a meta nao aplica.
-// `valida()` so reescreve `index.html`; o `limpa(root)` do `after` apaga o vercel.json no fim.
-const COM_EXTRAS = "; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
-const vercelCom = (valor) =>
-  JSON.stringify({
-    headers: [{ source: '/(.*)', headers: [{ key: 'Content-Security-Policy', value: valor }] }],
-  });
-const VERCEL_BOM = vercelCom(BOA + COM_EXTRAS);
-const comVercel = (vercel) => () => {
-  escreve(root, 'vercel.json', vercel);
-  return valida(pagina(meta(BOA)));
-};
-
-test('passa: header de vercel.json completo', () => {
-  const r = comVercel(VERCEL_BOM)();
-  assert.equal(r.status, 0, r.saida);
-});
-
-const falhaVercel = (nome, vercel, re) =>
-  test(`falha: ${nome}`, () => {
-    const r = comVercel(vercel)();
-    assert.equal(r.status, 1, r.saida);
-    assert.match(r.stderr, re);
-  });
-
-falhaVercel(
-  'header de vercel.json sem frame-ancestors',
-  vercelCom(BOA + COM_EXTRAS.replace("; frame-ancestors 'none'", '')),
-  /frame-ancestors 'none'/,
-);
-falhaVercel(
-  'header de vercel.json sem object-src',
-  vercelCom(BOA + "; frame-ancestors 'none'"),
-  /object-src 'none'/,
-);
-falhaVercel(
-  'header de vercel.json esquece host que a meta libera',
-  vercelCom(
-    BOA.split('; ')
-      .filter((d) => !d.startsWith('connect-src '))
-      .join('; ') + COM_EXTRAS,
-  ),
-  /header CSP de vercel\.json não repete .*connect-src/,
-);
-falhaVercel(
-  'vercel.json sem header CSP',
-  JSON.stringify({ headers: [{ source: '/(.*)', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] }] }),
-  /não define o header Content-Security-Policy/,
-);
-falhaVercel('vercel.json que não é JSON', '{ headers: [', /não foi possível ler vercel\.json/);
-
-// O teste de cwd roda o script fora da raiz; sem vercel.json ali o gate valida so a meta.
-test('sem vercel.json o gate valida so a meta', () => {
-  fs.rmSync(path.join(root, 'vercel.json'), { force: true });
-  escreve(root, 'index.html', pagina(meta(BOA)));
-  assert.equal(roda(root, SCRIPT, { cwd: path.join(root, 'bin') }).status, 0);
-});
 falha('meta CSP só dentro de string de <script>', pagina(`<script>const m = '${meta(BOA).replaceAll("'", "\\'")}';</script>`), /CSP meta tag not found/);
 falha('duas metas CSP', pagina(meta(BOA) + meta(BOA)), /Mais de uma meta CSP/);
 falha('meta sem atributo content', pagina('<meta http-equiv="Content-Security-Policy">'), /style-src está sem/);

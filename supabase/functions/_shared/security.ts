@@ -1,3 +1,5 @@
+import { log } from "../_shared/logger.ts"
+
 export function sanitizeInput(input: string): string {
   if (!input) return "";
   // Basic XSS prevention

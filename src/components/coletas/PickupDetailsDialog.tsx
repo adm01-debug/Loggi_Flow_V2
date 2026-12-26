@@ -451,44 +451,44 @@ export function PickupDetailsDialog({
           >
             <TabsList
               className={cn(
-                "flex w-full justify-start overflow-x-auto sm:grid h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8",
-                ehRodonaves ? "sm:grid-cols-6" : "sm:grid-cols-5",
+                "grid w-full h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8",
+                ehRodonaves ? "grid-cols-6" : "grid-cols-5",
               )}
             >
               <TabsTrigger
                 value="detalhes"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Detalhes
               </TabsTrigger>
               <TabsTrigger
                 value="conferencia"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Conferência
               </TabsTrigger>
               <TabsTrigger
                 value="itens"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Itens
               </TabsTrigger>
               <TabsTrigger
                 value="custos"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Custos_Fin
               </TabsTrigger>
               <TabsTrigger
                 value="historico"
-                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
               >
                 Timeline
               </TabsTrigger>
               {ehRodonaves && (
                 <TabsTrigger
                   value="rte"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all shrink-0 max-sm:min-h-[44px] max-sm:px-3"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
                 >
                   RTE
                 </TabsTrigger>

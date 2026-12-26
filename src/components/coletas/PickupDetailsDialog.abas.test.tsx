@@ -338,22 +338,4 @@ describe("PickupDetailsDialog — manifesto com dados parciais", () => {
     const corpo = mocks.pdf.autoTable.mock.calls[0][1].body as string[][];
     expect(corpo).toContainEqual(["Transporte", "Lalamove"]);
   });
-
-  it("no celular a fileira de abas rola e só vira grade a partir de sm", async () => {
-    abrir();
-    await screen.findByText("COL-2026-0001");
-    const lista = screen.getByRole("tablist");
-    expect(lista).toHaveClass(
-      "flex",
-      "overflow-x-auto",
-      "sm:grid",
-      "sm:grid-cols-5",
-    );
-    expect(lista).not.toHaveClass("grid", "grid-cols-5");
-    const abas = screen.getAllByRole("tab");
-    expect(abas).toHaveLength(5);
-    for (const aba of abas) {
-      expect(aba).toHaveClass("shrink-0", "max-sm:min-h-[44px]", "max-sm:px-3");
-    }
-  });
 });

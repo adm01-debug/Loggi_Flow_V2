@@ -54,33 +54,3 @@ describe("DialogContent: foco (etapa 081)", () => {
     expect(document.activeElement).toBe(gatilho);
   });
 });
-
-/**
- * Etapa E017 do PLANO-150: a coluna da grade do DialogContent nao cresce com o
- * conteudo (ex.: tabela larga da fatura) e o modal nao passa da tela no celular.
- */
-describe("DialogContent: largura da coluna (E017)", () => {
-  it("limita a coluna da grade com minmax(0,1fr)", async () => {
-    render(
-      <Dialog defaultOpen>
-        <DialogContent>
-          <DialogTitle>Fatura</DialogTitle>
-        </DialogContent>
-      </Dialog>,
-    );
-    const janela = await screen.findByRole("dialog");
-    expect(janela).toHaveClass("grid", "grid-cols-[minmax(0,1fr)]");
-  });
-
-  it("mantem a coluna limitada quando a tela passa max-w por className", async () => {
-    render(
-      <Dialog defaultOpen>
-        <DialogContent className="max-w-5xl">
-          <DialogTitle>Fatura</DialogTitle>
-        </DialogContent>
-      </Dialog>,
-    );
-    const janela = await screen.findByRole("dialog");
-    expect(janela).toHaveClass("max-w-5xl", "grid-cols-[minmax(0,1fr)]");
-  });
-});

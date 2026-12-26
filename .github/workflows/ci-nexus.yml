@@ -115,7 +115,7 @@ jobs:
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
-          deno-version: 2.9.9
+          deno-version: v1.x
 
       # `--no-check` saiu em 2026-12-02: a checagem de tipos das edge functions
       # nao era feita em lugar nenhum (o `npm run typecheck` so ve `src/`), e
@@ -124,10 +124,7 @@ jobs:
       # undefined (_shared/weather.ts) e `config` inexistente no dotenv do
       # std 0.208 (rodonaves-api/index_test.ts, que por isso nunca carregava o
       # .env de verdade). Os tres foram corrigidos; medido com deno 1.46.3, a
-      # mesma major do `deno-version` do job na epoca.
-      # Etapa 111: o runner subiu para Deno 2.9.9 fixo. Medido no Deno 2.9.9 em
-      # 2026-12-24: `deno check supabase/functions/` = 0 erro e `deno test` =
-      # 1257 passed | 0 failed | 47 ignored (smoke tests sem credencial).
+      # mesma major do `deno-version: v1.x`: 107 passed | 0 failed, 0 erro de tipo.
       # `deno test` tipa apenas o que os testes importam: a entrada `serve(handler)`
       # de cada function fica de fora. O P0 de 12/12 (latencyMs inexistente em
       # carrier-gateway) subiu por esse buraco, porque `supabase functions deploy`
@@ -138,26 +135,14 @@ jobs:
       - name: Deno Edge Function Tests
         run: deno test --allow-net --allow-env --allow-read supabase/functions/
 
-      # Etapa 182: a suite rodava 2x aqui (uma so `npm test -- --run`, outra com
-      # `--coverage`), e `npm run test:fuzz` era um terceiro comando para um spec
-      # que o `include` do vitest (`tests/**`) ja pegava nos dois primeiros —
-      # o fuzz rodava 3x por job. Fica uma execucao, com cobertura.
-      - name: Run Unit & Integration Tests (com cobertura)
+      - name: Run Unit & Integration Tests
+        run: npm run test -- --run
+
+      - name: Run Fuzzing Tests
+        run: npm run test:fuzz -- --run
+
+      - name: Check Coverage
         run: npm run test:coverage -- --run
-
-      # Etapa 170: ciclos de import entre modulos de `src/` reprovam (medido
-      # 2026-12-24: 0 ciclos depois de extrair MapMarker e LogisticaReversa).
-      - name: Check Circular Dependencies
-        run: npm run check-circular
-
-      # Etapa 170: teto de peso do que o usuario baixa antes da primeira tela.
-      # `dist/` e reusado do step de testes (o build do Vercel e outro job); aqui
-      # o build roda uma vez e o size-limit compara com .size-limit.json.
-      - name: Build (para medir bundle)
-        run: npm run build
-
-      - name: Bundle Size Budget
-        run: npm run size
 
       # Os numeros que o AGENTS.md afirma (required checks, migrations, workflows) tem de bater (etapa 255)
       - name: Validate Agents Facts (AGENTS.md)

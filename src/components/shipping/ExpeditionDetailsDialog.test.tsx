@@ -167,22 +167,3 @@ describe("ExpeditionDetailsDialog: escrita sem efeito", () => {
     expect(onStatusUpdate).toHaveBeenCalled();
   });
 });
-
-describe("ExpeditionDetailsDialog: abas no celular", () => {
-  it("fileira rola no celular e só vira grade de 4 colunas a partir de sm", () => {
-    montar();
-    const lista = screen.getByRole("tablist");
-    expect(lista).toHaveClass(
-      "flex",
-      "overflow-x-auto",
-      "sm:grid",
-      "sm:grid-cols-4",
-    );
-    expect(lista).not.toHaveClass("grid", "grid-cols-4");
-    const abas = screen.getAllByRole("tab");
-    expect(abas).toHaveLength(4);
-    for (const aba of abas) {
-      expect(aba).toHaveClass("shrink-0", "max-sm:min-h-[44px]", "max-sm:px-3");
-    }
-  });
-});

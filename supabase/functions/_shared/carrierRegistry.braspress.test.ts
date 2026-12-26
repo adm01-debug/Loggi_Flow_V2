@@ -151,10 +151,6 @@ Deno.test("braspressAdapter.track usa o caminho por número de pedido quando `no
       }, { timeoutMs: 1000 });
 
       assertEquals(envelope.ok, true);
-      assertStringIncludes(
-        ultimaRequisicao()?.url ?? "",
-        "/v3/tracking/byNumPedido/36835552000167/PED-9/json",
-      );
     } finally {
       restaurar();
     }

@@ -4,7 +4,7 @@
 
 const ALG = { name: "AES-GCM", length: 256 } as const;
 
-function getKey(): Promise<CryptoKey> {
+async function getKey(): Promise<CryptoKey> {
   const raw = Deno.env.get("FIELD_ENCRYPTION_KEY");
   if (!raw || raw.length < 32) {
     throw new Error("FIELD_ENCRYPTION_KEY missing or too short (fail-closed)");

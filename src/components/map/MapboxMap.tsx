@@ -7,12 +7,21 @@ import { Loader2 } from "lucide-react";
 import { CENTRO_DISTRIBUICAO } from "@/lib/centroDistribuicao";
 import { criarMarcadorEntrega, criarMarcadorOrigem } from "./mapboxMarkers";
 import { avisoDoisDedos, gestosDoMapaParaToque } from "@/lib/gestosDoMapa";
-import type { MapMarker } from "./mapboxTipos";
-
-export type { MapMarker };
 
 /** Escapa caracteres especiais HTML para evitar XSS em conteúdo interpolado. */
 
+export interface MapMarker {
+  id: string;
+  lat: number;
+  lng: number;
+  label?: string;
+  color?: string;
+  popupHTML?: string;
+  type?: "truck" | "delivery" | "pickup" | "origin";
+  status?: string;
+  heading?: number;
+  isAnomaly?: boolean;
+}
 
 interface MapboxMapProps {
   markers?: MapMarker[];
