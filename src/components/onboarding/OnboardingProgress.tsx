@@ -49,8 +49,22 @@ export function OnboardingProgress({
           className,
         )}
         onClick={openWizard}
+        // Era um div clicavel (o axe reprovava como controle sem papel). O role
+        // e o teclado ficam no proprio no; antes ele estava dentro de um
+        // elemento interativo, o que o axe reprovava como `nested-interactive`.
+        role="button"
+        tabIndex={0}
+        // Sem aria-label: o nome acessivel sai do proprio texto visivel (passo
+        // atual + percentual). Um aria-label so com o percentual divergia do
+        // texto na tela e caia em `label-content-name-mismatch`.
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openWizard();
+          }
+        }}
       >
-        <div className="relative">
+        <div className="relative" aria-hidden="true">
           <div className="absolute inset-0 bg-primary/20 blur-md rounded-full animate-pulse" />
           <div className="relative w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-lg shadow-primary/30 group-hover:rotate-6 transition-transform">
             <Rocket className="w-5 h-5" />
@@ -69,10 +83,14 @@ export function OnboardingProgress({
           <Progress
             value={progressPercentage}
             className="h-1.5 rounded-full bg-primary/10"
+            aria-label="Progresso do setup do workspace"
           />
         </div>
 
-        <div className="w-8 h-8 rounded-full bg-accent/50 flex items-center justify-center opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all">
+        <div
+          className="w-8 h-8 rounded-full bg-accent/50 flex items-center justify-center opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all"
+          aria-hidden="true"
+        >
           <ChevronRight className="w-4 h-4 text-primary" />
         </div>
       </m.div>
@@ -153,7 +171,8 @@ export function OnboardingProgress({
 
           <Button
             onClick={openWizard}
-            className="font-black text-xs uppercase tracking-widest px-8 h-12 rounded-2xl shadow-xl shadow-primary/25 gap-3"
+            variant="outline"
+            className="font-black text-xs uppercase tracking-widest px-8 h-12 rounded-2xl border-primary/40 text-primary hover:bg-primary/10 hover:text-primary gap-3"
           >
             Configurar Módulo Seguinte
             <ChevronRight className="w-4 h-4" />

@@ -32,6 +32,7 @@ import { ConfigurarMfaDialog } from "@/components/security/ConfigurarMfaDialog";
 import { descartarFatorIniciadoMfa } from "@/components/security/descartarFatorIniciadoMfa";
 import { StepProgress } from "@/components/common/StepProgress";
 import { ETAPAS_MFA } from "@/components/security/etapasMfa";
+import { registrarEventoSeguranca } from "@/lib/registrarEventoSeguranca";
 
 interface TwoFactorSetupProps {
   onStatusChange?: () => void;
@@ -122,6 +123,11 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
       setIsEnabling(false);
       setVerificationCode("");
       toast({ title: "2FA ativado com sucesso!" });
+      // Registrar e acessorio: falha aqui nao desfaz a ativacao.
+      void registrarEventoSeguranca({
+        event_type: "mfa_enabled",
+        description: "2FA foi ativado para a conta",
+      }).catch(() => undefined);
       onStatusChange?.();
     } catch (error: unknown) {
       const errorMessage =
@@ -151,6 +157,11 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
       setFactorId(null);
       setShowDisableDialog(false);
       toast({ title: "2FA desativado" });
+      void registrarEventoSeguranca({
+        event_type: "mfa_disabled",
+        description: "2FA foi desativado para a conta",
+        severity: "warning",
+      }).catch(() => undefined);
       onStatusChange?.();
     } catch (error: unknown) {
       const errorMessage =

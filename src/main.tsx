@@ -4,6 +4,11 @@ import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import "./index.css";
+import {
+  criarFiltroDeEvento,
+  limparSpan,
+  limparTrilha,
+} from "./lib/sentryPrivacidade";
 
 // Sentry só inicializa quando o DSN está configurado (opt-in por ambiente).
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
@@ -19,6 +24,30 @@ if (sentryDsn) {
     // pageload, sem dependencia nova.
     integrations: [Sentry.browserTracingIntegration()],
     tracesSampleRate: 0.1,
+    // Decisão do dono (25/12/2026): nenhuma informação de pessoa sai do
+    // sistema. Sem gravação de tela.
+    replaysSessionSampleRate: 0,
+    replaysOnErrorSampleRate: 0,
+    // GUARD: a partir do SDK 11 a coleta vem LIGADA por padrão (IP, cookies,
+    // cabeçalhos, corpo e query string). Cada categoria é desligada às claras.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      // Só o navegador e o sistema de quem teve o erro (ajuda a reproduzir).
+      httpHeaders: { allow: ["user-agent"] },
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+    },
+    beforeBreadcrumb: limparTrilha,
+    beforeSend: criarFiltroDeEvento(),
+    beforeSendSpan: limparSpan,
+    denyUrls: [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari(-web)?-extension:\/\//],
   });
 }
 

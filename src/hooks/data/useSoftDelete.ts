@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
 import type { Database } from "@/integrations/supabase/types";
+import { log } from "@/utils/logSeguro";
 
 type TableName = keyof Database["public"]["Tables"];
 
@@ -55,7 +56,7 @@ export function useSoftDelete(
       });
     },
     onError: (error) => {
-      console.error(`Error soft deleting from ${tableName}:`, error);
+      log.error(`Error soft deleting from ${tableName}:`, error);
       toast.error("Erro ao remover item");
     },
   });
@@ -91,7 +92,7 @@ export function useSoftDelete(
       toast.success("Item restaurado com sucesso");
     },
     onError: (error) => {
-      console.error(`Error restoring to ${tableName}:`, error);
+      log.error(`Error restoring to ${tableName}:`, error);
       toast.error("Erro ao restaurar item");
     },
   });

@@ -74,6 +74,7 @@ const CHECKS = [
   "Type Check",
   "Warning Budget Gate",
   "Unit & Integration Tests",
+  "Contract Tests",
   "Build Artifact",
   "quality-gate",
   "Security Audits",
@@ -82,12 +83,12 @@ const CHECKS = [
 ];
 const protecaoViva = () => ({
   required_status_checks: {
-    strict: false,
+    strict: true,
     contexts: [...CHECKS],
     checks: CHECKS.map((context) => ({ context, app_id: 15368 })),
   },
   required_signatures: { enabled: false },
-  enforce_admins: { enabled: false },
+  enforce_admins: { enabled: true },
   required_linear_history: { enabled: false },
   allow_force_pushes: { enabled: false },
   allow_deletions: { enabled: false },
@@ -274,9 +275,9 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
   const bl = baselineReal();
   assert.deepEqual(problemasDoBaseline(bl), { erros: [], avisos: [] });
   assert.deepEqual(bl.branch_protection_main.required_status_checks, CHECKS);
-  assert.equal(bl.branch_protection_main.required_status_checks.length, 10);
-  assert.equal(bl.branch_protection_main.strict, false);
-  assert.equal(bl.branch_protection_main.enforce_admins, false);
+  assert.equal(bl.branch_protection_main.required_status_checks.length, 11);
+  assert.equal(bl.branch_protection_main.strict, true);
+  assert.equal(bl.branch_protection_main.enforce_admins, true);
   assert.equal(bl.branch_protection_main.required_pull_request_reviews, null);
   assert.equal(bl.branch_protection_main.allow_force_pushes, false);
   assert.equal(bl.branch_protection_main.allow_deletions, false);
@@ -294,7 +295,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
   assert.match(bl.medido_em, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("a tabela canonica da doc lista os mesmos 10 required checks do baseline", () => {
+test("a tabela canonica da doc lista os mesmos 11 required checks do baseline", () => {
   const doc = fs.readFileSync(
     new URL("../../docs/agentes/github-ci.md", import.meta.url),
     "utf8",
@@ -646,9 +647,9 @@ test('branch protection removida ("Branch not protected") e divergencia, nao pon
   );
 });
 
-test("strict ligado ao vivo: restaura para o valor do BASELINE (false), preservando os checks", () => {
+test("strict desligado ao vivo: restaura para o valor do BASELINE (true), preservando os checks", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = true;
+  p.required_status_checks.strict = false;
   const r = divergindo(
     rotasAdmin({
       [`GET ${P}/branches/main/protection`]: { body: p },
@@ -659,10 +660,10 @@ test("strict ligado ao vivo: restaura para o valor do BASELINE (false), preserva
   );
   assert.match(
     r.out,
-    /divergencia: branch_protection_main\.strict esperado=false encontrado=true/,
+    /divergencia: branch_protection_main\.strict esperado=true encontrado=false/,
   );
   const patch = r.escritas.find((c) => c.metodo === "PATCH");
-  assert.deepEqual(patch.body, { strict: false, contexts: CHECKS });
+  assert.deepEqual(patch.body, { strict: true, contexts: CHECKS });
   assert.equal(
     patch.token,
     "tok-workflow",
@@ -671,13 +672,13 @@ test("strict ligado ao vivo: restaura para o valor do BASELINE (false), preserva
   assert.match(r.out, /Restaurado: branch_protection_main\.strict/);
   assert.match(
     corpoDaIssue(r),
-    /### Restaurações aplicadas\n\n- `branch_protection_main\.strict` restaurado para `false`/,
+    /### Restaurações aplicadas\n\n- `branch_protection_main\.strict` restaurado para `true`/,
   );
 });
 
 test("restauracao negada (403, o caso do GITHUB_TOKEN): registra a falha e segue saindo 1", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = true;
+  p.required_status_checks.strict = false;
   const r = divergindo(
     rotasAdmin({
       [`GET ${P}/branches/main/protection @tok-admin`]: { body: p },
@@ -693,9 +694,9 @@ test("restauracao negada (403, o caso do GITHUB_TOKEN): registra a falha e segue
 
 test("restauracao efetiva forca comentario mesmo com a causa em dedupe", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = true;
+  p.required_status_checks.strict = false;
   const assinatura = assinaturaDe(
-    [{ campo: "branch_protection_main.strict", encontrado: true }],
+    [{ campo: "branch_protection_main.strict", encontrado: false }],
     [],
   );
   const r = divergindo(
@@ -717,9 +718,9 @@ test("restauracao efetiva forca comentario mesmo com a causa em dedupe", () => {
 
 test("divergencia repetida em menos de 6 h e suprimida; depois de 6 h comenta de novo", () => {
   const p = protecaoViva();
-  p.enforce_admins.enabled = true;
+  p.enforce_admins.enabled = false;
   const assinatura = assinaturaDe(
-    [{ campo: "branch_protection_main.enforce_admins", encontrado: true }],
+    [{ campo: "branch_protection_main.enforce_admins", encontrado: false }],
     [],
   );
   const com = (haMs) =>
@@ -752,14 +753,14 @@ const casosDeProtecao = [
     (p) => {
       p.required_status_checks = null;
     },
-    /strict esperado=false encontrado=required_status_checks desligado/,
+    /strict esperado=true encontrado=required_status_checks desligado/,
   ],
   [
-    "enforce_admins ligado",
+    "enforce_admins desligado",
     (p) => {
-      p.enforce_admins.enabled = true;
+      p.enforce_admins.enabled = false;
     },
-    /enforce_admins esperado=false encontrado=true/,
+    /enforce_admins esperado=true encontrado=false/,
   ],
   [
     "historico linear ligado",
@@ -794,7 +795,7 @@ const casosDeProtecao = [
     (p) => {
       delete p.enforce_admins;
     },
-    /enforce_admins esperado=false encontrado=null/,
+    /enforce_admins esperado=true encontrado=null/,
   ],
   [
     "payload vazio ({})",
@@ -1251,7 +1252,7 @@ test("snapshot em caminho impossivel: avisa e o resultado do perimetro continua 
 
 test("--dry-run com divergencia restauravel: nenhuma escrita, mesmo exit code, mostra o que faria", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = true;
+  p.required_status_checks.strict = false;
   const r = rodar({
     args: ["--dry-run"],
     rotas: rotasAdmin({
@@ -1263,7 +1264,7 @@ test("--dry-run com divergencia restauravel: nenhuma escrita, mesmo exit code, m
   assert.deepEqual(r.escritas, []);
   assert.match(
     r.out,
-    /\[dry-run\] restauraria branch_protection_main\.strict para false\./,
+    /\[dry-run\] restauraria branch_protection_main\.strict para true\./,
   );
   assert.match(
     r.out,

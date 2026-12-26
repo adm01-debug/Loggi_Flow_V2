@@ -13,6 +13,7 @@ import { assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { ERROR_CODES } from "../contracts/errorCodes.ts";
 import { invoke } from "./invoke.ts";
 import { HANDLERS } from "./registroHandlers.ts";
+import { stubarFetch, restaurarFetch } from "./stubFetch.ts";
 
 Deno.env.set("ALLOWED_ORIGINS", "https://loggi.gift.app.br");
 Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
@@ -100,12 +101,17 @@ const GATILHOS: { nome: string; invocar: (h: (typeof HANDLERS)[0]["handler"]) =>
 
 for (const entrada of HANDLERS) {
   Deno.test(`${entrada.nome}: resposta de erro cabe no catalogo`, async () => {
-    for (const gatilho of GATILHOS) {
-      const r = await gatilho.invocar(entrada.handler);
-      // `health` e diagnostico: 503 traz o relatorio de servicos, nao um
-      // codigo de contrato. E a unica funcao que responde assim.
-      if (entrada.nome === "health" && r.status === 503) continue;
-      verificar(entrada.nome, r, gatilho.nome);
+    stubarFetch();
+    try {
+      for (const gatilho of GATILHOS) {
+        const r = await gatilho.invocar(entrada.handler);
+        // `health` e diagnostico: 503 traz o relatorio de servicos, nao um
+        // codigo de contrato. E a unica funcao que responde assim.
+        if (entrada.nome === "health" && r.status === 503) continue;
+        verificar(entrada.nome, r, gatilho.nome);
+      }
+    } finally {
+      restaurarFetch();
     }
   });
 }

@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { useState, useEffect } from "react";
 import {
   Card,
@@ -215,6 +218,7 @@ function PredictionCard({
     <div
       className={`border rounded-lg p-3 transition-all ${({ critico: 'border-destructive/30 bg-destructive/5', alto: 'border-warning/30 bg-warning/5' } as Record<string,string>)[prediction.risco] ?? 'border-border'}`}
     >
+      // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
       <div
         className="flex items-center justify-between cursor-pointer"
         onClick={onToggle}

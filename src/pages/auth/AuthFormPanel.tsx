@@ -139,13 +139,13 @@ export function AuthFormPanel({
               <TabsList className="grid w-full grid-cols-2 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
                 <TabsTrigger
                   value="login"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs transition-all"
+                  className="rounded-xl py-3 data-[state=active]:!bg-[hsl(199_89%_26%)] data-[state=active]:!text-white font-black uppercase tracking-widest text-xs transition-all"
                 >
                   Entrar
                 </TabsTrigger>
                 <TabsTrigger
                   value="signup"
-                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs transition-all"
+                  className="rounded-xl py-3 data-[state=active]:!bg-[hsl(199_89%_26%)] data-[state=active]:!text-white font-black uppercase tracking-widest text-xs transition-all"
                 >
                   Criar Conta
                 </TabsTrigger>

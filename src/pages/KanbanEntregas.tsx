@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -100,6 +103,7 @@ function EntregaCard({ entrega }: { entrega: KanbanEntrega }) {
     useDraggable({ id: entrega.id });
 
   return (
+    // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
     <div
       ref={setNodeRef}
       className={cn(
@@ -679,6 +683,7 @@ export default function KanbanEntregas() {
                 queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] })
               }
               className="gap-2 border-primary/20 hover:bg-primary/5"
+              aria-label="Sincronizar entregas"
             >
               <RefreshCw
                 className={cn("w-4 h-4", isLoading && "animate-spin")}

@@ -15,7 +15,6 @@ import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { DrenarFilaOffline } from "@/components/pwa/DrenarFilaOffline";
 import { LevelUpModal } from "@/components/gamification/LevelUpModal";
 import { useUserPreferences } from "@/features/preferences";
-import { useTouchGestures } from "@/hooks/ui/useTouchGestures";
 import { useGestoBordaEsquerda } from "@/hooks/ui/useGestoBordaEsquerda";
 import { usePerformanceMonitor } from "@/hooks/analytics/usePerformanceMonitor";
 import { useOnboarding } from "@/hooks/ui/useOnboarding";
@@ -67,7 +66,6 @@ interface MainLayoutProps {
 
 export function MainLayout({ children }: MainLayoutProps) {
   useUserPreferences(); // Applies global styles and classes based on stored preferences
-  useTouchGestures();
   // Etapa 163: deslizar da borda esquerda abre o mesmo menu do botao.
   const [menuCelularAberto, setMenuCelularAberto] = useState(false);
   useGestoBordaEsquerda(() => setMenuCelularAberto(true));

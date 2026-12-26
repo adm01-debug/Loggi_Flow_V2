@@ -18,5 +18,18 @@
   // forma booleana esta deprecada. Verificado com deno 1.46.3 - a versao do CI:
   // `deno check supabase/functions/` e `deno test supabase/functions/`
   // (686 passed / 0 failed) sem criar `node_modules`.
-  "nodeModulesDir": false
+  "nodeModulesDir": false,
+
+  // Etapa 111: `deno lint` das edge functions entrou no CI. Estas tres regras
+  // nasceram no Deno 2 e reprovariam o repo ja estavel: `no-import-prefix` e
+  // `no-unversioned-import` (226+5 achados) pedem import map, e os imports por
+  // URL (`https://deno.land/std@...`, `jsr:@std/...`) sao o padrao que o Supabase
+  // recomenda para edge functions; `no-explicit-any` (70 achados) e divida
+  // antiga de tipagem, fora do escopo desta etapa. O resto das regras vale.
+  "lint": {
+    "rules": {
+      "exclude": ["no-import-prefix", "no-unversioned-import", "no-explicit-any"]
+    }
+  }
 }
+

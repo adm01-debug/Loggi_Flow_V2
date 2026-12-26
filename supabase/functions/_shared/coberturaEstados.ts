@@ -71,13 +71,8 @@ export interface ResumoDaMalha {
   precisaRevisao: boolean;
 }
 
-const diasDesde = (iso: string | null | undefined): number | null => {
-  if (!iso) return null;
-  const data = new Date(iso);
-  if (Number.isNaN(data.getTime())) return null;
-  return Math.floor((Date.now() - data.getTime()) / 86_400_000);
-};
-
+// `diasDesde` existia aqui e nunca foi usada; o vencimento e medido com o `hoje`
+// recebido por parametro (relogio injetavel no teste), nao com `Date.now()`.
 /**
  * Resumo da malha por UF e vencimento das consultas (etapa 093, item 3: a
  * malha muda, entao o que foi conferido ha mais de 30 dias pede revisao).

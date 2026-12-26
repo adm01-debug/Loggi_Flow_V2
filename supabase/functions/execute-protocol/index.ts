@@ -74,8 +74,6 @@ export const handler = async (req: Request): Promise<Response> => {
         },
       );
     }
-    const user = { id: auth.claims.sub ?? null };
-
     // Etapa 072: o corpo só era checado como "presente". `vehicle_id` é uuid
     // (vem de `anomaly.vehicle_id`); texto livre chegava à RPC do Nexus e o
     // erro só aparecia como "Falha ao executar protocolo".

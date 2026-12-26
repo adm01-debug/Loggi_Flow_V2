@@ -29,6 +29,7 @@ import { handler as freightQuoteForGifts } from "../../freight-quote-for-gifts/i
 import { handler as freightWebhookDispatch } from "../../freight-webhook-dispatch/index.ts";
 import { handler as freteFinalApurar } from "../../frete-final-apurar/index.ts";
 import { handler as geocodeAddress } from "../../geocode-address/index.ts";
+import { handler as getClientIp } from "../../get-client-ip/index.ts";
 import { handler as getWeatherData } from "../../get-weather-data/index.ts";
 import { handler as health } from "../../health/index.ts";
 import { handler as healthCheck } from "../../health-check/index.ts";
@@ -90,6 +91,7 @@ export const HANDLERS: EntradaDoRegistro[] = [
   { nome: "freight-webhook-dispatch", handler: freightWebhookDispatch, temPreflight: true },
   { nome: "frete-final-apurar", handler: freteFinalApurar, temPreflight: true },
   { nome: "geocode-address", handler: geocodeAddress, temPreflight: true },
+  { nome: "get-client-ip", handler: getClientIp, temPreflight: true },
   { nome: "get-weather-data", handler: getWeatherData, temPreflight: true },
   { nome: "health", handler: health, temPreflight: true },
   { nome: "health-check", handler: healthCheck, temPreflight: true },

@@ -40,7 +40,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 // Content variants for different dialog styles
 const dialogContentVariants = cva(
   cn(
-    "fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] sm:w-full translate-x-[-50%] translate-y-[-50%]",
+    "fixed left-[50%] top-[50%] z-50 grid grid-cols-[minmax(0,1fr)] w-[calc(100%-2rem)] sm:w-full translate-x-[-50%] translate-y-[-50%]",
     "gap-4 border bg-background p-4 sm:p-6 shadow-2xl",
     "max-h-[calc(100vh-2rem)] sm:max-h-[90vh] overflow-y-auto",
     // Etapa 080: no celular o modal ocupa a tela inteira, abaixo da barra do
