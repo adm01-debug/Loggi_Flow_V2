@@ -39,13 +39,11 @@ const WINDOW_OPTIONS = [
 
 interface RootCausePanelProps {
   transportadora?: string | null;
-  availableCarriers?: string[];
   currentOtif?: number | null;
 }
 
 export function RootCausePanel({
   transportadora,
-  availableCarriers = [],
   currentOtif,
 }: RootCausePanelProps) {
   const [carrier, setCarrier] = useState<string>(transportadora ?? "all");
@@ -55,6 +53,14 @@ export function RootCausePanel({
     transportadora: carrier === "all" ? null : carrier,
     windowDays: Number(windowDays),
   });
+  const { data: allCarriersData } = useRootCauseAnalysis({
+    windowDays: Number(windowDays),
+  });
+  const carriers = allCarriersData?.carriers ?? [];
+  const carrierOptions =
+    carrier === "all" || carriers.includes(carrier)
+      ? carriers
+      : [...carriers, carrier];
 
   const maxCount = useMemo(
     () =>
@@ -77,7 +83,7 @@ export function RootCausePanel({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas transportadoras</SelectItem>
-              {availableCarriers.map((c) => (
+              {carrierOptions.map((c) => (
                 <SelectItem key={c} value={c}>
                   {c}
                 </SelectItem>
