@@ -332,7 +332,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366, depois de navegar pelo teclado de /envios para /coletas, document.activeElement é o h1 e o box-shadow calculado dele é none (hoje tem o anel azul). Um botão focado com Tab continua com anel.
 - Impacto: M · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E021 — Mostrar por inteiro os botões do topo do início em 1366
 
