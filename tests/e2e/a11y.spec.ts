@@ -91,7 +91,13 @@ function reprovacoes(violations: Result[]): string[] {
     .filter((v) => NIVEIS_QUE_REPROVAM.has(String(v.impact)))
     .map((v) => {
       const alvo = v.nodes[0]?.target?.join(" ") ?? "(sem alvo)";
-      return `[${v.impact ?? "sem impacto"}] ${v.help} (${v.id}) — ${v.nodes.length}x, ex.: ${alvo}`;
+      // Para `color-contrast` o log precisa das cores medidas: sem elas o
+      // diagnostico vira suposicao sobre qual classe mudou a cor.
+      const cores =
+        v.id === "color-contrast"
+          ? ` | ${String(v.nodes[0]?.any?.[0]?.message ?? "").replace(/\s+/g, " ").slice(0, 220)}`
+          : "";
+      return `[${v.impact ?? "sem impacto"}] ${v.help} (${v.id}) — ${v.nodes.length}x, ex.: ${alvo}${cores}`;
     });
 }
 

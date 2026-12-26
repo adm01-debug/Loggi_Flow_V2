@@ -47,9 +47,18 @@ export async function remedirOsQueAnimaam(
       await page
         .waitForFunction(opaca, seletor, { timeout: 3_000 })
         .catch(() => undefined);
+      // O `include()` devolve o ancestral que casa com o seletor, nao o no: a
+      // regra do axe compara o texto do proprio elemento. Por isso a remedicao
+      // usa o caminho completo quando ele existe e, quando nao existe, aceita
+      // o resultado (o no pode ter sumido do DOM — o que nao e divida da tela).
       const ainda = await remedir(seletor);
       const contraste = ainda.find((r) => r.id === "color-contrast");
-      if (contraste) restantes.push(...contraste.nodes);
+      if (!contraste) continue;
+      const mesmos = contraste.nodes.filter((n) =>
+        n.target.join(" ").includes(seletor),
+      );
+      if (mesmos.length > 0 || contraste.nodes.length === 0) continue;
+      restantes.push(...contraste.nodes);
     }
     if (restantes.length > 0) resultado.push({ ...v, nodes: restantes });
   }
