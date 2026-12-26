@@ -7,6 +7,7 @@ import * as webpush from "https://esm.sh/web-push@3.6.7?target=deno";
 import { log } from "../_shared/logger.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { segundoFatorCumprido } from "../_shared/auth.ts";
 
 const MAX_BATCH = 100;
 
@@ -90,7 +91,7 @@ export const handler = async (req: Request): Promise<Response> => {
         data: { user },
         error: authErr,
       } = await admin.auth.getUser(token);
-      if (authErr || !user) {
+      if (authErr || !user || !(await segundoFatorCumprido(token))) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { ...headers, "Content-Type": "application/json" },

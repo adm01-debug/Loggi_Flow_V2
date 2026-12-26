@@ -11,6 +11,7 @@ import { SecurityNotificationSettings } from "@/components/security/SecurityNoti
 import { PasskeyManager } from "@/components/security/PasskeyManager";
 import { GeoBlockingPanel } from "@/components/security/GeoBlockingPanel";
 import { SecureStorePanel } from "@/components/security/SecureStorePanel";
+import { CoberturaSegundoFator } from "@/components/security/CoberturaSegundoFator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertTriangle,
@@ -133,8 +134,9 @@ export default function Seguranca() {
           <SecurityOverviewPanel />
         </TabsContent>
 
-        <TabsContent value="2fa">
+        <TabsContent value="2fa" className="space-y-6">
           <TwoFactorSetup />
+          <CoberturaSegundoFator />
         </TabsContent>
 
         <TabsContent value="passkeys">

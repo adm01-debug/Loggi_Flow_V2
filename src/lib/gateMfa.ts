@@ -2,23 +2,11 @@
  * O que este portão é — e o que ele NÃO é.
  *
  * É **experiência**: pedir o código de 2FA ao usuário legítimo que acabou de
- * entrar com a senha. Não é, e não pode ser vendido como, controle de
- * segurança — ele não barra atacante.
- *
- * Medido no banco oficial `jvfhclubfpxrtrrazrgr` em 2026-12-02: 306 policies em
- * `public` e 16 em `storage`, NENHUMA olha `aal`; 108 funções em `public`,
- * nenhuma com `aal`; `grep -rn aal supabase/migrations/` = 0 ocorrências. Um
- * access token `aal1` carrega `role=authenticated` e `sub`, logo satisfaz
- * exatamente as mesmas policies que um `aal2`. E quem tem a senha obtém esse
- * token direto em `/auth/v1/token?grant_type=password` com a anon key (que é
- * pública, vai no bundle), sem nunca tocar nesta tela.
- *
- * A barreira de verdade é exigir `aal2` nas policies: é DDL em produção, e
- * decisão do dono (ficha `docs/pendencias/07-01-mfa-2fa.md`, item 3). Enquanto
- * ela não existir, este arquivo decide fluxo de TELA, não acesso a DADO. É por
- * isso que dúvida de rede aqui libera a navegação em vez de trancar (ver
- * `falha_transitoria`): travar o app não protegeria nada que o token já não
- * entregue — só tiraria o acesso de quem está trabalhando.
+ * entrar com a senha. Não é ele que barra atacante; quem barra é o servidor:
+ * `fn_porteiro_segundo_fator` (API), as policies restritivas (tempo real e
+ * arquivos) e `requireUser` (edge functions) recusam sessão `aal1` de quem tem
+ * fator verificado. Por isso dúvida de rede aqui libera a navegação em vez de
+ * trancar (ver `falha_transitoria`): o dado continua protegido do outro lado.
  */
 /**
  * Decisão do portão de 2FA (ficha 07-01).

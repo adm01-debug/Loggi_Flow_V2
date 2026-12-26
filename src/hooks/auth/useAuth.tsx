@@ -156,7 +156,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.getItem(streakKey) !== today
       ) {
         localStorage.setItem(streakKey, today);
-        await authService.updateStreak(userId);
+        if ((await authService.updateStreak(userId)) === false) {
+          localStorage.removeItem(streakKey);
+        }
       }
     } catch (err) {
       log.error("[auth] falha ao carregar dados do usuario:", err);

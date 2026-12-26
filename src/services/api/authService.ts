@@ -29,7 +29,9 @@ const SESSION_EXPIRED_KEY = "auth:sessaoExpirada";
 /** Guarda a tela atual (com os filtros) como destino do proximo login. */
 export function rememberCurrentRoute() {
   if (typeof window === "undefined") return;
-  rememberRouteBeforeAuth(`${window.location.pathname}${window.location.search}`);
+  rememberRouteBeforeAuth(
+    `${window.location.pathname}${window.location.search}`,
+  );
 }
 
 /** Marca que a sessao caiu por tempo: o login avisa a pessoa ao reaparecer. */
@@ -91,7 +93,8 @@ export const authService = {
     return data.map((r: { role: string }) => r.role);
   },
 
-  async updateStreak(userId: string): Promise<void> {
+  /** `false` = o servidor ainda espera o 2FA; tentar de novo depois do código. */
+  async updateStreak(userId: string): Promise<false | void> {
     // Caminho certo: o RPC `update_user_streak()` (sem parâmetro, usa auth.uid())
     // é o único que mexe em `streak_days`. Antes só se gravava
     // `last_activity_date`, então a sequência exibida em Header/Ranking/Profile
@@ -106,11 +109,12 @@ export const authService = {
       // hook React e nao pode usar `useFeatureFlags`. Le a flag direto: desligada,
       // a sequencia congela no valor atual, sem apagar historico. Erro de leitura
       // nao desliga nada (flag ausente conta como ligada).
-      const { data: linhaFlag } = await supabase
+      const { data: linhaFlag, error: erroFlag } = await supabase
         .from("feature_flags")
         .select("key, is_enabled")
         .eq("key", "gamification_enabled")
         .maybeSingle();
+      if (erroFlag?.code === "PT403") return false;
       if (
         isFlagDisabled(
           linhaFlag ? [linhaFlag as FeatureFlagRow] : [],
@@ -148,7 +152,11 @@ export const authService = {
       for (let i = window.localStorage.length - 1; i >= 0; i -= 1) {
         const key = window.localStorage.key(i);
         if (!key || !key.startsWith("recent-pages")) continue;
-        if (userId ? key === `recent-pages:${userId}` || key === "recent-pages" : true) {
+        if (
+          userId
+            ? key === `recent-pages:${userId}` || key === "recent-pages"
+            : true
+        ) {
           window.localStorage.removeItem(key);
         }
       }
