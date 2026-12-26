@@ -164,6 +164,7 @@ export default function CotacaoFrete() {
           results={flow.quotationResults}
           hasSearched={flow.hasSearched}
           onSelect={(r) => flow.selectAndAdvance(r)}
+          favoritas={flow}
         />
       </>
     );
