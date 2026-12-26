@@ -8,7 +8,8 @@ import { novoEstadoEscrita } from "@/test/supabaseEscrita";
 // O RLS de `fretes_internos` deixa UPDATE/DELETE so para admin. Para os demais o PostgREST
 // devolve `{ error: null, count: 0 }` e a tela avisava "atualizado!" sem gravar.
 
-const { estado, toastMock } = vi.hoisted(() => ({
+const { historico, estado, toastMock } = vi.hoisted(() => ({
+  historico: { history: [], isLoading: false },
   estado: {
     resultado: { error: null, count: 1 },
     chamadas: [],
@@ -43,7 +44,7 @@ vi.mock("@/components/layout/MainLayout", () => ({
   ),
 }));
 vi.mock("@/hooks/security/useEntityHistory", () => ({
-  useEntityHistory: () => ({ history: [] }),
+  useEntityHistory: () => historico,
 }));
 vi.mock("@/components/common/ConfirmProvider", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -180,5 +181,24 @@ describe("FretesInternos: escrita que o RLS filtra", () => {
       ),
     );
     expect(toastMock.error).not.toHaveBeenCalled();
+  });
+});
+
+describe("FretesInternos: aba Histórico", () => {
+  it("diz que está carregando em vez de afirmar que não há eventos", async () => {
+    historico.isLoading = true;
+    renderPagina();
+
+    await abrirMenuDoFrete();
+    await clicarNoItem(/^ver$/i);
+    fireEvent.mouseDown(await screen.findByRole("tab", { name: /histórico/i }));
+
+    expect(
+      await screen.findByText("Carregando histórico..."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Nenhum evento registrado"),
+    ).not.toBeInTheDocument();
+    historico.isLoading = false;
   });
 });

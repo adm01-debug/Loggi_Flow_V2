@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { makeQueryClient } from "@/test/renderWithQuery";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -9,12 +9,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 // linha responde sucesso com zero linhas e a tela avisava "Resolvida!" / "Ocorrência
 // atualizada!" sem ter gravado nada.
 
-const { updateMock, insertMock, toastSuccess, toastError } = vi.hoisted(() => ({
-  updateMock: vi.fn(),
-  insertMock: vi.fn(),
-  toastSuccess: vi.fn(),
-  toastError: vi.fn(),
-}));
+const { historico, updateMock, insertMock, toastSuccess, toastError } =
+  vi.hoisted(() => ({
+    historico: { history: [], isLoading: false },
+    updateMock: vi.fn(),
+    insertMock: vi.fn(),
+    toastSuccess: vi.fn(),
+    toastError: vi.fn(),
+  }));
 
 const OCORRENCIA = {
   id: "o-1",
@@ -73,7 +75,7 @@ vi.mock("@/hooks/common/useComments", () => ({
   }),
 }));
 vi.mock("@/hooks/security/useEntityHistory", () => ({
-  useEntityHistory: () => ({ history: [] }),
+  useEntityHistory: () => historico,
 }));
 vi.mock("@/hooks/data/useImageUpload", () => ({
   useImageUpload: () => ({ uploading: false }),
@@ -208,5 +210,32 @@ describe("Ocorrencias — escrita sem efeito", () => {
     expect(insertMock).not.toHaveBeenCalled();
     expect(toastSuccess).not.toHaveBeenCalled();
     expect(screen.getByText("Nova Ocorrência")).toBeInTheDocument();
+  });
+});
+
+describe("Ocorrencias — aba Histórico", () => {
+  it("diz que está carregando em vez de afirmar que não há histórico", async () => {
+    historico.isLoading = true;
+    render(
+      <QueryClientProvider client={makeQueryClient()}>
+        <TooltipProvider>
+          <MemoryRouter initialEntries={["/ocorrencias"]}>
+            <Routes>
+              <Route path="/ocorrencias/:id?" element={<Ocorrencias />} />
+            </Routes>
+          </MemoryRouter>
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+
+    await abrirMenuDaLinha();
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^ver$/i }));
+    fireEvent.mouseDown(await screen.findByRole("tab", { name: /histórico/i }));
+
+    expect(
+      await screen.findByText("Carregando histórico..."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Nenhum histórico")).not.toBeInTheDocument();
+    historico.isLoading = false;
   });
 });
