@@ -55,6 +55,16 @@ describe("SystemPulse — Motor de IA", () => {
     expect(ponto).not.toHaveClass("bg-destructive");
   });
 
+  it("mostra o número da latência medida", async () => {
+    saude.iaConfigured = true;
+    const { container } = render(<SystemPulse />);
+    fireEvent.focus(container.querySelectorAll(".cursor-help")[0]);
+
+    expect(
+      (await screen.findAllByText(/Latência: 10ms/)).length,
+    ).toBeGreaterThan(0);
+  });
+
   it("continua offline quando está configurada e o check falhou", async () => {
     saude.iaConfigured = true;
     const ponto = await abrirTooltipDaIa("offline");

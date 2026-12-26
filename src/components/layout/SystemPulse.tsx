@@ -25,7 +25,7 @@ function formatLatency(
 ): string {
   if (!measured) return LATENCIA_NAO_MEDIDA;
   if (ms === null || ms === undefined) return "--";
-  return `ms`;
+  return `${ms}ms`;
 }
 
 function checkStatus(
