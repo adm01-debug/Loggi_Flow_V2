@@ -246,7 +246,6 @@ export default function Ocorrencias() {
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [tipoFilter, setTipoFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
-  const [newComment, setNewComment] = useState("");
 
   // Link direto para /ocorrencias/:id: a ficha abre direto.
   useEffect(() => {
@@ -327,9 +326,13 @@ export default function Ocorrencias() {
     useSelection(pagination.paginatedData);
   const {
     comments,
+    newComment,
+    setNewComment,
     addComment,
     deleteComment,
     isLoading: commentsLoading,
+    isAdding,
+    isDeleting,
   } = useComments({ entityType: "ocorrencia", entityId: sel?.id || "" });
   const { uploading } = useImageUpload("ocorrencias-fotos");
   const { history } = useEntityHistory({
@@ -826,7 +829,9 @@ export default function Ocorrencias() {
                           </Badge>
                         )}
                         {o.resolvida &&
-                          (o.acao_tomada ?? "").startsWith(MARCA_FECHAMENTO) && (
+                          (o.acao_tomada ?? "").startsWith(
+                            MARCA_FECHAMENTO,
+                          ) && (
                             <Badge
                               variant="outline"
                               className="gap-1"
@@ -887,7 +892,10 @@ export default function Ocorrencias() {
                           size="icon"
                           aria-label="Ações da ocorrência"
                         >
-                          <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                          <MoreVertical
+                            className="w-4 h-4"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
@@ -1022,7 +1030,8 @@ export default function Ocorrencias() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="ocorrencias-descricao">Descrição</Label>
-              <Textarea id="ocorrencias-descricao"
+              <Textarea
+                id="ocorrencias-descricao"
                 value={form.descricao}
                 onChange={(e) =>
                   setForm({ ...form, descricao: e.target.value })
@@ -1032,7 +1041,8 @@ export default function Ocorrencias() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="ocorrencias-acao-tomada">Ação Tomada</Label>
-              <Textarea id="ocorrencias-acao-tomada"
+              <Textarea
+                id="ocorrencias-acao-tomada"
                 value={form.acao_tomada}
                 onChange={(e) =>
                   setForm({ ...form, acao_tomada: e.target.value })
@@ -1078,8 +1088,17 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-1">
-              <span id="ocorrencias-fotos-1" className="text-sm font-medium leading-none">Fotos</span>
+            <div
+              className="grid gap-2"
+              role="group"
+              aria-labelledby="ocorrencias-fotos-1"
+            >
+              <span
+                id="ocorrencias-fotos-1"
+                className="text-sm font-medium leading-none"
+              >
+                Fotos
+              </span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}
@@ -1143,7 +1162,8 @@ export default function Ocorrencias() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="ocorrencias-descricao-2">Descrição</Label>
-              <Textarea id="ocorrencias-descricao-2"
+              <Textarea
+                id="ocorrencias-descricao-2"
                 value={form.descricao}
                 onChange={(e) =>
                   setForm({ ...form, descricao: e.target.value })
@@ -1153,7 +1173,8 @@ export default function Ocorrencias() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="ocorrencias-acao-tomada-2">Ação Tomada</Label>
-              <Textarea id="ocorrencias-acao-tomada-2"
+              <Textarea
+                id="ocorrencias-acao-tomada-2"
                 value={form.acao_tomada}
                 onChange={(e) =>
                   setForm({ ...form, acao_tomada: e.target.value })
@@ -1199,8 +1220,17 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-2">
-              <span id="ocorrencias-fotos-2" className="text-sm font-medium leading-none">Fotos</span>
+            <div
+              className="grid gap-2"
+              role="group"
+              aria-labelledby="ocorrencias-fotos-2"
+            >
+              <span
+                id="ocorrencias-fotos-2"
+                className="text-sm font-medium leading-none"
+              >
+                Fotos
+              </span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}
@@ -1356,8 +1386,8 @@ export default function Ocorrencias() {
                   onNewCommentChange={setNewComment}
                   onSubmit={handleAddComment}
                   onDelete={(id) => deleteComment(id)}
-                  isAdding={false}
-                  isDeleting={false}
+                  isAdding={isAdding}
+                  isDeleting={isDeleting}
                 />
               </TabsContent>
               <TabsContent value="historico">
