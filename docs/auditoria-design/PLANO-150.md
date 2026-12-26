@@ -402,7 +402,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c '<SelectTrigger> id=' src/pages/ClientesForm.tsx` retorna 0 (hoje 1). Em Novo Cliente e Editar Cliente o texto cli-uf não aparece, e clicar no rótulo UF põe o foco no campo.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E026 — Parar de sobrepor botão e textos na linha de Ocorrências no celular
 
