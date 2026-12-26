@@ -4,41 +4,61 @@ import { SystemPulse } from "./SystemPulse";
 
 const saude = vi.hoisted(() => ({ iaConfigured: false }));
 
-vi.mock("@/hooks/system/useNexusHealth", () => ({
-  useNexusHealth: () => ({
-    status: "healthy",
-    checks: { database: true, storage: true, auth: true, ai: false },
-    latencies: { database: 10, storage: 12, auth: 14, ai: null },
-    measuredAt: "2026-12-26T12:00:00Z",
-    iaConfigured: saude.iaConfigured,
-  }),
+/** Repete o contrato da edge `health-check`: so GET, e GET nao leva corpo. */
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    channel: () => {
+      const canal = {
+        subscribe: (cb: (status: string) => void) => {
+          cb("SUBSCRIBED");
+          return canal;
+        },
+      };
+      return canal;
+    },
+    removeChannel: vi.fn(),
+    functions: {
+      invoke: async (
+        _nome: string,
+        opcoes: { method?: string; body?: unknown },
+      ) => {
+        if (opcoes.method !== "GET" || opcoes.body !== undefined) {
+          return { data: null, error: new Error("METHOD_NOT_ALLOWED") };
+        }
+        return {
+          data: {
+            checks: { database: true, storage: true, auth: true, ai: false },
+            latency: { database: 10, storage: 12, auth: 14, ai: null },
+            ia_configured: saude.iaConfigured,
+          },
+          error: null,
+        };
+      },
+    },
+  },
 }));
 
-async function abrirTooltipDaIa() {
+async function abrirTooltipDaIa(status: string) {
   const { container } = render(<SystemPulse />);
   const gatilho = container.querySelectorAll(".cursor-help")[3];
   fireEvent.focus(gatilho);
-  await screen.findAllByText("Motor de IA");
+  await screen.findAllByText(`Status: ${status}`);
   return gatilho.querySelector("div");
 }
 
 describe("SystemPulse — Motor de IA", () => {
   it("diz não configurado, com ponto neutro, quando não há chave", async () => {
     saude.iaConfigured = false;
-    const ponto = await abrirTooltipDaIa();
+    const ponto = await abrirTooltipDaIa("não configurado");
 
-    expect(
-      screen.getAllByText("Status: não configurado").length,
-    ).toBeGreaterThan(0);
     expect(screen.queryByText("Status: offline")).not.toBeInTheDocument();
     expect(ponto).not.toHaveClass("bg-destructive");
   });
 
   it("continua offline quando está configurada e o check falhou", async () => {
     saude.iaConfigured = true;
-    const ponto = await abrirTooltipDaIa();
+    const ponto = await abrirTooltipDaIa("offline");
 
-    expect(screen.getAllByText("Status: offline").length).toBeGreaterThan(0);
     expect(ponto).toHaveClass("bg-destructive");
   });
 });
