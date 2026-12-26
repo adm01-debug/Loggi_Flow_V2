@@ -1,4 +1,5 @@
-import { useEffect, useCallback, useState } from "react";
+import { useEffect, useCallback, useState, useRef } from "react";
+import { useNavigate, type NavigateFunction } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { uniqueChannelName } from "@/lib/realtimeChannel";
@@ -36,6 +37,34 @@ const ROTAS_ENTIDADE = {
   ocorrencia: "/ocorrencias",
 } as const;
 
+type NovoAlerta = Omit<SystemAlert, "id" | "createdAt" | "read">;
+type TipoPrazo = "coleta_atrasada" | "prazo_critico" | "entrega_atrasada";
+type AlertaDePrazo = NovoAlerta & { type: TipoPrazo; entityId: string };
+
+const AVISOS_DE_PRAZO = {
+  coleta_atrasada: {
+    severidade: "error",
+    rota: ROTAS_ENTIDADE.coleta,
+    botao: "Ver coletas",
+    um: "coleta atrasada",
+    varios: "coletas atrasadas",
+  },
+  prazo_critico: {
+    severidade: "warning",
+    rota: ROTAS_ENTIDADE.coleta,
+    botao: "Ver coletas",
+    um: "coleta perto do limite de 48 h",
+    varios: "coletas perto do limite de 48 h",
+  },
+  entrega_atrasada: {
+    severidade: "error",
+    rota: ROTAS_ENTIDADE.entrega,
+    botao: "Ver entregas",
+    um: "entrega atrasada",
+    varios: "entregas atrasadas",
+  },
+} as const;
+
 // Store alerts in memory (would be persisted in a real app)
 let alertsStore: SystemAlert[] = [];
 let alertListeners: ((alerts: SystemAlert[]) => void)[] = [];
@@ -44,7 +73,7 @@ const notifyListeners = () => {
   alertListeners.forEach((listener) => listener([...alertsStore]));
 };
 
-const addAlert = (alert: Omit<SystemAlert, "id" | "createdAt" | "read">) => {
+const addAlert = (alert: NovoAlerta) => {
   const newAlert: SystemAlert = {
     ...alert,
     id: `alert-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -60,33 +89,38 @@ const addAlert = (alert: Omit<SystemAlert, "id" | "createdAt" | "read">) => {
   if (!isDuplicate) {
     alertsStore = [newAlert, ...alertsStore].slice(0, 50); // Keep last 50 alerts
     notifyListeners();
-
-    // Show toast notification
-    const toastFn = (() => {
-      if (alert.severity === "error") return toast.error;
-      if (alert.severity === "warning") return toast.warning;
-      return toast.info;
-    })();
-
-    toastFn(alert.title, {
-      description: alert.message,
-      duration: alert.severity === "error" ? 8000 : 5000,
-      action: alert.entityId
-        ? {
-            label: "Ver detalhes",
-            onClick: () => {
-              if (alert.entityType)
-                window.location.href = ROTAS_ENTIDADE[alert.entityType];
-            },
-          }
-        : undefined,
-    });
   }
+  return !isDuplicate;
+};
+
+// `ids` vem da rodada, e nao do store: o corte de 50 alertas zeraria o total.
+const avisarPrazo = (
+  tipo: TipoPrazo,
+  ids: string[],
+  navigate: NavigateFunction,
+) => {
+  const { severidade, rota, botao, um, varios } = AVISOS_DE_PRAZO[tipo];
+  const lidos = new Set(
+    alertsStore.filter((a) => a.type === tipo && a.read).map((a) => a.entityId),
+  );
+  const total = ids.filter((id) => !lidos.has(id)).length;
+  const toastFn = severidade === "error" ? toast.error : toast.warning;
+  toastFn(`${total} ${total === 1 ? um : varios}`, {
+    id: tipo,
+    duration: severidade === "error" ? 8000 : 5000,
+    action: { label: botao, onClick: () => navigate(rota) },
+  });
 };
 
 export function useSmartAlerts() {
   const [alerts, setAlerts] = useState<SystemAlert[]>(alertsStore);
   const [unreadCount, setUnreadCount] = useState(0);
+  // Em ref: `navigate` muda a cada rota e refaria a checagem a cada navegacao.
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     // Subscribe to alert updates
@@ -106,6 +140,13 @@ export function useSmartAlerts() {
   // Check for critical deadlines periodically
   const checkCriticalDeadlines = useCallback(async () => {
     const now = new Date();
+    const rodada = new Map<TipoPrazo, { ids: string[]; temNovo: boolean }>();
+    const registrar = (alert: AlertaDePrazo) => {
+      const grupo = rodada.get(alert.type) ?? { ids: [], temNovo: false };
+      if (addAlert(alert)) grupo.temNovo = true;
+      grupo.ids.push(alert.entityId);
+      rodada.set(alert.type, grupo);
+    };
 
     // Check coletas approaching 48h limit
     const { data: coletas } = await supabase
@@ -121,7 +162,7 @@ export function useSmartAlerts() {
         (now.getTime() - created.getTime()) / (1000 * 60 * 60);
 
       if (hoursElapsed > 48) {
-        addAlert({
+        registrar({
           type: "coleta_atrasada",
           title: "Coleta Atrasada",
           message: `Coleta ${coleta.numero_coleta} ultrapassou 48h sem finalização`,
@@ -130,7 +171,7 @@ export function useSmartAlerts() {
           entityType: "coleta",
         });
       } else if (hoursElapsed > 40 && hoursElapsed <= 48) {
-        addAlert({
+        registrar({
           type: "prazo_critico",
           title: "Prazo Crítico",
           message: `Coleta ${coleta.numero_coleta} está próxima do limite de 48h`,
@@ -154,7 +195,7 @@ export function useSmartAlerts() {
       if (entrega.previsao_entrega) {
         const previsao = new Date(entrega.previsao_entrega);
         if (now > previsao) {
-          addAlert({
+          registrar({
             type: "entrega_atrasada",
             title: "Entrega Atrasada",
             message: `Entrega ${entrega.numero_entrega} passou da previsão`,
@@ -164,6 +205,10 @@ export function useSmartAlerts() {
           });
         }
       }
+    });
+
+    rodada.forEach(({ ids, temNovo }, tipo) => {
+      if (temNovo) avisarPrazo(tipo, ids, navigateRef.current);
     });
   }, []);
 
@@ -194,13 +239,27 @@ export function useSmartAlerts() {
             message: string;
             target_vehicle: string | null;
           };
-          addAlert({
+          const crit = newLog.type === "crit";
+          const title = `TÁTICO: ${crit ? "CRÍTICO" : "AVISO"}`;
+          const message = `${newLog.target_vehicle || "SISTEMA"}: ${newLog.message}`;
+          const novo = addAlert({
             type: "nexus_tactical",
-            title: `TÁTICO: ${newLog.type === "crit" ? "CRÍTICO" : "AVISO"}`,
-            message: `${newLog.target_vehicle || "SISTEMA"}: ${newLog.message}`,
-            severity: newLog.type === "crit" ? "error" : "warning",
+            title,
+            message,
+            severity: crit ? "error" : "warning",
             entityId: newLog.id,
             entityType: "ocorrencia",
+          });
+          if (!novo) return;
+          const toastFn = crit ? toast.error : toast.warning;
+          toastFn(title, {
+            id: "nexus_tactical",
+            description: message,
+            duration: crit ? 8000 : 5000,
+            action: {
+              label: "Ver detalhes",
+              onClick: () => navigateRef.current(ROTAS_ENTIDADE.ocorrencia),
+            },
           });
         },
       )

@@ -374,7 +374,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Ao abrir /coletas com 9 entregas atrasadas existe exatamente 1 [data-sonner-toast] (hoje 9). Com entregas e coletas atrasadas existem 2. Em 375 de largura o bottom do aviso é menor que o top da barra inferior.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E024 — Acabar com o carregamento sem fim do Início, de Custos e do Dossiê
 
