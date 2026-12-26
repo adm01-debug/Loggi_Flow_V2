@@ -1,9 +1,10 @@
+import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { toast } from "sonner";
-import { descreverFalha } from "@/lib/mensagensErro";
+import { log } from "@/utils/logSeguro";
 
 interface UserSession {
   id: string;
@@ -31,17 +32,17 @@ interface UserSession {
  */
 const CHAVE_SESSAO_LOCAL = "loggi-flow.session-row-id";
 
-function lerIdSessaoLocal(): string | null {
+function lerIdSessaoLocal(userId: string | undefined): string | null {
   try {
-    return window.localStorage.getItem(CHAVE_SESSAO_LOCAL);
+    return window.localStorage.getItem(`${CHAVE_SESSAO_LOCAL}.${userId}`);
   } catch {
     return null;
   }
 }
 
-function guardarIdSessaoLocal(id: string): void {
+function guardarIdSessaoLocal(userId: string, id: string): void {
   try {
-    window.localStorage.setItem(CHAVE_SESSAO_LOCAL, id);
+    window.localStorage.setItem(`${CHAVE_SESSAO_LOCAL}.${userId}`, id);
   } catch {
     // Navegador sem localStorage (aba privada bloqueada): a sessão desta aba
     // deixa de ser identificável, e o hook cai no fallback do `is_current`.
@@ -76,6 +77,90 @@ function parseUserAgent(userAgent: string) {
   return { browser, os, deviceType };
 }
 
+/**
+ * Este navegador se reconhece pelo id guardado, nunca por navegador + sistema:
+ * duas maquinas iguais virariam uma linha so. Sem id, ou com a linha removida
+ * da lista por outro aparelho, nasce uma nova.
+ */
+async function registrarSessao(userId: string): Promise<void> {
+  const { browser, os, deviceType } = parseUserAgent(navigator.userAgent);
+  const idLocal = lerIdSessaoLocal(userId);
+  let idDesteNavegador: string | null = null;
+
+  if (idLocal) {
+    const { data, error } = await supabase
+      .from("user_sessions")
+      .update({
+        last_active_at: new Date().toISOString(),
+        is_current: true,
+      })
+      .eq("id", idLocal)
+      .eq("user_id", userId)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+    idDesteNavegador = data?.id ?? null;
+  }
+
+  if (!idDesteNavegador) {
+    const { data: inserida, error } = await supabase
+      .from("user_sessions")
+      .insert({
+        user_id: userId,
+        device_name: `${browser} on ${os}`,
+        device_type: deviceType,
+        browser,
+        os,
+        is_current: true,
+        expires_at: new Date(
+          Date.now() + 30 * 24 * 60 * 60 * 1000,
+        ).toISOString(),
+      })
+      .select("id")
+      .single();
+
+    if (error) throw error;
+    idDesteNavegador = inserida.id;
+  }
+
+  guardarIdSessaoLocal(userId, idDesteNavegador);
+
+  // As outras linhas deste usuário deixam de se dizer "atual": sem isto
+  // todas ficavam `is_current: true` e a lista de outros aparelhos vinha
+  // vazia, mesmo com sessão aberta em outro lugar.
+  await supabase
+    .from("user_sessions")
+    .update({ is_current: false })
+    .eq("user_id", userId)
+    .eq("is_current", true)
+    .neq("id", idDesteNavegador);
+}
+
+/**
+ * Registro automatico: roda a cada login e recarga, por isso a falha nao vira
+ * aviso na tela. O lock impede que duas abas criem duas linhas do mesmo
+ * navegador.
+ */
+export function useRegistrarSessao() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    const registrar = () => registrarSessao(userId);
+    (navigator.locks
+      ? navigator.locks.request(CHAVE_SESSAO_LOCAL, registrar)
+      : registrar()
+    )
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ["user-sessions"] }),
+      )
+      .catch((e) => log.warn("[sessoes] falha ao registrar o acesso", e));
+  }, [userId, queryClient]);
+}
+
 export function useDeviceSessions() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -97,91 +182,9 @@ export function useDeviceSessions() {
     enabled: !!user?.id,
   });
 
-  const registerSessionMutation = useMutation({
-    mutationFn: async () => {
-      if (!user?.id) throw new Error("User not authenticated");
-
-      const userAgent = navigator.userAgent;
-      const { browser, os, deviceType } = parseUserAgent(userAgent);
-
-      let ipAddress = null;
-      let location = null;
-      try {
-        const response = await fetch("https://ipapi.co/json/");
-        const data = await response.json();
-        ipAddress = data.ip;
-        location = `${data.city}, ${data.region}, ${data.country_name}`;
-      } catch {
-        // Silent fail
-      }
-
-      const { data: existingSession } = await supabase
-        .from("user_sessions")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("browser", browser)
-        .eq("os", os)
-        .eq("device_type", deviceType)
-        .maybeSingle();
-
-      let idDesteNavegador: string;
-
-      if (existingSession) {
-        const { error } = await supabase
-          .from("user_sessions")
-          .update({
-            last_active_at: new Date().toISOString(),
-            is_current: true,
-            ip_address: ipAddress || undefined,
-            location: location || undefined,
-          })
-          .eq("id", existingSession.id);
-
-        if (error) throw error;
-        idDesteNavegador = existingSession.id;
-      } else {
-        const { data: inserida, error } = await supabase
-          .from("user_sessions")
-          .insert({
-            user_id: user.id,
-            device_name: `${browser} on ${os}`,
-            device_type: deviceType,
-            browser,
-            os,
-            ip_address: ipAddress,
-            location,
-            is_current: true,
-            expires_at: new Date(
-              Date.now() + 30 * 24 * 60 * 60 * 1000,
-            ).toISOString(),
-          })
-          .select("id")
-          .single();
-
-        if (error) throw error;
-        idDesteNavegador = inserida.id;
-      }
-
-      guardarIdSessaoLocal(idDesteNavegador);
-
-      // As outras linhas deste usuário deixam de se dizer "atual": sem isto
-      // todas ficavam `is_current: true` e a lista de outros aparelhos vinha
-      // vazia, mesmo com sessão aberta em outro lugar.
-      await supabase
-        .from("user_sessions")
-        .update({ is_current: false })
-        .eq("user_id", user.id)
-        .neq("id", idDesteNavegador);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-sessions"] });
-    },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "registrar o acesso")),
-});
-
   const revokeSessionMutation = useMutation({
     mutationFn: async (sessionId: string) => {
-      const ehEstaSessao = sessionId === lerIdSessaoLocal();
+      const ehEstaSessao = sessionId === lerIdSessaoLocal(user?.id);
 
       if (ehEstaSessao) {
         // Este navegador: dá para encerrar de verdade.
@@ -231,7 +234,7 @@ export function useDeviceSessions() {
       });
       if (erroSignOut) throw erroSignOut;
 
-      const idLocal = lerIdSessaoLocal();
+      const idLocal = lerIdSessaoLocal(user.id);
       const consulta = supabase
         .from("user_sessions")
         .delete()
@@ -253,7 +256,7 @@ export function useDeviceSessions() {
 
   // Deriva pelo id guardado neste navegador; `is_current` do banco é fallback
   // para quem nunca registrou nesta aba (ou está sem localStorage).
-  const idLocal = lerIdSessaoLocal();
+  const idLocal = lerIdSessaoLocal(user?.id);
   const currentSession = idLocal
     ? (sessions.find((s) => s.id === idLocal) ??
       sessions.find((s) => s.is_current))
@@ -265,7 +268,6 @@ export function useDeviceSessions() {
     currentSession,
     otherSessions,
     isLoading,
-    registerSession: registerSessionMutation.mutate,
     revokeSession: revokeSessionMutation.mutate,
     revokeAllOtherSessions: revokeAllOtherSessionsMutation.mutate,
     isRevoking: revokeSessionMutation.isPending,
