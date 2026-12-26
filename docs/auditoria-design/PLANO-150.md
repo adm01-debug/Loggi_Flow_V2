@@ -444,7 +444,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366x768 com 24 eventos, a coluna do mapa e a de eventos medem 538 px de altura, com tolerância de 4 px (hoje 2.715), e o CardContent dos eventos tem scrollHeight maior que clientHeight.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: E027
-- Status: [ ]
+- Status: [x]
 
 #### E029 — Mostrar o texto do botão Nova Solicitação em Logística Reversa
 
