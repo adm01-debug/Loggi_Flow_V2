@@ -486,7 +486,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Sem entregas no período, em 1366 e em 375 px o título 'Relatórios PDF' e o campo Período aparecem (hoje nenhum dos dois). `grep -c "location.reload" src/pages/RelatorioPDF.tsx` retorna 0 (hoje 1).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E032 — Alargar os campos do formulário de busca em Cotação multicanal
 
