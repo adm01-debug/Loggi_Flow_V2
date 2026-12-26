@@ -2,18 +2,19 @@
     "note": "Regenerar apos qualquer GRANT/REVOKE e revisar o diff antes de commitar.",
     "anon_execute": [
         "chave_nfe_valida(p_chave text)",
-        "eventos_loggi_coleta()",
         "eventos_loggi_coleta_toque()",
         "eventos_loggi_despacho_confirmado()",
         "eventos_loggi_entrega()",
         "eventos_loggi_entrega_toque()",
         "eventos_loggi_frete_final()",
         "eventos_loggi_vinculo()",
+        "get_clientes_contagem_entregas()",
+        "get_fornecedores_contagem_coletas()",
         "get_public_tracking(p_code text)",
+        "get_public_tracking_events(p_code text)",
         "is_public_tracking_enabled()",
         "loggi_entrega_total(p_entrega_id uuid, p_pedido_id text)",
         "loggi_frete_estimado_da_cotacao()",
-        "loggi_planejar_coleta_autorizada(p_evento_id uuid)",
         "loggi_processar_inbox(p_evento_id uuid)",
         "loggi_registrar_falha(p_tipo text, p_chave text, p_motivo text)",
         "loggi_reprocessar_inbox(p_limite integer)",
@@ -23,7 +24,7 @@
         "registrar_crash_ui(p_message text, p_stack_trace text, p_url text, p_metadata jsonb)",
         "set_fretes_sem_pedido_updated_at()"
     ],
-    "generated_at": "2026-12-17",
+    "generated_at": "2026-12-25",
     "anon_table_select": [
         "achievements",
         "ai_chat_messages",
@@ -174,6 +175,6 @@
         "webhook_inbound_failures"
     ],
     "how_to_regenerate": "scripts/db-audit/grants-baseline.sql (E26)",
-    "service_role_execute_count": 162,
-    "authenticated_execute_count": 83
+    "service_role_execute_count": 177,
+    "authenticated_execute_count": 84
 }
