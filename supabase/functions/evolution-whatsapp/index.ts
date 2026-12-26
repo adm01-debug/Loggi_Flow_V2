@@ -11,6 +11,11 @@ import {
   parseSendTextRequest,
   parseStatusRequest,
 } from "./parse.ts";
+import { type Acao, v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 // Lista fechada de conexões WhatsApp da empresa: antes, `instance` livre escolhia
 // qualquer conexão da conta Evolution. `EVOLUTION_ALLOWED_INSTANCES` (separado por
@@ -87,7 +92,40 @@ export const handler = async (req: Request): Promise<Response> => {
     action = body.action;
     const { data } = body;
 
-    switch (action) {
+    // O schema de `contract.ts` existia desde a etapa 048 e nenhum handler o
+    // importava: quem recusava era o `requireString` de `parse.ts`, campo a
+    // campo, com texto livre em `error` e um `field` so — o front nao tinha
+    // como marcar mais de um campo. A validacao roda aqui, sobre o corpo cru,
+    // DEPOIS do rate limit, do `requireRole` e da conferencia das credenciais
+    // da Evolution: quem nao prova identidade recebe 401, nao um 422 que
+    // confirmaria o formato aceito. O resultado e descartado de proposito — o
+    // handler segue consumindo `data` pelo `parse.ts`, que e quem conhece a
+    // lista fechada de instancias e o E.164.
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, body);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
+    // `action as Acao`: o schema acima so deixa o fluxo chegar aqui quando
+    // `action` e uma das quatro literais de `ACOES` — acao fora da lista ja sai
+    // em 422 com `fields: [{ path: "action" }]` (medido: `{"action":"x"}` da
+    // `invalid_union_discriminator` em `action`). A asercao existe porque a
+    // variavel e declarada `string | undefined` na linha 39, para o log do
+    // `catch`; com ela o switch fica exaustivo e dispensa o ramo `default:`,
+    // que era inalcancavel.
+    switch (action as Acao) {
       case "send_text": {
         const { instance, phone, message } = parseSendTextRequest(
           data,
@@ -259,21 +297,6 @@ export const handler = async (req: Request): Promise<Response> => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-
-      // Etapa 048: acao fora da lista e erro do cliente no campo `action`, e
-      // 422 diz isso; 400 generico obrigava o front a adivinhar qual campo.
-      default:
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: `Ação desconhecida: ${action}`,
-            fields: [{ path: "action", message: "acao nao suportada" }],
-          }),
-          {
-            status: 422,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          },
-        );
     }
   } catch (error) {
     if (error instanceof ValidationError) {
@@ -294,7 +317,10 @@ export const handler = async (req: Request): Promise<Response> => {
       error instanceof Error ? error.message : "Unknown error";
     const isCircuitOpen = errorMessage.includes("Circuit Breaker");
 
-    log(LogLevel.ERROR, "Evolution WhatsApp error", { error: errorMessage, action });
+    log(LogLevel.ERROR, "Evolution WhatsApp error", {
+      error: errorMessage,
+      action,
+    });
 
     return new Response(
       JSON.stringify({

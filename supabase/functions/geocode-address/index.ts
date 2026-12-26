@@ -2,6 +2,11 @@ import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 /**
  * Geocodificacao por OpenStreetMap (Nominatim) com apoio do ViaCEP e fallback Photon.
@@ -117,38 +122,6 @@ async function viaPhoton(address: string): Promise<GeocodeHit | null> {
   };
 }
 
-/** Endereço brasileiro cabe folgado em 300; o Nominatim recusa acima disso. */
-const MAX_ADDRESS = 300;
-
-type ResultadoEndereco =
-  | { ok: true; address: string }
-  | { ok: false; codigo: string; erro: string };
-
-export function validarEndereco(bruto: unknown): ResultadoEndereco {
-  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
-    return { ok: false, codigo: "invalid_type", erro: "corpo precisa ser um objeto JSON" };
-  }
-  const address = (bruto as Record<string, unknown>).address;
-  if (typeof address !== "string") {
-    return { ok: false, codigo: "invalid_type", erro: "address precisa ser texto" };
-  }
-  const limpo = address.trim();
-  if (limpo.length === 0) {
-    return { ok: false, codigo: "invalid_length", erro: "address não pode ser vazio" };
-  }
-  if (limpo.length > MAX_ADDRESS) {
-    return {
-      ok: false,
-      codigo: "invalid_length",
-      erro: `address até ${MAX_ADDRESS} caracteres`,
-    };
-  }
-  // Sem letra ou número não é endereço — e evita gastar consulta com lixo.
-  if (!/[a-zA-Z0-9]/.test(limpo)) {
-    return { ok: false, codigo: "invalid_format", erro: "address sem conteúdo" };
-  }
-  return { ok: true, address: limpo };
-}
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -172,18 +145,28 @@ export const handler = async (req: Request): Promise<Response> => {
     // consulta por segundo. Um texto de 100 KB, um endereço de 6.000
     // caracteres ou um objeto no lugar da string consumiam a cota de todos.
     const bruto: unknown = await req.json().catch(() => null);
-    const validado = validarEndereco(bruto);
-    if (!validado.ok) {
-      return json(
-        {
-          code: "VALIDATION_FAILED",
-          message: validado.erro,
-          fields: [{ path: "address", code: validado.codigo, message: validado.erro }],
-        },
-        422,
-      );
+
+    // O schema Zod de `contract.ts` e quem recusa, sobre o corpo cru e depois do
+    // `requireUser` acima: quem nao prova identidade recebe 401, nao um 422 que
+    // confirmaria o formato esperado. Ate aqui o schema nao existia e a recusa
+    // saia num 422 proprio desta funcao, sem `version` nem `requestId`; agora sai
+    // no envelope unico de `_shared/contracts` (422 `VALIDATION_FAILED` com
+    // `fields[].path`), o mesmo que o front ja le nos webhooks.
+    //
+    // O `.trim()` do schema tambem normaliza: o `address` que sai daqui ja vem
+    // aparado, o mesmo texto que o antigo `validarEndereco` devolvia. Com isso
+    // nao sobrou nenhum caminho que aquele 422 proprio pudesse alcancar, e o
+    // teto de 300 e o regex passam a viver so em `contract.ts`.
+    let address: string;
+    try {
+      address = validarCom(contratoDeEntrada, bruto).address;
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
-    const address = validado.address;
 
     // `log.info` já mascara PII no objeto (o e-mail/telefone do endereço
     // saíam crus na mensagem).

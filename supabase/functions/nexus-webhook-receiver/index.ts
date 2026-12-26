@@ -252,6 +252,12 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    // Versao viva mas com data de corte: `Deprecation`/`Sunset`/`Link` so eram
+    // devolvidos quando a negociacao RECUSAVA, entao o parceiro que ainda manda
+    // v1 nunca era avisado de que a versao morre. Fundir aqui faz toda resposta
+    // seguinte carregar o aviso.
+    Object.assign(headers, versaoNexus.negociacao.headers);
+
     // Etapas 116-119: daqui para baixo tudo le o formato v2 — o corpo que o
     // parceiro mandou mora em `payload` e o tipo em `event_type`.
     const body = versaoNexus.payload as Record<string, any> & {

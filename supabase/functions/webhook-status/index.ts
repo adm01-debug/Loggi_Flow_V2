@@ -7,11 +7,13 @@ import {
   validationErrorResponse,
 } from "../_shared/validate.ts";
 import { parseWebhookStatusInput } from "./parse.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import {
-  assinarPayload,
-  montarPayloadStatusChange,
-} from "./payload.ts";
+import { assinarPayload, montarPayloadStatusChange } from "./payload.ts";
 
 /**
  * Webhook Status Edge Function
@@ -51,9 +53,36 @@ export const handler = async (req: Request): Promise<Response> => {
     const callerSub =
       !isInternal && roleAuth?.ok ? roleAuth.claims.sub : undefined;
 
-    const parsed = parseWebhookStatusInput(
-      (await req.json()) as Record<string, unknown>,
-    );
+    // Contract Validation: quem recusa agora e o schema Zod de `./contract.ts`,
+    // rodando sobre o corpo CRU e DEPOIS da auth acima — quem nao prova
+    // identidade recebe 401, nao um 422 que confirmaria o formato esperado. Ate
+    // aqui o schema nao existia e a recusa era so a de `parse.ts`
+    // (`requireEnum`/`requireString`), que responde `validationErrorResponse`
+    // — 422 tambem (`_shared/validate.ts:118`), mas no envelope antigo
+    // `{error, field, message}`. A recusa sai agora no envelope unico de
+    // `_shared/contracts` (422 `VALIDATION_FAILED` com `fields[].path`).
+    // `parse.ts` segue no caminho porque e ele quem monta o objeto tipado que o
+    // `switch` abaixo consome.
+    const corpo = (await req.json()) as Record<string, unknown>;
+
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, corpo);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
+    const parsed = parseWebhookStatusInput(corpo);
 
     switch (parsed.action) {
       case "notify_status_change": {

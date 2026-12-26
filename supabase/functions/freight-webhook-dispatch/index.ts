@@ -12,6 +12,11 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireUser } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import {
   despacharEvento,
   destinosElegiveis,
@@ -55,6 +60,32 @@ export const handler = async (req: Request): Promise<Response> => {
     corpo = (await req.json()) as CorpoPedido;
   } catch {
     return json({ success: false, error: "JSON_INVALIDO" }, 400, req);
+  }
+
+  // O schema Zod de `contract.ts` e quem recusa o corpo malformado, sobre o
+  // corpo CRU e DEPOIS da guarda de autenticacao: quem nao prova identidade
+  // continua recebendo 401, nao um 422 que confirmaria o formato esperado.
+  // Ate aqui o arquivo validava com tres `if` soltos que respondiam 400 em
+  // envelope proprio (`EVENTO_DESCONHECIDO`, `PAYLOAD_INVALIDO`); a recusa de
+  // formato agora sai no envelope unico de `_shared/contracts` (422
+  // `VALIDATION_FAILED` com `fields[].path`), o mesmo que o front le.
+  // `version` fixo em "v1": esta funcao nao e webhook de parceiro e nao tem
+  // entrada em `_shared/contracts/registry.ts`, entao nao ha versao a negociar.
+  let erroDeContrato: Error | undefined;
+  try {
+    validarCom<unknown>(contratoDeEntrada, corpo);
+  } catch (err) {
+    erroDeContrato = err as Error;
+  }
+  if (erroDeContrato) {
+    const falha =
+      erroDeContrato instanceof ContractFailure
+        ? erroDeContrato
+        : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+    return fail(falha, req, {
+      version: "v1",
+      requestId: requestIdDe(req),
+    });
   }
 
   const eventType = eventoAceito(corpo.event_type);

@@ -16,17 +16,33 @@
  * `SEM_SCHEMA_LIGADO` reprova no gate de cobertura — e por isso que a lista de
  * pendencias e explicita, e nao um silencio.
  */
+import type { NomeContrato } from "../contracts/registry.ts";
 import type { Handler } from "./invoke.ts";
 import type { CampoDoPayload } from "./negativeCases.ts";
 
 import { handler as carrierWebhookReceiver } from "../../carrier-webhook-receiver/index.ts";
+import { handler as evolutionWhatsapp } from "../../evolution-whatsapp/index.ts";
+import { handler as freightWebhookDispatch } from "../../freight-webhook-dispatch/index.ts";
+import { handler as geocodeAddress } from "../../geocode-address/index.ts";
+import { handler as getWeatherData } from "../../get-weather-data/index.ts";
+import { handler as ingestBiosync } from "../../ingest-biosync/index.ts";
 import { handler as lalamoveWebhook } from "../../lalamove-webhook/index.ts";
 import { handler as nexusWebhookReceiver } from "../../nexus-webhook-receiver/index.ts";
+import { handler as normalizeFreightResponse } from "../../normalize-freight-response/index.ts";
 import { handler as rodonavesWebhook } from "../../rodonaves-webhook/index.ts";
+import { handler as webhookStatus } from "../../webhook-status/index.ts";
+import { handler as whatsappNotification } from "../../whatsapp-notification/index.ts";
 
 export interface ContratoDeEntrada {
   nome: string;
   handler: Handler;
+  /**
+   * Parceiro no registro de versoes (`_shared/contracts/registry.ts`), quando a
+   * funcao negocia versao. Funcao interna nao tem parceiro: `registry.ts` so
+   * conhece as integracoes de terceiro, e `versaoNoHandler.test.ts` pula quem
+   * nao declara.
+   */
+  parceiro?: NomeContrato;
   /** Menor payload que o handler aceita hoje. */
   payloadValido: Record<string, unknown>;
   /** Campos exercitados pelos casos negativos. */
@@ -62,6 +78,7 @@ export interface ContratoDeEntrada {
 export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
   {
     nome: "carrier-webhook-receiver",
+    parceiro: "carrier",
     handler: carrierWebhookReceiver,
     payloadValido: { carrier_id: "RTE", event_type: "in_transit" },
     campos: [
@@ -77,6 +94,7 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
   },
   {
     nome: "lalamove-webhook",
+    parceiro: "lalamove",
     handler: lalamoveWebhook,
     // Corpo cru do parceiro: a Lalamove manda `eventType` em camelCase e os
     // campos do evento dentro de `data` (`lalamove-webhook/contract.ts:71-77`).
@@ -92,6 +110,7 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
   },
   {
     nome: "rodonaves-webhook",
+    parceiro: "rodonaves",
     handler: rodonavesWebhook,
     payloadValido: {
       codigo_rastreamento: "RTE123456",
@@ -117,6 +136,7 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
   },
   {
     nome: "nexus-webhook-receiver",
+    parceiro: "nexus",
     handler: nexusWebhookReceiver,
     // Ramo `generic_api` do corpo cru (`nexus-webhook-receiver/contract.ts:41-49`):
     // o outro ramo e o envelope da Evolution (`event: "messages.upsert"`).
@@ -135,6 +155,120 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     cabecalhoAssinatura: "x-webhook-signature",
     segredoEnvVar: "NEXUS_WEBHOOK_SECRET",
   },
+  // --- funcoes internas e de integracao, ligadas na mesma leva ---------------
+  // Sem `parceiro`: nao negociam versao (nao estao em `_shared/contracts/registry.ts`).
+  {
+    nome: "evolution-whatsapp",
+    handler: evolutionWhatsapp,
+    payloadValido: {
+      action: "send_text",
+      data: {
+        instance: "PRINCIPAL",
+        phone: "5511999999999",
+        message: "mensagem de contrato",
+      },
+    },
+    // `data` com tipo "string": o gerador injeta 12345 e "", os dois recusados
+    // no proprio `data`. Com "object" ele injetaria `{}`, que e recusado nos
+    // FILHOS (`data.instance`...) e nao no path `data` — medido.
+    campos: [{ nome: "data", tipo: "string" }],
+    discriminador: { nome: "action", pathNoErro: "action" },
+    recusaCampoExtra: false,
+    env: {
+      EVOLUTION_API_URL: "https://evolution.invalido.teste",
+      EVOLUTION_API_KEY: "chave-de-contrato",
+    },
+    // `requireRole` roda antes da validacao: sem o token de servico todo caso
+    // para em 401 e nenhum chega ao schema (`_shared/auth.ts` aceita o token
+    // igual a SUPABASE_SERVICE_ROLE_KEY, que `envDeTeste.ts` define).
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "whatsapp-notification",
+    handler: whatsappNotification,
+    payloadValido: {
+      action: "send_status_update",
+      entrega_id: "0b8f2b4e-1c2d-4e3f-8a9b-1c2d3e4f5a6b",
+    },
+    campos: [{ nome: "entrega_id", tipo: "string" }],
+    discriminador: { nome: "action", pathNoErro: "action" },
+    recusaCampoExtra: false,
+    env: {
+      SUPABASE_SERVICE_ROLE_KEY: "service-de-teste",
+      ZAPP_MENSAGENS_URL: "https://zapp.invalido.teste/external-send-message",
+      ZAPP_MENSAGENS_SECRET: "segredo-de-contrato-zapp",
+    },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "ingest-biosync",
+    handler: ingestBiosync,
+    payloadValido: {
+      driver_id: "mot-contrato-1",
+      vehicle_id: "vei-contrato-1",
+      heart_rate: 88,
+    },
+    campos: [
+      { nome: "driver_id", tipo: "string" },
+      { nome: "vehicle_id", tipo: "string" },
+      { nome: "heart_rate", tipo: "number" },
+    ],
+    recusaCampoExtra: false,
+    env: { INTERNAL_FN_SECRET: "segredo-de-contrato" },
+    cabecalhos: { "x-internal-secret": "segredo-de-contrato" },
+  },
+  {
+    nome: "webhook-status",
+    handler: webhookStatus,
+    payloadValido: {
+      action: "notify_status_change",
+      data: { entrega_id: "ENT-CONTRATO-1", new_status: "em_rota" },
+    },
+    campos: [{ nome: "action", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: { INTERNAL_FN_SECRET: "segredo-de-contrato" },
+    cabecalhos: { "x-internal-secret": "segredo-de-contrato" },
+  },
+  {
+    nome: "freight-webhook-dispatch",
+    handler: freightWebhookDispatch,
+    payloadValido: { event_type: "entrega.criada", payload: {} },
+    campos: [{ nome: "event_type", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "normalize-freight-response",
+    handler: normalizeFreightResponse,
+    payloadValido: { text: "frete R$ 120,00 em 3 dias" },
+    campos: [{ nome: "text", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "geocode-address",
+    handler: geocodeAddress,
+    payloadValido: { address: "Av. Paulista, 1000 - Sao Paulo" },
+    campos: [{ nome: "address", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "get-weather-data",
+    handler: getWeatherData,
+    // A funcao aceita corpo vazio e cai na query string, entao o menor corpo
+    // valido e `{}`; a recusa que o schema faz e de TIPO (`lat` nao numerico),
+    // exercitada pelo discriminador abaixo.
+    payloadValido: {},
+    campos: [],
+    discriminador: { nome: "lat", pathNoErro: "lat", variacoes: ["tipo"] },
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
 ];
 
 /**
@@ -143,7 +277,7 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
  * dispensa: enquanto estiver nesta lista a funcao recusa payload invalido com
  * envelope proprio, que o front trata caso a caso.
  *
- * Medido em 2026-12-25 com o mapa de contratos de entrada das 49 funcoes.
+ * Medido em 2026-12-26, depois de a leva desta branch tirar daqui oito funcoes.
  * Baixar esta lista e o trabalho; subir exige decisao do dono.
  */
 export const SEM_SCHEMA_LIGADO: readonly string[] = [
@@ -155,15 +289,10 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   "check-password-breach",
   "check-rate-limit",
   "eventos-admin",
-  "evolution-whatsapp",
   "execute-protocol",
   "external-db-bridge",
   "freight-quote-for-gifts",
-  "freight-webhook-dispatch",
   "frete-final-apurar",
-  "geocode-address",
-  "get-weather-data",
-  "ingest-biosync",
   "lalamove-api",
   "lalamove-tracking",
   "lgpd-erase-user",
@@ -171,7 +300,6 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   "log-security-event",
   "melhor-envio-api",
   "new-device-alert",
-  "normalize-freight-response",
   "notify-client-status",
   "ocr-receipt-processor",
   "predict-delays",
@@ -183,8 +311,6 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   "send-password-reset",
   "smart-carrier-selection",
   "validate-login",
-  "webhook-status",
-  "whatsapp-notification",
 ] as const;
 
 /**

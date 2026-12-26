@@ -34,7 +34,7 @@ const FUNCOES: Record<string, number> = {
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)
   "webhook-status": 9, // +4: a acao redeliver (reenvio de entrega de webhook)
-  "normalize-freight-response": 5, // +1: 401 do requireUser (07-06)
+  "normalize-freight-response": 4, // 401 do requireUser (07-06); -1: o 422 do contrato virou `fail()`
   "nexus-auto-healing": 5, // +1: 405 para metodo que nao e POST (funcao grava reparos) / +1: 401 do requireUser ou requireInternalSecret (07-06)
   "accuracy-weekly-digest": 8, // +1: 401 do disparo em massa (07-06)
   "geocode-address": 2,
@@ -90,7 +90,9 @@ describe("onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao", () => {
       const trecho = src.slice(i, i + 160);
       // Desde a etapa 053 o preflight responde 204 sem corpo; os cabecalhos
       // resolvidos continuam nele (`{ status: 204, headers }`).
-      expect(trecho, fn).toMatch(/new Response\(\s*null,\s*\{\s*status: 204,\s*headers\s*\}\)/);
+      expect(trecho, fn).toMatch(
+        /new Response\(\s*null,\s*\{\s*status: 204,\s*headers\s*\}\)/,
+      );
       expect(trecho, fn).not.toContain("...headers");
     }
   });

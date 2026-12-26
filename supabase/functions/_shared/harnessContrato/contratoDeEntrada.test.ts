@@ -18,72 +18,24 @@
 // Primeiro import de proposito: seta o ambiente antes dos handlers subirem.
 import "./envDeTeste.ts";
 import { assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { assinarCorpo } from "./assinatura.ts";
+import { chamarWebhook } from "./chamada.ts";
 import {
   CONTRATOS_DE_ENTRADA,
   SEM_CORPO,
   SEM_SCHEMA_LIGADO,
   ZOD_COM_ENVELOPE_PROPRIO,
-  type ContratoDeEntrada,
 } from "./contratoDeEntrada.ts";
 import {
   expectContractError,
   lerErroDeContrato,
 } from "./expectContractError.ts";
-import { invoke, type Resposta } from "./invoke.ts";
 import { gerarCasosNegativos } from "./negativeCases.ts";
-
-/**
- * Monta a chamada com assinatura valida para ESTE corpo.
- *
- * O `fetch` e trocado so durante a chamada e devolvido no `finally`: o handler
- * grava log de contrato e falha de entrada no Supabase, e sem o corte cada caso
- * negativo esperava o timeout da rede (medido: 2m30s para 9 casos). Trocar o
- * global de forma permanente vazaria para os outros arquivos de teste, que
- * rodam no mesmo processo.
- */
-async function chamar(
-  contrato: ContratoDeEntrada,
-  corpo: Record<string, unknown>,
-): Promise<Resposta> {
-  for (const [nome, valor] of Object.entries(contrato.env ?? {})) {
-    Deno.env.set(nome, valor);
-  }
-  const texto = JSON.stringify(corpo);
-  const headers: Record<string, string> = {
-    "content-type": "application/json",
-    ...(contrato.cabecalhos ?? {}),
-  };
-  if (contrato.cabecalhoAssinatura && contrato.segredoEnvVar) {
-    const segredo = Deno.env.get(contrato.segredoEnvVar) ?? "";
-    headers[contrato.cabecalhoAssinatura] = await assinarCorpo(texto, segredo);
-  }
-
-  const fetchOriginal = globalThis.fetch;
-  // Resposta 400 pronta, nao `Promise.reject`: o postgrest-js do supabase-js
-  // retenta erro de transporte 8 vezes com backoff (1s, 2s, 4s...), e cada caso
-  // negativo levava 14s so esperando o retry do log de contrato — medido com
-  // `fetch` instrumentado. Um 4xx ele nao retenta, entao a chamada volta na
-  // hora e o teste mede o contrato, nao a rede.
-  globalThis.fetch = () =>
-    Promise.resolve(
-      new Response('{"message":"rede desligada no teste de contrato"}', {
-        status: 400,
-        headers: { "content-type": "application/json" },
-      }),
-    );
-  try {
-    return await invoke(contrato.handler, { body: texto, headers });
-  } finally {
-    globalThis.fetch = fetchOriginal;
-  }
-}
 
 for (const contrato of CONTRATOS_DE_ENTRADA) {
   Deno.test(
     `${contrato.nome}: payload valido nao e recusado pelo schema`,
     async () => {
-      const res = await chamar(contrato, contrato.payloadValido);
+      const res = await chamarWebhook(contrato, contrato.payloadValido);
       if (res.status !== 422) return; // seguiu adiante: o schema aceitou
       const erro = lerErroDeContrato(res);
       assert(
@@ -101,7 +53,7 @@ for (const contrato of CONTRATOS_DE_ENTRADA) {
     Deno.test(
       `${contrato.nome}: ${caso.titulo} vira 422 com o campo no envelope`,
       async () => {
-        const res = await chamar(
+        const res = await chamarWebhook(
           contrato,
           caso.aplicar(contrato.payloadValido),
         );
@@ -150,7 +102,7 @@ for (const contrato of CONTRATOS_DE_ENTRADA) {
           const corpo = { ...contrato.payloadValido };
           if (variacao.remover) delete corpo[nome];
           else corpo[nome] = variacao.valor;
-          const res = await chamar(contrato, corpo);
+          const res = await chamarWebhook(contrato, corpo);
           expectContractError(res, {
             code: "VALIDATION_FAILED",
             fields: [pathNoErro],

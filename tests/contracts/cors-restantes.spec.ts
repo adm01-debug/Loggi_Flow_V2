@@ -33,7 +33,7 @@ const FUNCOES: Record<string, { respostas: number; comHeaders: number }> = {
   "nexus-webhook-receiver": { respostas: 10, comHeaders: 7 },
   // +1 resposta / +1 header: 401 do requireUser (ficha 07-06)
   // +1: o 422 da coordenada fora da faixa
-  "get-weather-data": { respostas: 5, comHeaders: 4 },
+  "get-weather-data": { respostas: 4, comHeaders: 3 },
 };
 
 const ler = (fn: string) =>
