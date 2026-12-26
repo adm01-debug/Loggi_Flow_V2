@@ -1040,7 +1040,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c "PROSSEGUIR" src/pages/Despachos.tsx` retorna 0 (hoje 1). Cada uma das 3 colunas mostra o nome da sua etapa.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E071 — Tirar a localização inventada da coleta em trânsito
 

@@ -159,7 +159,9 @@ describe("mover entrega de status (Despachos)", () => {
     const banco = montarBanco(entrega(), { error: null, count: 1 });
     renderPagina();
 
-    const botao = await screen.findByRole("button", { name: /PROSSEGUIR/ });
+    const botao = await screen.findByRole("button", {
+      name: "Iniciar cotação",
+    });
     fireEvent.click(botao);
 
     await waitFor(() =>
@@ -182,7 +184,11 @@ describe("mover entrega de status (Despachos)", () => {
     renderPagina();
 
     await screen.findByText(/NF_LINKED/);
-    expect(screen.queryByRole("button", { name: /PROSSEGUIR/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: /^(Iniciar cotação|Registrar NF|Autorizar despacho)$/,
+      }),
+    ).toBeNull();
     expect(banco.update).not.toHaveBeenCalled();
   });
 
@@ -190,7 +196,9 @@ describe("mover entrega de status (Despachos)", () => {
     const banco = montarBanco(entrega(), { error: null, count: 0 });
     renderPagina();
 
-    fireEvent.click(await screen.findByRole("button", { name: /PROSSEGUIR/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Iniciar cotação" }),
+    );
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
@@ -209,7 +217,9 @@ describe("mover entrega de status (Despachos)", () => {
     });
     renderPagina();
 
-    fireEvent.click(await screen.findByRole("button", { name: /PROSSEGUIR/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Iniciar cotação" }),
+    );
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
@@ -286,6 +296,20 @@ describe("a tela em volta da mutacao (Despachos)", () => {
   });
 });
 
+describe("o botao de cada coluna diz a proxima etapa", () => {
+  it.each([
+    ["pronto_despacho", "Iniciar cotação"],
+    ["cotacao_frete", "Registrar NF"],
+    ["nf_emitida", "Autorizar despacho"],
+  ])("coluna %s: %s", async (status, rotulo) => {
+    montarBanco(entrega(status), { error: null, count: 1 });
+    renderPagina();
+
+    expect(await screen.findByRole("button", { name: rotulo })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /prosseguir/i })).toBeNull();
+  });
+});
+
 describe("despacho final (nf_emitida -> despachado)", () => {
   it("NF de simples remessa ausente: recusa antes de qualquer escrita", async () => {
     const banco = montarBanco(
@@ -294,7 +318,9 @@ describe("despacho final (nf_emitida -> despachado)", () => {
     );
     renderPagina();
 
-    fireEvent.click(await screen.findByRole("button", { name: /PROSSEGUIR/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Autorizar despacho" }),
+    );
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
@@ -311,7 +337,9 @@ describe("despacho final (nf_emitida -> despachado)", () => {
     const banco = montarBanco(entrega("nf_emitida"), { error: null, count: 1 });
     renderPagina();
 
-    fireEvent.click(await screen.findByRole("button", { name: /PROSSEGUIR/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Autorizar despacho" }),
+    );
     await waitFor(() =>
       expect(
         screen.getByTestId("confirmar-despacho").getAttribute("data-open"),
@@ -348,7 +376,9 @@ describe("despacho final (nf_emitida -> despachado)", () => {
     montarBanco(entrega("nf_emitida"), { error: null, count: 0 });
     renderPagina();
 
-    fireEvent.click(await screen.findByRole("button", { name: /PROSSEGUIR/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Autorizar despacho" }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "autorizar-despacho" }));
 
     await waitFor(() =>
