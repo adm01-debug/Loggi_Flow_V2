@@ -130,6 +130,7 @@ import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { descreverFalha } from "@/lib/mensagensErro";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
+import { DataExporter } from "@/components/common/DataExporter";
 
 type EntregaStatus =
   | "aguardando_producao"
@@ -544,6 +545,22 @@ export default function Envios() {
     filteredData,
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
+  // Colunas planas: o CSV/Excel nao tem como representar o objeto aninhado
+  // `cliente`/`transportadora`, e e isso que a tela mostra.
+  const dadosParaExportar = sortedData.map((e) => ({
+    numero_entrega: e.numero_entrega,
+    cliente: e.cliente?.razao_social ?? e.cliente?.nome_fantasia ?? "",
+    transportadora: e.transportadora?.nome_fantasia ?? "",
+    status: e.status,
+    destino: e.endereco_entrega,
+    contato: e.contato_cliente,
+    rastreio: e.codigo_rastreamento,
+    previsao: e.previsao_entrega,
+    entregue_em: e.data_entrega_efetiva,
+    tipo_frete: e.tipo_frete,
+    valor_frete: e.valor_frete,
+    nf_remessa: e.nf_remessa,
+  }));
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
@@ -812,6 +829,10 @@ export default function Envios() {
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            {/* Exporta o que esta na tela: mesma lista, mesma ordem. */}
+            {sortedData.length > 0 && (
+              <DataExporter data={dadosParaExportar} filename="envios" />
+            )}
             <Button
               variant={showLabels ? "default" : "outline"}
               size="lg"
@@ -1002,6 +1023,7 @@ export default function Envios() {
                       <Checkbox
                         checked={isSelected(e.id)}
                         onCheckedChange={() => toggle(e.id)}
+                        aria-label={`Selecionar entrega ${e.numero_entrega}`}
                         className="mt-4 rounded-md h-5 w-5 border-2"
                       />
                       <div
@@ -1044,7 +1066,8 @@ export default function Envios() {
                           {e.cliente && (
                             <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-tight text-foreground/80">
                               <User className="w-4 h-4 text-primary" />
-                              {e.cliente.nome_fantasia || e.cliente.razao_social}
+                              {e.cliente.nome_fantasia ||
+                                e.cliente.razao_social}
                             </div>
                           )}
                           <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-tight">
@@ -1126,14 +1149,15 @@ export default function Envios() {
                             className="rounded-xl h-11 font-bold gap-2"
                             onClick={() => navigate(`/envios/${e.id}`)}
                           >
-                            <Eye className="w-4 h-4 text-primary" /> Ver Detalhes
+                            <Eye className="w-4 h-4 text-primary" /> Ver
+                            Detalhes
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="rounded-xl h-11 font-bold gap-2"
                             onClick={() => handlePrintLabel(e)}
                           >
-                            <Printer className="w-4 h-4 text-primary" /> Imprimir
-                            Etiqueta
+                            <Printer className="w-4 h-4 text-primary" />{" "}
+                            Imprimir Etiqueta
                           </DropdownMenuItem>
                           <AvisarClienteWhatsApp
                             entregaId={e.id}
@@ -1190,7 +1214,6 @@ export default function Envios() {
                     </div>
                   </div>
                 </div>
-
               </div>
             );
           }}
@@ -1268,7 +1291,8 @@ export default function Envios() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="envios-endereco">Endereço *</Label>
-              <Textarea id="envios-endereco"
+              <Textarea
+                id="envios-endereco"
                 value={form.endereco_entrega}
                 {...ariaDoCampoInvalido(camposInvalidos, "endereco_entrega")}
                 onChange={(e) =>
@@ -1279,7 +1303,8 @@ export default function Envios() {
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="envios-contato">Contato</Label>
-                <Input id="envios-contato"
+                <Input
+                  id="envios-contato"
                   value={form.contato_cliente}
                   onChange={(e) =>
                     setForm({ ...form, contato_cliente: e.target.value })
@@ -1328,7 +1353,8 @@ export default function Envios() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="envios-previsao">Previsão</Label>
-                <Input id="envios-previsao"
+                <Input
+                  id="envios-previsao"
                   type="date"
                   value={form.previsao_entrega}
                   onChange={(e) =>
@@ -1339,7 +1365,8 @@ export default function Envios() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="envios-observacoes">Observações</Label>
-              <Textarea id="envios-observacoes"
+              <Textarea
+                id="envios-observacoes"
                 value={form.observacoes}
                 onChange={(e) =>
                   setForm({ ...form, observacoes: e.target.value })

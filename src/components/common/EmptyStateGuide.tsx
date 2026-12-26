@@ -38,15 +38,13 @@ export function EmptyStateGuide({
       <Icon className="w-12 h-12 text-muted-foreground/30 mb-4" />
       <p className="text-muted-foreground font-medium">{title}</p>
       {description && (
-        <p className="text-sm text-muted-foreground/70 mt-1 max-w-sm">
+        <p className="text-sm text-muted-foreground mt-1 max-w-sm">
           {description}
         </p>
       )}
       {(action || link) && (
         <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
-          {action && (
-            <Button onClick={action.onClick}>{action.label}</Button>
-          )}
+          {action && <Button onClick={action.onClick}>{action.label}</Button>}
           {link && (
             <Button variant="outline" asChild>
               <Link to={link.to}>

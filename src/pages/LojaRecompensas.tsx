@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -292,7 +292,7 @@ export default function LojaRecompensas() {
       )}
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        <TabsListSegmentada>
           <TabsTrigger value="all">Todos</TabsTrigger>
           <TabsTrigger value="alimentacao">Alimentação</TabsTrigger>
           <TabsTrigger value="vestuario">Vestuário</TabsTrigger>
@@ -308,7 +308,7 @@ export default function LojaRecompensas() {
               Entregas
             </TabsTrigger>
           )}
-        </TabsList>
+        </TabsListSegmentada>
       </Tabs>
 
       <FilterBar

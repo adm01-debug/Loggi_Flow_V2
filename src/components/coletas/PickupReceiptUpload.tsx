@@ -101,7 +101,7 @@ export function PickupReceiptUpload({
   if (arquivo) {
     return (
       <div className="space-y-3">
-        <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/5 border border-white/5">
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-muted/50 border border-border/50">
           <div className="p-2 rounded-xl bg-primary/10">
             <FileText className="w-4 h-4 text-primary" />
           </div>

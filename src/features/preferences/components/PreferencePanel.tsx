@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { hapticFeedback } from "@/utils/haptics";
 import type {
@@ -57,7 +57,10 @@ export function PreferencePanel() {
 
         <div className="grid gap-6">
           <div className="space-y-3">
-            <span id="preference-panel-tema" className="text-xs text-muted-foreground uppercase font-black">
+            <span
+              id="preference-panel-tema"
+              className="text-xs text-muted-foreground uppercase font-black"
+            >
               Tema do Sistema
             </span>
             <Tabs
@@ -69,7 +72,7 @@ export function PreferencePanel() {
               className="w-full"
               aria-labelledby="preference-panel-tema"
             >
-              <TabsList className="grid grid-cols-3 w-full h-12 p-1 bg-muted/50 border border-white/5">
+              <TabsListSegmentada className="grid grid-cols-3 w-full h-12 p-1 bg-muted/50 border border-white/5">
                 <TabsTrigger value="light" className="gap-2">
                   <Sun className="w-4 h-4" />{" "}
                   <span className="hidden sm:inline">Claro</span>
@@ -82,15 +85,22 @@ export function PreferencePanel() {
                   <Monitor className="w-4 h-4" />{" "}
                   <span className="hidden sm:inline">Auto</span>
                 </TabsTrigger>
-              </TabsList>
+              </TabsListSegmentada>
             </Tabs>
           </div>
 
           <div className="space-y-3">
-            <span id="preference-panel-densidade" className="text-xs text-muted-foreground uppercase font-black">
+            <span
+              id="preference-panel-densidade"
+              className="text-xs text-muted-foreground uppercase font-black"
+            >
               Densidade Visual
             </span>
-            <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="preference-panel-densidade">
+            <div
+              className="grid grid-cols-3 gap-2"
+              role="group"
+              aria-labelledby="preference-panel-densidade"
+            >
               {[
                 { id: "compact", icon: Minimize, label: "Compacto" },
                 { id: "standard", icon: Layout, label: "Padrão" },
@@ -169,7 +179,9 @@ export function PreferencePanel() {
                 <p className="text-sm font-bold">Escala de Fonte</p>
                 <Select
                   value={preferences.accessibility.fontSize}
-                  onValueChange={(v) => updateAccessibility("fontSize", v as FontSize)}
+                  onValueChange={(v) =>
+                    updateAccessibility("fontSize", v as FontSize)
+                  }
                 >
                   <SelectTrigger className="h-8 text-xs font-bold bg-background/50">
                     <SelectValue />
@@ -294,7 +306,10 @@ export function PreferencePanel() {
               <Select
                 value={preferences.gamification.vibrationIntensity || "low"}
                 onValueChange={(v) =>
-                  updateGamification("vibrationIntensity", v as VibrationIntensity)
+                  updateGamification(
+                    "vibrationIntensity",
+                    v as VibrationIntensity,
+                  )
                 }
               >
                 <SelectTrigger className="h-8 text-xs font-black uppercase bg-background/50 border-white/10">
@@ -325,10 +340,17 @@ export function PreferencePanel() {
           </div>
 
           <div className="space-y-3 p-3 rounded-xl bg-muted/30 border border-white/5">
-            <span id="preference-panel-cor-destaque" className="text-xs text-muted-foreground uppercase font-black">
+            <span
+              id="preference-panel-cor-destaque"
+              className="text-xs text-muted-foreground uppercase font-black"
+            >
               Cor de Destaque (Accent)
             </span>
-            <div className="flex gap-3 flex-wrap" role="group" aria-labelledby="preference-panel-cor-destaque">
+            <div
+              className="flex gap-3 flex-wrap"
+              role="group"
+              aria-labelledby="preference-panel-cor-destaque"
+            >
               {[
                 { name: "Azul do sistema", color: "#0ea5e9" },
                 { name: "Emerald", color: "#10b981" },

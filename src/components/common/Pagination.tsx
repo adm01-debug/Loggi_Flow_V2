@@ -1,6 +1,17 @@
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface PaginationProps {
   currentPage: number;
@@ -49,7 +60,7 @@ export function Pagination({
         <span className="sm:hidden">
           {startIndex}-{endIndex} de {totalItems}
         </span>
-        
+
         {/* Page size selector */}
         <div className="hidden sm:flex items-center gap-2">
           <span className="hidden md:inline">|</span>
@@ -58,7 +69,13 @@ export function Pagination({
             value={pageSize.toString()}
             onValueChange={(v) => onPageSizeChange(Number(v))}
           >
-            <SelectTrigger className="h-9 w-[70px] min-h-[44px]">
+            {/* `button-name`: `<SelectValue />` sem placeholder e sem filho
+                renderiza o valor num span com `pointer-events:none`; ate o
+                valor assentar o gatilho fica sem nome. */}
+            <SelectTrigger
+              aria-label="Registros por pagina"
+              className="h-9 w-[70px] min-h-[44px]"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

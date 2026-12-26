@@ -86,7 +86,7 @@ export function PageHeader({
                 {title}
               </Heading>
               {description && (
-                <p className="text-sm md:text-base text-muted-foreground font-medium opacity-80 max-w-2xl leading-relaxed">
+                <p className="text-sm md:text-base text-muted-foreground font-medium max-w-2xl leading-relaxed">
                   {description}
                 </p>
               )}
@@ -94,19 +94,19 @@ export function PageHeader({
           </div>
 
           <div className="flex items-center gap-2">
-          {/* Etapa 185: link desta visao, com os filtros que estao na URL. */}
-          <BotaoCopiarLink />
-          {(actions || children) && (
-            <m.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="flex items-center gap-3 p-1 bg-accent/20 backdrop-blur-sm rounded-xl border border-border/50"
-            >
-              {actions}
-              {children}
-            </m.div>
-          )}
+            {/* Etapa 185: link desta visao, com os filtros que estao na URL. */}
+            <BotaoCopiarLink />
+            {(actions || children) && (
+              <m.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2 }}
+                className="flex items-center gap-3 p-1 bg-accent/20 backdrop-blur-sm rounded-xl border border-border/50"
+              >
+                {actions}
+                {children}
+              </m.div>
+            )}
           </div>
         </div>
       </div>

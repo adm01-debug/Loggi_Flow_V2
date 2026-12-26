@@ -33,6 +33,7 @@ import { toast } from "sonner";
 type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
+import { DataExporter } from "@/components/common/DataExporter";
 import { ExpeditionDetailsDialog } from "@/components/shipping/ExpeditionDetailsDialog";
 import { situacaoPrazo } from "@/lib/prazoDespacho";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
@@ -94,17 +95,17 @@ const statusConfig: Record<
 > = {
   pronto_despacho: {
     label: "BOX",
-    color: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    color: "bg-blue-500/10 text-blue-700 border-blue-500/20",
     icon: Package,
   },
   cotacao_frete: {
     label: "Cotação",
-    color: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+    color: "bg-amber-500/10 text-amber-800 border-amber-500/20",
     icon: Clock,
   },
   nf_emitida: {
     label: "NF",
-    color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+    color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
     icon: FileText,
   },
   despachado: {
@@ -381,10 +382,10 @@ export default function Despachos() {
     <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
         <div className="space-y-2">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-foreground flex items-center gap-4 tracking-tighter uppercase italic">
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-              <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
+              <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-border/50 shadow-2xl transition-transform hover:scale-110">
                 <Package className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
               </div>
             </div>
@@ -405,11 +406,30 @@ export default function Despachos() {
           </h1>
         </div>
         <div className="flex items-center gap-3">
+          {/* Exporta o quadro como esta na tela (filtro aplicado). */}
+          {filteredData.length > 0 && (
+            <DataExporter
+              data={filteredData.map((d) => ({
+                numero_entrega: d.numero_entrega,
+                cliente: d.cliente,
+                destino: d.destino,
+                status: d.status,
+                transportadora: d.transportadora ?? "",
+                box_alocado: d.box_alocado ?? "",
+                despacho_limite:
+                  d.despacho_limite ?? d.despacho_limite_sugerido ?? "",
+                nf_remessa: d.nf_remessa ?? "",
+                valor_frete: d.valor_frete ?? "",
+                peso_kg: d.peso_kg ?? "",
+              }))}
+              filename="despachos"
+            />
+          )}
           <Button
             variant="outline"
             size="lg"
             onClick={() => refetch()}
-            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all group"
+            className="h-14 px-8 rounded-2xl border-border/50 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-muted/50 transition-all group"
           >
             <RefreshCw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-700 text-primary" />
             Sincronizar
@@ -446,7 +466,7 @@ export default function Despachos() {
                     {count}
                   </span>
                 </div>
-                <p className="text-xs font-black uppercase tracking-[0.4em] opacity-60">
+                <p className="text-xs font-black uppercase tracking-[0.4em]">
                   {config.label}
                 </p>
               </div>
@@ -472,9 +492,9 @@ export default function Despachos() {
 
       <div className="flex items-center gap-3 px-6 py-4 rounded-[2rem] bg-amber-500/5 border border-amber-500/10 mx-2 backdrop-blur-sm">
         <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 animate-pulse" />
-        <p className="text-xs font-black uppercase tracking-widest text-amber-500/80">
+        <p className="text-xs font-black uppercase tracking-widest text-amber-700">
           Protocolo de Segurança:{" "}
-          <span className="text-white underline decoration-amber-500/30 underline-offset-4">
+          <span className="text-foreground underline decoration-amber-500/30 underline-offset-4">
             NF de Remessa obrigatória
           </span>{" "}
           para transição final de despacho.
@@ -523,7 +543,7 @@ export default function Despachos() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="bg-black/40 text-white border-white/10 font-black px-3 py-1 rounded-full text-xs"
+                    className="bg-black/40 text-foreground border-border/50 font-black px-3 py-1 rounded-full text-xs"
                   >
                     {items.length}
                   </Badge>
@@ -539,17 +559,8 @@ export default function Despachos() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         whileHover={{ y: -5 }}
-                        className="group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card/40 to-card/20 border border-white/5 backdrop-blur-xl shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all cursor-pointer p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Abrir detalhes do despacho ${item.id}`}
+                        className="group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card/40 to-card/20 border border-border/50 backdrop-blur-xl shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all cursor-pointer p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         onClick={() => handleOpenDetails(item)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            handleOpenDetails(item);
-                          }
-                        }}
                       >
                         <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
                           <div className="p-2 rounded-full bg-primary/10 text-primary">
@@ -558,7 +569,7 @@ export default function Despachos() {
                         </div>
 
                         <div className="flex items-center gap-3 mb-4">
-                          <span className="px-3 py-1 rounded-lg bg-black/40 border border-white/5 text-xs font-black text-primary tracking-widest uppercase">
+                          <span className="px-3 py-1 rounded-lg bg-black/40 border border-border/50 text-xs font-black text-primary tracking-widest uppercase">
                             #{item.numero_entrega.slice(-6)}
                           </span>
                           {item.box_alocado && (
@@ -587,9 +598,27 @@ export default function Despachos() {
                           )}
                         </div>
 
-                        <h3 className="font-black text-lg tracking-tighter uppercase italic text-white group-hover:text-primary transition-colors truncate mb-1">
+                        {/* O gatilho acessivel e o titulo, nao o card inteiro:
+                            o card contem o botao "PROSSEGUIR", e `role=button`
+                            no card o axe reprovava como `nested-interactive`. */}
+                        <button
+                          type="button"
+                          aria-label={`Abrir detalhes do despacho ${item.cliente}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenDetails(item);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleOpenDetails(item);
+                            }
+                          }}
+                          className="font-black text-lg tracking-tighter uppercase italic text-foreground group-hover:text-primary transition-colors truncate mb-1 max-w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                        >
                           {item.cliente}
-                        </h3>
+                        </button>
 
                         {item.tags && item.tags.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mb-3">
@@ -609,14 +638,14 @@ export default function Despachos() {
                           {item.destino}
                         </p>
 
-                        <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                        <div className="flex items-center justify-between pt-4 border-t border-border/50">
                           <div className="flex gap-2">
                             {item.nf_remessa ? (
                               <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-xs font-black uppercase tracking-widest">
                                 NF_LINKED
                               </Badge>
                             ) : (
-                              <Badge className="bg-white/5 text-muted-foreground border-white/10 text-xs font-black uppercase tracking-widest">
+                              <Badge className="bg-muted/50 text-muted-foreground border-border/50 text-xs font-black uppercase tracking-widest">
                                 NF_PENDING
                               </Badge>
                             )}
@@ -627,7 +656,7 @@ export default function Despachos() {
                               variant="ghost"
                               size="sm"
                               disabled={moveToNextMutation.isPending}
-                              className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-black text-xs uppercase tracking-widest gap-2 group/btn"
+                              className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-foreground transition-all font-black text-xs uppercase tracking-widest gap-2 group/btn"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 moveToNext(item);
@@ -643,8 +672,8 @@ export default function Despachos() {
                   </AnimatePresence>
 
                   {items.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-20 bg-white/5 rounded-[2.5rem] border-2 border-dashed border-white/5">
-                      <History className="w-10 h-10 text-white/10 mb-3" />
+                    <div className="flex flex-col items-center justify-center py-20 bg-muted/50 rounded-[2.5rem] border-2 border-dashed border-border/50">
+                      <History className="w-10 h-10 text-foreground/10 mb-3" />
                       <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">
                         Fila Limpa
                       </p>

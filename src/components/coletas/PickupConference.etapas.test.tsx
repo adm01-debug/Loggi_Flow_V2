@@ -126,7 +126,13 @@ describe("PickupConference - etapas do fluxo", () => {
     fireEvent.click(
       screen.getByRole("button", { name: /pular para entrada manual/i }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Concluído" }));
+    // O nome acessivel do passo passou a ser `Etapa N: <status>` na etapa 160
+    // (o `aria-label` sozinho nao continha o numero visivel e o axe reprovava
+    // `label-content-name-mismatch`). A busca por texto quebrada aqui protegia
+    // o nome antigo, nao o comportamento: `Concluído` continua no nome.
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Etapa \d+: Concluído$/ }),
+    );
     expect(screen.getByText("Etapa 1 de 2 · Ler etiquetas")).toBeTruthy();
   });
 });

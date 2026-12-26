@@ -43,6 +43,11 @@ export function ScannerButton({
             size={size}
             onClick={() => setIsOpen(true)}
             className={className}
+            aria-label={
+              showLabel && size !== "icon"
+                ? undefined
+                : "Escanear QR Code ou código de barras"
+            }
           >
             <ScanLine className="h-4 w-4" />
             {showLabel && size !== "icon" && (

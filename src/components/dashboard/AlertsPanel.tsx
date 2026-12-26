@@ -210,6 +210,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
+                        aria-label="Configurar alertas"
                         variant="ghost"
                         size="icon"
                         className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 transition-all"
@@ -256,7 +257,10 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
                   <div className="relative group/counter">
                     <div className="absolute inset-0 bg-destructive/30 blur-xl rounded-full animate-pulse" />
-                    <div className="relative bg-destructive text-white px-4 sm:px-8 py-2 sm:py-3 rounded-xl sm:rounded-2xl border-b-[4px] border-black/40 font-black text-xs sm:text-base shadow-2xl transform hover:scale-105 transition-all cursor-default tracking-tighter">
+                    {/* Contraste (etapa 160): branco sobre `--destructive` (0 84% 60%) da
+                        3.78:1 e o axe reprova. `--destructive-foreground` e o token
+                        do tema para texto sobre essa cor. */}
+                    <div className="relative bg-destructive text-destructive-foreground px-4 sm:px-8 py-2 sm:py-3 rounded-xl sm:rounded-2xl border-b-[4px] border-black/40 font-black text-xs sm:text-base shadow-2xl transform hover:scale-105 transition-all cursor-default tracking-tighter">
                       {alerts.length} DELTA DETECTADOS
                     </div>
                   </div>
@@ -412,6 +416,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
                           {onDismiss && (
                             <Button
+                              aria-label="Dispensar alerta"
                               variant="ghost"
                               size="icon"
                               className="h-14 w-14 shrink-0 opacity-0 group-hover/alert:opacity-100 transition-all hover:bg-destructive hover:text-white rounded-[1.25rem] border border-white/10 group-hover/alert:rotate-90"
