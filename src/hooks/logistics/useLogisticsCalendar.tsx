@@ -178,13 +178,15 @@ export const useLogisticsCalendar = ({ from, to, ...filters }: CalendarFilters) 
 
 export const useTransportadoras = () => {
   return useQuery({
-    queryKey: ['transportadoras-list'],
+    queryKey: ['calendario-transportadoras'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('transportadoras')
         .select('id, nome_fantasia')
         .eq('homologada', true)
+        .is('deleted_at', null)
         .order('nome_fantasia');
+      if (error) throw error;
       return data || [];
     },
     staleTime: QUERY_STALE_TIME.STATIC,
