@@ -1,0 +1,80 @@
+# docs:
+#   gatilho: push na main e dispatch
+#   prova: mede lint/TS como o gate e, se sobrou folga no .warning-budget.json, abre PR baixando o teto
+#   falha: a medicao quebra ou o teto atual ja foi estourado (o gate normal reprovaria antes)
+#   avisa: PR `chore(ci): aperta o teto de avisos` ou comentario no Job Summary quando nao ha folga
+# NOTA(loggi): scripts/ratchet-warning-budget.mjs ja existia, mas nenhum workflow o executava — o teto so
+# descia por commit manual (etapa 190). A PR aberta aqui segue a regra 8: quem mergeia e o dono.
+name: Warning Budget Ratchet
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+concurrency:
+  group: warning-budget-ratchet
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ratchet:
+    name: Ratchet Warning Budget
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🟩 Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: 📉 Baixar o teto para o medido
+        run: node scripts/ratchet-warning-budget.mjs
+
+      - name: 📄 Resumo
+        run: |
+          if git diff --quiet -- .warning-budget.json; then
+            echo "### Teto de avisos sem folga" >> "$GITHUB_STEP_SUMMARY"
+            echo "A medicao bate com o teto atual; nada a apertar." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### Teto de avisos apertado"
+            echo '```diff'
+            git diff -- .warning-budget.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 🔓 Abrir PR com o teto novo
+        if: ${{ github.event_name != 'schedule' }}
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN_CI }}
+        run: |
+          if git diff --quiet -- .warning-budget.json; then
+            exit 0
+          fi
+          BRANCH="chore/warning-budget-ratchet"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add .warning-budget.json
+          git commit -m "chore(ci): aperta o teto de avisos para o valor medido"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number -q '.[].number')" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(ci): aperta o teto de avisos" \
+              --body "PR aberta pelo workflow \`Warning Budget Ratchet\` (etapa 190). O teto de lint/TS so pode descer; este diff e a medicao da main no commit $GITHUB_SHA."
+          fi
