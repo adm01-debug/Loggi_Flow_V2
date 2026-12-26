@@ -193,14 +193,14 @@ export function AuthFormPanel({
                           </Label>
                           <div className="relative group">
                             <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                             <Input
+                              leftIcon={<Mail className="h-4 w-4" />}
                               id="login-email"
                               type="email"
                               placeholder="seu@email.com"
                               value={loginEmail}
                               onChange={(e) => setLoginEmail(e.target.value)}
-                              className="pl-12 h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
+                              className="h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
                             />
                           </div>
                           {errors.login_email && (
@@ -230,14 +230,14 @@ export function AuthFormPanel({
                           </div>
                           <div className="relative group">
                             <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                             <Input
+                              leftIcon={<Lock className="h-4 w-4" />}
                               id="login-password"
                               type={showLoginPassword ? "text" : "password"}
                               placeholder="••••••••"
                               value={loginPassword}
                               onChange={(e) => setLoginPassword(e.target.value)}
-                              className="pl-12 pr-12 h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
+                              className="pr-12 h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
                             />
                             <Button
                               type="button"
@@ -308,13 +308,13 @@ export function AuthFormPanel({
                       </Label>
                       <div className="relative group">
                         <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                        <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                         <Input
+                          leftIcon={<User className="h-4 w-4" />}
                           id="signup-name"
                           placeholder="Nome do Comandante"
                           value={signupFullName}
                           onChange={(e) => setSignupFullName(e.target.value)}
-                          className="pl-12 h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
+                          className="h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
                         />
                       </div>
                       {errors.signup_fullName && (
@@ -332,14 +332,14 @@ export function AuthFormPanel({
                       </Label>
                       <div className="relative group">
                         <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                         <Input
+                          leftIcon={<Mail className="h-4 w-4" />}
                           id="signup-email"
                           type="email"
                           placeholder="seu@email.com"
                           value={signupEmail}
                           onChange={(e) => setSignupEmail(e.target.value)}
-                          className="pl-12 h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
+                          className="h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
                         />
                       </div>
                       {errors.signup_email && (
@@ -357,14 +357,14 @@ export function AuthFormPanel({
                       </Label>
                       <div className="relative group">
                         <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                         <Input
+                          leftIcon={<Lock className="h-4 w-4" />}
                           id="signup-password"
                           type={showSignupPassword ? "text" : "password"}
                           placeholder="••••••••"
                           value={signupPassword}
                           onChange={(e) => setSignupPassword(e.target.value)}
-                          className="pl-12 pr-12 h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
+                          className="pr-12 h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
                         />
                         <Button
                           type="button"
