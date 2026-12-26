@@ -1,6 +1,3 @@
-/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
-   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable max-lines */
 import { useState, useEffect, useMemo } from "react";
 import { VirtualizedList } from "@/components/common/VirtualizedList";
@@ -83,6 +80,7 @@ import { cn } from "@/lib/utils";
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
 import { ProximoPasso } from "@/components/ocorrencias/ProximoPasso";
+import { FotosDaOcorrencia } from "@/components/ocorrencias/FotosDaOcorrencia";
 import { AcoesDeContato } from "@/components/ocorrencias/AcoesDeContato";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { BulkActions } from "@/components/common/BulkActions";
@@ -103,7 +101,6 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { ListItemSkeleton } from "@/components/ui/skeletons";
-import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 
 const SELECT_OCORRENCIA =
   "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf, transportadora_id, transportadoras(whatsapp_operacional))";
@@ -826,7 +823,9 @@ export default function Ocorrencias() {
                           </Badge>
                         )}
                         {o.resolvida &&
-                          (o.acao_tomada ?? "").startsWith(MARCA_FECHAMENTO) && (
+                          (o.acao_tomada ?? "").startsWith(
+                            MARCA_FECHAMENTO,
+                          ) && (
                             <Badge
                               variant="outline"
                               className="gap-1"
@@ -887,7 +886,10 @@ export default function Ocorrencias() {
                           size="icon"
                           aria-label="Ações da ocorrência"
                         >
-                          <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                          <MoreVertical
+                            className="w-4 h-4"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
@@ -1022,7 +1024,8 @@ export default function Ocorrencias() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="ocorrencias-descricao">Descrição</Label>
-              <Textarea id="ocorrencias-descricao"
+              <Textarea
+                id="ocorrencias-descricao"
                 value={form.descricao}
                 onChange={(e) =>
                   setForm({ ...form, descricao: e.target.value })
@@ -1032,7 +1035,8 @@ export default function Ocorrencias() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="ocorrencias-acao-tomada">Ação Tomada</Label>
-              <Textarea id="ocorrencias-acao-tomada"
+              <Textarea
+                id="ocorrencias-acao-tomada"
                 value={form.acao_tomada}
                 onChange={(e) =>
                   setForm({ ...form, acao_tomada: e.target.value })
@@ -1078,8 +1082,17 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-1">
-              <span id="ocorrencias-fotos-1" className="text-sm font-medium leading-none">Fotos</span>
+            <div
+              className="grid gap-2"
+              role="group"
+              aria-labelledby="ocorrencias-fotos-1"
+            >
+              <span
+                id="ocorrencias-fotos-1"
+                className="text-sm font-medium leading-none"
+              >
+                Fotos
+              </span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}
@@ -1143,7 +1156,8 @@ export default function Ocorrencias() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="ocorrencias-descricao-2">Descrição</Label>
-              <Textarea id="ocorrencias-descricao-2"
+              <Textarea
+                id="ocorrencias-descricao-2"
                 value={form.descricao}
                 onChange={(e) =>
                   setForm({ ...form, descricao: e.target.value })
@@ -1153,7 +1167,8 @@ export default function Ocorrencias() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="ocorrencias-acao-tomada-2">Ação Tomada</Label>
-              <Textarea id="ocorrencias-acao-tomada-2"
+              <Textarea
+                id="ocorrencias-acao-tomada-2"
                 value={form.acao_tomada}
                 onChange={(e) =>
                   setForm({ ...form, acao_tomada: e.target.value })
@@ -1199,8 +1214,17 @@ export default function Ocorrencias() {
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2" role="group" aria-labelledby="ocorrencias-fotos-2">
-              <span id="ocorrencias-fotos-2" className="text-sm font-medium leading-none">Fotos</span>
+            <div
+              className="grid gap-2"
+              role="group"
+              aria-labelledby="ocorrencias-fotos-2"
+            >
+              <span
+                id="ocorrencias-fotos-2"
+                className="text-sm font-medium leading-none"
+              >
+                Fotos
+              </span>
               <ImageUploader
                 images={uploadedPhotos}
                 onImagesChange={setUploadedPhotos}
@@ -1322,28 +1346,7 @@ export default function Ocorrencias() {
                       <p className="text-sm text-muted-foreground mb-2">
                         Fotos
                       </p>
-                      <div className="flex flex-wrap gap-2">
-                        {sel.fotos_urls.map((url, i) => (
-                          // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
-                          <img
-                            key={i}
-                            src={url}
-                            alt={`Foto ${i + 1}`}
-                            loading="lazy"
-                            width={96}
-                            height={96}
-                            className="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-80"
-                            {...ACIONAVEL}
-                            aria-label={`Abrir foto ${i + 1} da ocorrência`}
-                            onClick={() =>
-                              window.open(url, "_blank", "noopener,noreferrer")
-                            }
-                            onKeyDown={onKeyDownAcionavel(() =>
-                              window.open(url, "_blank", "noopener,noreferrer"),
-                            )}
-                          />
-                        ))}
-                      </div>
+                      <FotosDaOcorrencia fotos={sel.fotos_urls} />
                     </div>
                   )}
                 </div>
