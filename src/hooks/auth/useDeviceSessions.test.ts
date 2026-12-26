@@ -54,10 +54,10 @@ describe("chave do localStorage", () => {
   it("leitura e escrita sao protegidas por try/catch (aba privada bloqueia)", () => {
     // Sem o try/catch, localStorage bloqueado derrubaria o hook inteiro.
     expect(fonte).toContain(
-      "return window.localStorage.getItem(CHAVE_SESSAO_LOCAL)",
+      "return window.localStorage.getItem(`${CHAVE_SESSAO_LOCAL}.${userId}`)",
     );
     expect(fonte).toContain(
-      "window.localStorage.setItem(CHAVE_SESSAO_LOCAL, id)",
+      "window.localStorage.setItem(`${CHAVE_SESSAO_LOCAL}.${userId}`, id)",
     );
     const trechoLeitura = fonte.slice(
       fonte.indexOf("function lerIdSessaoLocal"),
