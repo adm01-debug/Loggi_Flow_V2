@@ -178,7 +178,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c "text-black" src/pages/Envios.tsx` retorna 0 (hoje 1). Em 1366, no botão, getComputedStyle dá color igual a --primary-foreground e backgroundImage diferente de none. O contraste de 4,5 se completa em E036, que escurece esse token.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: E001
-- Status: [ ]
+- Status: [x]
 
 #### E010 — Corrigir cortes e sobreposições no cartão da coleta
 

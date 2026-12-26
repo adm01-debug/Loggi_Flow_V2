@@ -101,7 +101,7 @@ test.describe("jornadas de negocio", () => {
     await page.goto("/envios");
     // `exact`: a tela tambem tem o objetivo de onboarding "Crie sua primeira entrega",
     // que e botao e casaria com o regex.
-    await page.getByRole("button", { name: "Novo Envio", exact: true }).click();
+    await page.getByRole("button", { name: "Novo envio", exact: true }).click();
 
     const dialogo = page.getByRole("dialog");
     await expect(dialogo).toBeVisible({ timeout: 15_000 });
