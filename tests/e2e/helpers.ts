@@ -121,8 +121,55 @@ async function sessaoPeloLink(page: Page, link: string): Promise<void> {
     if (await ler()) return;
     await page.waitForTimeout(300);
   }
-  throw new Error(
-    `o link de acesso não virou sessão (url=${page.url()}, chamadas=${REGISTRO_AUTH.join(", ")})`,
+
+  // O app não trocou o hash pela sessão. Isso não é falha do app: o `verify`
+  // do GoTrue só redireciona para uma URL da `uri_allow_list` do projeto, e
+  // `http://127.0.0.1:8099` (a origem deste teste) não está nela — só os
+  // domínios da Vercel e os localhost do dev (ficha 07-08). O GoTrue então
+  // manda para o `site_url` (a produção) e o token nunca chega a este app.
+  await trocarLinkPorSessao(page, link, chave);
+
+  if (!(await ler())) {
+    throw new Error(
+      `o link de acesso não virou sessão, nem pelo redirect do app nem pelo verify direto ` +
+        `(url=${page.url()}, chamadas=${REGISTRO_AUTH.join(", ")})`,
+    );
+  }
+}
+
+/**
+ * Troca o link de uso único pela sessão sem depender do redirect do GoTrue.
+ *
+ * O `verify` também devolve os tokens no corpo (`?redirect_to=` ausente ou
+ * recusado → JSON), e esse caminho não passa pela allowlist de URLs. Os tokens
+ * são gravados no mesmo storage que o `detectSessionInUrl` usaria.
+ */
+async function trocarLinkPorSessao(
+  page: Page,
+  link: string,
+  chave: string,
+): Promise<void> {
+  const token = new URL(link).searchParams.get("token");
+  const tipo = new URL(link).searchParams.get("type");
+  if (!token || !tipo) return;
+
+  const sessao = await page.evaluate(
+    async ({ api, token, tipo }) => {
+      const resposta = await fetch(`${api}/auth/v1/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token_hash: token, type: tipo }),
+      });
+      if (!resposta.ok) return { erro: `${resposta.status}` };
+      return { ok: (await resposta.json()) as Record<string, unknown> };
+    },
+    { api: apiDoProjeto(), token, tipo },
+  );
+  if (!("ok" in sessao) || !sessao.ok) return;
+
+  await page.evaluate(
+    ({ nome, valor }) => window.localStorage.setItem(nome, valor),
+    { nome: chave, valor: JSON.stringify(sessao.ok) },
   );
 }
 /**
