@@ -360,7 +360,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'Nexus|Mainframe|Data Core|Global Node|Last Sync|Sync em' src/components/dashboard/LiveStatusBar.tsx` retorna 0 (hoje 9). Em 1366 e 375 a barra tem scrollWidth menor ou igual ao clientWidth e altura de até 36 px (hoje 102).
 - Impacto: A · Esforço: M · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E023 — Juntar os avisos de atraso em um só
 
