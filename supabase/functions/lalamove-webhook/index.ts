@@ -1,11 +1,18 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
+import {
+  resolverVersao,
+  versaoPedida,
+} from "../_shared/contracts/versaoNoWebhook.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
-import { requireString, ValidationError } from "../_shared/validate.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { bodyHash, buildEventKey } from "../_shared/idempotency.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
@@ -108,6 +115,38 @@ export const handler = async (req: Request): Promise<Response> => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
+    // Contract Validation: o schema Zod de `contract.ts` e quem recusa, e ele
+    // descreve o corpo do PARCEIRO (`eventType`/`data`) — por isso a validacao
+    // vem ANTES do adaptador v1->v2. Ate aqui o schema existia no repo sem
+    // nenhum handler importa-lo: a recusa era `requireString(event_type)` +
+    // `if (!payload)` rodando sobre o corpo JA adaptado, onde `paraV2` sempre
+    // produz `event_type` preenchido e `payload` objeto — ou seja, a recusa era
+    // inalcancavel. A resposta agora e o envelope unico de `_shared/contracts`
+    // (422 `VALIDATION_FAILED` com `fields[].path`).
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, webhookData);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    await registrarContratoLog(
+      supabase,
+      "lalamove-webhook",
+      webhookData,
+      erroDeContrato,
+    );
+
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: versaoPedida(req) ?? "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
     const normalizado = resolverVersao(req, "lalamove", webhookData);
     if (!normalizado.negociacao.aceita) {
       return new Response(
@@ -129,45 +168,12 @@ export const handler = async (req: Request): Promise<Response> => {
     }
     webhookData = normalizado.payload;
 
-    // Contract Validation
-    const errors: string[] = [];
-    let erroDeContrato: Error | undefined;
-    try {
-      // Etapas 116-119: o handler processa v2 (o adaptador traduz o v1 antes).
-      requireString(webhookData, "event_type");
-      if (!webhookData.payload) throw new Error("payload object is required");
-    } catch (err) {
-      erroDeContrato = err as Error;
-      errors.push(
-        err instanceof ValidationError
-          ? `${err.field}: ${err.message}`
-          : (err as Error).message,
-      );
-    }
-    await registrarContratoLog(
-      supabase,
-      "lalamove-webhook",
-      webhookData,
-      erroDeContrato,
-    );
-
-    if (errors.length > 0) {
-      return new Response(
-        JSON.stringify({
-          error: "Contract Violation",
-          details: errors,
-          nexus_protocol: "LALAMOVE_GATE_REJECTION",
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400,
-        },
-      );
-    }
-
     // v2: `event_type`/`payload` vem do envelope e `event_id` ja e o id do evento.
-    const { event_type: eventType, payload: data, event_id: eventId } =
-      webhookData;
+    const {
+      event_type: eventType,
+      payload: data,
+      event_id: eventId,
+    } = webhookData;
 
     // Etapa 139 (B-02): chave aleatoria anula a dedupe. `eventId` isolado e o
     // identificador forte; sem ele, orderId + status + momento do evento ainda
@@ -254,8 +260,7 @@ export const handler = async (req: Request): Promise<Response> => {
             order_status: mapLalamoveStatus(status),
             latitude: data.location?.lat || 0,
             longitude: data.location?.lng || 0,
-            recorded_at:
-              timestamp || occurred_at || new Date().toISOString(),
+            recorded_at: timestamp || occurred_at || new Date().toISOString(),
           });
 
         if (historyError)
