@@ -1,0 +1,85 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (1)"
+  ],
+  "componentes": [
+   "src/components (316)",
+   "src/pages (93)",
+   "src/features (48)"
+  ],
+  "hooks": [
+   "src/hooks (181)",
+   "src/features (46)",
+   "src/components (8)"
+  ],
+  "servicos_logica": [
+   "src/lib (136)",
+   "src/services (6)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (651)",
+   "tests/ (169)",
+   "outro (62)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (20)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (44)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (88%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (99%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (90%)"
+ },
+ "barrels_index": 14,
+ "extensao_componentes": [
+  ".tsx (467)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "@contracts/": "supabase/functions/_shared/contracts/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "chore(ci): ci-nexus sem repeticao, com cancelamento e teto de tempo (etapa 182) (#1316)",
+   "chore(ci): job Contract Tests bloqueante no ci.yml (etapa 110) (#1317)",
+   "chore(ci): CodeQL em pull request e gate de ciclo de import (etapa 181) (#1315)",
+   "fix(rastreio): cores claras de verdade no rastreio público (E018) (#1333)",
+   "fix(ui): janela não passa da largura da tela no celular (E017) (#1332)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
