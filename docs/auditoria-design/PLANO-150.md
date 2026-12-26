@@ -220,7 +220,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /coletas a 1366, o header tem top 0 (hoje 36) e o botão "Algo confuso?" tem position fixed e fica inteiro dentro da janela. Em /auth o botão Mostrar senha tem position absolute e fica dentro do campo.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E013 — Impedir que o gesto de abrir o menu também volte de tela
 
