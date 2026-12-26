@@ -53,6 +53,9 @@ vi.mock("@/components/gamification/LevelUpModal", () => ({
 vi.mock("@/components/notifications/BrowserNotificationPrompt", () => ({
   BrowserNotificationPrompt: () => <div data-testid="prompt-notificacao" />,
 }));
+vi.mock("@/components/notifications/AvisosDoNavegador", () => ({
+  AvisosDoNavegador: () => <div data-testid="avisos-do-navegador" />,
+}));
 vi.mock("@/components/pwa/InstallPrompt", () => ({
   InstallPrompt: () => <div data-testid="instalar" />,
 }));
@@ -88,5 +91,17 @@ describe("MainLayout - onboarding completo (etapa 102)", () => {
 
     expect(await screen.findByTestId("checklist")).toBeInTheDocument();
     expect(await screen.findByTestId("assistente")).toBeInTheDocument();
+  });
+
+  it("monta os avisos do navegador em toda tela interna", async () => {
+    render(
+      <MemoryRouter>
+        <MainLayout />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByTestId("avisos-do-navegador"),
+    ).toBeInTheDocument();
   });
 });
