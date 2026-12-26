@@ -511,6 +511,7 @@ export default function CentralRastreamento() {
                     header: "Status",
                     priority: 1,
                     headClassName: "text-center",
+                    className: "text-center",
                     render: (s) => (
                       <Badge
                         variant="outline"
@@ -529,6 +530,7 @@ export default function CentralRastreamento() {
                     header: "Situação",
                     priority: 2,
                     headClassName: "text-center",
+                    className: "text-center",
                     render: (s) => {
                       const situacao = situacoes.get(s.id) ?? "em_andamento";
                       return (
@@ -557,6 +559,7 @@ export default function CentralRastreamento() {
                     header: "Atraso",
                     priority: 1,
                     headClassName: "text-center",
+                    className: "text-center",
                     render: (s) =>
                       s.atrasado ? (
                         <Badge variant="destructive" className="text-xs">

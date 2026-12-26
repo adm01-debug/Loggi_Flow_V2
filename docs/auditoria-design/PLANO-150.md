@@ -982,7 +982,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /exportacao a 1366 px, a borda direita do texto "VALOR" e a dos valores diferem no máximo 1 px (hoje cerca de 90 px).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E067 — Usar a mesma moldura nas três janelas do sistema
 
