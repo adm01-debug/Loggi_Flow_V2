@@ -226,7 +226,8 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
           </CardTitle>
           <CardDescription>
             Adicione uma camada extra de segurança à sua conta usando um
-            aplicativo autenticador
+            aplicativo autenticador. Com o 2FA ativo, os dados só são liberados
+            depois do código
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

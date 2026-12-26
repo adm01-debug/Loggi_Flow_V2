@@ -1,11 +1,20 @@
 import { lazy, Suspense, memo, useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { avisarFalhaGlobal } from "@/lib/avisoFalhaGlobal";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
+import {
+  recarregarAposSegundoFator,
+  recusaPorSegundoFator,
+} from "@/lib/recarregarAposSegundoFator";
 // Etapa 120 do plano de UX: existiam duas barras de carregamento globais (esta e a
 // GlobalLoadingBar do MainLayout, montada depois com z-index maior e sempre por
 // cima). Ficou so esta, que parte das transicoes do router.
@@ -29,10 +38,16 @@ const LazyProviders = lazy(() => import("./components/LazyProviders"));
 // aviso unico (`@/lib/avisoFalhaGlobal`) em vez de lista vazia silenciosa.
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: (erro) => avisarFalhaGlobal("carregar os dados", erro),
+    onError: (erro) => {
+      if (!recusaPorSegundoFator(erro))
+        avisarFalhaGlobal("carregar os dados", erro);
+    },
   }),
   mutationCache: new MutationCache({
-    onError: (erro) => avisarFalhaGlobal("concluir a alteração", erro),
+    onError: (erro) => {
+      if (!recusaPorSegundoFator(erro))
+        avisarFalhaGlobal("concluir a alteração", erro);
+    },
   }),
   defaultOptions: {
     queries: {
@@ -43,6 +58,7 @@ const queryClient = new QueryClient({
     },
   },
 });
+recarregarAposSegundoFator(queryClient);
 
 // Lightweight loader — no framer-motion dependency
 const PageLoader = memo(() => (
@@ -128,34 +144,34 @@ const App = () => (
             reavaliado por rota - spinner de tela cheia em cada clique. */}
         <MfaGateProvider>
           <MotionRoot>
-          {/* Etapa 071 do plano de UX: o ConfirmProvider existia completo
+            {/* Etapa 071 do plano de UX: o ConfirmProvider existia completo
               (confirm/confirmDelete/confirmCritical, com digitacao e contagem
               regressiva) mas nunca era montado, e useConfirm lanca excecao sem
               ele. Montado aqui para todo o app ter o mesmo caminho de
               confirmacao. */}
-          <ConfirmProvider>
-            <TooltipProvider>
-              {/* Etapa 107: um so Toaster. O antigo ficava sobreposto ao Sonner. */}
-              <Sonner />
-              <BrowserRouter>
-                {/* Fonte unica da navegacao (etapas 013/014/022 do plano de UX):
+            <ConfirmProvider>
+              <TooltipProvider>
+                {/* Etapa 107: um so Toaster. O antigo ficava sobreposto ao Sonner. */}
+                <Sonner />
+                <BrowserRouter>
+                  {/* Fonte unica da navegacao (etapas 013/014/022 do plano de UX):
                   montado UMA vez; Header, bottom nav, breadcrumbs e transicoes
                   leem o mesmo contexto. Fora do `key` de rota, para a pilha
                   sobreviver a navegacao. */}
-                <NavigationProvider>
-                  <CanalConfuso />
-                  <NavigationProgressBar />
-                  <Suspense fallback={<PageLoader />}>
-                    <LazyProviders>
-                      <ErrorBoundary>
-                        <AppRoutes />
-                      </ErrorBoundary>
-                    </LazyProviders>
-                  </Suspense>
-                </NavigationProvider>
-              </BrowserRouter>
-            </TooltipProvider>
-          </ConfirmProvider>
+                  <NavigationProvider>
+                    <CanalConfuso />
+                    <NavigationProgressBar />
+                    <Suspense fallback={<PageLoader />}>
+                      <LazyProviders>
+                        <ErrorBoundary>
+                          <AppRoutes />
+                        </ErrorBoundary>
+                      </LazyProviders>
+                    </Suspense>
+                  </NavigationProvider>
+                </BrowserRouter>
+              </TooltipProvider>
+            </ConfirmProvider>
           </MotionRoot>
         </MfaGateProvider>
       </AuthProvider>

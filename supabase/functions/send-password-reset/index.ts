@@ -3,6 +3,7 @@ import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { allowedOrigins, getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
+import { segundoFatorCumprido } from "../_shared/auth.ts";
 
 // Curto de proposito: a tela do admin espera a resposta.
 const SEND_EMAIL_TIMEOUT_MS = 5_000;
@@ -65,7 +66,7 @@ export const handler = async (req: Request) => {
       error: authError,
     } = await supabaseAdmin.auth.getUser(token);
 
-    if (authError || !user) {
+    if (authError || !user || !(await segundoFatorCumprido(token))) {
       log.error("Auth error:", { error: authError?.message ?? "unknown" });
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,

@@ -24,7 +24,7 @@ export const handler = async (req: Request): Promise<Response> => {
     });
   }
 
-  const auth = await requireUser(req);
+  const auth = await requireUser(req, { aceitarAal1: true });
   if (!auth.ok) {
     return new Response(JSON.stringify({ error: "UNAUTHORIZED" }), {
       status: 401,
