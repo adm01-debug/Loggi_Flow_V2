@@ -148,6 +148,10 @@ describe("contrato do sync-tracking", () => {
     expect(bloco).toContain("onConflict");
   });
 
+  it("passa o envio antes do payload (trocados, a trilha sai sempre vazia)", () => {
+    expect(blocoSyncTracking()).toMatch(/linhasDeEventos\(\s*envioId,\s*trackingData,/);
+  });
+
   it("garante o envio em envios_transportadora", () => {
     const bloco = blocoSyncTracking();
     expect(bloco).toContain("garantirEnvioDaEntrega(");
