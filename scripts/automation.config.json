@@ -103,7 +103,7 @@
       "files": ["scripts/promo-tarefas-overlay.mjs"],
       "manual": ["node", "scripts/promo-tarefas-overlay.mjs", "--check"],
       "triggers": ["manual"],
-      "reason": "Reaplica nos callers o desvio de log com redacao de PII e regrava o lock do kit. Verificacao seca por --check; o dispatcher nao executa esta operacao."
+      "reason": "Confere que as edges do kit promo-tarefas injetam o registrador que redige PII. So le; chamada por npm run validate:promo-tarefas, o dispatcher nao executa esta operacao."
     },
     {
       "id": "check-migrations",
