@@ -66,7 +66,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: No tema escuro, logado com a preferência padrão, getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() é "199 89% 48%" (hoje "#ea384c"). Com qualquer outra amostra, o valor casa com /^\d+(\.\d+)? \d+(\.\d+)?% \d+(\.\d+)?%$/. Nos dois casos um elemento bg-primary tem fundo diferente de rgba(0,0,0,0). No tema escuro com a preferência padrão, o texto de um botão bg-primary tem contraste de 4,5 ou mais com o fundo.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E002 — Mostrar os dados do envio na janela de detalhe em Envios
 
@@ -80,7 +80,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, abrir /envios/<id> pelo link e pelo menu "Ver Detalhes" mostra número, cliente e endereço (hoje só a palavra "Entrega"). Com id inexistente aparece "Envio não encontrado" e o botão leva para /envios.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E003 — Devolver espaço ao menu principal dentro da lateral
 
@@ -108,7 +108,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1024, 1366, 1440 e 1536 de largura: header.scrollWidth <= header.clientWidth, altura do header 56 px, título com largura maior que 0 e botão do usuário com right <= innerWidth.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E005 — Endireitar os indicadores do início e parar de cortar números e rótulos
 
@@ -150,7 +150,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812, na janela Nova coleta e na de edição, scrollWidth é menor ou igual a clientWidth (hoje 550 e 540 para 373). Em 1366, os retângulos dos botões Urgente e Fechar não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E008 — Separar as abas sobrepostas nas janelas de coleta e despacho no celular
 
@@ -164,7 +164,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 px, na janela da coleta e na do despacho, cada aba tem scrollWidth menor ou igual a clientWidth e altura de 44 px ou mais, e os retângulos das abas não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E009 — Dar leitura ao botão Novo envio em Envios
 
@@ -234,7 +234,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, deslizar de x=4 a x=240 em /coletas mantém a URL e deixa #menu-celular-lateral aberto após 2 s. `grep -rl useTouchGestures src | wc -l` retorna 0 (hoje 6).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E014 — Encaixar avisos e assistente na largura da tela
 
@@ -290,7 +290,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, com o detalhe de uma fatura aberto, o scrollWidth de [role=dialog] é igual ao clientWidth e os botões do rodapé têm right menor ou igual a 375. Em 1366 a largura do modal não muda.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E018 — Aplicar cores claras de verdade no rastreio público
 
@@ -304,7 +304,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'bg-white|slate-|green-' src/pages/RastreamentoPublico.tsx` retorna 0 (hoje 36). Em 375 e 1366, com o tema escuro no sistema, o contraste do texto digitado e o dos 3 botões (copiar, WhatsApp e Compartilhar) é de 4,5:1 ou mais.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E019 — Colocar o nome de cada etapa embaixo do número na barra de etapas
 

@@ -119,6 +119,34 @@ test.describe("jornadas de negocio", () => {
     await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
   });
 
+  test("o rastreio publico abre sem login e responde ao codigo informado", async ({
+    page,
+  }) => {
+    // A rota e `publica` na tabela de rotas: tem de abrir sem sessao, porque o
+    // link vai para o cliente final. Se um dia voltar a exigir login, o codigo
+    // de rastreio que o cliente recebe por e-mail para de funcionar.
+    await page.goto("/rastrear");
+    await expect(page).not.toHaveURL(/\/auth/);
+
+    const campo = page.getByPlaceholder("Código de rastreio ou número da NF");
+    await expect(campo).toBeVisible({ timeout: 20_000 });
+    await campo.fill("NAO-EXISTE-0001");
+    await page.getByRole("button", { name: "BUSCAR" }).click();
+
+    // Nao importa se acha ou nao: o que nao pode e a tela cair no Error
+    // Boundary ou voltar para o login ao receber um codigo desconhecido.
+    await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
+    await expect(page).not.toHaveURL(/\/auth/);
+    // Codigo inexistente cai no aviso explicito (`lib/rastreioPublico.ts`),
+    // que muda de texto quando a consulta publica esta desligada — os dois
+    // estados sao aceitos, o silencio nao.
+    await expect(
+      page
+        .getByText(/Código não encontrado|Consulta pública desativada/i)
+        .first(),
+    ).toBeVisible({ timeout: 20_000 });
+  });
+
   test("kanban de entregas mostra as cinco etapas do fluxo", async ({
     page,
   }) => {

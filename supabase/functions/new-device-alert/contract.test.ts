@@ -61,7 +61,7 @@ Deno.test("campos do aparelho vazios ou gigantes são recusados", () => {
   assertEquals(
     validarAlerta({
       ...VALIDO,
-      device_info: { ...VALIDO.device_info, browser: "x".repeat(121) },
+      device_info: { ...VALIDO.device_info, browser: "x".repeat(255) },
     }).ok,
     false,
   );

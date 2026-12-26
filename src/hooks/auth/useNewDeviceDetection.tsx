@@ -64,15 +64,14 @@ function parseUserAgent(): DeviceInfo {
   return { browser, os, device_type, fingerprint };
 }
 
-async function getClientIP(): Promise<string> {
-  try {
-    const response = await fetch("https://api.ipify.org?format=json");
-    const data = await response.json();
-    return data.ip;
-  } catch {
-    return "Unknown";
-  }
-}
+/**
+ * O IP sai do servidor, nunca de um terceiro chamado pelo navegador (etapa 146).
+ * `ipify` era o ultimo resto: um fetch de terceiro no boot de toda sessao, na
+ * CSP e no `connect-src`. `new-device-alert` ja grava o IP de quem fez o request
+ * em `known_devices.ip_address`, entao o front para de mandar o que nao tem como
+ * saber. Sem IP, quem grava `known_devices` cai no campo nulo — o mesmo efeito
+ * de antes quando o ipify falhava, mas sem depender dele.
+ */
 
 export function useNewDeviceDetection() {
   const { user, session } = useAuth();
@@ -85,7 +84,6 @@ export function useNewDeviceDetection() {
 
     try {
       const deviceInfo = parseUserAgent();
-      const ipAddress = await getClientIP();
 
       // Check if device is already known
       const { data: existingDevice, error: checkError } = await supabase
@@ -105,7 +103,6 @@ export function useNewDeviceDetection() {
           .from("known_devices")
           .update({
             last_seen_at: new Date().toISOString(),
-            ip_address: ipAddress,
           })
           .eq("id", existingDevice.id);
 
@@ -127,7 +124,6 @@ export function useNewDeviceDetection() {
         .insert({
           user_id: user.id,
           device_fingerprint: deviceInfo.fingerprint,
-          ip_address: ipAddress,
           browser: deviceInfo.browser,
           os: deviceInfo.os,
           device_type: deviceInfo.device_type,
@@ -149,7 +145,6 @@ export function useNewDeviceDetection() {
               browser: deviceInfo.browser,
               os: deviceInfo.os,
               device_type: deviceInfo.device_type,
-              ip_address: ipAddress,
             },
             login_time: new Date().toISOString(),
           },

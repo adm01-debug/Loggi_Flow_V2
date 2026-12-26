@@ -161,7 +161,9 @@ export const handler = async (req: Request): Promise<Response> => {
       if (redis) {
         try {
           await redis.set(cacheKey, result, { ex: 600 }); // 10 minutes
-        } catch (e) {}
+        } catch {
+          // cache e otimizacao: falha no Redis nao pode derrubar a resposta
+        }
       }
 
       return new Response(JSON.stringify(result), {

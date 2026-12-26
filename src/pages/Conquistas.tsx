@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useGamification } from "@/hooks/gamification/useGamification";
@@ -486,11 +486,11 @@ export default function Conquistas() {
       <div className="flex flex-col gap-6 bg-card rounded-3xl p-8 border border-border/50 shadow-sm">
         <div className="flex items-center justify-between">
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="bg-muted/50 p-1">
+            <TabsListSegmentada className="bg-muted/50 p-1">
               <TabsTrigger value="all">Todas as Medalhas</TabsTrigger>
               <TabsTrigger value="unlocked">Conquistadas</TabsTrigger>
               <TabsTrigger value="locked">Em Progresso</TabsTrigger>
-            </TabsList>
+            </TabsListSegmentada>
           </Tabs>
         </div>
 

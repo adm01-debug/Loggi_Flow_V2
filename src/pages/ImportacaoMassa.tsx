@@ -32,6 +32,7 @@ import {
 } from "@/lib/importacaoMassa";
 import { toast } from "sonner";
 import { z } from "zod";
+import { log } from "@/utils/logSeguro";
 
 const entregaSchema = z.object({
   // Vazio quando o usuario escolhe a opcao padrao do template: o DEFAULT da
@@ -238,7 +239,7 @@ export default function ImportacaoMassa() {
       },
     });
     if (error) {
-      console.warn(
+      log.warn(
         "Falha ao registrar o historico da importacao:",
         error.message,
       );

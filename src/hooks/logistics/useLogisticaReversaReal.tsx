@@ -4,29 +4,9 @@ import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
 import type { PayloadReversa } from "./logisticaReversaForm";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import type { LogisticaReversa } from "./logisticaReversaTipos";
 
-export interface LogisticaReversa {
-  id: string;
-  entrega_id: string | null;
-  cliente_id: string | null;
-  motivo: string;
-  descricao_detalhada: string | null;
-  status: 'pendente' | 'aprovado' | 'em_transito' | 'recebido' | 'cancelado';
-  prioridade: string;
-  codigo_rastreio_reverso: string | null;
-  valor_estorno: number | null;
-  created_at: string;
-  updated_at: string;
-  created_by: string | null;
-  clientes?: { razao_social: string };
-  entregas?: {
-    id: string;
-    codigo_rastreamento: string | null;
-    numero_entrega: string;
-    endereco_entrega: string;
-    contato_cliente: string | null;
-  };
-}
+export type { LogisticaReversa };
 
 export interface OpcaoCliente {
   id: string;

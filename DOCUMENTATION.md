@@ -140,7 +140,7 @@ create table public.user_achievements (
 | **Drill-Down Interativo**         | Recharts + Dialog       | `src/components/analytics/DrillDownModal.tsx`, `src/hooks/analytics/useDrillDown.tsx`                                                    | Clique em gráfico para detalhes  |
 | **Comparativo Mensal**            | Recharts                | `src/components/analytics/❌ MonthlyComparisonChart.tsx nao existe (verificado em 2026-11-23)`                                           | Período vs período anterior      |
 | **Relatórios Agendados**          | Supabase Edge Functions | `supabase/functions/scheduled-reports/`, `src/components/reports/ScheduledReportsManager.tsx`                                            | Envio automático por email       |
-| **Exportação CSV/JSON/Excel**     | jsPDF + xlsx            | `src/hooks/common/useExport.tsx`, `src/components/common/ExportButton.tsx`                                                               | Múltiplos formatos de exportação |
+| **Exportação CSV/JSON/Excel**     | jsPDF + xlsx            | `src/hooks/common/useExport.tsx`, `src/components/common/DataExporter.tsx`                                                               | Múltiplos formatos de exportação |
 | **KPI Benchmark**                 | Supabase + Recharts     | `src/components/analytics/❌ KPIBenchmarkDashboard.tsx nao existe (verificado em 2026-11-23)`, `src/hooks/analytics/useKPIBenchmark.tsx` | Comparação com metas             |
 | **Heatmap por Região**            | Recharts                | `src/components/analytics/❌ RegionHeatmap.tsx nao existe (verificado em 2026-11-23)`                                                    | Visualização geográfica de dados |
 | **Previsão de Demanda**           | Recharts                | `src/components/analytics/❌ DemandForecastChart.tsx nao existe (verificado em 2026-11-23)`                                              | Projeção baseada em histórico    |
@@ -356,7 +356,7 @@ serve(async (req) => {
 | **Tooltips**               | Radix UI                    | `src/components/onboarding/OnboardingTooltip.tsx`, `src/components/ui/tooltip.tsx`                     | Dicas contextuais            |
 | **Dialogs/Modals**         | Radix UI                    | `src/components/ui/dialog.tsx`, `src/components/common/ConfirmDialog.tsx`                              | Modais acessíveis            |
 | **Sheets (Side Panel)**    | Radix UI + Vaul             | `src/components/ui/sheet.tsx`, `src/components/common/DetailSheet.tsx`                                 | Painéis laterais             |
-| **Sidebar Responsiva**     | Radix UI                    | `src/components/ui/sidebar.tsx`, `src/components/layout/AppSidebar.tsx`                                | Menu colapsável              |
+| **Sidebar Responsiva**     | Radix UI                    | `src/components/layout/AppSidebar.tsx`                                | Menu colapsável              |
 | **Carrossel**              | embla-carousel-react        | `src/components/ui/carousel.tsx`                                                                       | Slider de conteúdo           |
 | **Formulários**            | react-hook-form + zod       | `src/hooks/useForm.tsx (nao localizado em 2026-11-23)`, `src/components/ui/form.tsx`                   | Validação tipada             |
 | **Input OTP**              | input-otp                   | `src/components/ui/input-otp.tsx`                                                                      | Campos de código             |
@@ -410,7 +410,7 @@ export function useFilters<T extends Record<string, any>>(initialFilters: T) {
 | **PWA (Progressive Web App)** | Service Worker        | gerado pelo `vite-plugin-pwa` (workbox) + `public/push-sw.js` (Web Push, importado pelo gerado) | Instalável como app; precache do bundle, sem `runtimeCaching` de API |
 | **Modo Offline**              | Service Worker        | `public/offline.html`, `src/hooks/common/useOnlineStatus.tsx`                                   | Cache de recursos                                                    |
 | **Scanner QR/Barcode**        | Web APIs              | `src/hooks/ui/useQRScanner.tsx`, `src/components/scanner/QRScannerModal.tsx`                    | Câmera para leitura                                                  |
-| **Detecção Mobile**           | React Hooks           | `src/hooks/ui/use-mobile.tsx`, `src/hooks/common/useMediaQuery.ts`                              | Responsividade                                                       |
+| **Detecção Mobile**           | React Hooks           | `src/hooks/common/useMediaQuery.ts`                              | Responsividade                                                       |
 
 ### Manifest PWA
 

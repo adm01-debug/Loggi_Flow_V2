@@ -26,6 +26,7 @@ import {
   linhaDeLogDoCadastro,
 } from "@/lib/rodonaves/cadastroDestinatario";
 import type { ClienteParaRte } from "@/lib/rodonaves/cadastroDestinatario";
+import { log } from "@/utils/logSeguro";
 
 interface RTECustomerSyncProps {
   cnpj?: string;
@@ -87,9 +88,9 @@ export function RTECustomerSync({
     const documento = montado.corpo.TaxIdRegistration;
     try {
       await rte.saveCustomerAsync({ body: montado.corpo as unknown as Record<string, unknown> });
-      console.info(linhaDeLogDoCadastro({ documento, enviado: true }));
+      log.info(linhaDeLogDoCadastro({ documento, enviado: true }));
     } catch (err) {
-      console.info(
+      log.info(
         linhaDeLogDoCadastro({
           documento,
           enviado: false,

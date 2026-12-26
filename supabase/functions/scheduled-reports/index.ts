@@ -287,7 +287,7 @@ export const handler = async (req: Request) => {
 async function generateReportData(
   supabase: any,
   reportType: string,
-  filters: any,
+  _filters: any,
 ) {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);

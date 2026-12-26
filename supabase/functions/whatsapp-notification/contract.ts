@@ -17,7 +17,6 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const uuid = z.string().uuid();
 const telefone = z.string().min(8).max(20);
-const texto = z.string().min(1).max(4096);
 
 const MARCOS = [
   "coletado",

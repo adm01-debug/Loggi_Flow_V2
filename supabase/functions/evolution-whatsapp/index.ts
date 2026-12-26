@@ -151,7 +151,6 @@ export const handler = async (req: Request): Promise<Response> => {
         const {
           instance,
           phone,
-          transportadora,
           origem,
           destino,
           peso,

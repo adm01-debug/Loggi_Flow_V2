@@ -2,8 +2,12 @@
 /**
  * Valida a meta CSP em index.html contra domínios de fontes/estilos necessários.
  * Falha o build se style-src não permitir fonts.googleapis.com ou font-src não permitir fonts.gstatic.com.
+ *
+ * Etapa 172: valida tambem o header `Content-Security-Policy` de `vercel.json`, que e a
+ * politica que vale em producao. A meta nao consegue aplicar `frame-ancestors`, e
+ * `vercel.json` ausente (clone parcial ou fixture de teste) e tolerado.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -149,9 +153,67 @@ for (const [directive, forbidden] of Object.entries(PROIBIDO)) {
   }
 }
 
+// Etapa 172: hosts que saíram da política e não podem voltar. `api.ipify.org`
+// era o IP do navegador vindo de terceiro (etapa 146) e agora sai da edge
+// `get-client-ip`; `*.lovable.app`/`*.lovableproject.com` só serviam ao preview
+// do editor, nunca ao app publicado.
+const HOSTS_PROIBIDOS = ['api.ipify.org', '*.lovable.app', '*.lovableproject.com'];
+for (const [directive, values] of directives) {
+  for (const token of values) {
+    if (HOSTS_PROIBIDOS.some((h) => tokenMatches(token, h))) {
+      errors.push(`  • ${directive} não pode ter "${token}": host fora do escopo do app (etapa 172)`);
+    }
+  }
+}
+
+// Header de producao (`vercel.json`). O browser aplica meta e header juntos (vale a
+// interseccao): um host liberado so na meta fica bloqueado em producao.
+const VERCEL = resolve(__dirname, '..', 'vercel.json');
+const parsePolitica = (politica) => {
+  const mapa = new Map();
+  for (const d of politica.split(';')) {
+    const [name, ...values] = d.trim().split(/\s+/);
+    if (name) mapa.set(name.toLowerCase(), values);
+  }
+  return mapa;
+};
+
+if (existsSync(VERCEL)) {
+  try {
+    const vercel = JSON.parse(readFileSync(VERCEL, 'utf8'));
+    const cabecalhos = (vercel.headers ?? []).flatMap((h) => h.headers ?? []);
+    const politica = cabecalhos.find((h) => h.key.toLowerCase() === 'content-security-policy')?.value;
+    if (!politica) {
+      errors.push('  • vercel.json não define o header Content-Security-Policy');
+    } else {
+      const doHeader = parsePolitica(politica);
+      if (!(doHeader.get('frame-ancestors') ?? []).includes("'none'")) {
+        errors.push(
+          "  • header CSP sem frame-ancestors 'none': a meta não aplica essa diretiva e o app volta a poder ser embutido em iframe",
+        );
+      }
+      if (!(doHeader.get('object-src') ?? []).includes("'none'")) {
+        errors.push("  • header CSP sem object-src 'none'");
+      }
+      for (const [diretiva, tokens] of directives) {
+        const doCabecalho = doHeader.get(diretiva) ?? [];
+        for (const token of tokens) {
+          if (!doCabecalho.some((v) => tokenMatches(v, token))) {
+            errors.push(
+              `  • header CSP de vercel.json não repete "${token}" de ${diretiva}: a interseção com a meta bloqueia o host em produção`,
+            );
+          }
+        }
+      }
+    }
+  } catch (err) {
+    errors.push(`  • não foi possível ler vercel.json: ${err.message}`);
+  }
+}
+
 if (errors.length) {
   console.error('❌ Validação de CSP falhou:\n' + errors.join('\n'));
   process.exit(1);
 }
 
-console.log('✅ CSP validada: fontes, estilos, scripts, conexões, imagens e workers liberados.');
+console.log('✅ CSP validada (meta + header): fontes, estilos, scripts, conexões, imagens e workers liberados.');

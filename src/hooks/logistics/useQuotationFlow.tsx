@@ -7,6 +7,7 @@ import { useSmartCarrierSelection } from "@/hooks/logistics/useSmartCarrierSelec
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { log } from "@/utils/logSeguro";
 
 // Ficha UI-CotacaoFrete-03: templates e historico ficavam no localStorage sem
 // escopo de usuario — em maquina compartilhada, quem entrasse depois via o
@@ -62,10 +63,15 @@ export function useQuotationFlow() {
     Array<{ data: CargoData; results: QuotationResult[]; date: string }>
   >(chaveDoUsuario("freight-history", user?.id), []);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const tabelasFrete = freightQuotation?.tabelasFrete || [];
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const transportadoras = freightQuotation?.transportadoras || [];
+  // `|| []` criava array novo a cada render e derrubava a memoizacao de
+  // `tabelasList`/`stats`; os fallbacks ficam estaveis aqui.
+  const tabelasFreteRaw = freightQuotation?.tabelasFrete;
+  const transportadorasRaw = freightQuotation?.transportadoras;
+  const tabelasFrete = useMemo(() => tabelasFreteRaw || [], [tabelasFreteRaw]);
+  const transportadoras = useMemo(
+    () => transportadorasRaw || [],
+    [transportadorasRaw],
+  );
   const isLoadingTabelas = freightQuotation?.isLoadingTabelas || false;
   const isErrorTabelas = freightQuotation?.isErrorTabelas || false;
   const calculateQuotations = freightQuotation?.calculateQuotations;
@@ -142,7 +148,7 @@ export function useQuotationFlow() {
               event_type: data.event_type,
             })) || [];
         } catch (erro) {
-          console.error("[cotacao] calculo falhou", erro);
+          log.error("[cotacao] calculo falhou", erro);
         }
         const withAnomalies = detectPriceAnomaly(results);
         setQuotationResults(withAnomalies);

@@ -5,6 +5,7 @@ import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { invokeEdge } from "@/lib/edgeClient";
+import { log } from "@/utils/logSeguro";
 
 interface LalamoveStop {
   lat: number;
@@ -87,7 +88,7 @@ export function useLalamoveOrders() {
           recorded_at: new Date().toISOString(),
         });
       if (persistError) {
-        console.error(
+        log.error(
           "[lalamove] pedido criado sem registro local",
           persistError.message,
         );

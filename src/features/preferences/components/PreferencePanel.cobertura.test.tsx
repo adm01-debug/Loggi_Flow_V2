@@ -241,9 +241,18 @@ describe("PreferencePanel (cobertura)", () => {
     expect(h.updateGamification).toHaveBeenCalledWith("accentColor", "#10b981");
   });
 
+  it("o azul do sistema abre a fila e o vermelho antigo saiu", () => {
+    render(<PreferencePanel />);
+    const amostras = within(
+      screen.getByRole("group", { name: /cor de destaque/i }),
+    ).getAllByRole("button");
+    expect(amostras[0].getAttribute("title")).toBe("Azul do sistema");
+    expect(screen.queryByTitle("Nexus Red")).toBeNull();
+  });
+
   it("a cor de destaque atual fica ampliada", () => {
     render(<PreferencePanel />);
-    expect(screen.getByTitle("Cyber Blue").className).toContain("scale-125");
+    expect(screen.getByTitle("Azul do sistema").className).toContain("scale-125");
     expect(screen.getByTitle("Amber").className).not.toContain("scale-125");
   });
 });

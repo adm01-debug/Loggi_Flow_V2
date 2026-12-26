@@ -29,8 +29,7 @@ posição muda a cada tela e o usuário reaprende o mesmo gesto.
   inferior.
 - **Nunca dois no mesmo viewport.** `PageBackButton` sai da barra de breadcrumbs do `MainLayout`; quem quiser
   um Voltar numa subpágina usa o do `Header` ou a seta do navegador.
-- **Gesto nativo** (swipe da borda) continua como atalho de poder no mobile, chamando o mesmo `goBack` —
-  nunca um segundo caminho que leve a outro lugar.
+- O gesto da borda esquerda abre o menu (etapa 163) e não volta de tela.
 
 ## Consequences
 
@@ -38,4 +37,4 @@ posição muda a cada tela e o usuário reaprende o mesmo gesto.
 - `PageBackButton` continua existindo para telas fora do `MainLayout` (ex.: fluxo de autenticação), mas
   **não** no layout principal.
 - Testes que contavam dois botões (header + breadcrumb) precisam contar um só por viewport.
-- O atalho Alt+← usa o mesmo `goBack` do provider, então teclado, botão e gesto levam ao mesmo destino.
+- O atalho Alt+← usa o mesmo `goBack` do provider, então teclado e botão levam ao mesmo destino.

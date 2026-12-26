@@ -32,7 +32,8 @@ await supabase
 `public.audit_logs`. Por isso o `useSoftDelete` **não** insere mais em `audit_logs` à mão: era uma segunda
 linha, mais pobre, para a mesma exclusão.
 
-**Exclusão em lote**: use `bulkSoftDelete`/`bulkRestore` de `useBulkActions`. O `bulkDelete` físico foi
+**Exclusão em lote**: `update` de `deleted_at` com a tabela escrita por extenso e `assertGravou` (ex.:
+`src/pages/Clientes.tsx`, `bulkDeleteMut`); o `useBulkActions` foi apagado em 2026-12-23 sem consumidor. O `bulkDelete` físico foi
 removido em 2026-12-02: ele fazia `.from(table).delete()` com a tabela em variável, que o gate não
 enxergava, e apagaria dado de verdade em qualquer tabela desta lista. Exclusão física legítima é feita em
 edge function, com `service_role`.

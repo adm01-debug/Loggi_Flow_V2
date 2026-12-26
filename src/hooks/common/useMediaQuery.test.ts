@@ -205,8 +205,4 @@ describe("cortes do Tailwind (etapa 149)", () => {
     expect(CONSULTA_DESKTOP).toBe("(min-width: 1024px)");
   });
 
-  it("o caminho antigo hooks/ui/use-mobile devolve o mesmo hook", async () => {
-    const antigo = await import("@/hooks/ui/use-mobile");
-    expect(antigo.useIsMobile).toBe(useIsMobile);
-  });
 });

@@ -1,2 +1,2 @@
 export { MapboxMap } from './MapboxMap';
-export type { MapMarker } from './MapboxMap';
+export type { MapMarker } from './mapboxTipos';

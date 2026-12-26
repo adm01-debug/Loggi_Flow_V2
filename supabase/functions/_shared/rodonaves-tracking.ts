@@ -16,7 +16,6 @@ import {
 import {
   exceptionFromProcedaCode,
   normalizeCode,
-  normalizeRTEEvent,
   phaseFromEventCode,
   type RTENormalizedEvent,
   type RTERawCode,
