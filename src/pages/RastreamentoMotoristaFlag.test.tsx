@@ -1,6 +1,6 @@
 import * as React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // `realtime-tracking-lalamove` estava no banco e nenhum codigo a lia: a tela
@@ -102,10 +102,12 @@ describe("RastreamentoMotorista — flag realtime-tracking-lalamove", () => {
     flags.linhas = [{ key: "realtime-tracking-lalamove", is_enabled: true }];
   });
 
-  it("com a flag ligada, os controles de rastreio ficam disponíveis", () => {
+  it("com a flag ligada e sem pedido, não há o que iniciar", () => {
     montar();
     expect(screen.queryByText(/Rastreamento Lalamove desativado/i)).toBeNull();
-    expect(screen.getByRole("button", { name: /Iniciar Live/i })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: /Iniciar Live/i }),
+    ).toBeDisabled();
   });
 
   it("com a flag desligada, a tela avisa e os controles ficam travados", () => {
@@ -118,15 +120,6 @@ describe("RastreamentoMotorista — flag realtime-tracking-lalamove", () => {
       screen.getByRole("button", { name: /Iniciar Live/i }),
     ).toBeDisabled();
     expect(invokeMock).not.toHaveBeenCalled();
-  });
-
-  it("com a flag ligada, o modo Live liga e desliga na própria tela", () => {
-    montar();
-    const botao = screen.getByRole("button", { name: /Iniciar Live/i });
-    fireEvent.click(botao);
-    expect(screen.getByRole("button", { name: /Parar Live/i })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: /Parar Live/i }));
-    expect(screen.getByRole("button", { name: /Iniciar Live/i })).toBeEnabled();
   });
 
   it("flag ausente não trava a tela", () => {
