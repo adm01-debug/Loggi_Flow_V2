@@ -430,7 +430,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812 com 24 eventos, a caixa do mapa mede 400 px ou mais de altura (hoje 2) e o mapa tem a mesma altura da caixa.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E028 — Conter a altura do mapa e da lista de eventos em Mapa de Rotas
 

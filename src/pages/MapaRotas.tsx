@@ -390,8 +390,8 @@ export default function MapaRotas() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[70vh]">
-        <div className="lg:col-span-3 relative rounded-[2.5rem] overflow-hidden border border-border/50 bg-black shadow-2xl group">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-auto lg:h-[70vh]">
+        <div className="lg:col-span-3 relative h-[60vh] min-h-[400px] lg:h-auto lg:min-h-0 rounded-[2.5rem] overflow-hidden border border-border/50 bg-black shadow-2xl group">
           <MapboxMap
             markers={mapMarkers}
             showRouteLines={showRouteLines}
@@ -399,6 +399,7 @@ export default function MapaRotas() {
             mapStyle={mapStyle}
             pitch={mapPitch}
             onMarkerClick={handleMarkerClick}
+            className="h-full"
           />
           <CinematicHUD isLiveData={isLiveData} lastSync={lastSync} />
           {selectedRoute && (
