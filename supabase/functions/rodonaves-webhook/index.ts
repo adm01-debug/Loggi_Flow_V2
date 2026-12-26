@@ -1,12 +1,19 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
-import { requireString, ValidationError } from "../_shared/validate.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
+import {
+  resolverVersao,
+  versaoPedida,
+} from "../_shared/contracts/versaoNoWebhook.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
 import { eventoIndicaEntrega } from "../_shared/comprovanteRodonaves.ts";
@@ -69,10 +76,42 @@ export const handler = async (req: Request) => {
 
     let payload = JSON.parse(raw);
 
+    // Contract Validation: o schema Zod de `contract.ts` e quem recusa, e ele
+    // descreve o corpo v1 DO PARCEIRO — por isso a validacao vem ANTES do
+    // adaptador v1->v2. Ate aqui o schema existia no repo sem o handler
+    // importa-lo: a recusa eram tres `requireString` soltos, rodando sobre o
+    // corpo JA adaptado, onde `status_code` e `codigo_rastreamento` nao existem
+    // na raiz do envelope v2 — todo evento era recusado com 400. A resposta
+    // agora e o envelope unico de `_shared/contracts` (422 `VALIDATION_FAILED`
+    // com `fields[].path`).
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, payload);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    await registrarContratoLog(
+      supabaseAdmin,
+      "rodonaves-webhook",
+      payload,
+      erroDeContrato,
+    );
+
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: versaoPedida(req) ?? "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
     // Etapas 116-119: a versao negociada define o formato processado. Rodonaves
     // ainda manda v1; o adaptador normaliza para v2 e o sunset do v1 esta no
     // registro (etapa 122), que responde 410 quando vencer.
-        const normalizado = resolverVersao(req, "rodonaves", payload);
+    const normalizado = resolverVersao(req, "rodonaves", payload);
     if (!normalizado.negociacao.aceita) {
       return new Response(
         JSON.stringify({
@@ -94,53 +133,6 @@ export const handler = async (req: Request) => {
     payload = normalizado.payload;
 
     log.info("Rodonaves webhook received:", { payload: redact(payload) });
-
-    // Contract Validation
-    const errors: string[] = [];
-    let erroDeContrato: Error | undefined;
-    try {
-      // Etapas 116-119: o corpo v1 do parceiro chega dentro do envelope v2.
-      const p = { ...(payload.payload ?? {}), event_type: payload.event_type };
-      if (!p.nf_numero && !p.codigo_rastreamento) {
-        throw new Error("nf_numero or codigo_rastreamento is required");
-      }
-      // Presente, tem de ser texto nao vazio: "  " (so espacos) passava no
-      // `!p.codigo_rastreamento` e virava `.eq("codigo_rastreamento", "  ")`;
-      // o stub do fuzz (etapa 108) devolve `{}` e o handler quebrava em
-      // `entrega.id` -> 500. O schema v1 ja exige `string` nesses dois campos.
-      if (p.nf_numero !== undefined) requireString(p as Record<string, unknown>, "nf_numero");
-      if (p.codigo_rastreamento !== undefined) {
-        requireString(p as Record<string, unknown>, "codigo_rastreamento");
-      }
-      requireString(p as Record<string, unknown>, "status_code");
-    } catch (err) {
-      erroDeContrato = err as Error;
-      errors.push(
-        err instanceof ValidationError
-          ? `${err.field}: ${err.message}`
-          : (err as Error).message,
-      );
-    }
-    await registrarContratoLog(
-      supabaseAdmin,
-      "rodonaves-webhook",
-      payload,
-      erroDeContrato,
-    );
-
-    if (errors.length > 0) {
-      return new Response(
-        JSON.stringify({
-          error: "Contract Violation",
-          details: errors,
-          nexus_protocol: "RODONAVES_GATE_REJECTION",
-        }),
-        {
-          headers: { ...headers, "Content-Type": "application/json" },
-          status: 400,
-        },
-      );
-    }
 
     const {
       nf_numero,
