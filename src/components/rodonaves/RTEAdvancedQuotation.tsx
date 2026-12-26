@@ -7,7 +7,8 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { OrigemFrete } from "@/lib/rodonaves/origens";
+import { lerOrigens, type OrigemFrete } from "@/lib/rodonaves/origens";
+import { useMarcaEdicao } from "@/hooks/common/useMarcaEdicao";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -134,6 +135,27 @@ export function RTEAdvancedQuotation() {
 
   // Create by quotation
   const [pickupQuotationId, setPickupQuotationId] = useState("");
+
+  // CEP e CNPJ da origem cadastrada voltam sozinhos ao recarregar: não contam
+  // como digitação.
+  const origens = lerOrigens();
+  const semOrigem = (form: typeof genForm) => ({
+    ...form,
+    originZip: origens.some((o) => o.cep === form.originZip)
+      ? ""
+      : form.originZip,
+    senderTaxId: origens.some((o) => o.cnpj === form.senderTaxId)
+      ? ""
+      : form.senderTaxId,
+  });
+  const enviado = useMarcaEdicao({
+    gen: semOrigem(genForm),
+    first: semOrigem(firstForm),
+    digital: semOrigem(digitalForm),
+    contact: contactForm,
+    invoice: invoiceForm,
+    pickup: pickupQuotationId,
+  });
 
   // Etapa 041: monta o body de geracao e barra na tela o que a Edge recusaria.
   const bodyDoFechamento = (form: typeof genForm) => ({
@@ -428,7 +450,10 @@ export function RTEAdvancedQuotation() {
             title={reasonOf("generate-quotation")}
             onClick={() => {
               if (!avisarFechamento(genForm)) return;
-              rte.generateQuotation({ body: bodyDoFechamento(genForm) });
+              rte.generateQuotation(
+                { body: bodyDoFechamento(genForm) },
+                { onSuccess: () => enviado("gen") },
+              );
             }}
           >
             <Calculator className="w-4 h-4 mr-2" />
@@ -581,9 +606,12 @@ export function RTEAdvancedQuotation() {
             title={reasonOf("generate-first-quotation")}
             onClick={() => {
               if (!avisarFechamento(firstForm)) return;
-              rte.generateFirstQuotation({
-                body: bodyDoFechamento(firstForm),
-              });
+              rte.generateFirstQuotation(
+                {
+                  body: bodyDoFechamento(firstForm),
+                },
+                { onSuccess: () => enviado("first") },
+              );
             }}
           >
             <FileText className="w-4 h-4 mr-2" />
@@ -742,9 +770,12 @@ export function RTEAdvancedQuotation() {
             }
             onClick={() => {
               if (!avisarFechamento(digitalForm)) return;
-              rte.digitalCarrierQuotation({
-                body: bodyDoFechamento(digitalForm),
-              });
+              rte.digitalCarrierQuotation(
+                {
+                  body: bodyDoFechamento(digitalForm),
+                },
+                { onSuccess: () => enviado("digital") },
+              );
             }}
           >
             <Truck className="w-4 h-4 mr-2" />
@@ -819,14 +850,17 @@ export function RTEAdvancedQuotation() {
               warningOf("update-quotation-contact")
             }
             onClick={() =>
-              rte.updateQuotationContact({
-                body: {
-                  QuotationId: contactForm.quotationId,
-                  ContactName: contactForm.contactName,
-                  ContactPhone: contactForm.contactPhone,
-                  ContactEmail: contactForm.contactEmail,
+              rte.updateQuotationContact(
+                {
+                  body: {
+                    QuotationId: contactForm.quotationId,
+                    ContactName: contactForm.contactName,
+                    ContactPhone: contactForm.contactPhone,
+                    ContactEmail: contactForm.contactEmail,
+                  },
                 },
-              })
+                { onSuccess: () => enviado("contact") },
+              )
             }
           >
             <RefreshCw className="w-4 h-4 mr-2" />
@@ -870,12 +904,15 @@ export function RTEAdvancedQuotation() {
               warningOf("update-quotation-invoice-key")
             }
             onClick={() =>
-              rte.updateQuotationInvoiceKey({
-                body: {
-                  QuotationId: invoiceForm.quotationId,
-                  InvoiceKey: invoiceForm.invoiceKey,
+              rte.updateQuotationInvoiceKey(
+                {
+                  body: {
+                    QuotationId: invoiceForm.quotationId,
+                    InvoiceKey: invoiceForm.invoiceKey,
+                  },
                 },
-              })
+                { onSuccess: () => enviado("invoice") },
+              )
             }
           >
             <Key className="w-4 h-4 mr-2" />
@@ -945,9 +982,10 @@ export function RTEAdvancedQuotation() {
               warningOf("pickup-create-by-quotation")
             }
             onClick={() =>
-              rte.createPickupByQuotation({
-                body: { QuotationId: pickupQuotationId },
-              })
+              rte.createPickupByQuotation(
+                { body: { QuotationId: pickupQuotationId } },
+                { onSuccess: () => enviado("pickup") },
+              )
             }
           >
             <Truck className="w-4 h-4 mr-2" />

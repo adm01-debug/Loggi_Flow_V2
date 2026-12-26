@@ -27,6 +27,7 @@ import {
   isBlockedResponse,
 } from "@/lib/rodonaves/fallbackNotice";
 import { invokeEdge } from "@/lib/edgeClient";
+import { useMarcaEdicao } from "@/hooks/common/useMarcaEdicao";
 
 type Row = Record<string, unknown>;
 
@@ -99,6 +100,15 @@ function NewAddressForm({
   const [cityName, setCityName] = useState("");
   const [stateAbbreviation, setStateAbbreviation] = useState("");
   const [zipCode, setZipCode] = useState("");
+  useMarcaEdicao({
+    street,
+    number,
+    complement,
+    neighborhood,
+    cityName,
+    stateAbbreviation,
+    zipCode,
+  });
 
   const submit = async () => {
     if (!street.trim() || !cityName.trim()) {
@@ -235,6 +245,14 @@ export function RTECustomerManager() {
   const [customers, setCustomers] = useState<Row[]>([]);
   const [addresses, setAddresses] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
+  const enviado = useMarcaEdicao({
+    searchKey,
+    searchTaxId,
+    searchById,
+    listDate,
+    listPage,
+    addressTaxId,
+  });
 
   const blocked = (action: string) => !isActionAvailable(action);
   const reasonOf = (action: string) => capabilityReason(action) ?? undefined;
@@ -287,7 +305,10 @@ export function RTECustomerManager() {
           key: trimmedKey,
           description: trimmedKey,
         });
-    if (data) setCustomers(extractRows(data));
+    if (data) {
+      setCustomers(extractRows(data));
+      enviado(trimmedTaxId ? "searchTaxId" : "searchKey");
+    }
   };
 
   const handleSearchFull = async () => {
@@ -300,7 +321,10 @@ export function RTECustomerManager() {
       key: trimmedKey,
       description: trimmedKey,
     });
-    if (data) setCustomers(extractRows(data));
+    if (data) {
+      setCustomers(extractRows(data));
+      enviado("searchKey");
+    }
   };
 
   const handleSearchById = async () => {
@@ -310,7 +334,10 @@ export function RTECustomerManager() {
       return;
     }
     const data = await invoke("customer-get-by-id", { id });
-    if (data) setCustomers(extractRows(data));
+    if (data) {
+      setCustomers(extractRows(data));
+      enviado("searchById");
+    }
   };
 
   const handleList = async () => {
@@ -323,7 +350,10 @@ export function RTECustomerManager() {
       page: listPage,
       amountByPage: 20,
     });
-    if (data) setCustomers(extractRows(data));
+    if (data) {
+      setCustomers(extractRows(data));
+      enviado("listDate", "listPage");
+    }
   };
 
   const handleListAddresses = async () => {
@@ -343,6 +373,7 @@ export function RTECustomerManager() {
       setAddresses([]);
       return;
     }
+    enviado("addressTaxId");
     const rows = extractRows(data);
     setAddresses(useAddressList ? rows : extractAddresses(rows));
   };
