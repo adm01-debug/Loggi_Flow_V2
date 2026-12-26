@@ -31,6 +31,7 @@ import { useNotificacoesRealtime } from "@/hooks/data/useNotificacoesRealtime";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { PushNotificationCard } from "@/components/notifications/PushNotificationCard";
+import { AvisosEnviadosPanel } from "@/components/notifications/AvisosEnviadosPanel";
 import { typeConfig, PAGE_SIZE_OPTIONS } from "@/components/notifications/typeConfig";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
@@ -400,6 +401,8 @@ export default function Notificacoes() {
           onLastPage={() => pagination.setPage(pagination.totalPages)}
         />
       )}
+
+      <AvisosEnviadosPanel />
     </div>
   );
 }
