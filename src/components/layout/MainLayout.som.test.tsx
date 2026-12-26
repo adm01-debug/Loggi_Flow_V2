@@ -30,6 +30,11 @@ vi.mock("@/integrations/supabase/client", () => ({
       }),
       upsert: async () => ({ error: null }),
     }),
+    channel: () => {
+      const canal = { on: () => canal, subscribe: () => canal };
+      return canal;
+    },
+    removeChannel: () => {},
   },
 }));
 
