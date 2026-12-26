@@ -8,13 +8,13 @@
     "Reconferido campo a campo contra a API em 2026-11-09 (branch protection, repo, actions, rulesets,",
     "environments). required_pull_request_reviews: null = nenhum review obrigatorio; numero = aprovacoes."
   ],
-  "medido_em": "2026-11-23",
+  "medido_em": "2026-12-26",
   "repo": {
     "private": false
   },
   "branch_protection_main": {
-    "strict": false,
-    "enforce_admins": false,
+    "strict": true,
+    "enforce_admins": true,
     "required_linear_history": false,
     "allow_force_pushes": false,
     "allow_deletions": false,
