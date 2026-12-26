@@ -122,7 +122,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'rotate[XY]|bg-clip-text|Nexus_Protocol' src/components/dashboard/KPICard.tsx` retorna 0 (hoje 5). Em 1366 e 375 a borda direita de cada texto do cartão fica dentro do cartão (hoje em 375 'OBJETIVO: 100' termina em x=211 e o cartão em x=177).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E006 — Tirar do mapa do início os painéis e enfeites que cobrem botões e entregas
 
