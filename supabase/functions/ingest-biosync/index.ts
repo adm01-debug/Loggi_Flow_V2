@@ -10,6 +10,12 @@ import {
 import { parseBioSyncInput } from "./parse.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireInternalSecret } from "../_shared/auth.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
+import { versaoPedida } from "../_shared/contracts/versaoNoWebhook.ts";
 
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
@@ -34,10 +40,35 @@ export const handler = async (req: Request): Promise<Response> => {
 
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const body = (await req.json()) as Record<string, unknown>;
+
+    // Contrato ligado ao handler: ate aqui `contract.ts` so validava a si mesmo
+    // no proprio teste — medido em 2026-12-25, nenhum `index.ts` do repo
+    // importava o seu `contract.ts`. Quem recusava era `parse.ts`, e a falha
+    // saia como `{ error, field, message }` por `internalErrorResponse`. Agora a
+    // recusa sai no envelope unico de `_shared/contracts` (422
+    // `VALIDATION_FAILED` com `fields[].path`), o mesmo que o front ja le.
+    // Roda DEPOIS do guard de `x-internal-secret` de proposito: quem nao prova
+    // identidade recebe 401, nao um 422 que confirmaria o formato aceito.
+    try {
+      validarCom(contratoDeEntrada, body);
+    } catch (err) {
+      // So `ContractFailure` e erro de contrato: medido, `validarCom`
+      // (`_shared/contracts/parseBody.ts:59-71`) nao lanca outra coisa. Qualquer
+      // outro erro e falha interna e sobe para o catch geral, que responde 500
+      // por `internalErrorResponse`. Reembrulhar como `VALIDATION_FAILED`
+      // rotulava 422 uma causa que nao e do cliente e mandava a mensagem interna
+      // crua no `message` do envelope.
+      if (!(err instanceof ContractFailure)) throw err;
+      return fail(err, req, {
+        version: versaoPedida(req) ?? "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
     const { driver_id, vehicle_id, heart_rate, fatigue_index } =
       parseBioSyncInput(body);
 
@@ -50,8 +81,8 @@ export const handler = async (req: Request): Promise<Response> => {
       typeof body.event_time === "string" && body.event_time.trim()
         ? body.event_time.trim()
         : typeof body.timestamp === "string" && body.timestamp.trim()
-        ? body.timestamp.trim()
-        : null;
+          ? body.timestamp.trim()
+          : null;
     // Sem horario de evento a identidade do batimento e o proprio conteudo: o
     // hash entra como PARTE da chave. Deixa-lo no fallback do helper nao serviria
     // - com veiculo e motorista sempre presentes, o fallback nunca seria usado e
@@ -100,7 +131,7 @@ export const handler = async (req: Request): Promise<Response> => {
 
     const warningThreshold = rules?.bpm_warning_threshold || 100;
     const criticalThreshold = rules?.bpm_critical_threshold || 120;
-    
+
     let severity = "info";
     if (heart_rate >= criticalThreshold) severity = "crit";
     else if (heart_rate >= warningThreshold) severity = "warn";
@@ -114,7 +145,7 @@ export const handler = async (req: Request): Promise<Response> => {
         heart_rate, // validado: número na faixa fisiológica (20-300)
         fatigue_index, // validado: "LOW" quando ausente
         severity,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       })
       .select()
       .single();
@@ -134,7 +165,7 @@ export const handler = async (req: Request): Promise<Response> => {
         message: `BIO_SYNC: ${severity.toUpperCase()} Alert - BPM: ${heart_rate} for Vehicle ${vehicle_id}`,
         type: severity,
         target_vehicle: vehicle_id,
-        event_time: new Date().toISOString()
+        event_time: new Date().toISOString(),
       });
 
       // 4. Aviso interno aos colaboradores (WhatsApp da empresa / Zapp Web V2)

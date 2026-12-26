@@ -364,6 +364,12 @@ export const handler = async (req: Request): Promise<Response> => {
         },
       );
     }
+    // Versao viva mas com data de corte: `Deprecation`/`Sunset`/`Link` so eram
+    // devolvidos quando a negociacao RECUSAVA, entao o parceiro que ainda manda
+    // v1 nunca era avisado de que a versao morre (medido: resposta de sucesso da
+    // Rodonaves saia sem nenhum dos tres, com `sunset: v1 = 2027-03-31` no
+    // registro). Fundir aqui faz toda resposta seguinte carregar o aviso.
+    Object.assign(headers, normalizado.negociacao.headers);
     payload = normalizado.payload;
 
     // Ficha 09-10: a tela /configuracoes-frete liga e desliga o "gateway" por
