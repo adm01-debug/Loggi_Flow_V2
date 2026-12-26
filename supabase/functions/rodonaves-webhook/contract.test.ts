@@ -59,13 +59,25 @@ Deno.test("sem status_code recusa", () => {
   falha({ nf_numero: "123", status_code: "" }, "status_code");
 });
 
-Deno.test("event_code e proceda_code sao texto, nao numero (OpenAPI)", () => {
-  ok({ nf_numero: "1", status_code: "05", event_code: "07" });
-  falha({ nf_numero: "1", status_code: "05", event_code: 7 }, "event_code");
-});
+Deno.test(
+  "event_code e proceda_code: texto do OpenAPI e numero do gateway",
+  () => {
+    ok({ nf_numero: "1", status_code: "05", event_code: "07" });
+    // Afrouxado ao ligar o schema ao handler: o handler nunca le `event_code` de
+    // dentro do corpo v1, entao o gateway que manda numero ja era processado.
+    assertEquals(
+      ok({ nf_numero: "1", status_code: "05", event_code: 7 }).event_code,
+      7,
+    );
+  },
+);
 
 Deno.test("data_evento aceita ISO-8601 e epoch", () => {
-  ok({ nf_numero: "1", status_code: "05", data_evento: "2026-12-19T08:00:00Z" });
+  ok({
+    nf_numero: "1",
+    status_code: "05",
+    data_evento: "2026-12-19T08:00:00Z",
+  });
   ok({ nf_numero: "1", status_code: "05", data_evento: 1766120000000 });
 });
 

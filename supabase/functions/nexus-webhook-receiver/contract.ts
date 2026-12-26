@@ -18,35 +18,63 @@
  */
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
+/**
+ * Campos acessorios sao `.nullish()`, nao `.optional()`: parceiro que serializa
+ * ausencia como `null` tinha o evento processado antes de o schema ser ligado ao
+ * handler, e recusa-lo agora seria perder evento legitimo. Os obrigatorios de
+ * cada ramo seguem estritos.
+ */
+
 const BODY_MAX_BYTES = 128 * 1024;
+/**
+ * Paridade com o `requireString` que fazia a recusa ate o schema ser ligado ao
+ * handler: ele usava `val.trim().length === 0`, enquanto `min(n)` do Zod aceita
+ * "   ". Sem isto um campo so com espaco passava a seguir para o handler.
+ */
+const soEspacos = (valor: string) => valor.trim().length > 0;
+const RECUSA_SO_ESPACOS = { message: "nao pode ser so espaco em branco" };
 
 /** `5511999999999@s.whatsapp.net` — a Evolution manda com sufixo de servidor. */
-const remoteJid = z.string().min(5).max(64).refine(
-  (j) => /^\+?\d{6,20}(@\S+)?$/.test(j),
-  "remoteJid deve comecar com o telefone",
-);
+const remoteJid = z
+  .string()
+  .min(5)
+  .max(64)
+  .refine(
+    (j) => /^\+?\d{6,20}(@\S+)?$/.test(j),
+    "remoteJid deve comecar com o telefone",
+  );
 
-const chaveDaMensagem = z.object({
-  remoteJid,
-  id: z.string().min(1).max(128).optional(),
-  fromMe: z.boolean().optional(),
-}).passthrough();
+const chaveDaMensagem = z
+  .object({
+    remoteJid,
+    id: z.string().min(1).max(128).nullish(),
+    fromMe: z.boolean().nullish(),
+  })
+  .passthrough();
 
-const eventoEvolution = z.object({
-  event: z.literal("messages.upsert"),
-  data: z.object({ key: chaveDaMensagem }).passthrough(),
-  event_id: z.string().min(1).max(128).optional(),
-}).passthrough();
+const eventoEvolution = z
+  .object({
+    event: z.literal("messages.upsert"),
+    data: z.object({ key: chaveDaMensagem }).passthrough(),
+    event_id: z.string().min(1).max(128).nullish(),
+  })
+  .passthrough();
 
-const eventoGenerico = z.object({
-  source: z.literal("generic_api"),
-  /** uuid da transportadora ou codigo livre do gateway. */
-  carrier_id: z.string().min(1).max(64),
-  /** Texto cru que o `normalize-freight-response` interpreta. */
-  text: z.string().min(1).max(64 * 1024),
-  cotacao_id: z.string().uuid().optional(),
-  event_id: z.string().min(1).max(128).optional(),
-}).passthrough();
+const eventoGenerico = z
+  .object({
+    source: z.literal("generic_api"),
+    /** uuid da transportadora ou codigo livre do gateway. */
+    carrier_id: z.string().min(1).max(64).refine(soEspacos, RECUSA_SO_ESPACOS),
+    /** Texto cru que o `normalize-freight-response` interpreta. */
+    text: z
+      .string()
+      .min(1)
+      .max(64 * 1024)
+      .refine(soEspacos, RECUSA_SO_ESPACOS),
+    cotacao_id: z.string().uuid().nullish(),
+    event_id: z.string().min(1).max(128).nullish(),
+  })
+  .passthrough();
 
 const EVENTOS_CONHECIDOS = ["messages.upsert"] as const;
 
@@ -82,18 +110,19 @@ export const v1 = z
       return;
     }
     const escolhido = (EVENTOS_CONHECIDOS as readonly unknown[]).includes(
-        corpo.event,
-      )
+      corpo.event,
+    )
       ? eventoEvolution
       : corpo.source === "generic_api"
-      ? eventoGenerico
-      : null;
+        ? eventoGenerico
+        : null;
 
     if (!escolhido) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["event"],
-        message: "evento nao suportado: esperava messages.upsert ou generic_api",
+        message:
+          "evento nao suportado: esperava messages.upsert ou generic_api",
       });
       return;
     }

@@ -11,20 +11,29 @@ const FUNCOES: Record<string, { respostas: number; comHeaders: number }> = {
   // +1: o 405 de metodo que nao e GET/HEAD (ficha 07-06)
   health: { respostas: 4, comHeaders: 3 },
   // +1 resposta / +1 header: o 400/410 da negociacao de versao (etapas 116-122)
-  "rodonaves-webhook": { respostas: 9, comHeaders: 8 },
+  // -1 resposta / -1 header: o bloco 400 "Contract Violation" escrito a mao virou
+  // `fail()` de `_shared/contracts/respond.ts`, que resolve o CORS dentro do helper
+  // (ligacao do schema Zod ao handler).
+  "rodonaves-webhook": { respostas: 8, comHeaders: 7 },
   // +1: o 403 do gateway desligado (ficha 09-10)
   // +1 resposta / +1 header: o 400/410 da negociacao de versao (etapas 116-122)
-  "carrier-webhook-receiver": { respostas: 10, comHeaders: 9 },
+  // -1 resposta / -1 header: o bloco 400 "Contract Violation" escrito a mao virou
+  // `fail()` de `_shared/contracts/respond.ts`, que resolve o CORS dentro do helper
+  // (ligacao do schema Zod ao handler).
+  "carrier-webhook-receiver": { respostas: 9, comHeaders: 8 },
   // +1: o 403 do gateway desligado (`respostaGatewayInativo`, ficha 09-10), usado nos dois
   // caminhos tratados (messages.upsert e generic_api) e com `...headers` espalhado.
   // -4 em `respostas`: as quatro falhas de negocio (`No text or remoteJid`, telefone fora
   // de E.164, `Carrier not found`, `No pending quote`) passaram a sair por `fail()` de
   // `_shared/contracts/respond.ts`, que resolve o CORS dentro do helper (etapa 044).
   // +1 resposta / +1 header spread: o 400/410 da negociacao de versao (etapas 116-122)
-  "nexus-webhook-receiver": { respostas: 11, comHeaders: 8 },
+  // -1 resposta / -1 header: o bloco 400 "Contract Violation" escrito a mao virou
+  // `fail()` de `_shared/contracts/respond.ts`, que resolve o CORS dentro do helper
+  // (ligacao do schema Zod ao handler).
+  "nexus-webhook-receiver": { respostas: 10, comHeaders: 7 },
   // +1 resposta / +1 header: 401 do requireUser (ficha 07-06)
   // +1: o 422 da coordenada fora da faixa
-  "get-weather-data": { respostas: 5, comHeaders: 4 },
+  "get-weather-data": { respostas: 4, comHeaders: 3 },
 };
 
 const ler = (fn: string) =>

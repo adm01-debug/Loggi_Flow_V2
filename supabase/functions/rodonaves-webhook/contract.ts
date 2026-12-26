@@ -20,36 +20,73 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const BODY_MAX_BYTES = 64 * 1024;
 
-const codigo = z.string().min(1).max(64);
-const quando = z.union([z.string().max(40), z.number()]).optional();
+/**
+ * Afrouxado ao ligar o schema ao handler (esta etapa): `event_code`,
+ * `step_code` e `proceda_code` voltam a aceitar NUMERO alem de texto. O handler
+ * nunca le esses campos de dentro do corpo v1 (ele olha `payload.event_code`, da
+ * raiz do envelope v2), entao ate aqui um gateway que serializa `EventCode` como
+ * numero tinha o evento processado; recusar o evento inteiro por causa de um
+ * campo acessorio seria perder trafego legitimo. O OpenAPI continua dizendo
+ * texto — por isso o texto segue aceito e o contrato externo nao foi apertado.
+ */
+const codigo = z.union([z.string().min(1).max(64), z.number()]);
+/**
+ * `.nullish()`, nao `.optional()`: o gateway da Rodonaves serializa ausencia
+ * como `null` (`data_evento: null`), e ate ligarmos o schema isso era aceito
+ * — o handler caia no fallback `new Date()`. Recusar o evento inteiro por um
+ * campo de data nulo seria perder ocorrencia legitima.
+ */
+const quando = z.union([z.string().max(40), z.number()]).nullish();
+
+/**
+ * Paridade com o `requireString` que fazia a recusa ate aqui: ele usava
+ * `val.trim().length === 0`, enquanto `min(1)` do Zod aceita "  ". Sem isto,
+ * `codigo_rastreamento: "  "` passaria a virar `.eq("codigo_rastreamento", "  ")`
+ * no handler — a regressao que o comentario de `index.ts` registrava.
+ */
+const soEspacos = (valor: string) => valor.trim().length > 0;
+const RECUSA_SO_ESPACOS = { message: "nao pode ser so espaco em branco" };
 
 export const v1 = z
   .object({
     /** Numero da NF de remessa; alternativa a `codigo_rastreamento`. */
-    nf_numero: z.string().min(1).max(32).optional(),
+    nf_numero: z
+      .string()
+      .min(1)
+      .max(32)
+      .refine(soEspacos, RECUSA_SO_ESPACOS)
+      .optional(),
     /** Codigo de rastreio da Rodonaves (protocolo/CT-e). */
-    codigo_rastreamento: z.string().min(1).max(64).optional(),
+    codigo_rastreamento: z
+      .string()
+      .min(1)
+      .max(64)
+      .refine(soEspacos, RECUSA_SO_ESPACOS)
+      .optional(),
     /** Chave da nota fiscal (44 digitos), quando o cliente manda. */
-    chave_nfe: z.string().min(1).max(64).optional(),
+    chave_nfe: z.string().min(1).max(64).nullish(),
 
     /** Codigo do evento; obrigatorio porque e a chave da traducao de status. */
-    status_code: z.string().min(1).max(16),
-    status_descricao: z.string().max(500).optional(),
+    status_code: z.string().min(1).max(16).refine(soEspacos, RECUSA_SO_ESPACOS),
+    status_descricao: z.string().max(500).nullish(),
     data_evento: quando,
 
     /** `TrackingEventResponse.eventCode` / `.procedaCode`: texto no OpenAPI. */
-    event_code: codigo.optional(),
-    step_code: codigo.optional(),
-    proceda_code: codigo.optional(),
-    historic_id: z.number().int().nonnegative().optional(),
+    event_code: codigo.nullish(),
+    step_code: codigo.nullish(),
+    proceda_code: codigo.nullish(),
+    /** Tambem afrouxado: gateway que serializa o id como texto era recusado. */
+    historic_id: z
+      .union([z.number().int().nonnegative(), z.string().min(1).max(32)])
+      .nullish(),
     occurred_at: quando,
     new_date_schedule: quando,
 
     /** Quem recebeu — vai para `entregas.recebedor`. */
-    recebedor: z.string().max(160).optional(),
+    recebedor: z.string().max(160).nullish(),
 
     /** Identificador forte do evento; sem ele a chave e derivada dos campos. */
-    event_id: z.string().min(1).max(128).optional(),
+    event_id: z.string().min(1).max(128).nullish(),
   })
   .passthrough()
   .superRefine((corpo, ctx) => {

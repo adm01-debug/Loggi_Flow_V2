@@ -4,18 +4,18 @@ Documento gerado pela **etapa 112** do `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS
 Não edite à mão: rode `node scripts/contracts/report.mjs` (a CI reprova se o arquivo
 estiver desatualizado — `--check`).
 
-> Medido em 2026-12-24 sobre 55 funções em `supabase/functions/`.
+> Medido em 2026-12-26 sobre 55 funções em `supabase/functions/`.
 
 ## Resumo
 
 | Métrica | Valor |
 | --- | --- |
 | Funções | 55 |
-| Com schema de contrato (`contract.ts`) | 8 |
-| Com teste de contrato | 16 |
+| Com schema de contrato (`contract.ts`) | 13 |
+| Com teste de contrato | 17 |
 | Com `withContract` no handler | 0 |
-| Com 7+ casos de teste | 11 |
-| Sem schema e sem teste | 38 |
+| Com 7+ casos de teste | 13 |
+| Sem schema e sem teste | 35 |
 
 **O que o número significa:** schema é o único lugar que define o payload aceito;
 sem ele a função aceita qualquer coisa e o erro só aparece longe (no banco, na
@@ -45,15 +45,15 @@ informativo — a lacuna está listada abaixo.
 | `execute-protocol` | nao | — | 4 | nao | `contract.test.ts` |
 | `external-db-bridge` | nao | — | 0 | nao | — |
 | `freight-quote-for-gifts` | sim | — | 0 | nao | — |
-| `freight-webhook-dispatch` | nao | — | 0 | nao | — |
+| `freight-webhook-dispatch` | sim | v1 | 6 | nao | `contract.test.ts` |
 | `frete-final-apurar` | nao | — | 0 | nao | — |
-| `geocode-address` | nao | — | 6 | nao | `contract.test.ts` |
+| `geocode-address` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `get-client-ip` | nao | — | 0 | nao | — |
-| `get-weather-data` | nao | — | 0 | nao | — |
+| `get-weather-data` | sim | v1 | 0 | nao | — |
 | `health` | nao | — | 0 | nao | — |
 | `health-check` | nao | — | 0 | nao | — |
 | `health-probe` | nao | — | 0 | nao | — |
-| `ingest-biosync` | sim | v1 | 9 | nao | `contract.test.ts` |
+| `ingest-biosync` | sim | v1 | 14 | nao | `contract.test.ts` |
 | `lalamove-api` | nao | — | 0 | nao | — |
 | `lalamove-tracking` | nao | — | 0 | nao | — |
 | `lalamove-webhook` | sim | v1 | 11 | nao | `contract.test.ts` |
@@ -64,7 +64,7 @@ informativo — a lacuna está listada abaixo.
 | `new-device-alert` | nao | — | 9 | nao | `contract.test.ts` |
 | `nexus-auto-healing` | nao | — | 0 | nao | — |
 | `nexus-webhook-receiver` | sim | v1 | 11 | nao | `contract.test.ts` |
-| `normalize-freight-response` | nao | — | 6 | nao | `contract.test.ts` |
+| `normalize-freight-response` | sim | v1 | 7 | nao | `contract.test.ts` |
 | `notify-client-status` | nao | — | 0 | nao | — |
 | `ocr-receipt-processor` | nao | — | 0 | nao | — |
 | `predict-delays` | nao | — | 6 | nao | `contract.test.ts` |
@@ -80,8 +80,8 @@ informativo — a lacuna está listada abaixo.
 | `smart-carrier-selection` | nao | — | 0 | nao | — |
 | `sync-risk-zones` | nao | — | 0 | nao | — |
 | `validate-login` | nao | — | 0 | nao | — |
-| `webhook-status` | nao | — | 0 | nao | — |
-| `whatsapp-notification` | sim | v1 | 9 | nao | `contract.test.ts` |
+| `webhook-status` | sim | v1 | 0 | nao | — |
+| `whatsapp-notification` | sim | v1 | 10 | nao | `contract.test.ts` |
 
 ## Lacunas
 
@@ -101,10 +101,8 @@ despercebidas até quebrar em produção):
 - `eventos-despachante`
 - `eventos-inbox`
 - `external-db-bridge`
-- `freight-webhook-dispatch`
 - `frete-final-apurar`
 - `get-client-ip`
-- `get-weather-data`
 - `health`
 - `health-check`
 - `health-probe`
@@ -125,6 +123,5 @@ despercebidas até quebrar em produção):
 - `smart-carrier-selection`
 - `sync-risk-zones`
 - `validate-login`
-- `webhook-status`
 
-Funções com menos de 7 casos (44 de 55).
+Funções com menos de 7 casos (42 de 55).
