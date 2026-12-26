@@ -312,3 +312,32 @@ describe("PickupDialog — alternadores e cancelamento", () => {
     expect(insertMock).not.toHaveBeenCalled();
   });
 });
+
+// Etapa E007 do PLANO-150: em 375 px o topo nao quebrava linha (550 px de
+// largura para 373 de tela) e em 1366 o botao Urgente ficava sob o X de fechar.
+// O jsdom nao mede layout; o teste prova as classes que dao o comportamento e
+// a medida real fica no Playwright da etapa.
+describe("PickupDialog — topo cabe no celular (E007)", () => {
+  it("o topo reserva o canto do X, empilha no celular e o grupo de tipo quebra linha", () => {
+    render(<PickupDialog {...props()} />);
+    const urgente = screen.getByRole("button", { name: /Urgente/ });
+    const grupo = urgente.parentElement!;
+    const linha = grupo.parentElement!;
+    const header = linha.parentElement!;
+
+    expect(header.className).toContain("pr-12");
+    expect(linha.className.split(" ")).toEqual(
+      expect.arrayContaining([
+        "flex-col",
+        "sm:flex-row",
+        "sm:items-center",
+        "sm:justify-between",
+      ]),
+    );
+    expect(linha.className.split(" ")).not.toContain("justify-between");
+    expect(grupo.className.split(" ")).toEqual(
+      expect.arrayContaining(["flex-wrap", "rounded-xl"]),
+    );
+    expect(grupo.className.split(" ")).not.toContain("rounded-full");
+  });
+});

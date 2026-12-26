@@ -9,9 +9,19 @@ on:
 permissions:
   contents: read
 
+# Etapa 182: um push novo no mesmo ref cancela o run anterior em vez de
+# empilhar — o gate roda ~20 passos e a fila crescia linearmente na fila do
+# repo, que ja tem 4 workflows.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality-gate:
     runs-on: ubuntu-latest
+    # Trava o job: sem teto, um passo pendurado segura o runner por 6h (o
+    # default do GitHub) e a fila das outras PRs junto.
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -25,11 +35,9 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Lint Check
-        run: npm run lint
-
-      - name: Type Check
-        run: npm run typecheck
+      # Lint e typecheck rodam em ci.yml (jobs Lint / Type Check / Warning Budget
+      # Gate, que chama eslint e tsc completos e falha em erro). Aqui eram a
+      # terceira execucao do mesmo par — etapa 182.
 
       # 🔒 CSP guard — falha o build se style-src/font-src perderem os domínios das fontes
       - name: Validate CSP (index.html)
@@ -115,7 +123,7 @@ jobs:
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
-          deno-version: v1.x
+          deno-version: 2.9.9
 
       # `--no-check` saiu em 2026-12-02: a checagem de tipos das edge functions
       # nao era feita em lugar nenhum (o `npm run typecheck` so ve `src/`), e
@@ -124,7 +132,10 @@ jobs:
       # undefined (_shared/weather.ts) e `config` inexistente no dotenv do
       # std 0.208 (rodonaves-api/index_test.ts, que por isso nunca carregava o
       # .env de verdade). Os tres foram corrigidos; medido com deno 1.46.3, a
-      # mesma major do `deno-version: v1.x`: 107 passed | 0 failed, 0 erro de tipo.
+      # mesma major do `deno-version` do job na epoca.
+      # Etapa 111: o runner subiu para Deno 2.9.9 fixo. Medido no Deno 2.9.9 em
+      # 2026-12-24: `deno check supabase/functions/` = 0 erro e `deno test` =
+      # 1257 passed | 0 failed | 47 ignored (smoke tests sem credencial).
       # `deno test` tipa apenas o que os testes importam: a entrada `serve(handler)`
       # de cada function fica de fora. O P0 de 12/12 (latencyMs inexistente em
       # carrier-gateway) subiu por esse buraco, porque `supabase functions deploy`
