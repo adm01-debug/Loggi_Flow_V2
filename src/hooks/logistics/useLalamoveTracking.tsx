@@ -92,8 +92,14 @@ export const useLalamoveTracking = (
   const [error, setError] = useState<string | null>(null);
   const [locationHistory, setLocationHistory] = useState<LocationHistory[]>([]);
   const [savedHistory, setSavedHistory] = useState<TrackingHistoryRecord[]>([]);
+  const [historicoLidoDe, setHistoricoLidoDe] = useState<string | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  // Muda a cada parada: resposta que chega depois pertence a uma sessao
+  // encerrada e e descartada.
+  const sessaoRef = useRef(0);
+  const orderIdRef = useRef(orderId);
   const lastLocationRef = useRef<{
     lat: number;
     lng: number;
@@ -214,11 +220,24 @@ export const useLalamoveTracking = (
 
         if (error) {
           // Error saving location to database - silent fail
-        } else {
+        } else if (orderIdRef.current === orderId) {
           lastSavedLocationRef.current = {
             lat: location.coordinates.lat,
             lng: location.coordinates.lng,
           };
+          setSavedHistory((prev) => [
+            ...prev,
+            {
+              id: crypto.randomUUID(),
+              lalamove_order_id: orderId,
+              driver_name: location.name,
+              latitude: location.coordinates.lat,
+              longitude: location.coordinates.lng,
+              recorded_at:
+                location.coordinates.updatedAt || new Date().toISOString(),
+              order_status: orderInfo.status,
+            },
+          ]);
         }
       } catch {
         // Error saving location - silent fail
@@ -298,21 +317,26 @@ export const useLalamoveTracking = (
   };
 
   // Fetch saved history from database
-  const fetchSavedHistory = useCallback(async () => {
+  const fetchSavedHistory = useCallback(() => {
     if (!orderId) return;
 
-    try {
-      const { data } = await supabase
-        .from("rastreamento_historico")
-        .select("*")
-        .eq("lalamove_order_id", orderId)
-        .order("recorded_at", { ascending: true });
-
-      setSavedHistory(data || []);
-    } catch {
-      // Silent fail
-    }
+    void supabase
+      .from("rastreamento_historico")
+      .select("*")
+      .eq("lalamove_order_id", orderId)
+      .order("recorded_at", { ascending: true })
+      .then(({ data, error: falha }) => {
+        if (orderIdRef.current !== orderId) return;
+        setHistoryError(falha?.message ?? null);
+        if (!falha) setSavedHistory(data || []);
+        setHistoricoLidoDe(orderId);
+      });
   }, [orderId]);
+
+  const refetchSavedHistory = useCallback(() => {
+    setHistoricoLidoDe(null);
+    fetchSavedHistory();
+  }, [fetchSavedHistory]);
 
   const fetchOrderDetailsRef = useRef<() => Promise<OrderDetails | null>>(
     async () => null,
@@ -324,6 +348,7 @@ export const useLalamoveTracking = (
   // Fetch order details
   const fetchOrderDetails = useCallback(async () => {
     if (!orderId) return null;
+    const sessao = sessaoRef.current;
 
     try {
       const data = await invokeEdge("lalamove-tracking", {
@@ -331,6 +356,7 @@ export const useLalamoveTracking = (
         orderId,
       });
 
+      if (sessao !== sessaoRef.current) return null;
       assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const order = data.data;
@@ -364,7 +390,7 @@ export const useLalamoveTracking = (
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Erro desconhecido";
-      setError(errorMessage);
+      if (sessao === sessaoRef.current) setError(errorMessage);
       return null;
     }
   }, [orderId]);
@@ -376,6 +402,7 @@ export const useLalamoveTracking = (
     // Unico ponto que gasta chamada de rastreio: a guarda aqui cobre tambem o
     // intervalo de 10 s da tela (`refetchDriverLocation`).
     if (!rastreioAtivo) return;
+    const sessao = sessaoRef.current;
 
     try {
       const data = await invokeEdge("lalamove-tracking", {
@@ -384,6 +411,7 @@ export const useLalamoveTracking = (
         driverId: pedido.driverId,
       });
 
+      if (sessao !== sessaoRef.current) return;
       assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const driver = data.data;
@@ -413,6 +441,7 @@ export const useLalamoveTracking = (
 
       // Save to database
       await saveLocationToDatabase(location, pedido);
+      if (sessao !== sessaoRef.current) return;
 
       // Check for alerts
       if (lastLocationRef.current) {
@@ -489,7 +518,7 @@ export const useLalamoveTracking = (
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Erro desconhecido";
-      if (!errorMessage.includes("403")) {
+      if (sessao === sessaoRef.current && !errorMessage.includes("403")) {
         setError(errorMessage);
       }
     }
@@ -515,12 +544,11 @@ export const useLalamoveTracking = (
 
     setIsLoading(true);
     setError(null);
+    const sessao = sessaoRef.current;
 
     try {
-      // Load saved history first
-      await fetchSavedHistory();
-
       const order = await fetchOrderDetailsRef.current();
+      if (sessao !== sessaoRef.current) return;
 
       if (!order) {
         throw new Error("Não foi possível obter detalhes do pedido");
@@ -533,6 +561,7 @@ export const useLalamoveTracking = (
       setIsTracking(true);
 
       // Start polling for driver location every 10 seconds
+      if (pollingIntervalRef.current) clearInterval(pollingIntervalRef.current);
       pollingIntervalRef.current = setInterval(() => {
         void fetchDriverLocationRef.current();
       }, 10000);
@@ -545,9 +574,9 @@ export const useLalamoveTracking = (
       setError(errorMessage);
       toast.error("Erro ao iniciar rastreamento");
     } finally {
-      setIsLoading(false);
+      if (sessao === sessaoRef.current) setIsLoading(false);
     }
-  }, [orderId, fetchSavedHistory, carregandoFlags, rastreioAtivo]);
+  }, [orderId, carregandoFlags, rastreioAtivo]);
 
   // O polling e a leitura do pedido usam a versao mais recente sem depender
   // da identidade de `fetchOrderDetails` (que muda a cada render de flags).
@@ -556,30 +585,43 @@ export const useLalamoveTracking = (
     fetchDriverLocationRef.current = fetchDriverLocation;
   });
 
-  // Stop tracking
+  // Para as consultas e mantem na tela o que ja foi recebido.
   const stopTracking = useCallback(() => {
+    sessaoRef.current += 1;
     if (pollingIntervalRef.current) {
       clearInterval(pollingIntervalRef.current);
       pollingIntervalRef.current = null;
     }
     setIsTracking(false);
+    setIsLoading(false);
+    setError(null);
+    lastLocationRef.current = null;
+    stoppedTimeRef.current = null;
+  }, []);
+
+  // Troca de pedido (ou saida da tela): nada do anterior pode sobrar.
+  const reiniciar = useCallback(() => {
+    stopTracking();
+    orderDetailsRef.current = null;
+    lastSavedLocationRef.current = null;
     setDriverLocation(null);
     setOrderDetails(null);
     setLocationHistory([]);
+    setSavedHistory([]);
+    setHistoryError(null);
+    setHistoricoLidoDe(null);
     setAlerts([]);
-    lastLocationRef.current = null;
-    stoppedTimeRef.current = null;
-    lastSavedLocationRef.current = null;
-  }, []);
+  }, [stopTracking]);
 
-  // Cleanup on unmount
   useEffect(() => {
-    return () => {
-      if (pollingIntervalRef.current) {
-        clearInterval(pollingIntervalRef.current);
-      }
-    };
-  }, []);
+    orderIdRef.current = orderId;
+    return reiniciar;
+  }, [orderId, reiniciar]);
+
+  // O historico gravado e lido mesmo com o rastreio desligado.
+  useEffect(() => {
+    fetchSavedHistory();
+  }, [fetchSavedHistory]);
 
   return {
     driverLocation,
@@ -587,6 +629,8 @@ export const useLalamoveTracking = (
     alerts,
     locationHistory,
     savedHistory,
+    isLoadingHistory: !!orderId && historicoLidoDe !== orderId,
+    historyError,
     isTracking,
     isLoading,
     error,
@@ -596,6 +640,6 @@ export const useLalamoveTracking = (
     stopTracking,
     clearAlert,
     refetchDriverLocation: fetchDriverLocation,
-    refetchSavedHistory: fetchSavedHistory,
+    refetchSavedHistory,
   };
 };
