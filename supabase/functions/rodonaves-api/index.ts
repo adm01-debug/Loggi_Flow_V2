@@ -4152,8 +4152,8 @@ export const handler = async (req: Request): Promise<Response> => {
               const envioId = await garantirEnvioDaEntrega(supabase, entrega);
               if (envioId) {
                 const linhas = linhasDeEventos(
-                  trackingData,
                   envioId,
+                  trackingData,
                   dicionarioCodigos,
                 );
                 if (linhas.length > 0) {
