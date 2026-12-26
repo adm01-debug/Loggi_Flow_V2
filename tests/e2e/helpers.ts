@@ -122,11 +122,11 @@ async function sessaoPeloLink(page: Page, link: string): Promise<void> {
     await page.waitForTimeout(300);
   }
 
-  // O app não trocou o hash pela sessão. Isso não é falha do app: o `verify`
-  // do GoTrue só redireciona para uma URL da `uri_allow_list` do projeto, e
-  // `http://127.0.0.1:8099` (a origem deste teste) não está nela — só os
-  // domínios da Vercel e os localhost do dev (ficha 07-08). O GoTrue então
-  // manda para o `site_url` (a produção) e o token nunca chega a este app.
+  // O app não trocou o hash pela sessão. O GoTrue confirma que
+  // `http://127.0.0.1:8099/` está na `uri_allow_list` do projeto (responde 303
+  // para ela, medido com token inválido), então a causa não é URL recusada. A
+  // troca do hash pela sessão ainda pode se perder no boot do app em CI; o
+  // verify direto abaixo não depende do redirect nem do `detectSessionInUrl`.
   await trocarLinkPorSessao(page, link, chave);
 
   if (!(await ler())) {
