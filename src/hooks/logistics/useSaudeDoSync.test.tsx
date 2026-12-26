@@ -6,8 +6,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // Etapas 071/091: sem chamada nenhuma registrada o estado é "nunca rodou", não
 // "tudo certo" — era esse o caso antes de existir cron para a braspress-sync.
 
-const { linhas } = vi.hoisted(() => ({
+const { auth, linhas } = vi.hoisted(() => ({
+  auth: { isAdmin: true },
   linhas: {
+    erro: null as { message: string } | null,
+    pendente: false,
     atual: [] as Array<{
       ok: boolean;
       created_at: string;
@@ -21,13 +24,19 @@ vi.mock("@/integrations/supabase/client", () => {
     select: () => builder,
     eq: () => builder,
     order: () => builder,
-    limit: () => Promise.resolve({ data: linhas.atual, error: null }),
+    limit: () =>
+      linhas.pendente
+        ? new Promise(() => {})
+        : Promise.resolve({
+            data: linhas.erro ? null : linhas.atual,
+            error: linhas.erro,
+          }),
   };
   return { supabase: { from: () => builder } };
 });
 
 vi.mock("@/hooks/auth/useAuth", () => ({
-  useAuth: () => ({ user: { id: "u1" } }),
+  useAuth: () => ({ user: { id: "u1" }, isAdmin: auth.isAdmin }),
 }));
 
 import { useSaudeDoSync } from "./useSaudeDoSync";
@@ -47,12 +56,49 @@ describe("useSaudeDoSync", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     linhas.atual = [];
+    linhas.erro = null;
+    linhas.pendente = false;
+    auth.isAdmin = true;
+  });
+
+  it("enquanto carrega não afirma que nunca rodou", () => {
+    linhas.pendente = true;
+    const { result } = montar();
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.saude.nuncaRodou).toBe(false);
+  });
+
+  it("leitura com erro não afirma que nunca rodou", async () => {
+    linhas.erro = { message: "falhou" };
+    const { result } = montar();
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.saude.nuncaRodou).toBe(false);
+  });
+
+  it("não-admin não lê a tabela (RLS) e não afirma que nunca rodou", () => {
+    auth.isAdmin = false;
+    const { result } = montar();
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.saude.nuncaRodou).toBe(false);
+  });
+
+  it("não-admin não herda o que um admin deixou no cache", async () => {
+    linhas.atual = [
+      { ok: false, created_at: "2026-12-18T01:00:00Z", error_code: "500" },
+      { ok: false, created_at: "2026-12-18T00:30:00Z", error_code: "500" },
+    ];
+    const { result, rerender } = montar();
+    await waitFor(() => expect(result.current.saude.emAlerta).toBe(true));
+    auth.isAdmin = false;
+    rerender();
+    expect(result.current.saude.emAlerta).toBe(false);
+    expect(result.current.saude.ultimaEm).toBeNull();
   });
 
   it("sem chamada registrada diz 'nunca rodou', não 'ok'", async () => {
     const { result } = montar();
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.saude.nuncaRodou).toBe(true);
+    await waitFor(() => expect(result.current.saude.nuncaRodou).toBe(true));
     expect(result.current.saude.ultimaOk).toBeNull();
     expect(result.current.saude.emAlerta).toBe(false);
   });
@@ -63,7 +109,7 @@ describe("useSaudeDoSync", () => {
       { ok: false, created_at: "2026-12-18T00:30:00Z", error_code: "500" },
     ];
     const { result } = montar();
-    await waitFor(() => expect(result.current.saude.nuncaRodou).toBe(false));
+    await waitFor(() => expect(result.current.saude.ultimaEm).not.toBeNull());
     expect(result.current.saude.ultimaEm).toBe("2026-12-18T01:00:00Z");
     expect(result.current.saude.falhasSeguidas).toBe(0);
     expect(result.current.saude.emAlerta).toBe(false);
@@ -75,7 +121,7 @@ describe("useSaudeDoSync", () => {
       { ok: true, created_at: "2026-12-18T00:30:00Z", error_code: null },
     ];
     const { result } = montar();
-    await waitFor(() => expect(result.current.saude.nuncaRodou).toBe(false));
+    await waitFor(() => expect(result.current.saude.ultimaEm).not.toBeNull());
     expect(result.current.saude.falhasSeguidas).toBe(1);
     expect(result.current.saude.emAlerta).toBe(false);
   });
