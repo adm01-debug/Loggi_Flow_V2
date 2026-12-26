@@ -64,9 +64,13 @@ export async function remedirOsQueAnimaam(
         continue;
       }
       await page
-        .waitForFunction((alvo: string) => opacidadeEfetiva(alvo) >= 0.999, seletor, {
-          timeout: 3_000,
-        })
+        .waitForFunction(
+          (alvo: string) => opacidadeEfetiva(alvo) >= 0.999,
+          seletor,
+          {
+            timeout: 3_000,
+          },
+        )
         .catch(() => undefined);
       if (await segueIlegivel(page, seletor)) restantes.push(no);
     }

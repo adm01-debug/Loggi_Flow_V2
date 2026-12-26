@@ -95,7 +95,9 @@ function reprovacoes(violations: Result[]): string[] {
       // diagnostico vira suposicao sobre qual classe mudou a cor.
       const cores =
         v.id === "color-contrast"
-          ? ` | ${String(v.nodes[0]?.any?.[0]?.message ?? "").replace(/\s+/g, " ").slice(0, 220)}`
+          ? ` | ${String(v.nodes[0]?.any?.[0]?.message ?? "")
+              .replace(/\s+/g, " ")
+              .slice(0, 220)}`
           : "";
       return `[${v.impact ?? "sem impacto"}] ${v.help} (${v.id}) — ${v.nodes.length}x, ex.: ${alvo}${cores}`;
     });
