@@ -346,7 +346,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, dentro e fora do modo de edição, o scrollWidth da fileira é menor ou igual ao clientWidth (hoje 659 para 528) e nenhum botão tem right maior que o da fileira.
 - Impacto: A · Esforço: M · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E022 — Trocar a barra de situação do início por uma linha simples que não se sobrepõe
 
