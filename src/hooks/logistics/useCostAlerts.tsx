@@ -7,7 +7,7 @@ import { startOfMonth, endOfMonth } from "date-fns";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { descreverFalha, textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { formatCurrency } from "@/lib/formatters";
+import { mensagemDoEstouro } from "@/lib/textoAlertaCusto";
 import type {
   AlertaCusto,
   CostCheckResult,
@@ -16,12 +16,17 @@ import type {
 
 export type { AlertaCusto, CostCheckResult, NotificacaoCusto };
 
+// A criação aceita limite 0, que dividiria para Infinity.
+const percentualDoLimite = (valor: number, limite: number) =>
+  limite > 0 ? (valor / limite) * 100 : 0;
+
 export const useCostAlerts = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [costCheckResults, setCostCheckResults] = useState<CostCheckResult[]>(
     [],
   );
+  const [costCheckError, setCostCheckError] = useState(false);
 
   // Fetch all cost alerts
   const {
@@ -86,7 +91,11 @@ export const useCostAlerts = () => {
 
   // Check costs against limits
   const checkCosts = useCallback(async () => {
-    if (!alertas || alertas.length === 0) return;
+    if (!alertas) return;
+    if (alertas.length === 0) {
+      setCostCheckResults([]);
+      return [];
+    }
 
     const now = new Date();
     const monthStart = startOfMonth(now);
@@ -105,8 +114,10 @@ export const useCostAlerts = () => {
       )
       .gte("created_at", monthStart.toISOString())
       .lte("created_at", monthEnd.toISOString())
-      .not("valor_frete", "is", null);
+      .not("valor_frete", "is", null)
+      .is("deleted_at", null);
 
+    setCostCheckError(!!error);
     if (error) {
       return;
     }
@@ -131,7 +142,7 @@ export const useCostAlerts = () => {
         );
       }
 
-      const percentual = (valorAtual / alerta.limite_mensal) * 100;
+      const percentual = percentualDoLimite(valorAtual, alerta.limite_mensal);
 
       let status: "ok" | "warning" | "critical" | "exceeded" = "ok";
       if (percentual >= 100) {
@@ -204,7 +215,8 @@ export const useCostAlerts = () => {
       const { data: result, error } = await supabase
         .from("alertas_custo")
         .insert(data)
-        .select().single();
+        .select()
+        .single();
 
       if (error) throw error;
       return result;
@@ -302,44 +314,40 @@ export const useCostAlerts = () => {
         toast.info("Nenhuma notificação pendente para marcar");
         return;
       }
-      const resumo = quantidade === 1 ? "1 notificação marcada como lida" : `${quantidade} notificações marcadas como lidas`;
+      const resumo =
+        quantidade === 1
+          ? "1 notificação marcada como lida"
+          : `${quantidade} notificações marcadas como lidas`;
       toast.success(resumo);
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar como lidas")),
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "marcar como lidas")),
   });
 
   // Generate notification for an alert
   const generateNotification = useMutation({
+    // Em fila: duas verificações seguidas não passam juntas pela busca de repetida.
+    scope: { id: "notificacoes-custo" },
     mutationFn: async (result: CostCheckResult) => {
       if (result.status === "ok") return null;
 
-      let tipoNotificacao: "warning" | "critical" | "exceeded" = "warning";
-      let mensagem: string;
-
-      const nome = (() => {
-        if (result.alerta.tipo === "transportadora")
-          return result.alerta.transportadora?.nome_fantasia;
-        if (result.alerta.tipo === "rota")
-          return `Rota ${result.alerta.estado_destino}`;
-        return "Total Geral";
-      })();
-
-      if (result.status === "exceeded") {
-        tipoNotificacao = "exceeded";
-        mensagem = `🚨 LIMITE EXCEDIDO: ${nome} atingiu ${result.percentual.toFixed(1)}% do limite mensal (${formatCurrency(result.valor_atual)} de ${formatCurrency(result.alerta.limite_mensal)})`;
-      } else if (result.status === "critical") {
-        tipoNotificacao = "critical";
-        mensagem = `⚠️ ALERTA CRÍTICO: ${nome} está em ${result.percentual.toFixed(1)}% do limite mensal`;
-      } else {
-        mensagem = `💰 Atenção: ${nome} atingiu ${result.percentual.toFixed(1)}% do limite de custo mensal`;
-      }
+      // Uma por alerta e tipo no mês, contando as lidas: senão volta a cada visita.
+      const { data: repetidas, error: erroBusca } = await supabase
+        .from("notificacoes_custo")
+        .select("id")
+        .eq("alerta_id", result.alerta.id)
+        .eq("tipo_notificacao", result.status)
+        .gte("created_at", startOfMonth(new Date()).toISOString())
+        .limit(1);
+      if (erroBusca) throw erroBusca;
+      if (repetidas.length > 0) return null;
 
       const { data, error } = await supabase
         .from("notificacoes_custo")
         .insert({
           alerta_id: result.alerta.id,
-          tipo_notificacao: tipoNotificacao,
-          mensagem,
+          tipo_notificacao: result.status,
+          mensagem: mensagemDoEstouro(result),
           valor_atual: result.valor_atual,
           limite: result.alerta.limite_mensal,
           percentual_atingido: result.percentual,
@@ -350,12 +358,35 @@ export const useCostAlerts = () => {
       if (error) throw error;
       return data;
     },
-    onError: (e) => toast.error("Erro: " + descreverFalha(e, "gerar a notificação")),
+    onSuccess: (data) => {
+      if (data)
+        queryClient.invalidateQueries({ queryKey: ["notificacoes-custo"] });
+    },
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "gerar a notificação")),
   });
+
+  // Sem cron no servidor: a notificação nasce quando um admin abre a tela ou verifica.
+  const { mutate: gerarNotificacao } = generateNotification;
+  useEffect(() => {
+    if (!isAdmin) return;
+    for (const result of costCheckResults) gerarNotificacao(result);
+  }, [costCheckResults, isAdmin, gerarNotificacao]);
+
   return {
-    alertas, notificacoes, transportadoras, costCheckResults,
-    isLoadingAlertas, isErrorAlertas,
-    checkCosts, createAlerta, updateAlerta, deleteAlerta,
-    markAsRead, markAllAsRead, generateNotification,
+    alertas,
+    notificacoes,
+    transportadoras,
+    costCheckResults,
+    costCheckError,
+    isLoadingAlertas,
+    isErrorAlertas,
+    checkCosts,
+    createAlerta,
+    updateAlerta,
+    deleteAlerta,
+    markAsRead,
+    markAllAsRead,
+    generateNotification,
   };
 };
