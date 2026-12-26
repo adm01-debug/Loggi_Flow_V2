@@ -192,7 +192,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 nenhuma etiqueta tem right maior que o do cartão (hoje x=493). Em 375 e 1366 o código fica em uma linha e os retângulos dos textos não se cruzam. O texto do endereço tem ao menos 150 px em 1366 e 280 px em 1920.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E011 — Fazer caber abas e etapas no celular na Central e no rastreamento da entrega
 
