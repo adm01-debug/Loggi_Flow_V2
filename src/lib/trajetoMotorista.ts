@@ -22,16 +22,22 @@ export function montarTrajeto(
   gravadas: readonly PosicaoGravada[],
   sessao: ReadonlyArray<PontoTrajeto & { timestamp: Date }>,
 ): PontoTrajeto[] {
-  const ultima = gravadas[gravadas.length - 1];
+  // Registro sem coordenada (mudanca de status no webhook) nao conta no corte.
+  const validas = gravadas.filter((g) =>
+    coordenadaValida(Number(g.latitude), Number(g.longitude)),
+  );
+  const ultima = validas[validas.length - 1];
   const corte = ultima ? Date.parse(ultima.recorded_at) || 0 : 0;
 
   return [
-    ...gravadas.map((g) => ({
+    ...validas.map((g) => ({
       lat: Number(g.latitude),
       lng: Number(g.longitude),
     })),
     ...sessao
-      .filter((p) => p.timestamp.getTime() > corte)
+      .filter(
+        (p) => p.timestamp.getTime() > corte && coordenadaValida(p.lat, p.lng),
+      )
       .map((p) => ({ lat: p.lat, lng: p.lng })),
-  ].filter((p) => coordenadaValida(p.lat, p.lng));
+  ];
 }

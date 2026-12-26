@@ -1,8 +1,23 @@
 import { Loader2 } from "lucide-react";
-import { Layer, Source } from "react-map-gl/maplibre";
+import Map, { Layer, Source, type MapProps } from "react-map-gl/maplibre";
+// O maplibre 6 busca o worker ao lado do proprio modulo, e o build do Vite nao
+// o emite: sem esta URL o mapa nao desenha a linha.
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { ErrorState } from "@/components/common/ErrorState";
 import { formatDateTime } from "@/lib/formatters";
+import { MAP_STYLE_DARK } from "@/lib/mapStyles";
 import { coordenadaValida, type PontoTrajeto } from "@/lib/trajetoMotorista";
+
+export function MapaDoTrajeto(props: MapProps) {
+  return (
+    <Map
+      {...props}
+      style={{ width: "100%", height: "100%" }}
+      mapStyle={MAP_STYLE_DARK}
+      workerUrl={maplibreWorkerUrl}
+    />
+  );
+}
 
 export function LinhaTrajeto({ pontos }: { pontos: PontoTrajeto[] }) {
   if (pontos.length < 2) return null;

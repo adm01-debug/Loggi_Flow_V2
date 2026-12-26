@@ -22,12 +22,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { MapaUtilizavel } from "@/components/common/MapaUtilizavel";
-import Map, { Marker, NavigationControl } from "react-map-gl/maplibre";
+import { Marker, NavigationControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { MAP_STYLE_DARK } from "@/lib/mapStyles";
 import {
   FalhaRastreio,
   LinhaTrajeto,
+  MapaDoTrajeto,
   PosicoesGravadas,
 } from "@/components/logistics/TrajetoMotorista";
 import { montarTrajeto } from "@/lib/trajetoMotorista";
@@ -121,7 +121,8 @@ export default function RastreamentoMotorista() {
   };
 
   const tentarDeNovo = () => {
-    if (orderDetails) refetchDriverLocation();
+    // Parado, so reconsulta: quem religa o acompanhamento e "Iniciar Live".
+    if (isTracking || parado) refetchDriverLocation();
     else startTracking();
   };
 
@@ -236,15 +237,14 @@ export default function RastreamentoMotorista() {
               }
               if (centro) {
                 return (
-                  <Map
-                    key={selectedOrder}
+                  <MapaDoTrajeto
+                    // Remonta na 1a posicao ao vivo: o centro so vale na montagem.
+                    key={`${selectedOrder}:${temPosicao}`}
                     initialViewState={{
                       latitude: centro.lat,
                       longitude: centro.lng,
                       zoom: 14,
                     }}
-                    style={{ width: "100%", height: "100%" }}
-                    mapStyle={MAP_STYLE_DARK}
                   >
                     <LinhaTrajeto pontos={trajeto} />
                     {temPosicao && (
@@ -291,7 +291,7 @@ export default function RastreamentoMotorista() {
                         )}
                       </div>
                     )}
-                  </Map>
+                  </MapaDoTrajeto>
                 );
               }
               return (
