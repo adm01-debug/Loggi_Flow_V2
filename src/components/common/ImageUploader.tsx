@@ -1,8 +1,10 @@
 import { useState, useRef } from "react";
 import { Upload, X, Loader2, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useImageUpload } from "@/hooks/data/useImageUpload";
+import { useFotosAssinadas } from "@/hooks/data/useFotosAssinadas";
 import { pathDoStorage } from "@/lib/storagePath";
 
 interface ImageUploaderProps {
@@ -24,6 +26,8 @@ export function ImageUploader({
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const { uploadImage, deleteImage, uploading, progress } =
     useImageUpload(bucket);
+  const assinadas = useFotosAssinadas(images, bucket);
+  const previa = previewImage ? assinadas[images.indexOf(previewImage)] : null;
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -67,12 +71,20 @@ export function ImageUploader({
             key={index}
             className="relative group w-20 h-20 rounded-lg overflow-hidden border bg-muted"
           >
-            <img
-              src={url}
-              alt={`Foto ${index + 1}`}
-              loading="lazy"
-              className="w-full h-full object-cover"
-            />
+            {assinadas[index] ? (
+              <img
+                src={assinadas[index]}
+                alt={`Foto ${index + 1}`}
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <Skeleton
+                role="status"
+                aria-label={`Carregando foto ${index + 1}`}
+                className="w-full h-full"
+              />
+            )}
             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
               <Button
                 type="button"
@@ -80,6 +92,7 @@ export function ImageUploader({
                 variant="ghost"
                 className="h-7 w-7 text-white hover:bg-white/20"
                 aria-label={`Ampliar foto ${index + 1}`}
+                disabled={!assinadas[index]}
                 onClick={() => setPreviewImage(url)}
               >
                 <ZoomIn className="h-4 w-4" />
@@ -143,10 +156,10 @@ export function ImageUploader({
 
       {/* Etapa 078: a previa abre dentro do proprio bloco. Antes era um Dialog,
           que empilhava um modal sobre o modal de Nova/Editar Ocorrencia. */}
-      {previewImage && (
+      {previa && (
         <div className="relative rounded-lg overflow-hidden border bg-black/80">
           <img
-            src={previewImage}
+            src={previa}
             alt="Pré-visualização da foto"
             loading="lazy"
             className="w-full h-auto max-h-[50vh] object-contain mx-auto"
