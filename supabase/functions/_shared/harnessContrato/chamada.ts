@@ -10,6 +10,7 @@ import "./envDeTeste.ts";
 import { assinarCorpo } from "./assinatura.ts";
 import type { ContratoDeEntrada } from "./contratoDeEntrada.ts";
 import { invoke, type Resposta } from "./invoke.ts";
+import { restaurarFetch, stubarFetch } from "./stubFetch.ts";
 
 export interface ExtrasDaChamada {
   /** Cabecalhos extras (negociacao de versao, por exemplo). */
@@ -37,19 +38,10 @@ export async function chamarWebhook(
     headers[contrato.cabecalhoAssinatura] = await assinarCorpo(texto, segredo);
   }
 
-  const fetchOriginal = globalThis.fetch;
-  // Resposta 400 pronta, nao `Promise.reject`: o postgrest-js do supabase-js
-  // retenta erro de transporte 8 vezes com backoff (1s, 2s, 4s...), e cada caso
-  // levava 14s so esperando o retry do log de contrato — medido com `fetch`
-  // instrumentado. Um 4xx ele nao retenta, entao a chamada volta na hora e o
-  // teste mede o contrato, nao a rede.
-  globalThis.fetch = () =>
-    Promise.resolve(
-      new Response('{"message":"rede desligada no teste de contrato"}', {
-        status: 400,
-        headers: { "content-type": "application/json" },
-      }),
-    );
+  // Sem o stub, cada caso levava ~14s: o postgrest-js retenta erro de
+  // transporte 8 vezes com backoff enquanto o log de contrato tenta alcancar o
+  // host falso de `envDeTeste.ts` — medido com `fetch` instrumentado.
+  stubarFetch();
   try {
     return await invoke(contrato.handler, {
       body: texto,
@@ -57,6 +49,6 @@ export async function chamarWebhook(
       query: extras.query,
     });
   } finally {
-    globalThis.fetch = fetchOriginal;
+    restaurarFetch();
   }
 }
