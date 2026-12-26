@@ -94,7 +94,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366x768 como administrador, #sidebar-menu tem clientHeight de 400 px ou mais (hoje 28) e o link Configurações tem bottom menor ou igual a innerHeight. Abrir /auditoria deixa a seção Administração aberta.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E004 — Fazer caber o cabeçalho em 1366 e baixar para 56 px
 
