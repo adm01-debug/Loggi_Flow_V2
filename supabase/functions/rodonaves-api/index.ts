@@ -174,6 +174,7 @@ import {
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
+import { parseAcao } from "./parse.ts";
 import {
   type EntregaSemComprovante,
   classificarSemComprovante,
@@ -579,6 +580,7 @@ async function pedeToken(gateway: string): Promise<string> {
   return data.access_token;
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato
 async function getToken(gateway: string): Promise<string> {
   const cached = tokenCache[gateway];
   if (cached && validadeDoToken(cached.expiresAt)) return cached.token;
@@ -766,10 +768,6 @@ async function fetchJson(
   }
 }
 
-function str(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
 /**
  * Cache em memoria da instancia: cobre repeticoes dentro da mesma execucao
  * mesmo sem Redis, com limite para nao crescer sem freio.
@@ -895,6 +893,7 @@ async function resolveAddressByZip(rawZip: string): Promise<EnderecoResolvido> {
  * `getWithHallsByDestinationAddressAndCustomers`, que exige cidade/UF/bairro e
  * os CNPJs consultados.
  */
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato
 async function hallsByDestinationAddress(p: {
   endereco: EnderecoMalha;
   cnpjs: readonly string[];
@@ -906,6 +905,7 @@ async function hallsByDestinationAddress(p: {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function unitToCity(p: Record<string, unknown>) {
   const zipCode = String(p.zipCode ?? "").replace(/\D/g, "");
   if (p.city) {
@@ -1255,6 +1255,7 @@ async function healthAll(persist = false) {
 // TRACKING GATEWAY ACTIONS
 // ==========================================
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function trackShipment(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking", {
     TaxIdRegistration: p.taxIdRegistration as string,
@@ -1266,6 +1267,7 @@ async function trackShipment(p: Record<string, unknown>) {
   });
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function trackBatch(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking/batch", {
     TaxIdRegistration: p.taxIdRegistration as string,
@@ -1280,6 +1282,7 @@ async function trackBatch(p: Record<string, unknown>) {
 // NEW: Batch with pagination metadata (amountPages, totalRegisters).
 // batchPagination responde 403 no nosso escopo; o lote simples responde os
 // mesmos registros (sem os totais de página).
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function trackBatchPagination(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -1301,6 +1304,7 @@ async function trackBatchPagination(p: Record<string, unknown>) {
 }
 
 // NEW: Batch by params (no date required)
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function trackBatchByParams(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking/batchpaginationbyparms", {
     TaxIdRegistration: p.taxIdRegistration as string,
@@ -1311,6 +1315,7 @@ async function trackBatchByParams(p: Record<string, unknown>) {
   });
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function trackingSteps(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking/trackingSteps", {
     TaxIdRegistration: p.taxIdRegistration as string,
@@ -1680,6 +1685,7 @@ async function backfillDoHistorico(
 }
 
 // NEW: Batch by occurrence date
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function trackBatchByOccurrenceDate(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/tracking/batchByOccurrenceDate", {
     TaxIdRegistration: p.taxIdRegistration as string,
@@ -1693,6 +1699,7 @@ async function trackBatchByOccurrenceDate(p: Record<string, unknown>) {
 }
 
 // DELIVERY RECEIPTS
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getDeliveryProof(p: Record<string, unknown>) {
   return apiGet(TRACKING_GATEWAY, "/api/v1/deliveryreceipt", {
     TaxIdRegistration: p.taxIdRegistration as string,
@@ -1705,6 +1712,7 @@ async function getDeliveryProof(p: Record<string, unknown>) {
 
 // NEW: High-quality delivery receipt (without image compression).
 // Rota bloqueada: cai para o comprovante padrão, que é liberado.
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getDeliveryProofHQ(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -1727,6 +1735,7 @@ async function getDeliveryProofHQ(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getDeliveryInfo(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -1755,6 +1764,7 @@ async function getDeliveryInfo(p: Record<string, unknown>) {
 // NEW: Batch delivery receipts → returns S3 zip URL.
 // receipt-key-list responde 403: com protocolos informados, os comprovantes
 // são obtidos pela rota de protocolos liberada.
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getDeliveryReceiptBatch(p: Record<string, unknown>) {
   const protocols = Array.isArray(p.protocols) ? (p.protocols as string[]) : [];
   return withFallback(
@@ -1780,6 +1790,7 @@ async function getDeliveryReceiptBatch(p: Record<string, unknown>) {
 // NEW: Batch delivery receipts by protocols array.
 // A rota em lote responde 403 neste escopo: cada protocolo é consultado
 // individualmente no comprovante liberado, com no máximo 5 chamadas paralelas.
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getDeliveryReceiptByProtocols(p: Record<string, unknown>) {
   const protocols = (p.protocols as string[]) ?? [];
   return withFallback(
@@ -2206,6 +2217,7 @@ async function repetirComprovantes(
 }
 
 // NEW: OCCURRENCE RECEIPTS (3 endpoints)
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getOccurrenceReceipt(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2221,6 +2233,7 @@ async function getOccurrenceReceipt(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getOccurrenceReceiptList(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2236,6 +2249,7 @@ async function getOccurrenceReceiptList(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getOccurrenceReceiptImageUrl(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2254,6 +2268,7 @@ async function getOccurrenceReceiptImageUrl(p: Record<string, unknown>) {
 // ORDERS
 // ordersbydaterangepagination responde 403: o período é lido pelo rastreio
 // em lote (a doc oficial do MCP indica essa rota como alternativa).
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getOrders(p: Record<string, unknown>) {
   const hasRange = Boolean(p.startDate) && Boolean(p.endDate);
   return withFallback(
@@ -2291,6 +2306,7 @@ async function getOrders(p: Record<string, unknown>) {
 // QUOTATION GATEWAY ACTIONS
 // ==========================================
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function simulateQuotation(p: Record<string, unknown>) {
   const body = montaSimulacaoCotacao({
     cepOrigem: p.cepOrigem,
@@ -2432,11 +2448,13 @@ async function resolveCityIdByZip(
 }
 
 // NEW: Generate actual quotation (creates in TMS)
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function generateQuotation(p: Record<string, unknown>) {
   return apiMutate(QUOTATION_GATEWAY, "POST", "/api/v1/gera-cotacao", p.body);
 }
 
 // NEW: Generate first quotation
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function generateFirstQuotation(p: Record<string, unknown>) {
   return apiMutate(
     QUOTATION_GATEWAY,
@@ -2447,6 +2465,7 @@ async function generateFirstQuotation(p: Record<string, unknown>) {
 }
 
 // NEW: Update quotation contact after creation
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function updateQuotationContact(p: Record<string, unknown>) {
   return apiMutate(
     QUOTATION_GATEWAY,
@@ -2457,6 +2476,7 @@ async function updateQuotationContact(p: Record<string, unknown>) {
 }
 
 // NEW: Digital carrier quotation
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function generateDigitalCarrierQuotation(p: Record<string, unknown>) {
   return apiMutate(
     QUOTATION_GATEWAY,
@@ -2467,6 +2487,7 @@ async function generateDigitalCarrierQuotation(p: Record<string, unknown>) {
 }
 
 // NEW: Update NF-e key for quotation
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function updateQuotationInvoiceKey(p: Record<string, unknown>) {
   return apiMutate(
     QUOTATION_GATEWAY,
@@ -2514,6 +2535,7 @@ async function getCubageFactor(taxId: string, companyId?: string) {
         companyId: companyId as string,
       }),
     { fallback: "local", note: notaDoFatorCubagem(cadastrado) },
+    // deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato
     async () => ({
       // A UI de cotacao le CubingFactor/cubingFactor; os outros dois nomes
       // ficam por compatibilidade com consumidores antigos.
@@ -2594,6 +2616,7 @@ async function prazoPorCotacao(p: Record<string, unknown>) {
 // CUSTOMER GATEWAY ACTIONS (ALL NEW)
 // ==========================================
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function saveCustomer(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2610,6 +2633,7 @@ async function saveCustomer(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getCustomerById(id: number) {
   return withFallback(
     () => apiGet(CUSTOMER_GATEWAY, `/api/v1/customer/${id}`, {}),
@@ -2620,6 +2644,7 @@ async function getCustomerById(id: number) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getCustomersByDate(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2635,6 +2660,7 @@ async function getCustomersByDate(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getCustomerByTaxId(p: Record<string, unknown>) {
   return apiGet(CUSTOMER_GATEWAY, "/api/v1/customer/getbytaxidregistration", {
     TaxIdRegistration: p.taxIdRegistration as string,
@@ -2643,6 +2669,7 @@ async function getCustomerByTaxId(p: Record<string, unknown>) {
   });
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getCustomerByDescription(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2659,6 +2686,7 @@ async function getCustomerByDescription(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getCustomerFullByDescription(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2675,6 +2703,7 @@ async function getCustomerFullByDescription(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getAddressesByTaxId(taxId: string) {
   return withFallback(
     () =>
@@ -2690,6 +2719,7 @@ async function getAddressesByTaxId(taxId: string) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function createAddress(p: Record<string, unknown>) {
   return withFallback(
     () => apiMutate(CUSTOMER_GATEWAY, "POST", "/api/v1/address", p.body),
@@ -2700,6 +2730,7 @@ async function createAddress(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function updateAddress(p: Record<string, unknown>) {
   return withFallback(
     () => apiMutate(CUSTOMER_GATEWAY, "PUT", "/api/v1/address", p.body),
@@ -2710,6 +2741,7 @@ async function updateAddress(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function deleteAddress(id: number) {
   return withFallback(
     () => apiMutate(CUSTOMER_GATEWAY, "DELETE", `/api/v1/address/${id}`),
@@ -2720,6 +2752,7 @@ async function deleteAddress(id: number) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function updatePerson(p: Record<string, unknown>) {
   return withFallback(
     () => apiMutate(CUSTOMER_GATEWAY, "PUT", "/api/v1/person", p.body),
@@ -2734,14 +2767,17 @@ async function updatePerson(p: Record<string, unknown>) {
 // PICKUP GATEWAY ACTIONS (ALL NEW)
 // ==========================================
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getPickupById(id: number) {
   return apiGet(PICKUP_GATEWAY, `/api/v1/pickup/${id}`, {});
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function createPickup(p: Record<string, unknown>) {
   return apiMutate(PICKUP_GATEWAY, "POST", "/api/v1/pickup", p.body);
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function createPickupByQuotation(p: Record<string, unknown>) {
   return apiMutate(
     PICKUP_GATEWAY,
@@ -2751,6 +2787,7 @@ async function createPickupByQuotation(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getAvailablePickupDates(protocol: number) {
   return apiGet(PICKUP_GATEWAY, "/api/v1/pickup/getavaliablepickupdate", {
     protocol,
@@ -2759,6 +2796,7 @@ async function getAvailablePickupDates(protocol: number) {
 
 // getavaliablepickupdatebyparms responde 403: com protocolo informado, as
 // datas vêm da rota por protocolo, que é liberada.
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getAvailablePickupDatesByParams(p: Record<string, unknown>) {
   const protocol = Number(p.protocol ?? 0);
   return withFallback(
@@ -2785,12 +2823,14 @@ async function getAvailablePickupDatesByParams(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getPickupByProtocol(protocol: number) {
   return apiGet(PICKUP_GATEWAY, "/api/v1/pickup/getpickupbyprotocol", {
     protocol,
   });
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function reschedulePickup(protocol: number, pickupDate: string) {
   return apiMutate(
     PICKUP_GATEWAY,
@@ -2801,6 +2841,7 @@ async function reschedulePickup(protocol: number, pickupDate: string) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function cancelPickup(protocol: number) {
   return apiMutate(
     PICKUP_GATEWAY,
@@ -2811,6 +2852,7 @@ async function cancelPickup(protocol: number) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function resendExpressPickup(id: number) {
   return withFallback(
     () =>
@@ -2828,6 +2870,7 @@ async function resendExpressPickup(id: number) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function pickupRescheduleOrFinalize(p: Record<string, unknown>) {
   return apiMutate(
     PICKUP_GATEWAY,
@@ -2843,6 +2886,7 @@ async function pickupRescheduleOrFinalize(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function generateAutomaticPickup(p: Record<string, unknown>) {
   return apiMutate(
     PICKUP_GATEWAY,
@@ -2857,6 +2901,7 @@ async function generateAutomaticPickup(p: Record<string, unknown>) {
 // ==========================================
 
 // city/description responde 403: a busca é feita pelo CEP.
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function searchCityByDescription(description: string, uf?: string) {
   return withFallback(
     () =>
@@ -2871,6 +2916,7 @@ async function searchCityByDescription(description: string, uf?: string) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function searchCityByZipCode(zipCode: string) {
   return apiGet(SELFATTENDANCE_GATEWAY, "/webapi/city/zipcode", { zipCode });
 }
@@ -2878,6 +2924,7 @@ async function searchCityByZipCode(zipCode: string) {
 // A rota real do CEP -> endereco e tentada primeiro; quando ela responde 403
 // para o nosso escopo, a cadeia local (`resolveAddressByZip`) resolve com cache
 // por CEP e marca a fonte (selfattendance → ViaCEP → BrasilAPI).
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getAddressByZipCode(zipCode: string) {
   return withFallback(
     () =>
@@ -2893,6 +2940,7 @@ async function getAddressByZipCode(zipCode: string) {
 }
 
 // tracking-steps-bot responde 403: as etapas vêm do gateway de rastreio.
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function trackingStepsBot(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2918,6 +2966,7 @@ async function trackingStepsBot(p: Record<string, unknown>) {
 
 // tracking-last-steps-bot responde 403: devolve a trilha completa e o
 // último item é a etapa atual do frete.
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function trackingLastStepsBot(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2945,12 +2994,14 @@ async function trackingLastStepsBot(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getUnitData(unitId?: number) {
   return apiGet(SELFATTENDANCE_GATEWAY, "/webapi/unit/v1", {
     unitId: unitId as number,
   });
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function getUnitCalendarByProtocol(protocol: number) {
   return withFallback(
     () =>
@@ -2964,6 +3015,7 @@ async function getUnitCalendarByProtocol(protocol: number) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function selfAttendanceQuotation(p: Record<string, unknown>) {
   return withFallback(
     () =>
@@ -2976,6 +3028,7 @@ async function selfAttendanceQuotation(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function selfAttendanceDeliveryTime(p: Record<string, unknown>) {
   return apiMutate(
     SELFATTENDANCE_GATEWAY,
@@ -2985,6 +3038,7 @@ async function selfAttendanceDeliveryTime(p: Record<string, unknown>) {
   );
 }
 
+// deno-lint-ignore require-await -- assinatura Promise<T> exigida pelo contrato e pelo handler
 async function validateCustomerForQuotation(p: Record<string, unknown>) {
   return apiGet(SELFATTENDANCE_GATEWAY, "/webapi/customer/byvalidquotation", {
     TaxId: p.taxId as string,
@@ -3205,12 +3259,16 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    // Etapa 054: formato e tamanho dos parametros antes de qualquer chamada
+    // ao gateway. ValidationError sai como 422 com o campo, nunca como 502.
+    parseAcao(action, params);
+
     let result: unknown;
     const cnpjDefault = Deno.env.get("RODONAVES_CNPJ_REMETENTE") || "";
 
     // Fallback para RODONAVES_CNPJ_REMETENTE quando o cliente nao envia cnpjRemetente.
     // Valida so quando nem o parametro nem o default existem (2.15).
-    function resolveCnpj(params: Record<string, unknown>): string {
+    const resolveCnpj = (params: Record<string, unknown>): string => {
       const val = params.cnpjRemetente;
       const resolved =
         typeof val === "string" && val.trim() ? val.trim() : cnpjDefault;
@@ -3221,16 +3279,16 @@ export const handler = async (req: Request): Promise<Response> => {
         );
       }
       return resolved;
-    }
+    };
 
     /** CNPJs consultados na malha: explícitos ou o remetente padrão. */
-    function cnpjsDaRequisicao(params: Record<string, unknown>): string[] {
+    const cnpjsDaRequisicao = (params: Record<string, unknown>): string[] => {
       const bruto = params.cnpjs ?? params.cnpjRemetente ?? cnpjDefault;
       const lista = Array.isArray(bruto) ? bruto : [bruto];
       return lista
         .map((valor) => String(valor ?? "").replace(/\D/g, ""))
         .filter((valor) => valor.length >= 11);
-    }
+    };
 
     switch (action) {
       // ===== TRACKING =====

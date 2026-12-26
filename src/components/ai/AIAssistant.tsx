@@ -212,6 +212,7 @@ export function AIAssistant() {
   if (isMinimized) {
     return (
       <Button
+        aria-label="Abrir assistente"
         onClick={() => setIsMinimized(false)}
         className="fixed acima-barra-celular md:bottom-6 right-6 h-14 w-14 rounded-full shadow-2xl animate-in zoom-in-50"
       >

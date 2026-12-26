@@ -34,6 +34,7 @@ function fingirSupabase(
   return stub(
     globalThis,
     "fetch",
+    // deno-lint-ignore require-await -- stub de fetch com corpo síncrono
     async (entrada: string | URL | Request, init?: RequestInit) => {
       const url = typeof entrada === "string" ? entrada : entrada.toString();
 
@@ -175,6 +176,7 @@ function fingirMarco(
   return stub(
     globalThis,
     "fetch",
+    // deno-lint-ignore require-await -- stub de fetch com corpo síncrono
     async (entrada: string | URL | Request, init?: RequestInit) => {
       const url = typeof entrada === "string" ? entrada : entrada.toString();
 

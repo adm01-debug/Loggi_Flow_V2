@@ -96,7 +96,17 @@ export function LiveStatusBar() {
 
   return (
     <TooltipProvider>
-      <div className="flex items-center gap-6 sm:gap-12 overflow-x-auto scrollbar-none py-5 px-6 sm:px-10 bg-black/90 rounded-[1.5rem] sm:rounded-[2.5rem] border-2 border-primary/20 backdrop-blur-[50px] shadow-2xl group/status relative overflow-hidden">
+      {/* scrollable-region-focusable: a faixa de status rola na horizontal e
+          precisa de foco proprio para o teclado acompanhar os indicadores.
+          Sem `role=button` (nao executa acao). `role=region` + rotulo e o
+          padrao para area com rolagem: o foco vai para a regiao e o leitor de
+          tela anuncia o nome uma vez. */}
+      <div
+        aria-label="Indicadores de status operacional"
+        role="region"
+        tabIndex={0}
+        className="flex items-center gap-6 sm:gap-12 overflow-x-auto scrollbar-none py-5 px-6 sm:px-10 bg-black/90 rounded-[1.5rem] sm:rounded-[2.5rem] border-2 border-primary/20 backdrop-blur-[50px] shadow-2xl group/status relative overflow-hidden"
+      >
         {/* Scanning Line Effect */}
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/40 to-transparent animate-scan" />
 

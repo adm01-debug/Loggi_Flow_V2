@@ -1,11 +1,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString } from "../_shared/validate.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
 import { eventoIndicaEntrega } from "../_shared/comprovanteRodonaves.ts";
@@ -66,31 +67,68 @@ export const handler = async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const payload = JSON.parse(raw);
+    let payload = JSON.parse(raw);
+
+    // Etapas 116-119: a versao negociada define o formato processado. Rodonaves
+    // ainda manda v1; o adaptador normaliza para v2 e o sunset do v1 esta no
+    // registro (etapa 122), que responde 410 quando vencer.
+        const normalizado = resolverVersao(req, "rodonaves", payload);
+    if (!normalizado.negociacao.aceita) {
+      return new Response(
+        JSON.stringify({
+          error: normalizado.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: normalizado.versao,
+        }),
+        {
+          status: normalizado.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...normalizado.negociacao.headers,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+    }
+    payload = normalizado.payload;
+
     log.info("Rodonaves webhook received:", { payload: redact(payload) });
 
     // Contract Validation
-    const { isValid, errors } = await validateContract(
+    const errors: string[] = [];
+    let erroDeContrato: Error | undefined;
+    try {
+      // Etapas 116-119: o corpo v1 do parceiro chega dentro do envelope v2.
+      const p = { ...(payload.payload ?? {}), event_type: payload.event_type };
+      if (!p.nf_numero && !p.codigo_rastreamento) {
+        throw new Error("nf_numero or codigo_rastreamento is required");
+      }
+      // Presente, tem de ser texto nao vazio: "  " (so espacos) passava no
+      // `!p.codigo_rastreamento` e virava `.eq("codigo_rastreamento", "  ")`;
+      // o stub do fuzz (etapa 108) devolve `{}` e o handler quebrava em
+      // `entrega.id` -> 500. O schema v1 ja exige `string` nesses dois campos.
+      if (p.nf_numero !== undefined) requireString(p as Record<string, unknown>, "nf_numero");
+      if (p.codigo_rastreamento !== undefined) {
+        requireString(p as Record<string, unknown>, "codigo_rastreamento");
+      }
+      requireString(p as Record<string, unknown>, "status_code");
+    } catch (err) {
+      erroDeContrato = err as Error;
+      errors.push(
+        err instanceof ValidationError
+          ? `${err.field}: ${err.message}`
+          : (err as Error).message,
+      );
+    }
+    await registrarContratoLog(
       supabaseAdmin,
       "rodonaves-webhook",
       payload,
-      (p) => {
-        if (!p.nf_numero && !p.codigo_rastreamento) {
-          throw new Error("nf_numero or codigo_rastreamento is required");
-        }
-        // Presente, tem de ser texto nao vazio: "  " (so espacos) passava no
-        // `!p.codigo_rastreamento` e virava `.eq("codigo_rastreamento", "  ")`;
-        // o stub do fuzz (etapa 108) devolve `{}` e o handler quebrava em
-        // `entrega.id` -> 500. O schema v1 ja exige `string` nesses dois campos.
-        if (p.nf_numero !== undefined) requireString(p, "nf_numero");
-        if (p.codigo_rastreamento !== undefined) {
-          requireString(p, "codigo_rastreamento");
-        }
-        requireString(p, "status_code");
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (errors.length > 0) {
       return new Response(
         JSON.stringify({
           error: "Contract Violation",
@@ -111,8 +149,8 @@ export const handler = async (req: Request) => {
       data_evento,
       codigo_rastreamento,
       recebedor,
-      event_id,
-    } = payload;
+    } = payload.payload ?? {};
+    const event_id = payload.event_id ?? payload.payload?.event_id;
 
     // Idempotency: use event_id or create one from unique fields
     const finalEventId =

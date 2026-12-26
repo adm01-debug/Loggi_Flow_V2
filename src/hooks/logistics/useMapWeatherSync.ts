@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { uniqueChannelName } from "@/lib/realtimeChannel";
+import { log } from "@/utils/logSeguro";
 
 export interface RiskZone {
   id: string;
@@ -50,7 +51,7 @@ export function useMapWeatherSync() {
         );
       }
     } catch (err) {
-      console.error("Error fetching risk zones:", err);
+      log.error("Error fetching risk zones:", err);
     } finally {
       setIsLoading(false);
     }

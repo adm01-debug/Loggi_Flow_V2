@@ -129,8 +129,9 @@ export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "criar a notificação de SLA")),
-});
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "criar a notificação de SLA")),
+  });
 
   // Send alerts for critical items (once per session)
   useEffect(() => {
@@ -166,8 +167,8 @@ export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
         toast.error("Não foi possível registrar os alertas de SLA");
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [criticos]);
+    // `createNotification` vem de `useMutation` (instancia estavel).
+  }, [criticos, createNotification]);
 
   return {
     alerts,

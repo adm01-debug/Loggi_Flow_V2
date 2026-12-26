@@ -9,7 +9,6 @@ export * from "./fallbackNotice";
 export * from "./occurrencePhase";
 export * from "./acoesDaOcorrencia";
 export * from "./comprovanteHq";
-export * from "./comprovantesPendentes";
 export * from "./gatewaySLO";
 export * from "./sloAlerts";
 export * from "./latencyTrend";

@@ -99,9 +99,10 @@ export const MobileQuickActions = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              role="button"
-              tabIndex={-1}
-              aria-label="Fechar ações rápidas"
+              // Camada de fundo: fechar pelo teclado ja acontece no proprio
+              // botao flutuante. Antes era um role="button" sem foco, que o axe
+              // reprovava como controle sem nome util.
+              aria-hidden="true"
               data-alvo-compacto
               className="fixed inset-0 bg-background/80 backdrop-blur-md z-[-1]"
             />

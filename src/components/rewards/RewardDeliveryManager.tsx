@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/auth/useAuth";
 import {
   useRewardDeliveries,
@@ -75,14 +75,14 @@ export function RewardDeliveryManager() {
         value={visao}
         onValueChange={(v) => setVisao(v as "pendentes" | "entregues")}
       >
-        <TabsList>
+        <TabsListSegmentada>
           <TabsTrigger value="pendentes">
             Pendentes ({pendentes.length})
           </TabsTrigger>
           <TabsTrigger value="entregues">
             Entregues ({entregues.length})
           </TabsTrigger>
-        </TabsList>
+        </TabsListSegmentada>
       </Tabs>
 
       {lista.length === 0 ? (

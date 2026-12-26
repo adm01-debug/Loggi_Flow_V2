@@ -3,7 +3,13 @@ import { Search, X, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { DateRangePicker } from "./DateRangePicker";
 import { DateRange } from "react-day-picker";
 import { cn } from "@/lib/utils";
@@ -17,15 +23,15 @@ interface FilterBarProps {
   search: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
-  
+
   status?: string;
   onStatusChange?: (value: string) => void;
   statusOptions?: FilterOption[];
   statusLabel?: string;
-  
+
   dateRange?: DateRange;
   onDateRangeChange?: (range: DateRange | undefined) => void;
-  
+
   extraFilters?: {
     key: string;
     value: string;
@@ -33,10 +39,10 @@ interface FilterBarProps {
     options: FilterOption[];
     label: string;
   }[];
-  
+
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
-  
+
   totalFiltered?: number;
   totalOriginal?: number;
 
@@ -106,21 +112,33 @@ export function FilterBar({
             <div className="p-2 rounded-lg bg-background shadow-sm">
               <Filter className="w-4 h-4 text-primary" />
             </div>
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground/60 pr-2 hidden sm:inline">Refinar Grid</span>
+            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground pr-2 hidden sm:inline">
+              Refinar Grid
+            </span>
           </div>
 
           {statusOptions && onStatusChange && (
             <Select value={status} onValueChange={onStatusChange}>
               <SelectTrigger
                 data-filtro-status=""
+                aria-label="Filtrar por status"
                 className="min-w-[160px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-xs gap-2"
               >
                 <SelectValue placeholder={statusLabel} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
-                <SelectItem value="all" className="font-black uppercase tracking-widest text-xs">Todos os Status</SelectItem>
+                <SelectItem
+                  value="all"
+                  className="font-black uppercase tracking-widest text-xs"
+                >
+                  Todos os Status
+                </SelectItem>
                 {statusOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="font-black uppercase tracking-widest text-xs">
+                  <SelectItem
+                    key={opt.value}
+                    value={opt.value}
+                    className="font-black uppercase tracking-widest text-xs"
+                  >
                     {opt.label}
                   </SelectItem>
                 ))}
@@ -142,13 +160,27 @@ export function FilterBar({
               value={filter.value}
               onValueChange={filter.onChange}
             >
-              <SelectTrigger className="min-w-[150px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-xs gap-2">
+              {/* `button-name`: mesmo caso do filtro de status — o placeholder
+                  vira `span` com `pointer-events:none` e nao conta como nome. */}
+              <SelectTrigger
+                aria-label={`Filtrar por ${filter.label}`}
+                className="min-w-[150px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-xs gap-2"
+              >
                 <SelectValue placeholder={filter.label} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
-                <SelectItem value="all" className="font-black uppercase tracking-widest text-xs">Todos</SelectItem>
+                <SelectItem
+                  value="all"
+                  className="font-black uppercase tracking-widest text-xs"
+                >
+                  Todos
+                </SelectItem>
                 {filter.options.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="font-black uppercase tracking-widest text-xs">
+                  <SelectItem
+                    key={opt.value}
+                    value={opt.value}
+                    className="font-black uppercase tracking-widest text-xs"
+                  >
                     {opt.label}
                   </SelectItem>
                 ))}
@@ -171,17 +203,21 @@ export function FilterBar({
               Resetar Filtros
             </Button>
           )}
-          
+
           {totalFiltered !== undefined && totalOriginal !== undefined && (
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60"
+              className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-muted-foreground"
             >
               <div
                 aria-hidden="true"
                 className="w-1.5 h-1.5 rounded-full bg-primary/40 animate-pulse"
               />
+              {/* O texto visual (`REGISTROS_SYNC`) fica fora do nome acessivel:
+                  o leitor de tela recebe a frase por extenso. Antes havia as
+                  duas versoes — a visual em `aria-hidden` e a `sr-only` — e o
+                  contraste da visual reprovava no axe (etapa 160). */}
               <span aria-hidden="true">
                 {totalFiltered === totalOriginal
                   ? `${totalOriginal} REGISTROS_SYNC`

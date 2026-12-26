@@ -1,8 +1,6 @@
 import { lazy, Suspense, memo, useState } from "react";
-import { ArrowLeft, Zap, Coins, Flame, User, Trophy, LogOut, ChevronRight, History, Keyboard, Settings2 } from "lucide-react";
-import { RealtimeStatus } from "@/components/common/RealtimeStatus";
+import { ArrowLeft, User, Trophy, LogOut, ChevronRight, History, Keyboard, Settings2 } from "lucide-react";
 import { BotaoCopiarLink } from "@/components/common/BotaoCopiarLink";
-import { SystemPulse } from "./SystemPulse";
 import { PainelPreferencias } from "./PainelPreferencias";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -16,7 +14,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { useGamification } from "@/hooks/gamification/useGamification";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { registrarEventoSeguranca } from "@/lib/registrarEventoSeguranca";
 import { hapticFeedback } from "@/utils/haptics";
@@ -34,7 +31,6 @@ const GlobalSearch = lazy(() => import("@/components/search/GlobalSearch").then(
 
 export const Header = memo(function Header() {
   const { profile, isAdmin, signOut } = useAuth();
-  const { userLevel } = useGamification();
   const navigate = useNavigate();
   const location = useLocation();
   const { currentLabel, recentPages, goBack, canGoBack, backTargetLabel } =
@@ -80,7 +76,7 @@ export const Header = memo(function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between h-14 sm:h-20 px-[var(--density-shell-padding-x,1rem)] sm:px-[calc(var(--density-shell-padding-x,1rem)*2.5)] bg-background/40 backdrop-blur-2xl border-b border-primary/10 shadow-header gap-2 sm:gap-6 transition-all duration-500 group/header overflow-hidden">
+    <header className="sticky top-0 z-40 flex items-center justify-between h-[56px] px-[var(--density-shell-padding-x,1rem)] bg-background/40 backdrop-blur-2xl border-b border-primary/10 shadow-header gap-2 sm:gap-6 transition-all duration-500 group/header overflow-hidden">
       {/* Tactical Scanning Line */}
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover/header:opacity-100 transition-opacity duration-700 animate-scan" />
       
@@ -169,40 +165,10 @@ export const Header = memo(function Header() {
         </div>
 
         {/* Etapa 131: a busca fica no cabecalho a partir do tablet; no celular ela abre pela barra inferior. */}
-        <div className="hidden md:block flex-1 min-w-[200px] max-w-[400px] ml-4">
+        <div className="hidden md:block min-w-0 flex-1 max-w-[400px] ml-4">
           <Suspense fallback={<div className="h-9 w-full rounded-md bg-muted animate-pulse" />}>
             <GlobalSearch />
           </Suspense>
-        </div>
-      </div>
-
-      {/* Center - Realtime Status & System Pulse */}
-      <div className="hidden md:flex shrink-0 items-center gap-4">
-        <RealtimeStatus />
-        <SystemPulse />
-      </div>
-
-      {/* Gamification Stats */}
-      <div className="hidden xl:flex items-center gap-2 lg:gap-4 shrink-0">
-        <div className="flex items-center gap-1.5 lg:gap-2 px-3 lg:px-5 py-2 lg:py-2.5 rounded-2xl bg-primary/5 border border-primary/10 transition-all hover:bg-primary/10 hover:border-primary/20 hover-lift shadow-sm">
-          <Zap className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-primary animate-pulse" />
-          <span className="text-xs lg:text-sm font-black text-primary tracking-tight">
-            {userLevel?.total_xp?.toLocaleString() || 0}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 lg:gap-2 px-3 lg:px-5 py-2 lg:py-2.5 rounded-2xl bg-coins/5 border border-coins/10 transition-all hover:bg-coins/10 hover:border-coins/20 hover-lift shadow-sm">
-          <Coins className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-coins" />
-          <span className="text-xs lg:text-sm font-black text-coins tracking-tight">
-            {userLevel?.coins?.toLocaleString() || 0}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-streak/5 border border-streak/10 transition-all hover:bg-streak/10 hover:border-streak/20 hover-lift shadow-sm">
-          <Flame className="w-4 h-4 text-streak animate-float" />
-          <span className="text-sm font-black text-streak tracking-tight">
-            {userLevel?.streak_days || 0} dias
-          </span>
         </div>
       </div>
 
@@ -210,7 +176,8 @@ export const Header = memo(function Header() {
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* Etapa 185: o mesmo link da visao tambem fica no cabecalho, para
             qualquer tela (nao so as que usam PageHeader). */}
-        <BotaoCopiarLink />
+        {/* E004: so o icone no cabecalho; o aria-label ja diz o que faz. */}
+        <BotaoCopiarLink className="[&>span]:hidden" />
 
         <Suspense fallback={null}>
           <div className="hidden sm:block">
@@ -229,7 +196,7 @@ export const Header = memo(function Header() {
                   {getInitials(profile?.full_name ?? null)}
                 </AvatarFallback>
               </Avatar>
-              <div className="hidden lg:flex flex-col items-start leading-tight">
+              <div className="hidden xl:flex flex-col items-start leading-tight">
                 <span className="text-sm font-bold truncate max-w-[100px]">
                   {profile?.full_name || "Usuário"}
                 </span>

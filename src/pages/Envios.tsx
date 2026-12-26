@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -123,10 +126,11 @@ import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { VirtualizedList } from "@/components/common/VirtualizedList";
-import { SkeletonTable } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { descreverFalha } from "@/lib/mensagensErro";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
+import { DataExporter } from "@/components/common/DataExporter";
 
 type EntregaStatus =
   | "aguardando_producao"
@@ -465,6 +469,35 @@ export default function Envios() {
     },
   });
 
+  // A ficha le o envio pelo id da URL: `sel` se perdia na troca de rota e o
+  // link direto abria vazio. Fora dos 500 da lista, busca o registro sozinho.
+  const naLista = idSelecionada
+    ? list.find((e) => e.id === idSelecionada)
+    : undefined;
+  const { data: avulso, isLoading: carregandoAvulso } = useQuery({
+    queryKey: ["entregas", "detalhe", idSelecionada],
+    enabled: !!idSelecionada && !isLoading && !naLista,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("entregas")
+        .select(
+          `id, numero_entrega, endereco_entrega, contato_cliente, status,
+           codigo_rastreamento, previsao_entrega, data_entrega_efetiva,
+           tipo_frete, valor_frete, nf_remessa, nf_remessa_url,
+           comprovante_entrega_url, observacoes, created_at,
+           cliente:clientes(id, razao_social, nome_fantasia),
+           transportadora:transportadoras(id, nome_fantasia)`,
+        )
+        .eq("id", idSelecionada!)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (error) throw error;
+      return data as Entrega | null;
+    },
+  });
+  const detalhe = naLista ?? avulso ?? null;
+  const carregandoDetalhe = !detalhe && (isLoading || carregandoAvulso);
+
   const { data: clientes = [] } = useQuery({
     queryKey: ["clientes-select"],
     queryFn: async () => {
@@ -512,6 +545,22 @@ export default function Envios() {
     filteredData,
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
+  // Colunas planas: o CSV/Excel nao tem como representar o objeto aninhado
+  // `cliente`/`transportadora`, e e isso que a tela mostra.
+  const dadosParaExportar = sortedData.map((e) => ({
+    numero_entrega: e.numero_entrega,
+    cliente: e.cliente?.razao_social ?? e.cliente?.nome_fantasia ?? "",
+    transportadora: e.transportadora?.nome_fantasia ?? "",
+    status: e.status,
+    destino: e.endereco_entrega,
+    contato: e.contato_cliente,
+    rastreio: e.codigo_rastreamento,
+    previsao: e.previsao_entrega,
+    entregue_em: e.data_entrega_efetiva,
+    tipo_frete: e.tipo_frete,
+    valor_frete: e.valor_frete,
+    nf_remessa: e.nf_remessa,
+  }));
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
@@ -780,6 +829,10 @@ export default function Envios() {
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            {/* Exporta o que esta na tela: mesma lista, mesma ordem. */}
+            {sortedData.length > 0 && (
+              <DataExporter data={dadosParaExportar} filename="envios" />
+            )}
             <Button
               variant={showLabels ? "default" : "outline"}
               size="lg"
@@ -807,7 +860,6 @@ export default function Envios() {
                     e.numero_entrega === result.text,
                 );
                 if (entrega) {
-                  setSel(entrega);
                   navigate(`/envios/${entrega.id}`);
                 } else {
                   toast.error(`Código não encontrado: ${result.text}`);
@@ -822,7 +874,7 @@ export default function Envios() {
                 setForm(emptyForm);
                 abrirEnvio("novo");
               }}
-              className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
+              className="h-14 px-8 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
             >
               <Plus className="w-5 h-5" /> Novo Envio
             </Button>
@@ -971,6 +1023,7 @@ export default function Envios() {
                       <Checkbox
                         checked={isSelected(e.id)}
                         onCheckedChange={() => toggle(e.id)}
+                        aria-label={`Selecionar entrega ${e.numero_entrega}`}
                         className="mt-4 rounded-md h-5 w-5 border-2"
                       />
                       <div
@@ -983,6 +1036,7 @@ export default function Envios() {
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-3 mb-1.5">
+                          // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
                           <span
                             className="font-black text-xl tracking-tighter uppercase italic cursor-pointer hover:text-primary transition-colors flex items-center gap-2 group/code"
                             onClick={() => {
@@ -1012,7 +1066,8 @@ export default function Envios() {
                           {e.cliente && (
                             <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-tight text-foreground/80">
                               <User className="w-4 h-4 text-primary" />
-                              {e.cliente.nome_fantasia || e.cliente.razao_social}
+                              {e.cliente.nome_fantasia ||
+                                e.cliente.razao_social}
                             </div>
                           )}
                           <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-tight">
@@ -1050,6 +1105,7 @@ export default function Envios() {
                         </div>
                       )}
                       {e.nf_remessa && (
+                        // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
                         <div
                           className="flex items-center gap-3 text-sm font-bold text-primary cursor-pointer hover:opacity-80 transition-opacity"
                           onClick={() => {
@@ -1091,19 +1147,17 @@ export default function Envios() {
                         >
                           <DropdownMenuItem
                             className="rounded-xl h-11 font-bold gap-2"
-                            onClick={() => {
-                              setSel(e);
-                              navigate(`/envios/${e.id}`);
-                            }}
+                            onClick={() => navigate(`/envios/${e.id}`)}
                           >
-                            <Eye className="w-4 h-4 text-primary" /> Ver Detalhes
+                            <Eye className="w-4 h-4 text-primary" /> Ver
+                            Detalhes
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="rounded-xl h-11 font-bold gap-2"
                             onClick={() => handlePrintLabel(e)}
                           >
-                            <Printer className="w-4 h-4 text-primary" /> Imprimir
-                            Etiqueta
+                            <Printer className="w-4 h-4 text-primary" />{" "}
+                            Imprimir Etiqueta
                           </DropdownMenuItem>
                           <AvisarClienteWhatsApp
                             entregaId={e.id}
@@ -1160,7 +1214,6 @@ export default function Envios() {
                     </div>
                   </div>
                 </div>
-
               </div>
             );
           }}
@@ -1238,7 +1291,8 @@ export default function Envios() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="envios-endereco">Endereço *</Label>
-              <Textarea id="envios-endereco"
+              <Textarea
+                id="envios-endereco"
                 value={form.endereco_entrega}
                 {...ariaDoCampoInvalido(camposInvalidos, "endereco_entrega")}
                 onChange={(e) =>
@@ -1249,7 +1303,8 @@ export default function Envios() {
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="envios-contato">Contato</Label>
-                <Input id="envios-contato"
+                <Input
+                  id="envios-contato"
                   value={form.contato_cliente}
                   onChange={(e) =>
                     setForm({ ...form, contato_cliente: e.target.value })
@@ -1298,7 +1353,8 @@ export default function Envios() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="envios-previsao">Previsão</Label>
-                <Input id="envios-previsao"
+                <Input
+                  id="envios-previsao"
                   type="date"
                   value={form.previsao_entrega}
                   onChange={(e) =>
@@ -1309,7 +1365,8 @@ export default function Envios() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="envios-observacoes">Observações</Label>
-              <Textarea id="envios-observacoes"
+              <Textarea
+                id="envios-observacoes"
                 value={form.observacoes}
                 onChange={(e) =>
                   setForm({ ...form, observacoes: e.target.value })
@@ -1339,22 +1396,37 @@ export default function Envios() {
         onOpenChange={(aberto) => {
           if (!aberto) navigate("/envios");
         }}
-        title={sel?.numero_entrega ?? "Entrega"}
+        title={detalhe?.numero_entrega ?? "Envio"}
       >
         <>
-          {sel && (
+          {carregandoDetalhe && (
+            <div className="space-y-4" aria-busy="true">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+            </div>
+          )}
+          {!carregandoDetalhe && !detalhe && (
+            <div className="space-y-4 py-6 text-center">
+              <p className="text-muted-foreground">Envio não encontrado</p>
+              <Button variant="outline" onClick={() => navigate("/envios")}>
+                Voltar para Envios
+              </Button>
+            </div>
+          )}
+          {detalhe && (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Badge className={statusConfig[sel.status].color}>
-                  {statusConfig[sel.status].label}
+                <Badge className={statusConfig[detalhe.status].color}>
+                  {statusConfig[detalhe.status].label}
                 </Badge>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Cliente</p>
                   <p>
-                    {sel.cliente?.nome_fantasia ||
-                      sel.cliente?.razao_social ||
+                    {detalhe.cliente?.nome_fantasia ||
+                      detalhe.cliente?.razao_social ||
                       "-"}
                   </p>
                 </div>
@@ -1362,22 +1434,22 @@ export default function Envios() {
                   <p className="text-sm text-muted-foreground">
                     Transportadora
                   </p>
-                  <p>{sel.transportadora?.nome_fantasia || "-"}</p>
+                  <p>{detalhe.transportadora?.nome_fantasia || "-"}</p>
                 </div>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Endereço</p>
-                <p>{sel.endereco_entrega}</p>
+                <p>{detalhe.endereco_entrega}</p>
               </div>
-              {sel.observacoes && (
+              {detalhe.observacoes && (
                 <div>
                   <p className="text-sm text-muted-foreground">Observações</p>
-                  <p>{sel.observacoes}</p>
+                  <p>{detalhe.observacoes}</p>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-4">
                 <DocumentUploadField
-                  value={sel.comprovante_entrega_url}
+                  value={detalhe.comprovante_entrega_url}
                   onChange={async (url) => {
                     const { error, count } = await supabase
                       .from("entregas")
@@ -1385,30 +1457,30 @@ export default function Envios() {
                         { comprovante_entrega_url: url },
                         { count: "exact" },
                       )
-                      .eq("id", sel.id);
+                      .eq("id", detalhe.id);
                     if (error) throw error;
                     assertGravou(count, "Salvar o comprovante de entrega");
-                    refetch();
+                    qc.invalidateQueries({ queryKey: ["entregas"] });
                   }}
-                  folder={`entregas/${sel.id}/comprovantes`}
+                  folder={`entregas/${detalhe.id}/comprovantes`}
                   label="Comprovante de Entrega"
                 />
                 <DocumentUploadField
-                  value={sel.nf_remessa_url}
+                  value={detalhe.nf_remessa_url}
                   onChange={async (url) => {
                     const { error, count } = await supabase
                       .from("entregas")
                       .update({ nf_remessa_url: url }, { count: "exact" })
-                      .eq("id", sel.id);
+                      .eq("id", detalhe.id);
                     if (error) throw error;
                     assertGravou(count, "Salvar a NF de remessa");
-                    refetch();
+                    qc.invalidateQueries({ queryKey: ["entregas"] });
                   }}
-                  folder={`entregas/${sel.id}/nf`}
+                  folder={`entregas/${detalhe.id}/nf`}
                   label="NF Remessa"
                 />
               </div>
-              <RodonavesActions entrega={sel} />
+              <RodonavesActions entrega={detalhe} />
             </div>
           )}
         </>

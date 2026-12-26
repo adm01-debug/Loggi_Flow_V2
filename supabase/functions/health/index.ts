@@ -32,7 +32,7 @@ export const handler = async (req: Request): Promise<Response> => {
     const supabaseClient = createClient(supabaseUrl, supabaseKey);
 
     // 1. Database Check
-    const { data: dbCheck, error: dbError } = await supabaseClient
+    const { error: dbError } = await supabaseClient
       .from("profiles")
       .select("id")
       .limit(1)

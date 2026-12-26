@@ -1,7 +1,18 @@
 import * as React from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+
+/**
+ * Rotulo que o componente esconde no celular (`hidden sm:inline`, `sm:hidden`
+ * ou `display:none`). Quem chama passa o rotulo como texto solto dentro do
+ * `<Button>`; quando ele nao aparece na tela, o botao precisa de nome acessivel.
+ */
+function temOcultacaoMobile(classe: unknown) {
+  if (typeof classe !== "string") return false;
+  return /(^|\s)hidden(\s|$)/.test(classe);
+}
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 transform-gpu touch-manipulation select-none",
@@ -126,6 +137,38 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isSuccess = internalState === "success";
     const isError = internalState === "error";
 
+    // Nome acessivel que sobrevive ao mobile: varios botoes escondem o rotulo
+    // no celular (`hidden sm:inline`) e ficam so com o icone, o que reprova
+    // `button-name` no axe em qualquer tela. Quando `children` deixa de produzir
+    // texto visivel, o `aria-label` recebe o texto original do rotulo — assim o
+    // nome vem do proprio conteudo, sem duplicar rotulo em cada chamada.
+    const arvore = Children.toArray(children);
+    const ehOpaco = (no: ReactNode) =>
+      no === null ||
+      no === undefined ||
+      typeof no === "boolean" ||
+      isValidElement(no) ||
+      typeof no !== "string";
+    const textoDe = (nos: ReactNode[]) =>
+      nos
+        .filter((no) => !ehOpaco(no))
+        .join(" ")
+        .trim();
+    const textoTotal = textoDe(arvore);
+    const textoVisivel = textoDe(
+      arvore.filter(
+        (no) => !isValidElement(no) || !temOcultacaoMobile(no.props?.className),
+      ),
+    );
+    const nomeAcessivel =
+      props["aria-label"] ??
+      (textoTotal && !textoVisivel ? textoTotal : undefined);
+
+    // A `key` anima a troca de conteudo: sem ela o React reaproveita o no e o
+    // `animate-fade-in` (opacity 0 -> 1) nao roda no estado normal do botao,
+    // deixando o rotulo com opacidade 0 (o axe reprovava contraste em
+    // `/cotacao-frete` no celular em 24-12).
+
     const renderContent = () => {
       if (isLoading) {
         return (
@@ -248,6 +291,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         onMouseDown={createRipple}
+        aria-label={nomeAcessivel}
         {...props}
       >
         {renderContent()}

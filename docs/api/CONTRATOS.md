@@ -74,7 +74,30 @@ constante e é **fail-closed**: sem o segredo no ambiente, recusa tudo. Para par
 corpo antigo existe `verifyWebhookHmacWithTimestamp`, com janela de 300 s por padrão — carimbo velho
 é replay e recebe `UNAUTHORIZED`.
 
-## Payload de saída do `webhook-status` (etapa 047)
+## Formato de sucesso por versao (etapas 077 e 078)
+
+`v1` e o que os parceiros ja recebem: **nao muda**. Para versao nova o
+`{ ok: true, data, version }` e o mapa de nomes abaixo sao o alvo; a troca e
+feita versao por versao, com o adaptador de `_shared/contracts/webhookV2.ts`.
+
+| Versao | Corpo de sucesso | Como sai do handler |
+| --- | --- | --- |
+| `v1` | `{ ok: true }` ou `{ success: true }`, conforme a funcao ja fazia | intocado |
+| `v2` (alvo) | `{ ok: true, data: <corpo v1>, version: "v2" }` | `paraV2` + envelope |
+
+| Campo v1 | Campo v2 | Observacao |
+| --- | --- | --- |
+| `carrier_id` | `transportadora_id` | o banco ja usa `transportadora_id`; v2 alinha com ele |
+| `event_type`, `event` | `eventType` + `tipo` | v2 aceita qualquer grafia na entrada e grava uma so |
+| `eventId` | `event_id` | v2 normaliza para snake_case |
+| `userId` | `user_id` | idem |
+| `createdAt`, `timestamp`, `occurredAt` | `ocorrido_em` | ISO-8601 com fuso obrigatorio em v2 |
+
+Regra: nome novo so entra para quem esta em `v2`. Quem nao pede versao
+continua na mais antiga aceita (`registry.padrao`), entao nenhum parceiro
+quebra por causa desta tabela.
+
+## Payload de saida do `webhook-status` (etapa 047)
 
 O despachante envia `POST` ao endpoint do parceiro com estes headers:
 

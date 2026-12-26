@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { log } from "@/utils/logSeguro";
 
 /**
  * P9 — Padroniza acesso a `documents` (bucket privado) via URL assinada.
@@ -13,7 +14,7 @@ export async function getSignedDocumentUrl(
     .from("documents")
     .createSignedUrl(path, ttlSeconds);
   if (error) {
-    console.error("[storageService] signed URL failed:", error.message);
+    log.error("[storageService] signed URL failed:", error.message);
     return null;
   }
   return data.signedUrl;
