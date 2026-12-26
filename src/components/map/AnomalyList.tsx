@@ -22,7 +22,8 @@ interface AnomalyListProps {
   onAction: (id: string) => void;
 }
 
-const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(" ");
+const cn = (...classes: Array<string | false | null | undefined>) =>
+  classes.filter(Boolean).join(" ");
 
 export function AnomalyList({
   anomalies,
@@ -46,6 +47,7 @@ export function AnomalyList({
           </p>
         </div>
         <Button
+          aria-label="Fechar anomalias"
           variant="ghost"
           size="icon"
           onClick={onClose}
@@ -79,7 +81,7 @@ export function AnomalyList({
                       "w-10 h-10 rounded-xl flex items-center justify-center border",
                       anomaly.level === "crit"
                         ? "bg-red-500/10 border-red-500/20 text-red-500"
-                        : "bg-blue-500/10 border-blue-500/20 text-blue-500",
+                        : "bg-blue-500/10 border-blue-500/20 text-blue-600",
                     )}
                   >
                     {anomaly.level === "crit" ? (
@@ -103,7 +105,7 @@ export function AnomalyList({
                     "text-xs font-black uppercase tracking-widest",
                     anomaly.level === "crit"
                       ? "bg-red-500/10 text-red-500 border-red-500/20"
-                      : "bg-blue-500/10 text-blue-500 border-blue-500/20",
+                      : "bg-blue-500/10 text-blue-600 border-blue-500/20",
                   )}
                 >
                   {anomaly.level === "crit" ? "CRITICAL" : "INFO"}
@@ -125,7 +127,9 @@ export function AnomalyList({
                       <Line
                         type="monotone"
                         dataKey="bpm"
-                        stroke={anomaly.level === "crit" ? "#f43f5e" : "#06b6d4"}
+                        stroke={
+                          anomaly.level === "crit" ? "#f43f5e" : "#06b6d4"
+                        }
                         strokeWidth={2}
                         dot={false}
                         isAnimationActive={true}

@@ -683,6 +683,7 @@ export default function KanbanEntregas() {
                 queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] })
               }
               className="gap-2 border-primary/20 hover:bg-primary/5"
+              aria-label="Sincronizar entregas"
             >
               <RefreshCw
                 className={cn("w-4 h-4", isLoading && "animate-spin")}

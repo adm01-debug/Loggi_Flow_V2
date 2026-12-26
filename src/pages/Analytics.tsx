@@ -50,9 +50,7 @@ function GrowthStatCard({ growthRate }: { growthRate: number }) {
         {positive ? "+" : ""}
         {growthRate}%
       </p>
-      <p className="text-xs sm:text-xs text-muted-foreground">
-        Crescimento
-      </p>
+      <p className="text-xs sm:text-xs text-muted-foreground">Crescimento</p>
     </div>
   );
 }
@@ -136,6 +134,7 @@ export default function Analytics() {
                 })
               }
               className="shrink-0 h-10"
+              aria-label="Atualizar dados"
             >
               <RefreshCw className="w-4 h-4 sm:mr-2" />
               <span className="hidden sm:inline">Atualizar</span>
@@ -151,16 +150,12 @@ export default function Analytics() {
           <p className="text-xl sm:text-2xl font-bold">
             {stats.totalDeliveries}
           </p>
-          <p className="text-xs sm:text-xs text-muted-foreground">
-            Entregas
-          </p>
+          <p className="text-xs sm:text-xs text-muted-foreground">Entregas</p>
         </div>
         <div className="stat-card text-center p-3 sm:p-4">
           <Target className="w-5 h-5 text-success mx-auto mb-2" />
           <p className="text-xl sm:text-2xl font-bold">{stats.onTimeRate}%</p>
-          <p className="text-xs sm:text-xs text-muted-foreground">
-            No Prazo
-          </p>
+          <p className="text-xs sm:text-xs text-muted-foreground">No Prazo</p>
         </div>
         <div className="stat-card text-center p-3 sm:p-4">
           <Clock className="w-5 h-5 text-accent-foreground mx-auto mb-2" />
@@ -176,9 +171,7 @@ export default function Analytics() {
           <p className="text-xl sm:text-2xl font-bold">
             R$ {formatMoneyAmount(stats.totalRevenue / 1000, 0)}k
           </p>
-          <p className="text-xs sm:text-xs text-muted-foreground">
-            Receita
-          </p>
+          <p className="text-xs sm:text-xs text-muted-foreground">Receita</p>
         </div>
         <GrowthStatCard growthRate={stats.growthRate} />
       </div>

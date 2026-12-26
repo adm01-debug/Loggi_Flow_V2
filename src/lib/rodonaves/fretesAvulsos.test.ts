@@ -6,7 +6,7 @@ import {
   linhasDeFretesAvulsos,
   nfNormalizada,
   sugerirVinculo,
-} from "../../../supabase/functions/_shared/rodonaves-fretes-avulsos";
+} from "./fretesAvulsos";
 import type { FreteDoLote } from "../../../supabase/functions/_shared/rodonaves-batch";
 
 const frete = (extra: Partial<FreteDoLote> = {}): FreteDoLote => ({
@@ -18,7 +18,11 @@ const frete = (extra: Partial<FreteDoLote> = {}): FreteDoLote => ({
   ...extra,
 });
 
-const vazio = { protocolos: new Set<string>(), ctes: new Set<string>(), nfs: new Set<string>() };
+const vazio = {
+  protocolos: new Set<string>(),
+  ctes: new Set<string>(),
+  nfs: new Set<string>(),
+};
 
 describe("normalização de NF e documento", () => {
   it("compara NF sem pontuação e sem zeros à esquerda", () => {
@@ -37,7 +41,9 @@ describe("normalização de NF e documento", () => {
 
 describe("freteNaoVinculado", () => {
   it("reconhece frete já vinculado por CT-e, protocolo ou NF", () => {
-    expect(freteNaoVinculado(frete(), { ...vazio, ctes: new Set(["CTE123"]) })).toBe(false);
+    expect(
+      freteNaoVinculado(frete(), { ...vazio, ctes: new Set(["CTE123"]) }),
+    ).toBe(false);
     expect(
       freteNaoVinculado(frete({ chave: "P1", cte: null, protocolo: "P1" }), {
         ...vazio,
@@ -79,7 +85,10 @@ describe("sugerirVinculo", () => {
 
   it("cai para o destinatário quando a NF não casa", () => {
     expect(
-      sugerirVinculo(frete({ nf: "555", destinatarioDocumento: "98.765.432/0001-11" }), candidatas),
+      sugerirVinculo(
+        frete({ nf: "555", destinatarioDocumento: "98.765.432/0001-11" }),
+        candidatas,
+      ),
     ).toEqual({ entregaId: "e2", motivo: "destinatário 98765432000111" });
   });
 
