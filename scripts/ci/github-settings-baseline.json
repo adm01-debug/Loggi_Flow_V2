@@ -25,6 +25,7 @@
       "Type Check",
       "Warning Budget Gate",
       "Unit & Integration Tests",
+      "Contract Tests",
       "Build Artifact",
       "quality-gate",
       "Security Audits",

@@ -101,7 +101,7 @@ export function localDeRetirada(unidade: UnidadeDeRetirada): LocalDeRetirada {
   const comComplemento = [primeiraLinha, unidade.complemento]
     .filter((parte): parte is string => Boolean(parte))
     .join(" - ");
-  const endereco = Boolean(unidade.logradouro)
+  const endereco = unidade.logradouro
     ? [comComplemento, unidade.bairro]
         .filter((parte): parte is string => Boolean(parte))
         .join(", ")
