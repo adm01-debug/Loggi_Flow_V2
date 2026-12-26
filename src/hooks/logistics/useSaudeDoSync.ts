@@ -15,9 +15,11 @@ import { QUERY_STALE_TIME } from "@/lib/queryConfig";
  *
  * Importante: **sem nenhuma chamada registrada o estado é "nunca rodou"**, não
  * "tudo certo" — era exatamente esse o caso antes do cron da etapa 071 existir.
+ * Mas só a resposta real conta: a RLS só deixa admin ler a tabela, então para
+ * os demais (e durante a carga ou em erro) o hook não afirma nada.
  */
 export interface SaudeDoSync {
-  /** Instante da última consulta à transportadora; `null` se nunca rodou. */
+  /** Instante da última consulta à transportadora; `null` se não há registro. */
   ultimaEm: string | null;
   /** `true` quando a última chamada registrada deu certo. */
   ultimaOk: boolean | null;
@@ -25,7 +27,7 @@ export interface SaudeDoSync {
   falhasSeguidas: number;
   /** Etapa 091: 2 falhas seguidas já é alerta. */
   emAlerta: boolean;
-  /** Nenhuma chamada registrada — o sync nunca rodou. */
+  /** A leitura respondeu sem nenhuma chamada registrada. */
   nuncaRodou: boolean;
 }
 
@@ -36,7 +38,7 @@ interface LinhaDeChamada {
 }
 
 export function useSaudeDoSync(carrier = "braspress", operation = "track") {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["saude-do-sync", carrier, operation],
@@ -51,20 +53,21 @@ export function useSaudeDoSync(carrier = "braspress", operation = "track") {
       if (error) throw error;
       return data as LinhaDeChamada[];
     },
-    enabled: !!user?.id,
+    enabled: !!user?.id && isAdmin,
     // A cadência do cron é de 30 min; reler a cada minuto não traria novidade.
     staleTime: QUERY_STALE_TIME.LOGS,
   });
 
   const saude: SaudeDoSync = useMemo(() => {
-    const linhas = data ?? [];
+    // O cache sobrevive à troca de usuário: quem não é admin não herda a leitura.
+    const linhas = (isAdmin ? data : undefined) ?? [];
     if (linhas.length === 0) {
       return {
         ultimaEm: null,
         ultimaOk: null,
         falhasSeguidas: 0,
         emAlerta: false,
-        nuncaRodou: true,
+        nuncaRodou: isAdmin && data !== undefined,
       };
     }
     let falhasSeguidas = 0;
@@ -79,7 +82,7 @@ export function useSaudeDoSync(carrier = "braspress", operation = "track") {
       emAlerta: falhasSeguidas >= 2,
       nuncaRodou: false,
     };
-  }, [data]);
+  }, [data, isAdmin]);
 
   return { saude, isLoading, refetch };
 }
