@@ -276,7 +276,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, em todos os cartões, o right do botão "Ações de ..." é menor ou igual ao right do cartão, e nome com 80 caracteres termina em reticências.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E017 — Impedir que o conteúdo do modal passe da largura da tela no celular
 
