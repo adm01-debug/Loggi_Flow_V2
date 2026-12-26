@@ -25,16 +25,17 @@ function formatLatency(
 ): string {
   if (!measured) return LATENCIA_NAO_MEDIDA;
   if (ms === null || ms === undefined) return "--";
-  return `ms`;
+  return `${ms}ms`;
 }
 
 function checkStatus(
   checks: ReturnType<typeof useNexusHealth>["checks"],
   key: ComponentKey,
+  iaConfigured: boolean,
 ): string {
   if (checks === null) return "indeterminado";
-  if (key === "ai") return checks.ai ? "online" : "offline";
-  return checks[key] ? "online" : "offline";
+  if (checks[key]) return "online";
+  return key === "ai" && !iaConfigured ? "não configurado" : "offline";
 }
 
 const pulseColor: Record<NexusStatus, string> = {
@@ -45,30 +46,31 @@ const pulseColor: Record<NexusStatus, string> = {
 };
 
 export function SystemPulse() {
-  const { status, checks, latencies, measuredAt } = useNexusHealth();
+  const { status, checks, latencies, measuredAt, iaConfigured } =
+    useNexusHealth();
 
   const components = [
     {
       name: "Base de Dados",
-      status: checkStatus(checks, "database"),
+      status: checkStatus(checks, "database", iaConfigured),
       latency: formatLatency(latencies.database, checks !== null),
       icon: Database,
     },
     {
       name: "Armazenamento",
-      status: checkStatus(checks, "storage"),
+      status: checkStatus(checks, "storage", iaConfigured),
       latency: formatLatency(latencies.storage, checks !== null),
       icon: Activity,
     },
     {
       name: "Autenticação",
-      status: checkStatus(checks, "auth"),
+      status: checkStatus(checks, "auth", iaConfigured),
       latency: formatLatency(latencies.auth, checks !== null),
       icon: ShieldCheck,
     },
     {
       name: "Motor de IA",
-      status: checkStatus(checks, "ai"),
+      status: checkStatus(checks, "ai", iaConfigured),
       latency: formatLatency(latencies.ai, checks !== null),
       icon: Zap,
     },
@@ -89,7 +91,8 @@ export function SystemPulse() {
                         "w-1.5 h-1.5 rounded-full",
                         s.status === "offline" &&
                           "bg-destructive shadow-[0_0_8px_rgba(239,68,68,0.6)]",
-                        s.status === "indeterminado" &&
+                        (s.status === "indeterminado" ||
+                          s.status === "não configurado") &&
                           "bg-muted-foreground/40",
                         s.status === "online" &&
                           "bg-success shadow-[0_0_8px_rgba(34,197,94,0.6)]",
