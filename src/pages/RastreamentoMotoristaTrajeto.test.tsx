@@ -58,9 +58,27 @@ vi.mock("sonner", () => ({
 }));
 
 vi.mock("react-map-gl/maplibre", () => ({
-  default: ({ children }: { children?: React.ReactNode }) => (
-    <div data-testid="mapa">{children}</div>
-  ),
+  // Como o mapa real, o centro so e lido na montagem.
+  default: function Mapa({
+    initialViewState,
+    workerUrl,
+    children,
+  }: {
+    initialViewState: { latitude: number; longitude: number };
+    workerUrl?: string;
+    children?: React.ReactNode;
+  }) {
+    const [centro] = React.useState(initialViewState);
+    return (
+      <div
+        data-testid="mapa"
+        data-centro={`${centro.latitude},${centro.longitude}`}
+        data-worker={workerUrl}
+      >
+        {children}
+      </div>
+    );
+  },
   Marker: () => <div data-testid="marcador" />,
   NavigationControl: () => null,
   Layer: () => null,
@@ -229,6 +247,80 @@ describe("RastreamentoMotorista — trajeto, falha e parada", () => {
     expect(screen.getByTestId("trajeto")).toHaveTextContent(
       "[-46.1,-23.1],[-46.61,-23.51]",
     );
+  });
+
+  it("o mapa recebe o worker do maplibre emitido pelo build", async () => {
+    await abrir("ORD-1");
+
+    expect(screen.getByTestId("mapa").dataset.worker).toContain(
+      "maplibre-gl-worker",
+    );
+  });
+
+  it("a posição ao vivo recentraliza o mapa aberto com o histórico", async () => {
+    let responder!: (v: unknown) => void;
+    h.historico["ORD-1"] = [gravado("1", -23.1, -46.1)];
+    h.invoke.mockImplementation((_nome: string, { body }: Corpo) =>
+      body.action === "getOrderDetails"
+        ? Promise.resolve(detalhes(body.orderId))
+        : new Promise((resolve) => (responder = resolve)),
+    );
+    await abrir("ORD-1");
+    expect(screen.getByTestId("mapa").dataset.centro).toBe("-23.1,-46.1");
+
+    await act(async () => {
+      responder(posicao(-23.42, -46.45));
+    });
+
+    expect(screen.getByTestId("mapa").dataset.centro).toBe("-23.42,-46.45");
+  });
+
+  it("posição já gravada não volta ao trajeto quando o relógio do PC está adiantado", async () => {
+    vi.setSystemTime(new Date("2026-12-26T12:01:30.000Z"));
+    // Sem gravacao nova: o que aparece alem do historico vem so da sessao.
+    h.insert.mockResolvedValue({ error: new Error("sem gravar") });
+    h.historico["ORD-1"] = [
+      {
+        ...gravado("1", -23.51, -46.61),
+        recorded_at: "2026-12-26T12:00:00+00:00",
+      },
+      {
+        ...gravado("2", -23.52, -46.62),
+        recorded_at: "2026-12-26T12:00:00+00:00",
+      },
+      // Mudança de status do webhook: sem coordenada e com o relógio dele.
+      { ...gravado("3", 0, 0), recorded_at: "2026-12-26T11:59:00+00:00" },
+    ];
+    await abrir("ORD-1");
+
+    expect(screen.getByTestId("trajeto").textContent).toBe(
+      "[[-46.61,-23.51],[-46.62,-23.52]]",
+    );
+  });
+
+  it("Tentar de novo retoma o acompanhamento quando a retomada falhou", async () => {
+    await abrir("ORD-1");
+    fireEvent.click(screen.getByRole("button", { name: /Parar Live/ }));
+    h.invoke.mockResolvedValue({ data: null, error: new Error("502") });
+    fireEvent.click(screen.getByRole("button", { name: /Iniciar Live/ }));
+    await avancar(10);
+
+    h.invoke.mockImplementation(async (_nome: string, { body }: Corpo) =>
+      body.action === "getOrderDetails"
+        ? detalhes(body.orderId)
+        : posicao(-23.52, -46.62),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /Tentar (de novo|novamente)/ }),
+    );
+    await avancar(10);
+    const antes = consultas();
+    await avancar(30000);
+
+    expect(consultas()).toBeGreaterThanOrEqual(antes + 3);
+    expect(
+      screen.getByRole("button", { name: /Parar Live/ }),
+    ).toBeInTheDocument();
   });
 
   it("falha no acompanhamento aparece na tela e o botão tenta de novo", async () => {

@@ -432,10 +432,15 @@ export const useLalamoveTracking = (
       };
 
       // Add to location history
+      // Mesmo relogio do `recorded_at` gravado (o da Lalamove): o trajeto
+      // compara os dois.
+      const instante = new Date(
+        Date.parse(driver.coordinates.updatedAt) || Date.now(),
+      );
       setLocationHistory((prev) =>
         [
           ...prev,
-          { lat: currentLat, lng: currentLng, timestamp: new Date() },
+          { lat: currentLat, lng: currentLng, timestamp: instante },
         ].slice(-50),
       );
 
