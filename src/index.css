@@ -99,6 +99,18 @@
        app; 62% de luminosidade passa e continua abaixo do branco do selecionado. */
     --nav-foreground: 215 25% 72%;
 
+    /* ===== SIDEBAR (menu lateral) ===== */
+    --sidebar-width: 240px;
+    --sidebar-collapsed-width: 64px;
+    --sidebar-background: 222 47% 5%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 25 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 15% 15%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 220 15% 20%;
+    --sidebar-ring: 25 95% 53%;
+
     /* ===== STATUS COLORS ===== */
     --success: 160 84% 39%;
     --success-foreground: 160 84% 98%;
@@ -128,10 +140,21 @@
     --popover-foreground: 222 47% 4%;
     --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
+    /* ETAPA 160: no tema escuro o `--primary-glow` e o ciano de 60%; sobre as
+       duas pontas do gradiente o branco do rotulo do botao dava 1,6:1. No tema
+       claro o brilho desce para 30% e o branco volta a passar em 7:1. */
+    --primary-glow: 199 89% 30%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* ETAPA 160: o axe mediu o cinza de rotulo (#6b7280) sobre o branco do
+       cartao em 4,34:1 — abaixo do 4,5:1 do WCAG AA, e ele e o texto de toda
+       legenda de campo do app. 215 16% 42% (#5a6475) sobe para ~5,8:1 sem
+       mudar a leitura do tema claro.
+       Ajuste de 2026-12-24: rotulos com `tracking` sobre `bg-muted/50` (fundo
+       composto #e8ecf0) ainda davam 4,2:1; 215 20% 30% (#3d4c5e) mede 8,2:1
+       no branco e 7,3:1 sobre esse cinza. */
+    --muted-foreground: 215 20% 30%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222 47% 11.2%;
     --border: 214.3 31.8% 91.4%;
@@ -171,6 +194,125 @@
     --sidebar-accent: 0 0% 0%;
     --sidebar-accent-foreground: 0 0% 100%;
   }
+
+  /*
+   * ETAPA 160: com `class="light"` no `<html>` o cartao clareava mas a barra
+   * lateral continuava escura (fundo #070a13), porque estes tokens so eram
+   * redefinidos dentro de `.high-contrast.light`. O axe mediu o cinza de
+   * rotulo `#5a687c` sobre `#070a13` em 3,49:1 e sobre `#0f121b` em 3,30:1.
+   * `:root.light` sobe a especificidade para (0,2,0) — vence o `:root` de
+   * `layer(utilities)`. O alto contraste continua por cima, com mais peso.
+   */
+  :root.light {
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11.2%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 222 47% 11.2%;
+
+    /* ETAPA 160: `opacity-80` no subtitulo escurecia o `text-primary` sobre o
+       vidro da barra para 3,43:1. No tema claro o azul e mais claro que no
+       escuro; 45% de luminosidade volta a passar em 4,5:1 mantendo o mesmo
+       azul da marca. */
+    --primary: 221 83% 45%;
+    --primary-glow: 221 83% 40%;
+
+    /* O tema escuro pinta o texto branco sobre o acento do menu, e no claro o
+       acento `0 0% 0%` deixava o rotulo da aba ativa invisivel. */
+    --sidebar-accent-foreground: 222 47% 11.2%;
+    --accent-foreground: 222 47% 11.2%;
+  }
+}
+
+/* ETAPA 160 — a trilha do cabecalho. O item atual e `bg-primary
+   text-primary-foreground`; no tema claro o `text-primary-foreground` (branco)
+   ficava sobre o fundo do app porque `.bg-primary` de `layer(utilities)` vence
+   `:root.light` para o fundo de um elemento descendente — o token `--primary`
+   do `:root.light` nao alcanca a classe. O axe mediu 1,04:1. Aqui o texto do
+   item atual usa o `--foreground` claro e o selo mantem o azul da marca. */
+:root.light [aria-current="page"].bg-primary {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--primary) / 0.12);
+}
+
+/* ETAPA 160 — contraste no tema claro.
+   O `--rank-bronze` (30 50% 45%) pinta o nome do nivel no menu: sobre o branco
+   da barra da 3,4:1, abaixo do 4,5:1 do WCAG AA. Os acentos de gamificacao
+   (`--xp`, `--coins`, `--streak`) e os `text-white` de titulo de pagina
+   nasceram para fundo escuro e reprovavam sobre branco (2,78:1 e 1,04:1
+   medidos). Fora de `@layer`: sao remendos de tema e, dentro de `base`,
+   perderiam para qualquer classe utilitaria. */
+:root.light {
+  --rank-bronze: 30 50% 30%;
+}
+
+:root.light .text-xp {
+  color: hsl(199 89% 30%);
+}
+
+:root.light .text-coins {
+  color: hsl(38 92% 30%);
+}
+
+:root.light .text-streak {
+  color: hsl(12 88% 38%);
+}
+
+:root.light .text-white,
+:root.light .text-primary-foreground {
+  color: hsl(var(--foreground));
+}
+
+/* ETAPA 160 — o `bg-primary` do tema claro e `221 83% 53%` (azul #1450d2) e o
+   `--primary-foreground` herdado do tema escuro e `222 47% 4%` (#05080f): 2,96:1,
+   abaixo do 4,5:1 do WCAG AA. O remendo acima troca o texto do proprio botao
+   (#1450d2 sobre #05080f). O `<span>` interno do `Button` (button.tsx:255) herda
+   o token e nao carrega a classe: escapava e reprovava em /envios. Branco sobre
+   esse azul da 6,76:1. O seletor cobre os descendentes e usa `!important` porque
+   a classe utilitaria `.text-primary-foreground` de `layer(utilities)` vence
+   qualquer `:root.light` — mesma razao do remendo da trilha logo acima. */
+:root.light {
+  --primary-foreground: 0 0% 100%;
+}
+
+:root.light .text-primary-foreground,
+:root.light .text-primary-foreground * {
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+/* ETAPA 160: os botoes de controle do MapLibre sao criados por JS e so trazem
+   o icone; o axe os reprova como "botao sem nome acessivel". O texto abaixo
+   vira o nome do botao (e o `title` nativo o tooltip) sem mexer no componente. */
+:root button.maplibregl-ctrl-geolocate::after {
+  content: "Centralizar no meu dispositivo";
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ETAPA 160: os textos de status usam o tom de 39% de luminosidade sobre 10%
+   do mesmo tom — no fundo escuro da 5,5:1, sobre branco da 2,2:1. No tema
+   claro o texto escurece mantendo a mesma familia de cor do selo.
+   O `--destructive-foreground` (98% de luminosidade) serve ao vermelho escuro
+   do tema escuro; sobre o vermelho do tema claro (#ef4343) da 3,6:1, entao o
+   texto inverte para quase preto: 5,2:1. */
+:root.light .text-destructive-foreground {
+  color: hsl(0 0% 8%);
+}
+
+:root.light .text-success {
+  color: hsl(160 84% 20%);
+}
+
+:root.light .text-warning {
+  color: hsl(38 92% 30%);
+}
+
+:root.light .text-info {
+  color: hsl(199 89% 30%);
 }
 
 /* ACCESSIBILITY & DENSITY UTILITIES */
@@ -213,14 +355,6 @@
   /* Sidebar Config */
   --sidebar-width: 240px;
   --sidebar-collapsed-width: 64px;
-  --sidebar-background: 222 47% 5%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 25 95% 53%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 15% 15%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 220 15% 20%;
-  --sidebar-ring: 25 95% 53%;
 
   /* Chart Colors */
   --chart-1: 25 95% 53%;
@@ -275,29 +409,39 @@ body {
   }
 
   /* Sobre fundo claro (conteudo, trilha, tabela) o anel branco some: inverte. */
-  main :is(a[href], button, [role="tab"], [role="menuitem"], [role="button"], summary):focus-visible {
+  main
+    :is(
+      a[href],
+      button,
+      [role="tab"],
+      [role="menuitem"],
+      [role="button"],
+      summary
+    ):focus-visible {
     outline-color: hsl(var(--foreground) / 0.9);
   }
 
   /* ETAPA 141 — o mesmo vale fora do conteudo. O app abre no tema escuro, mas
      no tema claro o cabecalho, a trilha, a barra inferior e os botoes de acao
      tambem ficam claros, e ali o contorno branco desaparecia. */
-  .light :is(
-    a[href],
-    button,
-    [role="tab"],
-    [role="menuitem"],
-    [role="button"],
-    summary
-  ):focus-visible,
-  .high-contrast.light :is(
-    a[href],
-    button,
-    [role="tab"],
-    [role="menuitem"],
-    [role="button"],
-    summary
-  ):focus-visible {
+  .light
+    :is(
+      a[href],
+      button,
+      [role="tab"],
+      [role="menuitem"],
+      [role="button"],
+      summary
+    ):focus-visible,
+  .high-contrast.light
+    :is(
+      a[href],
+      button,
+      [role="tab"],
+      [role="menuitem"],
+      [role="button"],
+      summary
+    ):focus-visible {
     outline-color: hsl(var(--foreground) / 0.95);
   }
   body {
@@ -390,7 +534,9 @@ body {
   :is(a[href], button, [role="button"], [role="menuitem"]):active {
     transform: scale(0.97);
     filter: brightness(1.12);
-    transition: transform 80ms ease-out, filter 80ms ease-out;
+    transition:
+      transform 80ms ease-out,
+      filter 80ms ease-out;
   }
 }
 

@@ -136,7 +136,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
                       {...listeners}
                       whileHover={{ scale: 1.1, rotate: 5 }}
                       whileTap={{ scale: 0.9, rotate: -5 }}
-                      className="cursor-grab active:cursor-grabbing w-16 h-16 rounded-2xl bg-primary text-white flex items-center justify-center shadow-[0_0_30px_rgba(234,56,76,0.5)] border-2 border-white/20"
+                      className="cursor-grab active:cursor-grabbing w-16 h-16 rounded-2xl bg-primary text-foreground flex items-center justify-center shadow-[0_0_30px_rgba(234,56,76,0.5)] border-2 border-border/50"
                     >
                       <GripVertical className="w-8 h-8" />
                     </m.div>
@@ -144,7 +144,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
                     <m.button
                       whileHover={{ scale: 1.1, rotate: -5 }}
                       whileTap={{ scale: 0.9, rotate: 5 }}
-                      className="w-16 h-16 rounded-2xl bg-black border-2 border-destructive/50 text-destructive flex items-center justify-center hover:bg-destructive hover:text-white transition-all shadow-xl"
+                      className="w-16 h-16 rounded-2xl bg-black border-2 border-destructive/50 text-destructive flex items-center justify-center hover:bg-destructive hover:text-foreground transition-all shadow-xl"
                       onClick={(e) => {
                         e.stopPropagation();
                         onRemove(id);
@@ -157,7 +157,7 @@ const SortableWidget = React.forwardRef<HTMLDivElement, SortableWidgetProps>(
                     <span className="text-xs font-black text-primary uppercase tracking-[0.4em]">
                       Módulo Nexus
                     </span>
-                    <span className="text-white/60 text-xs font-bold uppercase tracking-widest italic">
+                    <span className="text-foreground/60 text-xs font-bold uppercase tracking-widest italic">
                       {id.replace(/-/g, "_").toUpperCase()}
                     </span>
                   </div>
@@ -265,14 +265,14 @@ export function DraggableDashboard({
   return (
     <div className="space-y-8 animate-in fade-in duration-1000">
       {/* Tactical Toolbar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 px-4 py-6 bg-black/40 backdrop-blur-xl rounded-[2rem] border border-white/5 shadow-2xl">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 px-4 py-6 bg-card/80 backdrop-blur-xl rounded-[2rem] border border-border/50 shadow-2xl">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
               <Settings2 className="w-5 h-5 text-primary" />
             </div>
             <div className="flex flex-col">
-              <span className="text-white font-black italic uppercase tracking-widest text-sm leading-none">
+              <span className="text-foreground font-black italic uppercase tracking-widest text-sm leading-none">
                 Workspace Core
               </span>
               <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.4em] mt-1">
@@ -287,7 +287,7 @@ export function DraggableDashboard({
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="flex items-center gap-4 pl-6 border-l border-white/10"
+                className="flex items-center gap-4 pl-6 border-l border-border/50"
               >
                 <Badge
                   variant="outline"
@@ -302,7 +302,7 @@ export function DraggableDashboard({
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-10 px-6 rounded-xl bg-primary/10 border-primary/30 text-primary hover:bg-primary hover:text-white transition-all font-black text-xs uppercase tracking-widest gap-2"
+                        className="h-10 px-6 rounded-xl bg-primary/10 border-primary/30 text-primary hover:bg-primary hover:text-foreground transition-all font-black text-xs uppercase tracking-widest gap-2"
                       >
                         <Plus className="w-4 h-4" />
                         INJETAR WIDGET
@@ -328,11 +328,11 @@ export function DraggableDashboard({
                                   onClick={() => onAdd(w.id)}
                                   className="flex items-center gap-3 p-3 rounded-xl hover:bg-primary/10 cursor-pointer transition-all border border-transparent hover:border-primary/20"
                                 >
-                                  <div className="p-2 rounded-lg bg-white/5">
-                                    <Settings2 className="w-3 h-3 text-white/60" />
+                                  <div className="p-2 rounded-lg bg-muted/50">
+                                    <Settings2 className="w-3 h-3 text-foreground/60" />
                                   </div>
                                   <div>
-                                    <p className="text-xs font-black text-white uppercase italic">
+                                    <p className="text-xs font-black text-foreground uppercase italic">
                                       {w.title}
                                     </p>
                                     <p className="text-xs text-muted-foreground font-bold uppercase tracking-tighter line-clamp-1">
@@ -349,7 +349,7 @@ export function DraggableDashboard({
                       {onReset && (
                         <DropdownMenuItem
                           onClick={onReset}
-                          className="flex items-center justify-center gap-2 p-2 text-xs font-black text-muted-foreground hover:text-white transition-colors"
+                          className="flex items-center justify-center gap-2 p-2 text-xs font-black text-muted-foreground hover:text-foreground transition-colors"
                         >
                           <RotateCcw className="w-3 h-3" /> RESETAR GRID PADRÃO
                         </DropdownMenuItem>
@@ -370,8 +370,8 @@ export function DraggableDashboard({
             className={cn(
               "h-12 px-10 rounded-full transition-all duration-500 font-black text-xs uppercase tracking-[0.2em] gap-3",
               isEditMode
-                ? "bg-success text-white shadow-[0_0_30px_rgba(34,197,94,0.4)] border-b-4 border-black/20"
-                : "bg-white/5 border-white/10 text-white/60 hover:text-primary hover:border-primary/40 hover:bg-primary/5",
+                ? "bg-success text-foreground shadow-[0_0_30px_rgba(34,197,94,0.4)] border-b-4 border-black/20"
+                : "bg-muted/50 border-border/50 text-foreground/60 hover:text-primary hover:border-primary/40 hover:bg-primary/5",
             )}
           >
             {isEditMode ? (
@@ -424,7 +424,7 @@ export function DraggableDashboard({
                 <div className="bg-black rounded-[2.4rem] p-10 flex flex-col items-center justify-center gap-4">
                   <GripVertical className="w-10 h-10 text-primary animate-pulse" />
                   <div className="text-center">
-                    <p className="text-sm font-black text-white italic uppercase tracking-widest">
+                    <p className="text-sm font-black text-foreground italic uppercase tracking-widest">
                       {activeWidget.title || activeWidget.id}
                     </p>
                     <p className="text-xs font-black text-primary uppercase tracking-[0.4em] mt-1">
@@ -443,7 +443,7 @@ export function DraggableDashboard({
         <m.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center justify-center py-32 text-center bg-black/40 backdrop-blur-xl rounded-[4rem] border-4 border-dashed border-white/5 relative overflow-hidden"
+          className="flex flex-col items-center justify-center py-32 text-center bg-black/40 backdrop-blur-xl rounded-[4rem] border-4 border-dashed border-border/50 relative overflow-hidden"
         >
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(234,56,76,0.1),transparent_70%)] animate-pulse" />
           <div className="relative z-10 space-y-8">
@@ -451,9 +451,9 @@ export function DraggableDashboard({
               <Settings2 className="w-16 h-16 text-primary/40" />
             </div>
             <div className="max-w-md mx-auto space-y-4">
-              <h3 className="text-4xl font-black italic text-white tracking-tighter uppercase">
+              <h2 className="text-4xl font-black italic text-foreground tracking-tighter uppercase">
                 Dashboard Desativado
-              </h3>
+              </h2>
               <p className="text-sm text-muted-foreground font-bold uppercase tracking-[0.2em] leading-relaxed">
                 Nenhum módulo Nexus detectado na matriz operacional. Inicie a
                 personalização para injetar novos widgets de comando.
@@ -463,7 +463,7 @@ export function DraggableDashboard({
               <Button
                 onClick={onToggleEditMode}
                 size="lg"
-                className="h-14 px-12 rounded-full bg-primary text-white hover:bg-white hover:text-primary transition-all font-black uppercase tracking-[0.3em] shadow-[0_0_30px_rgba(234,56,76,0.5)] active:scale-95"
+                className="h-14 px-12 rounded-full bg-primary text-foreground hover:bg-white hover:text-primary transition-all font-black uppercase tracking-[0.3em] shadow-[0_0_30px_rgba(234,56,76,0.5)] active:scale-95"
               >
                 <Plus className="w-6 h-6 mr-3" />
                 ATIVAR PERSONALIZAÇÃO

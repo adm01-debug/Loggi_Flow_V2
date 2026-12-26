@@ -35,6 +35,57 @@ const TabsList = React.forwardRef<
     {...props}
   />
 ));
+
+/**
+ * Lista usada como segmentador: os gatilhos filtram a mesma tela e nao ha
+ * `TabsContent` montado.
+ *
+ * O Radix pinta `aria-controls="radix-:rX:-content-<valor>"` em todo gatilho,
+ * apontando para um painel que so existe se houver `TabsContent` daquele valor.
+ * Sem painel o id nao resolve e o axe reprova `aria-valid-attr-value` (critico)
+ * em cada gatilho. O atributo e removido por DOM porque o Radix o reescreve a
+ * cada render — limpar uma vez no mount nao resolveria.
+ */
+const TabsListSegmentada = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.List>,
+  TabsListProps
+>((props, ref) => {
+  const proprio = React.useRef<React.ElementRef<
+    typeof TabsPrimitive.List
+  > | null>(null);
+  const apontarPara = React.useCallback(
+    (no: React.ElementRef<typeof TabsPrimitive.List> | null) => {
+      proprio.current = no;
+      if (typeof ref === "function") ref(no);
+      else if (ref) (ref as React.MutableRefObject<typeof no>).current = no;
+    },
+    [ref],
+  );
+
+  React.useEffect(() => {
+    const lista = proprio.current;
+    if (!lista) return;
+    const limpar = () => {
+      lista.querySelectorAll<HTMLElement>("[aria-controls]").forEach((el) => {
+        const alvo = el.getAttribute("aria-controls");
+        if (alvo && !document.getElementById(alvo))
+          el.removeAttribute("aria-controls");
+      });
+    };
+    limpar();
+    const observador = new MutationObserver(limpar);
+    observador.observe(lista, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-controls"],
+    });
+    return () => observador.disconnect();
+  }, []);
+
+  return <TabsList ref={apontarPara} {...props} />;
+});
+TabsListSegmentada.displayName = "TabsListSegmentada";
 TabsList.displayName = TabsPrimitive.List.displayName;
 
 const tabsTriggerVariants = cva(
@@ -43,14 +94,14 @@ const tabsTriggerVariants = cva(
     variants: {
       variant: {
         default: [
-          "rounded-lg px-4 py-2 text-sm text-muted-foreground",
+          "rounded-lg px-4 py-2 text-sm text-foreground/70",
           "hover:text-foreground hover:bg-background/50",
           "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-md",
         ].join(" "),
         pills: [
           "rounded-full px-4 py-2 text-sm text-muted-foreground border border-transparent",
           "hover:text-foreground hover:bg-muted",
-          "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-md",
+          "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground hover:data-[state=active]:bg-primary hover:data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-md",
         ].join(" "),
         underline: [
           "relative px-4 py-3 text-sm text-muted-foreground rounded-none",
@@ -128,4 +179,4 @@ const TabsContent = React.forwardRef<
 });
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
-export { Tabs, TabsList, TabsTrigger, TabsContent };
+export { Tabs, TabsList, TabsListSegmentada, TabsTrigger, TabsContent };

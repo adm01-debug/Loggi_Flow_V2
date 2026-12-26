@@ -114,6 +114,19 @@ export default tseslint.config(
         ),
       ),
 
+      // Etapa 160: area com rolagem precisa de `tabIndex=0` para o teclado
+      // alcancar o conteudo escondido (o axe reprova
+      // `scrollable-region-focusable` sem isso). O `region` e o papel padrao
+      // para isso — o preset so libera `tabpanel`.
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        {
+          tags: [],
+          roles: ["tabpanel", "region"],
+          allowExpressionValues: true,
+        },
+      ],
+
       // Kept as errors: these flag genuine correctness / security problems.
       // sonarjs/no-unenclosed-multiline-block, sonarjs/no-hardcoded-secrets and
       // sonarjs/link-with-target-blank remain at their recommended "error" severity.
@@ -149,7 +162,11 @@ export default tseslint.config(
     // valida contrato e devolve a mensagem real do backend. Chamar o
     // `functions.invoke` cru esconde a recusa do contrato.
     files: ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
-    ignores: ["src/lib/edgeClient.ts", "src/lib/**/*.test.{ts,tsx}", "src/lib/**/*.spec.{ts,tsx}"],
+    ignores: [
+      "src/lib/edgeClient.ts",
+      "src/lib/**/*.test.{ts,tsx}",
+      "src/lib/**/*.spec.{ts,tsx}",
+    ],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -191,8 +208,8 @@ export default tseslint.config(
   {
     // Etapa 186: `console.*` direto no front nao tem destino nem nivel, e o
     // console do usuario e o unico lugar onde esses logs morrem. Os 51 pontos
-    // existentes entram no orcamento de avisos (mesma politica do bloco
-    // sonarjs acima); ponto novo passa a ser barrado. `src/lib/telemetria.ts`
+    // que existiam foram eliminados (orcamento zerado), entao a regra virou
+    // error: ponto novo barra o CI em vez de virar divida. `src/lib/telemetria.ts`
     // e a saida legitima — o console e a ultima rede quando o insert falha.
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
@@ -202,7 +219,7 @@ export default tseslint.config(
       "src/utils/logSeguro.ts",
     ],
     rules: {
-      "no-console": "warn",
+      "no-console": "error",
     },
-  }
+  },
 );
