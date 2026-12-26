@@ -318,7 +318,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /cotacao-frete a 1366 px, os 4 nomes têm x diferentes e o topo de cada um fica de 0 a 8 px abaixo da base do próprio círculo. A linha entre os números continua na mesma altura dos círculos.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E020 — Tirar o anel azul do título ao abrir a tela
 
