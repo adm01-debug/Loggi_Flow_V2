@@ -263,6 +263,16 @@
   color: hsl(var(--foreground));
 }
 
+/* ETAPA 160 — o `bg-primary` do tema claro e `221 83% 53%` (azul #1450d2) e o
+   `--primary-foreground` herdado do tema escuro e `222 47% 4%` (#05080f): 2,96:1,
+   abaixo do 4,5:1. O remendo acima so pinta quem carrega a classe; o `<span>`
+   interno do `Button` (button.tsx:255) herda o token e escapava dele, reprovando
+   em /envios. Trocar o token alcanca todo descendente que o herda. Branco sobre
+   esse azul da 6,76:1. */
+:root.light {
+  --primary-foreground: 0 0% 100%;
+}
+
 /* ETAPA 160: os botoes de controle do MapLibre sao criados por JS e so trazem
    o icone; o axe os reprova como "botao sem nome acessivel". O texto abaixo
    vira o nome do botao (e o `title` nativo o tooltip) sem mexer no componente. */
