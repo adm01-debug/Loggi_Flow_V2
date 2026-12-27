@@ -37,6 +37,9 @@ export function useDefinirResponsavel(options?: {
   const queryClient = useQueryClient();
 
   return useMutation({
+    // Sem isto o TanStack Query pausa a mutação quando o navegador avisa que
+    // está offline, e a fila do aparelho abaixo nunca é chamada.
+    networkMode: "always",
     mutationFn: async ({
       id,
       responsavelId,
