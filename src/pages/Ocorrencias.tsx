@@ -329,7 +329,7 @@ export default function Ocorrencias() {
     isLoading: commentsLoading,
   } = useComments({ entityType: "ocorrencia", entityId: sel?.id || "" });
   const { uploading } = useImageUpload("ocorrencias-fotos");
-  const { history } = useEntityHistory({
+  const { history, isLoading: historyLoading } = useEntityHistory({
     entityType: "ocorrencia",
     entityId: sel?.id || "",
   });
@@ -1364,9 +1364,15 @@ export default function Ocorrencias() {
                 />
               </TabsContent>
               <TabsContent value="historico">
-                {history.length > 0 ? (
+                {historyLoading && (
+                  <p className="text-muted-foreground text-center py-4">
+                    Carregando histórico...
+                  </p>
+                )}
+                {!historyLoading && history.length > 0 && (
                   <Timeline events={history} />
-                ) : (
+                )}
+                {!historyLoading && history.length === 0 && (
                   <p className="text-muted-foreground text-center py-4">
                     Nenhum histórico
                   </p>
