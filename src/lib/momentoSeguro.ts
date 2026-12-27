@@ -5,6 +5,7 @@
  */
 
 const MARCA_EDICAO = "data-em-edicao";
+const edicoesAbertas = new WeakMap<Element, number>();
 
 /** Chave da contagem de usos do app (etapa 126: convite para instalar). */
 export const CHAVE_USOS = "loggi:usos";
@@ -13,7 +14,8 @@ export const CHAVE_CONVITE_ESPECIAL = "loggi:convite-instalar-dispensado";
 /** Registra uma visita/uso do app e devolve quantas ja foram. */
 export function registrarUso(): number {
   if (typeof localStorage === "undefined") return 0;
-  const atual = Number.parseInt(localStorage.getItem(CHAVE_USOS) ?? "0", 10) || 0;
+  const atual =
+    Number.parseInt(localStorage.getItem(CHAVE_USOS) ?? "0", 10) || 0;
   const total = atual + 1;
   try {
     localStorage.setItem(CHAVE_USOS, String(total));
@@ -38,13 +40,26 @@ export function haTrabalhoEmAndamento(doc: Document = document): boolean {
   const alvo = doc.activeElement;
   if (!alvo) return false;
   const tag = alvo.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (alvo as HTMLElement).isContentEditable;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    (alvo as HTMLElement).isContentEditable
+  );
 }
 
-/** Marca/desmarca o inicio de uma edicao para a regra acima. */
-export function marcarEdicao(ativa: boolean, raiz: Element | null = document.body) {
+/**
+ * Marca/desmarca o inicio de uma edicao para a regra acima. Conta referencias:
+ * a marca so sai quando a ultima edicao aberta for encerrada.
+ */
+export function marcarEdicao(
+  ativa: boolean,
+  raiz: Element | null = document.body,
+) {
   if (!raiz) return;
-  if (ativa) raiz.setAttribute(MARCA_EDICAO, "true");
+  const total = Math.max(0, (edicoesAbertas.get(raiz) ?? 0) + (ativa ? 1 : -1));
+  edicoesAbertas.set(raiz, total);
+  if (total > 0) raiz.setAttribute(MARCA_EDICAO, "true");
   else raiz.removeAttribute(MARCA_EDICAO);
   return undefined;
 }
