@@ -10,13 +10,12 @@ permissions:
   contents: read
   pull-requests: read # gitleaks lê os commits do PR pela API (o repo é publico; a permissão vale nos dois casos)
 
-# Um push novo no mesmo ref cancela o run anterior em vez de empilhar.
-# Sem isto, cada push cria 7 jobs novos e a fila cresce linearmente.
-# Vale tambem para push na main: um run cancelado por outro push fica coberto pelo run seguinte,
-# e antes o merge esperava ate 1h pela fila e o commit ficava sem CI verde.
+# Em PR, um push novo cancela o run anterior em vez de empilhar 7 jobs.
+# Na main, quem esta rodando termina e no maximo um run espera (o mais novo toma o lugar do que
+# esperava). Cancelar tambem na main deixou 6 runs seguidos sem terminar em 27/12/2026 (#1375).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   security:
