@@ -15,11 +15,7 @@ import {
   BarChart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  ACIONAVEL,
-  FOCO_ACIONAVEL,
-  onKeyDownAcionavel,
-} from "@/lib/cardAcionavel";
+import { FOCO_ACIONAVEL } from "@/lib/cardAcionavel";
 import { useNavigate } from "react-router-dom";
 import { useNexusHealth } from "@/hooks/system/useNexusHealth";
 import { m, AnimatePresence } from "framer-motion";
@@ -332,16 +328,8 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                             ? "hover:border-destructive/40"
                             : "hover:border-warning/40",
                           delta > 20 && "border-primary/30 bg-primary/5",
-                          onViewDetails && FOCO_ACIONAVEL,
                         )}
                         onClick={() => onViewDetails?.(alert)}
-                        {...(onViewDetails && {
-                          ...ACIONAVEL,
-                          "aria-label": `Abrir alerta: ${alert.message}`,
-                          onKeyDown: onKeyDownAcionavel(() =>
-                            onViewDetails(alert),
-                          ),
-                        })}
                       >
                         {/* Delta Highlight */}
                         {delta > 20 && (
@@ -411,7 +399,22 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
                             <div className="space-y-2">
                               <h4 className="text-lg sm:text-2xl font-black text-white leading-tight tracking-tighter group-hover/alert:translate-x-2 transition-transform duration-700 uppercase italic">
-                                {alert.message}
+                                {onViewDetails ? (
+                                  // Teclado: o clique do botao sobe ate o
+                                  // cartao. O cartao nao pode ser botao porque
+                                  // contem o "Dispensar alerta".
+                                  <button
+                                    type="button"
+                                    className={cn(
+                                      "text-left uppercase",
+                                      FOCO_ACIONAVEL,
+                                    )}
+                                  >
+                                    {alert.message}
+                                  </button>
+                                ) : (
+                                  alert.message
+                                )}
                               </h4>
                               <p className="text-sm font-bold text-muted-foreground uppercase tracking-[0.2em] font-mono">
                                 ID_PROTOCOL: NX-{index + 1024}-SRV

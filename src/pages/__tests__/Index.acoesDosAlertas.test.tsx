@@ -126,14 +126,16 @@ describe("Index — ações do painel de alertas", () => {
     expect(endereco()).toBe("/entregas/e7");
   });
 
-  it("o alerta recebe foco e abre pelo teclado", async () => {
+  it("o alerta abre por um botão nativo, sem botão dentro de botão", async () => {
     montar();
     await screen.findByText(OCORRENCIA);
-    const cartao = screen.getByRole("button", {
-      name: `Abrir alerta: ${OCORRENCIA}`,
-    });
-    expect(cartao.getAttribute("tabindex")).toBe("0");
-    fireEvent.keyDown(cartao, { key: "Enter" });
+    const abrir = screen.getByRole("button", { name: OCORRENCIA });
+    expect(abrir.tagName).toBe("BUTTON");
+    for (const x of screen.getAllByRole("button", {
+      name: "Dispensar alerta",
+    }))
+      expect(x.parentElement?.closest("button, [role='button']")).toBeNull();
+    fireEvent.click(abrir);
     expect(endereco()).toBe("/entregas/e7");
   });
 
