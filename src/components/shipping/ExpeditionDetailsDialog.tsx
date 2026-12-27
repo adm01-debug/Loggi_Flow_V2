@@ -105,6 +105,13 @@ export function ExpeditionDetailsDialog({
   } | null>(null);
   const [salvandoLink, setSalvandoLink] = useState(false);
   const [salvandoTag, setSalvandoTag] = useState<string | null>(null);
+  // `delivery` é o retrato de quando o modal abriu: o que foi salvo aqui vale
+  // sobre ele, senão a segunda etiqueta apaga a primeira.
+  const [salvo, setSalvo] = useState<{
+    id: string;
+    tags?: string[];
+    link?: string;
+  } | null>(null);
   const { user } = useAuth();
   const { playSuccess, playWhoosh } = useAudioFeedback();
   const {
@@ -116,18 +123,28 @@ export function ExpeditionDetailsDialog({
     atualizarStatus,
   } = useExpeditionDetails(delivery?.id, open && !!delivery);
 
+  // Forma funcional: link e etiqueta podem gravar ao mesmo tempo.
+  const anotarSalvo = (id: string, campo: { tags?: string[]; link?: string }) =>
+    setSalvo((antes) => ({
+      ...(antes?.id === id ? antes : null),
+      ...campo,
+      id,
+    }));
 
   // Ao abrir outra entrega a aba volta para "detalhes"; o efeito so agenda o
   // fetch, que roda depois do render.
   const [entregaAnterior, setEntregaAnterior] = useState(delivery);
   if (entregaAnterior !== delivery) {
     setEntregaAnterior(delivery);
+    setSalvo(null);
     if (delivery) setActiveTab("detalhes");
   }
   if (!delivery) return null;
 
-  const chaveLink = `${delivery.id}:${delivery.link_rastreamento ?? ""}`;
-  const linkGravado = delivery.link_rastreamento ?? "";
+  const salvoAqui = salvo?.id === delivery.id ? salvo : null;
+  const tagsDaEntrega = salvoAqui?.tags ?? delivery.tags;
+  const linkGravado = salvoAqui?.link ?? delivery.link_rastreamento ?? "";
+  const chaveLink = `${delivery.id}:${linkGravado}`;
   const linkTexto =
     linkEditado?.chave === chaveLink ? linkEditado.texto : linkGravado;
 
@@ -148,6 +165,7 @@ export function ExpeditionDetailsDialog({
       toast.error("Erro ao salvar o rastreio: " + falha);
       return;
     }
+    anotarSalvo(delivery.id, { link: valor ?? "" });
     setLinkEditado(null);
     playSuccess();
     toast.success(
@@ -158,10 +176,10 @@ export function ExpeditionDetailsDialog({
     onStatusUpdate();
   };
 
-  const tagsAtuais = normalizarTags(delivery.tags);
+  const tagsAtuais = normalizarTags(tagsDaEntrega);
 
   const alternarEtiqueta = async (tag: string) => {
-    const proximas = alternarTag(delivery.tags, tag);
+    const proximas = alternarTag(tagsDaEntrega, tag);
     setSalvandoTag(tag);
     const falha = await gravarTags(proximas);
     setSalvandoTag(null);
@@ -169,6 +187,7 @@ export function ExpeditionDetailsDialog({
       toast.error("Erro ao salvar a etiqueta: " + falha);
       return;
     }
+    anotarSalvo(delivery.id, { tags: proximas });
     playSuccess();
     toast.success(
       proximas.includes(tag)
