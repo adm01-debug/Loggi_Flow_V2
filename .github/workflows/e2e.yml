@@ -10,7 +10,11 @@ name: E2E
 # Sem isso a suite de login nao tem como autenticar e o job falha de proposito.
 
 on:
-  pull_request:
+  # Antes: pull_request em toda PR. Com ~30 PRs abertas isso enfileirava 13
+  # runs de E2E (20 min cada) e travava a fila de runners do repo. E2E nao e
+  # required check: agora roda na main e sob demanda. Para rodar numa PR:
+  # gh workflow run e2e.yml --ref <branch>.
+  push:
     branches: [main]
   workflow_dispatch:
 

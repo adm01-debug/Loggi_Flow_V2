@@ -79,10 +79,11 @@ Fatos que já custaram retrabalho:
 - **Allowlist do gitleaks (`.gitleaks.toml`) cobre só credencial pública por design**: anon key do Supabase
   (JWT com `role=anon`) e token `pk.` do Mapbox, em `.env`, `.env.example` e `tests/security/*.spec.ts`.
   Nunca adicione `service_role`, `sb_secret_`, senha ou token privado ali.
-- **E2E roda em toda PR, mas não é required check** (conferido em 2026-12-02): `.github/workflows/e2e.yml`
-  dispara em `pull_request` para `main` e em `workflow_dispatch` (etapa 283), e o run aparece como
-  `E2E (chromium)`. Ele **não** está na lista dos 11 checks obrigatórios, então uma PR mergeia com E2E
-  vermelho — leia o run antes de mergear. Precisa dos secrets `E2E_EMAIL`/`E2E_PASSWORD` e das variables
+- **E2E não roda mais em toda PR** (mudado em 2026-12-27): `.github/workflows/e2e.yml` dispara em `push`
+  para `main` e em `workflow_dispatch`, e o run aparece como `E2E (chromium)`. Antes disparava em todo
+  `pull_request` e, com ~30 PRs abertas, ocupava 13 dos ~87 runs enfileirados (20 min cada), atrasando os
+  checks obrigatórios das outras PRs. Ele **não** está na lista dos 11 checks obrigatórios, então nunca
+  bloqueou merge. Para rodar numa PR: `gh workflow run e2e.yml --ref <branch>`. Precisa dos secrets `E2E_EMAIL`/`E2E_PASSWORD` e das variables
   `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`; sem eles o job falha de propósito. O texto anterior
   dizia que o workflow tinha sido removido em 20/11/2026 — foi recriado depois (ficha 11-08).
 - **`contexto-ia.yml` publica numa branch, não na `main`.** Não edite a branch `contexto` nem abra PR dela: o
