@@ -638,7 +638,7 @@ export function FavoriteMetricsBar() {
                                             favoriteMetrics[destino]?.id,
                                           )
                                         }
-                                        className="p-2 rounded-lg bg-black border border-border/50 text-primary hover:border-primary/40 aria-disabled:opacity-30 aria-disabled:cursor-default"
+                                        className="inline-flex items-center justify-center p-2 rounded-lg bg-black border border-border/50 text-primary hover:border-primary/40 aria-disabled:opacity-30 aria-disabled:cursor-default"
                                       >
                                         <Seta className="h-4 w-4" />
                                       </button>
