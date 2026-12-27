@@ -83,7 +83,7 @@ const CHECKS = [
 ];
 const protecaoViva = () => ({
   required_status_checks: {
-    strict: true,
+    strict: false,
     contexts: [...CHECKS],
     checks: CHECKS.map((context) => ({ context, app_id: 15368 })),
   },
@@ -111,7 +111,7 @@ const repoVivo = () => ({
   allow_squash_merge: true,
   allow_merge_commit: true,
   allow_rebase_merge: true,
-  allow_auto_merge: false,
+  allow_auto_merge: true,
   delete_branch_on_merge: false,
   squash_merge_commit_message: "COMMIT_MESSAGES",
   squash_merge_commit_title: "COMMIT_OR_PR_TITLE",
@@ -276,7 +276,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
   assert.deepEqual(problemasDoBaseline(bl), { erros: [], avisos: [] });
   assert.deepEqual(bl.branch_protection_main.required_status_checks, CHECKS);
   assert.equal(bl.branch_protection_main.required_status_checks.length, 11);
-  assert.equal(bl.branch_protection_main.strict, true);
+  assert.equal(bl.branch_protection_main.strict, false);
   assert.equal(bl.branch_protection_main.enforce_admins, true);
   assert.equal(bl.branch_protection_main.required_pull_request_reviews, null);
   assert.equal(bl.branch_protection_main.allow_force_pushes, false);
@@ -286,7 +286,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
     allow_squash_merge: true,
     allow_merge_commit: true,
     allow_rebase_merge: true,
-    allow_auto_merge: false,
+    allow_auto_merge: true,
     delete_branch_on_merge: false,
     squash_merge_commit_message: "COMMIT_MESSAGES",
     squash_merge_commit_title: "COMMIT_OR_PR_TITLE",
@@ -647,9 +647,9 @@ test('branch protection removida ("Branch not protected") e divergencia, nao pon
   );
 });
 
-test("strict desligado ao vivo: restaura para o valor do BASELINE (true), preservando os checks", () => {
+test("strict ligado ao vivo: restaura para o valor do BASELINE (false), preservando os checks", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = false;
+  p.required_status_checks.strict = true;
   const r = divergindo(
     rotasAdmin({
       [`GET ${P}/branches/main/protection`]: { body: p },
@@ -660,10 +660,10 @@ test("strict desligado ao vivo: restaura para o valor do BASELINE (true), preser
   );
   assert.match(
     r.out,
-    /divergencia: branch_protection_main\.strict esperado=true encontrado=false/,
+    /divergencia: branch_protection_main\.strict esperado=false encontrado=true/,
   );
   const patch = r.escritas.find((c) => c.metodo === "PATCH");
-  assert.deepEqual(patch.body, { strict: true, contexts: CHECKS });
+  assert.deepEqual(patch.body, { strict: false, contexts: CHECKS });
   assert.equal(
     patch.token,
     "tok-workflow",
@@ -672,13 +672,13 @@ test("strict desligado ao vivo: restaura para o valor do BASELINE (true), preser
   assert.match(r.out, /Restaurado: branch_protection_main\.strict/);
   assert.match(
     corpoDaIssue(r),
-    /### Restaurações aplicadas\n\n- `branch_protection_main\.strict` restaurado para `true`/,
+    /### Restaurações aplicadas\n\n- `branch_protection_main\.strict` restaurado para `false`/,
   );
 });
 
 test("restauracao negada (403, o caso do GITHUB_TOKEN): registra a falha e segue saindo 1", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = false;
+  p.required_status_checks.strict = true;
   const r = divergindo(
     rotasAdmin({
       [`GET ${P}/branches/main/protection @tok-admin`]: { body: p },
@@ -694,7 +694,7 @@ test("restauracao negada (403, o caso do GITHUB_TOKEN): registra a falha e segue
 
 test("restauracao efetiva forca comentario mesmo com a causa em dedupe", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = false;
+  p.required_status_checks.strict = true;
   const assinatura = assinaturaDe(
     [{ campo: "branch_protection_main.strict", encontrado: false }],
     [],
@@ -753,7 +753,7 @@ const casosDeProtecao = [
     (p) => {
       p.required_status_checks = null;
     },
-    /strict esperado=true encontrado=required_status_checks desligado/,
+    /strict esperado=false encontrado=required_status_checks desligado/,
   ],
   [
     "enforce_admins desligado",
@@ -871,15 +871,15 @@ for (const [campo, valor] of casosDeMerge) {
   });
 }
 
-test("allow_auto_merge ligado: restaura para false (valor do baseline) com PATCH no repo", () => {
+test("allow_auto_merge desligado: restaura para true (valor do baseline) com PATCH no repo", () => {
   const r = divergindo(
     rotasAdmin({
-      [`GET ${P}`]: { body: { ...repoVivo(), allow_auto_merge: true } },
+      [`GET ${P}`]: { body: { ...repoVivo(), allow_auto_merge: false } },
       [`PATCH ${P}`]: { body: {} },
     }),
   );
   assert.deepEqual(r.escritas.find((c) => c.metodo === "PATCH").body, {
-    allow_auto_merge: false,
+    allow_auto_merge: true,
   });
 });
 
@@ -1252,7 +1252,7 @@ test("snapshot em caminho impossivel: avisa e o resultado do perimetro continua 
 
 test("--dry-run com divergencia restauravel: nenhuma escrita, mesmo exit code, mostra o que faria", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = false;
+  p.required_status_checks.strict = true;
   const r = rodar({
     args: ["--dry-run"],
     rotas: rotasAdmin({
@@ -1264,11 +1264,12 @@ test("--dry-run com divergencia restauravel: nenhuma escrita, mesmo exit code, m
   assert.deepEqual(r.escritas, []);
   assert.match(
     r.out,
-    /\[dry-run\] restauraria branch_protection_main\.strict para true\./,
+    /\[dry-run\] restauraria branch_protection_main\.strict para false\./,
   );
-  assert.match(
+  // allow_auto_merge ja vem no valor do baseline (true) em repoVivo(): so o strict diverge.
+  assert.doesNotMatch(
     r.out,
-    /\[dry-run\] restauraria merge\.allow_auto_merge para false\./,
+    /\[dry-run\] restauraria merge\.allow_auto_merge/,
   );
   assert.match(r.out, /\[dry-run\] corpo que iria para a issue:\n<!-- causa:/);
   assert.match(r.out, /\[dry-run\] POST .*\/issues nao enviado\./);
