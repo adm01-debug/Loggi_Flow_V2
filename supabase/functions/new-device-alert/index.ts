@@ -142,7 +142,7 @@ export const handler = async (req: Request): Promise<Response> => {
   // Auth antes do rate limit: o limitador escreve em `rate_limit_logs` com o
   // service_role, e quem nem passou pela auth nao pode gravar linha permanente
   // no banco.
-  const auth = await requireUser(req);
+  const auth = await requireUser(req, { aceitarAal1: true });
   if (!auth.ok) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
