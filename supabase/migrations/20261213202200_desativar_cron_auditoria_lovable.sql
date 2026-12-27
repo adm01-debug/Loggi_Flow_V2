@@ -16,4 +16,5 @@
 -- pelo rollback desta etapa.
 -- =============================================================================
 
-UPDATE cron.job SET active = false WHERE jobid IN (44, 45) AND jobname IN ('migration-delta-pull', 'migration-delta-load');
+-- Via cron.alter_job: o papel postgres nao tem UPDATE em cron.job (erro 42501).
+SELECT cron.alter_job(job_id := jobid, active := false) FROM cron.job WHERE jobid IN (44, 45) AND jobname IN ('migration-delta-pull', 'migration-delta-load');
