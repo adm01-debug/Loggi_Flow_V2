@@ -276,7 +276,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, em todos os cartões, o right do botão "Ações de ..." é menor ou igual ao right do cartão, e nome com 80 caracteres termina em reticências.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E017 — Impedir que o conteúdo do modal passe da largura da tela no celular
 
@@ -318,7 +318,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /cotacao-frete a 1366 px, os 4 nomes têm x diferentes e o topo de cada um fica de 0 a 8 px abaixo da base do próprio círculo. A linha entre os números continua na mesma altura dos círculos.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E020 — Tirar o anel azul do título ao abrir a tela
 
@@ -346,7 +346,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, dentro e fora do modo de edição, o scrollWidth da fileira é menor ou igual ao clientWidth (hoje 659 para 528) e nenhum botão tem right maior que o da fileira.
 - Impacto: A · Esforço: M · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E022 — Trocar a barra de situação do início por uma linha simples que não se sobrepõe
 
@@ -360,7 +360,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'Nexus|Mainframe|Data Core|Global Node|Last Sync|Sync em' src/components/dashboard/LiveStatusBar.tsx` retorna 0 (hoje 9). Em 1366 e 375 a barra tem scrollWidth menor ou igual ao clientWidth e altura de até 36 px (hoje 102).
 - Impacto: A · Esforço: M · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E023 — Juntar os avisos de atraso em um só
 
@@ -430,7 +430,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812 com 24 eventos, a caixa do mapa mede 400 px ou mais de altura (hoje 2) e o mapa tem a mesma altura da caixa.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E028 — Conter a altura do mapa e da lista de eventos em Mapa de Rotas
 
@@ -444,7 +444,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366x768 com 24 eventos, a coluna do mapa e a de eventos medem 538 px de altura, com tolerância de 4 px (hoje 2.715), e o CardContent dos eventos tem scrollHeight maior que clientHeight.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: E027
-- Status: [ ]
+- Status: [x]
 
 #### E029 — Mostrar o texto do botão Nova Solicitação em Logística Reversa
 
