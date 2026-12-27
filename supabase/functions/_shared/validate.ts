@@ -6,11 +6,18 @@ import { VERSAO_PADRAO } from "./contracts/version.ts";
 import { requestIdAtual } from "./requestId.ts";
 
 export class ValidationError extends Error {
-  constructor(
-    public field: string,
-    message: string,
-  ) {
+  // Campo declarado e atribuido no corpo, nao `constructor(public field)`: o
+  // gerador de `docs/api/openapi.yaml` importa os `contract.ts` pelo Node
+  // (`scripts/contracts/gen-openapi.mjs:53`), que roda TypeScript em modo
+  // strip-only e recusa parameter property com
+  // ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX. Sem isto, qualquer contrato que alcance
+  // este arquivo no grafo derruba `npm run openapi:check` — medido com
+  // `scheduled-reports/contract.ts`, que importa `./fields.ts`.
+  readonly field: string;
+
+  constructor(field: string, message: string) {
     super(message);
+    this.field = field;
     this.name = "ValidationError";
   }
 }

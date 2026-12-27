@@ -175,6 +175,11 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
 import { parseAcao } from "./parse.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import {
   type EntregaSemComprovante,
   classificarSemComprovante,
@@ -194,7 +199,10 @@ import {
   precisaConsultarColeta,
   protocoloDaColeta,
 } from "../_shared/coletasConsultaRte.ts";
-import { coletaCriadaUtil, dadosDaColetaCriada } from "../_shared/coletaCriada.ts";
+import {
+  coletaCriadaUtil,
+  dadosDaColetaCriada,
+} from "../_shared/coletaCriada.ts";
 import {
   camposObrigatoriosFaltando,
   cidadeDoItem,
@@ -987,9 +995,7 @@ function clienteAdmin(): SupabaseAdmin | null {
   return createClient(supabaseUrl, serviceKey);
 }
 
-async function idDoRodonaves(
-  supabase: SupabaseAdmin,
-): Promise<string | null> {
+async function idDoRodonaves(supabase: SupabaseAdmin): Promise<string | null> {
   const { data, error } = await supabase
     .from("transportadoras")
     .select("id")
@@ -1025,7 +1031,7 @@ async function lerMalhaDoBanco(zip: string): Promise<MalhaAtendida | null> {
       | { codigo: string | null; nome: string | null }
       | Array<{ codigo: string | null; nome: string | null }>
       | null;
-    const unidade = Array.isArray(relacao) ? relacao[0] ?? null : relacao;
+    const unidade = Array.isArray(relacao) ? (relacao[0] ?? null) : relacao;
     return coberturaDoRegistro(
       {
         cep_inicial: data.cep_inicial as string,
@@ -1049,7 +1055,10 @@ async function lerMalhaDoBanco(zip: string): Promise<MalhaAtendida | null> {
  * Etapa 091 — grava a cobertura consultada em `malha_cep` (unidade + faixa do
  * CEP). Best-effort: falha de gravacao nunca derruba a cotacao.
  */
-async function gravarMalhaNoBanco(zip: string, cobertura: MalhaAtendida): Promise<void> {
+async function gravarMalhaNoBanco(
+  zip: string,
+  cobertura: MalhaAtendida,
+): Promise<void> {
   const registro = registroDaMalha({ cep: zip, cobertura });
   if (!registro) return;
   const supabase = clienteAdmin();
@@ -1096,7 +1105,10 @@ async function gravarMalhaNoBanco(zip: string, cobertura: MalhaAtendida): Promis
       { onConflict: "transportadora_id,cep_inicial,cep_final" },
     );
     if (error) {
-      log.warn("[rodonaves-api] falha ao gravar malha_cep", { zip, erro: error.message });
+      log.warn("[rodonaves-api] falha ao gravar malha_cep", {
+        zip,
+        erro: error.message,
+      });
     }
   } catch (error) {
     log.warn("[rodonaves-api] malha_cep indisponivel na gravacao", {
@@ -1194,7 +1206,9 @@ async function persistHealth(
       })),
     );
     if (error) {
-      log.error("[rodonaves-api] persistHealth failed:", { error: error.message });
+      log.error("[rodonaves-api] persistHealth failed:", {
+        error: error.message,
+      });
       return false;
     }
     return true;
@@ -1388,7 +1402,12 @@ async function varrerJanelaDeRastreio(
       const resultados: VarreduraDeJanela[] = [];
       for (const metade of metades) {
         resultados.push(
-          await varrerJanelaDeRastreio(base, metade, chavesVistas, profundidade + 1),
+          await varrerJanelaDeRastreio(
+            base,
+            metade,
+            chavesVistas,
+            profundidade + 1,
+          ),
         );
       }
       const fretesDasMetades = resultados.flatMap((r) => r.fretes);
@@ -1441,7 +1460,8 @@ async function varreduraDoRastreio(p: Record<string, unknown>) {
   const janelas = janelaUnica;
   const base = {
     taxIdRegistration: p.taxIdRegistration as string,
-    operationType: typeof p.operationType === "number" ? p.operationType : undefined,
+    operationType:
+      typeof p.operationType === "number" ? p.operationType : undefined,
     amountByPage:
       typeof p.amountByPage === "number"
         ? p.amountByPage
@@ -1486,14 +1506,18 @@ async function registrarFretesAvulsos(
     .maybeSingle();
   if (erroTransportadora) throw erroTransportadora;
   if (!transportadora?.id) {
-    log.warn("[rodonaves-api] Rodonaves sem cadastro: fretes avulsos ignorados");
+    log.warn(
+      "[rodonaves-api] Rodonaves sem cadastro: fretes avulsos ignorados",
+    );
     return { semPedido: 0, comSugestao: 0 };
   }
   const transportadoraId = transportadora.id as string;
 
   const naoVazios = (valores: Array<string | null | undefined>) => [
     ...new Set(
-      valores.filter((valor): valor is string => !!valor && valor.trim() !== ""),
+      valores.filter(
+        (valor): valor is string => !!valor && valor.trim() !== "",
+      ),
     ),
   ];
 
@@ -1591,18 +1615,24 @@ async function registrarFretesAvulsos(
     if (nfRemessa) conhecidos.nfs.add(nfNormalizada(nfRemessa));
   }
 
-  const avulsos = fretes.filter((frete) => freteNaoVinculado(frete, conhecidos));
-  const agora = new Date().toISOString();
-  const linhas = linhasDeFretesAvulsos(transportadoraId, avulsos, candidatas).map(
-    (linha) => ({ ...linha, ultima_deteccao: agora }),
+  const avulsos = fretes.filter((frete) =>
+    freteNaoVinculado(frete, conhecidos),
   );
+  const agora = new Date().toISOString();
+  const linhas = linhasDeFretesAvulsos(
+    transportadoraId,
+    avulsos,
+    candidatas,
+  ).map((linha) => ({ ...linha, ultima_deteccao: agora }));
   if (linhas.length > 0) {
     const { error } = await supabase
       .from("fretes_sem_pedido")
       .upsert(linhas, { onConflict: "transportadora_id,chave" });
     if (error) throw error;
   }
-  const comSugestao = linhas.filter((linha) => linha.sugestao_entrega_id).length;
+  const comSugestao = linhas.filter(
+    (linha) => linha.sugestao_entrega_id,
+  ).length;
   log.info("[rodonaves-api] Fretes sem pedido registrados", {
     semPedido: linhas.length,
     comSugestao,
@@ -1623,11 +1653,12 @@ async function backfillDoHistorico(
   params: Record<string, unknown>,
   cnpjDefault: string,
 ): Promise<Record<string, unknown>> {
-  const mes = mesValido(
-    typeof params.mes === "string" ? params.mes : null,
-  ) ?? MES_INICIAL_HISTORICO;
+  const mes =
+    mesValido(typeof params.mes === "string" ? params.mes : null) ??
+    MES_INICIAL_HISTORICO;
   const janela = janelaDoMes(mes);
-  if (!janela) throw new Error(`Mês inválido para a carga histórica: ${params.mes}`);
+  if (!janela)
+    throw new Error(`Mês inválido para a carga histórica: ${params.mes}`);
 
   const todas = janelasDiarias(janela.inicio, janela.fim);
   const limite =
@@ -1673,7 +1704,7 @@ async function backfillDoHistorico(
     proximoMes: proximoMes(mes),
     janelasVarridas: janelas.length,
     restantes,
-    continuaEm: restantes > 0 ? ultima?.fim ?? null : null,
+    continuaEm: restantes > 0 ? (ultima?.fim ?? null) : null,
     ctesImportados: afetados.ctes.size,
     protocolos: afetados.protocolos.size,
     nfs: afetados.nfs.size,
@@ -1851,7 +1882,9 @@ async function getDeliveryReceiptByProtocols(p: Record<string, unknown>) {
  * pendencia para o operador.
  */
 async function listarComprovantesPendentes(supabase: SupabaseAdmin) {
-  const desde = new Date(Date.now() - JANELA_DE_BUSCA_DIAS * 86_400_000).toISOString();
+  const desde = new Date(
+    Date.now() - JANELA_DE_BUSCA_DIAS * 86_400_000,
+  ).toISOString();
   const { data, error } = await supabase
     .from("entregas")
     .select(
@@ -2111,8 +2144,7 @@ async function validarComprovanteDaEntrega(
     .from("delivery_receipt_audit")
     .update({
       ocr_status: resultado.situacao,
-      error_message:
-        resultado.situacao === "divergente" ? descricao : null,
+      error_message: resultado.situacao === "divergente" ? descricao : null,
     })
     .eq("delivery_id", entregaId);
 
@@ -2149,7 +2181,8 @@ async function repetirComprovantes(
   supabase: SupabaseAdmin,
   opcoes: { cnpjRemetente?: string; limite?: number; entregaIds?: string[] },
 ) {
-  const cnpj = opcoes.cnpjRemetente || Deno.env.get("RODONAVES_CNPJ_REMETENTE") || "";
+  const cnpj =
+    opcoes.cnpjRemetente || Deno.env.get("RODONAVES_CNPJ_REMETENTE") || "";
   const limite = Math.min(Math.max(opcoes.limite ?? 10, 1), 25);
 
   let alvos: EntregaSemComprovante[];
@@ -2169,14 +2202,12 @@ async function repetirComprovantes(
     alvos = (data ?? []) as unknown as EntregaSemComprovante[];
   } else {
     const fila = await listarComprovantesPendentes(supabase);
-    alvos = fila.tentar
-      .slice(0, limite)
-      .map((item) => ({
-        id: item.entregaId,
-        numero_entrega: item.numeroEntrega,
-        nf_remessa: item.nfRemessa,
-        data_entrega_efetiva: null,
-      }));
+    alvos = fila.tentar.slice(0, limite).map((item) => ({
+      id: item.entregaId,
+      numero_entrega: item.numeroEntrega,
+      nf_remessa: item.nfRemessa,
+      data_entrega_efetiva: null,
+    }));
   }
 
   const resultados: Array<Record<string, unknown>> = [];
@@ -2196,7 +2227,9 @@ async function repetirComprovantes(
           invoiceNumber: entrega.nf_remessa,
         })) as never,
       upload: (caminho, bytes, contentType) =>
-        supabase.storage.from("documents").upload(caminho, bytes, { contentType, upsert: true }),
+        supabase.storage
+          .from("documents")
+          .upload(caminho, bytes, { contentType, upsert: true }),
       urlAssinada: async (caminho) => {
         const { data } = await supabase.storage
           .from("documents")
@@ -2206,7 +2239,10 @@ async function repetirComprovantes(
       registrarAuditoria: async (linha) =>
         await supabase.from("delivery_receipt_audit").insert(linha),
       atualizarEntrega: async (url) =>
-        await supabase.from("entregas").update({ comprovante_entrega_url: url }).eq("id", entrega.id),
+        await supabase
+          .from("entregas")
+          .update({ comprovante_entrega_url: url })
+          .eq("id", entrega.id),
     });
     resultados.push({ entregaId: entrega.id, ...resultado });
   }
@@ -2345,7 +2381,9 @@ async function simulateQuotation(p: Record<string, unknown>) {
  * sem env, sem tabela ou com erro de rede devolve `undefined` e a resolução segue
  * pela busca por CEP, que é o comportamento anterior.
  */
-async function lerCityIdDoCache(cep: string | null): Promise<number | undefined> {
+async function lerCityIdDoCache(
+  cep: string | null,
+): Promise<number | undefined> {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!cep || !supabaseUrl || !serviceKey) return undefined;
@@ -3055,7 +3093,8 @@ async function validateCustomerForQuotation(p: Record<string, unknown>) {
  * `clientes` pode voltar como objeto ou array, dependendo da relacao.
  */
 function nomeDaTransportadora(entrega: unknown): string | null {
-  const bruto = (entrega as { transportadoras?: unknown } | null)?.transportadoras;
+  const bruto = (entrega as { transportadoras?: unknown } | null)
+    ?.transportadoras;
   const transportadora = Array.isArray(bruto) ? bruto[0] : bruto;
   const nome = (transportadora as { nome_fantasia?: string | null } | undefined)
     ?.nome_fantasia;
@@ -3113,11 +3152,12 @@ async function avisarPrazoDoEnvio(
     let achado: SituacaoPrazoCliente | null = null;
     for (const linha of linhas) {
       if (linha.destinatario !== destinatario) continue;
-      const estado = linha.gatilho === "prazo-atrasado"
-        ? "atrasado" as const
-        : linha.gatilho === "prazo-em-risco"
-        ? "em_risco" as const
-        : null;
+      const estado =
+        linha.gatilho === "prazo-atrasado"
+          ? ("atrasado" as const)
+          : linha.gatilho === "prazo-em-risco"
+            ? ("em_risco" as const)
+            : null;
       if (!estado) continue;
       if (grauDaSituacao(estado) > grau) {
         grau = grauDaSituacao(estado);
@@ -3243,21 +3283,29 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const body = await req.json();
-    const { action, ...params } = body;
+    const bruto = await req.json();
 
-    if (!action || typeof action !== "string") {
-      return new Response(
-        JSON.stringify({
-          error: "Validation error",
-          message: "action is required",
-        }),
-        {
-          status: 422,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+    // Auth e rate limit acima: quem nao prova identidade recebe 401, nao um 422
+    // que confirmaria o formato esperado. A guarda antiga de `action` (422
+    // proprio desta funcao, sem `code`, `fields`, `version` nem `requestId`)
+    // ficou inalcancavel e saiu: o schema recusa o mesmo conjunto — `action`
+    // ausente, nao-texto, `null` ou vazio — no envelope unico de
+    // `_shared/contracts`. Os parametros de cada acao seguem em `parseAcao`
+    // (`parse.ts`), que e por acao e nao cabe no schema do corpo.
+    let corpo: Record<string, unknown>;
+    try {
+      corpo = validarCom(contratoDeEntrada, bruto) as Record<string, unknown>;
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
+    const { action, ...params } = corpo as { action: string } & Record<
+      string,
+      unknown
+    >;
 
     // Etapa 054: formato e tamanho dos parametros antes de qualquer chamada
     // ao gateway. ValidationError sai como 422 com o campo, nunca como 502.
@@ -3312,8 +3360,8 @@ export const handler = async (req: Request): Promise<Response> => {
           (grupo) =>
             trackShipment(
               parametrosDeRastreio(grupo, {
-                taxIdRegistration: (params.cnpjRemetente as string) ||
-                  cnpjDefault,
+                taxIdRegistration:
+                  (params.cnpjRemetente as string) || cnpjDefault,
                 // Etapa 059: extravio total só aparece fora do portal do
                 // cliente. Ignorar o pedido do chamador é de propósito.
                 isCustomerPortal: false,
@@ -3695,9 +3743,10 @@ export const handler = async (req: Request): Promise<Response> => {
         if (redis) {
           const validadeEm = validadeDaCotacao(result);
           const dias = diasAte(validadeEm);
-          const ttl = dias === undefined
-            ? 600
-            : Math.max(60, Math.min(600, dias * 86_400));
+          const ttl =
+            dias === undefined
+              ? 600
+              : Math.max(60, Math.min(600, dias * 86_400));
           await redis.set(cacheKey, result, { ex: ttl });
         }
 
@@ -3754,7 +3803,13 @@ export const handler = async (req: Request): Promise<Response> => {
 
       case "cubage-factor": {
         const taxId = resolveCnpj(params);
-        result = await getCubageFactor(taxId || cnpjDefault, params.companyId);
+        // Cast, nao validacao: antes do schema `params` vinha de `req.json()`
+        // como `any` e o valor seguia como estava. Tipar o campo aqui passaria a
+        // recusar o que hoje e aceito.
+        result = await getCubageFactor(
+          taxId || cnpjDefault,
+          params.companyId as string | undefined,
+        );
         break;
       }
 
@@ -3894,7 +3949,11 @@ export const handler = async (req: Request): Promise<Response> => {
         // Etapa 079: quando a consulta parte de uma coleta nossa, guarda o que a
         // RTE devolveu (motorista, placa, setor, limite) sem perder o payload.
         if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
-          await registrarConsultaDaColeta(clienteAdmin(), params.coletaId, result);
+          await registrarConsultaDaColeta(
+            clienteAdmin(),
+            params.coletaId,
+            result,
+          );
         }
         break;
       }
@@ -3931,7 +3990,10 @@ export const handler = async (req: Request): Promise<Response> => {
       // ===== SELFATTENDANCE =====
       case "city-search": {
         const description = requireString(params, "description");
-        result = await searchCityByDescription(description, params.uf);
+        result = await searchCityByDescription(
+          description,
+          params.uf as string | undefined,
+        );
         break;
       }
 
@@ -3968,7 +4030,7 @@ export const handler = async (req: Request): Promise<Response> => {
       }
 
       case "unit-data": {
-        result = await getUnitData(params.unitId);
+        result = await getUnitData(params.unitId as number | undefined);
         break;
       }
 
@@ -4027,10 +4089,10 @@ export const handler = async (req: Request): Promise<Response> => {
         const { data: entregas, error: fetchError } = modoOcorrencia
           ? await consultaEntregas
           : await consultaEntregas.not(
-            "status",
-            "in",
-            '("entregue","finalizado","devolvido","cancelado")',
-          );
+              "status",
+              "in",
+              '("entregue","finalizado","devolvido","cancelado")',
+            );
 
         if (fetchError) throw fetchError;
 
@@ -4091,7 +4153,8 @@ export const handler = async (req: Request): Promise<Response> => {
           .select("key, is_enabled")
           .in("key", ["whatsapp_notifications_enabled", FLAG_AVISO_CLIENTE]);
         const flags = (flagsAviso ?? []) as FeatureFlagRow[];
-        const podeAvisarCliente = isFlagEnabled(flags, "whatsapp_notifications_enabled") &&
+        const podeAvisarCliente =
+          isFlagEnabled(flags, "whatsapp_notifications_enabled") &&
           isFlagEnabled(flags, FLAG_AVISO_CLIENTE);
 
         for (const entrega of entregasDoSync) {
@@ -4170,7 +4233,8 @@ export const handler = async (req: Request): Promise<Response> => {
                     emExcecao:
                       newStatus === "ocorrencia" ||
                       isCritico(ultimo?.evento.exception),
-                    houveMudanca: newStatus !== null && newStatus !== entrega.status,
+                    houveMudanca:
+                      newStatus !== null && newStatus !== entrega.status,
                   })
                 ) {
                   try {
@@ -4181,22 +4245,22 @@ export const handler = async (req: Request): Promise<Response> => {
                     });
                     const linhasPassos = passosParaLinhas(envioId, detalhe);
                     if (linhasPassos.length > 0) {
-                      await supabase.from("eventos_rastreio").upsert(
-                        linhasPassos,
-                        {
+                      await supabase
+                        .from("eventos_rastreio")
+                        .upsert(linhasPassos, {
                           onConflict: "envio_id,ocorrido_em,codigo_original",
                           ignoreDuplicates: true,
-                        },
-                      );
+                        });
                     }
                   } catch (passoErro) {
                     log.warn(
                       "[rodonaves-api] Falha ao gravar as etapas detalhadas",
                       {
                         entrega: entrega.id,
-                        erro: passoErro instanceof Error
-                          ? passoErro.message
-                          : String(passoErro),
+                        erro:
+                          passoErro instanceof Error
+                            ? passoErro.message
+                            : String(passoErro),
                       },
                     );
                   }
@@ -4267,9 +4331,11 @@ export const handler = async (req: Request): Promise<Response> => {
                   tipo_ocorrencia: tipo,
                   descricao: recusa
                     ? `NF ${recusa.nf} recusada · ${
-                      recusa.motivo ?? descricaoEvento ?? "sem motivo informado"
-                    }`
-                    : descricaoEvento ?? ultimo.evento.label,
+                        recusa.motivo ??
+                        descricaoEvento ??
+                        "sem motivo informado"
+                      }`
+                    : (descricaoEvento ?? ultimo.evento.label),
                   // Etapa 059: extravio/avaria/devolução chegam marcados como
                   // urgente — a triagem de ocorrências ordena por isso, então
                   // o extravio não espera na fila como uma tentativa comum.
@@ -4334,8 +4400,8 @@ export const handler = async (req: Request): Promise<Response> => {
                 // `interna`) — para a operação em extravio/avaria/devolução,
                 // para o vendedor quando a NF é recusada e para o financeiro,
                 // que precisa do estorno (etapa 173 item 2).
-                const alertar = isCritico(ultimo.evento.exception) ||
-                  recusa !== null;
+                const alertar =
+                  isCritico(ultimo.evento.exception) || recusa !== null;
                 if (alertar) {
                   try {
                     const avisoBase = {
@@ -4351,9 +4417,9 @@ export const handler = async (req: Request): Promise<Response> => {
                         descricao: descricaoEvento,
                         ...(recusa
                           ? {
-                            motivo: recusa.motivo,
-                            devolucaoPendente: true,
-                          }
+                              motivo: recusa.motivo,
+                              devolucaoPendente: true,
+                            }
                           : {}),
                       },
                     };
@@ -4428,10 +4494,13 @@ export const handler = async (req: Request): Promise<Response> => {
                   if (aviso.ok) {
                     reagendadosAvisados += 1;
                   } else {
-                    log.warn("[rodonaves-api] Aviso de reagendamento nao enviado", {
-                      entrega: entrega.id,
-                      motivo: aviso.reason ?? aviso.error ?? "desconhecido",
-                    });
+                    log.warn(
+                      "[rodonaves-api] Aviso de reagendamento nao enviado",
+                      {
+                        entrega: entrega.id,
+                        motivo: aviso.reason ?? aviso.error ?? "desconhecido",
+                      },
+                    );
                   }
                 }
               }
@@ -4454,16 +4523,16 @@ export const handler = async (req: Request): Promise<Response> => {
             } catch (prazoErro) {
               log.warn("[rodonaves-api] Falha ao avaliar o prazo do envio", {
                 entrega: entrega.id,
-                erro: prazoErro instanceof Error
-                  ? prazoErro.message
-                  : String(prazoErro),
+                erro:
+                  prazoErro instanceof Error
+                    ? prazoErro.message
+                    : String(prazoErro),
               });
             }
           } catch (trackErr) {
-            log.error(
-              `[rodonaves-api] Error tracking entrega ${entrega.id}:`,
-              { error: String(trackErr) },
-            );
+            log.error(`[rodonaves-api] Error tracking entrega ${entrega.id}:`, {
+              error: String(trackErr),
+            });
           }
         }
         const coletasDoCron = await consultarColetasDoDia(supabase);

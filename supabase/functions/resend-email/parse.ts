@@ -1,14 +1,26 @@
 import { requireString, ValidationError } from "../_shared/validate.ts";
+import {
+  EMAIL,
+  FROM,
+  MAX_EMAIL_LENGTH,
+  MAX_HTML_LENGTH,
+  MAX_RECIPIENTS,
+  MAX_SUBJECT_LENGTH,
+} from "./limites.ts";
 
-const EMAIL = /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/;
-// "Nome <email>" ou email puro: o `from` vai para o provedor e não pode levar
-// quebra de linha (injeção de cabeçalho).
-const FROM =
-  /^[^\r\n<>]*<[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+>$|^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/;
-
-export const MAX_RECIPIENTS = 50;
-export const MAX_SUBJECT_LENGTH = 200;
-export const MAX_HTML_LENGTH = 100_000;
+// Os limites e os dois regex moram em `./limites.ts`, que nao importa nada:
+// `contract.ts` precisa deles sem arrastar `_shared/validate.ts` para o grafo do
+// Node (ver o cabecalho de `limites.ts`). Reexportados aqui porque
+// `tests/contracts/resend-email-contrato.spec.ts:5-9` ja os importava desta
+// porta — uma constante so, agora num arquivo que os dois grafos carregam.
+export {
+  EMAIL,
+  FROM,
+  MAX_EMAIL_LENGTH,
+  MAX_HTML_LENGTH,
+  MAX_RECIPIENTS,
+  MAX_SUBJECT_LENGTH,
+} from "./limites.ts";
 
 export interface EmailRequest {
   to: string[];
@@ -24,7 +36,11 @@ function requireRecipient(value: unknown, index: number | null): string {
     throw new ValidationError("to", `${rotulo} must be a string email address`);
   }
   const email = value.trim();
-  if (email.length === 0 || email.length > 320 || !EMAIL.test(email)) {
+  if (
+    email.length === 0 ||
+    email.length > MAX_EMAIL_LENGTH ||
+    !EMAIL.test(email)
+  ) {
     throw new ValidationError("to", `${rotulo} must be a valid email address`);
   }
   return email;
@@ -35,9 +51,7 @@ function requireRecipient(value: unknown, index: number | null): string {
  * virava erro pago do Resend devolvido ao cliente e corpo sem teto virava
  * cobrança (e risco de bloqueio da conta). Validação aqui, antes da chamada.
  */
-export function parseEmailRequest(
-  body: Record<string, unknown>,
-): EmailRequest {
+export function parseEmailRequest(body: Record<string, unknown>): EmailRequest {
   const bruto = body.to;
   let to: string[];
   if (Array.isArray(bruto)) {
@@ -61,9 +75,13 @@ export function parseEmailRequest(
 
   const html = requireString(body, "html", { maxLength: MAX_HTML_LENGTH });
 
-  const from = body.from === undefined || body.from === null || body.from === ""
-    ? undefined
-    : requireString(body, "from", { maxLength: 320, pattern: FROM });
+  const from =
+    body.from === undefined || body.from === null || body.from === ""
+      ? undefined
+      : requireString(body, "from", {
+          maxLength: MAX_EMAIL_LENGTH,
+          pattern: FROM,
+        });
 
   return { to, subject, html, from };
 }

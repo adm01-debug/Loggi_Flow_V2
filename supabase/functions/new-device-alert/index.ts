@@ -5,31 +5,11 @@ import { requireUser } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { ipDoRequest } from "../_shared/ipCliente.ts";
-
-interface NewDeviceAlertRequest {
-  user_id: string;
-  user_email: string;
-  device_info: {
-    browser: string;
-    os: string;
-    device_type: string;
-    ip_address?: string;
-    location?: string;
-  };
-  login_time: string;
-}
-
-const TEXTO_MAX = 254;
-const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
-const IPV6 = /^[0-9a-f:]+$/i;
-
-type ResultadoAlerta =
-  | { ok: true; alerta: { device_info: NewDeviceAlertRequest["device_info"]; login_time: string } }
-  | { ok: false; campo: string; codigo: string; erro: string };
-
-function falhaAlerta(campo: string, codigo: string, erro: string): ResultadoAlerta {
-  return { ok: false, campo, codigo, erro };
-}
+import { type Saida, v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 /**
  * Escapa o mínimo que fecha as saídas do texto em HTML: `<` e `>` já impedem
@@ -42,94 +22,6 @@ export function escaparHtml(valor: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function isIpValido(valor: string): boolean {
-  if (IPV4.test(valor)) return valor.split(".").every((p) => Number(p) <= 255);
-  return valor.includes(":") && IPV6.test(valor);
-}
-
-/**
- * Valida o alerta. `user_id` e `user_email` NÃO entram: saem das claims do JWT
- * (index.ts:64), nunca do corpo.
- */
-export function validarAlerta(bruto: unknown): ResultadoAlerta {
-  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
-    return falhaAlerta("body", "invalid_type", "corpo precisa ser um objeto JSON");
-  }
-  const corpo = bruto as Record<string, unknown>;
-
-  const info = corpo.device_info;
-  if (info === null || typeof info !== "object" || Array.isArray(info)) {
-    return falhaAlerta("device_info", "invalid_type", "device_info precisa ser objeto");
-  }
-  const d = info as Record<string, unknown>;
-
-  for (const campo of ["browser", "os", "device_type"] as const) {
-    const valor = d[campo];
-    if (typeof valor !== "string" || valor.trim().length === 0 || valor.length > TEXTO_MAX) {
-      return falhaAlerta(
-        `device_info.${campo}`,
-        "invalid_length",
-        `${campo} precisa ter de 1 a ${TEXTO_MAX} caracteres`,
-      );
-    }
-  }
-
-  // `ip_address` pode faltar: o navegador nao sabe o proprio IP publico
-  // (etapa 146) e o handler completa com o IP de quem fez o pedido.
-  if (
-    d.ip_address !== undefined &&
-    d.ip_address !== null &&
-    (typeof d.ip_address !== "string" || !isIpValido(d.ip_address))
-  ) {
-    return falhaAlerta(
-      "device_info.ip_address",
-      "invalid_format",
-      "ip_address precisa ser IPv4 ou IPv6 válido",
-    );
-  }
-
-  if (d.location !== undefined && d.location !== null) {
-    if (typeof d.location !== "string" || d.location.length > TEXTO_MAX) {
-      return falhaAlerta(
-        "device_info.location",
-        "invalid_length",
-        `location até ${TEXTO_MAX} caracteres`,
-      );
-    }
-  }
-
-  const loginTime = corpo.login_time;
-  if (
-    typeof loginTime !== "string" ||
-    Number.isNaN(Date.parse(loginTime)) ||
-    loginTime.length > 40
-  ) {
-    return falhaAlerta(
-      "login_time",
-      "invalid_format",
-      "login_time precisa ser data ISO válida",
-    );
-  }
-
-  return {
-    ok: true,
-    alerta: {
-      device_info: {
-        browser: (d.browser as string).trim(),
-        os: (d.os as string).trim(),
-        device_type: (d.device_type as string).trim(),
-        ip_address:
-          typeof d.ip_address === "string" ? d.ip_address.trim() : undefined,
-        location:
-          typeof d.location === "string" && d.location.trim()
-            ? (d.location as string).trim()
-            : undefined,
-      },
-      login_time: loginTime,
-    },
-  };
 }
 
 export const handler = async (req: Request): Promise<Response> => {
@@ -183,40 +75,52 @@ export const handler = async (req: Request): Promise<Response> => {
     // direto no HTML do e-mail. `browser: "<a href=...>"` virava link dentro de
     // um e-mail nosso. Agora o corpo é conferido e cada valor sai escapado.
     const bruto: unknown = await req.json().catch(() => null);
-    const validado = validarAlerta(bruto);
-    if (!validado.ok) {
-      return new Response(
-        JSON.stringify({
-          code: "VALIDATION_FAILED",
-          message: validado.erro,
-          fields: [{ path: validado.campo, code: validado.codigo }],
-        }),
-        {
-          status: 422,
-          headers: { "Content-Type": "application/json", ...headers },
-        },
-      );
+
+    // Quem recusa e o schema Zod de `contract.ts`, sobre o corpo CRU e depois
+    // do `requireUser`/rate limit acima: quem nao prova identidade recebe 401,
+    // nao um 422 que confirmaria o formato esperado. O conjunto recusado e o
+    // mesmo do antigo `validarAlerta` (teto do texto do aparelho medido no
+    // texto cru, minimo no aparado, `ip_address`/`location` aceitando `null`);
+    // o que mudou e so o envelope: 422 `VALIDATION_FAILED` com `fields[].path`,
+    // `version` e `requestId`, igual ao que o front ja le nos webhooks.
+    let validado: Saida;
+    try {
+      // A conversao e para o tipo de SAIDA do schema, que e o que o
+      // `safeParse` devolve: `validarCom` tipa pelo lado da ENTRADA
+      // (`ZodType<T>` fixa Output = Input) e aqui os dois diferem de proposito
+      // — `ip_address` e `location` aceitam `null` na entrada e saem
+      // `undefined`, como o `validarAlerta` antigo ja devolvia.
+      validado = validarCom(contratoDeEntrada, bruto) as Saida;
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
-  // O IP de quem fez o pedido sai do header que a plataforma preenche — o
-  // navegador nao tem como saber o proprio IP publico (etapa 146).
-  const ipDoPedido = ipDoRequest(req);
-  const alerta =
-    !validado.alerta.device_info.ip_address && ipDoPedido
-      ? {
-          ...validado.alerta,
-          device_info: {
-            ...validado.alerta.device_info,
-            ip_address: ipDoPedido,
-          },
-        }
-      : validado.alerta;
-  const { device_info: bruto_info, login_time } = alerta;
+
+    // O IP de quem fez o pedido sai do header que a plataforma preenche — o
+    // navegador nao tem como saber o proprio IP publico (etapa 146).
+    const ipDoPedido = ipDoRequest(req);
+    const alerta =
+      !validado.device_info.ip_address && ipDoPedido
+        ? {
+            ...validado,
+            device_info: {
+              ...validado.device_info,
+              ip_address: ipDoPedido,
+            },
+          }
+        : validado;
+    const { device_info: bruto_info, login_time } = alerta;
     const device_info = {
       browser: escaparHtml(bruto_info.browser),
       os: escaparHtml(bruto_info.os),
       device_type: escaparHtml(bruto_info.device_type),
       ip_address: escaparHtml(bruto_info.ip_address ?? "Desconhecido"),
-      location: bruto_info.location ? escaparHtml(bruto_info.location) : undefined,
+      location: bruto_info.location
+        ? escaparHtml(bruto_info.location)
+        : undefined,
     };
 
     log.info(`Sending new device alert to ${redact(userEmail)}`);
@@ -374,8 +278,7 @@ export const handler = async (req: Request): Promise<Response> => {
       event_type: "new_device_login",
       severity: "warning",
       // Texto puro (não HTML): usa o valor cru validado, não o escapado.
-      description:
-        `Novo dispositivo detectado: ${bruto_info.browser} em ${bruto_info.os}`,
+      description: `Novo dispositivo detectado: ${bruto_info.browser} em ${bruto_info.os}`,
       ip_address: bruto_info.ip_address ?? null,
       metadata: {
         device_info,
@@ -384,10 +287,17 @@ export const handler = async (req: Request): Promise<Response> => {
       },
     });
 
-    return new Response(JSON.stringify({ success: emailEnviado, email_sent: emailEnviado, emailResult }), {
-      status: 200,
-      headers: { "Content-Type": "application/json", ...headers },
-    });
+    return new Response(
+      JSON.stringify({
+        success: emailEnviado,
+        email_sent: emailEnviado,
+        emailResult,
+      }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...headers },
+      },
+    );
   } catch (error: any) {
     log.error("Error in new-device-alert function:", error);
     return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {

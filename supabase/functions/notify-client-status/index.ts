@@ -12,6 +12,11 @@ import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { telefoneValido } from "../_shared/telefone.ts";
 import { marcoNaoAvisado } from "../_shared/marcosDoCliente.ts";
+import { v1 as contratoDeEntrada, type Input } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 const FLAG = "whatsapp_notifications_enabled";
 
@@ -68,7 +73,9 @@ async function registrarAvisoNaoEnviado(
 async function fasesDoEnvio(
   supabase: ClienteSupabase,
   entregaId: string,
-  faseInformada?: string | null,
+  // `unknown` porque o contrato nao tipa `fase` (ver `contract.ts`): a funcao
+  // sempre tratou o valor com `if (...)` + `String(...)`, nao como texto.
+  faseInformada?: unknown,
 ): Promise<{ atual: string | null; anterior: string | null }> {
   if (faseInformada) {
     return { atual: String(faseInformada), anterior: null };
@@ -122,7 +129,11 @@ export const handler = async (req: Request): Promise<Response> => {
   }
   if (req.method !== "POST") {
     return new Response(
-      JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED", message: "Method not allowed" }),
+      JSON.stringify({
+        success: false,
+        error: "METHOD_NOT_ALLOWED",
+        message: "Method not allowed",
+      }),
       {
         status: 405,
         headers: {
@@ -138,7 +149,11 @@ export const handler = async (req: Request): Promise<Response> => {
     const auth = await requireUser(req);
     if (!auth.ok || auth.claims.role !== "service_role") {
       return new Response(
-        JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Unauthorized" }),
+        JSON.stringify({
+          success: false,
+          error: "UNAUTHORIZED",
+          message: "Unauthorized",
+        }),
         {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -147,24 +162,33 @@ export const handler = async (req: Request): Promise<Response> => {
     }
   }
 
+  // O schema Zod de `contract.ts` e quem recusa, sobre o corpo CRU e DEPOIS da
+  // auth acima: quem nao prova identidade recebe 401, nao um 422 que
+  // confirmaria o formato esperado. A recusa antiga era o
+  // `if (!entregaId)` deste mesmo bloco — um 400 `{error:"entrega_id required"}`
+  // sem `version` nem `requestId` —, que ficou inalcancavel depois que o schema
+  // passou a recusar o mesmo conjunto, e por isso saiu daqui. Esta funcao nao
+  // tem rate limit nem adaptador de versao: a validacao e o primeiro gasto
+  // depois da auth, antes de abrir client e consultar a flag.
+  const bruto: unknown = await req.json().catch(() => null);
+  let entrada: Input;
+  try {
+    entrada = validarCom(contratoDeEntrada, bruto);
+  } catch (err) {
+    const falha =
+      err instanceof ContractFailure
+        ? err
+        : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+    return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+  }
+  const entregaId = entrada.entrega_id;
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 
   try {
-    const body = await req.json().catch(() => ({}));
-    const entregaId = body?.entrega_id;
-    if (!entregaId) {
-      return new Response(
-        JSON.stringify({ success: false, error: "entrega_id required" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
-    }
-
     const { data: flag } = await supabase
       .from("feature_flags")
       .select("is_enabled")
@@ -211,29 +235,30 @@ export const handler = async (req: Request): Promise<Response> => {
     // ultimo evento de rastreio gravado; sem fase, o caminho antigo continua.
     let marco: string | null = null;
     try {
-      const fases = await fasesDoEnvio(supabase, entregaId, body?.fase);
+      const fases = await fasesDoEnvio(supabase, entregaId, entrada.fase);
       const avisados = await marcosJaAvisados(supabase, entregaId);
       marco = marcoNaoAvisado(fases.anterior, fases.atual, avisados);
     } catch (erroMarco) {
       // Ler o rastreio e consequencia, nao causa: falhou, cai no status atual.
       log.warn("notify-client-status: fase do envio indisponivel", {
         entregaId,
-        error: erroMarco instanceof Error ? erroMarco.message : String(erroMarco),
+        error:
+          erroMarco instanceof Error ? erroMarco.message : String(erroMarco),
       });
     }
 
     const envio = marco
       ? await invokeFunction("whatsapp-notification", {
-        action: "send_status_marco",
-        marco,
-        phone: telefone,
-        entrega_id: entregaId,
-      })
+          action: "send_status_marco",
+          marco,
+          phone: telefone,
+          entrega_id: entregaId,
+        })
       : await invokeFunction("whatsapp-notification", {
-        action: "send_status_update",
-        phone: telefone,
-        entrega_id: entregaId,
-      });
+          action: "send_status_update",
+          phone: telefone,
+          entrega_id: entregaId,
+        });
 
     if (!envio.ok) {
       log.warn("notify-client-status: envio falhou", {

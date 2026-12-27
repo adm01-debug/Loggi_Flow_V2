@@ -17,22 +17,33 @@ const FUNCOES: Record<string, number> = {
   // entrega, 200 quando o teto de avisos por envio ja estourou e 409 sem data
   // nova valida.
   "whatsapp-notification": 33, // +1: o 409 `mensagem_ao_cliente_desligada` (aviso ao cliente fechado ate o contrato) / +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166) / +1: canal interno send_internal_alert (503 sem destino configurado) / -1: o 422 de acao desconhecida virou `fail()`
-  "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
+  // 11 (era 12): a recusa de corpo agora sai por `fail()` do contrato, nao por
+  // `new Response(` a mao (ficha 05-06 segue valendo para a acao public-key).
+  "push-send": 11,
   // +1: o 422 da entrada validada (etapa 067/102)
-  "new-device-alert": 6, // +1: o 429 do rate limit (07-09)
-  "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
+  "new-device-alert": 5, // +1: o 429 do rate limit (07-09); -1: o 422 do contrato virou `fail()`
+  // 10 (era 11): idem — o 422 do schema substituiu um `new Response(`; o 429 do
+  // rate limit (07-09) continua.
+  "send-password-reset": 10,
   // +2: o 405 de metodo e o 400 de JSON ilegivel vem antes do cliente (07-06)
-  "validate-login": 10,
+  "validate-login": 8, // -2: os dois 400 da validacao a mao viraram `fail()` do contrato
   // -1: o 500 virou `internalErrorResponse` (grupo A, achado 4), que monta a
   // resposta dentro de _shared/httpError.ts; o 400 agora cobre email e success.
-  "log-login-attempt": 4, // +1: o 429 do rate limit (07-09)
-  // +1: o 422 da entrada validada (etapa 067)
-  "log-security-event": 7,
+  "log-login-attempt": 3, // +1: o 429 do rate limit (07-09); -1: o 400 da validacao virou `fail()`
+  // -2: o 422 da entrada validada (etapa 067) e o 400 de campo obrigatorio
+  // viraram `fail()`, que monta a resposta dentro de
+  // _shared/contracts/respond.ts. Medido no index.ts: 5 `new Response(` e 4
+  // `...headers` (204 do preflight, 429, 401, 200 e 500).
+  "log-security-event": 5,
   // +2: o 405 de metodo e o 400 de JSON ilegivel (ficha 07-06)
-  "check-password-breach": 8, // +1: o 429 do rate limit (07-09)
-  "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
+  "check-password-breach": 7, // +1: o 429 do rate limit (07-09); -1: o 400 da validacao virou `fail()`
+  // -1: os dois 401 viraram um, com requireRole (07-06); -1: o 422 da entrada
+  // validada virou `fail()`, que monta a resposta (com o CORS resolvido) dentro
+  // de _shared/contracts/respond.ts. Medido no index.ts: 3 `new Response(` e 2
+  // `...headers` (204 do preflight, 401/403 da auth e 200).
+  "execute-protocol": 3,
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
-  "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)
+  "ocr-receipt-processor": 4, // +1: 401 do requireUser (07-06); -1: o 422 do contrato virou `fail()`
   "webhook-status": 9, // +4: a acao redeliver (reenvio de entrega de webhook)
   "normalize-freight-response": 4, // 401 do requireUser (07-06); -1: o 422 do contrato virou `fail()`
   "nexus-auto-healing": 5, // +1: 405 para metodo que nao e POST (funcao grava reparos) / +1: 401 do requireUser ou requireInternalSecret (07-06)
