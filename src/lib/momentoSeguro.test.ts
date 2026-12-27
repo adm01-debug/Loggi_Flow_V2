@@ -25,6 +25,15 @@ describe("momento seguro para atualizar (etapa 125)", () => {
     expect(haTrabalhoEmAndamento()).toBeFalsy();
   });
 
+  it("com duas edicoes, a marca so sai quando as duas encerram", () => {
+    marcarEdicao(true);
+    marcarEdicao(true);
+    marcarEdicao(false);
+    expect(haTrabalhoEmAndamento()).toBe(true);
+    marcarEdicao(false);
+    expect(haTrabalhoEmAndamento()).toBeFalsy();
+  });
+
   it("com dialogo aberto, nao e momento seguro", () => {
     const dlg = document.createElement("div");
     dlg.setAttribute("role", "dialog");

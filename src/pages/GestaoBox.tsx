@@ -263,11 +263,11 @@ export default function GestaoBox() {
 
         <div className="flex items-center gap-2">
           <form onSubmit={handleScan} className="relative group">
-            <QrCode className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
             <Input
+              leftIcon={<QrCode className="h-4 w-4" />}
               ref={scanInputRef}
               placeholder="Escanear Código/NF..."
-              className="pl-10 w-[240px] bg-muted/30 border-none"
+              className="w-[240px] bg-muted/30 border-none"
               value={scanValue}
               onChange={(e) => setScanValue(e.target.value)}
             />
