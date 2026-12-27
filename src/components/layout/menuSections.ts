@@ -246,5 +246,6 @@ export const adminItems = [
     icon: SlidersHorizontal,
   },
   { title: "Organizações", url: "/admin/organizacoes", icon: Building2 },
+  { title: "Origens e Caixas", url: "/admin/cadastros-cotacao", icon: Box },
   { title: "Mapa do Site", url: "/mapa", icon: Network },
 ];
