@@ -2,6 +2,7 @@ import { Radio } from "lucide-react";
 import { FilaDeEventosPanel } from "@/components/eventos/FilaDeEventosPanel";
 import { EntregasTravadasPanel } from "@/components/eventos/EntregasTravadasPanel";
 import { EntradaDeEventosPanel } from "@/components/eventos/EntradaDeEventosPanel";
+import { SaudeDasRotasPanel } from "@/components/eventos/SaudeDasRotasPanel";
 
 /**
  * `/admin/barramento-eventos` — a operação do barramento de eventos.
@@ -31,6 +32,7 @@ export default function BarramentoEventos() {
       </header>
 
       <FilaDeEventosPanel />
+      <SaudeDasRotasPanel />
       <EntregasTravadasPanel />
       <EntradaDeEventosPanel />
     </div>
