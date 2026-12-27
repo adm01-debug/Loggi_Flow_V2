@@ -27,8 +27,8 @@ Deno.test("external-db-bridge: allowlist vazia bloqueia qualquer tabela (falha f
   );
   assertEquals(res.status, 422);
   const corpo = await res.json();
-  assertEquals(corpo.error, "VALIDATION_FAILED");
-  assertEquals(corpo.field, "table");
+  assertEquals(corpo.code, "VALIDATION_FAILED");
+  assertEquals(corpo.fields[0].path, "table");
 });
 
 Deno.test("external-db-bridge: tabela fora da allowlist responde 422", async () => {
@@ -38,8 +38,8 @@ Deno.test("external-db-bridge: tabela fora da allowlist responde 422", async () 
   );
   assertEquals(res.status, 422);
   const corpo = await res.json();
-  assertEquals(corpo.error, "VALIDATION_FAILED");
-  assertEquals(corpo.field, "table");
+  assertEquals(corpo.code, "VALIDATION_FAILED");
+  assertEquals(corpo.fields[0].path, "table");
   Deno.env.delete("EXTERNAL_DB_ALLOWED_TABLES");
 });
 
@@ -49,7 +49,7 @@ Deno.test("external-db-bridge: rpc fora da allowlist responde 422", async () => 
     postar("http://local/external-db-bridge", { action: "rpc", rpcName: "apagar_tudo", params: {} }),
   );
   assertEquals(res.status, 422);
-  assertEquals((await res.json()).error, "VALIDATION_FAILED");
+  assertEquals((await res.json()).code, "VALIDATION_FAILED");
   Deno.env.delete("EXTERNAL_DB_ALLOWED_RPCS");
 });
 

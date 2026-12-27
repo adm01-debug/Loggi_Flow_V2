@@ -16,7 +16,7 @@ const FUNCOES: Record<string, number> = {
   // +4: aviso de reagendamento (etapa 166): 400 sem entrega_id, 404 sem
   // entrega, 200 quando o teto de avisos por envio ja estourou e 409 sem data
   // nova valida.
-  "whatsapp-notification": 34, // +1: o 409 `mensagem_ao_cliente_desligada` (aviso ao cliente fechado ate o contrato) / +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166) / +1: canal interno send_internal_alert (503 sem destino configurado)
+  "whatsapp-notification": 33, // +1: o 409 `mensagem_ao_cliente_desligada` (aviso ao cliente fechado ate o contrato) / +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166) / +1: canal interno send_internal_alert (503 sem destino configurado) / -1: o 422 de acao desconhecida virou `fail()`
   "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
   // +1: o 422 da entrada validada (etapa 067/102)
   "new-device-alert": 6, // +1: o 429 do rate limit (07-09)
