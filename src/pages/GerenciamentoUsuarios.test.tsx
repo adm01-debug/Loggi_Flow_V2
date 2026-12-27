@@ -1,5 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { makeQueryClient } from "@/test/renderWithQuery";
 
@@ -66,6 +72,10 @@ vi.mock("@/components/layout/MainLayout", () => ({
 
 import GerenciamentoUsuarios from "./GerenciamentoUsuarios";
 
+// A tela tambem chama `gerenciar-usuarios` ao abrir: aqui so interessa a LGPD.
+const chamadasLgpd = () =>
+  invokeMock.mock.calls.filter((c) => c[0] === "lgpd-erase-user");
+
 function renderPagina() {
   return render(
     <QueryClientProvider client={makeQueryClient()}>
@@ -77,7 +87,7 @@ function renderPagina() {
 describe("GerenciamentoUsuarios — apagamento LGPD", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    invokeMock.mockResolvedValue({ message: "ok" });
+    invokeMock.mockResolvedValue({ message: "ok", usuarios: [] });
   });
 
   it("so chama a edge depois do e-mail do titular ser digitado", async () => {
@@ -95,7 +105,7 @@ describe("GerenciamentoUsuarios — apagamento LGPD", () => {
       name: /apagar em definitivo/i,
     });
     expect(confirmar).toBeDisabled();
-    expect(invokeMock).not.toHaveBeenCalled();
+    expect(chamadasLgpd()).toHaveLength(0);
 
     fireEvent.change(
       screen.getByPlaceholderText(/digite "titular@exemplo.com"/i),
@@ -105,9 +115,8 @@ describe("GerenciamentoUsuarios — apagamento LGPD", () => {
       screen.getByRole("button", { name: /apagar em definitivo/i }),
     );
 
-    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
-    expect(invokeMock.mock.calls[0][0]).toBe("lgpd-erase-user");
-    expect(invokeMock.mock.calls[0][1]).toMatchObject({ userId: "u-2" });
+    await waitFor(() => expect(chamadasLgpd()).toHaveLength(1));
+    expect(chamadasLgpd()[0][1]).toMatchObject({ userId: "u-2" });
   });
 
   it("nao deixa o admin apagar os proprios dados", async () => {
@@ -120,5 +129,115 @@ describe("GerenciamentoUsuarios — apagamento LGPD", () => {
     );
     expect(botao).toBeTruthy();
     expect(botao).toBeDisabled();
+  });
+});
+
+describe("GerenciamentoUsuarios — convite e desativação", () => {
+  let desativados: string[] = [];
+  const pedidos = (acao: string) =>
+    invokeMock.mock.calls
+      .filter((c) => c[0] === "gerenciar-usuarios" && c[1].acao === acao)
+      .map((c) => c[1]);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    desativados = [];
+    invokeMock.mockImplementation((_nome: string, corpo: { acao: string }) =>
+      Promise.resolve(
+        corpo.acao === "listar"
+          ? {
+              usuarios: PERFIS.map((p) => ({
+                id: p.id,
+                desativado: desativados.includes(p.id),
+                convitePendente: false,
+              })),
+            }
+          : {},
+      ),
+    );
+  });
+
+  const linha = async (nome: string) =>
+    (await screen.findByText(nome)).closest("tr") as HTMLTableRowElement;
+
+  it("desativa depois da confirmação e passa a oferecer a reativação", async () => {
+    renderPagina();
+    const titular = within(await linha("Titular Teste"));
+    const desativar = titular.getByRole("button", { name: /^desativar$/i });
+    await waitFor(() => expect(desativar).toBeEnabled());
+    fireEvent.click(desativar);
+    expect(pedidos("desativar")).toHaveLength(0);
+
+    desativados = ["u-2"];
+    fireEvent.click(
+      await screen.findByRole("button", { name: /desativar acesso/i }),
+    );
+    await waitFor(() =>
+      expect(pedidos("desativar")).toEqual([
+        { acao: "desativar", userId: "u-2" },
+      ]),
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: /reativar/i }));
+    await waitFor(() =>
+      expect(pedidos("reativar")).toEqual([
+        { acao: "reativar", userId: "u-2" },
+      ]),
+    );
+  });
+
+  it("não deixa o admin desativar a própria conta", async () => {
+    renderPagina();
+    await screen.findAllByText("Ativo");
+    const propria = within(await linha("Admin Logado"));
+    expect(
+      propria.getByRole("button", { name: /^desativar$/i }),
+    ).toBeDisabled();
+  });
+
+  it("envia o convite pelo formulário", async () => {
+    renderPagina();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /convidar usuário/i }),
+    );
+    const enviar = await screen.findByRole("button", {
+      name: /enviar convite/i,
+    });
+
+    fireEvent.click(enviar);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Informe o nome",
+    );
+    expect(pedidos("convidar")).toHaveLength(0);
+
+    fireEvent.change(screen.getByLabelText("Nome"), {
+      target: { value: "Pessoa Nova" },
+    });
+    fireEvent.change(screen.getByLabelText("E-mail"), {
+      target: { value: "nova@exemplo.com" },
+    });
+    fireEvent.click(enviar);
+    await waitFor(() =>
+      expect(pedidos("convidar")).toEqual([
+        {
+          acao: "convidar",
+          nome: "Pessoa Nova",
+          email: "nova@exemplo.com",
+          papel: "user",
+        },
+      ]),
+    );
+  });
+
+  it("avisa quando a situação das contas não carrega", async () => {
+    invokeMock.mockRejectedValue(new Error("função fora do ar"));
+    renderPagina();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "função fora do ar",
+    );
+    const titular = within(await linha("Titular Teste"));
+    expect(
+      titular.getByRole("button", { name: /^desativar$/i }),
+    ).toBeDisabled();
   });
 });

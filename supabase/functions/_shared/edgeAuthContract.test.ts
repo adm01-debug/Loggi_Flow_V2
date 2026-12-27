@@ -66,6 +66,8 @@ const EXIGEM_PAPEL = [
   // `loggi_apurar_frete_final`, que só `service_role` executa, e o UPDATE publica
   // `frete_final.apurado` para o Champions. Não é ação de usuário comum.
   "frete-final-apurar",
+  // `gerenciar-usuarios`: convida, desativa e reativa contas com service_role.
+  "gerenciar-usuarios",
 ];
 
 async function fonte(nome: string): Promise<string> {

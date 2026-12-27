@@ -24,6 +24,7 @@ import { handler as carrierWebhookReceiver } from "../../carrier-webhook-receive
 import { handler as evolutionWhatsapp } from "../../evolution-whatsapp/index.ts";
 import { handler as freightWebhookDispatch } from "../../freight-webhook-dispatch/index.ts";
 import { handler as geocodeAddress } from "../../geocode-address/index.ts";
+import { handler as gerenciarUsuarios } from "../../gerenciar-usuarios/index.ts";
 import { handler as getWeatherData } from "../../get-weather-data/index.ts";
 import { handler as ingestBiosync } from "../../ingest-biosync/index.ts";
 import { handler as lalamoveWebhook } from "../../lalamove-webhook/index.ts";
@@ -76,6 +77,19 @@ export interface ContratoDeEntrada {
 }
 
 export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
+  {
+    nome: "gerenciar-usuarios",
+    handler: gerenciarUsuarios,
+    payloadValido: {
+      acao: "desativar",
+      userId: "3f1c9b7e-2a4d-4c8e-9f10-5b6d7e8a9c01",
+    },
+    campos: [{ nome: "userId", tipo: "string" }],
+    discriminador: { nome: "acao", pathNoErro: "acao" },
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
   {
     nome: "carrier-webhook-receiver",
     parceiro: "carrier",
