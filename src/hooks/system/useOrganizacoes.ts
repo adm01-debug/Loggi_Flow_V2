@@ -164,6 +164,9 @@ export function useRenomearOrganizacao() {
   });
 }
 
+const ORGANIZACAO_EM_USO =
+  "Não foi possível excluir a organização: há usuários ou fretes internos ligados a ela.";
+
 /**
  * Exclusão física: `organizations` não tem `deleted_at`. As FKs de `profiles` e
  * `fretes_internos` são NO ACTION, então o banco recusa (23503) excluir uma
@@ -178,10 +181,7 @@ export function useExcluirOrganizacao() {
         .from("organizations")
         .delete({ count: "exact" })
         .eq("id", id);
-      if (error?.code === "23503")
-        throw new Error(
-          "Há usuários ou fretes internos ligados a esta organização.",
-        );
+      if (error?.code === "23503") throw new Error(ORGANIZACAO_EM_USO);
       if (error) throw error;
       assertGravou(count, "Excluir a organização");
     },
@@ -189,8 +189,13 @@ export function useExcluirOrganizacao() {
       queryClient.invalidateQueries({ queryKey: ["organizacoes"] });
       toast.success("Organização excluída");
     },
+    // Em uso não se resolve repetindo: sai sem o "Tente de novo" genérico.
     onError: (e: Error) =>
-      toast.error(textoDeFalha("excluir a organização", e)),
+      toast.error(
+        e.message === ORGANIZACAO_EM_USO
+          ? e.message
+          : textoDeFalha("excluir a organização", e),
+      ),
   });
 }
 

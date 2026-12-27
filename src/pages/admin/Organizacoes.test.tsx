@@ -113,4 +113,19 @@ describe("Organizações - editar e excluir na tela", () => {
     );
     expect(toast.success).not.toHaveBeenCalled();
   });
+
+  it("organização em uso (FK) avisa o motivo, sem mandar tentar de novo", async () => {
+    const erro = { message: "violates foreign key constraint", code: "23503" };
+    estado.resultado = { error: erro, count: null };
+    abrirTela();
+    fireEvent.click(await screen.findByLabelText("Excluir Promo Brindes"));
+    fireEvent.click(await screen.findByRole("button", { name: "Excluir" }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "Não foi possível excluir a organização: há usuários ou fretes internos ligados a ela.",
+      ),
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+  });
 });
