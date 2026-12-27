@@ -74,6 +74,7 @@ describe("Integração: freight_webhooks — RLS", () => {
       `${SUPABASE_URL}/rest/v1/freight_webhooks?select=id,secret_key&limit=1`,
       {
         headers: restHeaders,
+        signal: AbortSignal.timeout(4000),
       },
     );
     const body = await r.text();
@@ -87,14 +88,20 @@ describe("Integração: freight_webhooks — RLS", () => {
 
   it("INSERT anônimo é rejeitado", async (ctx) => {
     if (!online) ctx.skip();
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/freight_webhooks`, {
-      method: "POST",
-      headers: restHeaders,
-      body: JSON.stringify({
-        url: "https://evil.example.com",
-        secret_key: "x",
-      }),
-    });
+    let r: Response;
+    try {
+      r = await fetch(`${SUPABASE_URL}/rest/v1/freight_webhooks`, {
+        method: "POST",
+        headers: restHeaders,
+        body: JSON.stringify({
+          url: "https://evil.example.com",
+          secret_key: "x",
+        }),
+        signal: AbortSignal.timeout(4000),
+      });
+    } catch {
+      throw new Error("POST em freight_webhooks não respondeu em 4s");
+    }
     expect(r.status).not.toBe(201);
     expect(r.status).toBeGreaterThanOrEqual(400);
   });
