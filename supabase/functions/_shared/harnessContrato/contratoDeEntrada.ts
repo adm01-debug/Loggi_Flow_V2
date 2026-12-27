@@ -751,6 +751,7 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   // ligacao nao e so de formato: muda o caminho. Fica como divida medida ate o
   // dono decidir o comportamento do `preview` com tipo errado.
   "accuracy-weekly-digest",
+] as const;
 
 /**
  * Funcoes que validam o corpo com Zod LIGADO ao handler, mas respondem em
