@@ -4,7 +4,9 @@ import { renderHookWithQuery } from "@/test/renderWithQuery";
 import {
   slugDoNome,
   useCriarOrganizacao,
+  useExcluirOrganizacao,
   useOrganizacoes,
+  useRenomearOrganizacao,
   useVincularPerfilAOrganizacao,
 } from "./useOrganizacoes";
 
@@ -20,9 +22,15 @@ import {
 const estado = vi.hoisted(() => ({
   inserts: [] as Record<string, unknown>[],
   erroInsert: null as { message: string } | null,
-  updates: [] as { tabela: string; payload: Record<string, unknown>; id?: string }[],
+  updates: [] as {
+    tabela: string;
+    payload: Record<string, unknown>;
+    id?: string;
+  }[],
   linhasAtualizadas: 1,
   erroUpdate: null as { message: string } | null,
+  deletes: [] as { tabela: string; id: string; opcoes: unknown }[],
+  erroDelete: null as { message: string; code?: string } | null,
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -87,7 +95,11 @@ vi.mock("@/integrations/supabase/client", () => {
           return Promise.resolve({ error: estado.erroInsert });
         },
         update: (payload: Record<string, unknown>) => {
-          const registro: { tabela: string; payload: Record<string, unknown>; id?: string } = {
+          const registro: {
+            tabela: string;
+            payload: Record<string, unknown>;
+            id?: string;
+          } = {
             tabela,
             payload,
           };
@@ -109,9 +121,26 @@ vi.mock("@/integrations/supabase/client", () => {
               return chain;
             },
             select: () => selecao,
+            // `update(..., { count: "exact" }).eq()` é aguardado direto.
+            then: (aceitar: (r: unknown) => unknown) =>
+              Promise.resolve(
+                aceitar({
+                  error: estado.erroUpdate,
+                  count: estado.linhasAtualizadas,
+                }),
+              ),
           };
           return chain;
         },
+        delete: (opcoes: unknown) => ({
+          eq: (_coluna: string, id: string) => {
+            estado.deletes.push({ tabela, id, opcoes });
+            return Promise.resolve({
+              error: estado.erroDelete,
+              count: estado.linhasAtualizadas,
+            });
+          },
+        }),
       }),
     },
   };
@@ -125,6 +154,8 @@ beforeEach(() => {
   estado.updates = [];
   estado.linhasAtualizadas = 1;
   estado.erroUpdate = null;
+  estado.deletes = [];
+  estado.erroDelete = null;
 });
 
 describe("slugDoNome", () => {
@@ -239,5 +270,77 @@ describe("useVincularPerfilAOrganizacao", () => {
     result.current.mutate({ perfilId: "p-3", organizacaoId: "org-1" });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+});
+
+describe("useRenomearOrganizacao", () => {
+  it("grava nome limpo e slug novo na organização certa", async () => {
+    const { result } = renderHookWithQuery(() => useRenomearOrganizacao());
+
+    result.current.mutate({ id: "org-2", nome: "  Filial Sul " });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(estado.updates).toEqual([
+      {
+        tabela: "organizations",
+        payload: { name: "Filial Sul", slug: "filial-sul" },
+        id: "org-2",
+      },
+    ]);
+  });
+
+  it("zero linha (RLS filtrou) é erro, não sucesso", async () => {
+    estado.linhasAtualizadas = 0;
+    const { result } = renderHookWithQuery(() => useRenomearOrganizacao());
+
+    result.current.mutate({ id: "org-2", nome: "Filial Sul" });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error?.message).toContain("nada foi alterado");
+  });
+
+  it("recusa nome sem letra nem número antes de ir ao banco", async () => {
+    const { result } = renderHookWithQuery(() => useRenomearOrganizacao());
+
+    result.current.mutate({ id: "org-2", nome: "!!!" });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(estado.updates).toEqual([]);
+  });
+});
+
+describe("useExcluirOrganizacao", () => {
+  it("exclui a organização pedindo a contagem de linhas", async () => {
+    const { result } = renderHookWithQuery(() => useExcluirOrganizacao());
+
+    result.current.mutate("org-2");
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(estado.deletes).toEqual([
+      { tabela: "organizations", id: "org-2", opcoes: { count: "exact" } },
+    ]);
+  });
+
+  it("zero linha (RLS filtrou) é erro, não sucesso", async () => {
+    estado.linhasAtualizadas = 0;
+    const { result } = renderHookWithQuery(() => useExcluirOrganizacao());
+
+    result.current.mutate("org-2");
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error?.message).toContain("nada foi alterado");
+  });
+
+  it("organização em uso (FK) explica o motivo em português", async () => {
+    estado.erroDelete = {
+      message: "update or delete violates foreign key constraint",
+      code: "23503",
+    };
+    const { result } = renderHookWithQuery(() => useExcluirOrganizacao());
+
+    result.current.mutate("org-1");
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error?.message).toContain("ligados");
   });
 });
