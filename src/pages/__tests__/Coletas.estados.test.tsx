@@ -200,4 +200,50 @@ describe("Coletas: os quatro estados (etapa 130)", () => {
     });
     expect(await screen.findByText("COL-2026-0001")).toBeInTheDocument();
   });
+
+  it("E010: cartão quebra as etiquetas e não corta código, endereço e volumes", async () => {
+    const endereco =
+      "Rua Professor Doutor Antonio de Almeida Prado, 1234 - Sao Paulo";
+    Object.assign(estado.respostas, {
+      coletas: {
+        data: [
+          {
+            ...UMA_COLETA,
+            endereco_coleta: endereco,
+            is_urgent: true,
+            is_reverse: true,
+          },
+        ],
+        error: null,
+      },
+      ...AUXILIARES,
+    });
+    renderizar();
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+      value: 800,
+      configurable: true,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      value: 800,
+      configurable: true,
+    });
+    const codigo = await screen.findByText("COL-2026-0001");
+    // O código fica numa linha só e não encolhe.
+    expect(codigo).toHaveClass("whitespace-nowrap", "shrink-0");
+    // A linha de etiquetas quebra em vez de vazar do cartão no celular.
+    const linha = codigo.parentElement as HTMLElement;
+    expect(linha).toHaveClass("flex-wrap");
+    expect(linha).toHaveTextContent("URGENTE");
+    expect(linha.parentElement).toHaveClass("min-w-0", "flex-1");
+    // O endereço usa o espaço livre (sem teto de 150 px) e mostra o texto inteiro no title.
+    const textoEndereco = screen.getByTitle(endereco);
+    expect(textoEndereco).toHaveClass("min-w-0", "flex-1", "truncate");
+    expect(textoEndereco.className).not.toContain("max-w-[150px]");
+    // Volumes não quebram e a caixa dá ao endereço a coluna elástica.
+    const volumes = screen.getByText(/1 VOLUMES/);
+    expect(volumes).toHaveClass("whitespace-nowrap");
+    expect(textoEndereco.closest(".grid")).toHaveClass(
+      "sm:grid-cols-[minmax(0,1fr)_auto_auto]",
+    );
+  });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
+import { endOfDay, startOfDay } from "date-fns";
 
 export interface FilterConfig<T> {
   search?: {
@@ -41,12 +42,24 @@ export interface FilterState {
  */
 const SEM_INICIAL: Partial<FilterState> = {};
 
+/**
+ * O periodo vale por dias inteiros: o calendario entrega `to` a meia-noite e o
+ * atalho "Hoje" entrega `from` = `to` = agora, entao comparar o instante cortaria
+ * o proprio dia escolhido.
+ */
+export function limitesDoPeriodo(periodo: DateRange | undefined) {
+  return {
+    inicio: periodo?.from ? startOfDay(periodo.from) : undefined,
+    fim: periodo?.from && periodo.to ? endOfDay(periodo.to) : undefined,
+  };
+}
+
 // Using a generic constraint that allows any object type
 export function useFilters<T extends object>(
   data: T[],
   config: FilterConfig<T>,
   /** Etapa 171: estado inicial vindo da URL, para o link colado abrir filtrado. */
-  inicial: Partial<FilterState> = SEM_INICIAL
+  inicial: Partial<FilterState> = SEM_INICIAL,
 ) {
   const [filters, setFilters] = useState<FilterState>(() => ({
     search: "",
@@ -101,28 +114,36 @@ export function useFilters<T extends object>(
         config.search!.fields.some((field) => {
           const value = (item as Record<string, unknown>)[field as string];
           return value && String(value).toLowerCase().includes(searchLower);
-        })
+        }),
       );
     }
 
     // Filtro de data
-    if (filtersEfetivos.dateRange?.from && config.dateRange) {
-      const { from, to } = filtersEfetivos.dateRange;
+    const { inicio, fim } = limitesDoPeriodo(filtersEfetivos.dateRange);
+    if (inicio && config.dateRange) {
       result = result.filter((item) => {
-        const itemDate = new Date((item as Record<string, unknown>)[config.dateRange!.field as string] as string);
-        if (to) {
-          return itemDate >= from && itemDate <= to;
+        const itemDate = new Date(
+          (item as Record<string, unknown>)[
+            config.dateRange!.field as string
+          ] as string,
+        );
+        if (fim) {
+          return itemDate >= inicio && itemDate <= fim;
         }
-        return itemDate >= from;
+        return itemDate >= inicio;
       });
     }
 
     // Filtro de status
-    if (filtersEfetivos.status && filtersEfetivos.status !== "all" && config.status) {
+    if (
+      filtersEfetivos.status &&
+      filtersEfetivos.status !== "all" &&
+      config.status
+    ) {
       result = result.filter(
         (item) =>
           (item as Record<string, unknown>)[config.status!.field as string] ===
-          filtersEfetivos.status
+          filtersEfetivos.status,
       );
     }
 
@@ -132,7 +153,10 @@ export function useFilters<T extends object>(
         const filterValue = filtersEfetivos[key];
         if (filterValue && filterValue !== "all") {
           result = result.filter(
-            (item) => (item as Record<string, unknown>)[selectConfig.field as string] === filterValue
+            (item) =>
+              (item as Record<string, unknown>)[
+                selectConfig.field as string
+              ] === filterValue,
           );
         }
       });
@@ -150,7 +174,7 @@ export function useFilters<T extends object>(
         (key) =>
           !["search", "dateRange", "status"].includes(key) &&
           filtersEfetivos[key] !== "all" &&
-          filtersEfetivos[key] !== undefined
+          filtersEfetivos[key] !== undefined,
       )
     );
   }, [filtersEfetivos]);

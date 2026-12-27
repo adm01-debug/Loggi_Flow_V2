@@ -94,7 +94,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366x768 como administrador, #sidebar-menu tem clientHeight de 400 px ou mais (hoje 28) e o link Configurações tem bottom menor ou igual a innerHeight. Abrir /auditoria deixa a seção Administração aberta.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E004 — Fazer caber o cabeçalho em 1366 e baixar para 56 px
 
@@ -122,7 +122,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'rotate[XY]|bg-clip-text|Nexus_Protocol' src/components/dashboard/KPICard.tsx` retorna 0 (hoje 5). Em 1366 e 375 a borda direita de cada texto do cartão fica dentro do cartão (hoje em 375 'OBJETIVO: 100' termina em x=211 e o cartão em x=177).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E006 — Tirar do mapa do início os painéis e enfeites que cobrem botões e entregas
 
@@ -178,7 +178,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c "text-black" src/pages/Envios.tsx` retorna 0 (hoje 1). Em 1366, no botão, getComputedStyle dá color igual a --primary-foreground e backgroundImage diferente de none. O contraste de 4,5 se completa em E036, que escurece esse token.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: E001
-- Status: [ ]
+- Status: [x]
 
 #### E010 — Corrigir cortes e sobreposições no cartão da coleta
 
@@ -192,7 +192,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 nenhuma etiqueta tem right maior que o do cartão (hoje x=493). Em 375 e 1366 o código fica em uma linha e os retângulos dos textos não se cruzam. O texto do endereço tem ao menos 150 px em 1366 e 280 px em 1920.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E011 — Fazer caber abas e etapas no celular na Central e no rastreamento da entrega
 
@@ -220,7 +220,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /coletas a 1366, o header tem top 0 (hoje 36) e o botão "Algo confuso?" tem position fixed e fica inteiro dentro da janela. Em /auth o botão Mostrar senha tem position absolute e fica dentro do campo.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E013 — Impedir que o gesto de abrir o menu também volte de tela
 

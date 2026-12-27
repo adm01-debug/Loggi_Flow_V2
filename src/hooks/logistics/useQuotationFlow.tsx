@@ -45,6 +45,7 @@ export function useQuotationFlow() {
     null,
   );
   const [hasSearched, setHasSearched] = useState(false);
+  const [isCalculating, setIsCalculating] = useState(false);
 
   const { user } = useAuth();
 
@@ -140,6 +141,7 @@ export function useQuotationFlow() {
         // Falha do servidor nao pode deixar a tela sem preco e sem aviso: o
         // usuario clicava em "Calcular" e o resultado simplesmente nao aparecia.
         let results: QuotationResult[] = [];
+        setIsCalculating(true);
         try {
           results =
             (await calculateQuotations({
@@ -149,6 +151,8 @@ export function useQuotationFlow() {
             })) || [];
         } catch (erro) {
           log.error("[cotacao] calculo falhou", erro);
+        } finally {
+          setIsCalculating(false);
         }
         const withAnomalies = detectPriceAnomaly(results);
         setQuotationResults(withAnomalies);
@@ -275,6 +279,7 @@ export function useQuotationFlow() {
     quotationResults,
     selectedResult,
     hasSearched,
+    isCalculating,
     // Actions
     calculate,
     selectAndAdvance,
