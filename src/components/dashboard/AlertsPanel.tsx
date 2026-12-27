@@ -36,6 +36,9 @@ interface AlertsPanelProps extends React.HTMLAttributes<HTMLDivElement> {
   isLoading?: boolean;
   onDismiss?: (alertId: string) => void;
   onViewDetails?: (alert: RecentAlert) => void;
+  /** Alertas ativos que o usuario dispensou e o painel nao mostra. */
+  dismissedCount?: number;
+  onRestoreDismissed?: () => void;
 }
 
 const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
@@ -45,6 +48,8 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
       isLoading,
       onDismiss,
       onViewDetails,
+      dismissedCount = 0,
+      onRestoreDismissed,
       className,
       ...props
     },
@@ -284,11 +289,14 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                   <ShieldCheck className="w-14 h-14 text-primary" />
                 </div>
                 <h4 className="text-3xl font-black text-white italic uppercase tracking-tighter relative z-10 mb-2">
-                  NÚCLEO ESTÁVEL
+                  {dismissedCount > 0
+                    ? "ALERTAS DISPENSADOS"
+                    : "NÚCLEO ESTÁVEL"}
                 </h4>
                 <p className="text-sm text-muted-foreground font-bold uppercase tracking-widest relative z-10 max-w-sm mx-auto leading-relaxed">
-                  Todos os protocolos operando em conformidade total. Nenhuma
-                  divergência detectada no perímetro Nexus.
+                  {dismissedCount > 0
+                    ? "Há alertas ativos que você dispensou neste navegador."
+                    : "Todos os protocolos operando em conformidade total. Nenhuma divergência detectada no perímetro Nexus."}
                 </p>
               </m.div>
             ) : (
@@ -419,7 +427,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                               aria-label="Dispensar alerta"
                               variant="ghost"
                               size="icon"
-                              className="h-14 w-14 shrink-0 opacity-0 group-hover/alert:opacity-100 transition-all hover:bg-destructive hover:text-white rounded-[1.25rem] border border-white/10 group-hover/alert:rotate-90"
+                              className="h-14 w-14 shrink-0 [@media(hover:hover)]:opacity-0 focus-visible:opacity-100 group-hover/alert:opacity-100 transition-all hover:bg-destructive hover:text-white rounded-[1.25rem] border border-white/10 group-hover/alert:rotate-90"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onDismiss(alert.id);
@@ -434,6 +442,14 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                   })}
                 </AnimatePresence>
               </ScrollArea>
+            )}
+
+            {dismissedCount > 0 && onRestoreDismissed && (
+              <div className="mt-6 flex justify-center">
+                <Button variant="outline" onClick={onRestoreDismissed}>
+                  Mostrar alertas dispensados ({dismissedCount})
+                </Button>
+              </div>
             )}
 
             {/* Footer Control */}
