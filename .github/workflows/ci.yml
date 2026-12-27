@@ -14,9 +14,12 @@ permissions:
 # Sem isto, cada push cria 7 jobs novos e a fila cresce linearmente.
 # Vale tambem para push na main: um run cancelado por outro push fica coberto pelo run seguinte,
 # e antes o merge esperava ate 1h pela fila e o commit ficava sem CI verde.
+# So cancela em PR: na main a rodada anterior precisa terminar, senao a main
+# nunca conclui (as seis ultimas do CI/CD da main foram canceladas em 27/12).
+# Mesmo padrao que o e2e.yml ja usa.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Nome de STEP nao publica check: o branch protection so ve nome de JOB. Por isso
 # cada verificacao continua um job proprio (nao vira step de um job unico).

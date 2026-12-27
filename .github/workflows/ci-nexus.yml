@@ -12,9 +12,12 @@ permissions:
 # Etapa 182: um push novo no mesmo ref cancela o run anterior em vez de
 # empilhar — o gate roda ~20 passos e a fila crescia linearmente na fila do
 # repo, que ja tem 4 workflows.
+# So cancela em PR: na main a rodada anterior precisa terminar, senao a main
+# nunca conclui (as seis ultimas do CI/CD da main foram canceladas em 27/12).
+# Mesmo padrao que o e2e.yml ja usa.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality-gate:
