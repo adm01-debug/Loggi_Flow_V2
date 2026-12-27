@@ -86,9 +86,18 @@ export function MetasEmpresaDialog({ dados }: { dados: MetasEmpresa }) {
 
   const enviar = (evento: FormEvent) => {
     evento.preventDefault();
+    const formulario = evento.currentTarget as HTMLFormElement;
     const novas: Partial<Metas> = {};
     for (const { id, rotulo, maximo } of INDICADORES_META) {
       const texto = (rascunho[id] ?? "").trim();
+      const campo = formulario.querySelector<HTMLInputElement>(
+        `#meta-empresa-${id}`,
+      );
+      // Texto que nao e numero chega como "": nao pode passar por campo vazio.
+      if (campo?.validity.badInput) {
+        setInvalido(`${rotulo}: informe um valor entre 0 e ${maximo}.`);
+        return;
+      }
       if (!texto) {
         if (cadastradas[id] === undefined) continue;
         setInvalido(`${rotulo}: para voltar ao padrão, use o botão Remover.`);
