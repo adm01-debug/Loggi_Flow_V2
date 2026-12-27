@@ -28,7 +28,7 @@ export const runSystemSanityChecks = async () => {
       name: "Edge Functions (Deep Health)", 
       fn: async () => { 
         try {
-          const data = await invokeEdge<{ status?: string; checks?: { database?: boolean } }>('health-check'); 
+          const data = await invokeEdge<{ status?: string; checks?: { database?: boolean } }>('health-check', undefined, { method: 'GET' }); 
           return data?.status === 'healthy' && data?.checks?.database === true; 
         } catch { return false; }
       } 

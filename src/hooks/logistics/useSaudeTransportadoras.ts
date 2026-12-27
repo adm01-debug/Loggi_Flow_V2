@@ -54,7 +54,10 @@ async function mensagemDaEdge(erro: unknown): Promise<string> {
 }
 
 async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
-  const data = await invokeEdge("carrier-gateway");
+  // O catalogo so sai em GET; POST e o teste de uma operacao.
+  const data = await invokeEdge("carrier-gateway", undefined, {
+    method: "GET",
+  });
   const corpo = data as {
     ok?: boolean;
     carriers?: CatalogoTransportadora[];
