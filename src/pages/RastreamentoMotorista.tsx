@@ -22,9 +22,15 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { MapaUtilizavel } from "@/components/common/MapaUtilizavel";
-import Map, { Marker, NavigationControl } from "react-map-gl/maplibre";
+import { Marker, NavigationControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { MAP_STYLE_DARK } from "@/lib/mapStyles";
+import {
+  FalhaRastreio,
+  LinhaTrajeto,
+  MapaDoTrajeto,
+  PosicoesGravadas,
+} from "@/components/logistics/TrajetoMotorista";
+import { montarTrajeto } from "@/lib/trajetoMotorista";
 
 export default function RastreamentoMotorista() {
   const [selectedOrder, setSelectedOrder] = useState<string>("");
@@ -35,10 +41,17 @@ export default function RastreamentoMotorista() {
     isTracking,
     rastreioAtivo,
     startTracking,
-
+    stopTracking,
     refetchDriverLocation,
+    error,
+    locationHistory,
+    savedHistory,
+    isLoadingHistory,
+    historyError,
+    refetchSavedHistory,
   } = useLalamoveTracking(selectedOrder || null);
-  const [isLive, setIsLive] = useState(false);
+  // "Parar Live" precisa segurar o inicio automatico abaixo.
+  const [parado, setParado] = useState(false);
 
   // Fetch orders from coletas table
   interface ColetaWithFornecedor {
@@ -86,17 +99,32 @@ export default function RastreamentoMotorista() {
   });
 
   useEffect(() => {
-    if (isLive && selectedOrder) {
-      const interval = setInterval(() => refetchDriverLocation?.(), 10000);
-      return () => clearInterval(interval);
-    }
-  }, [isLive, selectedOrder, refetchDriverLocation]);
-
-  useEffect(() => {
-    if (selectedOrder && !isTracking && rastreioAtivo) {
+    if (selectedOrder && !isTracking && rastreioAtivo && !parado) {
       startTracking();
     }
-  }, [selectedOrder, isTracking, rastreioAtivo, startTracking]);
+  }, [selectedOrder, isTracking, rastreioAtivo, parado, startTracking]);
+
+  const selecionarPedido = (pedido: string) => {
+    setSelectedOrder(pedido);
+    setParado(false);
+  };
+
+  const alternarLive = () => {
+    if (isTracking) {
+      setParado(true);
+      stopTracking();
+      return;
+    }
+    setParado(false);
+    // Vindo de "parado", o inicio automatico religa; aqui so a falha anterior.
+    if (!parado) startTracking();
+  };
+
+  const tentarDeNovo = () => {
+    // Parado, so reconsulta: quem religa o acompanhamento e "Iniciar Live".
+    if (isTracking || parado) refetchDriverLocation();
+    else startTracking();
+  };
 
   const driver = driverLocation || {
     name: "",
@@ -106,6 +134,9 @@ export default function RastreamentoMotorista() {
   };
   const location = driverLocation?.coordinates || { lat: 0, lng: 0 };
   const status = orderDetails?.status || "unknown";
+  const trajeto = montarTrajeto(savedHistory, locationHistory);
+  const temPosicao = location.lat !== 0;
+  const centro = temPosicao ? location : trajeto[trajeto.length - 1];
 
   const statusColors: Record<string, string> = {
     em_rota: "bg-primary",
@@ -142,7 +173,7 @@ export default function RastreamentoMotorista() {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Select value={selectedOrder} onValueChange={setSelectedOrder}>
+          <Select value={selectedOrder} onValueChange={selecionarPedido}>
             <SelectTrigger className="w-56 h-14 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs">
               <SelectValue placeholder="Selecione pedido" />
             </SelectTrigger>
@@ -159,14 +190,14 @@ export default function RastreamentoMotorista() {
             </SelectContent>
           </Select>
           <Button
-            variant={isLive ? "destructive" : "default"}
+            variant={isTracking ? "destructive" : "default"}
             size="lg"
-            disabled={!rastreioAtivo}
-            onClick={() => setIsLive(!isLive)}
+            disabled={!rastreioAtivo || !selectedOrder || isLoading}
+            onClick={alternarLive}
             className="h-14 px-8 rounded-2xl font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg"
           >
-            <Radio className={cn("w-4 h-4", isLive && "animate-pulse")} />
-            {isLive ? "Parar Live" : "Iniciar Live"}
+            <Radio className={cn("w-4 h-4", isTracking && "animate-pulse")} />
+            {isTracking ? "Parar Live" : "Iniciar Live"}
           </Button>
           <Button
             variant="outline"
@@ -186,6 +217,13 @@ export default function RastreamentoMotorista() {
           visível.
         </div>
       )}
+      {error && selectedOrder && rastreioAtivo && (
+        <FalhaRastreio
+          erro={error}
+          comPosicao={!!driverLocation}
+          onTentarDeNovo={tentarDeNovo}
+        />
+      )}
       {selectedOrder ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <MapaUtilizavel className="lg:col-span-2 card-base p-0 h-[60vh] min-h-[320px] max-h-[520px] lg:h-auto lg:min-h-[500px] lg:max-h-none overflow-hidden relative border-none bg-black">
@@ -197,57 +235,63 @@ export default function RastreamentoMotorista() {
                   </div>
                 );
               }
-              if (location.lat !== 0) {
+              if (centro) {
                 return (
-                  <Map
+                  <MapaDoTrajeto
+                    // Remonta na 1a posicao ao vivo: o centro so vale na montagem.
+                    key={`${selectedOrder}:${temPosicao}`}
                     initialViewState={{
-                      latitude: location.lat,
-                      longitude: location.lng,
+                      latitude: centro.lat,
+                      longitude: centro.lng,
                       zoom: 14,
                     }}
-                    style={{ width: "100%", height: "100%" }}
-                    mapStyle={MAP_STYLE_DARK}
                   >
-                    <Marker
-                      latitude={location.lat}
-                      longitude={location.lng}
-                      anchor="bottom"
-                    >
-                      <div className="relative">
-                        <div className="absolute -inset-4 bg-primary/20 rounded-full animate-ping" />
-                        <div className="relative p-2 rounded-full bg-primary border-2 border-white shadow-lg">
-                          <Truck className="w-5 h-5 text-white" />
+                    <LinhaTrajeto pontos={trajeto} />
+                    {temPosicao && (
+                      <Marker
+                        latitude={location.lat}
+                        longitude={location.lng}
+                        anchor="bottom"
+                      >
+                        <div className="relative">
+                          <div className="absolute -inset-4 bg-primary/20 rounded-full animate-ping" />
+                          <div className="relative p-2 rounded-full bg-primary border-2 border-white shadow-lg">
+                            <Truck className="w-5 h-5 text-white" />
+                          </div>
                         </div>
-                      </div>
-                    </Marker>
+                      </Marker>
+                    )}
                     <NavigationControl position="top-right" />
 
-                    {/* Overlay Informativo */}
-                    <div className="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-xl border border-white/10 p-3 rounded-xl z-20 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
-                          <Radio className="w-4 h-4 text-primary animate-pulse" />
+                    {temPosicao && (
+                      <div className="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-xl border border-white/10 p-3 rounded-xl z-20 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+                            <Radio className="w-4 h-4 text-primary animate-pulse" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-black text-primary uppercase tracking-widest">
+                              {isTracking && !error
+                                ? "Sinal de Telemetria Ativo"
+                                : "Última posição conhecida"}
+                            </p>
+                            <p className="text-xs font-bold text-white uppercase truncate max-w-[150px] md:max-w-none">
+                              Lat: {location.lat.toFixed(5)} • Lng:{" "}
+                              {location.lng.toFixed(5)}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-xs font-black text-primary uppercase tracking-widest">
-                            Sinal de Telemetria Ativo
-                          </p>
-                          <p className="text-xs font-bold text-white uppercase truncate max-w-[150px] md:max-w-none">
-                            Lat: {location.lat.toFixed(5)} • Lng:{" "}
-                            {location.lng.toFixed(5)}
-                          </p>
-                        </div>
+                        {isTracking && (
+                          <Badge
+                            variant="outline"
+                            className="bg-destructive/10 text-destructive border-destructive/30 animate-pulse uppercase text-xs font-black"
+                          >
+                            LIVE
+                          </Badge>
+                        )}
                       </div>
-                      {isLive && (
-                        <Badge
-                          variant="outline"
-                          className="bg-destructive/10 text-destructive border-destructive/30 animate-pulse uppercase text-xs font-black"
-                        >
-                          LIVE
-                        </Badge>
-                      )}
-                    </div>
-                  </Map>
+                    )}
+                  </MapaDoTrajeto>
                 );
               }
               return (
@@ -334,6 +378,12 @@ export default function RastreamentoMotorista() {
                 ))}
               </div>
             </div>
+            <PosicoesGravadas
+              registros={savedHistory}
+              carregando={isLoadingHistory}
+              erro={historyError}
+              onTentarDeNovo={refetchSavedHistory}
+            />
           </div>
         </div>
       ) : (

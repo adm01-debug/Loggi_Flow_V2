@@ -65,9 +65,12 @@ Consequências práticas:
 
 Fatos que já custaram retrabalho:
 
-- **`ci.yml` e `ci-nexus.yml` se sobrepõem** (lint, typecheck e testes rodam duas vezes, com configs
-  diferentes de Node e cache). Antes de "consertar" duplicação, lembre que os dois nomes de job estão na
-  lista de required checks: apagar um workflow trava todo merge até alguém editar a branch protection.
+- **`ci.yml` e `ci-nexus.yml` dividem o trabalho** (26/12/2026): lint, tipos, testes com cobertura e ciclo de
+  import rodam só no `ci.yml`; o `ci-nexus.yml` fica com os `validate:*`, RLS, Deno, build e peso. Os dois nomes
+  de job estão na lista de required checks: apagar um workflow trava todo merge até alguém editar a proteção.
+- **`.github/actions/escopo`** (26/12/2026) diz se uma verificação se aplica aos arquivos da PR. `Contratos da
+  automação local` responde verde sem executar quando a PR não muda script nem configuração; `E2E (chromium)` só
+  roda quando a interface muda. Na dúvida, roda; na `main`, roda sempre.
 - **`Deno Edge Function Smoke Tests` termina em `|| true`** (`ci-nexus.yml`): o passo é informativo, não
   gate. Não o cite como prova de que edge function foi testada.
 - **gitleaks precisa de `fetch-depth: 0`** e de `pull-requests: read` (o repo é publico, mas a permissão

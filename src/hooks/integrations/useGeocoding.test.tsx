@@ -115,4 +115,26 @@ describe("useGeocoding", () => {
     });
     expect(invoke).toHaveBeenCalledTimes(2);
   });
+
+  it("nao reaproveita 'nao encontrado' depois do reload da pagina", async () => {
+    invoke.mockResolvedValue({ data: { coordinates: null }, error: null });
+    const primeira = renderHook(() => useGeocoding());
+    await act(async () => {
+      await primeira.result.current.geocodeAddress("Rua Sem Retorno 1");
+    });
+
+    vi.resetModules();
+    const { useGeocoding: recarregado } = await import("./useGeocoding");
+    invoke.mockResolvedValue(RESPOSTA);
+    const segunda = renderHook(() => recarregado());
+    let resposta;
+    await act(async () => {
+      resposta =
+        await segunda.result.current.geocodeAddress("Rua Sem Retorno 1");
+    });
+
+    expect(resposta).toMatchObject({ coordinates: RESPOSTA.data.coordinates });
+    expect(invoke).toHaveBeenCalledTimes(2);
+    act(() => segunda.result.current.clearCache());
+  });
 });
