@@ -105,12 +105,28 @@ async function readTable(table: string) {
 }
 
 async function insertRow(table: string, row: Record<string, unknown>) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(row),
-  });
-  return { status: r.status, body: await r.text() };
+  // Mesmas 3 tentativas do `readTable`: sem isto o INSERT é o único caminho do
+  // arquivo sem limite de tempo e sem segunda chance, e o ruído de rede do runner
+  // derruba o gate de escrita anônima (medido em 27/12: `INSERT em eventos_rastreio
+  // é rejeitado` e `INSERT em codigos_rastreio é rejeitado` morreram em
+  // "Test timed out in 10000ms", sem relação com RLS). Continua rigoroso: as 3
+  // tentando, o teste reprova.
+  let erro: unknown = null;
+  for (let i = 1; i <= TENTATIVAS; i += 1) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(row),
+        signal: AbortSignal.timeout(4000),
+      });
+      return { status: r.status, body: await r.text() };
+    } catch (e) {
+      erro = e;
+      if (i < TENTATIVAS) await new Promise((s) => setTimeout(s, i * 1000));
+    }
+  }
+  throw erro ?? new Error(`${table} não respondeu ao INSERT`);
 }
 
 const SENSITIVE = [
