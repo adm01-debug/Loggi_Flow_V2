@@ -1,5 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { Truck } from "lucide-react";
 import { ExpeditionDetailsDialog } from "./ExpeditionDetailsDialog";
 import { withQuery } from "@/test/renderWithQuery";
@@ -198,5 +204,40 @@ describe("ExpeditionDetailsDialog: abas no celular", () => {
     expect(mocks.update.mock.calls[1][0]).toMatchObject({
       tags: ["frágil", "urgente"],
     });
+  });
+
+  it("link e etiqueta gravando ao mesmo tempo não se apagam", async () => {
+    vi.clearAllMocks();
+    const respostas: (() => void)[] = [];
+    const original = tabelaEntregas.update;
+    tabelaEntregas.update = (payload: unknown, opcoes: unknown) => {
+      mocks.update(payload, opcoes);
+      return {
+        eq: () =>
+          new Promise<typeof mocks.resultado>((resolve) =>
+            respostas.push(() => resolve({ error: null, count: 1 })),
+          ),
+      };
+    };
+    try {
+      montar();
+      fireEvent.change(
+        screen.getByLabelText("Link de rastreio da transportadora"),
+        { target: { value: "https://rastreio.exemplo.com/1" } },
+      );
+      fireEvent.click(screen.getByRole("button", { name: /Salvar/ }));
+      fireEvent.click(screen.getByRole("button", { name: /frágil/ }));
+      await waitFor(() => expect(respostas).toHaveLength(2));
+      await act(async () => respostas[1]());
+      await act(async () => respostas[0]());
+
+      fireEvent.click(screen.getByRole("button", { name: /urgente/ }));
+      await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(3));
+      expect(mocks.update.mock.calls[2][0]).toMatchObject({
+        tags: ["frágil", "urgente"],
+      });
+    } finally {
+      tabelaEntregas.update = original;
+    }
   });
 });

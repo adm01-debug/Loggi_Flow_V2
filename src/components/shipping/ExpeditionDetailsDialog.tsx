@@ -123,6 +123,14 @@ export function ExpeditionDetailsDialog({
     atualizarStatus,
   } = useExpeditionDetails(delivery?.id, open && !!delivery);
 
+  // Forma funcional: link e etiqueta podem gravar ao mesmo tempo.
+  const anotarSalvo = (id: string, campo: { tags?: string[]; link?: string }) =>
+    setSalvo((antes) => ({
+      ...(antes?.id === id ? antes : null),
+      ...campo,
+      id,
+    }));
+
   // Ao abrir outra entrega a aba volta para "detalhes"; o efeito so agenda o
   // fetch, que roda depois do render.
   const [entregaAnterior, setEntregaAnterior] = useState(delivery);
@@ -157,7 +165,7 @@ export function ExpeditionDetailsDialog({
       toast.error("Erro ao salvar o rastreio: " + falha);
       return;
     }
-    setSalvo({ ...salvoAqui, id: delivery.id, link: valor ?? "" });
+    anotarSalvo(delivery.id, { link: valor ?? "" });
     setLinkEditado(null);
     playSuccess();
     toast.success(
@@ -179,7 +187,7 @@ export function ExpeditionDetailsDialog({
       toast.error("Erro ao salvar a etiqueta: " + falha);
       return;
     }
-    setSalvo({ ...salvoAqui, id: delivery.id, tags: proximas });
+    anotarSalvo(delivery.id, { tags: proximas });
     playSuccess();
     toast.success(
       proximas.includes(tag)
