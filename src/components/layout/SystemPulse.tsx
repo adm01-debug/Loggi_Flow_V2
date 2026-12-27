@@ -103,9 +103,10 @@ export function SystemPulse() {
                   <p className="text-white/60">Status: {s.status}</p>
                   <p className="text-muted-foreground">
                     Latência: {s.latency}
-                    {s.latency !== LATENCIA_NAO_MEDIDA &&
+                    {measuredAt &&
+                      s.latency !== LATENCIA_NAO_MEDIDA &&
                       s.latency !== "--" &&
-                      ` · ${new Date(measuredAt ?? "").toLocaleTimeString("pt-BR")}`}
+                      ` · ${new Date(measuredAt).toLocaleTimeString("pt-BR")}`}
                   </p>
                 </TooltipContent>
               </Tooltip>
