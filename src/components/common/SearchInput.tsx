@@ -18,7 +18,6 @@ interface SearchInputProps {
   debounceMs?: number;
   className?: string;
   showClear?: boolean;
-  autoFocus?: boolean;
 }
 
 /**
@@ -34,7 +33,6 @@ export function SearchInput({
   debounceMs = 300,
   className,
   showClear = true,
-  autoFocus = false,
 }: SearchInputProps) {
   const [internalValue, setInternalValue] = useState(externalValue ?? '');
   const [valorExternoVisto, setValorExternoVisto] = useState(externalValue);
@@ -76,7 +74,6 @@ export function SearchInput({
         onChange={(e) => setInternalValue(e.target.value)}
         placeholder={placeholder}
         className="pl-10 pr-10"
-        autoFocus={autoFocus}
       />
       <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
         {isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
