@@ -31,8 +31,8 @@ async function conferir422(filters: unknown) {
     );
     assertEquals(res.status, 422);
     const corpo = await res.json();
-    assertEquals(corpo.error, "VALIDATION_FAILED");
-    assertEquals(corpo.field, "filters");
+    assertEquals(corpo.code, "VALIDATION_FAILED");
+    assertEquals(corpo.fields[0].path, "filters");
     return corpo.message as string;
   } finally {
     Deno.env.delete("EXTERNAL_DB_ALLOWED_TABLES");
