@@ -269,8 +269,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <Slot
           className={cn(
-            buttonVariants({ variant, size, className }),
             "relative overflow-hidden",
+            buttonVariants({ variant, size }),
+            className,
           )}
           ref={ref}
           {...props}
@@ -283,8 +284,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         className={cn(
-          buttonVariants({ variant, size, className }),
           "relative overflow-hidden",
+          buttonVariants({ variant, size }),
+          className,
           isSuccess && "!bg-success/20 !text-success",
           isError && "!bg-destructive/20 !text-destructive",
         )}

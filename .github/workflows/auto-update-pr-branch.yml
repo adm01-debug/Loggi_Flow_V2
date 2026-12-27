@@ -1,5 +1,5 @@
 # docs:
-#   gatilho: push na main, fim de CI em PR, agendado (a cada 30 min) e dispatch
+#   gatilho: push na main, agendado (a cada 30 min) e dispatch
 #   prova: fila de merge serial — so a proxima PR com auto-merge e atualizada; as demais esperam sem gastar CI
 #   falha: a fila para e as PRs com auto-merge ficam BEHIND ate o proximo evento
 #   avisa: Job Summary com a fila (em voo, proxima, esperando, bloqueadas)
@@ -11,10 +11,8 @@ name: Auto Update PR Branches
 on:
   push:
     branches: [main]
-  workflow_run:  # zizmor: ignore[dangerous-triggers]
-    workflows:
-      - 'CI/CD Pipeline'
-    types: [completed]
+  # Sem workflow_run: cada fim de CI criava uma execução neste grupo, uma cancelava a outra
+  # esperando máquina (93 em 24 h, medido em 26/12/2026). O agendamento de 30 min cumpre o papel.
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch: {}
