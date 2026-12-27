@@ -94,7 +94,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366x768 como administrador, #sidebar-menu tem clientHeight de 400 px ou mais (hoje 28) e o link Configurações tem bottom menor ou igual a innerHeight. Abrir /auditoria deixa a seção Administração aberta.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E004 — Fazer caber o cabeçalho em 1366 e baixar para 56 px
 
@@ -122,7 +122,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'rotate[XY]|bg-clip-text|Nexus_Protocol' src/components/dashboard/KPICard.tsx` retorna 0 (hoje 5). Em 1366 e 375 a borda direita de cada texto do cartão fica dentro do cartão (hoje em 375 'OBJETIVO: 100' termina em x=211 e o cartão em x=177).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E006 — Tirar do mapa do início os painéis e enfeites que cobrem botões e entregas
 
@@ -178,7 +178,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c "text-black" src/pages/Envios.tsx` retorna 0 (hoje 1). Em 1366, no botão, getComputedStyle dá color igual a --primary-foreground e backgroundImage diferente de none. O contraste de 4,5 se completa em E036, que escurece esse token.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: E001
-- Status: [ ]
+- Status: [x]
 
 #### E010 — Corrigir cortes e sobreposições no cartão da coleta
 
@@ -192,7 +192,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 nenhuma etiqueta tem right maior que o do cartão (hoje x=493). Em 375 e 1366 o código fica em uma linha e os retângulos dos textos não se cruzam. O texto do endereço tem ao menos 150 px em 1366 e 280 px em 1920.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E011 — Fazer caber abas e etapas no celular na Central e no rastreamento da entrega
 
@@ -220,7 +220,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /coletas a 1366, o header tem top 0 (hoje 36) e o botão "Algo confuso?" tem position fixed e fica inteiro dentro da janela. Em /auth o botão Mostrar senha tem position absolute e fica dentro do campo.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E013 — Impedir que o gesto de abrir o menu também volte de tela
 
@@ -254,15 +254,15 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 
 - Onda: 1 Quebras de design
 - Tipo: Correção
-- Problema: O Input tem fundo próprio e `relative z-0`, e cobre o ícone posicionado antes dele. São 29 pontos em 18 arquivos: a lupa, o cadeado e o envelope somem e sobra um recuo vazio. Em /auth o ícone ainda aparece porque o fundo é translúcido.
+- Problema: O Input tem fundo próprio e `relative z-0`, e cobre o ícone posicionado antes dele. São 28 pontos em 18 arquivos (medido em 2026-12-25; o de src/pages/MapaSite.tsx não casa com o grep do aceite porque o ícone tem `aria-hidden` depois do `className`): a lupa, o cadeado e o envelope somem e sobra um recuo vazio. Em /auth o ícone ainda aparece porque o fundo é translúcido.
 - Usuário percebe: A lupa, o cadeado e o envelope aparecem dentro dos campos e a pessoa reconhece de longe onde buscar.
 - Evidência: `src/components/ui/input.tsx:110`, `src/components/ui/input.tsx:8`, `src/components/ui/input.tsx:90`, `src/pages/NotFound.tsx:157`, `src/pages/ResetPassword.tsx:165`, `src/pages/auth/AuthForgotPassword.tsx:84`, `src/pages/RastreamentoPublico.tsx:318`, `src/pages/CentralRastreamento.tsx:387`, `src/pages/GerenciamentoUsuarios.tsx:341`, `src/pages/ConfiguracoesFrete.tsx:447`, `src/pages/LogisticaReversa.tsx:286`, `src/pages/KanbanEntregas.tsx:667`, `src/pages/aprovacao-reset/ResetRequestsTable.tsx:56`, `src/components/security/SecurityEventsPanel.tsx:155` (14 pontos)
 - Mudança: Em cada ponto listado pelo comando do aceite, apagar o ícone solto com `absolute` e o recuo `pl-9`, `pl-10` ou `pl-12`, e passar o mesmo ícone na prop `leftIcon` do Input, que já existe (src/components/ui/input.tsx:41), com `h-4 w-4`. No Input, tirar `relative z-0` (linha 110), o brilho (linhas 81 a 88) e a propriedade `animated` (linhas 47 e 63), que nenhum arquivo passa.
 - Arquivos: `src/components/ui/input.tsx`, `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx`
-- Aceite: `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx | wc -l` retorna 0 (hoje 18). `grep -c "relative z-0" src/components/ui/input.tsx` retorna 0 (hoje 1). Em /rastrear e /reset-password, a 1366, a lupa e o cadeado aparecem na captura.
+- Aceite: `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx | wc -l` retorna 0 (era 17 em 2026-12-25). `grep -c "relative z-0" src/components/ui/input.tsx` retorna 0 (hoje 1). Em /rastrear e /reset-password, a 1366, a lupa e o cadeado aparecem na captura.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E016 — Mostrar o menu de ações e o nome inteiro no cartão de transportadora
 

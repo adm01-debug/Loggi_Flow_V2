@@ -162,14 +162,13 @@ export default function ResetPassword() {
             <div className="space-y-2">
               <Label htmlFor="password">Nova Senha</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
+                  leftIcon={<Lock className="h-4 w-4" />}
                   id="password"
                   type="password"
                   placeholder="Mínimo 6 caracteres"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
                 />
               </div>
               {errors.password && (
@@ -180,14 +179,13 @@ export default function ResetPassword() {
             <div className="space-y-2">
               <Label htmlFor="confirmPassword">Confirmar Senha</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
+                  leftIcon={<Lock className="h-4 w-4" />}
                   id="confirmPassword"
                   type="password"
                   placeholder="Repita a senha"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pl-10"
                 />
               </div>
               {errors.confirmPassword && (

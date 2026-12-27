@@ -22,15 +22,27 @@ const headers = {
 // Evita timeout individual nos testes quando o runner não alcança o Supabase.
 let online = false;
 
+// 3 tentativas com espera crescente. O runner do GitHub derruba a primeira
+// conexão TLS com o Supabase de vez em quando (medido: o mesmo passo passou
+// 37/37 às 13:21 e reprovou em 13:45, sem mudança de código). Uma tentativa
+// única transformava ruído de rede do runner em "gate de segurança quebrado".
+// Continua rigoroso: se as 3 falharem, o gate reprova.
+const TENTATIVAS = 3;
+
 beforeAll(async () => {
-  try {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
-      headers: { apikey: ANON_KEY },
-      signal: AbortSignal.timeout(4000),
-    });
-    online = r.ok;
-  } catch {
-    online = false;
+  for (let i = 1; i <= TENTATIVAS && !online; i += 1) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
+        headers: { apikey: ANON_KEY },
+        signal: AbortSignal.timeout(4000),
+      });
+      online = r.ok;
+    } catch {
+      online = false;
+    }
+    if (!online && i < TENTATIVAS) {
+      await new Promise((r) => setTimeout(r, i * 2000));
+    }
   }
 });
 
@@ -59,9 +71,17 @@ describe("pré-condição", () => {
 });
 
 async function readTable(table: string) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, {
-    headers,
-  });
+  // Sem o sinal, uma conexão que fica pendurada no runner estoura o
+  // `testTimeout` de 10 s em vez de reprovar com a causa real.
+  let r: Response;
+  try {
+    r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, {
+      headers,
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch {
+    return null;
+  }
   const body = await r.text();
   let json: unknown = null;
   try {
@@ -107,7 +127,11 @@ describe("RLS · leitura anônima bloqueada em tabelas sensíveis", () => {
   for (const table of SENSITIVE) {
     it(`SELECT em ${table} retorna [] ou 401/403`, async (ctx) => {
       if (!online) ctx.skip();
-      const { status, json } = await readTable(table);
+      const resposta = await readTable(table);
+      // Sem resposta (timeout) o teste reprova com o nome da tabela, em vez de
+      // morrer num `testTimeout` que só diz "Test timed out in 10000ms".
+      expect(resposta === null, `${table} não respondeu em 4s`).toBe(false);
+      const { status, json } = resposta!;
       const denied =
         status === 401 ||
         status === 403 ||
