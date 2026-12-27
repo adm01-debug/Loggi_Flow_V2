@@ -44,12 +44,11 @@ Consequências práticas:
   que o `strict=false` já deixa frouxo.
 - **Apague a branch à mão depois do merge** — `delete_branch_on_merge` está desligado.
 - **Sem auto-merge**: não existe fila. Mergeie só com os 9 checks verdes na sua PR.
-- **`Build Artifact` depende de todos os outros** (`needs: [security, lint, typecheck, warning-budget, test]`
-  em `ci.yml`): se qualquer um falhar, ele sai `skipped` — e check obrigatório `skipped` conta como
-  **sucesso** para o GitHub. Aqui isso não abre brecha porque os cinco também são obrigatórios; não remova
-  nenhum deles da lista sem criar um gate agregador (`if: always()`) no lugar.
-- **`Agents Docs Integrity` não está no `needs` do `build`** — roda em paralelo, como job independente; ele
-  bloqueia o merge por ser required check, não por dependência de pipeline.
+- **PR em rascunho roda só o rápido** (27/12/2026): segurança, lint, tipos, avisos, contratos e docs. `Unit &
+  Integration Tests`, `Build Artifact` e `quality-gate` rodam ao sair do rascunho. O nome desses três termina em
+  `${{ '' }}` de propósito: check obrigatório `skipped` conta como **sucesso** para o GitHub, mas job pulado é
+  publicado com o nome cru, então o obrigatório fica **ausente** e a PR não entra sem ele. Não tire o sufixo.
+- **`Build Artifact` não espera os outros jobs**: todos são obrigatórios, e o `needs` o punha duas vezes na fila.
 - **`enforce_admins=false`** significa que o dono pode mergear com check vermelho. Você não: vermelho é
   vermelho.
 
