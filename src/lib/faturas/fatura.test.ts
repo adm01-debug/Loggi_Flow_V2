@@ -108,6 +108,7 @@ describe("conferencia de peso", () => {
     const base = { valor_cobrado: 100, valor_cotado: 100 };
     for (const [cobrado, conhecido] of [
       [13.5, 12.5],
+      [2.2, 1.2],
       [8, 12.5],
       [20, null],
       [null, 12.5],

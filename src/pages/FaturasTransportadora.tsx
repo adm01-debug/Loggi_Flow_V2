@@ -217,7 +217,12 @@ type CotadoResolvido = { valor: number | null; entregaId: string | null };
 
 const SEM_COTADO: CotadoResolvido = { valor: null, entregaId: null };
 
-async function cotadoPorCte(item: ItemImportado): Promise<CotadoResolvido> {
+/** O numero do CT-e e sequencia de cada transportadora: so vale dentro da dona
+ * da fatura. A chave de acesso ja e unica. */
+async function cotadoPorCte(
+  item: ItemImportado,
+  transportadoraId: string,
+): Promise<CotadoResolvido> {
   if (!item.chave_cte && !item.numero_cte) return SEM_COTADO;
 
   let consulta = supabase
@@ -227,7 +232,9 @@ async function cotadoPorCte(item: ItemImportado): Promise<CotadoResolvido> {
     .limit(1);
   consulta = item.chave_cte
     ? consulta.eq("chave_cte", item.chave_cte)
-    : consulta.eq("numero_cte", item.numero_cte as string);
+    : consulta
+        .eq("numero_cte", item.numero_cte as string)
+        .eq("transportadora_id", transportadoraId);
   const { data: envios, error } = await consulta;
   if (error) throw error;
 
@@ -267,8 +274,11 @@ async function cotadoPorNfe(chaveNfe: string | null): Promise<CotadoResolvido> {
   };
 }
 
-async function resolverCotado(item: ItemImportado): Promise<CotadoResolvido> {
-  const porCte = await cotadoPorCte(item);
+async function resolverCotado(
+  item: ItemImportado,
+  transportadoraId: string,
+): Promise<CotadoResolvido> {
+  const porCte = await cotadoPorCte(item, transportadoraId);
   const casada =
     porCte.valor !== null ? porCte : await cotadoPorNfe(item.chave_nfe);
   return {
@@ -425,9 +435,11 @@ export default function FaturasTransportadora() {
       faturaId: string;
       itens: ItemImportado[];
     }) => {
+      const fatura = faturas.find((atual) => atual.id === faturaId);
+      if (!fatura) throw new Error("Fatura nao encontrada");
       const resolvidos = await Promise.all(
         itens.map(async (item) => {
-          const cotado = await resolverCotado(item);
+          const cotado = await resolverCotado(item, fatura.transportadora_id);
           return {
             fatura_id: faturaId,
             numero_cte: item.numero_cte,

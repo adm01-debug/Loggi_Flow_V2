@@ -19,18 +19,26 @@ const estado = vi.hoisted(() => ({
 
 vi.mock("@/integrations/supabase/client", () => {
   const from = (tabela: string) => {
+    const filtros: [string, unknown][] = [];
+    // Listas respeitam o .eq(), como o banco faria.
+    const dados = () => {
+      const resposta = estado.respostas[tabela] ?? null;
+      if (!Array.isArray(resposta)) return resposta;
+      return resposta.filter((linha: Record<string, unknown>) =>
+        filtros.every(([col, v]) => !(col in linha) || linha[col] === v),
+      );
+    };
     const proxy: unknown = new Proxy(
       {},
       {
         get(_alvo, chave) {
           if (chave === "then")
             return (ok: (v: unknown) => unknown) =>
-              Promise.resolve({
-                data: estado.respostas[tabela] ?? null,
-                error: null,
-                count: 1,
-              }).then(ok);
-          return (corpo: unknown) => {
+              Promise.resolve({ data: dados(), error: null, count: 1 }).then(
+                ok,
+              );
+          return (corpo: unknown, valor?: unknown) => {
+            if (chave === "eq") filtros.push([corpo as string, valor]);
             if (chave === "insert" || chave === "upsert")
               estado.gravados.push({
                 tabela,
@@ -117,6 +125,19 @@ async function abrirFatura() {
   return within(await screen.findByRole("dialog"));
 }
 
+async function importar(container: HTMLElement) {
+  const dialogo = await abrirFatura();
+  fireEvent.click(dialogo.getByRole("button", { name: /importar ct-es/i }));
+  const input = container.querySelector('input[type="file"]');
+  fireEvent.change(input as HTMLInputElement, {
+    target: { files: [new File([""], "ctes.csv")] },
+  });
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Importar 1 CT-e(s)" }),
+  );
+  await waitFor(() => expect(estado.gravados).toHaveLength(1));
+}
+
 describe("FaturasTransportadora: conferencia de peso", () => {
   beforeEach(() => {
     estado.respostas = {};
@@ -173,18 +194,8 @@ describe("FaturasTransportadora: conferencia de peso", () => {
       },
     ];
     const { container } = renderizar();
-    await abrirFatura().then((dialogo) =>
-      fireEvent.click(dialogo.getByRole("button", { name: /importar ct-es/i })),
-    );
-    const input = container.querySelector('input[type="file"]');
-    fireEvent.change(input as HTMLInputElement, {
-      target: { files: [new File([""], "ctes.csv")] },
-    });
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Importar 1 CT-e(s)" }),
-    );
+    await importar(container);
 
-    await waitFor(() => expect(estado.gravados).toHaveLength(1));
     expect(estado.gravados[0].corpo).toEqual([
       expect.objectContaining({
         entrega_id: "e9",
@@ -192,5 +203,48 @@ describe("FaturasTransportadora: conferencia de peso", () => {
         peso_cobrado_kg: 20,
       }),
     ]);
+  });
+
+  it.each([
+    ["t2", null],
+    ["t1", "e1"],
+  ])(
+    "so casa o numero do CT-e na transportadora da fatura (envio de %s)",
+    async (transportadora, entregaId) => {
+      estado.respostas.faturas_transportadora = fatura([]);
+      estado.respostas.envios_transportadora = [
+        {
+          entrega_id: "e1",
+          numero_cte: "123456",
+          transportadora_id: transportadora,
+        },
+      ];
+      estado.respostas.entregas = { id: "e1", valor_frete: 80 };
+      estado.planilha = [
+        { "CT-e": "123456", "Valor cobrado": 100, "Valor cotado": 100 },
+      ];
+      const { container } = renderizar();
+      await importar(container);
+
+      expect(estado.gravados[0].corpo).toEqual([
+        expect.objectContaining({ entrega_id: entregaId }),
+      ]);
+    },
+  );
+
+  it("leva o peso para o texto da contestacao", async () => {
+    estado.respostas.faturas_transportadora = fatura([
+      item({ cobrado: 20, real: 12.5, cubado: null }),
+    ]);
+    renderizar();
+    const dialogo = await abrirFatura();
+    // O ultimo "Contestar" e o do rodape; o outro e o da linha do CT-e.
+    const botoes = dialogo.getAllByRole("button", { name: /^contestar$/i });
+    fireEvent.click(botoes[botoes.length - 1]);
+
+    const mensagem = await screen.findByLabelText("Mensagem");
+    expect((mensagem as HTMLTextAreaElement).value).toContain(
+      "peso cobrado 20 kg | peso conhecido 12,5 kg",
+    );
   });
 });

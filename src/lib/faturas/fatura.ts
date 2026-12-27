@@ -97,7 +97,9 @@ export function excessoDePeso(
 ): number | null {
   const conhecido = item.peso_conhecido_kg;
   if (!conhecido) return null;
-  const excesso = numero(item.peso_cobrado_kg) - conhecido;
+  // Arredonda no grama: 2,2 - 1,2 em ponto flutuante passa de 1.
+  const excesso =
+    Math.round((numero(item.peso_cobrado_kg) - conhecido) * 1000) / 1000;
   return excesso > TOLERANCIA_PESO_KG ? excesso : null;
 }
 
