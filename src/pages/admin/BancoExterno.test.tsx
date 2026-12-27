@@ -127,4 +127,50 @@ describe("Banco Externo: ponte com a edge function", () => {
     ).toBeTruthy();
     expect(toastMock.error).toHaveBeenCalled();
   });
+
+  it("envia a consulta quando o formulario e submetido (Enter)", async () => {
+    invokeMock.mockResolvedValue({ data: [] });
+    renderizar();
+    const tabela = screen.getByLabelText(/tabela/i);
+    fireEvent.change(tabela, { target: { value: "pedidos" } });
+    fireEvent.submit(tabela.closest("form") as HTMLFormElement);
+
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
+  });
+
+  it("aceita apagar o limite e digitar outro", async () => {
+    invokeMock.mockResolvedValue({ data: [] });
+    renderizar();
+    const limite = screen.getByLabelText(/^limite$/i);
+    fireEvent.change(limite, { target: { value: "" } });
+    expect((limite as HTMLInputElement).value).toBe("");
+    fireEvent.change(limite, { target: { value: "100" } });
+    consultar("pedidos");
+
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
+    expect(invokeMock.mock.calls[0][1].limit).toBe(100);
+  });
+
+  it("pagina pela ultima consulta enviada, nao pelo formulario editado", async () => {
+    invokeMock.mockResolvedValue({ data: [{ id: 1 }], count: 120 });
+    renderizar();
+    consultar("pedidos");
+    const proxima = await screen.findByRole("button", {
+      name: "Próxima página",
+    });
+    fireEvent.change(screen.getByLabelText(/tabela/i), {
+      target: { value: "outra" },
+    });
+    fireEvent.click(proxima);
+
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(2));
+    expect(invokeMock.mock.calls[1][1]).toMatchObject({
+      table: "pedidos",
+      limit: 50,
+      offset: 50,
+    });
+    expect(
+      await screen.findByText("Mostrando 51 a 100 de 120 registros"),
+    ).toBeTruthy();
+  });
 });
