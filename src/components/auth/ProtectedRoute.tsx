@@ -26,7 +26,7 @@ export function ProtectedRoute({
   children,
   requiredRole,
 }: ProtectedRouteProps) {
-  const { user, isLoading, isAdmin } = useAuth();
+  const { user, isLoading, isAdmin, rolesPendentes } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { goBack } = useNavigationHistory();
@@ -115,19 +115,34 @@ export function ProtectedRoute({
   // Etapa 019 do plano de UX: antes o sem-permissao era jogado em "/" sem
   // explicacao. Quem abria um link de Admin (link antigo, favorito, mensagem
   // de colega) via a tela inicial e achava que o link estava quebrado.
+  // Com 2FA os papéis só chegam depois do código: até lá não se nega o acesso.
+  if (requiredRole === "admin" && !isAdmin && rolesPendentes) {
+    return (
+      <TelaCentral>
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </TelaCentral>
+    );
+  }
+
   if (requiredRole === "admin" && !isAdmin) {
     return (
       <TelaCentral>
         <div className="max-w-md w-full text-center space-y-4">
           <ShieldAlert className="w-12 h-12 mx-auto text-destructive" />
-          <h1 className="text-2xl font-semibold">Acesso restrito a administradores</h1>
+          <h1 className="text-2xl font-semibold">
+            Acesso restrito a administradores
+          </h1>
           <p className="text-sm text-muted-foreground">
             Seu usuário está autenticado, mas esta página é exclusiva do perfil
             administrador. Se você precisa dela, peça a um administrador para
             ajustar seu perfil.
           </p>
           <div className="flex flex-col sm:flex-row gap-2 justify-center">
-            <Button onClick={() => goBack("pagina")} variant="outline" className="gap-2">
+            <Button
+              onClick={() => goBack("pagina")}
+              variant="outline"
+              className="gap-2"
+            >
               <ArrowLeft className="w-4 h-4" />
               Voltar para a página anterior
             </Button>

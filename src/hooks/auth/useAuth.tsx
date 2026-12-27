@@ -89,6 +89,8 @@ interface AuthContextType {
   profile: Profile | null;
   roles: string[];
   isAdmin: boolean;
+  /** Os papéis só chegam depois do código do 2FA: ainda não se sabe se é admin. */
+  rolesPendentes: boolean;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (
@@ -111,6 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(cachedSession);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
+  const [rolesPendentes, setRolesPendentes] = useState(false);
   // P26: se já temos user em cache, isLoading começa false. Os dados
   // de profile/roles são complementares — não devem bloquear a
   // renderização inicial. Antigamente começava como true e podia
@@ -125,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setRoles([]);
+    setRolesPendentes(false);
   }, user !== null);
 
   // O efeito de montagem precisa da versao mais atual de `fetchUserData` sem
@@ -147,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (rolesData) {
         setRoles(rolesData);
       }
+      setRolesPendentes(rolesData === null);
 
       // P14: debounce streak — só chama RPC 1x/dia por user
       const streakKey = `streak_last_${userId}`;
@@ -209,6 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setProfile(null);
         setRoles([]);
+        setRolesPendentes(false);
       }
     });
 
@@ -263,6 +269,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setRoles([]);
+    setRolesPendentes(false);
   };
 
   const refreshProfile = async () => {
@@ -285,6 +292,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         roles,
         isAdmin,
+        rolesPendentes,
         isLoading,
         signIn,
         signUp,
