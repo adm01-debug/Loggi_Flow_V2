@@ -106,6 +106,12 @@ export function useSaudeDasRotas() {
     queryKey: ["barramento-eventos", "rotas"],
     queryFn: () => lerPainel<SaudeDaRota>("rotas"),
     staleTime: QUERY_STALE_TIME.DYNAMIC,
+    // O despachante entrega o teste depois (cron por minuto): relê enquanto
+    // houver teste em andamento, senão a tela fica parada em "aguardando".
+    refetchInterval: (consulta) =>
+      consulta.state.data?.some((r) => r.situacao === "aguardando")
+        ? QUERY_STALE_TIME.REALTIME
+        : false,
   });
 }
 
@@ -321,10 +327,14 @@ export function useAcaoDoBarramento() {
     },
     onSuccess: (afetados, pedido) => {
       queryClient.invalidateQueries({ queryKey: ["barramento-eventos"] });
+      // O teste de rota pode só achar um teste anterior ainda na fila: o aviso
+      // não conta "eventos tratados".
+      const feito =
+        pedido.acao === "testar_rota"
+          ? "Teste de rota na fila de envio"
+          : `${afetados} evento(s) tratados ao ${ROTULO[pedido.acao]}`;
       toast.success(
-        afetados > 0
-          ? `${afetados} evento(s) tratados ao ${ROTULO[pedido.acao]}`
-          : `Nada a fazer ao ${ROTULO[pedido.acao]}`,
+        afetados > 0 ? feito : `Nada a fazer ao ${ROTULO[pedido.acao]}`,
       );
     },
     onError: (e: Error, pedido) =>
