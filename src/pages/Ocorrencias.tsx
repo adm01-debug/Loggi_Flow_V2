@@ -243,7 +243,6 @@ export default function Ocorrencias() {
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [tipoFilter, setTipoFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
-  const [newComment, setNewComment] = useState("");
 
   // Link direto para /ocorrencias/:id: a ficha abre direto.
   useEffect(() => {
@@ -324,12 +323,16 @@ export default function Ocorrencias() {
     useSelection(pagination.paginatedData);
   const {
     comments,
+    newComment,
+    setNewComment,
     addComment,
     deleteComment,
     isLoading: commentsLoading,
+    isAdding,
+    isDeleting,
   } = useComments({ entityType: "ocorrencia", entityId: sel?.id || "" });
   const { uploading } = useImageUpload("ocorrencias-fotos");
-  const { history } = useEntityHistory({
+  const { history, isLoading: historyLoading } = useEntityHistory({
     entityType: "ocorrencia",
     entityId: sel?.id || "",
   });
@@ -1359,14 +1362,20 @@ export default function Ocorrencias() {
                   onNewCommentChange={setNewComment}
                   onSubmit={handleAddComment}
                   onDelete={(id) => deleteComment(id)}
-                  isAdding={false}
-                  isDeleting={false}
+                  isAdding={isAdding}
+                  isDeleting={isDeleting}
                 />
               </TabsContent>
               <TabsContent value="historico">
-                {history.length > 0 ? (
+                {historyLoading && (
+                  <p className="text-muted-foreground text-center py-4">
+                    Carregando histórico...
+                  </p>
+                )}
+                {!historyLoading && history.length > 0 && (
                   <Timeline events={history} />
-                ) : (
+                )}
+                {!historyLoading && history.length === 0 && (
                   <p className="text-muted-foreground text-center py-4">
                     Nenhum histórico
                   </p>
