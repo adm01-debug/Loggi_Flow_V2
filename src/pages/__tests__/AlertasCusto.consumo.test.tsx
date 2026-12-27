@@ -85,7 +85,8 @@ describe("AlertasCusto - consumo dos limites", () => {
 
   it("mostra gasto, limite, percentual e situação de cada alerta", () => {
     abrir();
-    expect(screen.getByText("Rota SP")).toBeInTheDocument();
+    // O painel de consumo e a lista chamam o alerta pelo mesmo nome.
+    expect(screen.getAllByText("Rota SP")).toHaveLength(2);
     expect(
       screen.getByText(/R\$\s1\.250,00 de R\$\s1\.000,00/),
     ).toBeInTheDocument();
