@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { withQuery } from "@/test/renderWithQuery";
@@ -66,6 +67,10 @@ const escolher = async (opcao: RegExp) => {
   fireEvent.change(lista, { target: { value: item.getAttribute("value") } });
 };
 
+const campo = (id: string, valor: string) =>
+  fireEvent.change(document.getElementById(id) as HTMLElement, {
+    target: { value: valor },
+  });
 const montar = (ui: React.ReactElement) => render(ui, { wrapper: withQuery() });
 
 beforeEach(() => {
@@ -166,10 +171,6 @@ describe("cotação Rodonaves", () => {
   it("CEP digitado fora do cadastro segue sem CNPJ remetente", async () => {
     montar(<RodonavesQuotation />);
     await screen.findByRole("option", { name: /Galpão SP/ });
-    const campo = (id: string, valor: string) =>
-      fireEvent.change(document.getElementById(id) as HTMLElement, {
-        target: { value: valor },
-      });
     campo("rodonaves-cep-origem", "22000000");
     campo("rodonaves-cep-destino", "74000000");
     campo("rodonaves-peso", "1");
@@ -177,6 +178,41 @@ describe("cotação Rodonaves", () => {
       screen.getByRole("button", { name: /Consultar Rodonaves/ }),
     );
     expect(getQuotation.mock.calls[0][0].cnpjRemetente).toBe("");
+  });
+
+  it("sem a tabela, não passa a mandar o CNPJ salvo no computador", async () => {
+    estado.erroLeitura = { code: "PGRST205", message: "x" };
+    localStorage.setItem(
+      CHAVE_ORIGENS,
+      JSON.stringify({ "207": { cep: "02000000", cnpj: "11222333000181" } }),
+    );
+    montar(<RodonavesQuotation />);
+    await screen.findByText(/ainda não foi ativado no banco/);
+    campo("rodonaves-cep-origem", "02000000");
+    campo("rodonaves-cep-destino", "74000000");
+    campo("rodonaves-peso", "1");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Consultar Rodonaves/ }),
+    );
+    expect(getQuotation.mock.calls[0][0].cnpjRemetente).toBe("");
+  });
+
+  it("com duas origens no mesmo CEP, vai o CNPJ da escolhida", async () => {
+    const outra = {
+      ...ORIGEM,
+      id: "o-2",
+      nome: "Filial SP",
+      cnpj: "11444777000161",
+    };
+    estado.linhas = { origens_despacho: [ORIGEM, outra] };
+    montar(<RodonavesQuotation />);
+    await escolher(/Filial SP/);
+    campo("rodonaves-cep-destino", "74000000");
+    campo("rodonaves-peso", "1");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Consultar Rodonaves/ }),
+    );
+    expect(getQuotation.mock.calls[0][0].cnpjRemetente).toBe(outra.cnpj);
   });
 });
 
@@ -199,9 +235,56 @@ describe("cotação Melhor Envio", () => {
       ],
     });
   });
+
+  it("remover um volume não deixa a caixa dele no volume que sobra", async () => {
+    estado.linhas = {
+      caixas_padrao: [CAIXA, { ...CAIXA, id: "c-2", nome: "Caixa G" }],
+    };
+    montar(
+      <ConfirmProvider>
+        <MECotacaoPanel />
+      </ConfirmProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Adicionar/ }));
+    const listas = () =>
+      screen
+        .getAllByRole("option", { name: /Caixa G/ })
+        .map((o) => o.closest("select") as HTMLSelectElement);
+    await screen.findAllByRole("option", { name: /Caixa G/ });
+    fireEvent.change(listas()[0], { target: { value: "c-1" } });
+    fireEvent.change(listas()[1], { target: { value: "c-2" } });
+    const lixeira = document
+      .querySelector("svg.lucide-trash-2")
+      ?.closest("button") as HTMLButtonElement;
+    fireEvent.click(lixeira);
+    expect(listas()).toHaveLength(1);
+    expect(listas()[0].value).not.toBe("c-1");
+  });
 });
 
 describe("cotação avançada Rodonaves", () => {
+  it("depois de aplicada a origem, o CEP digitado fica", async () => {
+    function Tela() {
+      const [cep, setCep] = useState("");
+      return (
+        <>
+          <input
+            aria-label="cep"
+            value={cep}
+            onChange={(e) => setCep(e.target.value)}
+          />
+          {/* Callback novo a cada render, como na cotação avançada. */}
+          <RTEOrigemSelector onOrigemSelecionada={(o) => setCep(o.cep)} />
+        </>
+      );
+    }
+    montar(<Tela />);
+    const campo = screen.getByLabelText("cep");
+    await waitFor(() => expect(campo).toHaveValue(ORIGEM.cep));
+    fireEvent.change(campo, { target: { value: "99999999" } });
+    expect(campo).toHaveValue("99999999");
+  });
+
   it("usa a origem do banco e dispensa a configuração local", async () => {
     const selecionada = vi.fn();
     montar(<RTEOrigemSelector onOrigemSelecionada={selecionada} />);

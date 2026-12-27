@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -45,9 +45,15 @@ export function RTEOrigemSelector({
     origemPadraoDe(origens) ??
     undefined;
 
+  // Aplica só quando a origem muda. A tela passa um callback novo a cada render,
+  // e reaplicar junto desfazia o CEP e o CNPJ digitados.
+  const aplicar = useRef(onOrigemSelecionada);
   useEffect(() => {
-    if (selecionada) onOrigemSelecionada(selecionada);
-  }, [selecionada, onOrigemSelecionada]);
+    aplicar.current = onOrigemSelecionada;
+  });
+  useEffect(() => {
+    if (selecionada) aplicar.current(selecionada);
+  }, [selecionada]);
 
   const abrirConfiguracao = () => {
     if (!selecionada) return;
