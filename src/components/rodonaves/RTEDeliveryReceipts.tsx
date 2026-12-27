@@ -47,8 +47,10 @@ function extrairResumo(payload: unknown): ResumoComprovantesPendentes | null {
 function comprovantesDe(payload: unknown): Array<Record<string, unknown>> | null {
   const aninhado = (payload as { data?: unknown } | null | undefined)?.data;
   const lista: unknown[] = [payload, aninhado].find(Array.isArray) ?? [payload];
-  const itens = lista.filter(
-    (item): item is Record<string, unknown> => !!item && typeof item === 'object',
+  // Sem comprovante a RTE devolve 204 (`null`): o item fica na lista, senao some
+  // calado e a numeracao deixa de seguir os protocolos digitados.
+  const itens = lista.map(
+    (item) => (item && typeof item === 'object' ? item : {}) as Record<string, unknown>,
   );
   return itens.some((item) => 'image' in item || '_error' in item) ? itens : null;
 }

@@ -80,6 +80,23 @@ describe("RTEDeliveryReceipts", () => {
     expect(screen.getByText(/protocolo 222.*nao encontrado/i)).toBeTruthy();
   });
 
+  it("protocolo sem comprovante (204) nao some nem muda a numeracao", async () => {
+    responde({ data: [null, { image: BASE64 }], _requested: 2 });
+    const user = await montar(/lote/i);
+    await user.type(
+      screen.getByLabelText(/separados por vírgula/i),
+      "111, 222",
+    );
+    await user.click(
+      screen.getByRole("button", { name: /baixar por protocolos/i }),
+    );
+
+    expect(
+      await screen.findByRole("img", { name: "Comprovante 2" }),
+    ).toBeTruthy();
+    expect(screen.getByText(/comprovante 1: sem imagem/i)).toBeTruthy();
+  });
+
   it("o download em lote manda `protocols`, que a edge usa na rota alternativa", async () => {
     responde({ url: "https://s3.amazonaws.com/lote.zip" });
     const user = await montar(/lote/i);
