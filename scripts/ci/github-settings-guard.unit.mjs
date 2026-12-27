@@ -83,7 +83,7 @@ const CHECKS = [
 ];
 const protecaoViva = () => ({
   required_status_checks: {
-    strict: true,
+    strict: false,
     contexts: [...CHECKS],
     checks: CHECKS.map((context) => ({ context, app_id: 15368 })),
   },
@@ -111,7 +111,7 @@ const repoVivo = () => ({
   allow_squash_merge: true,
   allow_merge_commit: true,
   allow_rebase_merge: true,
-  allow_auto_merge: false,
+  allow_auto_merge: true,
   delete_branch_on_merge: false,
   squash_merge_commit_message: "COMMIT_MESSAGES",
   squash_merge_commit_title: "COMMIT_OR_PR_TITLE",
@@ -276,7 +276,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
   assert.deepEqual(problemasDoBaseline(bl), { erros: [], avisos: [] });
   assert.deepEqual(bl.branch_protection_main.required_status_checks, CHECKS);
   assert.equal(bl.branch_protection_main.required_status_checks.length, 11);
-  assert.equal(bl.branch_protection_main.strict, true);
+  assert.equal(bl.branch_protection_main.strict, false);
   assert.equal(bl.branch_protection_main.enforce_admins, true);
   assert.equal(bl.branch_protection_main.required_pull_request_reviews, null);
   assert.equal(bl.branch_protection_main.allow_force_pushes, false);
@@ -286,7 +286,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
     allow_squash_merge: true,
     allow_merge_commit: true,
     allow_rebase_merge: true,
-    allow_auto_merge: false,
+    allow_auto_merge: true,
     delete_branch_on_merge: false,
     squash_merge_commit_message: "COMMIT_MESSAGES",
     squash_merge_commit_title: "COMMIT_OR_PR_TITLE",
