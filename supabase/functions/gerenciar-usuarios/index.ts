@@ -171,6 +171,13 @@ async function convidar(
     }
     throw error;
   }
+  // O Auth gera o link mesmo para conta banida, mas depois o recusa no clique.
+  if (desativada(data.user as Conta)) {
+    throw new ContractFailure(
+      "CONFLICT",
+      "Esta conta está desativada. Reative antes de convidar de novo.",
+    );
+  }
   const userId = data.user!.id;
 
   // O gatilho `on_auth_user_created` ja deu `user`; grava o escolhido e tira o resto.
@@ -199,7 +206,8 @@ async function convidar(
     },
     { timeoutMs: 8000 },
   );
-  if (!envio.ok) {
+  // `resend-email` responde 200 mesmo quando o Resend recusa: so o `id` prova o envio.
+  if (!envio.ok || !(envio.data as { id?: string } | null)?.id) {
     throw new ContractFailure(
       "UPSTREAM_ERROR",
       "A conta foi criada, mas o e-mail do convite não saiu. Convide o mesmo e-mail de novo para reenviar.",

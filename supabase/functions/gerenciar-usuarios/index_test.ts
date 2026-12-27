@@ -24,6 +24,8 @@ interface Cenario {
   banidoNaCorrida?: string;
   emailExiste?: boolean;
   envioFalha?: boolean;
+  /** `resend-email` responde 200 sem `id`: o Resend recusou o envio. */
+  envioSemId?: boolean;
 }
 
 interface Chamada {
@@ -109,7 +111,10 @@ function backend(c: Cenario = {}) {
       );
     }
     if (caminho === "/functions/v1/resend-email") {
-      return c.envioFalha ? json({ error: "x" }, 500) : json({ success: true });
+      if (c.envioFalha) return json({ error: "x" }, 500);
+      return json(
+        c.envioSemId ? { success: true } : { success: true, id: "email-1" },
+      );
     }
     return json([]);
   }) as typeof fetch;
@@ -310,4 +315,23 @@ Deno.test("falha no envio do convite é avisada ao admin", async () => {
   const r = await chamar(convite, { envioFalha: true });
   assertEquals(r.status, 502);
   assert(r.corpo.message.includes("reenviar"));
+});
+
+Deno.test("recusa do Resend com resposta 200 não vira sucesso", async () => {
+  const r = await chamar(convite, { envioSemId: true });
+  assertEquals(r.status, 502);
+  assert(r.corpo.message.includes("reenviar"));
+});
+
+Deno.test("não reconvida conta desativada nem mexe no papel dela", async () => {
+  const r = await chamar(convite, { banidos: [NOVO] });
+  assertEquals(r.status, 409);
+  assert(r.corpo.message.includes("Reative"));
+  assert(
+    !r.falso.chamadas.some(
+      (x) =>
+        x.caminho === "/rest/v1/user_roles" ||
+        x.caminho === "/functions/v1/resend-email",
+    ),
+  );
 });
