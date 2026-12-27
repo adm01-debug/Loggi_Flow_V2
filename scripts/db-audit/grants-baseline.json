@@ -8,6 +8,7 @@
         "eventos_loggi_entrega_toque()",
         "eventos_loggi_frete_final()",
         "eventos_loggi_vinculo()",
+        "fn_porteiro_segundo_fator()",
         "get_clientes_contagem_entregas()",
         "get_fornecedores_contagem_coletas()",
         "get_public_tracking(p_code text)",
@@ -168,6 +169,6 @@
         "webhook_inbound_failures"
     ],
     "how_to_regenerate": "scripts/db-audit/grants-baseline.sql (E26)",
-    "service_role_execute_count": 177,
-    "authenticated_execute_count": 79
+    "service_role_execute_count": 179,
+    "authenticated_execute_count": 81
 }
