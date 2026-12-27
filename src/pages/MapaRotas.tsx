@@ -18,6 +18,7 @@ import {
   Navigation,
   LocateFixed,
   Loader2,
+  RefreshCw,
 } from "lucide-react";
 import {
   useDeliveryRoutes,
@@ -85,6 +86,7 @@ export default function MapaRotas() {
     ? new Date(deliveryRoutes.dataUpdatedAt)
     : undefined;
   const isLiveData = timeTravelValue === 100;
+  const atualizando = deliveryRoutes.isFetching || deliveryRoutes.isGeocoding;
   const [, setBioData] = useState<{
     heart_rate: number;
     fatigue_index: string;
@@ -346,7 +348,8 @@ export default function MapaRotas() {
     );
   }
 
-  if (deliveryRoutes.isError) {
+  // Recarga que falha mantem o mapa na tela; o aviso fica abaixo do cabecalho.
+  if (deliveryRoutes.isLoadingError) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <ErrorState
@@ -387,8 +390,29 @@ export default function MapaRotas() {
             />{" "}
             {isLiveData ? "LIVE_GRID_ACTIVE" : "RESTORE_LIVE_SYNC"}
           </Button>
+          <Button
+            variant="outline"
+            className="h-14 px-6 rounded-2xl border-border/50 bg-black/40 font-black uppercase tracking-widest text-xs gap-2 hover:bg-cyan-500/10"
+            disabled={atualizando}
+            onClick={() => void deliveryRoutes.refetchWithGeocoding()}
+          >
+            <RefreshCw
+              className={cn(
+                "h-4 w-4 text-cyan-500",
+                atualizando && "animate-spin",
+              )}
+            />
+            {atualizando ? "Atualizando..." : "Atualizar"}
+          </Button>
         </div>
       </div>
+
+      {deliveryRoutes.isRefetchError && (
+        <p role="alert" className="px-4 text-sm font-bold text-destructive">
+          Não foi possível atualizar as rotas. O mapa mostra os dados da última
+          atualização que funcionou.
+        </p>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[70vh]">
         <div className="lg:col-span-3 relative rounded-[2.5rem] overflow-hidden border border-border/50 bg-black shadow-2xl group">

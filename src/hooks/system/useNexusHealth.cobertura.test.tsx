@@ -73,7 +73,9 @@ describe("useNexusHealth", () => {
     const { result } = renderHook(() => useNexusHealth());
     await flush();
 
-    expect(h.invoke).toHaveBeenCalledWith("health-check", {});
+    expect(h.invoke).toHaveBeenCalledWith("health-check", undefined, {
+      method: "GET",
+    });
     expect(result.current.status).toBe("healthy");
     expect(result.current.checks).toEqual(ok);
     expect(result.current.latencies).toEqual(lat);
@@ -104,9 +106,9 @@ describe("useNexusHealth", () => {
 
   it("checks parcialmente ok resultam em degraded", async () => {
     h.invoke.mockResolvedValue({
-        status: "degraded",
-        checks: { database: true, storage: false, auth: true, ai: false },
-        latency: lat,
+      status: "degraded",
+      checks: { database: true, storage: false, auth: true, ai: false },
+      latency: lat,
     });
     const { result } = renderHook(() => useNexusHealth());
     await flush();
@@ -115,9 +117,9 @@ describe("useNexusHealth", () => {
 
   it("todos os checks falhando resultam em unhealthy", async () => {
     h.invoke.mockResolvedValue({
-        status: "degraded",
-        checks: { database: false, storage: false, auth: false, ai: false },
-        latency: lat,
+      status: "degraded",
+      checks: { database: false, storage: false, auth: false, ai: false },
+      latency: lat,
     });
     const { result } = renderHook(() => useNexusHealth());
     await flush();

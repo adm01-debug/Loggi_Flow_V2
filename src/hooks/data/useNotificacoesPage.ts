@@ -1,7 +1,9 @@
 import { useCallback } from "react";
+import type { DateRange } from "react-day-picker";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerPagination } from "@/hooks/common/useServerPagination";
+import { limitesDoPeriodo } from "@/hooks/common/useFilters";
 
 /** Valores de `notifications.type` (enum `notification_type` do banco). */
 export const TIPOS_NOTIFICACAO = [
@@ -33,6 +35,8 @@ export interface NotificacaoFiltros {
   /** "all" | "read" | "unread". */
   leitura: string;
   busca: string;
+  /** Recorte por `created_at`, em dias inteiros. */
+  periodo?: DateRange;
 }
 
 interface Contagens {
@@ -50,7 +54,7 @@ interface Contagens {
  */
 export function useNotificacoesPage(
   userId: string,
-  { tipo, leitura, busca }: NotificacaoFiltros,
+  { tipo, leitura, busca, periodo }: NotificacaoFiltros,
   pageSize = 15,
 ) {
   const queryClient = useQueryClient();
@@ -66,6 +70,9 @@ export function useNotificacoesPage(
         .eq("user_id", userId);
       if (tipo !== "all") query = query.eq("type", tipo as TipoNotificacao);
       if (leitura !== "all") query = query.eq("read", leitura === "read");
+      const { inicio, fim } = limitesDoPeriodo(periodo);
+      if (inicio) query = query.gte("created_at", inicio.toISOString());
+      if (fim) query = query.lte("created_at", fim.toISOString());
       // O termo vai entre curingas do PostgREST, entao `,` `(` `)` `%` digitados sao removidos:
       // sao sintaxe do filtro, nao conteudo da busca.
       const limpo = busca.trim().replace(/[%,()]/g, "");
@@ -81,12 +88,12 @@ export function useNotificacoesPage(
         .range(from, to);
       return { data: (data ?? []) as Notificacao[], count, error };
     },
-    [userId, tipo, leitura, busca],
+    [userId, tipo, leitura, busca, periodo],
   );
 
   // Filtros na chave: trocar filtro muda a base e o hook volta para a pagina 1.
   const pagina = useServerPagination<Notificacao>(
-    ["notifications", userId, { tipo, leitura, busca: busca.trim() }],
+    ["notifications", userId, { tipo, leitura, busca: busca.trim(), periodo }],
     fetchPage,
     { pageSize, enabled: !!userId },
   );
@@ -125,7 +132,9 @@ export function useNotificacoesPage(
           atual
             ? {
                 ...atual,
-                data: atual.data.map((n) => (n.id === id ? { ...n, read: true } : n)),
+                data: atual.data.map((n) =>
+                  n.id === id ? { ...n, read: true } : n,
+                ),
               }
             : atual,
       );
