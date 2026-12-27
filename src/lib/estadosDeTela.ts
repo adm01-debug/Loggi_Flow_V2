@@ -17,7 +17,8 @@ export function estadoDaTela({
   // Espera de verdade vem antes do erro: com dados antigos na tela e uma
   // recarga em andamento, mostrar o erro esconderia conteudo valido.
   if (isLoading) return "carregando";
-  if (isError) return "erro";
+  // Recarga que falhou nao apaga o que ja estava na tela.
+  if (isError && !temItens) return "erro";
   if (!temItens) return "vazio";
   return "cheio";
 }

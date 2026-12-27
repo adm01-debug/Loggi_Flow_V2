@@ -51,6 +51,12 @@ describe("invokeEdge", () => {
     await expect(invokeEdge("carrier-gateway")).resolves.toEqual({ id: "abc" });
   });
 
+  it("em GET nao manda corpo (o fetch recusa GET com body)", async () => {
+    invoke.mockResolvedValue({ data: { status: "ok" }, error: null });
+    await invokeEdge("health-check", undefined, { method: "GET" });
+    expect(invoke).toHaveBeenCalledWith("health-check", { method: "GET" });
+  });
+
   it("traduz o 422 de contrato em error tipado com fields e requestId", async () => {
     invoke.mockResolvedValue(
       respostaErro(
