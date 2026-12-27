@@ -1,6 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
-import { requireString, ValidationError } from "../_shared/validate.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import {
@@ -10,7 +14,10 @@ import {
 } from "../_shared/idempotency.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { resolverVersao } from "../_shared/contracts/versaoNoWebhook.ts";
+import {
+  resolverVersao,
+  versaoPedida,
+} from "../_shared/contracts/versaoNoWebhook.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
 import { paraEntregaStatus } from "../_shared/carrierStatusCanonico.ts";
 import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
@@ -300,6 +307,41 @@ export const handler = async (req: Request): Promise<Response> => {
       redact(payload) as Record<string, unknown>,
     );
 
+    // Contract Validation: o schema Zod de `contract.ts` e quem recusa, e ele
+    // descreve o corpo v1 DO PARCEIRO — por isso a validacao vem ANTES do
+    // adaptador v1->v2, nao depois. Ate aqui o schema existia no repo mas
+    // nenhum handler o importava: a recusa era feita por dois `requireString`
+    // soltos, rodando sobre o corpo JA adaptado, onde `carrier_id` nao existe
+    // no topo (o adaptador leva os campos do parceiro para dentro de
+    // `payload`). A recusa agora sai no envelope unico de `_shared/contracts`
+    // (422 `VALIDATION_FAILED` com `fields[].path`), o mesmo que o front le.
+    let erroDeContrato: Error | undefined;
+    try {
+      payload = validarCom(contratoDeEntrada, payload) as Record<
+        string,
+        unknown
+      >;
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    await registrarContratoLog(
+      supabaseClient,
+      "carrier-webhook-receiver",
+      payload,
+      erroDeContrato,
+    );
+
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: versaoPedida(req) ?? "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
     // Etapas 116-119: a versao negociada define o formato que o handler processa.
     // v1 (o que as transportadoras mandam hoje) passa pelo adaptador e sai daqui
     // como v2; v9 e recusada; versao aposentada responde 410 com `Link`.
@@ -322,42 +364,13 @@ export const handler = async (req: Request): Promise<Response> => {
         },
       );
     }
+    // Versao viva mas com data de corte: `Deprecation`/`Sunset`/`Link` so eram
+    // devolvidos quando a negociacao RECUSAVA, entao o parceiro que ainda manda
+    // v1 nunca era avisado de que a versao morre (medido: resposta de sucesso da
+    // Rodonaves saia sem nenhum dos tres, com `sunset: v1 = 2027-03-31` no
+    // registro). Fundir aqui faz toda resposta seguinte carregar o aviso.
+    Object.assign(headers, normalizado.negociacao.headers);
     payload = normalizado.payload;
-
-    // Contract Validation
-    const errors: string[] = [];
-    let erroDeContrato: Error | undefined;
-    try {
-      requireString(payload, "carrier_id", { minLength: 2 });
-      requireString(payload, "event_type", { minLength: 3 });
-    } catch (err) {
-      erroDeContrato = err as Error;
-      errors.push(
-        err instanceof ValidationError
-          ? `${err.field}: ${err.message}`
-          : (err as Error).message,
-      );
-    }
-    await registrarContratoLog(
-      supabaseClient,
-      "carrier-webhook-receiver",
-      payload,
-      erroDeContrato,
-    );
-
-    if (errors.length > 0) {
-      return new Response(
-        JSON.stringify({
-          error: "Contract Violation",
-          details: errors,
-          nexus_protocol: "SHIELD_GATE_REJECTION",
-        }),
-        {
-          headers: { ...headers, "Content-Type": "application/json" },
-          status: 400,
-        },
-      );
-    }
 
     // Ficha 09-10: a tela /configuracoes-frete liga e desliga o "gateway" por
     // transportadora (`freight_integration_mappings.is_active`). A checagem antiga so

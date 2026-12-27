@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Download, Loader2, Scale } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useFreteSobreNf } from "@/hooks/logistics/useFreteSobreNf";
@@ -21,7 +22,9 @@ const TIPOS: Array<{ chave: TipoFrete; rotulo: string }> = [
  * Caso real: NF de R$ 5 com frete de R$ 96,89.
  */
 export function FreteSobreNfPanel() {
-  const { alertas, limites, setLimites, isLoading } = useFreteSobreNf();
+  const { alertas, limites, setLimites, isLoading, isError, refetch } =
+    useFreteSobreNf();
+  const semLeitura = isError && alertas.length === 0;
   const criticos = alertas.filter((a) => a.severidade === "critico").length;
   const porMes = agruparFreteSobreNfPorMes(alertas);
 
@@ -49,7 +52,9 @@ export function FreteSobreNfPanel() {
           {criticos > 0 && (
             <Badge variant="destructive">{criticos} crítico(s)</Badge>
           )}
-          <Badge variant="outline">{alertas.length} no limite</Badge>
+          {!isLoading && !semLeitura && (
+            <Badge variant="outline">{alertas.length} no limite</Badge>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -77,7 +82,16 @@ export function FreteSobreNfPanel() {
 
         {isLoading && <Loader2 className="w-5 h-5 animate-spin mx-auto" />}
 
-        {!isLoading && alertas.length === 0 && (
+        {!isLoading && semLeitura && (
+          <ErrorState
+            size="sm"
+            title="Não foi possível conferir o frete sobre a NF"
+            description="As entregas não foram lidas, então não há como afirmar se algum frete passou do limite."
+            onRetry={() => void refetch()}
+          />
+        )}
+
+        {!isLoading && !semLeitura && alertas.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-3">
             Nenhuma entrega com frete acima do limite nos últimos 180 dias.
           </p>
@@ -114,8 +128,8 @@ export function FreteSobreNfPanel() {
                     {a.numero_entrega}
                   </Link>
                   <p className="text-xs text-muted-foreground">
-                    {a.cliente_nome} · frete {formatCurrency(a.valor_frete)} sobre NF{" "}
-                    {formatCurrency(a.valor_nf)}
+                    {a.cliente_nome} · frete {formatCurrency(a.valor_frete)}{" "}
+                    sobre NF {formatCurrency(a.valor_nf)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
