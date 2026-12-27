@@ -8,6 +8,11 @@ import {
   validationErrorResponse,
 } from "../_shared/validate.ts";
 import { parseDriverId, parseOrderId } from "./parse.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -128,7 +133,7 @@ export const handler = async (req: Request): Promise<Response> => {
 
   let action: string | undefined;
   try {
-    const body = await req.json();
+    let body = await req.json();
     action = body.action;
     // `useSandbox` do corpo e IGNORADO de proposito: quem decide o ambiente e o
     // servidor (resolveLalamoveAmbiente). Mantido fora do destructuring para que
@@ -164,6 +169,36 @@ export const handler = async (req: Request): Promise<Response> => {
           { headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
+    }
+
+    // Contract Validation: quem recusa agora e o schema Zod de `./contract.ts`,
+    // sobre o corpo CRU e DEPOIS do `requireUser` acima — quem nao prova
+    // identidade recebe 401, nao um 422 que confirmaria o formato esperado.
+    //
+    // E depois TAMBEM do bloco da feature flag de proposito: com
+    // `realtime-tracking-lalamove` desligada, a funcao responde o `skipped` 200
+    // antes de olhar qualquer id (medido no codigo acima: a flag e lida so com
+    // `action`, e `parseOrderId` so roda dentro do `switch`). Validar antes
+    // faria `{"action":"getOrderDetails"}` sem `orderId` — hoje um 200 `skipped`
+    // nesse estado — virar 422, ou seja, recusaria o que era aceito.
+    //
+    // A recusa dos ids continua a mesma (`parse.ts`), so muda de envelope: era o
+    // 422 antigo `{error, field, message}` de `validationErrorResponse`, agora e
+    // o envelope unico de `_shared/contracts` (422 `VALIDATION_FAILED` com
+    // `fields[].path`). `action` fora do conjunto, que caia no 400 "Invalid
+    // action" sem campo, passa a sair nesse mesmo envelope com `path: "action"`.
+    let erroDeContrato: Error | undefined;
+    try {
+      body = validarCom(contratoDeEntrada, body) as Record<string, unknown>;
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
 
     switch (action) {
@@ -227,6 +262,12 @@ export const handler = async (req: Request): Promise<Response> => {
         });
       }
 
+      // Inalcancavel desde a ligacao do schema (`action` fora da uniao sai em
+      // 422 acima), mas necessario: `body` vem de `req.json()`, entao `action` e
+      // `string | undefined` para o compilador e sem este ramo o `switch` deixa
+      // um caminho sem `return`. Mantido tambem porque e o unico lugar que
+      // ainda responderia caso o schema e o `switch` divirjam em algum ramo
+      // novo — falhar com 400 e melhor que cair no 500 do `catch`.
       default:
         return new Response(JSON.stringify({ error: "Invalid action" }), {
           status: 400,
@@ -234,6 +275,10 @@ export const handler = async (req: Request): Promise<Response> => {
         });
     }
   } catch (error: unknown) {
+    // `parse.ts` segue no caminho porque e ele quem entrega o id ja aparado que
+    // entra na URL da Lalamove; o schema recusa o mesmo conjunto antes, entao
+    // este ramo virou rede de seguranca: so responderia se `contract.ts` e
+    // `parse.ts` divergissem (o teto e o formato vem do mesmo `parse.ts`).
     if (error instanceof ValidationError) {
       return validationErrorResponse(error, corsHeaders);
     }

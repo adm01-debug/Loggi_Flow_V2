@@ -20,8 +20,21 @@ import type { NomeContrato } from "../contracts/registry.ts";
 import type { Handler } from "./invoke.ts";
 import type { CampoDoPayload } from "./negativeCases.ts";
 
+import { handler as aiLogisticsAssistant } from "../../ai-logistics-assistant/index.ts";
+import { handler as braspressSync } from "../../braspress-sync/index.ts";
+import { handler as carrierGateway } from "../../carrier-gateway/index.ts";
 import { handler as carrierWebhookReceiver } from "../../carrier-webhook-receiver/index.ts";
 import { handler as evolutionWhatsapp } from "../../evolution-whatsapp/index.ts";
+import { handler as externalDbBridge } from "../../external-db-bridge/index.ts";
+import { handler as freightQuoteForGifts } from "../../freight-quote-for-gifts/index.ts";
+import { handler as freteFinalApurar } from "../../frete-final-apurar/index.ts";
+import { handler as lalamoveApi } from "../../lalamove-api/index.ts";
+import { handler as lalamoveTracking } from "../../lalamove-tracking/index.ts";
+import { handler as melhorEnvioApi } from "../../melhor-envio-api/index.ts";
+import { handler as ocrReceiptProcessor } from "../../ocr-receipt-processor/index.ts";
+import { handler as predictDelays } from "../../predict-delays/index.ts";
+import { handler as rodonavesApi } from "../../rodonaves-api/index.ts";
+import { handler as smartCarrierSelection } from "../../smart-carrier-selection/index.ts";
 import { handler as executeProtocol } from "../../execute-protocol/index.ts";
 import { handler as freightWebhookDispatch } from "../../freight-webhook-dispatch/index.ts";
 import { handler as checkPasswordBreach } from "../../check-password-breach/index.ts";
@@ -524,6 +537,200 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
     cabecalhos: { Authorization: "Bearer service-de-teste" },
   },
+  // --- Onda 4: as integracoes de frete e os servicos de IA/ponte. Cada entrada
+  // traz so os campos cujo erro o envelope cita no proprio nome; o resto da
+  // forma continua coberto pelo `contract.test.ts` de cada funcao.
+  {
+    // `campos: []` de proposito: `message`, `prompt`, `conversationHistory` e
+    // `stream` sao todos `nullish` no schema (nenhum e obrigatorio), entao o
+    // gerador de casos negativos nao tem campo que o handler recuse.
+    nome: "ai-logistics-assistant",
+    handler: aiLogisticsAssistant,
+    payloadValido: { message: "Quais alertas criticos agora?" },
+    campos: [],
+    recusaCampoExtra: false,
+    env: {
+      SUPABASE_SERVICE_ROLE_KEY: "service-de-teste",
+      GOOGLE_API_KEY: "chave-de-teste",
+    },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    // Sem campos tambem: o modo em lote (corpo `{}`) e o caminho normal e
+    // `envioId` de outro tipo SEGUE aceito (index_test.ts:124). Recusar aqui
+    // apertaria o que hoje passa.
+    nome: "braspress-sync",
+    handler: braspressSync,
+    payloadValido: {},
+    campos: [],
+    recusaCampoExtra: false,
+    env: { INTERNAL_FN_SECRET: "segredo-de-contrato" },
+    cabecalhos: { "x-internal-secret": "segredo-de-contrato" },
+  },
+  {
+    nome: "carrier-gateway",
+    handler: carrierGateway,
+    payloadValido: { carrier: "rodonaves", operation: "quote" },
+    campos: [
+      { nome: "carrier", tipo: "string" },
+      { nome: "operation", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "external-db-bridge",
+    handler: externalDbBridge,
+    payloadValido: { action: "select", table: "clientes" },
+    campos: [
+      { nome: "action", tipo: "string" },
+      { nome: "table", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: {
+      SUPABASE_SERVICE_ROLE_KEY: "service-de-teste",
+      EXTERNAL_DB_ALLOWED_TABLES: "clientes",
+      EXTERNAL_SUPABASE_URL: "https://externo.supabase.co",
+      EXTERNAL_SUPABASE_SERVICE_KEY: "externo-de-teste",
+    },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    // `x-service-key` nao e HMAC de corpo: `chaveConfere` (contrato.ts) compara
+    // o hash da chave com o secret, entao entra como cabecalho fixo e nao como
+    // `cabecalhoAssinatura`.
+    nome: "freight-quote-for-gifts",
+    handler: freightQuoteForGifts,
+    payloadValido: {
+      origin_cep: "03377-000",
+      destination_cep: "01000-000",
+      declared_value_brl: 100,
+      volumes: [{ height_cm: 10, width_cm: 10, length_cm: 10, weight_g: 500 }],
+    },
+    campos: [
+      { nome: "origin_cep", tipo: "string" },
+      { nome: "destination_cep", tipo: "string" },
+      { nome: "declared_value_brl", tipo: "number" },
+      { nome: "volumes", tipo: "array" },
+    ],
+    recusaCampoExtra: false,
+    env: {
+      GIFTS_FREIGHT_SERVICE_KEY: "chave-de-contrato",
+      SUPABASE_SERVICE_ROLE_KEY: "service-de-teste",
+    },
+    cabecalhos: { "x-service-key": "chave-de-contrato" },
+  },
+  {
+    nome: "frete-final-apurar",
+    handler: freteFinalApurar,
+    payloadValido: {
+      entrega_id: "3f1c9b7e-2a4d-4c8e-9f10-5b6d7e8a9c01",
+      frete_real: 42.5,
+    },
+    campos: [
+      { nome: "entrega_id", tipo: "string" },
+      { nome: "frete_real", tipo: "number" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "lalamove-api",
+    handler: lalamoveApi,
+    payloadValido: {
+      path: "/quotations",
+      method: "POST",
+      stops: [{ lat: -23.5614, lng: -46.6559, address: "Av. Paulista, 1000" }],
+    },
+    campos: [
+      { nome: "path", tipo: "string" },
+      { nome: "method", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+    discriminador: { nome: "stops", pathNoErro: "stops" },
+  },
+  {
+    nome: "lalamove-tracking",
+    handler: lalamoveTracking,
+    payloadValido: {
+      action: "getDriverLocation",
+      orderId: "1234567890123456789",
+      driverId: "DRV-2026_0001",
+    },
+    campos: [
+      { nome: "orderId", tipo: "string" },
+      { nome: "driverId", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+    discriminador: { nome: "action", pathNoErro: "action" },
+  },
+  {
+    // Sem `discriminador`: `action` e `z.enum` num objeto unico, nao uniao
+    // discriminada, e o path do erro ja e sempre "action" — declarar os dois
+    // geraria nomes de `Deno.test` repetidos.
+    nome: "melhor-envio-api",
+    handler: melhorEnvioApi,
+    payloadValido: { action: "listarCarrinho" },
+    campos: [{ nome: "action", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: {
+      SUPABASE_SERVICE_ROLE_KEY: "service-de-teste",
+      MELHOR_ENVIO_TOKEN: "token-de-teste",
+    },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "ocr-receipt-processor",
+    handler: ocrReceiptProcessor,
+    payloadValido: {
+      storage_path: "entregas/a.pdf",
+      delivery_id: "abcdefghij",
+    },
+    campos: [
+      { nome: "storage_path", tipo: "string" },
+      { nome: "delivery_id", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    // Unica da onda com schema estrito: o corpo so aceita `force`.
+    nome: "predict-delays",
+    handler: predictDelays,
+    payloadValido: {},
+    campos: [{ nome: "force", tipo: "boolean", obrigatorio: false }],
+    recusaCampoExtra: true,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "rodonaves-api",
+    handler: rodonavesApi,
+    payloadValido: { action: "health-all" },
+    campos: [{ nome: "action", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: { INTERNAL_FN_SECRET: "segredo-de-contrato" },
+    cabecalhos: { "x-internal-secret": "segredo-de-contrato" },
+  },
+  {
+    nome: "smart-carrier-selection",
+    handler: smartCarrierSelection,
+    payloadValido: { estado_destino: "SP", peso_kg: 1 },
+    campos: [
+      { nome: "estado_destino", tipo: "string" },
+      { nome: "peso_kg", tipo: "number" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
 ];
 
 /**
@@ -537,20 +744,7 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
  */
 export const SEM_SCHEMA_LIGADO: readonly string[] = [
   "accuracy-weekly-digest",
-  "rodonaves-api",
-  "ai-logistics-assistant",
-  "braspress-sync",
-  "carrier-gateway",
   "eventos-admin",
-  "external-db-bridge",
-  "freight-quote-for-gifts",
-  "frete-final-apurar",
-  "lalamove-api",
-  "lalamove-tracking",
-  "melhor-envio-api",
-  "ocr-receipt-processor",
-  "predict-delays",
-  "smart-carrier-selection",
 ] as const;
 
 /**

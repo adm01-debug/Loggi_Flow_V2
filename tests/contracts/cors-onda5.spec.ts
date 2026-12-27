@@ -43,7 +43,7 @@ const FUNCOES: Record<string, number> = {
   // `...headers` (204 do preflight, 401/403 da auth e 200).
   "execute-protocol": 3,
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
-  "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)
+  "ocr-receipt-processor": 4, // +1: 401 do requireUser (07-06); -1: o 422 do contrato virou `fail()`
   "webhook-status": 9, // +4: a acao redeliver (reenvio de entrega de webhook)
   "normalize-freight-response": 4, // 401 do requireUser (07-06); -1: o 422 do contrato virou `fail()`
   "nexus-auto-healing": 5, // +1: 405 para metodo que nao e POST (funcao grava reparos) / +1: 401 do requireUser ou requireInternalSecret (07-06)
