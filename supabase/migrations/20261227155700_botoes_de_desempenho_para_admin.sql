@@ -2,6 +2,8 @@
 -- authenticated nao existe no banco. As duas primeiras funcoes ja exigem admin por dentro; a do SLO
 -- passa a exigir antes de receber o GRANT.
 
+-- SECURITY DEFINER justificado: a consolidacao grava em rte_slo_daily_snapshots pelo agendamento e
+-- pelo botao do admin, sem dar escrita direta na tabela; a checagem de admin fica no corpo.
 CREATE OR REPLACE FUNCTION public.rte_rollup_slo_daily(target_day date DEFAULT (now() AT TIME ZONE 'utc')::date)
 RETURNS integer
 LANGUAGE plpgsql
