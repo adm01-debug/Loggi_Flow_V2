@@ -5,7 +5,7 @@
  *
  * Política esperada: a que está no baseline, e só ela. No Loggi (tabela canônica em
  * `docs/agentes/github-ci.md`): repo privado, 9 required checks, strict=false,
- * enforce_admins=false, sem review obrigatório, allow_auto_merge=false,
+ * enforce_admins=false, sem review obrigatório, allow_auto_merge=true,
  * delete_branch_on_merge=false, allowed_actions=all. Os valores e números de issue/PR
  * citados nas notas E95/W04 abaixo são a história do script no Zapp, não a política daqui.
  *

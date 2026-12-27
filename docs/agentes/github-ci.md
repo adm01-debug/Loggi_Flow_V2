@@ -33,7 +33,7 @@ merge da #110). Qualquer mudança nesses campos atualiza **esta tabela no mesmo 
 | Branch protection — histórico linear               | `false`                                                                                                                                                                                                                                    |
 | Branch protection — review obrigatório             | **nenhum** (deliberado: vários agentes com merge próprio)                                                                                                                                                                                  |
 | Branch protection — force push / deleção da `main` | bloqueados                                                                                                                                                                                                                                 |
-| Merge                                              | `allow_squash_merge=true` · `allow_merge_commit=true` · `allow_rebase_merge=true` · `allow_auto_merge=false` · `delete_branch_on_merge=false`                                                                                              |
+| Merge                                              | `allow_squash_merge=true` · `allow_merge_commit=true` · `allow_rebase_merge=true` · `allow_auto_merge=true` · `delete_branch_on_merge=false`                                                                                               |
 | Squash                                             | `squash_merge_commit_message=COMMIT_MESSAGES` · `squash_merge_commit_title=COMMIT_OR_PR_TITLE`                                                                                                                                             |
 | Apps de review no PR                               | `Vercel` (deploy de preview), `Vercel Agent Review`, `Devin Review`, `Vercel Preview Comments` — **nenhum é required check**                                                                                                               |
 | Dependabot                                         | npm + github-actions, semanal, até 10 PRs; majors travados de `eslint`, `@eslint/js`, `vite`, `react`, `react-dom`, `@types/react*` (ver `.github/dependabot.yml` para o motivo de cada um)                                                |
@@ -43,7 +43,9 @@ Consequências práticas:
 - **Padronize squash.** Os três métodos de merge estão habilitados; merge commit e rebase sujam o histórico
   que o `strict=false` já deixa frouxo.
 - **Apague a branch à mão depois do merge** — `delete_branch_on_merge` está desligado.
-- **Sem auto-merge**: não existe fila. Mergeie só com os 9 checks verdes na sua PR.
+- **Auto-merge ligado** — é a fila do dono: cada PR entra sozinha quando os checks ficarem verdes.
+  Como `strict=false`, não há necessidade de sincronizar com a `main` antes de mergear.
+- **Mergeie só com os 11 checks verdes na sua PR.**
 - **`Build Artifact` depende de todos os outros** (`needs: [security, lint, typecheck, warning-budget, test]`
   em `ci.yml`): se qualquer um falhar, ele sai `skipped` — e check obrigatório `skipped` conta como
   **sucesso** para o GitHub. Aqui isso não abre brecha porque os cinco também são obrigatórios; não remova
