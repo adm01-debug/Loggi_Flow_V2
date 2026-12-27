@@ -18,6 +18,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Nome de STEP nao publica check: o branch protection so ve nome de JOB. Por isso
+# cada verificacao continua um job proprio (nao vira step de um job unico).
+# O ganho de fila vem do `if` de rascunho em `test` e `build`.
 jobs:
   security:
     name: Security Scan
@@ -76,6 +79,8 @@ jobs:
 
   test:
     name: Unit & Integration Tests
+    # Rascunho: pula a bateria pesada (1.223 s -> 401 s por commit).
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -119,6 +124,8 @@ jobs:
 
   build:
     name: Build Artifact
+    # Rascunho: pula a bateria pesada (1.223 s -> 401 s por commit).
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     needs: [security, lint, typecheck, warning-budget, test]
     steps:
