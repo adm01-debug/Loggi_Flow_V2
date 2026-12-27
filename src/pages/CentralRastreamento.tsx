@@ -384,12 +384,11 @@ export default function CentralRastreamento() {
       {/* Search + Filters */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            leftIcon={<Search className="h-4 w-4" />}
             placeholder="Buscar nº, NF, destino, transportadora..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
           />
         </div>
         {/* Etapa 166: o codigo lido vira a busca, sem trocar de rota. */}

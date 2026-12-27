@@ -14,7 +14,8 @@
 import { ContractFailure } from "./errors.ts";
 import type { VersaoContrato } from "./registry.ts";
 
-const ISO_COM_FUSO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:\d{2})$/;
+const ISO_COM_FUSO =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:\d{2})$/;
 
 export interface EventoV2 {
   version: "v2";
@@ -84,11 +85,31 @@ function lerData(
   return new Date().toISOString();
 }
 
+/**
+ * Campos de negocio do evento.
+ *
+ * Parceiro que aninha (`payload` ou `data`) entrega o objeto de dentro. Quem
+ * NAO aninha — e e a maioria do trafego v1: o proprio `contract.ts` do
+ * `carrier-webhook-receiver` declara `carrier_id` e `event_type` no topo —
+ * mandava o corpo inteiro na raiz, e aqui ele virava `{}`: o adaptador devolvia
+ * `payload: {}` e todo campo de negocio sumia antes do handler. Medido em
+ * 2026-12-25 com `paraV2("carrier", { carrier_id: "RTE", event_type:
+ * "in_transit", codigo_rastreamento: "RTE1" }, "v1")`, que devolvia
+ * `{"version":"v2",...,"payload":{}}`. Com o campo sumido, o `requireString`
+ * do handler (que le o corpo adaptado) recusava o evento com 400, e o
+ * `carrier_id` usado para achar a entrega saia string vazia.
+ *
+ * Sem aninhamento o corpo do parceiro E o payload. Os campos de envelope
+ * (`event_type`, data, id) ficam repetidos dentro de `payload`, o que nao
+ * atrapalha nenhum consumidor — todos leem por nome — e e mais seguro do que
+ * escolher o que descartar do corpo de um terceiro.
+ */
 function payloadDe(corpo: Record<string, unknown>): Record<string, unknown> {
   const bruto = corpo.payload ?? corpo.data;
-  return bruto && typeof bruto === "object" && !Array.isArray(bruto)
-    ? (bruto as Record<string, unknown>)
-    : {};
+  if (bruto && typeof bruto === "object" && !Array.isArray(bruto)) {
+    return bruto as Record<string, unknown>;
+  }
+  return corpo;
 }
 
 export interface Normalizacao {
@@ -102,17 +123,35 @@ export interface Normalizacao {
 
 export const NORMALIZACOES: Readonly<Record<string, Normalizacao>> = {
   carrier: {
-    camposDeData: ["occurred_at", "occurredAt", "updated_at", "created_at", "timestamp"],
+    camposDeData: [
+      "occurred_at",
+      "occurredAt",
+      "updated_at",
+      "created_at",
+      "timestamp",
+    ],
     campoDoId: ["event_id", "eventId", "carrier_event_id", "id"],
     tipoPadrao: "carrier.status_updated",
   },
   rodonaves: {
-    camposDeData: ["occurred_at", "occurredAt", "dataOcorrencia", "data", "timestamp"],
+    camposDeData: [
+      "occurred_at",
+      "occurredAt",
+      "dataOcorrencia",
+      "data",
+      "timestamp",
+    ],
     campoDoId: ["event_id", "eventId", "id", "protocolo", "numeroMinuta"],
     tipoPadrao: "rodonaves.status_updated",
   },
   lalamove: {
-    camposDeData: ["occurred_at", "occurredAt", "updatedAt", "eventTime", "timestamp"],
+    camposDeData: [
+      "occurred_at",
+      "occurredAt",
+      "updatedAt",
+      "eventTime",
+      "timestamp",
+    ],
     campoDoId: ["event_id", "eventId", "orderId", "id"],
     tipoPadrao: "lalamove.status_updated",
   },
@@ -136,7 +175,11 @@ export function paraV2(
     const versaoDoCorpo = texto(corpo.version);
     if (versaoDoCorpo && versaoDoCorpo !== "v2") {
       throw new ContractFailure("VALIDATION_FAILED", "Corpo nao e v2", [
-        { path: "version", code: "invalid_value", message: `Recebido "${versaoDoCorpo}" na versao v2` },
+        {
+          path: "version",
+          code: "invalid_value",
+          message: `Recebido "${versaoDoCorpo}" na versao v2`,
+        },
       ]);
     }
     return {
@@ -150,14 +193,30 @@ export function paraV2(
 
   const regra = NORMALIZACOES[parceiro];
   if (!regra) {
-    throw new ContractFailure("UNSUPPORTED_VERSION", `Sem adaptador v1 para "${parceiro}"`);
+    throw new ContractFailure(
+      "UNSUPPORTED_VERSION",
+      `Sem adaptador v1 para "${parceiro}"`,
+    );
   }
-  const id = (regra.campoDoId ?? []).map((campo) => texto(corpo[campo])).find(Boolean) ?? null;
+  const id =
+    (regra.campoDoId ?? []).map((campo) => texto(corpo[campo])).find(Boolean) ??
+    null;
   return {
     version: "v2",
     occurred_at: lerData(corpo, regra.camposDeData),
     event_id: id,
-    event_type: texto(corpo.event_type) ?? texto(corpo.event) ?? texto(corpo.type) ?? regra.tipoPadrao,
+    // `eventType` entra na lista porque e o nome que a Lalamove manda
+    // (`{"eventType":"ORDER_STATUS_CHANGED","data":{...}}`, o mesmo que o `v1`
+    // de `lalamove-webhook/contract.ts` declara). Sem ele todo evento real caia
+    // no `tipoPadrao` `lalamove.status_updated`, batia no `default` do switch do
+    // handler e saia 202 "nao tratado": ORDER_STATUS_CHANGED, DRIVER_ASSIGNED e
+    // os demais nunca eram processados.
+    event_type:
+      texto(corpo.event_type) ??
+      texto(corpo.eventType) ??
+      texto(corpo.event) ??
+      texto(corpo.type) ??
+      regra.tipoPadrao,
     payload: payloadDe(corpo),
   };
 }

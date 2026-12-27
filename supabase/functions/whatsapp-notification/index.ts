@@ -34,6 +34,11 @@ import {
   janelaDoDia,
   requestIdEstavel,
 } from "../_shared/avisoAoCliente.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 const MARCOS_VALIDOS: readonly MarcoDoCliente[] = [
   "coletado",
@@ -147,6 +152,31 @@ export const handler = async (req: Request): Promise<Response> => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const body: WhatsAppRequest = await req.json();
 
+    // O schema Zod de `contract.ts` existia desde a etapa 048 mas nenhum handler
+    // o importava: a recusa era feita por `if (!body.entrega_id)` soltos dentro
+    // do switch, cada um com um 400 de corpo proprio (`{ success, error }`).
+    // Ligado aqui, essa recusa sai no envelope unico (422 `VALIDATION_FAILED`
+    // com `fields[].path`), o mesmo que o front le. Acao fora da lista ja era
+    // 422 com `fields: [{ path: "action" }]` desde a etapa 048, no `default` do
+    // switch (`index.ts:728-740`): para ela muda so o corpo, nao o status.
+    // Roda sobre o corpo cru e DEPOIS de `requireUser` e do rate limit: quem
+    // nao prova identidade continua recebendo 401, nao um 422 que confirmaria o
+    // formato aceito. Medido: acao fora da lista sai com `path: "action"`
+    // (`invalid_union_discriminator`), nao na raiz.
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, body);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+
     // Normalize phone number to Brazilian format. A acao de alerta a
     // transportadora (etapa 085) resolve o numero operacional no servidor, por
     // isso a exigencia de `phone` e feita depois do switch.
@@ -235,7 +265,8 @@ export const handler = async (req: Request): Promise<Response> => {
           return new Response(
             JSON.stringify({
               success: false,
-              error: "marco required (coletado|chegou_cidade|saiu_entrega|entregue)",
+              error:
+                "marco required (coletado|chegou_cidade|saiu_entrega|entregue)",
             }),
             {
               status: 400,
@@ -273,7 +304,10 @@ export const handler = async (req: Request): Promise<Response> => {
           cliente_nome:
             (
               cliente as
-                | { nome_fantasia?: string | null; razao_social?: string | null }
+                | {
+                    nome_fantasia?: string | null;
+                    razao_social?: string | null;
+                  }
                 | undefined
             )?.nome_fantasia ??
             (cliente as { razao_social?: string | null } | undefined)
@@ -329,7 +363,10 @@ export const handler = async (req: Request): Promise<Response> => {
         if (!body.entrega_id) {
           return new Response(
             JSON.stringify({ success: false, error: "entrega_id required" }),
-            { status: 400, headers: { ...headers, "Content-Type": "application/json" } },
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
           );
         }
 
@@ -349,7 +386,10 @@ export const handler = async (req: Request): Promise<Response> => {
               success: false,
               error: "Comprovante indisponivel para esta entrega",
             }),
-            { status: 404, headers: { ...headers, "Content-Type": "application/json" } },
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
           );
         }
 
@@ -357,9 +397,13 @@ export const handler = async (req: Request): Promise<Response> => {
           return new Response(
             JSON.stringify({
               success: false,
-              error: "Link do comprovante vencido — gere um novo antes de enviar",
+              error:
+                "Link do comprovante vencido — gere um novo antes de enviar",
             }),
-            { status: 409, headers: { ...headers, "Content-Type": "application/json" } },
+            {
+              status: 409,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
           );
         }
 
@@ -388,7 +432,9 @@ export const handler = async (req: Request): Promise<Response> => {
 
         const { data: entrega } = await supabase
           .from("entregas")
-          .select("numero_entrega, endereco_entrega, previsao_entrega, transportadora_id")
+          .select(
+            "numero_entrega, endereco_entrega, previsao_entrega, transportadora_id",
+          )
           .eq("id", body.entrega_id)
           .single();
 
@@ -418,7 +464,10 @@ export const handler = async (req: Request): Promise<Response> => {
             .order("consultado_em", { ascending: false })
             .limit(1);
           if (entrega.transportadora_id) {
-            consulta = consulta.eq("transportadora_id", entrega.transportadora_id);
+            consulta = consulta.eq(
+              "transportadora_id",
+              entrega.transportadora_id,
+            );
           }
           const { data: malha } = await consulta;
           const linha = malha?.[0]?.unidades_transportadora as unknown;
@@ -500,7 +549,8 @@ export const handler = async (req: Request): Promise<Response> => {
         const texto = mensagemDeReagendamento({
           numeroEntrega: entrega.numero_entrega,
           // O sync manda a data que veio no evento; o pedido e so o fallback.
-          previsaoNova: body.variables?.previsao_nova ?? entrega.previsao_entrega,
+          previsaoNova:
+            body.variables?.previsao_nova ?? entrega.previsao_entrega,
           previsaoAnterior: body.variables?.previsao_anterior ?? null,
           motivo: body.variables?.motivo ?? null,
         });
@@ -546,8 +596,9 @@ export const handler = async (req: Request): Promise<Response> => {
             }
           }
           if (!numero) {
-            numero = (Deno.env.get("WHATSAPP_OPERACIONAL_EXPEDICAO") ?? "")
-              .trim();
+            numero = (
+              Deno.env.get("WHATSAPP_OPERACIONAL_EXPEDICAO") ?? ""
+            ).trim();
           }
         }
 
@@ -567,9 +618,9 @@ export const handler = async (req: Request): Promise<Response> => {
         normalizedPhone = normalizeDestino(numero);
 
         const agora = new Date();
-        const hoje = `${agora.getFullYear()}-${
-          String(agora.getMonth() + 1).padStart(2, "0")
-        }-${String(agora.getDate()).padStart(2, "0")}`;
+        const hoje = `${agora.getFullYear()}-${String(
+          agora.getMonth() + 1,
+        ).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
         const { data: coletasDoDia } = await supabase
           .from("coletas")
           .select("id, numero_coleta, status, data_prevista_coleta")
@@ -725,9 +776,10 @@ export const handler = async (req: Request): Promise<Response> => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: destinatario === "cliente"
-            ? "mensagem_ao_cliente_desligada"
-            : "mensagem_a_transportadora_desligada",
+          error:
+            destinatario === "cliente"
+              ? "mensagem_ao_cliente_desligada"
+              : "mensagem_a_transportadora_desligada",
           detalhe:
             `A porta unica do Zapp nao endereca ${destinatario}: falta o ` +
             `contrato de mensagem. O canal de colaborador nao pode ser usado.`,
@@ -753,18 +805,20 @@ export const handler = async (req: Request): Promise<Response> => {
     // Destino interno vem por identificador (colaborador do DP, grupo do Zapp),
     // nunca por numero guardado aqui; cliente e transportadora seguem por
     // telefone operacional enquanto nao houver contrato.
-    const destinos: Destino[] = destinatario === "interno"
-      ? destinosInternos((nome) => Deno.env.get(nome))
-      : telefone
-      ? [{ telefone }]
-      : [];
+    const destinos: Destino[] =
+      destinatario === "interno"
+        ? destinosInternos((nome) => Deno.env.get(nome))
+        : telefone
+          ? [{ telefone }]
+          : [];
     if (destinos.length === 0) {
       return new Response(
         JSON.stringify({
           success: false,
-          error: destinatario === "interno"
-            ? "Nenhum destino interno configurado (WHATSAPP_INTERNO_COLABORADORES ou ZAPP_GRUPOS_INTERNOS)"
-            : "Numero do destinatario nao configurado",
+          error:
+            destinatario === "interno"
+              ? "Nenhum destino interno configurado (WHATSAPP_INTERNO_COLABORADORES ou ZAPP_GRUPOS_INTERNOS)"
+              : "Numero do destinatario nao configurado",
         }),
         {
           status: 503,
@@ -780,9 +834,7 @@ export const handler = async (req: Request): Promise<Response> => {
     // Aviso recorrente (alerta de atraso, normalizacao, interno) muda de texto a
     // cada ciclo: o id estavel leva a janela do dia para o alerta de hoje nao ser
     // suprimido como duplicata do de ontem.
-    const janela = destinatario === "interno"
-      ? janelaDoDia()
-      : null;
+    const janela = destinatario === "interno" ? janelaDoDia() : null;
     let entregues = 0;
     let duplicados = 0;
     const falhas: {
@@ -792,11 +844,12 @@ export const handler = async (req: Request): Promise<Response> => {
     }[] = [];
     for (let indice = 0; indice < destinos.length; indice++) {
       const destino = destinos[indice];
-      const alvo = "grupoKey" in destino
-        ? "grupo"
-        : "telefone" in destino
-        ? "telefone"
-        : "colaborador";
+      const alvo =
+        "grupoKey" in destino
+          ? "grupo"
+          : "telefone" in destino
+            ? "telefone"
+            : "colaborador";
       // `request_id` estavel pelo fato: retentativa do cron nao duplica, mas
       // situacao nova (risco -> atraso) vira id novo e nao e suprimida.
       const resultado = await enviarPeloZapp(destino, message, {
@@ -842,19 +895,24 @@ export const handler = async (req: Request): Promise<Response> => {
 
     // Etapa 085: trilha do aviso enviado a transportadora (sem numero).
     if (body.action === "send_carrier_pickup_alert") {
-      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
-        canal: "whatsapp",
-        gatilho: "coleta-nao-realizada",
-        destinatario: "transportadora",
-        destinatario_tipo: "transportadora",
-        status: "enviado",
-        enviado_em: new Date().toISOString(),
-        payload: { template: templateName },
-      });
-      if (filaErro) {
-        log.warn("whatsapp-notification: fila de coleta nao realizada nao gravada", {
-          error: filaErro.message,
+      const { error: filaErro } = await supabase
+        .from("notificacoes_envio")
+        .insert({
+          canal: "whatsapp",
+          gatilho: "coleta-nao-realizada",
+          destinatario: "transportadora",
+          destinatario_tipo: "transportadora",
+          status: "enviado",
+          enviado_em: new Date().toISOString(),
+          payload: { template: templateName },
         });
+      if (filaErro) {
+        log.warn(
+          "whatsapp-notification: fila de coleta nao realizada nao gravada",
+          {
+            error: filaErro.message,
+          },
+        );
       }
     }
 
@@ -862,20 +920,22 @@ export const handler = async (req: Request): Promise<Response> => {
     // teto por envio conseguir contar (destinatario sem telefone — dado pessoal
     // nao precisa estar na trilha).
     if (body.action === "send_reschedule_notice" && body.entrega_id) {
-      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
-        entrega_id: body.entrega_id,
-        canal: "whatsapp",
-        gatilho: "reagendamento",
-        destinatario: "cliente",
-        destinatario_tipo: "cliente",
-        status: "enviado",
-        enviado_em: new Date().toISOString(),
-        payload: {
-          previsao_nova: body.variables?.previsao_nova ?? null,
-          previsao_anterior: body.variables?.previsao_anterior ?? null,
-          motivo: body.variables?.motivo ?? null,
-        },
-      });
+      const { error: filaErro } = await supabase
+        .from("notificacoes_envio")
+        .insert({
+          entrega_id: body.entrega_id,
+          canal: "whatsapp",
+          gatilho: "reagendamento",
+          destinatario: "cliente",
+          destinatario_tipo: "cliente",
+          status: "enviado",
+          enviado_em: new Date().toISOString(),
+          payload: {
+            previsao_nova: body.variables?.previsao_nova ?? null,
+            previsao_anterior: body.variables?.previsao_anterior ?? null,
+            motivo: body.variables?.motivo ?? null,
+          },
+        });
       // A fila e consequencia do envio: falhar aqui nao desfaz a mensagem.
       if (filaErro) {
         log.warn("whatsapp-notification: fila de reagendamento nao gravada", {
@@ -888,16 +948,18 @@ export const handler = async (req: Request): Promise<Response> => {
     // Etapa 165: o marco do cliente entra na fila de auditoria — e a marca de
     // "ja avisado" que `notify-client-status` consulta antes do proximo marco.
     if (body.action === "send_status_marco" && body.entrega_id && body.marco) {
-      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
-        entrega_id: body.entrega_id,
-        canal: "whatsapp",
-        gatilho: `marco-${body.marco}`,
-        destinatario: "cliente",
-        destinatario_tipo: "cliente",
-        status: "enviado",
-        enviado_em: new Date().toISOString(),
-        payload: { template: templateName },
-      });
+      const { error: filaErro } = await supabase
+        .from("notificacoes_envio")
+        .insert({
+          entrega_id: body.entrega_id,
+          canal: "whatsapp",
+          gatilho: `marco-${body.marco}`,
+          destinatario: "cliente",
+          destinatario_tipo: "cliente",
+          status: "enviado",
+          enviado_em: new Date().toISOString(),
+          payload: { template: templateName },
+        });
       if (filaErro) {
         log.warn("whatsapp-notification: fila do marco nao gravada", {
           entregaId: body.entrega_id,
