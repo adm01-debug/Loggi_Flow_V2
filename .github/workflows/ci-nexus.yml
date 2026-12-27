@@ -158,7 +158,7 @@ jobs:
       - name: Bundle Size Budget
         run: npm run size
 
-      # Os numeros que o AGENTS.md afirma (required checks, migrations, workflows) tem de bater (etapa 255)
+      # Os numeros que o AGENTS.md afirma (required checks, workflows) tem de bater (etapa 255)
       - name: Validate Agents Facts (AGENTS.md)
         run: npm run validate:agents-facts
 
