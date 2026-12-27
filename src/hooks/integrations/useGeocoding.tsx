@@ -40,7 +40,13 @@ function lerCacheDoStorage(): GeocodingCache {
     const bruto = window.localStorage.getItem(CHAVE_STORAGE);
     if (!bruto) return {};
     const dados = JSON.parse(bruto);
-    return dados && typeof dados === "object" ? dados : {};
+    if (!dados || typeof dados !== "object") return {};
+    // "Nao encontrado" pode ser falha passageira do geocoder: nao sobrevive ao reload.
+    return Object.fromEntries(
+      Object.entries(dados as GeocodingCache).filter(
+        ([, e]) => e?.dados?.coordinates,
+      ),
+    );
   } catch {
     return {};
   }
