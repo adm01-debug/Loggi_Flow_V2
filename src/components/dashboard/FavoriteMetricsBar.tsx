@@ -108,6 +108,12 @@ const ANUNCIOS: Announcements = {
     `Arraste de ${nomeDaMetrica(active.id)} cancelado.`,
 };
 
+/** Botoes dentro do cartao: o gesto neles nao chega ao arraste. */
+const SEM_ARRASTE = {
+  onMouseDown: (e: React.SyntheticEvent) => e.stopPropagation(),
+  onTouchStart: (e: React.SyntheticEvent) => e.stopPropagation(),
+};
+
 /** Area de arraste (mouse e toque) de um cartao; o teclado usa os botoes. */
 function MetricaOrdenavel({
   id,
@@ -523,6 +529,7 @@ export function FavoriteMetricsBar() {
 
                                 {isEditMode && (
                                   <button
+                                    {...SEM_ARRASTE}
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       toggleFavorite(metric.id);
@@ -625,6 +632,7 @@ export function FavoriteMetricsBar() {
                                     ).map(([lado, Seta, destino]) => (
                                       <button
                                         key={lado}
+                                        {...SEM_ARRASTE}
                                         type="button"
                                         aria-label={`Mover ${metric.label} para ${lado}`}
                                         title={`Mover para ${lado}`}

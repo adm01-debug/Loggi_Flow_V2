@@ -1,6 +1,6 @@
 // Reordenar as metricas fixadas: arraste (mouse e toque) e botoes antes/depois.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 vi.mock("@/hooks/analytics/useDashboardMetrics", () => ({
@@ -139,5 +139,48 @@ describe("FavoriteMetricsBar: reordenar metricas fixadas", () => {
     const esperada = ["sla-cumprido", "coletas-pendentes", "entregas-transito"];
     expect(ordemNaTela()).toEqual(esperada);
     expect(ordemSalva()).toEqual(esperada);
+  });
+
+  // O clique real so chega se o botao nao tiver iniciado um arraste.
+  const gestos = {
+    "toque demorado": async (alvo: HTMLElement) => {
+      fireEvent.touchStart(alvo, { touches: [{ clientX: 90, clientY: 50 }] });
+      await esperar(300);
+      fireEvent.touchEnd(alvo);
+      fireEvent.click(alvo);
+      await esperar(60);
+    },
+    "mouse que escorrega": async (alvo: HTMLElement) => {
+      fireEvent.mouseDown(alvo, { button: 0, clientX: 90, clientY: 50 });
+      fireEvent.mouseMove(document, { clientX: 102, clientY: 50 });
+      await esperar();
+      fireEvent.mouseUp(alvo);
+      fireEvent.click(alvo);
+      await esperar(60);
+    },
+  };
+
+  describe.each(Object.entries(gestos))("%s nos botoes", (_nome, gesto) => {
+    it("no X remove a metrica", async () => {
+      render(<FavoriteMetricsBar />);
+      editar();
+
+      const cartao = screen.getByTestId("metrica-entregas-transito");
+      await gesto(within(cartao).getAllByRole("button")[0]!);
+
+      expect(ordemSalva()).toEqual(["coletas-pendentes", "sla-cumprido"]);
+    });
+
+    it.each([
+      ["antes", ["entregas-transito", "coletas-pendentes", "sla-cumprido"]],
+      ["depois", ["coletas-pendentes", "sla-cumprido", "entregas-transito"]],
+    ])("em mover para %s troca a ordem", async (lado, esperada) => {
+      render(<FavoriteMetricsBar />);
+      editar();
+
+      await gesto(botao(`Mover Entregas em Trânsito para ${lado}`));
+
+      expect(ordemSalva()).toEqual(esperada);
+    });
   });
 });
