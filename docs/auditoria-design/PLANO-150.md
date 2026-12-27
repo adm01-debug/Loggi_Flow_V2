@@ -254,15 +254,15 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 
 - Onda: 1 Quebras de design
 - Tipo: Correção
-- Problema: O Input tem fundo próprio e `relative z-0`, e cobre o ícone posicionado antes dele. São 29 pontos em 18 arquivos: a lupa, o cadeado e o envelope somem e sobra um recuo vazio. Em /auth o ícone ainda aparece porque o fundo é translúcido.
+- Problema: O Input tem fundo próprio e `relative z-0`, e cobre o ícone posicionado antes dele. São 28 pontos em 18 arquivos (medido em 2026-12-25; o de src/pages/MapaSite.tsx não casa com o grep do aceite porque o ícone tem `aria-hidden` depois do `className`): a lupa, o cadeado e o envelope somem e sobra um recuo vazio. Em /auth o ícone ainda aparece porque o fundo é translúcido.
 - Usuário percebe: A lupa, o cadeado e o envelope aparecem dentro dos campos e a pessoa reconhece de longe onde buscar.
 - Evidência: `src/components/ui/input.tsx:110`, `src/components/ui/input.tsx:8`, `src/components/ui/input.tsx:90`, `src/pages/NotFound.tsx:157`, `src/pages/ResetPassword.tsx:165`, `src/pages/auth/AuthForgotPassword.tsx:84`, `src/pages/RastreamentoPublico.tsx:318`, `src/pages/CentralRastreamento.tsx:387`, `src/pages/GerenciamentoUsuarios.tsx:341`, `src/pages/ConfiguracoesFrete.tsx:447`, `src/pages/LogisticaReversa.tsx:286`, `src/pages/KanbanEntregas.tsx:667`, `src/pages/aprovacao-reset/ResetRequestsTable.tsx:56`, `src/components/security/SecurityEventsPanel.tsx:155` (14 pontos)
 - Mudança: Em cada ponto listado pelo comando do aceite, apagar o ícone solto com `absolute` e o recuo `pl-9`, `pl-10` ou `pl-12`, e passar o mesmo ícone na prop `leftIcon` do Input, que já existe (src/components/ui/input.tsx:41), com `h-4 w-4`. No Input, tirar `relative z-0` (linha 110), o brilho (linhas 81 a 88) e a propriedade `animated` (linhas 47 e 63), que nenhum arquivo passa.
 - Arquivos: `src/components/ui/input.tsx`, `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx`
-- Aceite: `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx | wc -l` retorna 0 (hoje 18). `grep -c "relative z-0" src/components/ui/input.tsx` retorna 0 (hoje 1). Em /rastrear e /reset-password, a 1366, a lupa e o cadeado aparecem na captura.
+- Aceite: `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx | wc -l` retorna 0 (era 17 em 2026-12-25). `grep -c "relative z-0" src/components/ui/input.tsx` retorna 0 (hoje 1). Em /rastrear e /reset-password, a 1366, a lupa e o cadeado aparecem na captura.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E016 — Mostrar o menu de ações e o nome inteiro no cartão de transportadora
 

@@ -56,10 +56,7 @@ export const useFreteSobreNf = () => {
   const setLimites = useCallback((novos: Limites) => {
     setLimitesState(novos);
     try {
-      localStorage.setItem(
-        CHAVE_LIMITES_FRETE_SOBRE_NF,
-        JSON.stringify(novos),
-      );
+      localStorage.setItem(CHAVE_LIMITES_FRETE_SOBRE_NF, JSON.stringify(novos));
     } catch {
       // navegador sem storage: vale so para a sessao
     }
@@ -69,6 +66,7 @@ export const useFreteSobreNf = () => {
     data: entregas,
     isLoading,
     isError,
+    refetch,
   } = useQuery({
     queryKey: ["frete-sobre-nf", user?.id],
     queryFn: async () => {
@@ -126,5 +124,5 @@ export const useFreteSobreNf = () => {
     return lista.sort((a, b) => b.percentual - a.percentual);
   }, [entregas, limites]);
 
-  return { alertas, limites, setLimites, isLoading, isError };
+  return { alertas, limites, setLimites, isLoading, isError, refetch };
 };
