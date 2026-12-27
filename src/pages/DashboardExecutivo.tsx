@@ -45,6 +45,11 @@ import {
 } from "recharts";
 import { formatCurrency } from "@/lib/formatters";
 import { useExecutiveMetrics } from "@/hooks/analytics/useExecutiveMetrics";
+import { useMetasEmpresa } from "@/hooks/analytics/useMetasEmpresa";
+import {
+  MetasEmpresaAviso,
+  MetasEmpresaDialog,
+} from "@/components/analytics/MetasEmpresa";
 import { AIAssistant } from "@/components/ai/AIAssistant";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -244,6 +249,8 @@ export default function DashboardExecutivo() {
   const [showAI, setShowAI] = useState(false);
   const { trends, carrierOtif, avgCollectionTime } = useExecutiveMetrics();
   const { monthlyData } = useAnalytics();
+  const metasEmpresa = useMetasEmpresa();
+  const { metas } = metasEmpresa;
 
   // Core monthly metrics (current vs previous)
   const {
@@ -370,14 +377,11 @@ export default function DashboardExecutivo() {
       prevTotal,
       entregasGrowth,
       otifRate,
-      targetOtif: 95,
       totalFrete,
       prevFrete,
       freteGrowth,
       incidentRate,
-      targetIncident: 1,
       avgDivergencia,
-      targetDivergencia: 5,
       totalColetas: coletas.length,
       entregues: entregues.length,
       ocorrencias: ocorrencias.length,
@@ -417,6 +421,7 @@ export default function DashboardExecutivo() {
     isLoadingColetas,
     isLoadingOcorrencias,
     alertasLoading,
+    metasEmpresa.isLoading,
   );
   const hasError = anyError(
     isErrorEntregas,
@@ -454,12 +459,17 @@ export default function DashboardExecutivo() {
         description={`Visão C-level — ${format(new Date(), "MMMM yyyy", { locale: ptBR })}`}
         icon={BarChart3}
         actions={
-          <AIAssistantToggle
-            showAI={showAI}
-            onToggle={() => setShowAI(!showAI)}
-          />
+          <div className="flex flex-wrap gap-2">
+            <MetasEmpresaDialog dados={metasEmpresa} />
+            <AIAssistantToggle
+              showAI={showAI}
+              onToggle={() => setShowAI(!showAI)}
+            />
+          </div>
         }
       />
+
+      <MetasEmpresaAviso dados={metasEmpresa} />
 
       {/* AI Overlay / Section */}
       {showAI && (
@@ -490,10 +500,7 @@ export default function DashboardExecutivo() {
               </h3>
               <AlertasPreditosCard alertas={alertas} loading={alertasLoading} />
             </div>
-            <MetasEmFocoCard
-              otifRate={kpis.otifRate}
-              targetOtif={kpis.targetOtif}
-            />
+            <MetasEmFocoCard otifRate={kpis.otifRate} targetOtif={metas.otif} />
           </div>
         </div>
       )}
@@ -503,15 +510,13 @@ export default function DashboardExecutivo() {
         <div className="card-base p-4 space-y-2">
           <div className="flex items-center justify-between">
             <Target className="w-5 h-5 text-primary" />
-            <KPIStatus value={kpis.otifRate} target={kpis.targetOtif} />
+            <KPIStatus value={kpis.otifRate} target={metas.otif} />
           </div>
           <p className="text-2xl font-bold">{kpis.otifRate.toFixed(1)}%</p>
           <p className="text-xs text-muted-foreground">
             OTIF (On Time In Full)
           </p>
-          <p className="text-xs text-muted-foreground">
-            Meta: ≥{kpis.targetOtif}%
-          </p>
+          <p className="text-xs text-muted-foreground">Meta: ≥{metas.otif}%</p>
         </div>
 
         <div className="card-base p-4 space-y-2">
@@ -533,14 +538,14 @@ export default function DashboardExecutivo() {
             <AlertTriangle className="w-5 h-5 text-warning" />
             <KPIStatus
               value={kpis.incidentRate}
-              target={kpis.targetIncident}
+              target={metas.incidentes}
               inverted
             />
           </div>
           <p className="text-2xl font-bold">{kpis.incidentRate.toFixed(1)}%</p>
           <p className="text-xs text-muted-foreground">Taxa de Incidentes</p>
           <p className="text-xs text-muted-foreground">
-            Meta: ≤{kpis.targetIncident}%
+            Meta: ≤{metas.incidentes}%
           </p>
         </div>
 
@@ -549,7 +554,7 @@ export default function DashboardExecutivo() {
             <Package className="w-5 h-5 text-accent-foreground" />
             <KPIStatus
               value={kpis.avgDivergencia}
-              target={kpis.targetDivergencia}
+              target={metas.divergencia}
               inverted
             />
           </div>
@@ -558,7 +563,7 @@ export default function DashboardExecutivo() {
           </p>
           <p className="text-xs text-muted-foreground">Diverg. Média Coletas</p>
           <p className="text-xs text-muted-foreground">
-            Meta: ≤{kpis.targetDivergencia}%
+            Meta: ≤{metas.divergencia}%
           </p>
         </div>
 
@@ -569,19 +574,21 @@ export default function DashboardExecutivo() {
               variant="secondary"
               className={cn(
                 "text-xs",
-                avgColTime <= 48
+                avgColTime <= metas.tempo_coleta
                   ? "bg-success/20 text-success"
                   : "bg-destructive/20 text-destructive",
               )}
             >
-              {avgColTime <= 48 ? "✓ Na meta" : "✗ Acima"}
+              {avgColTime <= metas.tempo_coleta ? "✓ Na meta" : "✗ Acima"}
             </Badge>
           </div>
           <p className="text-2xl font-bold">
             {avgColTime > 0 ? `${avgColTime}h` : "-"}
           </p>
           <p className="text-xs text-muted-foreground">Tempo Médio Coleta</p>
-          <p className="text-xs text-muted-foreground">Meta: ≤48h</p>
+          <p className="text-xs text-muted-foreground">
+            Meta: ≤{metas.tempo_coleta}h
+          </p>
         </div>
       </div>
 
@@ -991,34 +998,35 @@ export default function DashboardExecutivo() {
                 {
                   name: "SLA / OTIF Geral",
                   current: `${kpis.otifRate.toFixed(1)}%`,
-                  target: "≥95%",
-                  ok: kpis.otifRate >= 95,
+                  target: `≥${metas.otif}%`,
+                  ok: kpis.otifRate >= metas.otif,
                 },
                 {
                   name: "Taxa de Incidentes",
                   current: `${kpis.incidentRate.toFixed(1)}%`,
-                  target: "≤1%",
-                  ok: kpis.incidentRate <= 1,
+                  target: `≤${metas.incidentes}%`,
+                  ok: kpis.incidentRate <= metas.incidentes,
                 },
                 {
                   name: "Divergência Coletas",
                   current: `${kpis.avgDivergencia.toFixed(1)}%`,
-                  target: "≤5%",
-                  ok: kpis.avgDivergencia <= 5,
+                  target: `≤${metas.divergencia}%`,
+                  ok: kpis.avgDivergencia <= metas.divergencia,
                 },
                 {
                   name: "Tempo Médio Coleta",
                   current: avgColTime > 0 ? `${avgColTime}h` : "-",
-                  target: "≤48h",
-                  ok: avgColTime <= 48,
+                  target: `≤${metas.tempo_coleta}h`,
+                  ok: avgColTime <= metas.tempo_coleta,
                 },
                 {
                   name: "Ocorrências Resolvidas",
                   current: `${kpis.ocorrencias > 0 ? ((kpis.ocorrenciasResolvidas / kpis.ocorrencias) * 100).toFixed(0) : 100}%`,
-                  target: "≥90%",
+                  target: `≥${metas.ocorrencias_resolvidas}%`,
                   ok:
                     kpis.ocorrencias === 0 ||
-                    kpis.ocorrenciasResolvidas / kpis.ocorrencias >= 0.9,
+                    kpis.ocorrenciasResolvidas * 100 >=
+                      metas.ocorrencias_resolvidas * kpis.ocorrencias,
                 },
               ].map((row, i) => (
                 <tr
