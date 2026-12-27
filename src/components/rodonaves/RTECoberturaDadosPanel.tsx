@@ -20,7 +20,7 @@ const LIMITE_ENVIOS = 5000;
 
 interface LinhaBruta {
   protocolo: string | null;
-  transportadoras: { nome: string } | null;
+  transportadoras: { nome_fantasia: string } | null;
   entregas: {
     chave_nfe: string | null;
     comprovante_entrega_url: string | null;
@@ -50,7 +50,7 @@ export function RTECoberturaDadosPanel() {
       const { data, error: falha } = await supabase
         .from("envios_transportadora")
         .select(
-          "protocolo, transportadoras(nome), entregas(chave_nfe, comprovante_entrega_url, valor_frete)",
+          "protocolo, transportadoras(nome_fantasia), entregas(chave_nfe, comprovante_entrega_url, valor_frete)",
         )
         .is("deleted_at", null)
         .is("cancelado_em", null)
@@ -60,7 +60,8 @@ export function RTECoberturaDadosPanel() {
       return ((data ?? []) as unknown as LinhaBruta[])
         .filter((linha) => Boolean(linha.entregas))
         .map((linha) => ({
-          transportadora: linha.transportadoras?.nome ?? "Sem transportadora",
+          transportadora:
+            linha.transportadoras?.nome_fantasia ?? "Sem transportadora",
           protocolo: linha.protocolo,
           chaveNfe: linha.entregas?.chave_nfe ?? null,
           comprovanteUrl: linha.entregas?.comprovante_entrega_url ?? null,

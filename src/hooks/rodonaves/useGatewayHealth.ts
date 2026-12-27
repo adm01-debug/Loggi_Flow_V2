@@ -102,6 +102,54 @@ export interface GatewayDowntime {
 }
 
 /**
+ * Mesma regra de `rte_gateway_sustained_downtime` (só o service_role a executa):
+ * gateway com 2 ou mais verificações na janela, todas offline. `rows` já vem
+ * filtrado pela janela.
+ */
+export function quedasSustentadas(rows: GatewayHealthRow[]): GatewayDowntime[] {
+  const porGateway = new Map<string, GatewayHealthRow[]>();
+  for (const row of rows) {
+    const list = porGateway.get(row.gateway);
+    if (list) list.push(row);
+    else porGateway.set(row.gateway, [row]);
+  }
+
+  return Array.from(porGateway.entries())
+    .filter(([, list]) => list.length >= 2 && list.every((r) => !r.online))
+    .map(([gateway, list]) => {
+      const ultima = list.reduce((a, b) =>
+        new Date(b.checked_at).getTime() > new Date(a.checked_at).getTime()
+          ? b
+          : a,
+      );
+      return {
+        gateway,
+        checks: list.length,
+        last_checked_at: ultima.checked_at,
+        last_error: ultima.error_message,
+      };
+    });
+}
+
+/** Janela do alerta de queda sustentada, em horas. */
+const JANELA_QUEDA_HORAS = 2;
+
+async function lerHistorico(horas: number): Promise<GatewayHealthRow[]> {
+  const since = new Date(Date.now() - horas * 3_600_000).toISOString();
+  const { data, error } = await supabase
+    .from("rte_gateway_health")
+    .select(
+      "id, gateway, online, http_status, latency_ms, error_message, checked_at",
+    )
+    .gte("checked_at", since)
+    .order("checked_at", { ascending: false })
+    .limit(2000);
+  if (error) throw error;
+
+  return (data ?? []) as GatewayHealthRow[];
+}
+
+/**
  * Separa o histórico entre gateways em operação e descontinuados. Registros
  * antigos de gateways que saíram de operação continuam no banco, mas não podem
  * contar como queda nem alimentar o SLO.
@@ -128,31 +176,15 @@ export function useGatewayHealth(hours = 24) {
 
   const downtime = useQuery({
     queryKey: [...HISTORY_KEY, "downtime"],
-    queryFn: async (): Promise<GatewayDowntime[]> => {
-      const { data } = await supabase.rpc("rte_gateway_sustained_downtime", {
-        window_hours: 2,
-      });
-      return (data ?? []) as GatewayDowntime[];
-    },
+    queryFn: async (): Promise<GatewayDowntime[]> =>
+      quedasSustentadas(await lerHistorico(JANELA_QUEDA_HORAS)),
     staleTime: QUERY_STALE_TIME.DASHBOARD,
     gcTime: 300_000,
   });
 
   const history = useQuery({
     queryKey: [...HISTORY_KEY, hours],
-    queryFn: async (): Promise<GatewayHealthRow[]> => {
-      const since = new Date(Date.now() - hours * 3_600_000).toISOString();
-      const { data } = await supabase
-        .from("rte_gateway_health")
-        .select(
-          "id, gateway, online, http_status, latency_ms, error_message, checked_at",
-        )
-        .gte("checked_at", since)
-        .order("checked_at", { ascending: false })
-        .limit(2000);
-
-      return (data ?? []) as GatewayHealthRow[];
-    },
+    queryFn: () => lerHistorico(hours),
     staleTime: QUERY_STALE_TIME.DASHBOARD,
     gcTime: 300_000,
   });
@@ -189,6 +221,7 @@ export function useGatewayHealth(hours = 24) {
     downtime: (downtime.data ?? []).filter(
       (item) => !gatewayDescontinuado(item.gateway),
     ),
+    downtimeError: downtime.error as Error | null,
     isLoading: history.isLoading,
     error: history.error as Error | null,
     refetch: history.refetch,
