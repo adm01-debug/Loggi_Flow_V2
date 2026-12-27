@@ -370,7 +370,7 @@ export const handler = async (req: Request): Promise<Response> => {
   const ensaio = url.searchParams.get("dryRun") === "true";
 
   try {
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
     // Etapa 034 do plano de transportadoras: flag `carrier:braspress:track`
     // desliga a automação sem deploy. Flag ausente não bloqueia.
