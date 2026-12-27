@@ -1,5 +1,5 @@
 # docs:
-#   gatilho: agendado (diário) e dispatch
+#   gatilho: agendado (diário) e dispatch (sem disparo por PR — ver comentário em on:)
 #   prova: analise estatica de seguranca (SAST) de src, scripts, functions e dos workflows
 #   falha: alerta aparece em Security -> Code scanning
 #   avisa: aba Security
@@ -16,16 +16,14 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '30 9 * * *' # diario 06:30 BRT
-  # Etapa 181: o SAST so rodava agendado, entao um PR podia introduzir padrao
-  # vulneravel e o alerta so aparecia horas depois do merge. Em PR o job roda
-  # sobre o merge commit e o achado aparece antes do merge.
-  pull_request:
-    branches: [main, master]
-    # Não há código para analisar em documentação nem em SQL.
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'supabase/migrations/**'
+  # Sem disparo por PR, de proposito. O CodeQL consome runner e, em 27/12/2026,
+  # respondia por ~14% do tempo de runner do repositorio enquanto 30 PRs
+  # esperavam — e o proprio action sofreu quebra de versao (init/analyze com SHA
+  # diferente), o que o deixava vermelho em toda PR sem apontar defeito no codigo.
+  # O check nao e obrigatorio na branch protection, entao nao bloqueava merge.
+  # A cobertura de seguranca em PR continua no Security Scan (gitleaks, semgrep,
+  # npm audit, RLS) e no Security Audits, ambos obrigatorios.
+  # Para analisar uma branch especifica: gh workflow run codeql.yml --ref <branch>
 
 
 defaults:
