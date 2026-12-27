@@ -751,17 +751,25 @@ export const handler = async (req: Request): Promise<Response> => {
 
       // Etapa 048: acao fora da lista e erro do cliente no campo `action`,
       // entao 422 — o front usa `fields` para levar o foco ao campo errado.
+      // O corpo era um terceiro formato (`{ success, error, fields[].path }`,
+      // sem `code`, `version` nem `requestId`): agora sai pelo `fail`, o mesmo
+      // envelope unico da recusa do schema acima (`index.ts:177`). Status 422
+      // e o `path: "action"` seguem iguais.
       default:
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: `Unknown action: ${body.action}`,
-            fields: [{ path: "action", message: "acao nao suportada" }],
-          }),
-          {
-            status: 422,
-            headers: { ...headers, "Content-Type": "application/json" },
-          },
+        return fail(
+          new ContractFailure(
+            "VALIDATION_FAILED",
+            `Unknown action: ${body.action}`,
+            [
+              {
+                path: "action",
+                code: "invalid_union_discriminator",
+                message: "acao nao suportada",
+              },
+            ],
+          ),
+          req,
+          { version: "v1", requestId: requestIdDe(req) },
         );
     }
 

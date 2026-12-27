@@ -3,6 +3,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
 import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
+import { erroDeContrato } from "../_shared/contracts/errors.ts";
+import { VERSAO_PADRAO } from "../_shared/contracts/version.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 // Coleta métricas REAIS via RPC internal.collect_db_health() e opcionalmente persiste.
 // Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin).
@@ -44,13 +47,24 @@ export const handler = async (req: Request): Promise<Response> => {
     const brutoPersist = new URL(req.url).searchParams.get("persist");
     if (brutoPersist !== null && brutoPersist !== "true" && brutoPersist !== "false") {
       return new Response(
-        JSON.stringify({
-          error: "VALIDATION_FAILED",
-          field: "persist",
-          message: "persist precisa ser true ou false",
-        }),
+        JSON.stringify(
+          erroDeContrato(
+            "VALIDATION_FAILED",
+            "persist precisa ser true ou false",
+            { version: VERSAO_PADRAO, requestId: requestIdDe(req) },
+            [{
+              path: "persist",
+              code: "invalid_value",
+              message: "persist precisa ser true ou false",
+            }],
+          ),
+        ),
         {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json; charset=utf-8",
+            "X-Contract-Version": VERSAO_PADRAO,
+          },
           status: 422,
         },
       );
