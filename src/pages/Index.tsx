@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useEffect, memo, lazy, Suspense } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Truck,
   Clock,
@@ -14,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
+import { destinoDoAlerta } from "@/components/dashboard/alertsDestino";
 const PerformanceChart = lazy(() =>
   import("@/components/dashboard/PerformanceChart").then((m) => ({
     default: m.PerformanceChart,
@@ -49,9 +51,10 @@ import { subDays } from "date-fns";
 import { DateRange } from "react-day-picker";
 import {
   useDashboardMetrics,
-  useRecentAlerts,
+  type RecentAlert,
   useTransportadoraPerformance,
 } from "@/hooks/analytics/useDashboardMetrics";
+import { useAlertasDoPainel } from "@/hooks/analytics/useAlertasDoPainel";
 import { useDashboardData } from "@/hooks/analytics/useDashboardData";
 import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useDashboardWidgets } from "@/hooks/analytics/useDashboardWidgets";
@@ -97,11 +100,19 @@ export default function Index() {
   const { refetch: refetchMetrics, isError: isErrorMetrics } =
     useDashboardMetrics();
   const {
-    data: alerts = [],
+    alertas: alerts,
+    ocultos: alertsOcultos,
+    dispensar: dispensarAlerta,
+    restaurar: restaurarAlertas,
     isLoading: alertsLoading,
     isError: isErrorAlerts,
     refetch: refetchAlerts,
-  } = useRecentAlerts();
+  } = useAlertasDoPainel();
+  const navigate = useNavigate();
+  const abrirAlerta = (alerta: RecentAlert) => {
+    const destino = destinoDoAlerta(alerta);
+    if (destino) navigate(destino);
+  };
   const {
     data: transportadoras = [],
     isLoading: transportadorasLoading,
@@ -316,7 +327,14 @@ export default function Index() {
       size: "large",
       render: () => (
         <WidgetErrorBoundary widgetName="Alertas">
-          <AlertsPanel alerts={alerts} isLoading={alertsLoading} />
+          <AlertsPanel
+            alerts={alerts}
+            isLoading={alertsLoading}
+            onViewDetails={abrirAlerta}
+            onDismiss={dispensarAlerta}
+            dismissedCount={alertsOcultos}
+            onRestoreDismissed={restaurarAlertas}
+          />
         </WidgetErrorBoundary>
       ),
     },
