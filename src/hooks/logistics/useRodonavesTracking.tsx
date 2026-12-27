@@ -266,7 +266,7 @@ export function useRodonavesTracking() {
 
   const trackBatchByParamsMutation = useRodonavesMutation<{
     cnpjRemetente: string;
-    cTeNumber?: number;
+    cTeNumber?: string;
     nfNumero?: string;
     protocolNumber?: string;
     page?: number;
@@ -346,6 +346,8 @@ export function useRodonavesTracking() {
       protocolNumber?: string[];
       cTeNumber?: number[];
     };
+    /** E o campo que a edge le para a rota alternativa por protocolo. */
+    protocols?: string[];
   }>("delivery-receipt-batch", "Download em lote iniciado!");
 
   const deliveryReceiptByProtocolsMutation = useRodonavesMutation<{
@@ -354,19 +356,19 @@ export function useRodonavesTracking() {
 
   // ===== OCCURRENCE RECEIPTS (NEW) =====
   const occurrenceReceiptMutation = useRodonavesMutation<{
-    billOfLadingId: number;
+    billOfLadingId: string;
     occurrenceCode: string;
     loadImageContent?: boolean;
   }>("occurrence-receipt", "Comprovante de ocorrência obtido!");
 
   const occurrenceReceiptListMutation = useRodonavesMutation<{
-    billOfLadingId: number;
+    billOfLadingId: string;
     occurrenceCode: string;
     loadImageContent?: boolean;
   }>("occurrence-receipt-list");
 
   const occurrenceReceiptImageMutation = useRodonavesMutation<{
-    billOfLadingId: number;
+    billOfLadingId: string;
     occurrenceCode: string;
     removeImageUrlExpire?: boolean;
   }>("occurrence-receipt-image");
@@ -702,6 +704,7 @@ export function useRodonavesTracking() {
     deliveryReceiptBatchResult: deliveryReceiptBatchMutation.data,
 
     getDeliveryReceiptByProtocols: deliveryReceiptByProtocolsMutation.mutate,
+    deliveryReceiptByProtocolsResult: deliveryReceiptByProtocolsMutation.data,
 
     // ===== OCCURRENCE RECEIPTS =====
     getOccurrenceReceipt: occurrenceReceiptMutation.mutate,

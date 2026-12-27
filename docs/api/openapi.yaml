@@ -225,6 +225,30 @@ components:
         - carrier_id
         - event_type
       additionalProperties: {}
+    CheckPasswordBreachInput:
+      type: object
+      properties:
+        prefix:
+          type: string
+          pattern: '^[0-9A-Fa-f]{5}$'
+      required:
+        - prefix
+      additionalProperties: {}
+    CheckRateLimitInput:
+      type: object
+      properties:
+        ip_address:
+          type: string
+        endpoint:
+          type: string
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - ip_address
+        - endpoint
+      additionalProperties: {}
     EvolutionWhatsappInput:
       oneOf:
         - type: object
@@ -338,6 +362,18 @@ components:
           required:
             - action
           additionalProperties: {}
+    ExecuteProtocolInput:
+      type: object
+      properties:
+        vehicle_id:
+          type: string
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        protocol_name:
+          type: string
+      required:
+        - vehicle_id
+        - protocol_name
+      additionalProperties: {}
     FreightWebhookDispatchInput:
       type: object
       properties:
@@ -714,6 +750,113 @@ components:
           required:
             - eventType
           additionalProperties: {}
+    LgpdEraseUserInput:
+      type: object
+      properties:
+        userId:
+          type: string
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        confirm:
+          type: boolean
+          const: true
+      required:
+        - userId
+        - confirm
+      additionalProperties: {}
+    LogLoginAttemptInput:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+        success:
+          type: boolean
+        user_agent: {}
+        failure_reason: {}
+      required:
+        - email
+        - success
+        - user_agent
+        - failure_reason
+      additionalProperties: {}
+    LogSecurityEventInput:
+      type: object
+      properties:
+        event_type:
+          type: string
+          pattern: '^[a-z][a-z0-9_]{1,63}$'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        severity:
+          anyOf:
+            - type: string
+              enum:
+                - info
+                - warning
+                - critical
+            - type: 'null'
+        user_id:
+          anyOf:
+            - type: string
+              pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+            - type: 'null'
+        ip_address:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 45
+            - type: 'null'
+        user_agent:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 512
+            - type: 'null'
+        metadata:
+          anyOf:
+            - type: object
+              propertyNames:
+                type: string
+              additionalProperties: {}
+            - type: 'null'
+      required:
+        - event_type
+        - description
+      additionalProperties: {}
+    NewDeviceAlertInput:
+      type: object
+      properties:
+        device_info:
+          type: object
+          properties:
+            browser:
+              type: string
+            os:
+              type: string
+            device_type:
+              type: string
+            ip_address:
+              type:
+                - string
+                - 'null'
+            location:
+              anyOf:
+                - type: string
+                  maxLength: 254
+                - type: 'null'
+          required:
+            - browser
+            - os
+            - device_type
+          additionalProperties: {}
+        login_time:
+          type: string
+      required:
+        - device_info
+        - login_time
+      additionalProperties: {}
     NexusWebhookReceiverInput:
       anyOf:
         - type: object
@@ -801,6 +944,71 @@ components:
             - type: 'null'
       required:
         - text
+      additionalProperties: {}
+    NotifyClientStatusInput:
+      type: object
+      properties:
+        entrega_id:
+          type: string
+          minLength: 1
+        fase: {}
+      required:
+        - entrega_id
+        - fase
+      additionalProperties: {}
+    PushSendInput:
+      anyOf:
+        - type: object
+          properties:
+            action:
+              type: string
+              const: public-key
+          required:
+            - action
+          additionalProperties: {}
+        - type: object
+          properties:
+            title:
+              type: string
+            body:
+              type: string
+          required:
+            - title
+            - body
+          additionalProperties: {}
+    ResendEmailInput:
+      type: object
+      properties:
+        to:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 320
+            - minItems: 1
+              maxItems: 50
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 320
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 200
+        html:
+          type: string
+          minLength: 1
+          maxLength: 100000
+        from:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 320
+            - type: 'null'
+      required:
+        - to
+        - subject
+        - html
       additionalProperties: {}
     RodonavesWebhookInput:
       type: object
@@ -896,6 +1104,227 @@ components:
             - type: 'null'
       required:
         - status_code
+      additionalProperties: {}
+    ScheduledReportsInput:
+      oneOf:
+        - type: object
+          properties:
+            action:
+              type: string
+              const: create
+            reportData:
+              type: object
+              properties:
+                frequency:
+                  type:
+                    - string
+                    - 'null'
+                day_of_week:
+                  type:
+                    - number
+                    - string
+                    - 'null'
+                day_of_month:
+                  type:
+                    - number
+                    - string
+                    - 'null'
+                time_of_day:
+                  type:
+                    - string
+                    - 'null'
+                recipients:
+                  anyOf:
+                    - type: array
+                      items: {}
+                    - type: 'null'
+                filters:
+                  anyOf:
+                    - type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                    - type: 'null'
+                is_active:
+                  type: boolean
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                report_type:
+                  type: string
+              required:
+                - name
+                - report_type
+              additionalProperties: {}
+          required:
+            - action
+            - reportData
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: update
+            reportId:
+              type: string
+              minLength: 1
+              maxLength: 64
+            reportData:
+              type: object
+              properties:
+                frequency:
+                  type:
+                    - string
+                    - 'null'
+                day_of_week:
+                  type:
+                    - number
+                    - string
+                    - 'null'
+                day_of_month:
+                  type:
+                    - number
+                    - string
+                    - 'null'
+                time_of_day:
+                  type:
+                    - string
+                    - 'null'
+                recipients:
+                  anyOf:
+                    - type: array
+                      items: {}
+                    - type: 'null'
+                filters:
+                  anyOf:
+                    - type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                    - type: 'null'
+                is_active:
+                  type: boolean
+                name:
+                  type:
+                    - string
+                    - 'null'
+                report_type:
+                  type:
+                    - string
+                    - 'null'
+              additionalProperties: {}
+          required:
+            - action
+            - reportId
+            - reportData
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: delete
+            reportId:
+              type: string
+              minLength: 1
+              maxLength: 64
+          required:
+            - action
+            - reportId
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: list
+          required:
+            - action
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: generate
+            reportData:
+              type: object
+              properties:
+                report_type:
+                  type: string
+              required:
+                - report_type
+              additionalProperties: {}
+          required:
+            - action
+            - reportData
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: run_due
+          required:
+            - action
+          additionalProperties: {}
+    SecureStoreInput:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - encrypt
+            - decrypt
+        value:
+          type: string
+          minLength: 1
+          maxLength: 8192
+      required:
+        - action
+        - value
+      additionalProperties: {}
+    SendCotacaoEmailInput:
+      type: object
+      properties:
+        to:
+          type: string
+        transportadora:
+          type: string
+        origem:
+          type: string
+        destino:
+          type: string
+        peso_kg:
+          type: string
+        volumes:
+          type: string
+        valor_mercadoria:
+          type: string
+        observacoes:
+          type: string
+      required:
+        - to
+        - transportadora
+        - origem
+        - destino
+      additionalProperties: {}
+    SendPasswordResetInput:
+      type: object
+      properties:
+        requestId:
+          anyOf:
+            - type: string
+            - type: array
+              items: {}
+      required:
+        - requestId
+      additionalProperties: {}
+    ValidateLoginInput:
+      type: object
+      properties:
+        email: {}
+        user_agent: {}
+      required:
+        - email
+        - user_agent
       additionalProperties: {}
     WebhookStatusInput:
       oneOf:
@@ -1459,12 +1888,30 @@ components:
         application/json:
           schema:
             '$ref': '#/components/schemas/CarrierWebhookReceiverInput'
+    CheckPasswordBreach:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/CheckPasswordBreachInput'
+    CheckRateLimit:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/CheckRateLimitInput'
     EvolutionWhatsapp:
       required: true
       content:
         application/json:
           schema:
             '$ref': '#/components/schemas/EvolutionWhatsappInput'
+    ExecuteProtocol:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ExecuteProtocolInput'
     FreightWebhookDispatch:
       required: true
       content:
@@ -1495,6 +1942,30 @@ components:
         application/json:
           schema:
             '$ref': '#/components/schemas/LalamoveWebhookInput'
+    LgpdEraseUser:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/LgpdEraseUserInput'
+    LogLoginAttempt:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/LogLoginAttemptInput'
+    LogSecurityEvent:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/LogSecurityEventInput'
+    NewDeviceAlert:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/NewDeviceAlertInput'
     NexusWebhookReceiver:
       required: true
       content:
@@ -1507,12 +1978,60 @@ components:
         application/json:
           schema:
             '$ref': '#/components/schemas/NormalizeFreightResponseInput'
+    NotifyClientStatus:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/NotifyClientStatusInput'
+    PushSend:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/PushSendInput'
+    ResendEmail:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ResendEmailInput'
     RodonavesWebhook:
       required: true
       content:
         application/json:
           schema:
             '$ref': '#/components/schemas/RodonavesWebhookInput'
+    ScheduledReports:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ScheduledReportsInput'
+    SecureStore:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/SecureStoreInput'
+    SendCotacaoEmail:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/SendCotacaoEmailInput'
+    SendPasswordReset:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/SendPasswordResetInput'
+    ValidateLogin:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ValidateLoginInput'
     WebhookStatus:
       required: true
       content:

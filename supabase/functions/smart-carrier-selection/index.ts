@@ -21,6 +21,14 @@ import {
 import { credenciaisConfiguradas } from "../_shared/carrierCredentials.ts";
 import { aplicarRegrasDePreferencia } from "../_shared/regrasPreferencia.ts";
 
+// A selecao segue mesmo sem auditoria, mas a falha precisa aparecer no log.
+const registrarFalhaDeAuditoria = (erro: string) =>
+  log({
+    level: LogLevel.ERROR,
+    message: "Error saving freight decision",
+    meta: { error: erro },
+  });
+
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -136,14 +144,17 @@ export const handler = async (req: Request): Promise<Response> => {
         "Nenhuma transportadora disponível para este destino e peso";
 
       // Log failed decision
-      await supabase.from("freight_decisions").insert({
-        user_id: userId,
-        request_params: { estado_destino, peso_kg, urgencia, tipo_carga },
-        recommendations: [],
-        rule_applied: activeRule,
-        status: "no_options",
-        error_message: errorMsg,
-      });
+      const { error: erroRegistro } = await supabase
+        .from("freight_decisions")
+        .insert({
+          user_id: userId,
+          request_params: { estado_destino, peso_kg, urgencia, tipo_carga },
+          recommendations: [],
+          rule_applied: activeRule,
+          status: "no_options",
+          error_message: errorMsg,
+        });
+      if (erroRegistro) registrarFalhaDeAuditoria(erroRegistro.message);
 
       log({
         level: LogLevel.WARN,
@@ -419,16 +430,19 @@ export const handler = async (req: Request): Promise<Response> => {
     }));
     // Log the decision
     if (recommendations.length > 0) {
-      await supabase.from("freight_decisions").insert({
-        user_id: userId,
-        request_params: { estado_destino, peso_kg, urgencia, tipo_carga },
-        selected_carrier_id: recommendations[0].carrier_id,
-        selected_carrier_name: recommendations[0].carrier_name,
-        recommendations: recommendations,
-        descartadas,
-        rule_applied: activeRule,
-        status: "success",
-      });
+      const { error: erroRegistro } = await supabase
+        .from("freight_decisions")
+        .insert({
+          user_id: userId,
+          request_params: { estado_destino, peso_kg, urgencia, tipo_carga },
+          selected_carrier_id: recommendations[0].carrier_id,
+          selected_carrier_name: recommendations[0].carrier_name,
+          recommendations: recommendations,
+          // A tabela nao tem coluna `descartadas`: vai no jsonb da regra.
+          rule_applied: { ...activeRule, descartadas },
+          status: "success",
+        });
+      if (erroRegistro) registrarFalhaDeAuditoria(erroRegistro.message);
     }
 
     log({

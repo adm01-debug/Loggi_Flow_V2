@@ -5,35 +5,15 @@ import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { requireRole } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { statusDoCodigo, type ErrorCode } from "../_shared/contracts/errorCodes.ts";
-import type { ContractError, ContractFieldError } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
+import { v1 as contratoDeEntrada, type Input } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
 
 /** Versão do contrato desta função (etapa 068). */
 const CONTRACT_VERSION = "v1";
 
-const ACOES = ["encrypt", "decrypt"] as const;
-
-/** Envelope do catálogo (`_shared/contracts/errors.ts`) para os erros desta função. */
-function respostaContrato(
-  code: ErrorCode,
-  message: string,
-  headers: Record<string, string>,
-  fields: ContractFieldError[] = [],
-): Response {
-  return new Response(
-    JSON.stringify({
-      code,
-      message,
-      fields,
-      version: CONTRACT_VERSION,
-      requestId: null,
-    } satisfies ContractError),
-    {
-      status: statusDoCodigo(code),
-      headers: { ...headers, "Content-Type": "application/json" },
-    },
-  );
-}
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -60,7 +40,9 @@ export const handler = async (req: Request): Promise<Response> => {
     const auth = await requireRole(req, ["admin"]);
     if (!auth.ok) {
       return new Response(
-        JSON.stringify({ error: auth.status === 403 ? "Forbidden" : "Unauthorized" }),
+        JSON.stringify({
+          error: auth.status === 403 ? "Forbidden" : "Unauthorized",
+        }),
         {
           status: auth.status,
           headers: { ...headers, "Content-Type": "application/json" },
@@ -68,58 +50,66 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Etapa 068: antes eram três nomes soltos (`invalid_value`,
-    // `decrypt_failed` e nada para ação desconhecida — que caía no 400 final).
-    // Agora tudo sai no envelope do catálogo, com `fields` dizendo qual campo.
-    const body = await req.json().catch(() => ({}));
-    const { action, value } = body ?? {};
-    if (
-      typeof action !== "string" ||
-      !(ACOES as readonly string[]).includes(action)
-    ) {
-      return respostaContrato(
-        "VALIDATION_FAILED",
-        `action precisa ser uma de: ${ACOES.join(", ")}`,
-        headers,
-        [{ path: "action", code: "invalid_enum", message: "ação desconhecida" }],
-      );
-    }
-    if (typeof value !== "string" || value.length === 0 || value.length > 8192) {
-      return respostaContrato(
-        "VALIDATION_FAILED",
-        "value precisa ser texto de 1 a 8192 caracteres",
-        headers,
-        [{ path: "value", code: "invalid_length", message: "tamanho fora do limite" }],
-      );
+    // Quem recusa o corpo agora e o schema de `contract.ts`, sobre o corpo CRU e
+    // DEPOIS do rate limit e do `requireRole` acima: sem identidade a resposta e
+    // 401, nao um 422 que confirmaria o formato esperado. Os dois `if` que
+    // faziam essa recusa (`action` fora do enum e `value` fora de 1..8192)
+    // ficaram inalcancaveis e sairam, junto com o `respostaContrato` que montava
+    // o envelope na mao — o `fail` de `_shared/contracts` acrescenta
+    // `X-Contract-Version` e o `requestId` que faltavam.
+    //
+    // `req.json().catch(() => ({}))` fica como estava: JSON quebrado ja virava
+    // `{}` e era recusado pela validacao de campo, nao por um 400 de parse.
+    const bruto = await req.json().catch(() => ({}));
+    const contexto = {
+      version: CONTRACT_VERSION,
+      requestId: requestIdDe(req),
+    };
+    let entrada: Input;
+    try {
+      entrada = validarCom(contratoDeEntrada, bruto);
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, contexto);
     }
 
-    if (action === "encrypt") {
-      const ciphertext = await encryptField(value);
+    if (entrada.action === "encrypt") {
+      const ciphertext = await encryptField(entrada.value);
       return new Response(JSON.stringify({ ciphertext }), {
         headers: { ...headers, "Content-Type": "application/json" },
       });
     }
-    if (action === "decrypt") {
-      try {
-        const plaintext = await decryptField(value);
-        return new Response(JSON.stringify({ plaintext }), {
-          headers: { ...headers, "Content-Type": "application/json" },
-        });
-      } catch {
-        // Texto que não é ciphertext desta chave (colado errado, chave
-        // rotacionada). É erro do valor enviado, não do provedor.
-        return respostaContrato(
+
+    // O enum de `contract.ts` so tem `encrypt` e `decrypt`, entao aqui e
+    // decrypt: nao sobra ramo para o antigo 400 `invalid_action`, que ja era
+    // inalcancavel e saiu.
+    try {
+      const plaintext = await decryptField(entrada.value);
+      return new Response(JSON.stringify({ plaintext }), {
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    } catch {
+      // Texto que não é ciphertext desta chave (colado errado, chave
+      // rotacionada). É erro do valor enviado, não do provedor.
+      return fail(
+        new ContractFailure(
           "VALIDATION_FAILED",
           "não foi possível decifrar: o valor não é um texto cifrado desta chave",
-          headers,
-          [{ path: "value", code: "invalid_ciphertext", message: "decifra falhou" }],
-        );
-      }
+          [
+            {
+              path: "value",
+              code: "invalid_ciphertext",
+              message: "decifra falhou",
+            },
+          ],
+        ),
+        req,
+        contexto,
+      );
     }
-    return new Response(JSON.stringify({ error: "invalid_action" }), {
-      status: 400,
-      headers: { ...headers, "Content-Type": "application/json" },
-    });
   } catch (e) {
     log.error("secure-store error", { error: (e as Error).message });
     return new Response(JSON.stringify({ error: "internal_error" }), {

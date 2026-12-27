@@ -7,6 +7,11 @@ const EDGE = join(
   "supabase/functions/execute-protocol/index.ts",
 );
 const src = readFileSync(EDGE, "utf8");
+const CONTRATO = join(
+  process.cwd(),
+  "supabase/functions/execute-protocol/contract.ts",
+);
+const contrato = readFileSync(CONTRATO, "utf8");
 
 // `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
 // termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
@@ -31,8 +36,8 @@ const blocoDoRpc = entre(
   "return new Response(JSON.stringify(data)",
 );
 const blocoDoPayload = entre(
-  "const validado = validarProtocolo(bruto);",
-  "const { vehicle_id, protocol_name } = validado.pedido;",
+  "pedido = validarCom(contratoDeEntrada, bruto);",
+  "const { vehicle_id, protocol_name } = pedido;",
 );
 
 describe("execute-protocol: erro do banco nao vaza para o chamador", () => {
@@ -65,14 +70,30 @@ describe("execute-protocol: erro do banco nao vaza para o chamador", () => {
   it("corpo invalido vira 422 VALIDATION_FAILED com o campo, antes da RPC", () => {
     // Etapa 072: vehicle_id precisa ser uuid e protocol_name segue o formato
     // maiusculo com underscore; o 400 virou 422 para bater com o catalogo.
-    expect(blocoDoPayload).toContain('code: "VALIDATION_FAILED"');
-    expect(blocoDoPayload).toContain("status: 422,");
-    expect(blocoDoPayload).toContain("fields: [{ path: validado.campo");
+    // A regra e a mesma; quem a aplica agora e o schema Zod de `contract.ts`,
+    // ligado ao handler, e o 422 sai no envelope unico de `_shared/contracts`.
+    expect(contrato).toContain("vehicle_id: z");
+    expect(contrato).toContain("UUID_PATTERN");
+    expect(contrato).toContain("protocol_name: z");
+    expect(contrato).toContain("PROTOCOL_PATTERN.test(v)");
     expect(blocoDoPayload).not.toContain("error.message");
     expect(src).toContain(
-      'if (typeof corpo.vehicle_id !== "string" || !UUID_PATTERN.test(corpo.vehicle_id))',
+      'import { v1 as contratoDeEntrada } from "./contract.ts";',
     );
-    expect(src).toContain("PROTOCOL_PATTERN.test(nome)");
+    expect(src).toContain(
+      'import { validarCom } from "../_shared/contracts/parseBody.ts";',
+    );
+    expect(src).toContain(
+      'import { fail } from "../_shared/contracts/respond.ts";',
+    );
+    expect(src).toContain("new ContractFailure(");
+    expect(src).toContain(
+      'return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });',
+    );
+    // A validacao continua ANTES da RPC: o protocolo so e executado depois.
+    expect(src.indexOf("validarCom(contratoDeEntrada, bruto)")).toBeLessThan(
+      src.indexOf('supabase.rpc("execute_nexus_protocol"'),
+    );
   });
 
   it("auth e a chamada do protocolo nao mudaram", () => {
@@ -81,7 +102,7 @@ describe("execute-protocol: erro do banco nao vaza para o chamador", () => {
     // execute_nexus_protocol e SECURITY DEFINER sem conferir papel (ficha 07-06).
     expect(src).toContain('const auth = await requireRole(req, ["admin"]);');
     expect(src).toContain('from "../_shared/auth.ts"');
-    expect(src).toContain("const { vehicle_id, protocol_name } = validado.pedido;");
+    expect(src).toContain("const { vehicle_id, protocol_name } = pedido;");
     expect(src).toContain(
       'const { data, error } = await supabase.rpc("execute_nexus_protocol", {',
     );
