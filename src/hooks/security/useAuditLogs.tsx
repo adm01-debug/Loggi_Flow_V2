@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
@@ -74,6 +74,8 @@ export function useAuditLogs(filters: AuditLogFilters = {}) {
 
       return (data as AuditLog[]) || [];
     },
+    // Trocar o periodo nao pode desmontar a barra de filtros com a tela de espera.
+    placeholderData: filters.startDate ? keepPreviousData : undefined,
     staleTime: QUERY_STALE_TIME.LOGS,
     refetchOnWindowFocus: true,
     enabled: !!user?.id,

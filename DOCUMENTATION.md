@@ -356,11 +356,9 @@ serve(async (req) => {
 | **Tooltips**               | Radix UI                    | `src/components/onboarding/OnboardingTooltip.tsx`, `src/components/ui/tooltip.tsx`                     | Dicas contextuais            |
 | **Dialogs/Modals**         | Radix UI                    | `src/components/ui/dialog.tsx`, `src/components/common/ConfirmDialog.tsx`                              | Modais acessíveis            |
 | **Sheets (Side Panel)**    | Radix UI + Vaul             | `src/components/ui/sheet.tsx`, `src/components/common/DetailSheet.tsx`                                 | Painéis laterais             |
-| **Sidebar Responsiva**     | Radix UI                    | `src/components/layout/AppSidebar.tsx`                                | Menu colapsável              |
-| **Carrossel**              | embla-carousel-react        | `src/components/ui/carousel.tsx`                                                                       | Slider de conteúdo           |
-| **Formulários**            | react-hook-form + zod       | `src/hooks/useForm.tsx (nao localizado em 2026-11-23)`, `src/components/ui/form.tsx`                   | Validação tipada             |
+| **Sidebar Responsiva**     | Radix UI                    | `src/components/layout/AppSidebar.tsx`                                                                 | Menu colapsável              |
+| **Formulários**            | react-hook-form             | `src/components/coletas/PickupDialog.tsx`                                                              | Validação tipada             |
 | **Input OTP**              | input-otp                   | `src/components/ui/input-otp.tsx`                                                                      | Campos de código             |
-| **Resizable Panels**       | react-resizable-panels      | `src/components/ui/resizable.tsx`                                                                      | Painéis ajustáveis           |
 
 ### Hook de Paginação
 
@@ -410,7 +408,7 @@ export function useFilters<T extends Record<string, any>>(initialFilters: T) {
 | **PWA (Progressive Web App)** | Service Worker        | gerado pelo `vite-plugin-pwa` (workbox) + `public/push-sw.js` (Web Push, importado pelo gerado) | Instalável como app; precache do bundle, sem `runtimeCaching` de API |
 | **Modo Offline**              | Service Worker        | `public/offline.html`, `src/hooks/common/useOnlineStatus.tsx`                                   | Cache de recursos                                                    |
 | **Scanner QR/Barcode**        | Web APIs              | `src/hooks/ui/useQRScanner.tsx`, `src/components/scanner/QRScannerModal.tsx`                    | Câmera para leitura                                                  |
-| **Detecção Mobile**           | React Hooks           | `src/hooks/common/useMediaQuery.ts`                              | Responsividade                                                       |
+| **Detecção Mobile**           | React Hooks           | `src/hooks/common/useMediaQuery.ts`                                                             | Responsividade                                                       |
 
 ### Manifest PWA
 

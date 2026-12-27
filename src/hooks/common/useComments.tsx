@@ -27,6 +27,11 @@ export function useComments({ entityType, entityId }: UseCommentsOptions) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [newComment, setNewComment] = useState("");
+  const [entidadeDoRascunho, setEntidadeDoRascunho] = useState(entityId);
+  if (entidadeDoRascunho !== entityId) {
+    setEntidadeDoRascunho(entityId);
+    setNewComment("");
+  }
 
   const queryKey = ["comments", entityType, entityId];
 
@@ -52,7 +57,10 @@ export function useComments({ entityType, entityId }: UseCommentsOptions) {
         .in("id", userIds);
 
       const profilesMap = new Map(
-        (profiles || []).map((p) => [p.id, { email: p.email || "", full_name: p.full_name ?? undefined }])
+        (profiles || []).map((p) => [
+          p.id,
+          { email: p.email || "", full_name: p.full_name ?? undefined },
+        ]),
       );
 
       return (data || []).map((comment) => ({

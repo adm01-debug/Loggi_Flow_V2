@@ -54,6 +54,7 @@ const estadoAcompanhamento = vi.hoisted(() => ({
     },
     isLoading: false,
     isError: false,
+    semDados: false,
     filter: "all",
     setFilter: () => {},
     searchTerm: "",
@@ -112,6 +113,7 @@ describe("CentralRastreamento: os quatro estados (etapa 130)", () => {
       shipments: [],
       isLoading: false,
       isError: false,
+      semDados: false,
     };
   });
 
@@ -124,10 +126,31 @@ describe("CentralRastreamento: os quatro estados (etapa 130)", () => {
 
   it("erro mostra a falha com a ação de tentar de novo", async () => {
     estadoAcompanhamento.base.isError = true;
+    estadoAcompanhamento.base.semDados = true;
     renderizar();
     expect(
       await screen.findByText("Erro ao carregar rastreamento"),
     ).toBeInTheDocument();
+  });
+
+  it("lista parcial de uma consulta que falhou vira erro, não total", async () => {
+    estadoAcompanhamento.base.shipments = [UMA_REMESSA];
+    estadoAcompanhamento.base.isError = true;
+    estadoAcompanhamento.base.semDados = true;
+    renderizar();
+    expect(
+      await screen.findByText("Erro ao carregar rastreamento"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("ENT-2026-0031")).toBeNull();
+  });
+
+  it("recarga que falha não troca a tela, mesmo com a busca sem resultado", async () => {
+    estadoAcompanhamento.base.isError = true;
+    renderizar();
+    expect(
+      await screen.findByText("Nenhuma remessa encontrada"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Erro ao carregar rastreamento")).toBeNull();
   });
 
   it("vazio mostra o caminho para rastrear", async () => {
