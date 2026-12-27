@@ -84,7 +84,7 @@ export default function CentralRastreamento() {
     shipments,
     summary,
     isLoading,
-    isError,
+    semDados,
     filter,
     setFilter: aplicarFiltro,
     searchTerm,
@@ -163,9 +163,10 @@ export default function CentralRastreamento() {
 
   // Etapa 130: a regra central decide o estado — espera vence erro, para uma
   // recarga em andamento nao trocar os envios ja carregados por tela de erro.
+  // So e erro de tela quando uma das consultas nunca trouxe dados (a lista
+  // sairia incompleta). Recarga que falha mantem o que ja estava na tela.
   if (
-    estadoDaTela({ isLoading, isError, temItens: shipments.length > 0 }) ===
-    "erro"
+    estadoDaTela({ isLoading, isError: semDados, temItens: false }) === "erro"
   ) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">

@@ -20,12 +20,19 @@ interface UseRootCauseAnalysisOptions {
 export function useRootCauseAnalysis(opts: UseRootCauseAnalysisOptions = {}) {
   const { transportadora, windowDays = 30, limit = 500 } = opts;
 
-  return useQuery<RootCauseReport>({
-    queryKey: ["root-cause-analysis", transportadora ?? "all", windowDays, limit],
+  return useQuery<RootCauseReport & { carriers: string[] }>({
+    queryKey: [
+      "root-cause-analysis",
+      transportadora ?? "all",
+      windowDays,
+      limit,
+    ],
     staleTime: QUERY_STALE_TIME.LOGS,
     gcTime: 5 * 60_000,
     queryFn: async () => {
-      const sinceIso = new Date(Date.now() - windowDays * 86_400_000).toISOString();
+      const sinceIso = new Date(
+        Date.now() - windowDays * 86_400_000,
+      ).toISOString();
       let q = supabase
         .from("delay_predictions_history")
         .select(
@@ -41,7 +48,11 @@ export function useRootCauseAnalysis(opts: UseRootCauseAnalysisOptions = {}) {
 
       const { data, error } = await q;
       if (error) throw error;
-      return analyzeRootCauses((data ?? []) as PredictionRecord[]);
+      const rows = (data ?? []) as PredictionRecord[];
+      const carriers = [
+        ...new Set(rows.flatMap((r) => r.transportadora || [])),
+      ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      return { ...analyzeRootCauses(rows), carriers };
     },
   });
 }

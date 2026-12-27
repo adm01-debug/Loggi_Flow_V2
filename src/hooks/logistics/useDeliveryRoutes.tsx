@@ -2,9 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
-import { deslocamentoEstavel } from "@/lib/mapFallback";
+import {
+  deslocamentoEstavel,
+  getCoordinatesFromEstado,
+} from "@/lib/mapFallback";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { invokeEdge } from "@/lib/edgeClient";
 
@@ -37,45 +40,6 @@ export interface DeliveryRoute {
   };
   geocoded?: boolean;
 }
-
-// Fallback coordinates for Brazilian states (centro aproximado)
-const estadoCoordenadas: Record<string, { lat: number; lng: number }> = {
-  SP: { lat: -23.5505, lng: -46.6333 },
-  RJ: { lat: -22.9068, lng: -43.1729 },
-  MG: { lat: -19.9167, lng: -43.9345 },
-  GO: { lat: -16.6869, lng: -49.2648 },
-  BA: { lat: -12.9714, lng: -38.5014 },
-  PR: { lat: -25.4297, lng: -49.2711 },
-  SC: { lat: -27.5954, lng: -48.548 },
-  RS: { lat: -30.0346, lng: -51.2177 },
-  PE: { lat: -8.0476, lng: -34.877 },
-  CE: { lat: -3.7172, lng: -38.5433 },
-  PA: { lat: -1.4558, lng: -48.4902 },
-  AM: { lat: -3.119, lng: -60.0217 },
-  MT: { lat: -15.601, lng: -56.0974 },
-  MS: { lat: -20.4697, lng: -54.6201 },
-  DF: { lat: -15.8267, lng: -47.9218 },
-  ES: { lat: -20.3155, lng: -40.3128 },
-  PB: { lat: -7.1195, lng: -34.845 },
-  RN: { lat: -5.7945, lng: -35.211 },
-  AL: { lat: -9.6498, lng: -35.7089 },
-  SE: { lat: -10.9472, lng: -37.0731 },
-  PI: { lat: -5.092, lng: -42.8038 },
-  MA: { lat: -2.5387, lng: -44.2826 },
-  TO: { lat: -10.1753, lng: -48.2982 },
-  RO: { lat: -8.7612, lng: -63.9039 },
-  AC: { lat: -9.9754, lng: -67.8249 },
-  AP: { lat: 0.0349, lng: -51.0694 },
-  RR: { lat: 2.8235, lng: -60.6758 },
-};
-
-const getCoordinatesFromEstado = (
-  estado: string | null,
-): { lat: number; lng: number } | null => {
-  if (!estado) return null;
-  const uf = estado.toUpperCase().trim();
-  return estadoCoordenadas[uf] || null;
-};
 
 // Geocode a single address using the edge function
 const geocodeAddress = async (
@@ -119,6 +83,28 @@ const saveCoordinatesToDB = async (
   }
 };
 
+// `frescas` (ultima busca) manda na lista, no status e no endereco. Do que foi
+// localizado na sessao so sobrevive a coordenada do mesmo endereco e mais nova
+// que a do banco (ex.: gravacao negada por RLS).
+const comCoordenadasLocais = (
+  frescas: DeliveryRoute[],
+  locais: DeliveryRoute[],
+): DeliveryRoute[] => {
+  const porId = new Map(locais.map((d) => [d.id, d]));
+  return frescas.map((d) => {
+    const local = porId.get(d.id);
+    if (
+      !local?.geocoded_at ||
+      local.endereco_entrega !== d.endereco_entrega ||
+      Date.parse(local.geocoded_at) <= Date.parse(d.geocoded_at ?? "1970-01-01")
+    ) {
+      return d;
+    }
+    const { coordinates, geocoded, latitude, longitude, geocoded_at } = local;
+    return { ...d, coordinates, geocoded, latitude, longitude, geocoded_at };
+  });
+};
+
 export const useDeliveryRoutes = (enableGeocoding = true) => {
   const { user } = useAuth();
   const [geocodedDeliveries, setGeocodedDeliveries] = useState<DeliveryRoute[]>(
@@ -130,6 +116,7 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
     total: 0,
   });
   const [reGeocodingId, setReGeocodingId] = useState<string | null>(null);
+  const geocodificando = useRef(false);
 
   const query = useQuery({
     queryKey: ["delivery-routes", user?.id],
@@ -154,7 +141,7 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         } | null;
       }
 
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("entregas")
         .select(
           `
@@ -173,6 +160,8 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         )
         .not("status", "in", '("entregue","finalizado")')
         .order("created_at", { ascending: false });
+      // Sem isto, recarga que falha devolvia [] e esvaziava o mapa sem aviso.
+      if (error) throw error;
 
       // Map deliveries with coordinates from DB or fallback
       return (data || []).map((entrega: EntregaRaw) => {
@@ -220,6 +209,9 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         return;
       }
 
+      // Efeito e botao Atualizar podem chegar juntos: um lote por vez.
+      if (geocodificando.current) return;
+      geocodificando.current = true;
       setIsGeocoding(true);
       setGeocodingProgress({ current: 0, total: toGeocode.length });
 
@@ -287,6 +279,7 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
 
       setGeocodedDeliveries(updatedDeliveries);
       setIsGeocoding(false);
+      geocodificando.current = false;
 
       if (failedIds.size > 0) {
         toast.warning(`Geocodificação incompleta`, {
@@ -309,12 +302,15 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
     return () => clearTimeout(timer);
   }, [query.data, geocodeDeliveries, geocodedDeliveries.length]);
 
+  const data = useMemo(
+    () => query.data && comCoordenadasLocais(query.data, geocodedDeliveries),
+    [query.data, geocodedDeliveries],
+  );
+
   // Re-geocode a single delivery (for when address is updated)
   const reGeocodeDelivery = useCallback(
     async (deliveryId: string) => {
-      const currentData =
-        geocodedDeliveries.length > 0 ? geocodedDeliveries : query.data;
-      const delivery = currentData?.find((d) => d.id === deliveryId);
+      const delivery = data?.find((d) => d.id === deliveryId);
 
       if (!delivery || !delivery.endereco_entrega) return false;
 
@@ -347,7 +343,7 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
           }
 
           // Update local state
-          const updatedDeliveries = (currentData || []).map((d) => {
+          const updatedDeliveries = (data || []).map((d) => {
             if (d.id === deliveryId) {
               return {
                 ...d,
@@ -373,11 +369,8 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         return false;
       }
     },
-    [geocodedDeliveries, query.data],
+    [data],
   );
-
-  // Return geocoded data if available, otherwise return query data
-  const data = geocodedDeliveries.length > 0 ? geocodedDeliveries : query.data;
 
   return {
     ...query,
@@ -387,11 +380,12 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
     reGeocodingId,
     reGeocodeDelivery,
     refetchWithGeocoding: async () => {
-      setGeocodedDeliveries([]);
       const result = await query.refetch();
-      if (result.data) {
-        await geocodeDeliveries(result.data);
-      }
+      // Recarga que falhou traz o dado antigo; o erro fica em `isRefetchError`.
+      if (result.isError || !result.data) return;
+      await geocodeDeliveries(
+        comCoordenadasLocais(result.data, geocodedDeliveries),
+      );
     },
   };
 };

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { resolveMapStyle } from "@/lib/mapStyles";
 import { Loader2 } from "lucide-react";
 import { CENTRO_DISTRIBUICAO } from "@/lib/centroDistribuicao";
@@ -11,8 +12,11 @@ import type { MapMarker } from "./mapboxTipos";
 
 export type { MapMarker };
 
-/** Escapa caracteres especiais HTML para evitar XSS em conteúdo interpolado. */
+// Sem isto o MapLibre 6 procura o worker ao lado do chunk do build, onde o
+// arquivo não existe: o mapa monta, mas não desenha ruas nem trajetos.
+maplibregl.setWorkerUrl(workerUrl);
 
+/** Escapa caracteres especiais HTML para evitar XSS em conteúdo interpolado. */
 
 interface MapboxMapProps {
   markers?: MapMarker[];
@@ -37,9 +41,17 @@ interface MapboxMapProps {
   gestosCooperativos?: boolean;
 }
 
+// Padroes fora do componente: um array novo a cada render recriava o mapa e
+// apagava os pinos.
+const CENTRO_PADRAO: [number, number] = [
+  CENTRO_DISTRIBUICAO.lng,
+  CENTRO_DISTRIBUICAO.lat,
+];
+const SEM_ZONAS: NonNullable<MapboxMapProps["riskZones"]> = [];
+
 export function MapboxMap({
   markers = [],
-  center = [CENTRO_DISTRIBUICAO.lng, CENTRO_DISTRIBUICAO.lat],
+  center = CENTRO_PADRAO,
   zoom = 5,
   showRoute = false,
   showRouteLines = false,
@@ -50,12 +62,15 @@ export function MapboxMap({
   isDroneView = false,
   mapStyle = "dark",
   pitch = 0,
-  riskZones = [],
+  riskZones = SEM_ZONAS,
   gestosCooperativos,
 }: MapboxMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  // Mapa que ja disparou "load". Num mapa recriado, fontes e camadas so podem
+  // entrar depois que ele proprio carregar.
+  const carregado = useRef<maplibregl.Map | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   // Etapa 161 do plano de UX: no celular arrastar com um dedo rolava o mapa em
@@ -102,6 +117,7 @@ export function MapboxMap({
     );
 
     map.current.on("load", () => {
+      carregado.current = map.current;
       setLoading(false);
 
       if (map.current) {
@@ -184,21 +200,16 @@ export function MapboxMap({
     return () => {
       map.current?.remove();
       map.current = null;
+      setLoading(true);
     };
-  }, [center, zoom, riskZones, gestos.dragPan, mapStyle, pitch]); // Re-init if core props change significantly
+  }, [center, zoom, gestos.dragPan, mapStyle, pitch]); // Re-init if core props change significantly
 
   // Handle Style, Pitch and Traffic changes
   useEffect(() => {
     if (!map.current) return;
 
-    const newStyle = resolveMapStyle(
-      mapStyle === "satellite" ? "satellite" : "dark",
-    );
-
-    // Smooth transition between styles
-    map.current.setStyle(newStyle, { diff: true } as Parameters<
-      typeof map.current.setStyle
-    >[1]);
+    // O estilo e aplicado na criacao do mapa; um setStyle aqui apagava as zonas
+    // de risco e as rotas a cada mudanca de pinos.
 
     // Continual animation for pitch/bearing
     map.current.easeTo({
@@ -249,7 +260,7 @@ export function MapboxMap({
 
   // Risk Zones Visualization
   useEffect(() => {
-    if (!map.current || loading) return;
+    if (!map.current || loading || carregado.current !== map.current) return;
 
     const sourceId = "risk-zones";
     const updateRiskZones = () => {
@@ -326,11 +337,7 @@ export function MapboxMap({
       });
     };
 
-    if (map.current.isStyleLoaded()) {
-      updateRiskZones();
-    } else {
-      map.current.once("style.load", updateRiskZones);
-    }
+    updateRiskZones();
   }, [riskZones, loading]);
 
   // Update markers
@@ -364,27 +371,34 @@ export function MapboxMap({
 
   // Draw route lines from origin to each marker (Smarter curved paths with flow animation)
   useEffect(() => {
-    if (
-      !map.current ||
-      (!showRoute && !showRouteLines) ||
-      !originMarker ||
-      markers.length === 0 ||
-      loading
-    )
-      return;
+    if (!map.current || loading || carregado.current !== map.current) return;
 
     const sourceId = "route-lines";
     const arrowLayerId = "route-arrows";
 
-    const addRouteLayer = () => {
-      if (map.current!.getSource(sourceId)) {
-        map.current!.removeLayer("route-layer-glow");
-        map.current!.removeLayer("route-layer");
-        if (map.current!.getLayer(arrowLayerId))
-          map.current!.removeLayer(arrowLayerId);
-        map.current!.removeSource(sourceId);
+    // Sai tudo antes de decidir se ha rota: a fonte nao pode ser removida com
+    // camada usando, e sem pinos a rota antiga nao pode ficar na tela.
+    if (map.current.getSource(sourceId)) {
+      for (const id of [
+        "route-layer-glow",
+        "route-layer",
+        "route-labels",
+        "route-points",
+        arrowLayerId,
+      ]) {
+        if (map.current.getLayer(id)) map.current.removeLayer(id);
       }
+      map.current.removeSource(sourceId);
+    }
 
+    if (
+      (!showRoute && !showRouteLines) ||
+      !originMarker ||
+      markers.length === 0
+    )
+      return;
+
+    const addRouteLayer = () => {
       const features = markers.map((mk) => {
         const lngDiff = mk.lng - originMarker.lng;
         const latDiff = mk.lat - originMarker.lat;
@@ -519,11 +533,7 @@ export function MapboxMap({
       }
     };
 
-    if (map.current.isStyleLoaded()) {
-      addRouteLayer();
-    } else {
-      map.current.on("style.load", addRouteLayer);
-    }
+    addRouteLayer();
   }, [markers, originMarker, showRoute, loading, riskZones, showRouteLines]);
 
   if (error) {
