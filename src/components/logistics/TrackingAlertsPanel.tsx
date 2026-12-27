@@ -173,6 +173,7 @@ export function TrackingAlertsPanel() {
       header: "Baixa",
       priority: 1,
       headClassName: "text-right",
+      className: "text-right",
       render: (alerta) =>
         alerta.resolvido ? (
           <span className="text-xs text-muted-foreground">
