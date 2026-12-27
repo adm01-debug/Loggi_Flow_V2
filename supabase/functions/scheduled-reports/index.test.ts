@@ -87,7 +87,7 @@ Deno.test({
 });
 
 Deno.test({
-  name: "Scheduled Reports - Unknown Action - 400 (not 500)",
+  name: "Scheduled Reports - Unknown Action - 422 do contrato (nunca 500)",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
@@ -100,9 +100,16 @@ Deno.test({
     const res = await handler(req);
     const data = await res.json();
 
-    assertEquals(res.status, 400);
-    assertEquals(data.success, false);
-    assertEquals(data.error, "Unknown action: unknown");
+    // Antes era um 400 `{ success:false, error:"Unknown action: unknown" }`
+    // proprio desta funcao. O conjunto recusado e o mesmo — a allowlist nao
+    // mudou (`fields.ts:15-23`); mudou o FORMATO: agora a acao invalida sai no
+    // mesmo envelope dos outros campos, apontando `action`.
+    assertEquals(res.status, 422);
+    assertEquals(data.code, "VALIDATION_FAILED");
+    assertEquals(
+      data.fields.map((f: { path: string }) => f.path),
+      ["action"],
+    );
   },
 });
 

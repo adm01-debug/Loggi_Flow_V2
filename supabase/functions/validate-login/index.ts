@@ -4,12 +4,11 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { decidirGeobloqueio } from "../_shared/geoBloqueio.ts";
 import { ipDoRequest } from "../_shared/ipCliente.ts";
-
-interface ValidateLoginRequest {
-  email: string;
-  ip_address?: string;
-  user_agent?: string;
-}
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { comoJson, validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 interface GeoLocation {
   country_code: string;
@@ -84,6 +83,31 @@ export const handler = async (req: Request) => {
   }
 
   try {
+    // O schema Zod de `contract.ts` e quem recusa, sobre o corpo CRU e antes de
+    // criar o cliente admin. Nao ha auth no codigo para rodar antes: a funcao
+    // nao esta em `supabase/config.toml`, logo vale o padrao `verify_jwt = true`
+    // e quem nao prova identidade nem chega aqui. O bloqueio por tentativas
+    // precisa do `email`, entao tambem nao pode vir antes da validacao.
+    //
+    // `comoJson(await req.text())` no lugar de `req.json()`: mantem o
+    // `INVALID_JSON` (400) que o antigo `catch (SyntaxError)` devolvia, agora no
+    // mesmo envelope, e sem teto de bytes — esta funcao nunca teve um.
+    let corpo: Record<string, unknown>;
+    try {
+      corpo = validarCom(
+        contratoDeEntrada,
+        comoJson(await req.text()),
+      ) as Record<string, unknown>;
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+    const email = corpo.email;
+    const user_agent = corpo.user_agent;
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -95,17 +119,9 @@ export const handler = async (req: Request) => {
       },
     });
 
-    const { email, user_agent }: ValidateLoginRequest = await req.json();
     // O IP vem dos headers da plataforma, nunca do corpo: o corpo e escrito pelo
     // cliente e escolher o proprio IP furava geobloqueio e listas de acesso.
     const ip_address = ipDoRequest(req);
-
-    if (!email) {
-      return new Response(JSON.stringify({ error: "Email is required" }), {
-        status: 400,
-        headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
 
     log.info(`Validating login for: ${redact(email)} from IP: ${ip_address}`);
 
@@ -361,15 +377,9 @@ export const handler = async (req: Request) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    // Corpo ilegivel e erro do cliente (400), nao falha do servidor. O texto do
-    // parser fica no log: para o cliente vai so o codigo.
-    if (error instanceof SyntaxError) {
-      log.warn("validate-login: corpo JSON invalido");
-      return new Response(JSON.stringify({ error: "INVALID_JSON" }), {
-        status: 400,
-        headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
+    // Corpo ilegivel sai pelo `comoJson` acima como `INVALID_JSON` (400) no
+    // envelope unico, antes deste catch; por isso o antigo ramo
+    // `error instanceof SyntaxError` saiu daqui — ficou inalcancavel.
     log.error("Unexpected error:", { error: String(error) });
     return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
