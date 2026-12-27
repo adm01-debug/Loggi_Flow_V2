@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { assertGravou } from "@/lib/conflitoVersao";
@@ -42,6 +43,11 @@ export const METAS_PADRAO = Object.fromEntries(
 
 const QUERY_KEY = ["metas-empresa"] as const;
 
+// `metas_empresa` entra nos tipos gerados quando o types-sync rodar, depois da
+// migration aplicada; ate la o acesso vai sem tipo.
+const tabelaMetas = () =>
+  (supabase as unknown as SupabaseClient).from("metas_empresa");
+
 /** A migration `20261227160300_metas_empresa.sql` ainda nao foi aplicada no banco. */
 function tabelaAusente(erro: { code?: string }): boolean {
   return erro.code === "PGRST205" || erro.code === "42P01";
@@ -60,8 +66,7 @@ export function useMetasEmpresa() {
   const consulta = useQuery({
     queryKey: QUERY_KEY,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("metas_empresa")
+      const { data, error } = await tabelaMetas()
         .select("indicador, valor")
         .is("deleted_at", null)
         .order("indicador")
@@ -86,7 +91,7 @@ export function useMetasEmpresa() {
 
   const salvar = useMutation({
     mutationFn: async (novas: Partial<Metas>) => {
-      const { error } = await supabase.from("metas_empresa").upsert(
+      const { error } = await tabelaMetas().upsert(
         Object.entries(novas).map(([indicador, valor]) => ({
           indicador,
           valor,
@@ -104,8 +109,7 @@ export function useMetasEmpresa() {
 
   const remover = useMutation({
     mutationFn: async (indicador: IndicadorMeta) => {
-      const { error, count } = await supabase
-        .from("metas_empresa")
+      const { error, count } = await tabelaMetas()
         .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .eq("indicador", indicador)
         .is("deleted_at", null);
