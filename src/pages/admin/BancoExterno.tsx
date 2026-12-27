@@ -301,7 +301,7 @@ export default function BancoExterno() {
           description="Confira se a tabela está na allowlist da função (secret EXTERNAL_DB_ALLOWED_TABLES) e se o seu usuário é admin."
           detail={error.message}
           onRetry={() =>
-            enviada && pagina > 1 ? buscar(enviada, pagina) : executar()
+            tela && enviada ? buscar(enviada, pagina) : executar()
           }
           retryLabel="Tentar de novo"
         />
@@ -326,7 +326,7 @@ export default function BancoExterno() {
       )}
 
       {!error && linhas.length > 0 && (
-        <Card>
+        <Card aria-busy={isQuerying} className="aria-busy:opacity-60">
           <CardHeader>
             <CardTitle className="text-base">
               {linhas.length} linha(s)
@@ -379,6 +379,7 @@ export default function BancoExterno() {
                 ].sort((a, b) => a - b)}
                 onPageChange={(p) => paginar(p)}
                 onPageSizeChange={(n) => {
+                  if (isQuerying) return;
                   setConsulta({ ...consulta, limit: String(n) });
                   paginar(1, n);
                 }}

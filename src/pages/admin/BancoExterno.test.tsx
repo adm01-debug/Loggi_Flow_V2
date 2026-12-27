@@ -230,4 +230,49 @@ describe("Banco Externo: ponte com a edge function", () => {
       await screen.findByText("Mostrando 51 a 100 de 120 registros"),
     ).toBeTruthy();
   });
+
+  it("tentar de novo apos falha ao voltar para a pagina 1 repete a mesma tabela", async () => {
+    invokeMock
+      .mockResolvedValueOnce({ data: [{ id: 1 }], count: 120 })
+      .mockResolvedValueOnce({ data: [{ id: 51 }], count: 120 })
+      .mockRejectedValueOnce(new Error("fora do ar"))
+      .mockResolvedValueOnce({ data: [{ id: 1 }], count: 120 });
+    renderizar();
+    consultar("pedidos");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Próxima página" }),
+    );
+    await screen.findByText("Mostrando 51 a 100 de 120 registros");
+    fireEvent.change(screen.getByLabelText(/tabela/i), {
+      target: { value: "outra" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Página anterior" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /tentar de novo/i }),
+    );
+
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(4));
+    expect(invokeMock.mock.calls[3][1].table).toBe("pedidos");
+  });
+
+  it("ignora a troca de tamanho durante a busca sem mexer no Limite", async () => {
+    invokeMock
+      .mockResolvedValueOnce({ data: [{ id: 1 }], count: 120 })
+      .mockImplementationOnce(() => new Promise(() => {}));
+    renderizar();
+    consultar("pedidos");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Próxima página" }),
+    );
+    await screen.findByText("Consultando o banco externo…");
+    fireEvent.keyDown(screen.getByLabelText("Registros por pagina"), {
+      key: "ArrowDown",
+    });
+    fireEvent.click(await screen.findByRole("option", { name: "100" }));
+
+    expect(invokeMock).toHaveBeenCalledTimes(2);
+    expect((screen.getByLabelText(/^limite$/i) as HTMLInputElement).value).toBe(
+      "50",
+    );
+  });
 });
