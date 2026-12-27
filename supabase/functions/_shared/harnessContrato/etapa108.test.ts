@@ -49,10 +49,12 @@ const SEGREDOS = [
 ];
 for (const nome of SEGREDOS) Deno.env.set(nome, "segredo-de-teste");
 
-const { handler: carrier } = await import("../../carrier-webhook-receiver/index.ts");
+const { handler: carrier } =
+  await import("../../carrier-webhook-receiver/index.ts");
 const { handler: lalamove } = await import("../../lalamove-webhook/index.ts");
 const { handler: rodonaves } = await import("../../rodonaves-webhook/index.ts");
-const { handler: nexus } = await import("../../nexus-webhook-receiver/index.ts");
+const { handler: nexus } =
+  await import("../../nexus-webhook-receiver/index.ts");
 
 const fetchOriginal = globalThis.fetch;
 function stubarFetch(): void {
@@ -191,7 +193,18 @@ const corpoNexus = corpoDe(
 );
 
 /** Valor que fere uma string obrigatoria: ausente, vazia, so espacos, nao-texto. */
-const quebraTexto = fc.constantFrom(undefined, "", "   ", 0, 1, -1, null, true, {}, []);
+const quebraTexto = fc.constantFrom(
+  undefined,
+  "",
+  "   ",
+  0,
+  1,
+  -1,
+  null,
+  true,
+  {},
+  [],
+);
 /** Valor que fere um objeto obrigatorio: ausente ou falsy. */
 const quebraObjeto = fc.constantFrom(undefined, null, false, 0, "");
 
@@ -216,8 +229,14 @@ const WEBHOOKS: Webhook[] = [
     corpo: corpoCarrier,
     // carrier_id (>=2) e event_type (>=3) sao obrigatorios no schema e no handler.
     invalido: fc.oneof(
-      fc.record({ carrier_id: quebraTexto, event_type: fc.constant("ORDER_UPDATED") }),
-      fc.record({ carrier_id: fc.constant("carrier-1"), event_type: quebraTexto }),
+      fc.record({
+        carrier_id: quebraTexto,
+        event_type: fc.constant("ORDER_UPDATED"),
+      }),
+      fc.record({
+        carrier_id: fc.constant("carrier-1"),
+        event_type: quebraTexto,
+      }),
     ),
   },
   {
@@ -228,7 +247,10 @@ const WEBHOOKS: Webhook[] = [
     // eventType e data sao obrigatorios no schema e no handler (`if (!p.data)`).
     invalido: fc.oneof(
       fc.record({ eventType: quebraTexto, data: fc.constant({}) }),
-      fc.record({ eventType: fc.constant("ORDER_STATUS_CHANGED"), data: quebraObjeto }),
+      fc.record({
+        eventType: fc.constant("ORDER_STATUS_CHANGED"),
+        data: quebraObjeto,
+      }),
     ),
   },
   {
@@ -256,7 +278,11 @@ const WEBHOOKS: Webhook[] = [
     invalido: fc.oneof(
       fc.record({ event: quebraTexto }),
       fc.record({ event: fc.constant("messages.upsert"), data: quebraObjeto }),
-      fc.record({ source: fc.constant("generic_api"), carrier_id: fc.constant("c1"), text: quebraTexto }),
+      fc.record({
+        source: fc.constant("generic_api"),
+        carrier_id: fc.constant("c1"),
+        text: quebraTexto,
+      }),
     ),
   },
 ];
@@ -273,7 +299,9 @@ for (const webhook of WEBHOOKS) {
           const res = await chamar(webhook, corpo);
           assert(
             res.status !== 500,
-            webhook.nome + " respondeu 500 para " + JSON.stringify(corpo)?.slice(0, 200),
+            webhook.nome +
+              " respondeu 500 para " +
+              JSON.stringify(corpo)?.slice(0, 200),
           );
         }),
         { numRuns: CASOS },
@@ -283,35 +311,64 @@ for (const webhook of WEBHOOKS) {
     }
   });
 
-  Deno.test(`${webhook.nome}: campo obrigatorio ferido ⇒ 400 com campo identificado`, async () => {
-    stubarFetch();
-    try {
-      await fc.assert(
-        fc.asyncProperty(webhook.invalido, async (corpo) => {
-          const json = JSON.parse(corpoCru(corpo));
-          const res = await chamar(webhook, corpo);
-          assertEquals(
-            res.status,
-            400,
-            webhook.nome + " devolveu " + res.status + " para corpo invalido " + JSON.stringify(json)?.slice(0, 200),
-          );
-          const body = res.json as { details?: unknown } | null;
-          const details = body && typeof body === "object" ? body.details : undefined;
-          assert(
-            Array.isArray(details) && details.length > 0,
-            webhook.nome + " respondeu 400 sem campo identificado: " + res.texto.slice(0, 200),
-          );
-          for (const item of details) {
-            assert(
-              typeof item === "string" && item.trim().length > 0,
-              webhook.nome + " devolveu item vazio em details: " + JSON.stringify(item),
+  // Envelope unico (`_shared/contracts/respond.ts`): desde que o schema Zod de
+  // cada `contract.ts` passou a recusar o corpo, a falha de validacao sai 422
+  // com `code`/`message`/`fields[].path`, nao mais 400 com `details[]` de texto
+  // solto. O que se mede continua sendo o mesmo: a recusa cita o campo.
+  Deno.test(
+    `${webhook.nome}: campo obrigatorio ferido ⇒ 422 com campo identificado`,
+    async () => {
+      stubarFetch();
+      try {
+        await fc.assert(
+          fc.asyncProperty(webhook.invalido, async (corpo) => {
+            const json = JSON.parse(corpoCru(corpo));
+            const res = await chamar(webhook, corpo);
+            assertEquals(
+              res.status,
+              422,
+              webhook.nome +
+                " devolveu " +
+                res.status +
+                " para corpo invalido " +
+                JSON.stringify(json)?.slice(0, 200),
             );
-          }
-        }),
-        { numRuns: CASOS },
-      );
-    } finally {
-      restaurarFetch();
-    }
-  });
+            const body = res.json as {
+              code?: unknown;
+              message?: unknown;
+              fields?: unknown;
+            } | null;
+            assertEquals(body?.code, "VALIDATION_FAILED");
+            assert(
+              typeof body?.message === "string" &&
+                body.message.trim().length > 0,
+              webhook.nome +
+                " respondeu 422 sem mensagem: " +
+                res.texto.slice(0, 200),
+            );
+            const fields =
+              body && typeof body === "object" ? body.fields : undefined;
+            assert(
+              Array.isArray(fields) && fields.length > 0,
+              webhook.nome +
+                " respondeu 422 sem campo identificado: " +
+                res.texto.slice(0, 200),
+            );
+            for (const item of fields) {
+              const path = (item as { path?: unknown })?.path;
+              assert(
+                typeof path === "string" && path.trim().length > 0,
+                webhook.nome +
+                  " devolveu item sem path em fields: " +
+                  JSON.stringify(item),
+              );
+            }
+          }),
+          { numRuns: CASOS },
+        );
+      } finally {
+        restaurarFetch();
+      }
+    },
+  );
 }
