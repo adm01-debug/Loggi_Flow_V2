@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { renderHookWithQuery } from "@/test/renderWithQuery";
+import { toast } from "sonner";
 import {
   useAcaoDoBarramento,
   useEntradasPendentes,
@@ -231,6 +232,31 @@ describe("useAcaoDoBarramento", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toBe(1);
+  });
+
+  it("conta o teste de rota enfileirado e ignora o destino desligado", async () => {
+    estado.respostaInvoke = {
+      data: {
+        success: true,
+        data: {
+          rpc: "eventos_rota_testar",
+          resultado: [
+            { destino: "estoki.inbox", resultado: "em_andamento" },
+            { destino: "desligado.inbox", resultado: "desligado" },
+          ],
+        },
+      },
+      error: null,
+    };
+    const { result } = renderHookWithQuery(() => useAcaoDoBarramento());
+
+    result.current.mutate({ acao: "testar_rota", destino: "estoki.inbox" });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBe(1);
+    expect(toast.success).toHaveBeenCalledWith(
+      "Teste de rota na fila de envio",
+    );
   });
 
   it("falha quando a edge recusa a ação", async () => {
