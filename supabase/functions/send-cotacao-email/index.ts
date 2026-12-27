@@ -1,14 +1,14 @@
 import { requireUser } from "../_shared/auth.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
-import {
-  requireString,
-  ValidationError,
-  validationErrorResponse,
-} from "../_shared/validate.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { v1 as contratoDeEntrada, type Input } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { comoJson, validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 /**
  * Envia por e-mail (via resend-email) a cotação que o Nexus Blast
@@ -16,8 +16,6 @@ import { getCorsHeaders } from "../_shared/cors.ts";
  * mandar nada — ficha docs/pendencias/03-19. Qualquer usuário autenticado
  * pode chamar: é uma ação de negócio comum (pedir cotação), não administrativa.
  */
-
-const EMAIL = /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/;
 
 function escapeHtml(s: string): string {
   return s
@@ -28,44 +26,7 @@ function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
-interface CotacaoEmailRequest {
-  to: string;
-  transportadora: string;
-  origem: string;
-  destino: string;
-  peso_kg?: string;
-  volumes?: string;
-  valor_mercadoria?: string;
-  observacoes?: string;
-}
-
-function parseRequest(body: Record<string, unknown>): CotacaoEmailRequest {
-  const to = requireString(body, "to", { maxLength: 320, pattern: EMAIL });
-  const transportadora = requireString(body, "transportadora", {
-    maxLength: 200,
-  });
-  const origem = requireString(body, "origem", { maxLength: 200 });
-  const destino = requireString(body, "destino", { maxLength: 200 });
-
-  const opcional = (field: string, maxLength: number): string | undefined => {
-    const val = body[field];
-    if (val === undefined || val === null || val === "") return undefined;
-    return requireString(body, field, { maxLength });
-  };
-
-  return {
-    to,
-    transportadora,
-    origem,
-    destino,
-    peso_kg: opcional("peso_kg", 50),
-    volumes: opcional("volumes", 50),
-    valor_mercadoria: opcional("valor_mercadoria", 50),
-    observacoes: opcional("observacoes", 2000),
-  };
-}
-
-function montarHtml(dados: CotacaoEmailRequest): string {
+function montarHtml(dados: Input): string {
   const linhas = [
     `<tr><td><strong>Origem</strong></td><td>${escapeHtml(dados.origem)}</td></tr>`,
     `<tr><td><strong>Destino</strong></td><td>${escapeHtml(dados.destino)}</td></tr>`,
@@ -134,7 +95,50 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const dados = parseRequest((await req.json()) as Record<string, unknown>);
+    // O schema Zod de `contract.ts` e quem recusa, sobre o corpo CRU e depois
+    // do `requireUser` e do limitador acima: quem nao prova identidade recebe
+    // 401, nao um 422 que confirmaria o formato esperado. Ate aqui a recusa era
+    // o 422 proprio de `validationErrorResponse` (`field` + texto livre, sem
+    // `version` nem `requestId`) e corpo nao-JSON virava 500 pelo
+    // `internalErrorResponse`; agora as duas saem no envelope unico de
+    // `_shared/contracts` — 422 `VALIDATION_FAILED` com `fields[].path`
+    // apontando o campo, 400 `INVALID_JSON` para corpo malformado.
+    //
+    // Mudou tambem o envelope do corpo que e JSON VALIDO mas nao e objeto, que
+    // ja era recusado nas duas versoes: `null` estourava TypeError em
+    // `parseRequest` e saia 500 pelo `internalErrorResponse`, e `[]`, `"texto"`,
+    // `7` e `true` saiam 422 citando `to`; agora os cinco medem 422 com
+    // `fields[0].path = "(raiz)"`.
+    //
+    // O conjunto recusado e o mesmo de antes: `contract.ts` repete teto por teto
+    // (medidos sobre o texto aparado, como `requireString` media) e mantem
+    // `null` e `""` nos opcionais como campo ausente. O `.trim()` do schema
+    // tambem normaliza, entao `parseRequest` ficou sem nenhum caminho proprio e
+    // saiu junto com a copia do regex de e-mail.
+    //
+    // `validarCom<unknown>` + cast, como em `webhook-status/index.ts:70`: a
+    // assinatura `ZodType<T>` so casa com schema cuja ENTRADA e igual a SAIDA, e
+    // aqui `.trim()` e `z.preprocess` fazem as duas diferirem (na entrada
+    // `peso_kg` e `unknown`, na saida `string | undefined`). O valor devolvido e
+    // a saida do schema, que e `Input`.
+    //
+    // `req.text()` fica FORA do try, como nos irmaos da mesma leva
+    // (`webhook-status/index.ts:65`, `secure-store/index.ts:68`): falha de
+    // LEITURA do corpo (stream abortado) e erro interno e tem de sair 500 pelo
+    // `internalErrorResponse` do catch externo — dentro do try viraria 422 com
+    // a mensagem crua do erro em `message`. So `comoJson` (dele e o 400
+    // `INVALID_JSON`) e `validarCom` ficam dentro.
+    const texto = await req.text();
+    let dados: Input;
+    try {
+      dados = validarCom<unknown>(contratoDeEntrada, comoJson(texto)) as Input;
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
 
     const envio = await invokeFunction("resend-email", {
       to: dados.to,
@@ -163,9 +167,6 @@ export const handler = async (req: Request): Promise<Response> => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    if (error instanceof ValidationError) {
-      return validationErrorResponse(error, headers);
-    }
     return internalErrorResponse(error, headers, "send-cotacao-email");
   }
 };

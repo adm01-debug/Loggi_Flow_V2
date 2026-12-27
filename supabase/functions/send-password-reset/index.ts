@@ -3,13 +3,14 @@ import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { allowedOrigins, getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
+import { type Input, v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 // Curto de proposito: a tela do admin espera a resposta.
 const SEND_EMAIL_TIMEOUT_MS = 5_000;
-
-interface SendResetRequest {
-  requestId: string;
-}
 
 const ORIGEM_PADRAO = "https://loggi.gift.app.br";
 
@@ -122,14 +123,39 @@ export const handler = async (req: Request) => {
       );
     }
 
-    const { requestId }: SendResetRequest = await req.json();
+    const bruto: unknown = await req.json();
 
-    if (!requestId) {
-      return new Response(JSON.stringify({ error: "Request ID is required" }), {
-        status: 400,
-        headers: { ...headers, "Content-Type": "application/json" },
-      });
+    // Quem recusa agora e o schema Zod de `./contract.ts`, sobre o corpo CRU e
+    // DEPOIS da auth, do papel de admin e do rate limit acima: quem nao prova
+    // identidade recebe 401/403, nao um 422 que confirmaria o formato esperado.
+    // O conjunto recusado e o mesmo do antigo `if (!requestId)` (medido valor a
+    // valor em `contract.test.ts`); o que muda e o envelope, que passa a ser o
+    // unico de `_shared/contracts` (422 `VALIDATION_FAILED` com `fields[].path`).
+    let erroDeContrato: Error | undefined;
+    let validado: Input | undefined;
+    try {
+      // `validarCom<unknown>` + cast (mesmo idioma de `webhook-status`):
+      // `validarCom` tem um parametro de tipo so para entrada e saida, e este
+      // schema TRANSFORMA (array de um elemento vira texto), entao os dois nao
+      // coincidem e a inferencia direta nao compila.
+      validado = validarCom<unknown>(contratoDeEntrada, bruto) as Input;
+    } catch (err) {
+      erroDeContrato = err as Error;
     }
+    // `!validado` e inalcancavel quando nao houve erro (o `safeParse` de
+    // `validarCom` devolve o objeto), mas a tipagem exige a guarda para
+    // `requestId` abaixo nao ser `possibly undefined`.
+    if (erroDeContrato || !validado) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure(
+              "VALIDATION_FAILED",
+              erroDeContrato?.message ?? "Payload invalido.",
+            );
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+    const requestId = validado.requestId;
 
     log.info(`Processing password reset request: ${requestId}`);
 
@@ -141,7 +167,9 @@ export const handler = async (req: Request) => {
       .single();
 
     if (fetchError || !resetRequest) {
-      log.error("Error fetching request:", { error: fetchError?.message ?? "unknown" });
+      log.error("Error fetching request:", {
+        error: fetchError?.message ?? "unknown",
+      });
       return new Response(
         JSON.stringify({ error: "Reset request not found" }),
         {
