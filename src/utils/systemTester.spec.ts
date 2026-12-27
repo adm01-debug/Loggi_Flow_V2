@@ -60,6 +60,8 @@ describe('System Integrity Tests', () => {
     const failures = results.filter(r => r.status !== 'PASS');
     
     expect(failures).toHaveLength(0);
+    // A edge `health-check` recusa POST com 405.
+    expect(invokeMock).toHaveBeenCalledWith('health-check', undefined, { method: 'GET' });
   });
 
   it('should detect database connectivity failure', async () => {

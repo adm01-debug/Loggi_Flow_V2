@@ -121,3 +121,31 @@ Deno.test("campo que nao pertence a acao recusa", () => {
 Deno.test("acao fora da etapa 054 segue como estava", () => {
   parseAcao("customer-list", { lastChangedDate: "2026-12-01", page: 1 });
 });
+
+Deno.test("page e amountByPage como numero passam (o front manda numero)", () => {
+  const periodo = { startDate: "2026-12-01", endDate: "2026-12-31" };
+  const pagina = { cnpjRemetente: cnpj, page: 2, amountByPage: 20 };
+  for (
+    const acao of [
+      "track-batch",
+      "track-batch-paginated",
+      "track-batch-by-occurrence",
+      "orders",
+    ]
+  ) {
+    parseAcao(acao, { ...periodo, ...pagina });
+  }
+  parseAcao("track-batch-by-params", pagina);
+});
+
+Deno.test("page fracionada continua recusada", () => {
+  const erro = assertThrows(
+    () =>
+      parseAcao("track-batch-by-params", {
+        cnpjRemetente: cnpj,
+        page: 1.5,
+      }),
+    ValidationError,
+  );
+  assertEquals(erro.field, "page");
+});

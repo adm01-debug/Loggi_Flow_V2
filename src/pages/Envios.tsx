@@ -323,15 +323,26 @@ function RodonavesActions({ entrega }: { entrega: Entrega }) {
         )}
       {deliveryProof?.data && (
         <div className="text-xs bg-muted/50 rounded-lg p-3">
-          <p className="font-medium mb-1">Comprovante disponível</p>
-          {deliveryProof.data.ImagemComprovante && (
-            <a
-              href={`data:image/png;base64,${deliveryProof.data.ImagemComprovante}`}
-              download="comprovante.png"
-              className="text-primary underline"
-            >
-              Baixar comprovante
-            </a>
+          {/* A RTE devolve `image` (base64, data URI ou URL) e, sem ela, `message`. */}
+          {deliveryProof.data.image ? (
+            <>
+              <p className="font-medium mb-1">Comprovante disponível</p>
+              <a
+                href={
+                  /^(data:|https?:)/i.test(deliveryProof.data.image)
+                    ? deliveryProof.data.image
+                    : `data:image/jpeg;base64,${deliveryProof.data.image}`
+                }
+                download="comprovante.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline"
+              >
+                Baixar comprovante
+              </a>
+            </>
+          ) : (
+            <p>{deliveryProof.data.message || "Comprovante sem imagem"}</p>
           )}
         </div>
       )}
