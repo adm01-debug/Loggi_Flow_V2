@@ -98,6 +98,8 @@ export function useMetasEmpresa() {
       if (error) throw error;
     },
     onSuccess: recarregar,
+    // A mensagem aparece no dialogo (`salvar.error`); reler mostra o que ficou no banco.
+    onError: recarregar,
   });
 
   const remover = useMutation({
@@ -111,6 +113,8 @@ export function useMetasEmpresa() {
       assertGravou(count, "Remover a meta");
     },
     onSuccess: recarregar,
+    // Ex.: outro admin ja removeu: reler tira da tela a meta que nao existe mais.
+    onError: recarregar,
   });
 
   return {
@@ -120,7 +124,8 @@ export function useMetasEmpresa() {
     indisponivel: consulta.data === null,
     vazio: consulta.data?.length === 0,
     isLoading: consulta.isLoading,
-    isError: consulta.isError,
+    // So quando nao ha dado nenhum: se a releitura falha, as metas ja carregadas seguem valendo.
+    isError: consulta.isLoadingError,
     recarregar: consulta.refetch,
     salvar,
     remover,

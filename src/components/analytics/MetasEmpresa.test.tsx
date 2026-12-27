@@ -83,6 +83,21 @@ describe("MetasEmpresaDialog", () => {
     expect(salvar).not.toHaveBeenCalled();
   });
 
+  it("recusa numero invalido em vez de ignorar o campo", () => {
+    abrir();
+    // O navegador entrega "" quando o texto do campo nao e um numero.
+    Object.defineProperty(campo("Incidentes máximos (%)"), "validity", {
+      value: { badInput: true },
+    });
+    fireEvent.change(campo("OTIF mínimo (%)"), { target: { value: "98" } });
+    enviar();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "informe um valor entre 0 e 100",
+    );
+    expect(salvar).not.toHaveBeenCalled();
+  });
+
   it("mostra a falha de gravacao mantendo o formulario", () => {
     abrir({
       salvar: {

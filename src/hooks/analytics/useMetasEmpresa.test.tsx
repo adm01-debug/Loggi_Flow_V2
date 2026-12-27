@@ -103,6 +103,22 @@ describe("useMetasEmpresa", () => {
     expect(result.current.metas).toEqual(METAS_PADRAO);
   });
 
+  it("falha ao atualizar mantem as metas carregadas, sem avisar padrao", async () => {
+    banco.leitura.data = [{ indicador: "otif", valor: 97 }];
+    const result = await montar();
+
+    banco.leitura = { data: null, error: { code: "500", message: "caiu" } };
+    await act(async () => {
+      const releitura = await result.current.recarregar();
+      expect(releitura.isError).toBe(true);
+      // O react-query avisa a tela num macrotask posterior.
+      await new Promise((pronto) => setTimeout(pronto, 10));
+    });
+
+    expect(result.current.isError).toBe(false);
+    expect(result.current.metas.otif).toBe(97);
+  });
+
   it("salvar faz upsert por indicador e reativa meta removida", async () => {
     const result = await montar();
 
@@ -147,5 +163,9 @@ describe("useMetasEmpresa", () => {
     await expect(
       act(() => result.current.remover.mutateAsync("otif")),
     ).rejects.toThrow("nada foi alterado");
+    // Rele o banco para a tela nao continuar mostrando a meta.
+    expect(
+      banco.chamadas.filter((c) => c.op === "metas_empresa.select"),
+    ).toHaveLength(2);
   });
 });
