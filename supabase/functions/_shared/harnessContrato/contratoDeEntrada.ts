@@ -751,7 +751,10 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   // ligacao nao e so de formato: muda o caminho. Fica como divida medida ate o
   // dono decidir o comportamento do `preview` com tipo errado.
   "accuracy-weekly-digest",
-] as const;
+  // Pronto para ligar, parado pela regra de PR concorrente: a #1385 altera a
+  // mesma linha de `_shared/eventosAdmin.ts` (`const DESTINO = ...`) que a
+  // ligacao precisa exportar. Entra assim que ela mergear.
+  "eventos-admin",] as const;
 
 /**
  * Funcoes que validam o corpo com Zod LIGADO ao handler, mas respondem em
