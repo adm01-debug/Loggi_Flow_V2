@@ -1,6 +1,9 @@
 /**
  * Lightweight validation helpers for edge functions (no Zod dependency in Deno).
  */
+import { erroDeContrato } from "./contracts/errors.ts";
+import { VERSAO_PADRAO } from "./contracts/version.ts";
+import { requestIdAtual } from "./requestId.ts";
 
 export class ValidationError extends Error {
   // Campo declarado e atribuido no corpo, nao `constructor(public field)`: o
@@ -113,17 +116,29 @@ export function validationErrorResponse(
   err: ValidationError,
   corsHeaders: Record<string, string>,
 ): Response {
-  return new Response(
-    JSON.stringify({
-      // `error` e o codigo do catalogo; a mensagem legivel fica em `message`.
-      // Antes `error` trazia a frase "Validation error", sem nada tratavel.
-      error: "VALIDATION_FAILED",
-      field: err.field,
-      message: err.message,
-    }),
-    {
-      status: 422,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    },
+  // Envelope unico de erro dos contratos: `{code, message, fields, version,
+  // requestId}`. Antes saia `{error, field, message}`, um segundo formato de 422
+  // que o front precisava tratar em separado. O `field` do `ValidationError` vira
+  // `fields[0].path`; o `code` do campo e `invalid_value`, o
+  // generico que o repo ja usa em `fields[].code` (vocabulario minusculo, estilo
+  // issue do Zod: invalid_type, invalid_length, custom): `ValidationError` so
+  // carrega `field` e `message`, sem o tipo da falha, e nao ha o que afirmar de
+  // mais fino sem inventar.
+  // A assinatura nao recebe `Request` (as ~8 chamadas passam so os headers), entao
+  // o requestId vem do contexto ambiente de `requestId.ts`; quando o runtime nao
+  // sustenta esse contexto, sai `null`, como o tipo do envelope ja preve.
+  const corpo = erroDeContrato(
+    "VALIDATION_FAILED",
+    err.message,
+    { version: VERSAO_PADRAO, requestId: requestIdAtual() ?? null },
+    [{ path: err.field, code: "invalid_value", message: err.message }],
   );
+  return new Response(JSON.stringify(corpo), {
+    status: 422,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json; charset=utf-8",
+      "X-Contract-Version": VERSAO_PADRAO,
+    },
+  });
 }
