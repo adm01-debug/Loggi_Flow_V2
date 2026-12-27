@@ -283,6 +283,9 @@ describe("Ocorrências: responsável (admin)", () => {
     await abrirDialogo();
     await escolher("Bia Souza");
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    // Como no navegador: o evento também avisa o `onlineManager` do
+    // TanStack Query, que por padrão pausaria a mutação sem chamar a fila.
+    window.dispatchEvent(new Event("offline"));
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(lerFila()).toHaveLength(1));
     expect(lerFila()[0]).toMatchObject({
@@ -292,6 +295,7 @@ describe("Ocorrências: responsável (admin)", () => {
     });
     expect(mocks.update).not.toHaveBeenCalled();
     online.mockRestore();
+    window.dispatchEvent(new Event("online"));
   });
 
   it("falha ao listar pessoas mostra erro com nova tentativa", async () => {
