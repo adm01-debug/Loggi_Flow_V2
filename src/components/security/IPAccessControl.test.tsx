@@ -47,7 +47,14 @@ vi.mock("@/integrations/supabase/client", () => {
     const select = () => ({ order });
     return { select, update, delete: del };
   };
-  return { supabase: { from } };
+  // Contrato da edge `get-client-ip`: so GET.
+  const invoke = (_nome: string, opcoes?: { method?: string }) =>
+    Promise.resolve(
+      opcoes?.method === "GET"
+        ? { data: { ip: "ip-do-operador" }, error: null }
+        : { data: null, error: new Error("METHOD_NOT_ALLOWED") },
+    );
+  return { supabase: { from, functions: { invoke } } };
 });
 
 import { IPAccessControl } from "./IPAccessControl";
@@ -79,6 +86,14 @@ async function removerRegra() {
   fireEvent.click(botoes[botoes.length - 1]);
   fireEvent.click(await screen.findByText("Remover regra"));
 }
+
+describe("IPAccessControl - IP de quem esta na tela", () => {
+  it("busca o IP com GET e mostra o valor", async () => {
+    await montar();
+
+    expect(await screen.findByText("ip-do-operador")).toBeTruthy();
+  });
+});
 
 describe("IPAccessControl - desativar regra", () => {
   it("count 1 pede count exact e nao mostra erro", async () => {

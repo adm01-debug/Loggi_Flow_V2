@@ -24,6 +24,7 @@ import { handler as aiLogisticsAssistant } from "../../ai-logistics-assistant/in
 import { handler as braspressSync } from "../../braspress-sync/index.ts";
 import { handler as carrierGateway } from "../../carrier-gateway/index.ts";
 import { handler as carrierWebhookReceiver } from "../../carrier-webhook-receiver/index.ts";
+import { handler as eventosAdmin } from "../../eventos-admin/index.ts";
 import { handler as evolutionWhatsapp } from "../../evolution-whatsapp/index.ts";
 import { handler as externalDbBridge } from "../../external-db-bridge/index.ts";
 import { handler as freightQuoteForGifts } from "../../freight-quote-for-gifts/index.ts";
@@ -729,6 +730,27 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     ],
     recusaCampoExtra: false,
     env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "eventos-admin",
+    handler: eventosAdmin,
+    // Menor corpo valido de um dos onze ramos: `reprocessar_entrada` le so o
+    // UUID do evento (`_shared/eventosAdmin.ts:110-122`). Os outros dez (seis
+    // paineis de leitura e quatro acoes) ficam no `eventos-admin/contract.test.ts`,
+    // que compara ramo a ramo com `decidirLeitura`/`decidirChamada`.
+    payloadValido: {
+      acao: "reprocessar_entrada",
+      evento_id: "3f1c9b7e-2a4d-4c8e-9f10-5b6d7e8a9c01",
+    },
+    campos: [{ nome: "evento_id", tipo: "string" }],
+    discriminador: { nome: "acao", pathNoErro: "acao" },
+    // `contract.ts` e `.passthrough()`: o handler le so as chaves do ramo e
+    // ignora o resto do corpo (`eventos-admin/index.ts:96,128`).
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    // `requireRole(req, ["admin"])` roda antes da validacao: sem o token de
+    // servico todo caso para em 401 e nenhum chega ao schema.
     cabecalhos: { Authorization: "Bearer service-de-teste" },
   },
 ];
