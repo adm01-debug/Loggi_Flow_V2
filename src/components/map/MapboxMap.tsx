@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { resolveMapStyle } from "@/lib/mapStyles";
 import { Loader2 } from "lucide-react";
 import { CENTRO_DISTRIBUICAO } from "@/lib/centroDistribuicao";
@@ -10,6 +11,10 @@ import { avisoDoisDedos, gestosDoMapaParaToque } from "@/lib/gestosDoMapa";
 import type { MapMarker } from "./mapboxTipos";
 
 export type { MapMarker };
+
+// Sem isto o MapLibre 6 procura o worker ao lado do chunk do build, onde o
+// arquivo não existe: o mapa monta, mas não desenha ruas nem trajetos.
+maplibregl.setWorkerUrl(workerUrl);
 
 /** Escapa caracteres especiais HTML para evitar XSS em conteúdo interpolado. */
 
