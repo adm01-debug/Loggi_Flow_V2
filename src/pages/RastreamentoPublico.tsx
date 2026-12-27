@@ -315,13 +315,13 @@ export default function RastreamentoPublico() {
           <div className="absolute inset-0 bg-primary/20 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full" />
           <div className="relative flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
+                leftIcon={<Search className="h-4 w-4" />}
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="Código de rastreio ou número da NF"
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                className="h-14 pl-12 pr-4 bg-card border-none shadow-sm text-base font-medium focus-visible:ring-primary rounded-2xl"
+                className="h-14 pr-4 bg-card border-none shadow-sm text-base font-medium focus-visible:ring-primary rounded-2xl"
               />
             </div>
             <Button
