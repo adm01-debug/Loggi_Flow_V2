@@ -137,6 +137,28 @@ const negado = (doc) => ({
   },
 });
 
+/** A trava de banco como a API devolve no detalhe da regra, conforme o baseline. */
+const trava = (por = {}) => {
+  const [exigida] = baselineReal().rulesets_obrigatorios;
+  return {
+    id: 7,
+    name: exigida.nome,
+    enforcement: "active",
+    conditions: { ref_name: { include: [...exigida.ramos], exclude: [] } },
+    rules: [
+      {
+        type: "required_status_checks",
+        parameters: {
+          required_status_checks: exigida.verificacoes.map((context) => ({
+            context,
+          })),
+        },
+      },
+    ],
+    ...por,
+  };
+};
+
 /** Tudo legivel e igual ao baseline (token com leitura administrativa); sem issue aberta. */
 const rotasAdmin = (por = {}) => ({
   [`GET ${P}/branches/main/protection`]: { body: protecaoViva() },
@@ -154,7 +176,8 @@ const rotasAdmin = (por = {}) => ({
       can_approve_pull_request_reviews: true,
     },
   },
-  [`GET ${P}/rulesets`]: { body: [] },
+  [`GET ${P}/rulesets`]: { body: [{ id: 7, name: trava().name }] },
+  [`GET ${P}/rulesets/7`]: { body: trava() },
   [`GET ${P}/environments`]: { body: ambientes() },
   [`GET ${P}/issues`]: { body: [] },
   [`POST ${P}/labels`]: { status: 201, body: { name: "settings-guard" } },
@@ -921,9 +944,16 @@ test("actions e workflow permissions: valor diferente e campo ausente no payload
 
 test('rulesets: um ruleset criado diverge; resposta 200 sem lista vira ponto cego (nao "zero rulesets")', () => {
   const um = divergindo(
-    rotasAdmin({ [`GET ${P}/rulesets`]: { body: [{ id: 1, name: "x" }] } }),
+    rotasAdmin({
+      [`GET ${P}/rulesets`]: {
+        body: [
+          { id: 7, name: trava().name },
+          { id: 1, name: "x" },
+        ],
+      },
+    }),
   );
-  assert.match(um.out, /rulesets\.count esperado=0 encontrado=1/);
+  assert.match(um.out, /rulesets\.count esperado=1 encontrado=2/);
   const vazio = rodar({
     rotas: rotasAdmin({ [`GET ${P}/rulesets`]: { status: 200, texto: "" } }),
   });
@@ -1167,7 +1197,7 @@ test("rate limit secundario curto (429 + retry-after): espera e repete", () => {
           headers: { "retry-after": "3" },
           body: { message: "secondary rate limit" },
         },
-        { body: [] },
+        { body: [{ id: 7, name: trava().name }] },
       ],
     }),
   });
@@ -1218,7 +1248,11 @@ test("label que ja existe (422) nao impede abrir a issue", () => {
 test("PERIMETER_SNAPSHOT_PATH: grava divergencias e pontos cegos em JSON", () => {
   const arquivo = path.join(TMP, "snapshot-ok.json");
   const r = rodar({
-    rotas: rotasSoWorkflow({ [`GET ${P}/rulesets`]: { body: [{ id: 1 }] } }),
+    rotas: rotasSoWorkflow({
+      [`GET ${P}/rulesets`]: {
+        body: [{ id: 7, name: trava().name }, { id: 1 }],
+      },
+    }),
     env: { ...SO_WORKFLOW, PERIMETER_SNAPSHOT_PATH: arquivo },
   });
   assert.equal(r.status, 1);
@@ -1534,4 +1568,38 @@ test("problemasDoBaseline: aceita o minimo valido e ignora chaves que comecam co
     erros: ["o arquivo nao contem um objeto JSON"],
     avisos: [],
   });
+});
+
+test("trava de banco: acusa quando some, e desligada, troca de ramo ou perde a verificacao", () => {
+  const casos = [
+    ["apagada", { lista: [{ id: 9, name: "outra regra" }] }, "]"],
+    ["desligada", { detalhe: { enforcement: "disabled" } }, "].situacao"],
+    [
+      "outro ramo",
+      { detalhe: { conditions: { ref_name: { include: ["refs/heads/x"] } } } },
+      "].ramos",
+    ],
+    ["sem a verificacao", { detalhe: { rules: [] } }, "].verificacoes"],
+  ];
+  for (const [nome, { lista, detalhe }, fim] of casos) {
+    const r = rodar({
+      rotas: rotasAdmin({
+        ...(lista ? { [`GET ${P}/rulesets`]: { body: lista } } : {}),
+        [`GET ${P}/rulesets/7`]: { body: trava(detalhe) },
+        [`GET ${P}/rulesets/9`]: { body: { id: 9, enforcement: "active" } },
+      }),
+    });
+    assert.equal(r.status, 1, `${nome}\n${r.tudo}`);
+    assert.ok(
+      r.tudo.includes(`rulesets["${trava().name}"${fim}`),
+      `${nome}\n${r.tudo}`,
+    );
+  }
+});
+
+test("trava de banco: detalhe ilegivel nao conta como conferida", () => {
+  const r = rodar({
+    rotas: rotasAdmin({ [`GET ${P}/rulesets/7`]: { body: {} } }),
+  });
+  assert.doesNotMatch(r.out, /rulesets: OK/);
 });
