@@ -84,6 +84,7 @@ import {
   normalizarRespostaCotacao,
   origemDaCotacao,
   pesoTaxavel,
+  validadeEmIso,
   type ModalBraspress,
   type TipoFreteBraspress,
   type MedidasVolumes,
@@ -437,6 +438,9 @@ export default function CotacaoMultiCanal() {
       valor_cotado: number | null;
       prazo_dias: number | null;
       observacoes: string;
+      validade?:
+        | { expires_at: string }
+        | { normalization_data: { validade_informada: false } };
     },
   ): Promise<string | undefined> => {
     const alvo = disponiveis.find((c) =>
@@ -470,6 +474,8 @@ export default function CotacaoMultiCanal() {
       prazo_dias: dados.prazo_dias ?? undefined,
       observacoes: dados.observacoes,
       status: "respondido",
+      // Chave ausente, nunca `undefined`: no insert em lista ela viraria NULL.
+      ...dados.validade,
     });
     return (criada as { id?: string } | undefined)?.id;
   };
@@ -591,11 +597,17 @@ export default function CotacaoMultiCanal() {
     const detalhePeso = taxavel.pagaVolume
       ? `peso taxável ${taxavel.taxavel} kg (cubado ${taxavel.cubado} kg)`
       : `peso taxável ${taxavel.taxavel} kg`;
+    const validade = validadeEmIso(cotacao.validade);
     const registro = await registrarCotacaoExterna(disponiveis, {
       nome: "Braspress",
       valor_cotado: cotacao.valor,
       prazo_dias: cotacao.prazoDias,
       observacoes: `Cotação API Braspress — modal ${modal === "A" ? "aéreo" : "rodoviário"}, ${detalhePeso}`,
+      // Sem validade legível, `expires_at` (NOT NULL) fica no padrão do banco e
+      // a marca impede a tela de mostrá-lo como prazo da Braspress.
+      validade: validade
+        ? { expires_at: validade }
+        : { normalization_data: { validade_informada: false } },
     });
 
     // Webhook `cotacao.solicitada` (aba Webhooks do cadastro de transportadora).

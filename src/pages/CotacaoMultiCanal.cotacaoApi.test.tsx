@@ -17,6 +17,13 @@ const searchRoutes = vi.fn();
 const createCotacao = { mutateAsync: vi.fn(), mutate: vi.fn() };
 const getQuotationAsync = vi.fn();
 const checkCoverageAsync = vi.fn();
+const invokeEdge = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/edgeClient", () => ({ invokeEdge }));
+vi.mock("@/lib/webhooksFrete", () => ({
+  dispararWebhooksFrete: vi.fn(),
+  EVENTO_COTACAO_SOLICITADA: "cotacao.solicitada",
+}));
 
 vi.mock("@/components/ui/select", () => ({
   Select: ({
@@ -229,5 +236,62 @@ describe("CotacaoMultiCanal - cotar via API da transportadora", () => {
     expect(enviado.canal).toBe("api");
     expect(enviado.valor_cotado).toBe(321.5);
     expect(enviado.status).toBe("respondido");
+  });
+});
+
+describe("CotacaoMultiCanal - validade da cotação Braspress", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      "loggi:rodonaves:origens",
+      JSON.stringify({ "207": { cep: "01001000", cnpj: "11222333000181" } }),
+    );
+    searchRoutes.mockReset();
+    searchRoutes.mockResolvedValue([rota("Braspress Transportes")]);
+    createCotacao.mutateAsync.mockReset();
+    createCotacao.mutateAsync.mockResolvedValue({ id: "c-1" });
+    checkCoverageAsync.mockResolvedValue(null);
+    invokeEdge.mockReset();
+  });
+
+  async function cotarBraspress(resposta: Record<string, unknown>) {
+    invokeEdge.mockResolvedValue({ ok: true, data: resposta });
+    renderPage();
+    const selects = screen.getAllByLabelText("select-nativo");
+    fireEvent.change(selects[1], { target: { value: "SP" } });
+    fireEvent.change(selects[2], { target: { value: "RJ" } });
+    const preencher = (placeholder: string, value: string, indice = 0) =>
+      fireEvent.change(screen.getAllByPlaceholderText(placeholder)[indice], {
+        target: { value },
+      });
+    preencher("00000-000", "01001000", 0);
+    preencher("00000-000", "20040002", 1);
+    preencher("Ex: 15", "10");
+    preencher("1000", "500");
+    preencher("000.000.000-00 ou 00.000.000/0000-00", "52998224725");
+    preencher("40", "40");
+    preencher("30", "30");
+    preencher("20", "20");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Buscar Transportadoras/i }),
+    );
+    await waitFor(() => expect(createCotacao.mutateAsync).toHaveBeenCalled());
+    return createCotacao.mutateAsync.mock.calls[0][0];
+  }
+
+  it("grava a validade informada pela Braspress em expires_at", async () => {
+    const enviado = await cotarBraspress({
+      totalFrete: 80,
+      prazo: 3,
+      validade: "13/12/2026",
+    });
+    expect(enviado.expires_at).toBe("2026-12-14T02:59:59.000Z");
+    expect(enviado).not.toHaveProperty("normalization_data");
+  });
+
+  it("sem validade, não inventa prazo e marca o registro", async () => {
+    const enviado = await cotarBraspress({ totalFrete: 80, prazo: 3 });
+    expect(enviado).not.toHaveProperty("expires_at");
+    expect(enviado.normalization_data).toEqual({ validade_informada: false });
   });
 });
