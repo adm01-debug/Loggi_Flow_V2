@@ -79,3 +79,29 @@ export function validateCartForms(
     ...validateAddressForm(receiver, "to", { requirePostalCode: true }),
   };
 }
+
+/** A chave costuma ser colada do DANFE em grupos de 4: espaços e pontuação saem. */
+export function normalizarChaveNfe(chave: string): string {
+  return chave.replace(/[^0-9a-z]/gi, "").toUpperCase();
+}
+
+/**
+ * 44 posições com dígito verificador (módulo 11). O CNPJ do emitente pode ter
+ * letras (CNPJ alfanumérico): cada posição vale o código ASCII menos 48.
+ */
+export function validarChaveNfe(chave: string): string | null {
+  const limpa = normalizarChaveNfe(chave);
+  if (!limpa) return "Chave da NF-e é obrigatória";
+  if (!/^\d{6}[0-9A-Z]{12}\d{26}$/.test(limpa)) {
+    return "A chave da NF-e tem 44 dígitos";
+  }
+  let soma = 0;
+  for (let i = 0; i < 43; i++) {
+    soma += (limpa.charCodeAt(42 - i) - 48) * (2 + (i % 8));
+  }
+  const resto = 11 - (soma % 11);
+  const digito = resto >= 10 ? 0 : resto;
+  return digito === Number(limpa[43])
+    ? null
+    : "Chave da NF-e inválida: confira os dígitos";
+}
