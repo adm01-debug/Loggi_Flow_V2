@@ -9,38 +9,13 @@ import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { atrasoEmDiasUteis } from "../_shared/diasUteis.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY")!;
-
-/**
- * Corpo aceito: `{}`, ausente ou `{ "force": boolean }`. Qualquer outra chave
- * e recusada — o painel que chamar com nome errado passa a ver o erro em vez
- * de receber previsao em cache e achar que forcou.
- */
-export function interpretarCorpo(
-  corpo: unknown,
-): { force: boolean; erroCorpo: string | null } {
-  if (corpo === null || corpo === undefined) {
-    return { force: false, erroCorpo: null };
-  }
-  if (typeof corpo !== "object" || Array.isArray(corpo)) {
-    return { force: false, erroCorpo: "corpo precisa ser um objeto JSON" };
-  }
-  const chaves = Object.keys(corpo as Record<string, unknown>);
-  const desconhecidas = chaves.filter((k) => k !== "force");
-  if (desconhecidas.length > 0) {
-    return {
-      force: false,
-      erroCorpo: `campo desconhecido: ${desconhecidas.join(", ")}`,
-    };
-  }
-  const bruto = (corpo as Record<string, unknown>).force;
-  if (bruto === undefined) return { force: false, erroCorpo: null };
-  if (typeof bruto !== "boolean") {
-    return { force: false, erroCorpo: "force precisa ser booleano" };
-  }
-  return { force: bruto, erroCorpo: null };
-}
 
 export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
@@ -85,20 +60,34 @@ export const handler = async (req: Request) => {
     // `false` sem aviso) e um campo desconhecido — erro de digitacao do painel —
     // era ignorado em silencio. Corpo vazio continua valido: o hook chama sem
     // corpo (`useDelayPrediction.tsx:93`).
-    const corpo = await req.json().catch(() => null);
-    const { force, erroCorpo } = interpretarCorpo(corpo);
-    if (erroCorpo) {
-      return new Response(
-        JSON.stringify({
-          code: "VALIDATION_FAILED",
-          message: erroCorpo,
-          fields: [{ path: "force", code: "invalid_type" }],
-        }),
-        {
-          status: 422,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+    //
+    // Quem recusa agora e o schema Zod de `contract.ts`, sobre o corpo CRU e
+    // DEPOIS do `requireUser` e do limite de taxa acima: quem nao prova
+    // identidade recebe 401, nao um 422 que confirmaria o formato esperado. O
+    // conjunto recusado e o mesmo de antes (ver `contract.ts`); muda so o
+    // formato, que passa a ser o envelope unico de `_shared/contracts` com
+    // `version` e `requestId`. O `interpretarCorpo` que fazia isso saiu: nao
+    // sobrou caminho que o 422 proprio desta funcao pudesse alcancar.
+    const corpoCru = await req.json().catch(() => null);
+    let force = false;
+    let erroDeContrato: Error | undefined;
+    try {
+      // `as`: a raiz do schema e um `z.preprocess` (corpo ausente vira `{}`), e
+      // o `Input` dele e `unknown`, entao `validarCom` infere `unknown` — o
+      // mesmo motivo do cast em `webhook-status/index.ts`.
+      const validado = validarCom(contratoDeEntrada, corpoCru) as {
+        force?: boolean;
+      };
+      force = validado.force === true;
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
 
     const supabase = createClient(
@@ -118,7 +107,10 @@ export const handler = async (req: Request) => {
       .eq("key", "ai_predictions_enabled");
 
     if (isFlagDisabled(flagLinhas, "ai_predictions_enabled")) {
-      log(LogLevel.INFO, "Delay prediction skipped — ai_predictions_enabled is off");
+      log(
+        LogLevel.INFO,
+        "Delay prediction skipped — ai_predictions_enabled is off",
+      );
       return new Response(
         JSON.stringify({
           predictions: [],
@@ -273,7 +265,10 @@ export const handler = async (req: Request) => {
       previsao: c.data_prevista_coleta,
       status: c.status,
       transportadora: c.transportadoras?.nome_fantasia || "N/A",
-      dias_uteis_em_atraso: atrasoEmDiasUteis(c.data_prevista_coleta, referencia),
+      dias_uteis_em_atraso: atrasoEmDiasUteis(
+        c.data_prevista_coleta,
+        referencia,
+      ),
     }));
 
     // Sem nada em transito nao ha o que prever, e a analise custa uma chamada
@@ -404,7 +399,8 @@ export const handler = async (req: Request) => {
       const { error: cacheError } = await supabase
         .from("ai_delay_predictions")
         .insert(cacheData);
-      if (cacheError) log(LogLevel.ERROR, "Failed to cache predictions", cacheError);
+      if (cacheError)
+        log(LogLevel.ERROR, "Failed to cache predictions", cacheError);
 
       // Sprint P #1: Persist full history for auditability + Sprint P #2 feedback loop
       const historyRows = predictions.map((p: any) => {
@@ -501,7 +497,9 @@ export const handler = async (req: Request) => {
         }
 
         if (falhasAlerta > 0) {
-          log(LogLevel.WARN, "Delay alerts not delivered", { falhas: falhasAlerta });
+          log(LogLevel.WARN, "Delay alerts not delivered", {
+            falhas: falhasAlerta,
+          });
         }
       }
     }

@@ -32,6 +32,10 @@ import {
   precisaSaberAdmin,
 } from "../_shared/carrierFlags.ts";
 import type { FeatureFlagRow } from "../_shared/featureFlags.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 /** Cotação/tracking são interativos: 120/min por IP cobre a tela e o lote. */
@@ -96,15 +100,20 @@ async function carregarConfigTransportadora(
     const supabase = createClient(supabaseUrl, serviceKey);
     const { data, error } = await supabase
       .from("transportadoras")
-      .select("codigo_integracao, modal_padrao, tipo_frete_padrao, limite_peso_modal")
+      .select(
+        "codigo_integracao, modal_padrao, tipo_frete_padrao, limite_peso_modal",
+      )
       .eq("codigo_integracao", slug)
       .is("deleted_at", null)
       .maybeSingle();
     if (error) {
-      log.warn("[carrier-gateway] Falha ao ler a configuração da transportadora", {
-        slug,
-        erro: error.message,
-      });
+      log.warn(
+        "[carrier-gateway] Falha ao ler a configuração da transportadora",
+        {
+          slug,
+          erro: error.message,
+        },
+      );
       return null;
     }
     return normalizarConfigTransportadora(data);
@@ -187,7 +196,11 @@ export async function handler(req: Request): Promise<Response> {
 
   if (req.method !== "POST") {
     return new Response(
-      JSON.stringify({ ok: false, code: "metodo_invalido", message: "Use GET ou POST" }),
+      JSON.stringify({
+        ok: false,
+        code: "metodo_invalido",
+        message: "Use GET ou POST",
+      }),
       {
         status: 405,
         headers: {
@@ -223,7 +236,11 @@ export async function handler(req: Request): Promise<Response> {
     body = await req.json();
   } catch {
     return new Response(
-      JSON.stringify({ ok: false, code: "corpo_invalido", message: "Corpo não é JSON" }),
+      JSON.stringify({
+        ok: false,
+        code: "corpo_invalido",
+        message: "Corpo não é JSON",
+      }),
       {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -234,13 +251,19 @@ export async function handler(req: Request): Promise<Response> {
   const pedido = (body ?? {}) as Record<string, unknown>;
   // Etapa 029: `Idempotency-Key` no header tem precedência sobre o campo do
   // corpo — o front pode usar o header sem poluir o payload da transportadora.
-  const chaveInformada = req.headers.get(IDEMPOTENCY_HEADER) ?? pedido.idempotencyKey;
+  const chaveInformada =
+    req.headers.get(IDEMPOTENCY_HEADER) ?? pedido.idempotencyKey;
 
   // Etapa 029 do plano Braspress: teto por transportadora, além do global por
   // IP. Só transportadora conhecida entra no balde — slug arbitrário do corpo
   // não pode criar linha nova em `rate_limit_logs`.
-  const transportadoraPedida = typeof pedido.carrier === "string" ? pedido.carrier : "";
-  if (DEFAULT_CARRIER_ADAPTERS.some((adapter) => adapter.slug === transportadoraPedida)) {
+  const transportadoraPedida =
+    typeof pedido.carrier === "string" ? pedido.carrier : "";
+  if (
+    DEFAULT_CARRIER_ADAPTERS.some(
+      (adapter) => adapter.slug === transportadoraPedida,
+    )
+  ) {
     const tetoT = await checkRateLimit(
       req,
       `carrier-gateway-${transportadoraPedida}`,
@@ -251,7 +274,8 @@ export async function handler(req: Request): Promise<Response> {
         JSON.stringify({
           ok: false,
           code: "limite_de_requisicoes",
-          message: `Muitas chamadas para ${transportadoraPedida} em pouco tempo. ` +
+          message:
+            `Muitas chamadas para ${transportadoraPedida} em pouco tempo. ` +
             (tetoT.message || "Tente em um minuto."),
         }),
         {
@@ -264,6 +288,39 @@ export async function handler(req: Request): Promise<Response> {
         },
       );
     }
+  }
+
+  // Contrato de entrada v1 (`./contract.ts`) ligado ao handler: a recusa de
+  // `carrier`/`operation` passa a sair no envelope unico de `_shared/contracts`
+  // (422 `VALIDATION_FAILED` com `fields[].path`), o mesmo que o front ja le nas
+  // outras edges. Fica DEPOIS do `requireUser` e dos dois tetos de taxa de
+  // proposito: quem nao prova identidade recebe 401, nao um 422 que confirmaria
+  // o formato esperado, e o balde por transportadora continua medindo o slug
+  // CRU do corpo (trocar isso faria `carrier: "BRASPRESS"` passar a consumir uma
+  // cota que hoje nao consome).
+  //
+  // O resultado validado e descartado de proposito: o schema so RECUSA. O
+  // `texto()` do roteador (`_shared/carrierGateway.ts:89-91`) ja apara e baixa a
+  // caixa do que segue adiante, entao reaproveitar a saida do schema nao mudaria
+  // nenhum valor — e manter o corpo cru garante que nada no caminho abaixo mude
+  // de comportamento.
+  //
+  // Os ramos `carrier_desconhecido` e `operacao_invalida` do roteador ficam
+  // inalcancaveis por esta function, mas NAO sao codigo morto: `routeCarrierRequest`
+  // e modulo puro chamado direto pelo vitest (`tests/contracts/carrier-gateway.spec.ts:77,89`),
+  // que e quem cobre esses dois codigos.
+  let erroDeContrato: Error | undefined;
+  try {
+    validarCom<unknown>(contratoDeEntrada, pedido);
+  } catch (err) {
+    erroDeContrato = err as Error;
+  }
+  if (erroDeContrato) {
+    const falha =
+      erroDeContrato instanceof ContractFailure
+        ? erroDeContrato
+        : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+    return fail(falha, req, { version: "v1", requestId });
   }
 
   const flags = await carregarFlagsCarrier();
@@ -318,27 +375,31 @@ export async function handler(req: Request): Promise<Response> {
     code?: unknown;
     message?: unknown;
   };
-  const transportadora = typeof corpoDaResposta.carrier === "string"
-    ? corpoDaResposta.carrier
-    : typeof pedido.carrier === "string"
-    ? pedido.carrier
-    : null;
-  const operacao = typeof corpoDaResposta.operation === "string"
-    ? corpoDaResposta.operation
-    : typeof pedido.operation === "string"
-    ? pedido.operation
-    : null;
+  const transportadora =
+    typeof corpoDaResposta.carrier === "string"
+      ? corpoDaResposta.carrier
+      : typeof pedido.carrier === "string"
+        ? pedido.carrier
+        : null;
+  const operacao =
+    typeof corpoDaResposta.operation === "string"
+      ? corpoDaResposta.operation
+      : typeof pedido.operation === "string"
+        ? pedido.operation
+        : null;
   if (transportadora && operacao) {
-    const codigoDoErro = typeof corpoDaResposta.error?.code === "string"
-      ? corpoDaResposta.error.code
-      : typeof corpoDaResposta.code === "string"
-      ? corpoDaResposta.code
-      : undefined;
-    const mensagemDoErro = typeof corpoDaResposta.error?.message === "string"
-      ? corpoDaResposta.error.message
-      : typeof corpoDaResposta.message === "string"
-      ? corpoDaResposta.message
-      : undefined;
+    const codigoDoErro =
+      typeof corpoDaResposta.error?.code === "string"
+        ? corpoDaResposta.error.code
+        : typeof corpoDaResposta.code === "string"
+          ? corpoDaResposta.code
+          : undefined;
+    const mensagemDoErro =
+      typeof corpoDaResposta.error?.message === "string"
+        ? corpoDaResposta.error.message
+        : typeof corpoDaResposta.message === "string"
+          ? corpoDaResposta.message
+          : undefined;
     await registrarChamadaDeTransportadora({
       carrier: transportadora,
       operation: operacao,
