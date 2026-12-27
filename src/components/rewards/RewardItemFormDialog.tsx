@@ -204,12 +204,11 @@ function Formulario({
           </div>
           <div className="grid content-start gap-2">
             <Label htmlFor="premio-estoque">Estoque</Label>
+            {/* Texto, não `number`: entrada inválida num campo numérico chega
+                como "" e seria gravada como estoque sem limite. */}
             <Input
               id="premio-estoque"
-              type="number"
               inputMode="numeric"
-              min="0"
-              step="1"
               placeholder="Sem limite"
               value={form.stock}
               onChange={(e) => atualizar("stock", e.target.value)}

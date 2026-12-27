@@ -204,6 +204,9 @@ describe("LojaRecompensas — estados da tela", () => {
     );
     expect(await screen.findByTestId("premios")).toHaveTextContent("0");
     expect(screen.queryByText("Nenhuma recompensa encontrada")).toBeNull();
+    // Busca e ordenacao da vitrine nao agem no cadastro, entao saem da aba.
+    expect(screen.queryByPlaceholderText("Buscar recompensas...")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Preço/ })).toBeNull();
   });
 
   it("consulta reward_items ordenado por preco crescente", async () => {

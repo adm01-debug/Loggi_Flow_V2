@@ -157,6 +157,17 @@ describe("RewardItemManager — cadastro e edição", () => {
     expect(h.consultas).toHaveLength(0);
   });
 
+  it("estoque que não é número não vira estoque sem limite", () => {
+    renderizar();
+    clicar("Editar Café premium");
+    digitar("Estoque", "dez");
+    clicar("Salvar");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Informe um número inteiro, ou deixe vazio.",
+    );
+    expect(h.consultas).toHaveLength(0);
+  });
+
   it("erro do banco no cadastro aparece e o formulário continua aberto", async () => {
     h.resposta = () => ({
       error: { message: "new row violates row-level security policy" },
@@ -280,9 +291,10 @@ describe("RewardItemManager — desativar, reativar e excluir", () => {
     renderizar([DESATIVADO]);
     clicar("Excluir Café premium");
     clicar("Excluir");
+    // Sem o "Tente de novo" genérico: repetir não muda a recusa.
     await waitFor(() =>
       expect(h.toastError).toHaveBeenCalledWith(
-        expect.stringContaining("apagaria o histórico"),
+        "Este prêmio já foi resgatado e excluí-lo apagaria o histórico. Deixe-o desativado.",
       ),
     );
     expect(passosDe("delete")).toBeUndefined();

@@ -18,6 +18,10 @@ export interface RewardItem {
 
 export type RewardItemDados = Omit<RewardItem, "id">;
 
+// Recusa de regra de negócio: tentar de novo não adianta, vai o texto puro.
+const JA_RESGATADO =
+  "Este prêmio já foi resgatado e excluí-lo apagaria o histórico. Deixe-o desativado.";
+
 export interface SalvarPremio {
   /** Item como estava quando o gestor começou a editar; `null` = cadastro novo. */
   atual: RewardItem | null;
@@ -90,11 +94,7 @@ export function useRewardItemsAdmin() {
         .select("id", { count: "exact", head: true })
         .eq("reward_item_id", id);
       if (erroResgates) throw erroResgates;
-      if (resgates !== 0) {
-        throw new Error(
-          "Este prêmio já foi resgatado e excluí-lo apagaria o histórico. Deixe-o desativado.",
-        );
-      }
+      if (resgates !== 0) throw new Error(JA_RESGATADO);
       // Só exclui desativado: ninguém resgata entre a conferência e o DELETE.
       const { error, count } = await supabase
         .from("reward_items")
@@ -105,7 +105,12 @@ export function useRewardItemsAdmin() {
       assertGravou(count, "Excluir o prêmio");
     },
     onSuccess: () => toast.success("Prêmio excluído"),
-    onError: (e: Error) => toast.error(textoDeFalha("excluir o prêmio", e)),
+    onError: (e: Error) =>
+      toast.error(
+        e.message === JA_RESGATADO
+          ? e.message
+          : textoDeFalha("excluir o prêmio", e),
+      ),
     onSettled: recarregar,
   });
 

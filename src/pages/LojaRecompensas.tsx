@@ -289,58 +289,64 @@ export default function LojaRecompensas() {
         </TabsListSegmentada>
       </Tabs>
 
-      <FilterBar
-        search={filters.search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Buscar recompensas..."
-        extraFilters={[
-          {
-            key: "rarity",
-            label: "Raridade",
-            value: (filters.rarity as string) || "all",
-            options: [
-              { value: "common", label: "Comum" },
-              { value: "rare", label: "Raro" },
-              { value: "epic", label: "Épico" },
-              { value: "legendary", label: "Lendário" },
-            ],
-            onChange: (v) => setFilter("rarity", v === "all" ? undefined : v),
-          },
-          {
-            key: "available",
-            label: "Disponível",
-            value: availabilityFilter,
-            options: [
-              { value: "yes", label: "Disponível" },
-              { value: "no", label: "Indisponível" },
-            ],
-            onChange: setAvailabilityFilter,
-          },
-        ]}
-        onClearFilters={handleClearFilters}
-        hasActiveFilters={hasActiveFilters || availabilityFilter !== "all"}
-        totalFiltered={sortedData.length}
-        totalOriginal={tabFiltered.length}
-      />
+      {/* A busca, os filtros e a ordenação valem só para a vitrine. */}
+      {tab !== "premios" && (
+        <>
+          <FilterBar
+            search={filters.search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar recompensas..."
+            extraFilters={[
+              {
+                key: "rarity",
+                label: "Raridade",
+                value: (filters.rarity as string) || "all",
+                options: [
+                  { value: "common", label: "Comum" },
+                  { value: "rare", label: "Raro" },
+                  { value: "epic", label: "Épico" },
+                  { value: "legendary", label: "Lendário" },
+                ],
+                onChange: (v) =>
+                  setFilter("rarity", v === "all" ? undefined : v),
+              },
+              {
+                key: "available",
+                label: "Disponível",
+                value: availabilityFilter,
+                options: [
+                  { value: "yes", label: "Disponível" },
+                  { value: "no", label: "Indisponível" },
+                ],
+                onChange: setAvailabilityFilter,
+              },
+            ]}
+            onClearFilters={handleClearFilters}
+            hasActiveFilters={hasActiveFilters || availabilityFilter !== "all"}
+            totalFiltered={sortedData.length}
+            totalOriginal={tabFiltered.length}
+          />
 
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => toggleSort("coins_cost")}
-          className="gap-1"
-        >
-          Preço <SortIcon dir={getSortDirection("coins_cost")} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => toggleSort("rarity")}
-          className="gap-1"
-        >
-          Raridade <SortIcon dir={getSortDirection("rarity")} />
-        </Button>
-      </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => toggleSort("coins_cost")}
+              className="gap-1"
+            >
+              Preço <SortIcon dir={getSortDirection("coins_cost")} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => toggleSort("rarity")}
+              className="gap-1"
+            >
+              Raridade <SortIcon dir={getSortDirection("rarity")} />
+            </Button>
+          </div>
+        </>
+      )}
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
