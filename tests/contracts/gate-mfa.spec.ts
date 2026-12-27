@@ -79,15 +79,21 @@ describe("portão de 2FA", () => {
     expect(hook).toContain("setTimeout(tentar, espera)");
   });
 
-  it("o portão está documentado como experiência, não como barreira de acesso", () => {
-    // Medido no banco oficial em 2026-12-02: 306 policies em public + 16 em
-    // storage, nenhuma olha `aal`; 108 funções em public, nenhuma com `aal`.
-    // Um token aal1 satisfaz as mesmas policies que um aal2, e quem tem a senha
-    // obtém esse token direto no /auth/v1/token com a anon key (pública).
-    // Vender este portão como controle de segurança seria falso.
-    expect(gate).toContain("não pode ser vendido como");
-    expect(gate).toContain("NENHUMA olha");
-    expect(gate).toContain("docs/pendencias/07-01-mfa-2fa.md");
+  it("o portão é experiência; a barreira de acesso está no servidor", () => {
+    // O portão só decide tela. Quem recusa o token aal1 de quem tem 2FA é o
+    // servidor; se alguma das três portas sumir, o portão volta a ser a única
+    // defesa e este texto passa a mentir.
+    const migration = readFileSync(
+      "supabase/migrations/20261226220000_exigir_segundo_fator_no_servidor.sql",
+      "utf8",
+    );
+    const auth = readFileSync("supabase/functions/_shared/auth.ts", "utf8");
+    expect(gate).toContain("quem barra é o servidor");
+    expect(migration).toContain(
+      "SET pgrst.db_pre_request = 'public.fn_porteiro_segundo_fator'",
+    );
+    expect(migration).toContain("AS RESTRICTIVE");
+    expect(auth).toContain('rpc("exigir_aal2")');
   });
 
   it("o portão é avaliado uma vez por sessão, não por rota", () => {

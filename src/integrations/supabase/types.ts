@@ -7558,6 +7558,16 @@ export type Database = {
       }
     }
     Functions: {
+      admin_listar_segundo_fator: {
+        Args: never
+        Returns: {
+          admin: boolean
+          email: string
+          nome: string
+          tem_2fa: boolean
+          user_id: string
+        }[]
+      }
       add_user_xp: {
         Args: {
           p_coins_amount?: number
