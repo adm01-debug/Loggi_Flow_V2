@@ -19,6 +19,7 @@ import {
 Deno.env.set("ALLOWED_ORIGINS", "https://loggi.gift.app.br");
 Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-de-teste");
+Deno.env.set("SUPABASE_ANON_KEY", "anon-de-teste");
 
 const { handler } = await import("./index.ts");
 
@@ -35,6 +36,12 @@ function stubarComAdmin(): void {
     }
     if (url.includes("user_roles")) {
       return Promise.resolve(Response.json([{ role: "admin" }]));
+    }
+    // `exigir_aal2` entrou em `index.ts` com o 2FA de servidor (#1337) e e
+    // checado ANTES do corpo: sem esta resposta o handler devolve 401 e nenhum
+    // caso chega ao schema.
+    if (url.includes("exigir_aal2")) {
+      return Promise.resolve(Response.json(true));
     }
     return Promise.resolve(Response.json([]));
   }) as typeof fetch;

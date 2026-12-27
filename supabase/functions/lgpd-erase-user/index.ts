@@ -7,6 +7,7 @@ import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
 import { fail } from "../_shared/contracts/respond.ts";
 import { requestIdDe } from "../_shared/requestId.ts";
+import { segundoFatorCumprido } from "../_shared/auth.ts";
 
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
@@ -34,7 +35,11 @@ export const handler = async (req: Request): Promise<Response> => {
       data: { user: caller },
       error: authError,
     } = await supabaseClient.auth.getUser(authHeader.replace("Bearer ", ""));
-    if (authError || !caller) {
+    if (
+      authError ||
+      !caller ||
+      !(await segundoFatorCumprido(authHeader.replace("Bearer ", "")))
+    ) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 401,

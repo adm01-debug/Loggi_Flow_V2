@@ -405,7 +405,12 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     cabecalhos: { Authorization: "Bearer service-de-teste" },
     // Sem isto o handler le a lista vazia do stub como "nao e admin" e recusa
     // com 403 antes de validar o corpo — nenhum caso chegaria ao schema.
-    respostasDeRede: [{ quando: "user_roles", corpo: [{ role: "admin" }] }],
+    // `exigir_aal2` entrou em `index.ts:41` com o 2FA de servidor (#1337) e e
+    // checado ANTES do corpo: sem a resposta, todo caso para em 401.
+    respostasDeRede: [
+      { quando: "user_roles", corpo: [{ role: "admin" }] },
+      { quando: "exigir_aal2", corpo: true },
+    ],
   },
   {
     nome: "notify-client-status",
@@ -487,8 +492,12 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     cabecalhos: { Authorization: "Bearer service-de-teste" },
     // O papel admin e checado em `index.ts:79-88`, ANTES do corpo: sem esta
     // resposta o stub devolve lista vazia, a funcao recusa com 403 e nenhum
-    // caso negativo chega ao schema.
-    respostasDeRede: [{ quando: "user_roles", corpo: [{ role: "admin" }] }],
+    // caso negativo chega ao schema. `exigir_aal2` e o 2FA de servidor (#1337),
+    // checado antes ainda: sem ele todo caso para em 401.
+    respostasDeRede: [
+      { quando: "user_roles", corpo: [{ role: "admin" }] },
+      { quando: "exigir_aal2", corpo: true },
+    ],
   },
   {
     nome: "scheduled-reports",

@@ -8,6 +8,7 @@ import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
 import { fail } from "../_shared/contracts/respond.ts";
 import { requestIdDe } from "../_shared/requestId.ts";
+import { segundoFatorCumprido } from "../_shared/auth.ts";
 
 // Curto de proposito: a tela do admin espera a resposta.
 const SEND_EMAIL_TIMEOUT_MS = 5_000;
@@ -66,7 +67,7 @@ export const handler = async (req: Request) => {
       error: authError,
     } = await supabaseAdmin.auth.getUser(token);
 
-    if (authError || !user) {
+    if (authError || !user || !(await segundoFatorCumprido(token))) {
       log.error("Auth error:", { error: authError?.message ?? "unknown" });
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,

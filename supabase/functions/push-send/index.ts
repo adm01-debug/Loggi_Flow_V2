@@ -12,6 +12,7 @@ import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
 import { fail } from "../_shared/contracts/respond.ts";
 import { requestIdDe } from "../_shared/requestId.ts";
+import { segundoFatorCumprido } from "../_shared/auth.ts";
 
 const MAX_BATCH = 100;
 
@@ -95,7 +96,7 @@ export const handler = async (req: Request): Promise<Response> => {
         data: { user },
         error: authErr,
       } = await admin.auth.getUser(token);
-      if (authErr || !user) {
+      if (authErr || !user || !(await segundoFatorCumprido(token))) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { ...headers, "Content-Type": "application/json" },
