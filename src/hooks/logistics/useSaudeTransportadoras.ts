@@ -2,8 +2,7 @@ import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { origemCompleta } from "@/lib/rodonaves/origens";
-import { useOrigensDespacho } from "@/hooks/logistics/useCadastrosCotacao";
+import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
 import {
   classificarTeste,
   cruzarIntegracoes,
@@ -81,7 +80,6 @@ async function carregarCadastros(): Promise<CadastroTransportadora[]> {
 
 export function useSaudeTransportadoras() {
   const { session } = useAuth();
-  const { origens } = useOrigensDespacho();
   const [testando, setTestando] = useState<string | null>(null);
   const [resultados, setResultados] = useState<
     Record<string, ResultadoDoTeste>
@@ -138,7 +136,7 @@ export function useSaudeTransportadoras() {
             payload: payloadDeTeste(
               linha.slug,
               cep,
-              origens.find(origemCompleta) ?? null,
+              lerOrigens().find(origemCompleta) ?? null,
             ),
           },
           {
@@ -171,7 +169,7 @@ export function useSaudeTransportadoras() {
         setTestando(null);
       }
     },
-    [session, origens],
+    [session],
   );
 
   return {
