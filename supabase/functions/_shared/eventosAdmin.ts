@@ -15,7 +15,8 @@ export type AcaoEventos =
   | "reenfileirar"
   | "reenviar_janela"
   | "reprocessar_entrada"
-  | "reprocessar_inbox";
+  | "reprocessar_inbox"
+  | "testar_rota";
 
 export interface ChamadaRpc {
   /** Nome da função no schema `public`. */
@@ -33,14 +34,18 @@ const UUID =
 // `evento_destinos.nome` é a PK do cadastro e a FK de `outbox_entregas.destino`.
 // Não há CHECK no banco sobre o formato, então o limite aqui é de sanidade: um
 // nome curto, sem espaço, para não virar filtro aberto na consulta.
-const DESTINO = /^[a-z][a-z0-9_-]{1,62}$/;
+const DESTINO = /^[a-z][a-z0-9_.-]{1,62}$/; // o cadastro usa `sistema.fila`
 
 const ACOES: readonly AcaoEventos[] = [
   "reenfileirar",
   "reenviar_janela",
   "reprocessar_entrada",
   "reprocessar_inbox",
+  "testar_rota",
 ];
+
+/** Como este sistema assina os eventos que publica. */
+const ORIGEM_LOGGI = "loggi_flow";
 
 /** Reconhece a ação pedida; devolve `null` para qualquer outra coisa. */
 export function acaoAceita(valor: unknown): AcaoEventos | null {
@@ -116,6 +121,20 @@ export function decidirChamada(corpo: Record<string, unknown>): Decisao {
     };
   }
 
+  if (acao === "testar_rota") {
+    const destino = corpo.destino;
+    if (typeof destino !== "string" || !DESTINO.test(destino)) {
+      return { ok: false, erro: "DESTINO_INVALIDO" };
+    }
+    return {
+      ok: true,
+      chamada: {
+        rpc: "eventos_rota_testar",
+        args: { p_origem: ORIGEM_LOGGI, p_destino: destino },
+      },
+    };
+  }
+
   // reprocessar_inbox: varre o `evento_inbox` ainda não processado. O limite
   // existe para a varredura não travar a transação; 500 é o teto do cadastro.
   const bruto = corpo.limite;
@@ -147,7 +166,7 @@ export function decidirChamada(corpo: Record<string, unknown>): Decisao {
 
 /** Painéis que a tela de barramento sabe pedir. */
 export type LeituraEventos =
-  "fila" | "entregas" | "entradas" | "falhas" | "destinos";
+  "fila" | "entregas" | "entradas" | "falhas" | "destinos" | "rotas";
 
 export interface ConsultaLeitura {
   /** Tabela ou view no schema `public`. */
@@ -171,6 +190,7 @@ const LEITURAS: readonly LeituraEventos[] = [
   "entradas",
   "falhas",
   "destinos",
+  "rotas",
 ];
 
 /** Status válidos de `outbox_entregas` — fail-closed contra filtro inventado. */
@@ -270,6 +290,21 @@ export function decidirLeitura(corpo: Record<string, unknown>): DecisaoLeitura {
           "id, evento_id, tipo, chave_negocio, origem, motivo, criado_em",
         ordem: { coluna: "criado_em", ascendente: false },
         limite,
+        statusEm: null,
+        somenteNaoProcessado: false,
+      },
+    };
+  }
+
+  if (leitura === "rotas") {
+    return {
+      ok: true,
+      consulta: {
+        de: "evento_rota_saude",
+        colunas:
+          "destino, ativo, situacao, ultimo_teste_em, ultimo_teste_erro, ultima_entrega_real_em",
+        ordem: { coluna: "destino", ascendente: true },
+        limite: 200,
         statusEm: null,
         somenteNaoProcessado: false,
       },

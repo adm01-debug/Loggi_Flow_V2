@@ -111,6 +111,9 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
+      # Antes do passo abaixo: a busca rasa da main la esconde o commit anterior em push na main.
+      - name: Migrations da main intactas (nenhuma some nem muda)
+        run: node scripts/ci/check-migrations-da-main.mjs
       # Guard sem dependencias: nao roda npm ci de proposito.
       - name: Integridade das instrucoes para agentes
         run: |
