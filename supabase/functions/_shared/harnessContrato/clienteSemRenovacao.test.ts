@@ -4,11 +4,8 @@
  * Sem `autoRefreshToken: false`, cada `createClient` liga um setInterval de 30 s que nunca termina.
  * O teste da funcao fica com um temporizador aberto, o portao do deploy (Deno 1.x) reprova, e nada
  * e publicado: aconteceu de 26 a 27/12/2026. O Deno 2 da CI nao acusa, entao a trava e pelo codigo.
- * Vale para toda funcao que entra no teste de contrato e para o que e comum a todas.
  */
-import "./envDeTeste.ts";
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { CONTRATOS_DE_ENTRADA } from "./contratoDeEntrada.ts";
 
 const FUNCOES = new URL("../../", import.meta.url);
 
@@ -26,17 +23,20 @@ export function chamadasDeCliente(codigo: string): string[] {
   return achadas;
 }
 
-async function semAOpcao(arquivo: string): Promise<string[]> {
-  const codigo = await Deno.readTextFile(new URL(arquivo, FUNCOES));
-  return chamadasDeCliente(codigo).filter((c) => !/autoRefreshToken:\s*false/.test(c)).map(() => arquivo);
+async function semAOpcao(pasta: URL): Promise<string[]> {
+  const achados: string[] = [];
+  for await (const e of Deno.readDir(pasta)) {
+    if (e.isDirectory) achados.push(...await semAOpcao(new URL(`${e.name}/`, pasta)));
+    if (!e.isFile || !e.name.endsWith(".ts") || /[._]test\.ts$/.test(e.name)) continue;
+    const arquivo = new URL(e.name, pasta);
+    const chamadas = chamadasDeCliente(await Deno.readTextFile(arquivo));
+    if (chamadas.some((c) => !/autoRefreshToken:\s*false/.test(c))) achados.push(arquivo.href.slice(FUNCOES.href.length));
+  }
+  return achados;
 }
 
-Deno.test("cliente do Supabase nas funcoes com contrato e nos modulos comuns nao renova sessao", async () => {
-  const arquivos = [...new Set(CONTRATOS_DE_ENTRADA.map((c) => `${c.nome}/index.ts`))];
-  for await (const e of Deno.readDir(new URL("_shared/", FUNCOES))) {
-    if (e.isFile && e.name.endsWith(".ts") && !/[._]test\.ts$/.test(e.name)) arquivos.push(`_shared/${e.name}`);
-  }
-  assertEquals((await Promise.all(arquivos.map(semAOpcao))).flat(), []);
+Deno.test("nenhuma funcao cria cliente do Supabase com renovacao automatica de sessao", async () => {
+  assertEquals(await semAOpcao(FUNCOES), []);
 });
 
 Deno.test("a leitura das chamadas enxerga varias linhas, tipo generico e parenteses dentro", () => {
