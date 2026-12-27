@@ -121,6 +121,7 @@ async function registrarProtocoloDaCotacao(
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
   );
   await registrarProtocoloNoEnvio(supabase, { entregaId, protocolo });
   return comProtocolo;
@@ -286,7 +287,7 @@ async function carregarDicionarioRodonaves(): Promise<DicionarioCodigos> {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return DICIONARIO_VAZIO;
   try {
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data, error } = await supabase
       .from("codigos_rastreio")
       .select(
@@ -984,7 +985,7 @@ function clienteAdmin(): SupabaseAdmin | null {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return null;
-  return createClient(supabaseUrl, serviceKey);
+  return createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
 async function idDoRodonaves(
@@ -1182,7 +1183,7 @@ async function persistHealth(
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !serviceKey) return false;
 
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { error } = await supabase.from("rte_gateway_health").insert(
       checks.map((c) => ({
         gateway: c.gateway,
@@ -2350,7 +2351,7 @@ async function lerCityIdDoCache(cep: string | null): Promise<number | undefined>
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!cep || !supabaseUrl || !serviceKey) return undefined;
   try {
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data, error } = await supabase
       .from("rte_city_ids")
       .select("city_id")
@@ -2387,7 +2388,7 @@ async function gravarCityIdNoCache(
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return;
   try {
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { error } = await supabase.from("rte_city_ids").insert({
       cep,
       city_id: cityId,
@@ -3421,7 +3422,7 @@ export const handler = async (req: Request): Promise<Response> => {
         try {
           const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
           const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-          const supabase = createClient(supabaseUrl, supabaseKey);
+          const supabase = createClient(supabaseUrl, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } });
           semPedido = await registrarFretesAvulsos(supabase, varredura.fretes);
         } catch (erro) {
           log.warn("[rodonaves-api] Falha ao registrar fretes sem pedido", {
@@ -3509,6 +3510,7 @@ export const handler = async (req: Request): Promise<Response> => {
         const supabase = createClient(
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+          { auth: { autoRefreshToken: false, persistSession: false } },
         );
         result = await listarComprovantesPendentes(supabase);
         break;
@@ -3518,6 +3520,7 @@ export const handler = async (req: Request): Promise<Response> => {
         const supabase = createClient(
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+          { auth: { autoRefreshToken: false, persistSession: false } },
         );
         result = await repetirComprovantes(supabase, {
           cnpjRemetente: params.cnpjRemetente as string | undefined,
@@ -3535,6 +3538,7 @@ export const handler = async (req: Request): Promise<Response> => {
         const supabase = createClient(
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+          { auth: { autoRefreshToken: false, persistSession: false } },
         );
         result = await validarComprovanteDaEntrega(supabase, entregaId);
         break;
@@ -4000,7 +4004,7 @@ export const handler = async (req: Request): Promise<Response> => {
       case "sync-tracking": {
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
         const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-        const supabase = createClient(supabaseUrl, supabaseKey);
+        const supabase = createClient(supabaseUrl, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
         // Etapa 020: a transportadora e resolvida pelo codigo estavel, nao por
         // nome. Antes `.or(nome_fantasia.ilike.%rodonaves%)`: renomear o
@@ -4485,6 +4489,7 @@ export const handler = async (req: Request): Promise<Response> => {
         const supabase = createClient(
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+          { auth: { autoRefreshToken: false, persistSession: false } },
         );
         result = await backfillDoHistorico(supabase, params, cnpjDefault);
         break;

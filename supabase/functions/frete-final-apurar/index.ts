@@ -66,7 +66,7 @@ export const handler = async (req: Request): Promise<Response> => {
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    { auth: { persistSession: false } },
+    { auth: { autoRefreshToken: false, persistSession: false } },
   );
 
   const { data, error } = await supabase.rpc(
