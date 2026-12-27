@@ -11,11 +11,19 @@ estiver desatualizado — `--check`).
 | Métrica | Valor |
 | --- | --- |
 | Funções | 55 |
+<<<<<<< HEAD
 | Com schema de contrato (`contract.ts`) | 40 |
 | Com teste de contrato | 35 |
 | Com `withContract` no handler | 0 |
 | Com 7+ casos de teste | 29 |
 | Sem schema e sem teste | 15 |
+=======
+| Com schema de contrato (`contract.ts`) | 14 |
+| Com teste de contrato | 18 |
+| Com `withContract` no handler | 0 |
+| Com 7+ casos de teste | 14 |
+| Sem schema e sem teste | 34 |
+>>>>>>> a1d5a1996 (feat(contratos): eventos-admin passa a validar a entrada por schema)
 
 **O que o número significa:** schema é o único lugar que define o payload aceito;
 sem ele a função aceita qualquer coisa e o erro só aparece longe (no banco, na
@@ -38,7 +46,7 @@ informativo — a lacuna está listada abaixo.
 | `db-health-snapshot` | nao | — | 0 | nao | — |
 | `db-health-weekly-report` | nao | — | 0 | nao | — |
 | `db-regression-monitor` | nao | — | 0 | nao | — |
-| `eventos-admin` | nao | — | 0 | nao | — |
+| `eventos-admin` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `eventos-despachante` | nao | — | 0 | nao | — |
 | `eventos-inbox` | nao | — | 0 | nao | — |
 | `evolution-whatsapp` | sim | v1 | 7 | nao | `contract.test.ts` |
@@ -93,7 +101,6 @@ despercebidas até quebrar em produção):
 - `db-health-snapshot`
 - `db-health-weekly-report`
 - `db-regression-monitor`
-- `eventos-admin`
 - `eventos-despachante`
 - `eventos-inbox`
 - `get-client-ip`
@@ -104,4 +111,8 @@ despercebidas até quebrar em produção):
 - `predict-delays-scheduled`
 - `sync-risk-zones`
 
+<<<<<<< HEAD
 Funções com menos de 7 casos (26 de 55).
+=======
+Funções com menos de 7 casos (41 de 55).
+>>>>>>> a1d5a1996 (feat(contratos): eventos-admin passa a validar a entrada por schema)
