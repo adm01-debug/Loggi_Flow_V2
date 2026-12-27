@@ -4353,36 +4353,6 @@ export type Database = {
           },
         ]
       }
-      metas_empresa: {
-        Row: {
-          created_at: string
-          deleted_at: string | null
-          id: string
-          indicador: string
-          updated_at: string
-          updated_by: string | null
-          valor: number
-        }
-        Insert: {
-          created_at?: string
-          deleted_at?: string | null
-          id?: string
-          indicador: string
-          updated_at?: string
-          updated_by?: string | null
-          valor: number
-        }
-        Update: {
-          created_at?: string
-          deleted_at?: string | null
-          id?: string
-          indicador?: string
-          updated_at?: string
-          updated_by?: string | null
-          valor?: number
-        }
-        Relationships: []
-      }
       mitigation_actions: {
         Row: {
           actions: Json
