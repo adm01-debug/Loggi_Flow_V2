@@ -22,14 +22,29 @@ import type { CampoDoPayload } from "./negativeCases.ts";
 
 import { handler as carrierWebhookReceiver } from "../../carrier-webhook-receiver/index.ts";
 import { handler as evolutionWhatsapp } from "../../evolution-whatsapp/index.ts";
+import { handler as executeProtocol } from "../../execute-protocol/index.ts";
 import { handler as freightWebhookDispatch } from "../../freight-webhook-dispatch/index.ts";
+import { handler as checkPasswordBreach } from "../../check-password-breach/index.ts";
+import { handler as checkRateLimit } from "../../check-rate-limit/index.ts";
 import { handler as geocodeAddress } from "../../geocode-address/index.ts";
 import { handler as getWeatherData } from "../../get-weather-data/index.ts";
 import { handler as ingestBiosync } from "../../ingest-biosync/index.ts";
 import { handler as lalamoveWebhook } from "../../lalamove-webhook/index.ts";
+import { handler as lgpdEraseUser } from "../../lgpd-erase-user/index.ts";
+import { handler as logLoginAttempt } from "../../log-login-attempt/index.ts";
+import { handler as logSecurityEvent } from "../../log-security-event/index.ts";
+import { handler as newDeviceAlert } from "../../new-device-alert/index.ts";
 import { handler as nexusWebhookReceiver } from "../../nexus-webhook-receiver/index.ts";
 import { handler as normalizeFreightResponse } from "../../normalize-freight-response/index.ts";
+import { handler as notifyClientStatus } from "../../notify-client-status/index.ts";
+import { handler as pushSend } from "../../push-send/index.ts";
+import { handler as resendEmail } from "../../resend-email/index.ts";
 import { handler as rodonavesWebhook } from "../../rodonaves-webhook/index.ts";
+import { handler as scheduledReports } from "../../scheduled-reports/index.ts";
+import { handler as sendCotacaoEmail } from "../../send-cotacao-email/index.ts";
+import { handler as sendPasswordReset } from "../../send-password-reset/index.ts";
+import { handler as secureStore } from "../../secure-store/index.ts";
+import { handler as validateLogin } from "../../validate-login/index.ts";
 import { handler as webhookStatus } from "../../webhook-status/index.ts";
 import { handler as whatsappNotification } from "../../whatsapp-notification/index.ts";
 
@@ -54,6 +69,15 @@ export interface ContratoDeEntrada {
   recusaCampoExtra: boolean;
   /** Variaveis de ambiente que a funcao exige antes de validar o corpo. */
   env?: Record<string, string>;
+  /**
+   * Respostas de rede que o caso precisa para CHEGAR ao schema. O stub padrao
+   * (`stubFetch.ts`) devolve lista vazia a tudo, o que e o estado de um projeto
+   * limpo — mas um handler que confere papel pela tabela `user_roles` le essa
+   * lista vazia como "nao e admin" e recusa com 403 antes de validar o corpo
+   * (medido em `lgpd-erase-user`: 403 ate no payload valido). Cada entrada casa
+   * por trecho da URL.
+   */
+  respostasDeRede?: { quando: string; corpo: unknown }[];
   /** Nome do cabecalho da assinatura HMAC, quando a funcao exige uma. */
   cabecalhoAssinatura?: string;
   /** Variavel de ambiente com o segredo usado para assinar o corpo do teste. */
@@ -269,6 +293,237 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
     cabecalhos: { Authorization: "Bearer service-de-teste" },
   },
+  // --- seguranca e LGPD, ligadas na onda 2 ----------------------------------
+  {
+    nome: "log-security-event",
+    handler: logSecurityEvent,
+    payloadValido: {
+      event_type: "logout",
+      description: "sessao encerrada pelo usuario",
+    },
+    campos: [
+      { nome: "event_type", tipo: "string" },
+      { nome: "description", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "log-login-attempt",
+    handler: logLoginAttempt,
+    // Funcao publica: a tela de login a chama antes de haver sessao, entao nao
+    // leva cabecalho de autenticacao.
+    payloadValido: { email: "contrato@example.com", success: false },
+    campos: [
+      { nome: "email", tipo: "string" },
+      { nome: "success", tipo: "boolean" },
+    ],
+    recusaCampoExtra: false,
+  },
+  {
+    nome: "validate-login",
+    handler: validateLogin,
+    payloadValido: { email: "contrato@loggi.teste" },
+    campos: [],
+    // `email` nao e uniao discriminada, mas o caso "tipo trocado" o handler
+    // aceitava: so ausente, vazio e nulo sao recusados — medido.
+    discriminador: {
+      nome: "email",
+      pathNoErro: "email",
+      variacoes: ["ausente", "vazio", "null"],
+    },
+    recusaCampoExtra: false,
+  },
+  {
+    nome: "new-device-alert",
+    handler: newDeviceAlert,
+    payloadValido: {
+      device_info: { browser: "Chrome", os: "Linux", device_type: "desktop" },
+      login_time: "2026-12-26T02:00:00Z",
+    },
+    // `device_info` com tipo "string": o gerador injeta 12345 e "", os dois
+    // recusados no proprio `device_info`. Com "object" ele injetaria `{}`, que
+    // e recusado nos FILHOS (`device_info.browser`...) e nao nesse path.
+    campos: [
+      { nome: "device_info", tipo: "string" },
+      { nome: "login_time", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: {
+      SUPABASE_SERVICE_ROLE_KEY: "service-de-teste",
+      RESEND_API_KEY: "chave-de-contrato",
+    },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "check-password-breach",
+    handler: checkPasswordBreach,
+    // Publica de proposito: checa o prefixo do hash contra o k-anonymity do
+    // HIBP, e a tela de cadastro a chama antes de existir sessao.
+    payloadValido: { prefix: "ABCDE" },
+    campos: [{ nome: "prefix", tipo: "string" }],
+    recusaCampoExtra: false,
+  },
+  {
+    nome: "check-rate-limit",
+    handler: checkRateLimit,
+    payloadValido: { ip_address: "203.0.113.9", endpoint: "login" },
+    campos: [
+      { nome: "ip_address", tipo: "string" },
+      { nome: "endpoint", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "secure-store",
+    handler: secureStore,
+    payloadValido: { action: "encrypt", value: "pii" },
+    campos: [
+      { nome: "action", tipo: "string" },
+      { nome: "value", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "lgpd-erase-user",
+    handler: lgpdEraseUser,
+    payloadValido: {
+      userId: "3f1c9b7e-2a4d-4c8e-9f10-5b6d7e8a9c01",
+      confirm: true,
+    },
+    campos: [
+      { nome: "userId", tipo: "string" },
+      { nome: "confirm", tipo: "boolean" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+    // Sem isto o handler le a lista vazia do stub como "nao e admin" e recusa
+    // com 403 antes de validar o corpo — nenhum caso chegaria ao schema.
+    // `exigir_aal2` entrou em `index.ts:41` com o 2FA de servidor (#1337) e e
+    // checado ANTES do corpo: sem a resposta, todo caso para em 401.
+    respostasDeRede: [
+      { quando: "user_roles", corpo: [{ role: "admin" }] },
+      { quando: "exigir_aal2", corpo: true },
+    ],
+  },
+  {
+    nome: "notify-client-status",
+    handler: notifyClientStatus,
+    payloadValido: { entrega_id: "entrega-1" },
+    campos: [{ nome: "entrega_id", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: { INTERNAL_FN_SECRET: "segredo-de-contrato" },
+    cabecalhos: { "x-internal-secret": "segredo-de-contrato" },
+  },
+  {
+    nome: "push-send",
+    handler: pushSend,
+    payloadValido: { title: "Coleta a caminho", body: "Chega em 10 minutos" },
+    // `tipo: "array"` nos dois: o handler so aceita texto, e o gerador de
+    // "array" injeta `{nao:"array"}` e `[]`, ambos recusados no proprio path.
+    // Com `"string"` ele injetaria `""`, que o handler ACEITA hoje (medido:
+    // titulo e corpo vazios seguem para o envio), e o caso cobraria uma recusa
+    // que nao existe.
+    campos: [
+      { nome: "title", tipo: "array" },
+      { nome: "body", tipo: "array" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "resend-email",
+    handler: resendEmail,
+    payloadValido: {
+      to: "destino@example.com",
+      subject: "t",
+      html: "<p>t</p>",
+    },
+    // `to` como "array" porque a recusa sempre cita o campo "to", nunca
+    // `to.3`: o schema usa `superRefine` sobre `z.unknown()` para manter o
+    // caminho que o cliente ja via.
+    campos: [
+      { nome: "to", tipo: "array" },
+      { nome: "subject", tipo: "string" },
+      { nome: "html", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: {
+      INTERNAL_FN_SECRET: "segredo-de-contrato",
+      RESEND_API_KEY: "re_chave_de_teste",
+    },
+    cabecalhos: { "x-internal-secret": "segredo-de-contrato" },
+  },
+  {
+    nome: "send-cotacao-email",
+    handler: sendCotacaoEmail,
+    payloadValido: {
+      to: "cotacao@transportadora.com.br",
+      transportadora: "Rodonaves",
+      origem: "Sao Paulo, SP",
+      destino: "Rio de Janeiro, RJ",
+    },
+    campos: [
+      { nome: "to", tipo: "string" },
+      { nome: "transportadora", tipo: "string" },
+      { nome: "origem", tipo: "string" },
+      { nome: "destino", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    // `requireUser` (`_shared/auth.ts:38-41`) aceita o service role por
+    // comparacao direta, sem rede: por isso o token de teste basta.
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
+  {
+    nome: "send-password-reset",
+    handler: sendPasswordReset,
+    payloadValido: { requestId: "3f1c9b7e-2a4d-4c8e-9f10-5b6d7e8a9c01" },
+    campos: [{ nome: "requestId", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+    // O papel admin e checado em `index.ts:79-88`, ANTES do corpo: sem esta
+    // resposta o stub devolve lista vazia, a funcao recusa com 403 e nenhum
+    // caso negativo chega ao schema. `exigir_aal2` e o 2FA de servidor (#1337),
+    // checado antes ainda: sem ele todo caso para em 401.
+    respostasDeRede: [
+      { quando: "user_roles", corpo: [{ role: "admin" }] },
+      { quando: "exigir_aal2", corpo: true },
+    ],
+  },
+  {
+    nome: "scheduled-reports",
+    handler: scheduledReports,
+    payloadValido: { action: "delete", reportId: "rel-contrato-1" },
+    campos: [{ nome: "reportId", tipo: "string" }],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+    discriminador: { nome: "action", pathNoErro: "action" },
+  },
+  {
+    nome: "execute-protocol",
+    handler: executeProtocol,
+    payloadValido: {
+      vehicle_id: "3f1c9b7e-2a4d-4c8e-9f10-5b6d7e8a9c01",
+      protocol_name: "REBOOT_OBD_GATEWAY",
+    },
+    campos: [
+      { nome: "vehicle_id", tipo: "string" },
+      { nome: "protocol_name", tipo: "string" },
+    ],
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
 ];
 
 /**
@@ -286,31 +541,16 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   "ai-logistics-assistant",
   "braspress-sync",
   "carrier-gateway",
-  "check-password-breach",
-  "check-rate-limit",
   "eventos-admin",
-  "execute-protocol",
   "external-db-bridge",
   "freight-quote-for-gifts",
   "frete-final-apurar",
   "lalamove-api",
   "lalamove-tracking",
-  "lgpd-erase-user",
-  "log-login-attempt",
-  "log-security-event",
   "melhor-envio-api",
-  "new-device-alert",
-  "notify-client-status",
   "ocr-receipt-processor",
   "predict-delays",
-  "push-send",
-  "resend-email",
-  "scheduled-reports",
-  "secure-store",
-  "send-cotacao-email",
-  "send-password-reset",
   "smart-carrier-selection",
-  "validate-login",
 ] as const;
 
 /**

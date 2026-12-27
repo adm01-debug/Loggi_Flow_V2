@@ -4,14 +4,11 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { ipDoRequest } from "../_shared/ipCliente.ts";
-
-interface LogAttemptRequest {
-  email: string;
-  ip_address?: string;
-  user_agent?: string;
-  success: boolean;
-  failure_reason?: string;
-}
+import { v1 as contratoDeEntrada, type Input } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 export const handler = async (req: Request) => {
   const headers = getCorsHeaders(req);
@@ -27,25 +24,37 @@ export const handler = async (req: Request) => {
   // `rate_limit_logs`. Antes daqui a funcao so exigia `email` presente e
   // repassava o resto direto ao insert: `success` e boolean NOT NULL, logo
   // objeto ou string virava erro do Postgres.
+  //
+  // Quem recusa agora e o schema Zod de `contract.ts`, sobre o corpo CRU e sem
+  // apertar nada: o `if` inline que vivia aqui exigia exatamente `email` texto
+  // com conteudo e `success` boolean, e virou codigo inalcancavel depois que o
+  // schema passou a recusar o mesmo conjunto — por isso saiu. O que muda e so o
+  // formato da recusa: era um 400 com `{error: "<texto livre>"}`, sem apontar
+  // campo; agora e o envelope unico de `_shared/contracts` (422
+  // `VALIDATION_FAILED` com `fields[].path`, `version` e `requestId`).
+  //
+  // A validacao fica ANTES do limitador de taxa de proposito, como ja estava:
+  // esta funcao nao tem auth para proteger (e publica por desenho, ver acima),
+  // entao nao ha 401 que precise vir primeiro, e corpo invalido nao pode gravar
+  // linha em `rate_limit_logs`.
   const bruto: unknown = await req.json().catch(() => null);
-  const corpo = bruto as Partial<LogAttemptRequest> | null;
-  const email = typeof corpo?.email === "string" ? corpo.email.trim() : "";
-  const success = corpo?.success;
   /** Campo opcional de texto: qualquer outro tipo vira null, nao erro de insert. */
   const texto = (valor: unknown): string | null =>
     typeof valor === "string" && valor.trim() !== "" ? valor : null;
 
-  if (!email || typeof success !== "boolean") {
-    return new Response(
-      JSON.stringify({
-        error: "email (string) and success (boolean) are required",
-      }),
-      {
-        status: 400,
-        headers: { ...headers, "Content-Type": "application/json" },
-      },
-    );
+  let corpo: Input;
+  try {
+    corpo = validarCom(contratoDeEntrada, bruto);
+  } catch (err) {
+    const falha =
+      err instanceof ContractFailure
+        ? err
+        : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+    return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
   }
+  // `email` ja vem aparado pelo `.trim()` do schema, o mesmo texto que o
+  // `corpo.email.trim()` de antes entregava ao insert.
+  const { email, success } = corpo;
 
   // Rate limit por IP (registro de tentativa de login: 30/min por IP). Esta funcao nao tinha limite nenhum, apesar de
   // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
@@ -93,9 +102,9 @@ export const handler = async (req: Request) => {
       email,
       // IP dos headers, nao do corpo: o cliente escrevia o proprio IP aqui.
       ip_address: ipDoRequest(req),
-      user_agent: texto(corpo?.user_agent),
+      user_agent: texto(corpo.user_agent),
       success,
-      failure_reason: texto(corpo?.failure_reason),
+      failure_reason: texto(corpo.failure_reason),
     });
 
     if (error) {

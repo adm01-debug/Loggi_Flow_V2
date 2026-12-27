@@ -23,7 +23,7 @@ export const ALLOWED_ACTIONS = [
 ] as const;
 export type AllowedAction = (typeof ALLOWED_ACTIONS)[number];
 
-const FREQUENCIES = ["daily", "weekly", "monthly"] as const;
+export const FREQUENCIES = ["daily", "weekly", "monthly"] as const;
 
 /**
  * Os unicos tipos que `generateReportData` sabe montar (index.ts:228-351) e os
@@ -47,7 +47,7 @@ export function isReportTypeSuportado(value: unknown): value is ReportType {
     (REPORT_TYPES as readonly string[]).includes(value)
   );
 }
-const TIME_OF_DAY_PATTERN = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
+export const TIME_OF_DAY_PATTERN = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
 export function isAllowedAction(value: unknown): value is AllowedAction {
   return (

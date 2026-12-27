@@ -9,10 +9,14 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import {
   asRecord,
   buildReportFields,
-  isAllowedAction,
   isReportTypeSuportado,
   REPORT_TYPES,
 } from "./fields.ts";
+import { v1 as contratoDeEntrada, type Input } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { proximoEnvio } from "./agenda.ts";
 import {
   mensagemDoResumo,
@@ -68,23 +72,41 @@ export const handler = async (req: Request) => {
   }
 
   try {
-    const body = asRecord(await req.json());
-    const { action, reportData } = body;
-    const supabase = supabaseAdmin();
+    const bruto: unknown = await req.json();
 
-    // Ação fora da allowlist é erro do cliente (400), nunca do servidor (500).
-    if (!isAllowedAction(action)) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: `Unknown action: ${String(action)}`,
-        }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+    // O schema de `contract.ts` e quem recusa, sobre o corpo CRU e depois das
+    // guardas de identidade acima: quem nao prova quem e recebe 401, nao um 422
+    // que confirmaria o formato esperado. A recusa sai no envelope unico de
+    // `_shared/contracts` (422 `VALIDATION_FAILED` com `fields[].path`), o mesmo
+    // que o front ja le nos webhooks — antes cada campo saia num formato: a acao
+    // fora da allowlist em 400 `{ success, error }` e o campo invalido em 422
+    // `{ error, field, message }`.
+    let erroDeContrato: Error | undefined;
+    let validado: Input | undefined;
+    try {
+      validado = validarCom(contratoDeEntrada, bruto);
+    } catch (err) {
+      erroDeContrato = err as Error;
     }
+    if (erroDeContrato || !validado) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure(
+              "VALIDATION_FAILED",
+              erroDeContrato?.message ?? "Payload invalido.",
+            );
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+
+    // Do resultado validado so se aproveita `action` — que e `z.literal`, logo
+    // identica ao que veio no corpo. O resto segue lido do corpo CRU: os helpers
+    // de `fields.ts` ja aparam e convertem (`requireString`, `requireNumber`), e
+    // trocar o corpo pelo dado transformado mudaria o valor gravado.
+    const body = asRecord(bruto);
+    const { reportData } = body;
+    const action = validado.action;
+    const supabase = supabaseAdmin();
 
     log.info(`[Scheduled Reports] Action: ${action}`);
 
@@ -266,11 +288,15 @@ export const handler = async (req: Request) => {
         return await executarVencidos(supabase, corsHeaders);
       }
 
+      // Inalcancavel desde que o schema de `contract.ts` passou a recusar acao
+      // fora da allowlist (422, `fields[].path` = "action"): `action` aqui e a
+      // uniao dos seis literais, e os seis tem `case`. Fica porque a tipagem
+      // exige que todo caminho do `try` devolva uma Response.
       default:
         return new Response(
           JSON.stringify({
             success: false,
-            error: `Unknown action: ${action}`,
+            error: `Unknown action: ${String(action)}`,
           }),
           {
             status: 400,
@@ -442,7 +468,10 @@ async function generateReportData(
           ultimo_evento_em: string | null;
         }>) {
           const atual = ultimoEventoPorEntrega[envio.entrega_id];
-          if (!atual || (envio.ultimo_evento_em && envio.ultimo_evento_em > atual)) {
+          if (
+            !atual ||
+            (envio.ultimo_evento_em && envio.ultimo_evento_em > atual)
+          ) {
             ultimoEventoPorEntrega[envio.entrega_id] = envio.ultimo_evento_em;
           }
         }
@@ -453,7 +482,10 @@ async function generateReportData(
         .select(
           "id, status, data_prevista_coleta, transportadora:transportadoras(nome_fantasia), fornecedor:fornecedores(nome_fantasia)",
         )
-        .gte("data_prevista_coleta", new Date(now.getTime() - 2 * 86_400_000).toISOString())
+        .gte(
+          "data_prevista_coleta",
+          new Date(now.getTime() - 2 * 86_400_000).toISOString(),
+        )
         .order("data_prevista_coleta", { ascending: true });
 
       const resumo = montarResumoExpedicao(
@@ -561,7 +593,8 @@ async function sendReportEmail(
  */
 async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   if (report?.type !== "expedicao_diaria") return false;
-  const mensagem = typeof report?.mensagem === "string" ? report.mensagem : null;
+  const mensagem =
+    typeof report?.mensagem === "string" ? report.mensagem : null;
   // O destino vem do canal interno do Zapp (`WHATSAPP_INTERNO_COLABORADORES`
   // e `ZAPP_GRUPOS_INTERNOS`), resolvido dentro da whatsapp-notification.
   if (!mensagem) return false;
@@ -574,18 +607,21 @@ async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
     // Etapa 172 + 14/12/2026: o resumo da expedicao vai pelo canal interno do
     // Zapp Web V2 (contato e grupos de trabalho), o mesmo de todo aviso aos
     // colaboradores da Promo Brindes.
-    const res = await safeFetch(`${supabaseUrl}/functions/v1/whatsapp-notification`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${serviceKey}`,
+    const res = await safeFetch(
+      `${supabaseUrl}/functions/v1/whatsapp-notification`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${serviceKey}`,
+        },
+        body: JSON.stringify({
+          action: "send_internal_alert",
+          template: "resumo_expedicao_diario",
+          variables: { message: mensagem },
+        }),
       },
-      body: JSON.stringify({
-        action: "send_internal_alert",
-        template: "resumo_expedicao_diario",
-        variables: { message: mensagem },
-      }),
-    });
+    );
     if (!res.ok) {
       const detalhe = await res.text().catch(() => "");
       log.warn("[Scheduled Reports] WhatsApp do resumo recusado:", {
