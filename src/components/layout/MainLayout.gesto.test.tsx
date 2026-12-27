@@ -6,7 +6,9 @@ import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/preferences", () => ({ useUserPreferences: () => ({}) }));
+vi.mock("@/features/preferences", () => ({
+  useUserPreferences: () => ({ preferences: { gamification: {} } }),
+}));
 vi.mock("@/hooks/auth/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/hooks/analytics/usePerformanceMonitor", () => ({
   usePerformanceMonitor: () => {},
@@ -16,7 +18,9 @@ vi.mock("@/hooks/ui/useOnboarding", () => ({
 }));
 vi.mock("@/components/layout/AppSidebar", () => ({ AppSidebar: () => null }));
 vi.mock("@/components/layout/Header", () => ({ Header: () => null }));
-vi.mock("@/components/layout/MobileBottomNav", () => ({ MobileBottomNav: () => null }));
+vi.mock("@/components/layout/MobileBottomNav", () => ({
+  MobileBottomNav: () => null,
+}));
 vi.mock("@/components/layout/MobileQuickActions", () => ({
   MobileQuickActions: () => null,
 }));
@@ -30,10 +34,18 @@ vi.mock("@/components/common/ScrollRestoration", () => ({
   ScrollRestoration: () => null,
 }));
 vi.mock("@/components/common/ScrollToTop", () => ({ ScrollToTop: () => null }));
-vi.mock("@/components/accessibility/SkipLinks", () => ({ SkipLinks: () => null }));
-vi.mock("@/components/pwa/OfflineBanner", () => ({ OfflineBanner: () => null }));
-vi.mock("@/components/pwa/DrenarFilaOffline", () => ({ DrenarFilaOffline: () => null }));
-vi.mock("@/components/gamification/LevelUpModal", () => ({ LevelUpModal: () => null }));
+vi.mock("@/components/accessibility/SkipLinks", () => ({
+  SkipLinks: () => null,
+}));
+vi.mock("@/components/pwa/OfflineBanner", () => ({
+  OfflineBanner: () => null,
+}));
+vi.mock("@/components/pwa/DrenarFilaOffline", () => ({
+  DrenarFilaOffline: () => null,
+}));
+vi.mock("@/components/gamification/LevelUpModal", () => ({
+  LevelUpModal: () => null,
+}));
 
 import { MainLayout } from "@/components/layout/MainLayout";
 
