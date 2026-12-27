@@ -6,21 +6,11 @@ import { ErrorState } from "@/components/common/ErrorState";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -33,7 +23,6 @@ import {
   Trash2,
   Pencil,
   DollarSign,
-  MapPin,
   CheckCircle2,
   XCircle,
   RefreshCw,
@@ -43,6 +32,7 @@ import { useCostAlerts } from "@/hooks/logistics/useCostAlerts";
 import { ConsumoLimitesPanel } from "@/components/alertas/ConsumoLimitesPanel";
 import { NotificacoesCustoPanel } from "@/components/alertas/NotificacoesCustoPanel";
 import { EditarAlertaCustoDialog } from "@/components/alertas/EditarAlertaCustoDialog";
+import { FormularioAlertaCusto } from "@/components/alertas/FormularioAlertaCusto";
 import { AlertasCustoRestrito } from "@/components/alertas/AlertasCustoRestrito";
 import { FreteSobreNfPanel } from "@/components/alertas/FreteSobreNfPanel";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -57,44 +47,18 @@ import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { formatCurrency } from "@/lib/formatters";
-
-const ESTADOS_BRASIL = [
-  "AC",
-  "AL",
-  "AP",
-  "AM",
-  "BA",
-  "CE",
-  "DF",
-  "ES",
-  "GO",
-  "MA",
-  "MT",
-  "MS",
-  "MG",
-  "PA",
-  "PB",
-  "PR",
-  "PE",
-  "PI",
-  "RJ",
-  "RN",
-  "RS",
-  "RO",
-  "RR",
-  "SC",
-  "SP",
-  "SE",
-  "TO",
-];
+import { nomeDoAlerta } from "@/lib/textoAlertaCusto";
+import {
+  ALERTA_CUSTO_NOVO,
+  ROTULO_TIPO_ALERTA,
+  type TipoAlertaCusto,
+} from "@/lib/alertaCustoValidacao";
 
 interface Alerta {
   id: string;
   nome: string;
-  tipo: string;
+  tipo: TipoAlertaCusto;
   valor_limite: number;
-  estado_origem?: string;
-  estado_destino?: string;
   ativo: boolean;
   created_at: string;
 }
@@ -126,40 +90,16 @@ export default function AlertasCusto() {
   const [verificando, setVerificando] = useState(false);
   const [tipoFilter, setTipoFilter] = useState("all");
   const [ativoFilter, setAtivoFilter] = useState("all");
-  const [newAlertForm, setNewAlertForm] = useState({
-    nome: "",
-    tipo: "valor_maximo",
-    valor_limite: 0,
-    estado_origem: "",
-    estado_destino: "",
-    ativo: true,
-  });
 
-  interface AlertaRaw {
-    id: string;
-    nome?: string;
-    name?: string;
-    tipo?: string;
-    type?: string;
-    valor_limite?: number;
-    limite_mensal?: number;
-    threshold?: number;
-    estado_origem?: string;
-    estado_destino?: string;
-    ativo?: boolean;
-    created_at: string;
-  }
-
-  const alertasList = useMemo(
+  // `alertas_custo` não tem coluna de nome: o rótulo vem do escopo do alerta.
+  const alertasList = useMemo<Alerta[]>(
     () =>
-      ((alertas as AlertaRaw[]) || []).map((a: AlertaRaw) => ({
+      alertas.map((a) => ({
         id: a.id,
-        nome: a.nome || a.name || "Alerta",
-        tipo: a.tipo || a.type || "valor_maximo",
-        valor_limite: a.valor_limite || a.limite_mensal || a.threshold || 0,
-        estado_origem: a.estado_origem,
-        estado_destino: a.estado_destino,
-        ativo: a.ativo ?? true,
+        nome: nomeDoAlerta(a),
+        tipo: a.tipo,
+        valor_limite: a.limite_mensal,
+        ativo: a.ativo,
         created_at: a.created_at,
       })),
     [alertas],
@@ -185,34 +125,6 @@ export default function AlertasCusto() {
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
-
-  const handleCreateAlert = async () => {
-    // Map form tipo to API tipo
-    const tipoMap: Record<string, "transportadora" | "rota" | "global"> = {
-      valor_maximo: "global",
-      valor_minimo: "global",
-      variacao: "global",
-    };
-    await createAlerta.mutateAsync({
-      tipo: tipoMap[newAlertForm.tipo] || "global",
-      limite_mensal: newAlertForm.valor_limite,
-      estado_destino: newAlertForm.estado_destino || null,
-      ativo: newAlertForm.ativo,
-      notificar_percentual: 80,
-      transportadora_id: null,
-      limite_por_entrega: null,
-      created_by: null,
-    });
-    setIsAddDialogOpen(false);
-    setNewAlertForm({
-      nome: "",
-      tipo: "valor_maximo",
-      valor_limite: 0,
-      estado_origem: "",
-      estado_destino: "",
-      ativo: true,
-    });
-  };
 
   const handleVerificar = async () => {
     setVerificando(true);
@@ -296,116 +208,19 @@ export default function AlertasCusto() {
                 <DialogHeader>
                   <DialogTitle>Novo Alerta</DialogTitle>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="alertas-custo-nome">Nome</Label>
-                    <Input
-                      id="alertas-custo-nome"
-                      value={newAlertForm.nome}
-                      onChange={(e) =>
-                        setNewAlertForm({
-                          ...newAlertForm,
-                          nome: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="alertas-custo-tipo">Tipo</Label>
-                    <Select
-                      value={newAlertForm.tipo}
-                      onValueChange={(v) =>
-                        setNewAlertForm({ ...newAlertForm, tipo: v })
-                      }
-                    >
-                      <SelectTrigger id="alertas-custo-tipo">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="valor_maximo">
-                          Valor Máximo
-                        </SelectItem>
-                        <SelectItem value="valor_minimo">
-                          Valor Mínimo
-                        </SelectItem>
-                        <SelectItem value="variacao">Variação %</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="alertas-custo-valor-limite">
-                      Valor Limite
-                    </Label>
-                    <Input
-                      id="alertas-custo-valor-limite"
-                      type="number"
-                      value={newAlertForm.valor_limite}
-                      onChange={(e) =>
-                        setNewAlertForm({
-                          ...newAlertForm,
-                          valor_limite: Number(e.target.value),
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="grid gap-2">
-                      <Label htmlFor="alertas-custo-origem">Origem</Label>
-                      <Select
-                        value={newAlertForm.estado_origem}
-                        onValueChange={(v) =>
-                          setNewAlertForm({
-                            ...newAlertForm,
-                            estado_origem: v,
-                          })
-                        }
-                      >
-                        <SelectTrigger id="alertas-custo-origem">
-                          <SelectValue placeholder="Todos" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {ESTADOS_BRASIL.map((uf) => (
-                            <SelectItem key={uf} value={uf}>
-                              {uf}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid gap-2">
-                      <Label htmlFor="alertas-custo-destino">Destino</Label>
-                      <Select
-                        value={newAlertForm.estado_destino}
-                        onValueChange={(v) =>
-                          setNewAlertForm({
-                            ...newAlertForm,
-                            estado_destino: v,
-                          })
-                        }
-                      >
-                        <SelectTrigger id="alertas-custo-destino">
-                          <SelectValue placeholder="Todos" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {ESTADOS_BRASIL.map((uf) => (
-                            <SelectItem key={uf} value={uf}>
-                              {uf}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsAddDialogOpen(false)}
-                  >
-                    Cancelar
-                  </Button>
-                  <Button onClick={handleCreateAlert}>Criar</Button>
-                </DialogFooter>
+                <FormularioAlertaCusto
+                  inicial={ALERTA_CUSTO_NOVO}
+                  transportadoras={transportadoras ?? []}
+                  salvando={createAlerta.isPending}
+                  rotuloSalvar="Criar"
+                  onSalvar={(dados) =>
+                    createAlerta.mutate(
+                      { ...dados, created_by: null },
+                      { onSuccess: () => setIsAddDialogOpen(false) },
+                    )
+                  }
+                  onFechar={() => setIsAddDialogOpen(false)}
+                />
               </DialogContent>
             </Dialog>
           </div>
@@ -454,11 +269,9 @@ export default function AlertasCusto() {
         searchPlaceholder="Buscar alertas..."
         status={tipoFilter}
         onStatusChange={setTipoFilter}
-        statusOptions={[
-          { value: "valor_maximo", label: "Valor Máximo" },
-          { value: "valor_minimo", label: "Valor Mínimo" },
-          { value: "variacao", label: "Variação %" },
-        ]}
+        statusOptions={Object.entries(ROTULO_TIPO_ALERTA).map(
+          ([value, label]) => ({ value, label }),
+        )}
         statusLabel="Tipo"
         extraFilters={[
           {
@@ -582,13 +395,9 @@ export default function AlertasCusto() {
                 <div className="flex-1">
                   <p className="font-semibold">{a.nome}</p>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Badge variant="outline">{a.tipo}</Badge>
-                    {a.estado_origem && (
-                      <span>
-                        <MapPin className="w-3 h-3 inline" /> {a.estado_origem}{" "}
-                        → {a.estado_destino || "Todos"}
-                      </span>
-                    )}
+                    <Badge variant="outline">
+                      {ROTULO_TIPO_ALERTA[a.tipo]}
+                    </Badge>
                   </div>
                 </div>
                 <div className="text-right">
@@ -618,12 +427,10 @@ export default function AlertasCusto() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Excluir ${a.nome || "alerta"}`}
+                  aria-label={`Excluir ${a.nome}`}
                   disabled={!isAdmin || deleteAlerta.isPending}
                   onClick={() =>
-                    confirmDelete(a.nome || "este alerta", () =>
-                      deleteAlerta.mutate(a.id),
-                    )
+                    confirmDelete(a.nome, () => deleteAlerta.mutate(a.id))
                   }
                 >
                   <Trash2 className="w-4 h-4 text-destructive" />
