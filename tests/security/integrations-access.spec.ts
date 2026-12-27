@@ -122,16 +122,30 @@ describe("Integração: chamadas simuladas de webhook público", () => {
       { timeout: 15000 },
       async (ctx) => {
         if (!online) ctx.skip();
-        const r = await fetch(`${SUPABASE_URL}/functions/v1/${fn}`, {
-          method: "POST",
-          headers: {
-            apikey: ANON_KEY,
-            Authorization: `Bearer ${ANON_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ invalid: "__fuzz__" }),
-          signal: AbortSignal.timeout(10000),
-        });
+        // Mesmas 3 tentativas do `beforeAll`: cold-start da Edge Function
+        // somado ao TLS instável do runner estourava os 10 s de uma tentativa
+        // e o gate reprovava sem bug nenhum (medido em 27/12, sem mudança de
+        // código entre uma reprovação e um verde).
+        let r: Response | null = null;
+        let ultimoErro: unknown = null;
+        for (let i = 1; i <= TENTATIVAS && r === null; i += 1) {
+          try {
+            r = await fetch(`${SUPABASE_URL}/functions/v1/${fn}`, {
+              method: "POST",
+              headers: {
+                apikey: ANON_KEY,
+                Authorization: `Bearer ${ANON_KEY}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ invalid: "__fuzz__" }),
+              signal: AbortSignal.timeout(10000),
+            });
+          } catch (err) {
+            ultimoErro = err;
+            if (i < TENTATIVAS) await new Promise((s) => setTimeout(s, i * 2000));
+          }
+        }
+        if (r === null) throw ultimoErro;
         // 400/401/403/422 são respostas seguras; 5xx indica bug
         expect(r.status).toBeLessThan(500);
         const text = await r.text();
