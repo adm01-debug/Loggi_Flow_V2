@@ -30,7 +30,7 @@ import {
 } from "@/hooks/common/useFilters";
 import { cn } from "@/lib/utils";
 import { estadoDaTela } from "@/lib/estadosDeTela";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
@@ -218,15 +218,22 @@ export default function Despachos() {
     },
   });
 
+  // Cada periodo e um cache proprio: depois de uma mudanca, todos ficam velhos, senao
+  // voltar a outro periodo mostra o card na etapa (e na version) antiga.
+  const queryClient = useQueryClient();
+  const recarregarFila = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ["despachos"] });
+  }, [queryClient]);
+
   // Referencias estaveis: som dentro de callback instavel pode tocar duas vezes se o
   // canal reabrir no meio do evento (contrato em src/hooks/data/useRealtime.tsx).
   const onEntregaNova = useCallback(() => {
     playNotification();
-    refetch();
-  }, [playNotification, refetch]);
+    recarregarFila();
+  }, [playNotification, recarregarFila]);
   const onEntregaAtualizada = useCallback(() => {
-    refetch();
-  }, [refetch]);
+    recarregarFila();
+  }, [recarregarFila]);
 
   useRealtime({
     table: "entregas",
@@ -301,7 +308,7 @@ export default function Despachos() {
       toast.success(
         `Movido para ${statusConfig[nextStatus]?.label || nextStatus}`,
       );
-      refetch();
+      recarregarFila();
     },
     onError: (error: Error) =>
       toast.error(mensagemRecusaTransicao(error, "entrega") ?? error.message),
@@ -359,7 +366,7 @@ export default function Despachos() {
       playSuccess();
       toast.success("Entrega despachada com sucesso!");
       setConfirmItem(null);
-      refetch();
+      recarregarFila();
     },
     onError: (error: Error) =>
       toast.error(mensagemRecusaTransicao(error, "entrega") ?? error.message),
@@ -714,9 +721,7 @@ export default function Despachos() {
             { color: string; label: string; icon: LucideIcon }
           >
         }
-        onStatusUpdate={() => {
-          refetch();
-        }}
+        onStatusUpdate={recarregarFila}
       />
 
       <ConfirmDialog

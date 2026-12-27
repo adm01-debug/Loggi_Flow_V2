@@ -79,6 +79,13 @@ vi.mock("@/integrations/supabase/client", () => {
 vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => ({ user: { id: "u-1" }, profile: null, loading: false }),
 }));
+vi.mock("@/hooks/notifications/useAudioFeedback", () => ({
+  useAudioFeedback: () => ({
+    playSuccess: vi.fn(),
+    playWhoosh: vi.fn(),
+    playNotification: vi.fn(),
+  }),
+}));
 vi.mock("@/components/common/ConfirmProvider", () => ({
   useConfirm: () => ({ confirmDelete: vi.fn() }),
   typeConfig: {
@@ -206,6 +213,32 @@ describe("filtro por periodo", () => {
     expect(screen.queryByText("Nenhum despacho aguardando")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /resetar filtros/i }));
     expect(await screen.findByText("Alfa")).toBeInTheDocument();
+  });
+
+  it("Despachos: mover um card nao deixa a etapa antiga em outro periodo", async () => {
+    banco.linhas.entregas = [entrega("1", "Alfa", new Date())];
+    const client = makeQueryClient();
+    // Como no app (src/App.tsx): o que esta em cache vale por um minuto.
+    client.setDefaultOptions({ queries: { staleTime: 60_000, retry: false } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <Despachos />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Alfa")).toBeInTheDocument();
+    escolherHoje();
+    await waitFor(() => expect(recorte("entregas").de).toBeDefined());
+    const prosseguir = await screen.findByRole("button", {
+      name: /prosseguir/i,
+    });
+    banco.linhas.entregas = [entrega("1", "Alfa movida", new Date())];
+    fireEvent.click(prosseguir);
+    expect(await screen.findByText("Alfa movida")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /resetar filtros/i }));
+    await waitFor(() => expect(screen.queryByText("Alfa")).toBeNull());
+    expect(await screen.findByText("Alfa movida")).toBeInTheDocument();
   });
 
   it("Notificacoes: o periodo vai na consulta e a limpeza o desfaz", async () => {
