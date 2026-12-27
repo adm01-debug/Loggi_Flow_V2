@@ -187,6 +187,8 @@ describe("ExpeditionDetailsDialog: abas no celular", () => {
   });
 
   it("a segunda etiqueta mantém a primeira, sem reabrir o modal", async () => {
+    vi.clearAllMocks();
+    mocks.resultado = { error: null, count: 1 };
     montar();
     fireEvent.click(screen.getByRole("button", { name: /frágil/ }));
     await waitFor(() => expect(mocks.playSuccess).toHaveBeenCalledTimes(1));
