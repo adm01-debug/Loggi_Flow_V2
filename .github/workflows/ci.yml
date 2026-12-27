@@ -10,6 +10,13 @@ permissions:
   contents: read
   pull-requests: read # gitleaks lê os commits do PR pela API (o repo é publico; a permissão vale nos dois casos)
 
+# Em push (somente a main e o develop) nada e executado: cada um destes jobs e
+# required check de PR, entao o mesmo commit ja passou por eles antes do merge,
+# sobre o mesmo merge commit que o GitHub le. Medido em 27/12/2026: cada merge
+# na main recolocava 7 jobs na fila (o CI/CD Pipeline e o maior deles) para
+# reprovar exatamente o que a PR acabou de aprovar — e o que entrou por push
+# direto aparece no diff da PR seguinte. O `needs` do `build` e o que mantem a
+# lista de jobs em dia caso alguem acrescente um.
 # Um push novo no mesmo ref cancela o run anterior em vez de empilhar.
 # Sem isto, cada push cria 7 jobs novos e a fila cresce linearmente.
 # Vale tambem para push na main: um run cancelado por outro push fica coberto pelo run seguinte,
@@ -22,6 +29,7 @@ jobs:
   security:
     name: Security Scan
     runs-on: ubuntu-latest
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -38,6 +46,7 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -52,6 +61,7 @@ jobs:
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -64,6 +74,7 @@ jobs:
   warning-budget:
     name: Warning Budget Gate
     runs-on: ubuntu-latest
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -77,6 +88,7 @@ jobs:
   test:
     name: Unit & Integration Tests
     runs-on: ubuntu-latest
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -89,6 +101,7 @@ jobs:
   contracts:
     name: Contract Tests
     runs-on: ubuntu-latest
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -104,6 +117,7 @@ jobs:
   agents-docs:
     name: Agents Docs Integrity
     runs-on: ubuntu-latest
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -120,6 +134,7 @@ jobs:
   build:
     name: Build Artifact
     runs-on: ubuntu-latest
+    if: github.event_name != 'push'
     needs: [security, lint, typecheck, warning-budget, test]
     steps:
       - uses: actions/checkout@v7.0.1
