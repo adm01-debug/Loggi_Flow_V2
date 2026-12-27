@@ -166,6 +166,12 @@ describe("authService.fetchRoles", () => {
     expect(logErro).toHaveBeenCalled();
   });
 
+  it("devolve null quando o servidor ainda espera o 2FA", async () => {
+    mocks.papeis = { data: null, error: { message: "2FA", code: "PT403" } as typeof ERRO_RLS };
+
+    expect(await authService.fetchRoles(USUARIO)).toBeNull();
+  });
+
   it("devolve lista vazia quando o usuario nao tem papel nenhum", async () => {
     mocks.papeis = { data: [], error: null };
 

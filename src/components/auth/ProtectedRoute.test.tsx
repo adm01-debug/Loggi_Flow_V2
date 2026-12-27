@@ -8,7 +8,12 @@ import { MemoryRouter } from "react-router-dom";
 // bloqueia a rota é o desafio do segundo fator, não a avaliação.
 const mocks = vi.hoisted(() => ({
   gate: { decisao: "carregando", fatorId: null as string | null },
-  auth: { user: { id: "u-1" }, isLoading: false, isAdmin: false },
+  auth: {
+    user: { id: "u-1" },
+    isLoading: false,
+    isAdmin: false,
+    rolesPendentes: false,
+  },
 }));
 
 vi.mock("@/hooks/auth/useAuth", () => ({ useAuth: () => mocks.auth }));
@@ -44,6 +49,7 @@ describe("ProtectedRoute com o portão de 2FA", () => {
   beforeEach(() => {
     mocks.auth.user = { id: "u-1" };
     mocks.auth.isLoading = false;
+    mocks.auth.rolesPendentes = false;
     mocks.gate = { decisao: "carregando", fatorId: null };
   });
 
@@ -56,6 +62,21 @@ describe("ProtectedRoute com o portão de 2FA", () => {
     mocks.gate = { decisao: "carregando", fatorId: "f-1" };
     renderizar();
     expect(screen.getByText("conteudo protegido")).toBeInTheDocument();
+  });
+
+  it("não nega o acesso de admin enquanto os papéis esperam o 2FA", () => {
+    mocks.auth.rolesPendentes = true;
+    render(
+      <MemoryRouter>
+        <ProtectedRoute requiredRole="admin">
+          <Conteudo />
+        </ProtectedRoute>
+      </MemoryRouter>,
+    );
+    expect(
+      screen.queryByText("Acesso restrito a administradores"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("conteudo protegido")).not.toBeInTheDocument();
   });
 
   it("pede o código quando a decisão é exigir_segundo_fator", () => {
