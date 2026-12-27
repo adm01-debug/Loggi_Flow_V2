@@ -7566,6 +7566,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_listar_segundo_fator: {
+        Args: never
+        Returns: {
+          admin: boolean
+          email: string
+          nome: string
+          tem_2fa: boolean
+          user_id: string
+        }[]
+      }
       alert_slow_queries: { Args: { threshold_ms?: number }; Returns: number }
       apply_index_proposal: { Args: { p_id: string }; Returns: Json }
       auto_revert_ineffective_indexes: {
@@ -7751,6 +7761,7 @@ export type Database = {
         Returns: Json
       }
       exigir_aal2: { Args: never; Returns: boolean }
+      fn_porteiro_segundo_fator: { Args: never; Returns: undefined }
       fn_registrar_leitura_pii: {
         Args: {
           p_campos?: string[]
