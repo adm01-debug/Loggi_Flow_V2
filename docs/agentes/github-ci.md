@@ -79,10 +79,11 @@ Fatos que já custaram retrabalho:
 - **Allowlist do gitleaks (`.gitleaks.toml`) cobre só credencial pública por design**: anon key do Supabase
   (JWT com `role=anon`) e token `pk.` do Mapbox, em `.env`, `.env.example` e `tests/security/*.spec.ts`.
   Nunca adicione `service_role`, `sb_secret_`, senha ou token privado ali.
-- **E2E roda em toda PR, mas não é required check** (conferido em 2026-12-02): `.github/workflows/e2e.yml`
-  dispara em `pull_request` para `main` e em `workflow_dispatch` (etapa 283), e o run aparece como
-  `E2E (chromium)`. Ele **não** está na lista dos 11 checks obrigatórios, então uma PR mergeia com E2E
-  vermelho — leia o run antes de mergear. Precisa dos secrets `E2E_EMAIL`/`E2E_PASSWORD` e das variables
+- **E2E não roda em PR; roda depois do merge** (mudado em 2026-12-27): `.github/workflows/e2e.yml`
+  dispara em `push` para `main` (ignorando `docs/**` e `*.md`) e em `workflow_dispatch`. `E2E (chromium)`
+  nunca esteve na lista dos 11 checks obrigatórios, e cada PR custava um runner de ~10 min: em 27/12 a fila
+  chegou a **114 execuções** com vazão de ~13/h e PRs esperaram mais de 2 h. Quem quiser E2E antes do merge
+  roda o workflow pela aba Actions. Precisa dos secrets `E2E_EMAIL`/`E2E_PASSWORD` e das variables
   `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`; sem eles o job falha de propósito. O texto anterior
   dizia que o workflow tinha sido removido em 20/11/2026 — foi recriado depois (ficha 11-08).
 - **`contexto-ia.yml` publica numa branch, não na `main`.** Não edite a branch `contexto` nem abra PR dela: o
