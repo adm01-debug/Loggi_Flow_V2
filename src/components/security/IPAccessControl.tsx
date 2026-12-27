@@ -150,7 +150,9 @@ export function IPAccessControl() {
     // O IP sai da propria edge (header preenchido pela plataforma), nao do
     // api.ipify.org: terceiro fora da CSP e valor que o usuario podia forjar.
     let ativo = true;
-    invokeEdge<{ ip: string | null }>("get-client-ip")
+    invokeEdge<{ ip: string | null }>("get-client-ip", undefined, {
+      method: "GET",
+    })
       .then((d) => {
         if (ativo) setCurrentIP(d?.ip ?? null);
       })

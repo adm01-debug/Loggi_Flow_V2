@@ -95,8 +95,14 @@ export function parseAcao(
   }
 
   for (const [campo, regra] of Object.entries(regrasDe(action))) {
-    if (regra.exigido) requireString(params, campo, regra.opcoes);
-    else validarOpcional(params, campo, regra.opcoes);
+    // page/amountByPage chegam como numero do front (ja conferidos acima): a
+    // regra de formato vale para o texto do numero.
+    const alvo =
+      CAMPOS_NUMERICOS.has(campo) && typeof params[campo] === "number"
+        ? { [campo]: String(params[campo]) }
+        : params;
+    if (regra.exigido) requireString(alvo, campo, regra.opcoes);
+    else validarOpcional(alvo, campo, regra.opcoes);
   }
 }
 
