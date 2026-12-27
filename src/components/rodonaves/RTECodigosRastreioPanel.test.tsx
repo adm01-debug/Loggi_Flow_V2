@@ -14,27 +14,26 @@ vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => ({ isAdmin: mock.isAdmin }),
 }));
 
+const lerGravacao = async () => mock.gravacao;
+const respostaDoUpdate = { select: () => ({ maybeSingle: lerGravacao }) };
+const cadeiaDoUpdate = { eq: () => respostaDoUpdate };
+
+const cadeiaDeLeitura = {
+  eq: () => cadeiaDeLeitura,
+  order: () => cadeiaDeLeitura,
+  limit: () => cadeiaDeLeitura,
+  then: (resolver: (valor: unknown) => unknown) => resolver(mock.lista),
+};
+
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    from: () => {
-      const leitura = {
-        eq: () => leitura,
-        order: () => leitura,
-        limit: () => leitura,
-        then: (resolver: (valor: unknown) => unknown) => resolver(mock.lista),
-      };
-      return {
-        select: () => leitura,
-        update: (valores: unknown) => {
-          mock.update(valores);
-          return {
-            eq: () => ({
-              select: () => ({ maybeSingle: async () => mock.gravacao }),
-            }),
-          };
-        },
-      };
-    },
+    from: () => ({
+      select: () => cadeiaDeLeitura,
+      update: (valores: unknown) => {
+        mock.update(valores);
+        return cadeiaDoUpdate;
+      },
+    }),
   },
 }));
 
