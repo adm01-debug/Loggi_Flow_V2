@@ -146,17 +146,8 @@ jobs:
       - name: Deno Edge Function Tests
         run: deno test --allow-net --allow-env --allow-read supabase/functions/
 
-      # Etapa 182: a suite rodava 2x aqui (uma so `npm test -- --run`, outra com
-      # `--coverage`), e `npm run test:fuzz` era um terceiro comando para um spec
-      # que o `include` do vitest (`tests/**`) ja pegava nos dois primeiros —
-      # o fuzz rodava 3x por job. Fica uma execucao, com cobertura.
-      - name: Run Unit & Integration Tests (com cobertura)
-        run: npm run test:coverage -- --run
-
-      # Etapa 170: ciclos de import entre modulos de `src/` reprovam (medido
-      # 2026-12-24: 0 ciclos depois de extrair MapMarker e LogisticaReversa).
-      - name: Check Circular Dependencies
-        run: npm run check-circular
+      # A suíte com cobertura (`Unit & Integration Tests`) e o ciclo de import (`Lint`) rodam no
+      # ci.yml com os mesmos comandos e também são obrigatórios: aqui era a segunda vez.
 
       # Etapa 170: teto de peso do que o usuario baixa antes da primeira tela.
       # `dist/` e reusado do step de testes (o build do Vercel e outro job); aqui
