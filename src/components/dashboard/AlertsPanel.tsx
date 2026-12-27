@@ -15,6 +15,11 @@ import {
   BarChart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  ACIONAVEL,
+  FOCO_ACIONAVEL,
+  onKeyDownAcionavel,
+} from "@/lib/cardAcionavel";
 import { useNavigate } from "react-router-dom";
 import { useNexusHealth } from "@/hooks/system/useNexusHealth";
 import { m, AnimatePresence } from "framer-motion";
@@ -327,8 +332,16 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                             ? "hover:border-destructive/40"
                             : "hover:border-warning/40",
                           delta > 20 && "border-primary/30 bg-primary/5",
+                          onViewDetails && FOCO_ACIONAVEL,
                         )}
                         onClick={() => onViewDetails?.(alert)}
+                        {...(onViewDetails && {
+                          ...ACIONAVEL,
+                          "aria-label": `Abrir alerta: ${alert.message}`,
+                          onKeyDown: onKeyDownAcionavel(() =>
+                            onViewDetails(alert),
+                          ),
+                        })}
                       >
                         {/* Delta Highlight */}
                         {delta > 20 && (

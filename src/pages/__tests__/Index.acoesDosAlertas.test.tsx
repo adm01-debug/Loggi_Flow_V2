@@ -126,6 +126,17 @@ describe("Index — ações do painel de alertas", () => {
     expect(endereco()).toBe("/entregas/e7");
   });
 
+  it("o alerta recebe foco e abre pelo teclado", async () => {
+    montar();
+    await screen.findByText(OCORRENCIA);
+    const cartao = screen.getByRole("button", {
+      name: `Abrir alerta: ${OCORRENCIA}`,
+    });
+    expect(cartao.getAttribute("tabindex")).toBe("0");
+    fireEvent.keyDown(cartao, { key: "Enter" });
+    expect(endereco()).toBe("/entregas/e7");
+  });
+
   it("clicar no alerta de cotação abre a lista de cotações", async () => {
     montar();
     fireEvent.click(await screen.findByText(FALHA));
