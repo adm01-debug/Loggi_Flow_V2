@@ -220,7 +220,7 @@ export default function FretesInternos() {
   const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
-  const { history } = useEntityHistory({
+  const { history, isLoading: historyLoading } = useEntityHistory({
     entityType: "frete_interno",
     entityId: selected?.id || "",
   });
@@ -818,7 +818,13 @@ export default function FretesInternos() {
                 )}
               </TabsContent>
               <TabsContent value="historico" className="pt-4">
-                <Timeline events={history} />
+                {historyLoading ? (
+                  <p className="text-muted-foreground text-center py-8">
+                    Carregando histórico...
+                  </p>
+                ) : (
+                  <Timeline events={history} />
+                )}
               </TabsContent>
             </Tabs>
           )}
