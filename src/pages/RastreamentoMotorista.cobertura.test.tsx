@@ -1,5 +1,5 @@
 import * as React from "react";
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 import {
   act,
   fireEvent,
@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   realtime: null as null | { onUpdate: () => void; onPoll: () => void },
   tracking: {} as Record<string, unknown>,
   startTracking: vi.fn(),
+  stopTracking: vi.fn(),
   refetchDriverLocation: vi.fn(),
 }));
 
@@ -131,6 +132,7 @@ describe("RastreamentoMotorista (cobertura)", () => {
     h.resultado = { data: COLETAS, error: null };
     h.realtime = null;
     h.startTracking = vi.fn();
+    h.stopTracking = vi.fn();
     h.refetchDriverLocation = vi.fn();
     h.tracking = {
       driverLocation: null,
@@ -139,12 +141,15 @@ describe("RastreamentoMotorista (cobertura)", () => {
       isTracking: false,
       rastreioAtivo: true,
       startTracking: h.startTracking,
+      stopTracking: h.stopTracking,
       refetchDriverLocation: h.refetchDriverLocation,
+      error: null,
+      locationHistory: [],
+      savedHistory: [],
+      isLoadingHistory: false,
+      historyError: null,
+      refetchSavedHistory: vi.fn(),
     };
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("sem pedido selecionado mostra o convite e nao rastreia", async () => {
@@ -242,8 +247,6 @@ describe("RastreamentoMotorista (cobertura)", () => {
     expect(screen.getByText("Parada 2")).toBeInTheDocument();
     expect(screen.getByText("Rua B, 2")).toBeInTheDocument();
     expect(screen.queryByText("LIVE")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Iniciar Live/ }));
-    expect(screen.getByText("LIVE")).toBeInTheDocument();
   });
 
   it("motorista sem telefone e sem placa omite essas linhas", async () => {
@@ -268,28 +271,44 @@ describe("RastreamentoMotorista (cobertura)", () => {
     expect(h.refetchDriverLocation).toHaveBeenCalledTimes(1);
   });
 
-  it("modo Live consulta a posicao a cada 10 s e para ao desligar", async () => {
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  it("com o rastreio em curso mostra LIVE e Parar Live encerra", async () => {
+    h.tracking.isTracking = true;
+    h.tracking.driverLocation = {
+      name: "Joao Motorista",
+      phone: "",
+      plateNumber: "",
+      coordinates: { lat: -23.55052, lng: -46.63331 },
+    };
     montar();
-    await vi.waitFor(() =>
-      expect(
-        screen.getByRole("option", { name: /Fornecedor Um/ }),
-      ).toBeInTheDocument(),
-    );
-    fireEvent.change(screen.getByLabelText("pedido"), {
-      target: { value: "ORDEM-123456789" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Iniciar Live/ }));
-    expect(h.refetchDriverLocation).not.toHaveBeenCalled();
-    act(() => {
-      vi.advanceTimersByTime(30000);
-    });
-    expect(h.refetchDriverLocation).toHaveBeenCalledTimes(3);
+    await selecionarPedido();
+    expect(await screen.findByText("LIVE")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Parar Live/ }));
-    act(() => {
-      vi.advanceTimersByTime(30000);
-    });
-    expect(h.refetchDriverLocation).toHaveBeenCalledTimes(3);
+    expect(h.stopTracking).toHaveBeenCalledTimes(1);
+  });
+
+  it("historico gravado mostra o carregamento e o erro com nova tentativa", async () => {
+    const refetchSavedHistory = vi.fn();
+    h.tracking.isLoadingHistory = true;
+    const { unmount } = montar();
+    await selecionarPedido();
+    expect(
+      await screen.findByRole("status", {
+        name: "Carregando posições gravadas",
+      }),
+    ).toBeInTheDocument();
+    unmount();
+
+    h.tracking.isLoadingHistory = false;
+    h.tracking.historyError = "falha ao ler";
+    h.tracking.refetchSavedHistory = refetchSavedHistory;
+    montar();
+    await selecionarPedido();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Tentar (de novo|novamente)/,
+      }),
+    );
+    expect(refetchSavedHistory).toHaveBeenCalledTimes(1);
   });
 
   it("evento de coleta (update ou poll) recarrega a lista de pedidos", async () => {

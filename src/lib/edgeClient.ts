@@ -267,7 +267,10 @@ export async function invokeEdge<TSaida = any, TEntrada = unknown>(
   let resultado;
   try {
     resultado = await supabase.functions.invoke(nome, {
-      body: envio as Record<string, unknown>,
+      // GET com corpo faz o fetch lancar antes de sair do navegador.
+      ...(opcoes.method === "GET"
+        ? {}
+        : { body: envio as Record<string, unknown> }),
       ...(opcoes.method ? { method: opcoes.method } : {}),
       ...(opcoes.headers ? { headers: opcoes.headers } : {}),
     });
