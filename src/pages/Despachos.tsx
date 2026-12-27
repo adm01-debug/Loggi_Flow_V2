@@ -78,6 +78,7 @@ const filterConfig: FilterConfig<Despacho> = {
     fields: ["numero", "numero_entrega", "cliente", "destino"],
     placeholder: "Buscar protocolo...",
   },
+  dateRange: { field: "created_at" },
   status: {
     field: "status",
     options: [
@@ -226,6 +227,7 @@ export default function Despachos() {
     filters,
     setSearch,
     setStatus,
+    setDateRange,
     clearFilters,
     hasActiveFilters,
     totalFiltered,
@@ -483,6 +485,8 @@ export default function Despachos() {
           status={filters.status}
           onStatusChange={setStatus}
           statusOptions={filterConfig.status?.options}
+          dateRange={filters.dateRange}
+          onDateRangeChange={setDateRange}
           hasActiveFilters={hasActiveFilters}
           onClearFilters={clearFilters}
           totalFiltered={totalFiltered}

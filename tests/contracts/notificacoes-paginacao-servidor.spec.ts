@@ -6,7 +6,10 @@ const HOOK = readFileSync(
   join(process.cwd(), "src/hooks/data/useNotificacoesPage.ts"),
   "utf8",
 );
-const TELA = readFileSync(join(process.cwd(), "src/pages/Notificacoes.tsx"), "utf8");
+const TELA = readFileSync(
+  join(process.cwd(), "src/pages/Notificacoes.tsx"),
+  "utf8",
+);
 
 /** A cadeia da consulta de pagina: do `.from("notifications")` ate o `;`. */
 function pagina(): string {
@@ -49,7 +52,9 @@ describe("Notificacoes: paginacao, filtro e busca no servidor (etapas 213-215)",
   });
 
   it("busca em titulo e mensagem", () => {
-    expect(HOOK).toContain('const COLUNAS_BUSCA = ["title", "message"] as const;');
+    expect(HOOK).toContain(
+      'const COLUNAS_BUSCA = ["title", "message"] as const;',
+    );
   });
 
   it("limpa a sintaxe do PostgREST do termo digitado", () => {
@@ -58,7 +63,7 @@ describe("Notificacoes: paginacao, filtro e busca no servidor (etapas 213-215)",
 
   it("poe os filtros na queryKey para voltar a pagina 1 quando eles mudam", () => {
     expect(HOOK).toContain(
-      '["notifications", userId, { tipo, leitura, busca: busca.trim() }]',
+      '["notifications", userId, { tipo, leitura, busca: busca.trim(), periodo }]',
     );
   });
 
@@ -121,6 +126,8 @@ describe("Notificacoes: paginacao, filtro e busca no servidor (etapas 213-215)",
 
   it("oferece so os tipos que existem no enum do banco", () => {
     expect(TELA).not.toContain("Object.keys(typeConfig)");
-    expect(TELA).toContain("TIPOS_NOTIFICACAO.map((t) => ({ value: t, label: t }))");
+    expect(TELA).toContain(
+      "TIPOS_NOTIFICACAO.map((t) => ({ value: t, label: t }))",
+    );
   });
 });
