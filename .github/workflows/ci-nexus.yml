@@ -106,48 +106,14 @@ jobs:
       - name: RLS Access Tests
         run: npm run test:rls
 
-      # 🦕 Testes Deno das edge functions — gate de verdade desde 2026-12-02.
-      # Antes: `--allow-net --allow-env ... index_test.ts || true`. Três problemas,
-      # cada um medido (pendências 11-03 e 11-11):
-      #   1. faltava --allow-read: os testes que leem o fonte da função
-      #      (webhookSignature.test.ts) morriam com NotCapable;
-      #   2. o glob só pegava `*/index_test.ts`, deixando de fora _shared/*.test.ts
-      #      e os *_test.ts por módulo — passar o diretório deixa o Deno descobrir
-      #      todos os padrões de teste;
-      #   3. o `|| true` escondia 38 falhas, todas de infraestrutura do teste
-      #      (import de dotenv/load.ts estourando sem .env) mais 2 de verdade.
-      # Resolvidos, o resultado real é 89 passed / 0 failed / 48 ignored — os
-      # ignorados são os smoke tests contra instância real, que só rodam com
-      # VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no ambiente
-      # (supabase/functions/_shared/smokeTarget.ts). Sem `|| true`: falha reprova.
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: 2.9.9
 
-      # `--no-check` saiu em 2026-12-02: a checagem de tipos das edge functions
-      # nao era feita em lugar nenhum (o `npm run typecheck` so ve `src/`), e
-      # havia 3 erros parados ha tempo — logger chamado com string onde espera
-      # objeto (carrier-webhook-receiver), `OPENWEATHER_API_KEY` possivelmente
-      # undefined (_shared/weather.ts) e `config` inexistente no dotenv do
-      # std 0.208 (rodonaves-api/index_test.ts, que por isso nunca carregava o
-      # .env de verdade). Os tres foram corrigidos; medido com deno 1.46.3, a
-      # mesma major do `deno-version` do job na epoca.
-      # Etapa 111: o runner subiu para Deno 2.9.9 fixo. Medido no Deno 2.9.9 em
-      # 2026-12-24: `deno check supabase/functions/` = 0 erro e `deno test` =
-      # 1257 passed | 0 failed | 47 ignored (smoke tests sem credencial).
-      # `deno test` tipa apenas o que os testes importam: a entrada `serve(handler)`
-      # de cada function fica de fora. O P0 de 12/12 (latencyMs inexistente em
-      # carrier-gateway) subiu por esse buraco, porque `supabase functions deploy`
-      # usa esbuild e nao tipa nada. Medido em 2026-12-13: 0 erros.
-      - name: Deno Type Check (entradas das edge functions)
-        run: deno check supabase/functions/
 
-      - name: Deno Edge Function Tests
-        run: deno test --allow-net --allow-env --allow-read supabase/functions/
-
-      # A suíte com cobertura (`Unit & Integration Tests`) e o ciclo de import (`Lint`) rodam no
-      # ci.yml com os mesmos comandos e também são obrigatórios: aqui era a segunda vez.
+  # Job irmao do quality-gate, de proposito: os testes Deno nao usam npm nem o
+  # build, entao rodar em paralelo derruba pela metade o tempo de parede do gate
+  # que TODA PR espera. Etapa 27/12/2026: o ci-nexus consumia 40 min por PR
+  # (14 runs, 556 min) e era o 2o maior consumidor de runner do repositorio.
+  # O check obrigatorio da branch protection continua sendo o "quality-gate",
+  # que so passa se este job tambem passar.
 
       # Etapa 170: teto de peso do que o usuario baixa antes da primeira tela.
       # `dist/` e reusado do step de testes (o build do Vercel e outro job); aqui
@@ -162,6 +128,43 @@ jobs:
       - name: Validate Agents Facts (AGENTS.md)
         run: npm run validate:agents-facts
 
-      # E2E nao e gate (nao roda no CI): specs de tests/e2e usam credenciais
-      # ficticias e sem webServer; o workflow e2e.yml foi removido em 20/11/2026.
-      # Reativar so com usuario de teste seedado em prod + webServer no workflow.
+  # Job irmao do quality-gate, de proposito: o Deno nao usa npm nem o build, entao
+  # roda em paralelo e derruba pela metade o tempo de parede do gate que TODA PR
+  # espera. Medido em 27/12/2026: o ci-nexus consumia ~40 min por PR (14 runs,
+  # 556 min) e era o 2o maior consumidor de runner do repositorio.
+  # O check obrigatorio da branch protection continua sendo o "quality-gate".
+  deno-gate:
+    name: Edge Functions Gate (Deno)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # 🦕 Testes Deno das edge functions — gate de verdade desde 2026-12-02.
+      # Antes: `--allow-net --allow-env ... index_test.ts || true`. Tres problemas,
+      # cada um medido (pendencias 11-03 e 11-11):
+      #   1. faltava --allow-read: os testes que leem o fonte da funcao
+      #      (webhookSignature.test.ts) morriam com NotCapable;
+      #   2. o glob so pegava `*/index_test.ts`, deixando de fora _shared/*.test.ts
+      #      e os *_test.ts por modulo — passar o diretorio deixa o Deno descobrir
+      #      todos os padroes de teste;
+      #   3. o `|| true` escondia 38 falhas, todas de infraestrutura do teste
+      #      (import de dotenv/load.ts estourando sem .env) mais 2 de verdade.
+      # Resolvidos, o resultado real e 89 passed / 0 failed / 48 ignored — os
+      # ignorados sao os smoke tests contra instancia real, que so rodam com
+      # VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no ambiente
+      # (supabase/functions/_shared/smokeTarget.ts). Sem `|| true`: falha reprova.
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.9.9
+
+      # `deno test` tipa apenas o que os testes importam: a entrada `serve(handler)`
+      # de cada function fica de fora. O P0 de 12/12 (latencyMs inexistente em
+      # carrier-gateway) subiu por esse buraco, porque `supabase functions deploy`
+      # usa esbuild e nao tipa nada. Medido em 2026-12-13: 0 erros.
+      - name: Deno Type Check (entradas das edge functions)
+        run: deno check supabase/functions/
+
+      - name: Deno Edge Function Tests
+        run: deno test --allow-net --allow-env --allow-read supabase/functions/
