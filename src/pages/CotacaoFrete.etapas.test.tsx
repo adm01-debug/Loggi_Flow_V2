@@ -9,10 +9,13 @@ import { MemoryRouter } from "react-router-dom";
 
 const estadoDoFluxo = vi.hoisted(() => ({
   step: "dados" as "dados" | "resultados" | "comparar" | "despachar",
+  isCalculating: false,
 }));
 
 vi.mock("@/components/layout/MainLayout", () => ({
-  MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  MainLayout: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
 }));
 
 vi.mock("@/hooks/logistics/useQuotationFlow", () => ({
@@ -23,6 +26,7 @@ vi.mock("@/hooks/logistics/useQuotationFlow", () => ({
     quotationResults: [],
     selectedResult: null,
     hasSearched: false,
+    isCalculating: estadoDoFluxo.isCalculating,
     calculate: vi.fn(),
     selectAndAdvance: vi.fn(),
     resetFlow: vi.fn(),
@@ -49,7 +53,11 @@ vi.mock("@/hooks/logistics/useQuotationFlow", () => ({
 vi.mock("@/components/freight", () => {
   const Vazio = () => null;
   return {
-    QuotationForm: Vazio,
+    QuotationForm: ({ isLoading }: { isLoading?: boolean }) => (
+      <button type="button" disabled={isLoading}>
+        Calcular
+      </button>
+    ),
     QuotationResults: Vazio,
     FreightTableManager: Vazio,
     RodonavesQuotation: Vazio,
@@ -88,6 +96,15 @@ function renderizar() {
 afterEach(() => {
   cleanup();
   estadoDoFluxo.step = "dados";
+  estadoDoFluxo.isCalculating = false;
+});
+
+describe("botao Calcular da cotacao de frete", () => {
+  it("fica desabilitado enquanto o calculo nao termina", () => {
+    estadoDoFluxo.isCalculating = true;
+    renderizar();
+    expect(screen.getByRole("button", { name: "Calcular" })).toBeDisabled();
+  });
 });
 
 describe("indicador de etapas da cotacao de frete (etapa 087)", () => {

@@ -12,6 +12,7 @@ import Map, {
   Layer,
 } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { resolveMapStyle } from "@/lib/mapStyles";
 import { MapaUtilizavel } from "@/components/common/MapaUtilizavel";
 import {
@@ -725,6 +726,7 @@ export function LogisticsMapWidget() {
           {/* Map Area */}
           <MapaUtilizavel className="flex-1 min-h-[280px] rounded-[1.5rem] overflow-hidden border border-white/10 relative shadow-inner group/map">
             <Map
+              workerUrl={maplibreWorkerUrl}
               {...viewState}
               onMove={(evt) => setViewState(evt.viewState)}
               mapStyle={resolveMapStyle(mapStyle)}

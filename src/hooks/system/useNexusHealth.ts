@@ -99,7 +99,7 @@ export function useNexusHealth(refreshMs = 30_000) {
           checks?: NexusHealthChecks;
           latency?: NexusHealthLatencies;
           ia_configured?: boolean;
-        }>("health-check", {})
+        }>("health-check", undefined, { method: "GET" })
           // A edge responde { status, checks }: sem desembrulhar, o objeto
           // inteiro era lido como checks e todo servico dava offline (OBS-04).
           .then((payload) => {

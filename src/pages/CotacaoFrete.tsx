@@ -37,7 +37,6 @@ import type { DespachoConcluidoDados } from "@/components/freight/DespacharCotac
 import { TransportadoraRanking } from "@/components/dashboard/TransportadoraRanking";
 import { formatCurrency } from "@/lib/formatters";
 import { CotacoesFreteManager } from "@/components/freight/CotacoesFreteManager";
-import type { QuotationFormData } from "@/components/freight/QuotationForm";
 
 export default function CotacaoFrete() {
   const flow = useQuotationFlow();
@@ -73,13 +72,6 @@ export default function CotacaoFrete() {
     setConcluido(null);
     flow.resetFlow();
   }, [flow]);
-  const handleCalculate = useCallback(
-    (data: QuotationFormData) => {
-      flow.calculate(data);
-    },
-    [flow],
-  );
-
   const handleAddTable = useCallback(
     (
       data: Omit<
@@ -159,11 +151,15 @@ export default function CotacaoFrete() {
   } else {
     conteudoCotacao = (
       <>
-        <QuotationForm onSubmit={handleCalculate} />
+        <QuotationForm
+          onSubmit={flow.calculate}
+          isLoading={flow.isCalculating}
+        />
         <QuotationResults
           results={flow.quotationResults}
           hasSearched={flow.hasSearched}
           onSelect={(r) => flow.selectAndAdvance(r)}
+          favoritas={flow}
         />
       </>
     );
