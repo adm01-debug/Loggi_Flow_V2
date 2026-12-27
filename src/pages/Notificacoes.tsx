@@ -3,6 +3,7 @@
    que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import { useState } from "react";
+import type { DateRange } from "react-day-picker";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Bell, Check, CheckCheck, Loader2, Trash2 } from "lucide-react";
@@ -31,15 +32,19 @@ import { useNotificacoesRealtime } from "@/hooks/data/useNotificacoesRealtime";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { PushNotificationCard } from "@/components/notifications/PushNotificationCard";
-import { typeConfig, PAGE_SIZE_OPTIONS } from "@/components/notifications/typeConfig";
+import { AvisosEnviadosPanel } from "@/components/notifications/AvisosEnviadosPanel";
+import {
+  typeConfig,
+  PAGE_SIZE_OPTIONS,
+} from "@/components/notifications/typeConfig";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
-
 
 export default function Notificacoes() {
   const qc = useQueryClient();
   const [typeFilter, setTypeFilter] = useState("all");
   const [readFilter, setReadFilter] = useState("all");
+  const [periodo, setPeriodo] = useState<DateRange>();
 
   const { user } = useAuth();
   // Etapa 072: nenhuma exclusao em um clique.
@@ -54,6 +59,7 @@ export default function Notificacoes() {
     tipo: typeFilter,
     leitura: readFilter,
     busca: termo,
+    periodo,
   });
   const rows = pagination.rows;
   const stats = pagination.stats;
@@ -123,8 +129,11 @@ export default function Notificacoes() {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       toast.success("Todas marcadas como lidas!");
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "marcar as notificações como lidas")),
-});
+    onError: (e) =>
+      toast.error(
+        "Erro: " + descreverFalha(e, "marcar as notificações como lidas"),
+      ),
+  });
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
@@ -194,6 +203,7 @@ export default function Notificacoes() {
     setSearchInput("");
     setTypeFilter("all");
     setReadFilter("all");
+    setPeriodo(undefined);
   };
 
   if (pagination.isError)
@@ -233,6 +243,8 @@ export default function Notificacoes() {
         search={searchInput}
         onSearchChange={setSearchInput}
         searchPlaceholder="Buscar..."
+        dateRange={periodo}
+        onDateRangeChange={setPeriodo}
         extraFilters={[
           {
             key: "type",
@@ -257,7 +269,8 @@ export default function Notificacoes() {
         hasActiveFilters={
           searchInput.trim() !== "" ||
           typeFilter !== "all" ||
-          readFilter !== "all"
+          readFilter !== "all" ||
+          periodo !== undefined
         }
         totalFiltered={pagination.total}
         totalOriginal={stats.total}
@@ -400,6 +413,8 @@ export default function Notificacoes() {
           onLastPage={() => pagination.setPage(pagination.totalPages)}
         />
       )}
+
+      <AvisosEnviadosPanel />
     </div>
   );
 }
