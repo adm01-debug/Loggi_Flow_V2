@@ -5,6 +5,7 @@ import {
   type ConsultaBancoExterno,
   type FiltroBancoExterno,
   type OperadorBancoExterno,
+  type RespostaBancoExterno,
 } from "@/hooks/integrations/useExternalDbBridge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,13 +85,20 @@ export default function BancoExterno() {
   // Ultima consulta enviada: paginar usa ela, nao o formulario ja editado.
   const [enviada, setEnviada] = useState<ConsultaBancoExterno | null>(null);
   const [pagina, setPagina] = useState(1);
-  const { queryExternalDb, isQuerying, result, error } = useExternalDbBridge();
+  // Ultima resposta: fica na tela durante a paginacao (o foco nao se perde).
+  const [tela, setTela] = useState<{
+    resposta: RespostaBancoExterno;
+    consulta: ConsultaBancoExterno;
+    pagina: number;
+  } | null>(null);
+  const { queryExternalDb, isQuerying, error } = useExternalDbBridge();
 
-  const linhas = result?.data ?? [];
+  const linhas = tela?.resposta.data ?? [];
   const colunas = linhas.length > 0 ? Object.keys(linhas[0]) : [];
 
-  const porPagina = enviada?.limit ?? 50;
-  const total = result?.count ?? 0;
+  const porPagina = tela?.consulta.limit ?? 50;
+  const paginaNaTela = tela?.pagina ?? 1;
+  const total = tela?.resposta.count ?? 0;
   const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
 
   const buscar = (base: ConsultaBancoExterno, novaPagina: number) => {
@@ -100,7 +108,17 @@ export default function BancoExterno() {
       novaPagina > 1
         ? { ...base, offset: (novaPagina - 1) * (base.limit ?? 50) }
         : base,
+      {
+        onSuccess: (resposta) =>
+          setTela({ resposta, consulta: base, pagina: novaPagina }),
+      },
     );
+  };
+
+  // Troca de pagina ou de tamanho: clique repetido durante a busca e ignorado.
+  const paginar = (novaPagina: number, limite = porPagina) => {
+    if (!tela || isQuerying) return;
+    buscar({ ...tela.consulta, limit: limite }, novaPagina);
   };
 
   const executar = () => {
@@ -115,12 +133,15 @@ export default function BancoExterno() {
             },
           ]
         : [];
+    const limite = limiteValido(consulta.limit);
+    setConsulta({ ...consulta, limit: String(limite) });
+    setTela(null);
     buscar(
       {
         action: "select",
         table: consulta.table.trim(),
         selectColumns: consulta.selectColumns.trim() || "*",
-        limit: limiteValido(consulta.limit),
+        limit: limite,
         filters: filtros,
         countMode: "exact",
         ...(consulta.orderBy.trim()
@@ -279,7 +300,9 @@ export default function BancoExterno() {
           title="A ponte recusou a consulta"
           description="Confira se a tabela está na allowlist da função (secret EXTERNAL_DB_ALLOWED_TABLES) e se o seu usuário é admin."
           detail={error.message}
-          onRetry={executar}
+          onRetry={() =>
+            enviada && pagina > 1 ? buscar(enviada, pagina) : executar()
+          }
           retryLabel="Tentar de novo"
         />
       )}
@@ -294,7 +317,7 @@ export default function BancoExterno() {
         </p>
       )}
 
-      {!isQuerying && !error && enviada && linhas.length === 0 && (
+      {!isQuerying && !error && tela && linhas.length === 0 && (
         <EmptyState
           variant="data"
           title="Nenhuma linha"
@@ -302,20 +325,20 @@ export default function BancoExterno() {
         />
       )}
 
-      {!isQuerying && !error && linhas.length > 0 && (
+      {!error && linhas.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
               {linhas.length} linha(s)
-              {typeof result?.count === "number"
-                ? ` de ${result.count} no total`
+              {typeof tela?.resposta.count === "number"
+                ? ` de ${tela.resposta.count} no total`
                 : ""}
             </CardTitle>
             <CardDescription>
-              {typeof result?.duration_ms === "number"
-                ? `Resposta em ${result.duration_ms} ms.`
+              {typeof tela?.resposta.duration_ms === "number"
+                ? `Resposta em ${tela.resposta.duration_ms} ms.`
                 : "Resposta recebida."}
-              {totalPaginas > 1 && !enviada?.orderBy
+              {totalPaginas > 1 && !tela?.consulta.orderBy
                 ? " Sem “Ordenar por”, a ordem pode mudar entre páginas."
                 : ""}
             </CardDescription>
@@ -341,28 +364,28 @@ export default function BancoExterno() {
                 ))}
               </TableBody>
             </Table>
-            {enviada && totalPaginas > 1 && (
+            {(totalPaginas > 1 || total > 25) && (
               <Pagination
-                currentPage={pagina}
+                currentPage={paginaNaTela}
                 totalPages={totalPaginas}
                 totalItems={total}
                 pageSize={porPagina}
-                startIndex={(pagina - 1) * porPagina + 1}
-                endIndex={Math.min(pagina * porPagina, total)}
-                hasNextPage={pagina < totalPaginas}
-                hasPrevPage={pagina > 1}
+                startIndex={(paginaNaTela - 1) * porPagina + 1}
+                endIndex={Math.min(paginaNaTela * porPagina, total)}
+                hasNextPage={paginaNaTela < totalPaginas}
+                hasPrevPage={paginaNaTela > 1}
                 pageSizeOptions={[
                   ...new Set([25, 50, 100, 500, porPagina]),
                 ].sort((a, b) => a - b)}
-                onPageChange={(p) => buscar(enviada, p)}
+                onPageChange={(p) => paginar(p)}
                 onPageSizeChange={(n) => {
                   setConsulta({ ...consulta, limit: String(n) });
-                  buscar({ ...enviada, limit: n }, 1);
+                  paginar(1, n);
                 }}
-                onNextPage={() => buscar(enviada, pagina + 1)}
-                onPrevPage={() => buscar(enviada, pagina - 1)}
-                onFirstPage={() => buscar(enviada, 1)}
-                onLastPage={() => buscar(enviada, totalPaginas)}
+                onNextPage={() => paginar(paginaNaTela + 1)}
+                onPrevPage={() => paginar(paginaNaTela - 1)}
+                onFirstPage={() => paginar(1)}
+                onLastPage={() => paginar(totalPaginas)}
               />
             )}
           </CardContent>
