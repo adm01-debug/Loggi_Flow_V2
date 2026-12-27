@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { idDaSessaoDoToken } from "@/lib/gateMfa";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { toast } from "sonner";
 import { log } from "@/utils/logSeguro";
@@ -143,9 +144,12 @@ async function registrarSessao(userId: string): Promise<void> {
  * navegador.
  */
 export function useRegistrarSessao() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const queryClient = useQueryClient();
   const userId = user?.id;
+  // Muda quando a sessão sobe para aal2 (o id do usuário não): com 2FA o
+  // servidor recusa o registro antes do código, e é preciso tentar de novo.
+  const sessaoENivel = idDaSessaoDoToken(session?.access_token);
 
   useEffect(() => {
     if (!userId) return;
@@ -158,7 +162,7 @@ export function useRegistrarSessao() {
         queryClient.invalidateQueries({ queryKey: ["user-sessions"] }),
       )
       .catch((e) => log.warn("[sessoes] falha ao registrar o acesso", e));
-  }, [userId, queryClient]);
+  }, [userId, sessaoENivel, queryClient]);
 }
 
 export function useDeviceSessions() {
