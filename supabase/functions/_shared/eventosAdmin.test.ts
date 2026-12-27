@@ -196,3 +196,14 @@ Deno.test("decidirLeitura: entradas filtra so o nao processado", () => {
   assertEquals(d.consulta.de, "evento_inbox");
   assertEquals(d.consulta.somenteNaoProcessado, true);
 });
+
+Deno.test("testar_rota assina como loggi_flow e exige destino válido", () => {
+  assertEquals(decidirChamada({ acao: "testar_rota", destino: "Estoki X" }).ok, false);
+  assertEquals(decidirChamada({ acao: "testar_rota", destino: "estoki.inbox" }), {
+    ok: true,
+    chamada: {
+      rpc: "eventos_rota_testar",
+      args: { p_origem: "loggi_flow", p_destino: "estoki.inbox" },
+    },
+  });
+});
