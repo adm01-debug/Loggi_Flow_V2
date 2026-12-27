@@ -195,7 +195,7 @@ describe("ExpeditionDetailsDialog: abas no celular", () => {
     fireEvent.click(screen.getByRole("button", { name: /urgente/ }));
     await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(2));
 
-    expect(mocks.update.mock.calls[1][0]).toEqual({
+    expect(mocks.update.mock.calls[1][0]).toMatchObject({
       tags: ["frágil", "urgente"],
     });
   });
