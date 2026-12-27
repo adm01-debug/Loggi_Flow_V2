@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import AlertasCusto from "../AlertasCusto";
 
@@ -7,6 +7,7 @@ import AlertasCusto from "../AlertasCusto";
 const mocks = vi.hoisted(() => ({
   alertas: [] as Array<Record<string, unknown>>,
   criar: vi.fn(),
+  confirmar: vi.fn(),
 }));
 
 const mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false };
@@ -48,7 +49,7 @@ vi.mock("@/hooks/logistics/useSmartAlerts", () => ({
   useSmartAlerts: () => undefined,
 }));
 vi.mock("@/components/common/ConfirmProvider", () => ({
-  useConfirm: () => ({ confirm: vi.fn(), confirmDelete: vi.fn() }),
+  useConfirm: () => ({ confirm: mocks.confirmar, confirmDelete: vi.fn() }),
 }));
 
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
@@ -90,6 +91,18 @@ describe("AlertasCusto - novo alerta", () => {
   beforeEach(() => {
     mocks.alertas = [];
     mocks.criar.mockReset();
+    mocks.confirmar.mockReset();
+  });
+
+  it("Esc não descarta o que foi digitado sem confirmar", () => {
+    abrirNovo();
+    preencher(/limite mensal/i, "1500");
+    fireEvent.keyDown(screen.getByLabelText(/limite mensal/i), {
+      key: "Escape",
+    });
+    expect(screen.getByLabelText(/limite mensal/i)).toHaveValue(1500);
+    act(() => mocks.confirmar.mock.calls[0]?.[0].onConfirm());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("só pede o que é gravado: sem nome, origem nem limite por entrega", () => {

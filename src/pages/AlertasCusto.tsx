@@ -44,6 +44,7 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useFilters } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { formatCurrency } from "@/lib/formatters";
@@ -65,7 +66,7 @@ interface Alerta {
 
 export default function AlertasCusto() {
   // Etapa 072: nenhuma exclusao em um clique.
-  const { confirmDelete } = useConfirm();
+  const { confirm, confirmDelete } = useConfirm();
   const { isAdmin } = useAuth();
   const {
     alertas = [],
@@ -86,6 +87,12 @@ export default function AlertasCusto() {
   useSmartAlerts();
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [novoSujo, setNovoSujo] = useState(false);
+  const guardNovo = useDirtyDialogGuard({
+    isDirty: novoSujo,
+    confirm,
+    onConfirmClose: () => setIsAddDialogOpen(false),
+  });
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [verificando, setVerificando] = useState(false);
   const [tipoFilter, setTipoFilter] = useState("all");
@@ -204,7 +211,7 @@ export default function AlertasCusto() {
                   Novo Alerta
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent {...guardNovo}>
                 <DialogHeader>
                   <DialogTitle>Novo Alerta</DialogTitle>
                 </DialogHeader>
@@ -220,6 +227,7 @@ export default function AlertasCusto() {
                     )
                   }
                   onFechar={() => setIsAddDialogOpen(false)}
+                  onDirtyChange={setNovoSujo}
                 />
               </DialogContent>
             </Dialog>
