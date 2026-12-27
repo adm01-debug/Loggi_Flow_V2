@@ -185,4 +185,16 @@ describe("ExpeditionDetailsDialog: abas no celular", () => {
       expect(aba).toHaveClass("shrink-0", "max-sm:min-h-[44px]", "max-sm:px-3");
     }
   });
+
+  it("a segunda etiqueta mantém a primeira, sem reabrir o modal", async () => {
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: /frágil/ }));
+    await waitFor(() => expect(mocks.playSuccess).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: /urgente/ }));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(2));
+
+    expect(mocks.update.mock.calls[1][0]).toEqual({
+      tags: ["frágil", "urgente"],
+    });
+  });
 });
