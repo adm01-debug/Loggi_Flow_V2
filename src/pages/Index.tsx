@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useEffect, memo, lazy, Suspense } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Truck,
   Clock,
@@ -14,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
+import { destinoDoAlerta } from "@/components/dashboard/alertsDestino";
 const PerformanceChart = lazy(() =>
   import("@/components/dashboard/PerformanceChart").then((m) => ({
     default: m.PerformanceChart,
@@ -42,15 +44,17 @@ import {
   widgetsDisponiveis,
 } from "@/components/dashboard/widgetOrder";
 import { Button } from "@/components/ui/button";
+import { SkeletonChart, SkeletonKPICard } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/common/ErrorState";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { subDays } from "date-fns";
 import { DateRange } from "react-day-picker";
 import {
   useDashboardMetrics,
-  useRecentAlerts,
+  type RecentAlert,
   useTransportadoraPerformance,
 } from "@/hooks/analytics/useDashboardMetrics";
+import { useAlertasDoPainel } from "@/hooks/analytics/useAlertasDoPainel";
 import { useDashboardData } from "@/hooks/analytics/useDashboardData";
 import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useDashboardWidgets } from "@/hooks/analytics/useDashboardWidgets";
@@ -96,11 +100,19 @@ export default function Index() {
   const { refetch: refetchMetrics, isError: isErrorMetrics } =
     useDashboardMetrics();
   const {
-    data: alerts = [],
+    alertas: alerts,
+    ocultos: alertsOcultos,
+    dispensar: dispensarAlerta,
+    restaurar: restaurarAlertas,
     isLoading: alertsLoading,
     isError: isErrorAlerts,
     refetch: refetchAlerts,
-  } = useRecentAlerts();
+  } = useAlertasDoPainel();
+  const navigate = useNavigate();
+  const abrirAlerta = (alerta: RecentAlert) => {
+    const destino = destinoDoAlerta(alerta);
+    if (destino) navigate(destino);
+  };
   const {
     data: transportadoras = [],
     isLoading: transportadorasLoading,
@@ -141,6 +153,7 @@ export default function Index() {
   const {
     chartData,
     statusStats,
+    isLoading: dadosLoading,
     isError: isErrorChart,
     refetch: combinedRefetch,
   } = useDashboardData(dateRange);
@@ -193,15 +206,19 @@ export default function Index() {
       size: "small",
       render: () => (
         <WidgetErrorBoundary widgetName="KPI Pendentes">
-          <KPICard
-            title="Pendentes"
-            value={statusStats.pendentes}
-            icon={Clock}
-            trend="neutral"
-            status={statusStats.pendentes > 20 ? "warning" : "neutral"}
-            target={100}
-            performanceMode={performanceMode}
-          />
+          {dadosLoading ? (
+            <SkeletonKPICard />
+          ) : (
+            <KPICard
+              title="Pendentes"
+              value={statusStats.pendentes}
+              icon={Clock}
+              trend="neutral"
+              status={statusStats.pendentes > 20 ? "warning" : "neutral"}
+              target={100}
+              performanceMode={performanceMode}
+            />
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -209,15 +226,19 @@ export default function Index() {
       size: "small",
       render: () => (
         <WidgetErrorBoundary widgetName="KPI Trânsito">
-          <KPICard
-            title="Em Trânsito"
-            value={statusStats.transito}
-            icon={Truck}
-            trend="neutral"
-            status="neutral"
-            target={100}
-            performanceMode={performanceMode}
-          />
+          {dadosLoading ? (
+            <SkeletonKPICard />
+          ) : (
+            <KPICard
+              title="Em Trânsito"
+              value={statusStats.transito}
+              icon={Truck}
+              trend="neutral"
+              status="neutral"
+              target={100}
+              performanceMode={performanceMode}
+            />
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -225,15 +246,19 @@ export default function Index() {
       size: "small",
       render: () => (
         <WidgetErrorBoundary widgetName="KPI Finalizadas">
-          <KPICard
-            title="Finalizadas"
-            value={statusStats.finalizadas}
-            icon={CheckCircle2}
-            trend="neutral"
-            status="success"
-            target={100}
-            performanceMode={performanceMode}
-          />
+          {dadosLoading ? (
+            <SkeletonKPICard />
+          ) : (
+            <KPICard
+              title="Finalizadas"
+              value={statusStats.finalizadas}
+              icon={CheckCircle2}
+              trend="neutral"
+              status="success"
+              target={100}
+              performanceMode={performanceMode}
+            />
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -241,15 +266,19 @@ export default function Index() {
       size: "small",
       render: () => (
         <WidgetErrorBoundary widgetName="KPI Problemas">
-          <KPICard
-            title="Problemas"
-            value={statusStats.problemas}
-            icon={AlertTriangle}
-            trend="neutral"
-            status={statusStats.problemas > 0 ? "danger" : "neutral"}
-            target={10}
-            performanceMode={performanceMode}
-          />
+          {dadosLoading ? (
+            <SkeletonKPICard />
+          ) : (
+            <KPICard
+              title="Problemas"
+              value={statusStats.problemas}
+              icon={AlertTriangle}
+              trend="neutral"
+              status={statusStats.problemas > 0 ? "danger" : "neutral"}
+              target={10}
+              performanceMode={performanceMode}
+            />
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -273,20 +302,24 @@ export default function Index() {
       size: "large",
       render: () => (
         <WidgetErrorBoundary widgetName="Gráfico Performance">
-          <Suspense
-            fallback={
-              <div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />
-            }
-          >
-            <PerformanceChart
-              title="Fluxo Operacional"
-              subtitle="Volume de Carga em Tempo Real"
-              data={chartData}
-              dataKey="entregas"
-              secondaryDataKey="coletas"
-              performanceMode={performanceMode}
-            />
-          </Suspense>
+          {dadosLoading ? (
+            <SkeletonChart />
+          ) : (
+            <Suspense
+              fallback={
+                <div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />
+              }
+            >
+              <PerformanceChart
+                title="Fluxo Operacional"
+                subtitle="Volume de Carga em Tempo Real"
+                data={chartData}
+                dataKey="entregas"
+                secondaryDataKey="coletas"
+                performanceMode={performanceMode}
+              />
+            </Suspense>
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -294,7 +327,14 @@ export default function Index() {
       size: "large",
       render: () => (
         <WidgetErrorBoundary widgetName="Alertas">
-          <AlertsPanel alerts={alerts} isLoading={alertsLoading} />
+          <AlertsPanel
+            alerts={alerts}
+            isLoading={alertsLoading}
+            onViewDetails={abrirAlerta}
+            onDismiss={dispensarAlerta}
+            dismissedCount={alertsOcultos}
+            onRestoreDismissed={restaurarAlertas}
+          />
         </WidgetErrorBoundary>
       ),
     },

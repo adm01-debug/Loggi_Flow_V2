@@ -47,6 +47,28 @@ describe("useQuotationFlow.calculate", () => {
     expect(result.current.quotationResults).toEqual([]);
   });
 
+  it("marca isCalculating enquanto o servidor nao responde", async () => {
+    let responder: (v: unknown[]) => void = () => {};
+    calculo.fn.mockReturnValueOnce(
+      new Promise((resolve) => {
+        responder = resolve;
+      }),
+    );
+    const { result } = renderHook(() => useQuotationFlow());
+
+    let pendente: Promise<void> = Promise.resolve();
+    act(() => {
+      pendente = result.current.calculate(entrada);
+    });
+    expect(result.current.isCalculating).toBe(true);
+
+    await act(async () => {
+      responder([]);
+      await pendente;
+    });
+    expect(result.current.isCalculating).toBe(false);
+  });
+
   it("lista vazia nao entra no historico", async () => {
     calculo.fn.mockResolvedValueOnce([]);
     const { result } = renderHook(() => useQuotationFlow());
