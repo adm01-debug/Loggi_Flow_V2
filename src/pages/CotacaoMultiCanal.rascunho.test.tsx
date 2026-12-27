@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { withQuery } from "@/test/renderWithQuery";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactElement } from "react";
 import { ConfirmProvider } from "@/components/common/ConfirmProvider";
@@ -87,6 +88,7 @@ function render(ui: ReactElement) {
     <MemoryRouter>
       <ConfirmProvider>{ui}</ConfirmProvider>
     </MemoryRouter>,
+    { wrapper: withQuery() },
   );
 }
 

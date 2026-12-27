@@ -4,11 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Loader2, MapPin } from "lucide-react";
-import {
-  lerOrigens,
-  origemCompleta,
-  type OrigemFrete,
-} from "@/lib/rodonaves/origens";
+import { origemCompleta, type OrigemFrete } from "@/lib/rodonaves/origens";
+import { useOrigensDespacho } from "@/hooks/logistics/useCadastrosCotacao";
 import {
   recomendarOrigem,
   type OrigemCotada,
@@ -96,7 +93,7 @@ function cotarUmaOrigem(
 }
 
 export function OrigemDeDespacho({ params, cotar }: Props) {
-  const [origens] = useState<OrigemFrete[]>(() => lerOrigens());
+  const { origens } = useOrigensDespacho();
   const [resultado, setResultado] = useState<OrigemCotada[] | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erroGeral, setErroGeral] = useState<string | null>(null);

@@ -14,6 +14,10 @@ import { MEQuoteResults } from "./MEQuoteResults";
 import { MECartDialog } from "./MECartDialog";
 import type { MEQuotationResult } from "./types";
 import { ErrorState } from "@/components/common/ErrorState";
+import { SeletorOrigem } from "@/components/freight/SeletorOrigem";
+import { SeletorCaixa } from "@/components/freight/SeletorCaixa";
+import type { CaixaPadrao } from "@/lib/cadastrosCotacao";
+import { maskCEP } from "@/lib/formatters";
 
 interface Volume {
   width: number;
@@ -92,6 +96,27 @@ export function MECotacaoPanel() {
     setVolumes(updated);
   };
 
+  // E138: aqui peso e medidas são por volume; a quantidade é o campo "Qtd".
+  const aplicarCaixa = (
+    i: number,
+    caixa: CaixaPadrao,
+    sugeridos: number | null,
+  ) =>
+    setVolumes((atuais) =>
+      atuais.map((v, idx) =>
+        idx === i
+          ? {
+              ...v,
+              length: caixa.comprimento_cm,
+              width: caixa.largura_cm,
+              height: caixa.altura_cm,
+              weight: caixa.peso_kg ?? v.weight,
+              quantity: sugeridos ?? v.quantity,
+            }
+          : v,
+      ),
+    );
+
   const handleCalculate = () => {
     const cleanOrigem = cepOrigem.replace(/\D/g, "");
     const cleanDestino = cepDestino.replace(/\D/g, "");
@@ -133,6 +158,10 @@ export function MECotacaoPanel() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <SeletorOrigem
+            cep={cepOrigem}
+            onEscolher={(origem) => setCepOrigem(maskCEP(origem.cep))}
+          />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <MECepAutoFill
               value={cepOrigem}
@@ -191,6 +220,13 @@ export function MECotacaoPanel() {
                 key={i}
                 className="grid grid-cols-2 md:grid-cols-7 gap-2 items-end p-3 rounded-lg bg-muted/50"
               >
+                <div className="col-span-2 md:col-span-7">
+                  <SeletorCaixa
+                    onAplicar={(caixa, sugeridos) =>
+                      aplicarCaixa(i, caixa, sugeridos)
+                    }
+                  />
+                </div>
                 <div>
                   <Label htmlFor="m-e-cotacao-panel-largura-cm">
                     Largura (cm)
