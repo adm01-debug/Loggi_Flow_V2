@@ -38,6 +38,7 @@ export const telas = {
     () => import("../pages/admin/BarramentoEventos"),
   ),
   AdminOrganizacoes: lazy(() => import("../pages/admin/Organizacoes")),
+  AdminCadastrosCotacao: lazy(() => import("../pages/admin/CadastrosCotacao")),
   AdminParametrosDeNegocio: lazy(
     () => import("../pages/admin/ParametrosDeNegocio"),
   ),
@@ -225,6 +226,11 @@ export const rotasComElemento: ElementoDaRota[] = [
     alvo: "AdminParametrosDeNegocio",
   },
   { path: "/admin/organizacoes", tipo: "admin", alvo: "AdminOrganizacoes" },
+  {
+    path: "/admin/cadastros-cotacao",
+    tipo: "admin",
+    alvo: "AdminCadastrosCotacao",
+  },
   { path: "/config-frete", tipo: "privada", alvo: "ConfiguracoesFrete" },
   { path: "/exportacao", tipo: "privada", alvo: "ExportacaoDados" },
   { path: "/rastrear", tipo: "publica", alvo: "RastreamentoPublico" },
