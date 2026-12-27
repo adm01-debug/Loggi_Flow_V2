@@ -743,7 +743,17 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
  * Baixar esta lista e o trabalho; subir exige decisao do dono.
  */
 export const SEM_SCHEMA_LIGADO: readonly string[] = [
+  // Le corpo, mas o corpo e um INTERRUPTOR, nao um payload: o handler so olha
+  // `preview === true` (`accuracy-weekly-digest/index.ts:120-133`) e qualquer
+  // outro corpo — ausente, malformado, `{preview:"true"}` — cai no fluxo de
+  // disparo do cron, que e quem chama a funcao em producao. Ligar um schema
+  // aqui transformaria em 422 um corpo que HOJE e aceito como disparo, entao a
+  // ligacao nao e so de formato: muda o caminho. Fica como divida medida ate o
+  // dono decidir o comportamento do `preview` com tipo errado.
   "accuracy-weekly-digest",
+  // Pronto para ligar, parado pela regra de PR concorrente: a #1385 altera a
+  // mesma linha de `_shared/eventosAdmin.ts` (`const DESTINO = ...`) que a
+  // ligacao precisa exportar. Entra assim que ela mergear.
   "eventos-admin",
 ] as const;
 
