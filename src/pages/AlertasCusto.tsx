@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useMemo } from "react";
+import { toast } from "sonner";
 import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useConfirm } from "@/components/common/ConfirmProvider";
@@ -39,6 +40,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useCostAlerts } from "@/hooks/logistics/useCostAlerts";
+import { ConsumoLimitesPanel } from "@/components/alertas/ConsumoLimitesPanel";
 import { NotificacoesCustoPanel } from "@/components/alertas/NotificacoesCustoPanel";
 import { EditarAlertaCustoDialog } from "@/components/alertas/EditarAlertaCustoDialog";
 import { AlertasCustoRestrito } from "@/components/alertas/AlertasCustoRestrito";
@@ -107,6 +109,8 @@ export default function AlertasCusto() {
     transportadoras,
     isLoadingAlertas,
     isErrorAlertas,
+    costCheckResults = [],
+    costCheckError,
     checkCosts,
     createAlerta,
     deleteAlerta,
@@ -119,6 +123,7 @@ export default function AlertasCusto() {
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [verificando, setVerificando] = useState(false);
   const [tipoFilter, setTipoFilter] = useState("all");
   const [ativoFilter, setAtivoFilter] = useState("all");
   const [newAlertForm, setNewAlertForm] = useState({
@@ -209,6 +214,27 @@ export default function AlertasCusto() {
     });
   };
 
+  const handleVerificar = async () => {
+    setVerificando(true);
+    const resultados = await checkCosts();
+    setVerificando(false);
+    if (!resultados) return;
+    const emAlerta = resultados.filter((r) => r.status !== "ok").length;
+    if (resultados.length === 0) {
+      toast.info("Nenhum alerta ativo para verificar");
+    } else if (emAlerta === 0) {
+      toast.success(
+        "Verificação concluída: todos os gastos dentro do esperado",
+      );
+    } else {
+      const resumo =
+        emAlerta === 1
+          ? "1 limite pede atenção"
+          : `${emAlerta} limites pedem atenção`;
+      toast.warning(`Verificação concluída: ${resumo}`);
+    }
+  };
+
   const bulkDelete = async (ids: string[]) => {
     for (const id of ids) {
       await deleteAlerta.mutateAsync(id);
@@ -250,11 +276,13 @@ export default function AlertasCusto() {
           <div className="flex gap-2">
             <Button
               variant="outline"
-              onClick={() => checkCosts()}
-              disabled={!isAdmin}
+              onClick={handleVerificar}
+              disabled={!isAdmin || verificando}
               title={apenasAdmin}
             >
-              <RefreshCw className="w-4 h-4 mr-2" />
+              <RefreshCw
+                className={cn("w-4 h-4 mr-2", verificando && "animate-spin")}
+              />
               Verificar
             </Button>
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
@@ -271,7 +299,8 @@ export default function AlertasCusto() {
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
                     <Label htmlFor="alertas-custo-nome">Nome</Label>
-                    <Input id="alertas-custo-nome"
+                    <Input
+                      id="alertas-custo-nome"
                       value={newAlertForm.nome}
                       onChange={(e) =>
                         setNewAlertForm({
@@ -304,8 +333,11 @@ export default function AlertasCusto() {
                     </Select>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="alertas-custo-valor-limite">Valor Limite</Label>
-                    <Input id="alertas-custo-valor-limite"
+                    <Label htmlFor="alertas-custo-valor-limite">
+                      Valor Limite
+                    </Label>
+                    <Input
+                      id="alertas-custo-valor-limite"
                       type="number"
                       value={newAlertForm.valor_limite}
                       onChange={(e) =>
@@ -397,6 +429,15 @@ export default function AlertasCusto() {
           <p className="text-xs text-muted-foreground">Notificações</p>
         </div>
       </div>
+
+      {isAdmin && (
+        <ConsumoLimitesPanel
+          alertas={alertas}
+          resultados={costCheckResults}
+          erro={costCheckError}
+          onTentarNovamente={checkCosts}
+        />
+      )}
 
       <NotificacoesCustoPanel
         notificacoes={notificacoes}
