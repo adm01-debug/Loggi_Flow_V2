@@ -85,6 +85,13 @@ Fatos que já custaram retrabalho:
   vermelho — leia o run antes de mergear. Precisa dos secrets `E2E_EMAIL`/`E2E_PASSWORD` e das variables
   `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`; sem eles o job falha de propósito. O texto anterior
   dizia que o workflow tinha sido removido em 20/11/2026 — foi recriado depois (ficha 11-08).
+- **CodeQL não roda em PR desde 2026-12-27** (`.github/workflows/codeql.yml`): dispara em `push` para a
+  `main`, `schedule` (diário) e `workflow_dispatch`. Não é required check e, medido no mesmo dia, eram 6
+  runs falhando em sequência (10-17 min, 2 jobs cada) por causa do `init` em 4.39.6 com o `analyze` em
+  4.39.7 — cada PR mergeada queimava ~25 min de runner e nada aparecia no merge. O SAST continua em toda
+  linha que entra na `main`; o que impede a regressão da versão é `scripts/ci/check-codeql-versao.mjs`
+  (passo `Validate CodeQL versao unica` no `ci-nexus`). Para rodar numa PR: `gh workflow run codeql.yml
+  --ref <branch>`. As 4 refs de `github/codeql-action` têm de ser a MESMA versão.
 - **`contexto-ia.yml` publica numa branch, não na `main`.** Não edite a branch `contexto` nem abra PR dela: o
   próximo run sobrescreve. O push dela usa `GITHUB_TOKEN`, que não dispara outros workflows.
 
