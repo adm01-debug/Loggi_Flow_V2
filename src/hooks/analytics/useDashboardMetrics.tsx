@@ -47,6 +47,11 @@ export interface RecentAlert {
   entityId?: string;
   entityType?: "coleta" | "entrega" | "cotacao";
   delta?: number;
+  /**
+   * So nos alertas de IA: niveis de risco que o alerta cobre. A dispensa grava
+   * todos e o alerta some quando todos foram dispensados; sem isto, vale o `id`.
+   */
+  chavesDispensa?: string[];
 }
 
 export const MAXIMO_ALERTAS = 15;
@@ -253,8 +258,15 @@ export function useRecentAlerts<T = RecentAlert[]>(
 
       predictionsRes.data?.forEach((pred) => {
         const p = pred.prediction_data as unknown as PredictionData;
+        // Cada analise cria outra linha: a dispensa vale por item e nivel de
+        // risco. O critico cobre o alto, para nao voltar quando o risco cai.
+        const item = `ia-risco-${pred.entity_type}-${pred.entity_id}`;
         alerts.push({
           id: `ia-pred-${pred.id}`,
+          chavesDispensa:
+            p.risco === "critico"
+              ? [`${item}-alto`, `${item}-critico`]
+              : [`${item}-alto`],
           type: "ia_previsao",
           message: `IA prevê ${p.probabilidade_atraso}% de atraso em ${p.numero} (${p.tipo})`,
           severity: p.risco === "critico" ? "error" : "warning",

@@ -178,3 +178,97 @@ describe("Index — ações do painel de alertas", () => {
     expect(screen.queryByText("NÚCLEO ESTÁVEL")).toBeNull();
   });
 });
+
+// Cada analise grava uma linha nova (uuid novo) para a mesma entrega.
+const previsao = (id: string, risco: "alto" | "critico", chance: number) => ({
+  id,
+  entity_id: "e9",
+  entity_type: "entrega",
+  analyzed_at: "2026-01-03T10:00:00Z",
+  prediction_data: {
+    probabilidade_atraso: chance,
+    numero: "ENT-9",
+    tipo: "entrega",
+    risco,
+  },
+});
+const textoIa = (chance: number) =>
+  `IA prevê ${chance}% de atraso em ENT-9 (entrega)`;
+
+/** Abre o painel com so essas linhas de previsao; espera o carregamento. */
+async function abrirComPrevisoes(
+  linhas: ReturnType<typeof previsao>[],
+  esperado: string,
+) {
+  estado.respostas.ai_delay_predictions = { data: linhas, error: null };
+  const tela = montar();
+  await screen.findByText(esperado);
+  return tela;
+}
+
+const dispensarPrimeiro = () =>
+  fireEvent.click(
+    screen.getAllByRole("button", { name: "Dispensar alerta" })[0],
+  );
+
+describe("Index — dispensa de alerta de IA", () => {
+  beforeEach(() => {
+    estado.respostas.entregas = { data: [], error: null };
+    estado.respostas.cotacoes_multicanal = { data: [], error: null };
+  });
+
+  it("continua dispensado na análise seguinte, no mesmo nível de risco", async () => {
+    const primeira = await abrirComPrevisoes(
+      [previsao("p1", "alto", 70)],
+      textoIa(70),
+    );
+    dispensarPrimeiro();
+    await screen.findByText("ALERTAS DISPENSADOS");
+    primeira.unmount();
+
+    await abrirComPrevisoes(
+      [previsao("p2", "alto", 72)],
+      "ALERTAS DISPENSADOS",
+    );
+    expect(screen.queryByText(textoIa(72))).toBeNull();
+  });
+
+  it("volta quando o risco sobe", async () => {
+    const primeira = await abrirComPrevisoes(
+      [previsao("p1", "alto", 70)],
+      textoIa(70),
+    );
+    dispensarPrimeiro();
+    await screen.findByText("ALERTAS DISPENSADOS");
+    primeira.unmount();
+
+    await abrirComPrevisoes([previsao("p2", "critico", 95)], textoIa(95));
+    expect(screen.queryByText("ALERTAS DISPENSADOS")).toBeNull();
+  });
+
+  it("não volta quando o risco cai depois de dispensado no crítico", async () => {
+    const primeira = await abrirComPrevisoes(
+      [previsao("p1", "critico", 95)],
+      textoIa(95),
+    );
+    dispensarPrimeiro();
+    await screen.findByText("ALERTAS DISPENSADOS");
+    primeira.unmount();
+
+    await abrirComPrevisoes(
+      [previsao("p2", "alto", 70)],
+      "ALERTAS DISPENSADOS",
+    );
+    expect(screen.queryByText(textoIa(70))).toBeNull();
+  });
+
+  it("duas linhas do mesmo alerta somem juntas", async () => {
+    await abrirComPrevisoes(
+      [previsao("p1", "alto", 70), previsao("p2", "alto", 72)],
+      textoIa(70),
+    );
+    dispensarPrimeiro();
+    await screen.findByText("ALERTAS DISPENSADOS");
+    expect(screen.queryByText(textoIa(72))).toBeNull();
+  });
+});

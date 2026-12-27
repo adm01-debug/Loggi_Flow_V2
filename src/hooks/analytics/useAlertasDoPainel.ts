@@ -13,6 +13,8 @@ const TETO_DISPENSADOS = 500;
 const SEM_DISPENSADOS: string[] = [];
 const SEM_ALERTAS: RecentAlert[] = [];
 
+const chavesDe = (a: RecentAlert) => a.chavesDispensa ?? [a.id];
+
 /** Alertas do painel do dashboard, sem os que o usuario dispensou neste navegador. */
 export function useAlertasDoPainel() {
   const { user } = useAuth();
@@ -25,7 +27,9 @@ export function useAlertasDoPainel() {
 
   const selecionar = useCallback(
     (todos: RecentAlert[]) => {
-      const restantes = todos.filter((a) => !dispensados.includes(a.id));
+      const restantes = todos.filter(
+        (a) => !chavesDe(a).every((chave) => dispensados.includes(chave)),
+      );
       return {
         alertas: restantes.slice(0, MAXIMO_ALERTAS),
         ocultos: todos.length - restantes.length,
@@ -34,14 +38,20 @@ export function useAlertasDoPainel() {
     [dispensados],
   );
   const { data, isLoading, isError, refetch } = useRecentAlerts(selecionar);
+  const alertas = data?.alertas ?? SEM_ALERTAS;
 
   const dispensar = useCallback(
-    (id: string) =>
+    (id: string) => {
+      const alerta = alertas.find((a) => a.id === id);
+      const chaves = alerta ? chavesDe(alerta) : [id];
       setPorUsuario((atual) => ({
         ...atual,
-        [usuario]: [...(atual[usuario] ?? []), id].slice(-TETO_DISPENSADOS),
-      })),
-    [setPorUsuario, usuario],
+        [usuario]: [...(atual[usuario] ?? []), ...chaves].slice(
+          -TETO_DISPENSADOS,
+        ),
+      }));
+    },
+    [alertas, setPorUsuario, usuario],
   );
   const restaurar = useCallback(
     () => setPorUsuario((atual) => ({ ...atual, [usuario]: [] })),
@@ -49,7 +59,7 @@ export function useAlertasDoPainel() {
   );
 
   return {
-    alertas: data?.alertas ?? SEM_ALERTAS,
+    alertas,
     ocultos: data?.ocultos ?? 0,
     dispensar,
     restaurar,
