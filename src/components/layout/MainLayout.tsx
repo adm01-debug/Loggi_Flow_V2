@@ -40,6 +40,11 @@ const BrowserNotificationPrompt = lazy(() =>
     default: m.BrowserNotificationPrompt,
   })),
 );
+const AvisosDoNavegador = lazy(() =>
+  import("@/components/notifications/AvisosDoNavegador").then((m) => ({
+    default: m.AvisosDoNavegador,
+  })),
+);
 const KeyboardShortcutsHelp = lazy(() =>
   import("@/components/common/KeyboardShortcutsHelp").then((m) => ({
     default: m.KeyboardShortcutsHelp,
@@ -139,6 +144,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         <InstallPrompt />
         <UpdatePrompt />
         <BrowserNotificationPrompt />
+        <AvisosDoNavegador />
         <KeyboardShortcutsHelp />
         <OnboardingWizard />
         {/* Etapa 102 do plano de UX: o checklist era o unico passo do
