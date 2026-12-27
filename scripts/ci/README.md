@@ -140,7 +140,8 @@ GitHub** (issue e, se o token permitir, PATCH de restauração).
 Mudou uma configuração de propósito? Atualize `github-settings-baseline.json` **e** a tabela de
 `docs/agentes/github-ci.md` no mesmo PR. Chaves opcionais do baseline: `repo`, `allow_deletions`,
 `required_pull_request_reviews` (`null` = nenhum review obrigatório; número = aprovações), `workflow_permissions`,
-`rulesets_count`, `security_and_analysis`, `selected_actions_*`. Chave de topo desconhecida gera `::warning::`.
+`rulesets_count`, `rulesets_obrigatorios` (regra exigida pelo nome, ligada, no ramo e com a verificação dentro),
+`security_and_analysis`, `selected_actions_*`. Chave de topo desconhecida gera `::warning::`.
 
 ## `typecheck-ratchet.mjs` — catraca de erros de tipo
 
