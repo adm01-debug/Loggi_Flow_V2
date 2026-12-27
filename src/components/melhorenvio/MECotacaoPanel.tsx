@@ -221,7 +221,10 @@ export function MECotacaoPanel() {
                 className="grid grid-cols-2 md:grid-cols-7 gap-2 items-end p-3 rounded-lg bg-muted/50"
               >
                 <div className="col-span-2 md:col-span-7">
+                  {/* A linha não tem id: ao incluir ou remover, a escolha
+                      zera para não mostrar a caixa de outro volume. */}
                   <SeletorCaixa
+                    key={volumes.length}
                     onAplicar={(caixa, sugeridos) =>
                       aplicarCaixa(i, caixa, sugeridos)
                     }

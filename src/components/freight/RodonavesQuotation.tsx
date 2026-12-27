@@ -77,7 +77,14 @@ export function RodonavesQuotation() {
     documentoDestinatario: "",
   });
   const formEnviado = useMarcaEdicao(form);
-  const { origens } = useOrigensDespacho();
+  const { origens, doBanco } = useOrigensDespacho();
+  const [origemId, setOrigemId] = useState("");
+
+  const daEmpresa = doBanco
+    ? origens.filter((o) => o.cep === form.cepOrigem.replace(/\D/g, ""))
+    : [];
+  const cnpjRemetente =
+    (daEmpresa.find((o) => o.id === origemId) ?? daEmpresa[0])?.cnpj ?? "";
 
   const updateField = useCallback((field: string, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -95,16 +102,15 @@ export function RodonavesQuotation() {
         peso: parseFloat(form.peso),
         volumes: parseInt(form.volumes) || 1,
         valorMercadoria: parseFloat(form.valorMercadoria) || 0,
-        // E137: CEP de uma origem cadastrada leva o CNPJ dela; sem isso o
-        // servidor usa o remetente padrão.
-        cnpjRemetente:
-          origens.find((o) => o.cep === form.cepOrigem.replace(/\D/g, ""))
-            ?.cnpj ?? "",
+        // E137: CEP de uma origem do cadastro da empresa leva o CNPJ dela (da
+        // escolhida, se duas tiverem o mesmo CEP); sem isso o servidor usa o
+        // remetente padrão.
+        cnpjRemetente,
         documentoDestinatario: form.documentoDestinatario.replace(/\D/g, ""),
       },
       { onSuccess: () => formEnviado() },
     );
-  }, [form, origens, rodonaves, formEnviado]);
+  }, [form, cnpjRemetente, rodonaves, formEnviado]);
 
   // Etapa 047: custo por km e por kg do valor cotado, para comparar rotas e
   // transportadoras. Sem distancia na resposta ou sem peso, nao mostra nada.
@@ -206,9 +212,10 @@ export function RodonavesQuotation() {
         <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <SeletorOrigem
             cep={form.cepOrigem}
-            onEscolher={(origem) =>
-              updateField("cepOrigem", maskCEP(origem.cep))
-            }
+            onEscolher={(origem) => {
+              setOrigemId(origem.id);
+              updateField("cepOrigem", maskCEP(origem.cep));
+            }}
           />
           <SeletorCaixa onAplicar={aplicarCaixa} />
         </div>

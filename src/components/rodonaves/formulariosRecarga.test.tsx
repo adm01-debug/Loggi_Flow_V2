@@ -18,8 +18,8 @@ vi.mock("@/hooks/logistics/useRodonavesTracking", () => ({
       },
     ),
 }));
-// O seletor real reaplica a origem a cada render (laço que já existe na main) e
-// prenderia o act(); aqui ela é aplicada uma vez só.
+// Duplo do seletor: aplica a origem deste navegador uma vez, sem consultar o
+// cadastro do banco.
 vi.mock("./RTEOrigemSelector", async () => {
   const { useEffect, useRef } = await import("react");
   const { origemPadrao, ...resto } = await import("@/lib/rodonaves/origens");
