@@ -73,15 +73,24 @@ describe("pré-condição", () => {
 async function readTable(table: string) {
   // Sem o sinal, uma conexão que fica pendurada no runner estoura o
   // `testTimeout` de 10 s em vez de reprovar com a causa real.
-  let r: Response;
-  try {
-    r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, {
-      headers,
-      signal: AbortSignal.timeout(4000),
-    });
-  } catch {
-    return null;
+  //
+  // Mesmas 3 tentativas do `beforeAll`: o runner derruba a primeira conexão
+  // TLS com o Supabase de vez em quando, e numa tentativa só esse ruído virava
+  // "RLS quebrado" (medido em 27/12: 5 tabelas reprovaram às 13:30 e a mesma
+  // PR passou depois, sem mudança de código). Continua rigoroso: as 3 falhando
+  // reprovam o gate.
+  let r: Response | null = null;
+  for (let i = 1; i <= TENTATIVAS && r === null; i += 1) {
+    try {
+      r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, {
+        headers,
+        signal: AbortSignal.timeout(4000),
+      });
+    } catch {
+      if (i < TENTATIVAS) await new Promise((s) => setTimeout(s, i * 1000));
+    }
   }
+  if (r === null) return null;
   const body = await r.text();
   let json: unknown = null;
   try {
