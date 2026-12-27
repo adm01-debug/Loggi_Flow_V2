@@ -92,6 +92,29 @@ async function lerPainel<T>(
   return Array.isArray(linhas) ? (linhas as T[]) : [];
 }
 
+export interface SaudeDaRota {
+  destino: string;
+  ativo: boolean;
+  situacao: "ok" | "sem_teste" | "aguardando" | "falhando" | "desligado";
+  ultimo_teste_em: string | null;
+  ultimo_teste_erro: string | null;
+  ultima_entrega_real_em: string | null;
+}
+
+export function useSaudeDasRotas() {
+  return useQuery({
+    queryKey: ["barramento-eventos", "rotas"],
+    queryFn: () => lerPainel<SaudeDaRota>("rotas"),
+    staleTime: QUERY_STALE_TIME.DYNAMIC,
+    // O despachante entrega o teste depois (cron por minuto): relê enquanto
+    // houver teste em andamento, senão a tela fica parada em "aguardando".
+    refetchInterval: (consulta) =>
+      consulta.state.data?.some((r) => r.situacao === "aguardando")
+        ? QUERY_STALE_TIME.REALTIME
+        : false,
+  });
+}
+
 /** Status de `outbox_entregas` que pedem atenção do operador. */
 export const STATUS_TRAVADOS = [
   "pendente",
@@ -268,13 +291,15 @@ export type AcaoDoBarramento =
   | { acao: "reenfileirar"; evento_id: string; destino: string }
   | { acao: "reenviar_janela"; destino: string; de: string; ate: string }
   | { acao: "reprocessar_entrada"; evento_id: string }
-  | { acao: "reprocessar_inbox"; limite?: number };
+  | { acao: "reprocessar_inbox"; limite?: number }
+  | { acao: "testar_rota"; destino: string };
 
 const ROTULO: Record<AcaoDoBarramento["acao"], string> = {
   reenfileirar: "reenfileirar o evento",
   reenviar_janela: "reenviar a janela",
   reprocessar_entrada: "reprocessar a entrada",
   reprocessar_inbox: "reprocessar a fila de entrada",
+  testar_rota: "testar a rota",
 };
 
 /** Dispara a ação na edge `eventos-admin` e recarrega os painéis. */
@@ -292,14 +317,24 @@ export function useAcaoDoBarramento() {
       if (!corpo?.success) throw new Error(corpo?.error ?? "RPC_FALHOU");
       const resultado = corpo.data?.resultado;
       if (typeof resultado === "number") return resultado;
+      // `testar_rota` devolve um item por destino; o desligado não recebe teste.
+      if (Array.isArray(resultado)) {
+        return resultado.filter(
+          (r) => (r as { resultado?: string }).resultado !== "desligado",
+        ).length;
+      }
       return resultado === true ? 1 : 0;
     },
     onSuccess: (afetados, pedido) => {
       queryClient.invalidateQueries({ queryKey: ["barramento-eventos"] });
+      // O teste de rota pode só achar um teste anterior ainda na fila: o aviso
+      // não conta "eventos tratados".
+      const feito =
+        pedido.acao === "testar_rota"
+          ? "Teste de rota na fila de envio"
+          : `${afetados} evento(s) tratados ao ${ROTULO[pedido.acao]}`;
       toast.success(
-        afetados > 0
-          ? `${afetados} evento(s) tratados ao ${ROTULO[pedido.acao]}`
-          : `Nada a fazer ao ${ROTULO[pedido.acao]}`,
+        afetados > 0 ? feito : `Nada a fazer ao ${ROTULO[pedido.acao]}`,
       );
     },
     onError: (e: Error, pedido) =>

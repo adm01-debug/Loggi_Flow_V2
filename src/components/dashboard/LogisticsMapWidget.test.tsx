@@ -7,12 +7,16 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const { fromMock, channelMock, removeChannelMock } = vi.hoisted(() => ({
-  fromMock: vi.fn(),
-  channelMock: vi.fn(),
-  removeChannelMock: vi.fn(),
-}));
+const { fromMock, channelMock, removeChannelMock, workerUrls, rastreio } =
+  vi.hoisted(() => ({
+    workerUrls: [] as string[],
+    rastreio: { isLoading: true },
+    fromMock: vi.fn(),
+    channelMock: vi.fn(),
+    removeChannelMock: vi.fn(),
+  }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -37,7 +41,10 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 vi.mock("@/hooks/logistics/useUnifiedTracking", () => ({
-  useUnifiedTracking: () => ({ allShipments: [], isLoading: true }),
+  useUnifiedTracking: () => ({
+    allShipments: [],
+    isLoading: rastreio.isLoading,
+  }),
 }));
 
 vi.mock("@/hooks/logistics/useBiometricAnomalies", () => ({
@@ -47,9 +54,16 @@ vi.mock("@/hooks/logistics/useBiometricAnomalies", () => ({
 vi.mock("react-map-gl/maplibre", () => {
   const Stub = ({ children }: { children?: React.ReactNode }) =>
     children ?? null;
+  const MapStub = (props: {
+    workerUrl?: string;
+    children?: React.ReactNode;
+  }) => {
+    workerUrls.push(props.workerUrl ?? "");
+    return props.children ?? null;
+  };
   return {
-    default: Stub,
-    Map: Stub,
+    default: MapStub,
+    Map: MapStub,
     Marker: Stub,
     Source: Stub,
     Layer: Stub,
@@ -80,5 +94,15 @@ describe("LogisticsMapWidget — sem assinatura morta de risk_zones", () => {
     render(<LogisticsMapWidget />);
     const nomes = channelMock.mock.calls.map(([n]) => String(n));
     expect(nomes.filter((n) => n.includes("risk-zones"))).toHaveLength(0);
+  });
+
+  it("informa ao mapa o worker empacotado pelo build", () => {
+    rastreio.isLoading = false;
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LogisticsMapWidget />
+      </QueryClientProvider>,
+    );
+    expect(workerUrls.at(-1)).toContain("maplibre-gl-worker");
   });
 });

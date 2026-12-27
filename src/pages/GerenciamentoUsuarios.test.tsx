@@ -107,7 +107,10 @@ describe("GerenciamentoUsuarios — apagamento LGPD", () => {
 
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
     expect(invokeMock.mock.calls[0][0]).toBe("lgpd-erase-user");
-    expect(invokeMock.mock.calls[0][1]).toMatchObject({ userId: "u-2" });
+    expect(invokeMock.mock.calls[0][1]).toMatchObject({
+      userId: "u-2",
+      confirm: true,
+    });
   });
 
   it("nao deixa o admin apagar os proprios dados", async () => {

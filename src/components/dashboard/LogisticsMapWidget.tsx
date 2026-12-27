@@ -12,6 +12,7 @@ import Map, {
   Layer,
 } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { resolveMapStyle } from "@/lib/mapStyles";
 import { MapaUtilizavel } from "@/components/common/MapaUtilizavel";
 import {
@@ -246,12 +247,12 @@ export function LogisticsMapWidget() {
               </div>
 
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                 <Input
+                  leftIcon={<Search className="h-4 w-4" />}
                   placeholder="BUSCAR REMESSA..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-9 w-40 md:w-48 bg-white/5 border-white/10 rounded-full pl-9 text-xs font-black tracking-widest uppercase placeholder:text-muted-foreground focus:ring-primary/50"
+                  className="h-9 w-40 md:w-48 bg-white/5 border-white/10 rounded-full text-xs font-black tracking-widest uppercase placeholder:text-muted-foreground focus:ring-primary/50"
                 />
               </div>
 
@@ -725,6 +726,7 @@ export function LogisticsMapWidget() {
           {/* Map Area */}
           <MapaUtilizavel className="flex-1 min-h-[280px] rounded-[1.5rem] overflow-hidden border border-white/10 relative shadow-inner group/map">
             <Map
+              workerUrl={maplibreWorkerUrl}
               {...viewState}
               onMove={(evt) => setViewState(evt.viewState)}
               mapStyle={resolveMapStyle(mapStyle)}
