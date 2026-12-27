@@ -62,8 +62,15 @@ o conteúdo, sem mudar nada mais:
 - `src/lib/schemas/common.ts`
 - `src/lib/schemas/common.test.ts`
 
-O único import adaptado é o do `ExportButton` (item 3). Nenhum deles é usado por tela hoje;
-o projeto compila e testa com eles presentes (prova na PR).
+Dois ajustes, e nada mais:
+
+- `ExportButton`: o import de `useExport` aponta para `@/hooks/common/useExport.tsx`, que é o
+  arquivo vivo (o apagado importava `.ts`, que não existe).
+- `SearchInput`: a prop `autoFocus` saiu. O único efeito dela era repassar `autoFocus` ao
+  `<Input>`, o que o gate de lint barra (`jsx-a11y/no-autofocus`, `lintErrors: 0` em
+  `.warning-budget.json`); o componente não tem consumidor, então nada perde a prop.
+
+Nenhum deles é usado por tela hoje; o projeto compila e testa com eles presentes (prova na PR).
 
 ## C por ordem de valor para a operação, e o que falta para ligar
 
