@@ -28,13 +28,13 @@ export interface ChamadaRpc {
 export type Decisao =
   { ok: true; chamada: ChamadaRpc } | { ok: false; erro: string };
 
-const UUID =
+export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-9a-f][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // `evento_destinos.nome` é a PK do cadastro e a FK de `outbox_entregas.destino`.
 // Não há CHECK no banco sobre o formato, então o limite aqui é de sanidade: um
 // nome curto, sem espaço, para não virar filtro aberto na consulta.
-const DESTINO = /^[a-z][a-z0-9_.-]{1,62}$/; // o cadastro usa `sistema.fila`
+export const DESTINO = /^[a-z][a-z0-9_.-]{1,62}$/; // o cadastro usa `sistema.fila`
 
 const ACOES: readonly AcaoEventos[] = [
   "reenfileirar",
@@ -194,7 +194,7 @@ const LEITURAS: readonly LeituraEventos[] = [
 ];
 
 /** Status válidos de `outbox_entregas` — fail-closed contra filtro inventado. */
-const STATUS_VALIDOS: readonly string[] = [
+export const STATUS_VALIDOS: readonly string[] = [
   "pendente",
   "enviando",
   "erro",
