@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { log } from "../_shared/logger.ts";
+import { segundoFatorCumprido } from "../_shared/auth.ts";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -59,7 +60,11 @@ export const handler = async (req: Request): Promise<Response> => {
       data: { user: caller },
       error: authError,
     } = await supabaseClient.auth.getUser(authHeader.replace("Bearer ", ""));
-    if (authError || !caller) {
+    if (
+      authError ||
+      !caller ||
+      !(await segundoFatorCumprido(authHeader.replace("Bearer ", "")))
+    ) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 401,
