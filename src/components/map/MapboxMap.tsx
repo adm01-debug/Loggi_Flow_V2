@@ -13,7 +13,6 @@ export type { MapMarker };
 
 /** Escapa caracteres especiais HTML para evitar XSS em conteúdo interpolado. */
 
-
 interface MapboxMapProps {
   markers?: MapMarker[];
   center?: [number, number]; // [lng, lat]
@@ -37,9 +36,17 @@ interface MapboxMapProps {
   gestosCooperativos?: boolean;
 }
 
+// Padroes fora do componente: um array novo a cada render recriava o mapa e
+// apagava os pinos.
+const CENTRO_PADRAO: [number, number] = [
+  CENTRO_DISTRIBUICAO.lng,
+  CENTRO_DISTRIBUICAO.lat,
+];
+const SEM_ZONAS: NonNullable<MapboxMapProps["riskZones"]> = [];
+
 export function MapboxMap({
   markers = [],
-  center = [CENTRO_DISTRIBUICAO.lng, CENTRO_DISTRIBUICAO.lat],
+  center = CENTRO_PADRAO,
   zoom = 5,
   showRoute = false,
   showRouteLines = false,
@@ -50,7 +57,7 @@ export function MapboxMap({
   isDroneView = false,
   mapStyle = "dark",
   pitch = 0,
-  riskZones = [],
+  riskZones = SEM_ZONAS,
   gestosCooperativos,
 }: MapboxMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -185,7 +192,7 @@ export function MapboxMap({
       map.current?.remove();
       map.current = null;
     };
-  }, [center, zoom, riskZones, gestos.dragPan, mapStyle, pitch]); // Re-init if core props change significantly
+  }, [center, zoom, gestos.dragPan, mapStyle, pitch]); // Re-init if core props change significantly
 
   // Handle Style, Pitch and Traffic changes
   useEffect(() => {
