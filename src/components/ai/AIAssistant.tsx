@@ -214,7 +214,7 @@ export function AIAssistant() {
       <Button
         aria-label="Abrir assistente"
         onClick={() => setIsMinimized(false)}
-        className="fixed acima-barra-celular md:bottom-6 right-6 h-14 w-14 rounded-full shadow-2xl animate-in zoom-in-50"
+        className="m-4 h-14 w-14 self-end rounded-full shadow-2xl animate-in zoom-in-50"
       >
         <Bot className="h-6 w-6" />
       </Button>

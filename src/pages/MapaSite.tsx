@@ -79,20 +79,14 @@ export default function MapaSite() {
         <label htmlFor="mapa-busca" className="sr-only">
           Buscar tela
         </label>
-        <div className="relative">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            id="mapa-busca"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar tela pelo nome ou pelo endereço..."
-            className="pl-9"
-            autoComplete="off"
-          />
-        </div>
+        <Input
+          id="mapa-busca"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar tela pelo nome ou pelo endereço..."
+          leftIcon={<Search className="h-4 w-4" aria-hidden="true" />}
+          autoComplete="off"
+        />
         <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
           {total} {total === 1 ? "tela encontrada" : "telas encontradas"}
         </p>
