@@ -58,7 +58,14 @@
     "automation:graph": "node scripts/automation.mjs graph",
     "automation:status": "node scripts/automation.mjs graph status",
     "automation:install-hooks": "node scripts/automation.mjs install-hooks",
-    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks"
+    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
+    "ci:security": "node scripts/audit-gate.mjs && node scripts/ci/check-env-not-tracked.mjs",
+    "ci:lint": "npm run lint && npm run cycles",
+    "ci:typecheck": "npm run typecheck",
+    "ci:warning-budget": "npm run lint:budget",
+    "ci:test": "npm run test:coverage",
+    "ci:contracts": "npm run test:contracts",
+    "ci:build": "npm run build && node scripts/ci/check-bundle-size.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

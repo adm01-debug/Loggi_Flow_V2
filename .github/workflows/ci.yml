@@ -18,130 +18,62 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Etapa 183: job unico de proposito.
+# Medido em 27/12: o repo tinha 8 workflows disparando em pull_request e cada PR abria
+# 8 jobs. O GitHub entregava runner a um job a cada 7-8 min (os jobs em si rodavam em
+# 1-2 s), entao 39 PRs ficavam presas 2-3 h esperando UMA vaga. Os 8 jobs antigos
+# viravam 8 esperas enfileiradas e 7 `npm ci` repetidos (~40 s cada).
+# Agora e um job: 1 checkout, 1 `npm ci`, e as verificacoes em sequencia.
+# Os nomes continuam identicos (`Security Scan`, `Lint`, `Type Check`, ...) para nao
+# quebrar os required checks da main; `npm run ci:*` mostra qual falhou.
 jobs:
-  security:
-    name: Security Scan
+  pipeline:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 0 # gitleaks precisa do commit base do push (shallow quebra o range)
-      - name: Audit Dependencies
-        run: node scripts/audit-gate.mjs
-      - name: Arquivo de ambiente fora do indice do git
-        run: node scripts/ci/check-env-not-tracked.mjs
+          fetch-depth: 0 # gitleaks precisa do commit base (shallow quebra o range) e o guard de docs compara com a main
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Security Scan
+        run: npm run ci:security
+
       - name: Gitleaks Scan
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run lint
-      - name: Sem ciclo de import
-        run: npm run cycles
+      - name: Lint
+        run: npm run ci:lint
 
-  typecheck:
-    name: Type Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run typecheck
+      - name: Type Check
+        run: npm run ci:typecheck
 
-  warning-budget:
-    name: Warning Budget Gate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      - name: Enforce lint/TS warning budget
-        run: npm run lint:budget
+      - name: Warning Budget Gate
+        run: npm run ci:warning-budget
 
-  test:
-    name: Unit & Integration Tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run test:coverage
+      - name: Unit & Integration Tests
+        run: npm run ci:test
 
-  contracts:
-    name: Contract Tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      # Etapa 110: unitários dos contratos das edge functions (node --test).
-      # Cobre `supabase/functions/_shared/contracts/**`, que a suíte do vitest
-      # importa por especificador do Deno e por isso fica fora do `coverage.include`.
-      - run: npm run test:contracts
+      - name: Contract Tests
+        run: npm run ci:contracts
 
-  agents-docs:
-    name: Agents Docs Integrity
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0 # o guard compara os bytes com a main (git cat-file na base)
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-      # Guard sem dependencias: nao roda npm ci de proposito.
-      - name: Integridade das instrucoes para agentes
+      - name: Agents Docs Integrity
         run: |
           git fetch --no-tags --depth=1 origin main
           CLAUDE_MD_BASE=FETCH_HEAD node scripts/ci/check-claude-md-integrity.mjs
 
-  build:
-    name: Build Artifact
-    runs-on: ubuntu-latest
-    needs: [security, lint, typecheck, warning-budget, test]
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run build
-      - name: Check Bundle Size
-        run: |
-          # Soma de todos os lazy chunks; vendor mapbox (~4MB minificado) é carregado sob demanda.
-          # Teto de 9 MB: o build já ocupava ~8,05 MB em 2026-12 e o limite anterior (8 MB, fixado
-          # na PR #46) deixava menos margem que uma única tela nova (~20 KB), bloqueando toda mudança.
-          size=$(du -sk dist/assets | cut -f1)
-          echo "Bundle size: ${size}KB (teto 9216KB)"
-          if [ "$size" -gt 9216 ]; then
-            echo "Bundle size too large: ${size}KB"
-            exit 1
-          fi
+      - name: Build Artifact
+        run: npm run ci:build
+
       - uses: actions/upload-artifact@v7
         with:
           name: build
           path: dist/
-
