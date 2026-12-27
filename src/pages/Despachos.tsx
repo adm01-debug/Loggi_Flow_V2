@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
+import type { DateRange } from "react-day-picker";
 import { m, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +23,11 @@ import {
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { FilterBar } from "@/components/common/FilterBar";
 import { ErrorState } from "@/components/common/ErrorState";
-import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import {
+  useFilters,
+  limitesDoPeriodo,
+  FilterConfig,
+} from "@/hooks/common/useFilters";
 import { cn } from "@/lib/utils";
 import { estadoDaTela } from "@/lib/estadosDeTela";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -78,7 +83,6 @@ const filterConfig: FilterConfig<Despacho> = {
     fields: ["numero", "numero_entrega", "cliente", "destino"],
     placeholder: "Buscar protocolo...",
   },
-  dateRange: { field: "created_at" },
   status: {
     field: "status",
     options: [
@@ -141,6 +145,11 @@ export default function Despachos() {
   const [selectedItem, setSelectedItem] = useState<Despacho | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const { playSuccess, playWhoosh, playNotification } = useAudioFeedback();
+  const [periodo, setPeriodo] = useState<DateRange>();
+  // O periodo vai na consulta: filtrar so os 200 mais recentes esconderia os antigos.
+  const { inicio, fim } = limitesDoPeriodo(periodo);
+  const de = inicio?.toISOString();
+  const ate = fim?.toISOString();
 
   const {
     data: despachos = [],
@@ -149,9 +158,9 @@ export default function Despachos() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["despachos"],
+    queryKey: ["despachos", { de, ate }],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let consulta = supabase
         .from("entregas")
         .select(
           "id, numero_entrega, status, nf_remessa, box_alocado, tags, version, link_rastreamento, endereco_entrega, created_at, valor_frete, peso_kg, transportadora_id, despacho_limite, despacho_limite_sugerido, despacho_limite_confirmado_em, despacho_limite_motivo, entrega_prometida_ate, prazo_iniciado_em, prioridade_prazo, dias_uteis_prometidos, cliente:clientes(razao_social, nome_fantasia), transportadora:transportadoras(nome_fantasia)",
@@ -162,7 +171,10 @@ export default function Despachos() {
           "nf_emitida",
           "despachado",
         ])
-        .is("deleted_at", null)
+        .is("deleted_at", null);
+      if (de) consulta = consulta.gte("created_at", de);
+      if (ate) consulta = consulta.lte("created_at", ate);
+      const { data, error } = await consulta
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
@@ -227,7 +239,6 @@ export default function Despachos() {
     filters,
     setSearch,
     setStatus,
-    setDateRange,
     clearFilters,
     hasActiveFilters,
     totalFiltered,
@@ -485,10 +496,13 @@ export default function Despachos() {
           status={filters.status}
           onStatusChange={setStatus}
           statusOptions={filterConfig.status?.options}
-          dateRange={filters.dateRange}
-          onDateRangeChange={setDateRange}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={clearFilters}
+          dateRange={periodo}
+          onDateRangeChange={setPeriodo}
+          hasActiveFilters={hasActiveFilters || periodo !== undefined}
+          onClearFilters={() => {
+            clearFilters();
+            setPeriodo(undefined);
+          }}
           totalFiltered={totalFiltered}
           totalOriginal={totalOriginal}
         />
@@ -513,7 +527,7 @@ export default function Despachos() {
           </p>
         </div>
       )}
-      {!isLoading && despachos.length === 0 && (
+      {!isLoading && !periodo && despachos.length === 0 && (
         // Etapa 130: tela sem nenhum despacho explica o caminho em vez de mostrar 4 colunas vazias.
         <div className="px-2">
           <EmptyStateGuide
@@ -524,7 +538,7 @@ export default function Despachos() {
           />
         </div>
       )}
-      {!isLoading && despachos.length > 0 && (
+      {!isLoading && (periodo || despachos.length > 0) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
           {columns.map((col) => {
             const config = statusConfig[col];

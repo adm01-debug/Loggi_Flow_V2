@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { endOfDay, startOfDay } from "date-fns";
+import { endOfDay, startOfDay, subDays } from "date-fns";
 import { makeQueryClient } from "@/test/renderWithQuery";
 import { useFilters, type FilterConfig } from "@/hooks/common/useFilters";
 
@@ -22,9 +22,20 @@ const banco = vi.hoisted(() => ({
 
 vi.mock("@/integrations/supabase/client", () => {
   const consulta = (tabela: string) => {
+    // Como o banco: o recorte por `created_at` vale antes do limite.
+    let de = "";
+    let ate = "9";
+    let limite = Infinity;
     const resposta = () => {
       const erro = banco.erro[tabela] ?? null;
-      const data = erro ? null : (banco.linhas[tabela] ?? []);
+      const data = erro
+        ? null
+        : (banco.linhas[tabela] ?? [])
+            .filter((linha) => {
+              const em = (linha as { created_at?: string }).created_at;
+              return !em || (em >= de && em <= ate);
+            })
+            .slice(0, limite);
       return Promise.resolve({ data, error: erro, count: data?.length ?? 0 });
     };
     const api: unknown = new Proxy(
@@ -38,6 +49,11 @@ vi.mock("@/integrations/supabase/client", () => {
             ) => resposta().then(ok, falha);
           return (...args: unknown[]) => {
             banco.chamadas.push({ tabela, metodo, args });
+            if (metodo === "limit") limite = args[0] as number;
+            if (args[0] === "created_at") {
+              if (metodo === "gte") de = args[1] as string;
+              if (metodo === "lte") ate = args[1] as string;
+            }
             return api;
           };
         },
@@ -95,10 +111,12 @@ function renderizar(tela: React.ReactElement) {
   );
 }
 
-function escolherHoje() {
+function escolher(atalho: string) {
   fireEvent.click(screen.getByRole("button", { name: /selecione o período/i }));
-  fireEvent.click(screen.getByRole("button", { name: "Hoje" }));
+  fireEvent.click(screen.getByRole("button", { name: atalho }));
 }
+
+const escolherHoje = () => escolher("Hoje");
 
 /** Limites enviados ao banco para `created_at`. */
 function recorte(tabela: string) {
@@ -155,7 +173,39 @@ describe("filtro por periodo", () => {
     expect(await screen.findByText("Beta")).toBeInTheDocument();
     escolherHoje();
     await waitFor(() => expect(screen.queryByText("Beta")).toBeNull());
-    expect(screen.getByText("Alfa")).toBeInTheDocument();
+    expect(await screen.findByText("Alfa")).toBeInTheDocument();
+  });
+
+  it("Despachos: o periodo alcanca o que ficou fora das 200 entregas mais recentes", async () => {
+    banco.linhas.entregas = [
+      ...Array.from({ length: 200 }, (_, i) =>
+        entrega(`r${i}`, "Alfa", new Date()),
+      ),
+      entrega("antiga", "Beta", subDays(new Date(), 1)),
+    ];
+    renderizar(<Despachos />);
+    expect(await screen.findAllByText("Alfa")).toHaveLength(200);
+    expect(screen.queryByText("Beta")).toBeNull();
+    escolher("Ontem");
+    expect(await screen.findByText("Beta")).toBeInTheDocument();
+    expect(recorte("entregas")).toEqual({
+      de: startOfDay(subDays(new Date(), 1)).toISOString(),
+      ate: endOfDay(subDays(new Date(), 1)).toISOString(),
+    });
+  }, 30_000);
+
+  it("Despachos: periodo sem entregas nao vira `nenhum despacho aguardando`", async () => {
+    banco.linhas.entregas = [entrega("1", "Alfa", new Date())];
+    renderizar(<Despachos />);
+    expect(await screen.findByText("Alfa")).toBeInTheDocument();
+    escolher("Ontem");
+    await waitFor(() => expect(screen.queryByText("Alfa")).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText(/carregando malha/i)).toBeNull(),
+    );
+    expect(screen.queryByText("Nenhum despacho aguardando")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /resetar filtros/i }));
+    expect(await screen.findByText("Alfa")).toBeInTheDocument();
   });
 
   it("Notificacoes: o periodo vai na consulta e a limpeza o desfaz", async () => {
