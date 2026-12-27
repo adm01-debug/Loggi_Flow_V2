@@ -9,6 +9,8 @@ import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { atrasoEmDiasUteis } from "../_shared/diasUteis.ts";
+import { VERSAO_PADRAO } from "../_shared/contracts/version.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY")!;
 
@@ -93,10 +95,16 @@ export const handler = async (req: Request) => {
           code: "VALIDATION_FAILED",
           message: erroCorpo,
           fields: [{ path: "force", code: "invalid_type" }],
+          version: VERSAO_PADRAO,
+          requestId: requestIdDe(req),
         }),
         {
           status: 422,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json; charset=utf-8",
+            "X-Contract-Version": VERSAO_PADRAO,
+          },
         },
       );
     }
