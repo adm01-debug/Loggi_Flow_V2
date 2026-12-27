@@ -332,7 +332,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366, depois de navegar pelo teclado de /envios para /coletas, document.activeElement é o h1 e o box-shadow calculado dele é none (hoje tem o anel azul). Um botão focado com Tab continua com anel.
 - Impacto: M · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E021 — Mostrar por inteiro os botões do topo do início em 1366
 
@@ -374,7 +374,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Ao abrir /coletas com 9 entregas atrasadas existe exatamente 1 [data-sonner-toast] (hoje 9). Com entregas e coletas atrasadas existem 2. Em 375 de largura o bottom do aviso é menor que o top da barra inferior.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E024 — Acabar com o carregamento sem fim do Início, de Custos e do Dossiê
 
@@ -402,7 +402,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c '<SelectTrigger> id=' src/pages/ClientesForm.tsx` retorna 0 (hoje 1). Em Novo Cliente e Editar Cliente o texto cli-uf não aparece, e clicar no rótulo UF põe o foco no campo.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E026 — Parar de sobrepor botão e textos na linha de Ocorrências no celular
 
@@ -486,7 +486,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Sem entregas no período, em 1366 e em 375 px o título 'Relatórios PDF' e o campo Período aparecem (hoje nenhum dos dois). `grep -c "location.reload" src/pages/RelatorioPDF.tsx` retorna 0 (hoje 1).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E032 — Alargar os campos do formulário de busca em Cotação multicanal
 
@@ -982,7 +982,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /exportacao a 1366 px, a borda direita do texto "VALOR" e a dos valores diferem no máximo 1 px (hoje cerca de 90 px).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E067 — Usar a mesma moldura nas três janelas do sistema
 
@@ -1040,7 +1040,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c "PROSSEGUIR" src/pages/Despachos.tsx` retorna 0 (hoje 1). Cada uma das 3 colunas mostra o nome da sua etapa.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E071 — Tirar a localização inventada da coleta em trânsito
 

@@ -391,6 +391,11 @@ body {
     @apply border-border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background;
   }
 
+  h1[tabindex="-1"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   /* ETAPA 127 — foco visivel na navegacao em qualquer tema.
      O anel azul sobre o menu lateral escuro e o sobre o cabecalho de mesmo
      tom quase desaparecia; estes controles ganham anel claro com folga que
