@@ -13,6 +13,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 import {
   buildRows,
   CHECK_TIMEOUT_MS,
@@ -105,6 +106,11 @@ export const handler = async (req: Request): Promise<Response> => {
   if (!(await autorizado(req))) {
     return json({ ok: false, error: "Unauthorized" }, 401);
   }
+
+  // Etapa 074/075: esta sonda nao le corpo. Body com chave (typo, campo de
+  // versao antiga) era ignorado em silencio. O cron manda `{}`, que passa.
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+  if (corpoRecusado) return corpoRecusado;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
