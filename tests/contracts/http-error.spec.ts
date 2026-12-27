@@ -94,11 +94,20 @@ describe("internalErrorResponse", () => {
 
     expect(resp.status).toBe(422);
     expect(corpo).toEqual({
-      // Etapa 103: `error` passou a ser o codigo do catalogo com o mesmo status;
-      // a frase legivel continua em `message`.
-      error: "VALIDATION_FAILED",
-      field: "email",
+      // Envelope unico dos contratos: `code` do catalogo, o campo violado em
+      // `fields[].path` (antes `field`), mais `version` e `requestId`. O
+      // `fields[].code` segue o vocabulario minusculo do repo, nao o do catalogo.
+      code: "VALIDATION_FAILED",
       message: "email is required",
+      fields: [
+        {
+          path: "email",
+          code: "invalid_value",
+          message: "email is required",
+        },
+      ],
+      version: "v1",
+      requestId: null,
     });
     expect(spies.error).not.toHaveBeenCalled();
   });
