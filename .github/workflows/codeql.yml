@@ -21,6 +21,11 @@ on:
   # sobre o merge commit e o achado aparece antes do merge.
   pull_request:
     branches: [main, master]
+    # Não há código para analisar em documentação nem em SQL.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'supabase/migrations/**'
 
 
 defaults:

@@ -641,6 +641,8 @@ export function useUnifiedTracking(opcoes: UseUnifiedTrackingOptions = {}) {
     summary,
     isLoading: loadingEntregas || loadingColetas,
     isError: isErrorEntregas || isErrorColetas,
+    /** Uma das consultas falhou sem nunca ter trazido dados: a lista estaria incompleta. */
+    semDados: (isErrorEntregas && !entregas) || (isErrorColetas && !coletas),
     filter,
     setFilter,
     searchTerm,

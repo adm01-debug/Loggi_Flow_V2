@@ -45,9 +45,19 @@ export interface RecentAlert {
   severity: "warning" | "error" | "info";
   createdAt: string;
   entityId?: string;
-  entityType?: "coleta" | "entrega";
+  entityType?: "coleta" | "entrega" | "cotacao";
   delta?: number;
+  /**
+   * So nos alertas de IA: niveis de risco que o alerta cobre. A dispensa grava
+   * todos e o alerta some quando todos foram dispensados; sem isto, vale o `id`.
+   */
+  chavesDispensa?: string[];
 }
+
+export const MAXIMO_ALERTAS = 15;
+
+const primeirosAlertas = (todos: RecentAlert[]) =>
+  todos.slice(0, MAXIMO_ALERTAS);
 
 /**
  * `sla_alerts.severity` fala `info|warning|critical`; o painel fala `info|warning|error`.
@@ -142,7 +152,10 @@ export function useDashboardMetrics() {
   });
 }
 
-export function useRecentAlerts() {
+/** `selecionar` roda sobre a lista inteira, antes do corte do painel. */
+export function useRecentAlerts<T = RecentAlert[]>(
+  selecionar?: (todos: RecentAlert[]) => T,
+) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["recent-alerts", user?.id],
@@ -245,8 +258,15 @@ export function useRecentAlerts() {
 
       predictionsRes.data?.forEach((pred) => {
         const p = pred.prediction_data as unknown as PredictionData;
+        // Cada analise cria outra linha: a dispensa vale por item e nivel de
+        // risco. O critico cobre o alto, para nao voltar quando o risco cai.
+        const item = `ia-risco-${pred.entity_type}-${pred.entity_id}`;
         alerts.push({
           id: `ia-pred-${pred.id}`,
+          chavesDispensa:
+            p.risco === "critico"
+              ? [`${item}-alto`, `${item}-critico`]
+              : [`${item}-alto`],
           type: "ia_previsao",
           message: `IA prevê ${p.probabilidade_atraso}% de atraso em ${p.numero} (${p.tipo})`,
           severity: p.risco === "critico" ? "error" : "warning",
@@ -307,6 +327,7 @@ export function useRecentAlerts() {
               createdAt: c.created_at,
               entityId: c.id,
               delta: desvio,
+              entityType: "cotacao",
             });
           }
         }
@@ -320,27 +341,27 @@ export function useRecentAlerts() {
             severity: "error",
             createdAt: c.created_at,
             entityId: c.id,
+            entityType: "cotacao",
           });
         }
       });
 
-      return alerts
-        .sort((a, b) => {
-          const severityOrder = { error: 0, warning: 1, info: 2 } as Record<
-            string,
-            number
-          >;
-          const severityA = severityOrder[a.severity] ?? 2;
-          const severityB = severityOrder[b.severity] ?? 2;
-          if (severityA !== severityB) {
-            return severityA - severityB;
-          }
-          return (
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          );
-        })
-        .slice(0, 15);
+      return alerts.sort((a, b) => {
+        const severityOrder = { error: 0, warning: 1, info: 2 } as Record<
+          string,
+          number
+        >;
+        const severityA = severityOrder[a.severity] ?? 2;
+        const severityB = severityOrder[b.severity] ?? 2;
+        if (severityA !== severityB) {
+          return severityA - severityB;
+        }
+        return (
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      });
     },
+    select: selecionar ?? (primeirosAlertas as (todos: RecentAlert[]) => T),
     staleTime: QUERY_STALE_TIME.DYNAMIC,
     refetchInterval: QUERY_REFETCH_INTERVAL.NOTIFICATIONS,
     refetchIntervalInBackground: false,

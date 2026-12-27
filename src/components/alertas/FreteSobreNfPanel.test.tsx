@@ -10,6 +10,8 @@ vi.mock("@/lib/exportUtils", () => ({
   exportToPDF: (...args: unknown[]) => exportToPDF(...args),
 }));
 let alertas: unknown[] = [];
+let isError = false;
+const refetch = vi.fn();
 
 vi.mock("@/hooks/logistics/useFreteSobreNf", () => ({
   useFreteSobreNf: () => ({
@@ -17,7 +19,8 @@ vi.mock("@/hooks/logistics/useFreteSobreNf", () => ({
     limites: { cif: 30, fob: 30, cortesia: 100 },
     setLimites,
     isLoading: false,
-    isError: false,
+    isError,
+    refetch,
   }),
 }));
 
@@ -33,6 +36,22 @@ describe("FreteSobreNfPanel", () => {
     setLimites.mockClear();
     exportToPDF.mockClear();
     alertas = [];
+    isError = false;
+    refetch.mockClear();
+  });
+
+  it("nao afirma que esta dentro do limite quando a leitura falhou", () => {
+    isError = true;
+    renderPanel();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível conferir o frete sobre a NF",
+    );
+    expect(
+      screen.queryByText(/Nenhuma entrega com frete acima do limite/i),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("0 no limite")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /tentar/i }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 
   it("mostra estado vazio quando nada passou do limite", () => {
@@ -80,9 +99,7 @@ describe("FreteSobreNfPanel", () => {
       },
     ];
     renderPanel();
-    fireEvent.click(
-      screen.getByRole("button", { name: /Relatório mensal/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Relatório mensal/i }));
     expect(exportToPDF).toHaveBeenCalledTimes(1);
     expect(exportToPDF.mock.calls[0][0]).toEqual([
       {

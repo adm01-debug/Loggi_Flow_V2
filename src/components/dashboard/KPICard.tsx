@@ -1,7 +1,7 @@
 import * as React from "react";
 import { LucideIcon, Cpu, Activity, Zap, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { m, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { m, useMotionValue, useTransform } from "framer-motion";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 // Extraido para caber no limite de linhas (max-lines 400); o conteudo e o
@@ -51,12 +51,6 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
     const x = useMotionValue(0);
     const y = useMotionValue(0);
 
-    const mouseX = useSpring(x, { stiffness: 150, damping: 20 });
-    const mouseY = useSpring(y, { stiffness: 150, damping: 20 });
-
-    const rotateX = useTransform(mouseY, [0, 300], [5, -5]);
-    const rotateY = useTransform(mouseX, [0, 400], [-5, 5]);
-
     const statusConfig = useMemo(
       () => ({
         success: {
@@ -67,7 +61,6 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
           sparkColor: "hsl(var(--success))",
           trendColor: "text-success",
           accent: "bg-success",
-          tag: "OPTIMIZED",
         },
         warning: {
           border: "border-warning/40 hover:border-warning/80",
@@ -77,7 +70,6 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
           sparkColor: "hsl(var(--warning))",
           trendColor: "text-warning",
           accent: "bg-warning",
-          tag: "CAUTION",
         },
         danger: {
           border: "border-destructive/40 hover:border-destructive/80",
@@ -87,7 +79,6 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
           sparkColor: "hsl(var(--destructive))",
           trendColor: "text-destructive",
           accent: "bg-destructive",
-          tag: "CRITICAL",
         },
         neutral: {
           border: "border-border/50 hover:border-primary/50",
@@ -97,7 +88,6 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
           sparkColor: "hsl(var(--primary))",
           trendColor: "text-muted-foreground",
           accent: "bg-primary",
-          tag: "NOMINAL",
         },
       }),
       [],
@@ -131,7 +121,6 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
         ref={ref}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={{ rotateX, rotateY, perspective: 1000 }}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         whileHover={{ scale: 1.02 }}
@@ -156,17 +145,6 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
 
         {/* Tactical Scanning Line */}
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover:opacity-100 animate-scan transition-opacity duration-700" />
-
-        {/* Tech Corner Labels */}
-        <div
-          aria-hidden="true"
-          className="absolute top-4 right-8 flex items-center gap-2 text-muted-foreground group-hover:text-foreground transition-colors"
-        >
-          <span className="text-xs font-black text-foreground uppercase tracking-[0.4em]">
-            Nexus_Protocol_{config.tag}
-          </span>
-          <div className="w-1 h-1 rounded-full bg-primary animate-pulse" />
-        </div>
 
         <div className="relative z-10 flex flex-col h-full">
           <div className="flex items-start justify-between mb-10">
@@ -237,7 +215,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
             </div>
 
             <div className="flex items-baseline gap-3">
-              <m.span className="text-4xl sm:text-6xl font-display font-black tracking-tighter tabular-nums text-foreground italic">
+              <m.span className="text-4xl sm:text-6xl font-display font-black tracking-tighter tabular-nums text-foreground">
                 {typeof value === "string" &&
                 (value.includes("R$") || value.includes("%"))
                   ? value
@@ -275,7 +253,7 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
 
           {target && (
             <div className="mt-10 space-y-4">
-              <div className="flex justify-between items-end">
+              <div className="flex flex-wrap items-end justify-between gap-2">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-3 h-3 text-success/60" />
@@ -292,9 +270,9 @@ const KPICard = React.forwardRef<HTMLDivElement, KPICardProps>(
                 </div>
                 <Badge
                   variant="outline"
-                  className="bg-muted/50 border-border/50 text-xs font-black tracking-widest uppercase py-1 px-3 rounded-lg"
+                  className="bg-muted/50 border-border/50 text-xs font-black whitespace-nowrap py-1 px-3 rounded-lg"
                 >
-                  OBJETIVO: {target}
+                  Objetivo: {target}
                 </Badge>
               </div>
               <div className="h-3 bg-muted/60 rounded-full overflow-hidden p-[2px] border-2 border-border/50 relative shadow-inner">
