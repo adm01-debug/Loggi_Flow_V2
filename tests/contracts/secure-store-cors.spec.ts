@@ -36,17 +36,24 @@ describe("secure-store: CORS resolvido pela origem da requisicao", () => {
   it("todas as respostas usam os cabecalhos resolvidos", () => {
     const respostas = src.match(/new Response\(/g) ?? [];
     const comHeaders = src.match(/\.\.\.headers/g) ?? [];
-    // 8 respostas: OPTIONS usa `{ status: 204, headers }` direto, as outras 7
-    // espalham; `respostaContrato` (etapa 068) monta as demais respostas.
-    expect(respostas).toHaveLength(8);
-    expect(comHeaders).toHaveLength(7);
-    expect(src).toContain("return new Response(null, { status: 204, headers });");
+    // 6 respostas: OPTIONS usa `{ status: 204, headers }` direto, as outras 5
+    // espalham; `respostaContrato` (etapa 068) monta as demais respostas. Eram
+    // 8/7 ate o schema Zod ser ligado ao handler: duas recusas de validacao
+    // feitas a mao viraram `fail()`, que monta a resposta em
+    // `_shared/contracts/respond.ts`.
+    expect(respostas).toHaveLength(6);
+    expect(comHeaders).toHaveLength(5);
+    expect(src).toContain(
+      "return new Response(null, { status: 204, headers });",
+    );
   });
 
   it("o 429 continua com Retry-After e a origem resolvida", () => {
     const i = src.indexOf("status: 429");
     expect(i).toBeGreaterThan(-1);
-    expect(src.slice(i, i + 220)).toContain('"Retry-After": String(rl.retryAfter ?? 60),');
+    expect(src.slice(i, i + 220)).toContain(
+      '"Retry-After": String(rl.retryAfter ?? 60),',
+    );
     expect(src.slice(i, i + 220)).toContain("...headers,");
   });
 
@@ -63,7 +70,9 @@ describe("secure-store: CORS resolvido pela origem da requisicao", () => {
     const i = src.indexOf("  } catch (e) {");
     expect(i).toBeGreaterThan(-1);
     const bloco = src.slice(i);
-    expect(bloco).toContain('log.error("secure-store error", { error: (e as Error).message });');
+    expect(bloco).toContain(
+      'log.error("secure-store error", { error: (e as Error).message });',
+    );
     expect(bloco).toContain('JSON.stringify({ error: "internal_error" })');
     expect(bloco).toContain("status: 500,");
     expect(bloco).not.toContain("plaintext");
@@ -83,7 +92,9 @@ describe("secure-store: so admin cifra/decifra (401 sem sessao, 403 sem papel)",
     const i = src.indexOf("if (!auth.ok)");
     expect(i).toBeGreaterThan(-1);
     const bloco = src.slice(i, i + 400);
-    expect(bloco).toContain('auth.status === 403 ? "Forbidden" : "Unauthorized"');
+    expect(bloco).toContain(
+      'auth.status === 403 ? "Forbidden" : "Unauthorized"',
+    );
     expect(bloco).toContain("status: auth.status,");
     expect(bloco).toContain("return new Response(");
   });
@@ -94,7 +105,10 @@ describe("secure-store: so admin cifra/decifra (401 sem sessao, 403 sem papel)",
   });
 
   it("a tela de documentacao diz que exige papel admin", () => {
-    const doc = readFileSync(join(process.cwd(), "src/pages/APIDocumentation.tsx"), "utf8");
+    const doc = readFileSync(
+      join(process.cwd(), "src/pages/APIDocumentation.tsx"),
+      "utf8",
+    );
     expect(doc).toContain("exige papel admin");
   });
 });

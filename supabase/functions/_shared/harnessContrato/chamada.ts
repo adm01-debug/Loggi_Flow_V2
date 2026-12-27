@@ -42,6 +42,27 @@ export async function chamarWebhook(
   // transporte 8 vezes com backoff enquanto o log de contrato tenta alcancar o
   // host falso de `envDeTeste.ts` — medido com `fetch` instrumentado.
   stubarFetch();
+  if (contrato.respostasDeRede?.length) {
+    const padrao = globalThis.fetch;
+    globalThis.fetch = ((entrada: RequestInfo | URL, init?: RequestInit) => {
+      const url =
+        typeof entrada === "string"
+          ? entrada
+          : entrada instanceof URL
+            ? entrada.href
+            : entrada.url;
+      const casada = contrato.respostasDeRede?.find((r) =>
+        url.includes(r.quando),
+      );
+      if (!casada) return padrao(entrada, init);
+      return Promise.resolve(
+        new Response(JSON.stringify(casada.corpo), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+    }) as typeof fetch;
+  }
   try {
     return await invoke(contrato.handler, {
       body: texto,

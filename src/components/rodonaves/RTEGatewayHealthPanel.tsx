@@ -96,7 +96,16 @@ export interface RTEGatewayHealthPanelProps {
  * latência média/P95 e execução manual de verificação.
  */
 export function RTEGatewayHealthPanel({ hours = 24, className }: RTEGatewayHealthPanelProps) {
-  const { history, knownOffline, uptime, downtime, isLoading, error, runCheck } = useGatewayHealth(hours);
+  const {
+    history,
+    knownOffline,
+    uptime,
+    downtime,
+    downtimeError,
+    isLoading,
+    error,
+    runCheck,
+  } = useGatewayHealth(hours);
 
   const summary = useMemo(() => {
     if (uptime.length === 0) return { online: 0, total: 0, avgUptime: 0 };
@@ -144,6 +153,13 @@ export function RTEGatewayHealthPanel({ hours = 24, className }: RTEGatewayHealt
       </CardHeader>
 
       <CardContent className="space-y-3">
+        {downtimeError && (
+          <p role="alert" className="text-sm text-destructive">
+            Não foi possível verificar quedas sustentadas:{" "}
+            {downtimeError.message}
+          </p>
+        )}
+
         {downtime.length > 0 && (
           <div
             role="alert"

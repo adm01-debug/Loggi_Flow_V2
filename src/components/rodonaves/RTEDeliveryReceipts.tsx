@@ -40,6 +40,21 @@ function extrairResumo(payload: unknown): ResumoComprovantesPendentes | null {
     : null;
 }
 
+/**
+ * A RTE devolve o comprovante em `image`: um objeto, uma lista, ou a lista em
+ * `data` (rota alternativa por protocolo). `null` quando a resposta e outra coisa.
+ */
+function comprovantesDe(payload: unknown): Array<Record<string, unknown>> | null {
+  const aninhado = (payload as { data?: unknown } | null | undefined)?.data;
+  const lista: unknown[] = [payload, aninhado].find(Array.isArray) ?? [payload];
+  // Sem comprovante a RTE devolve 204 (`null`): o item fica na lista, senao some
+  // calado e a numeracao deixa de seguir os protocolos digitados.
+  const itens = lista.map(
+    (item) => (item && typeof item === 'object' ? item : {}) as Record<string, unknown>,
+  );
+  return itens.some((item) => 'image' in item || '_error' in item) ? itens : null;
+}
+
 export function RTEDeliveryReceipts() {
   const rte = useRodonavesTracking();
   // Comprovante de ocorrencia pertence ao escopo interno da RTE (403): o botao
@@ -81,11 +96,33 @@ export function RTEDeliveryReceipts() {
     if (!data) return null;
     const d = data as Record<string, unknown>;
     const inner = d?.data as Record<string, unknown>;
-    if (inner?.ImageBase64 || inner?.imageBase64) {
+    const comprovantes = comprovantesDe(inner);
+    if (comprovantes) {
       return (
-        <div className="mt-4 p-3 border rounded-lg bg-card">
-          <p className="text-sm font-medium mb-2">Comprovante obtido:</p>
-          <img src={`data:image/png;base64,${inner.ImageBase64 || inner.imageBase64}`} alt="Comprovante" loading="lazy" className="max-w-full rounded border" />
+        <div className="mt-4 p-3 border rounded-lg bg-card space-y-3">
+          {comprovantes.map((item, i) => {
+            const rotulo = comprovantes.length > 1 ? `Comprovante ${i + 1}` : 'Comprovante';
+            const imagem = typeof item.image === 'string' ? item.image : '';
+            if (!imagem) {
+              return (
+                <p key={i} className="text-sm text-muted-foreground">
+                  {rotulo}{item.protocolNumber ? ` (protocolo ${String(item.protocolNumber)})` : ''}: {String(item.message || item._error || 'sem imagem na resposta')}
+                </p>
+              );
+            }
+            // URL externa a CSP nao deixa carregar em <img>: vira link.
+            if (/^https?:\/\//i.test(imagem)) {
+              return (
+                <a key={i} href={imagem} target="_blank" rel="noopener noreferrer" className="block text-primary underline text-sm">📥 Baixar {rotulo}</a>
+              );
+            }
+            return (
+              <div key={i}>
+                <p className="text-sm font-medium mb-2">{rotulo} obtido:</p>
+                <img src={imagem.startsWith('data:') ? imagem : `data:image/jpeg;base64,${imagem}`} alt={rotulo} loading="lazy" className="max-w-full rounded border" />
+              </div>
+            );
+          })}
         </div>
       );
     }
@@ -179,7 +216,7 @@ export function RTEDeliveryReceipts() {
             <Button
               disabled={blocked("occurrence-receipt")}
               title={reasonOf("occurrence-receipt")}
-              onClick={() => rte.getOccurrenceReceipt({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode, loadImageContent: true })}
+              onClick={() => rte.getOccurrenceReceipt({ billOfLadingId: billOfLadingId.trim(), occurrenceCode, loadImageContent: true })}
             >
               <FileText className="w-4 h-4 mr-2" />Comprovante
             </Button>
@@ -187,7 +224,7 @@ export function RTEDeliveryReceipts() {
               variant="outline"
               disabled={blocked("occurrence-receipt-list")}
               title={reasonOf("occurrence-receipt-list")}
-              onClick={() => rte.getOccurrenceReceiptList({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode })}
+              onClick={() => rte.getOccurrenceReceiptList({ billOfLadingId: billOfLadingId.trim(), occurrenceCode })}
             >
               <ListOrdered className="w-4 h-4 mr-2" />Lista
             </Button>
@@ -195,7 +232,7 @@ export function RTEDeliveryReceipts() {
               variant="outline"
               disabled={blocked("occurrence-receipt-image")}
               title={reasonOf("occurrence-receipt-image")}
-              onClick={() => rte.getOccurrenceReceiptImage({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode })}
+              onClick={() => rte.getOccurrenceReceiptImage({ billOfLadingId: billOfLadingId.trim(), occurrenceCode })}
             >
               <Image className="w-4 h-4 mr-2" />Imagem
             </Button>
@@ -219,11 +256,12 @@ export function RTEDeliveryReceipts() {
             </Button>
             <Button variant="outline" title={noteOf("delivery-receipt-batch")} onClick={() => {
               const protocols = batchProtocols.split(',').map(p => p.trim()).filter(Boolean);
-              rte.getDeliveryReceiptBatch({ body: { protocolNumber: protocols } });
+              rte.getDeliveryReceiptBatch({ body: { protocolNumber: protocols }, protocols });
             }}>
               <ListOrdered className="w-4 h-4 mr-2" />Download em Lote
             </Button>
           </div>
+          {renderResult(rte.deliveryReceiptByProtocolsResult)}
           {renderResult(rte.deliveryReceiptBatchResult)}
         </TabsContent>
 

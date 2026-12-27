@@ -2,12 +2,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { requireUser } from "../_shared/auth.ts";
-
-interface RateLimitRequest {
-  ip_address: string;
-  endpoint: string;
-  user_id?: string;
-}
+import { type Input, v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 // Rate limit configuration
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
@@ -39,82 +38,6 @@ const BLOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes block
 // em _shared/rateLimiter.ts:26-35), e ainda quebraria o contrato da funcao.
 const LEDGER_PREFIX = "check-rate-limit:";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** IPv4 ou IPv6. 45 = tamanho maximo de um IPv6 com zona. */
-const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
-const IPV6 = /^[0-9a-f:]+$/i;
-const MAX_ENDPOINT = 120;
-const ENDPOINT_PATTERN = /^[a-z0-9][a-z0-9_\-/]{1,119}$/;
-
-type ResultadoPedido =
-  | { ok: true; pedido: RateLimitRequest }
-  | { ok: false; campo: string; codigo: string; erro: string };
-
-function validarIp(valor: unknown): boolean {
-  if (typeof valor !== "string" || valor.length === 0 || valor.length > 45) {
-    return false;
-  }
-  if (IPV4.test(valor)) {
-    return valor.split(".").every((p) => Number(p) <= 255);
-  }
-  return valor.includes(":") && IPV6.test(valor);
-}
-
-/**
- * `endpoint` vira chave do ledger e é ecoado no log. Aceita slug minúsculo
- * (o que as functions passam), nunca texto livre — sem isso, um `endpoint`
- * com quebra de linha injeta linha falsa no log.
- */
-export function validarPedido(bruto: unknown): ResultadoPedido {
-  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
-    return { ok: false, campo: "body", codigo: "invalid_type", erro: "corpo precisa ser um objeto JSON" };
-  }
-  const corpo = bruto as Record<string, unknown>;
-
-  if (!validarIp(corpo.ip_address)) {
-    return {
-      ok: false,
-      campo: "ip_address",
-      codigo: "invalid_format",
-      erro: "ip_address precisa ser IPv4 ou IPv6 válido",
-    };
-  }
-
-  const endpoint = typeof corpo.endpoint === "string" ? corpo.endpoint.trim() : "";
-  if (
-    endpoint.length < 2 ||
-    endpoint.length > MAX_ENDPOINT ||
-    !ENDPOINT_PATTERN.test(endpoint)
-  ) {
-    return {
-      ok: false,
-      campo: "endpoint",
-      codigo: "invalid_format",
-      erro: `endpoint precisa ter de 2 a ${MAX_ENDPOINT} caracteres minúsculos (letras, números, _ - /)`,
-    };
-  }
-
-  if (corpo.user_id !== undefined && corpo.user_id !== null) {
-    if (typeof corpo.user_id !== "string" || !UUID_PATTERN.test(corpo.user_id)) {
-      return {
-        ok: false,
-        campo: "user_id",
-        codigo: "invalid_uuid",
-        erro: "user_id precisa ser uuid",
-      };
-    }
-  }
-
-  return {
-    ok: true,
-    pedido: {
-      ip_address: corpo.ip_address as string,
-      endpoint,
-      user_id: (corpo.user_id as string | undefined) ?? undefined,
-    },
-  };
-}
-
 export async function handler(req: Request): Promise<Response> {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -140,28 +63,39 @@ export async function handler(req: Request): Promise<Response> {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    // Etapa 067: antes só se checava "é vazio?". `ip_address` de 5 KB e
-    // `endpoint` com 1 MB entravam na chave do ledger e na coluna do banco.
-    // O 400 continua igual (há chamador que só lê o status); só o corpo do
-    // erro ganha o formato do catálogo.
+    // Quem recusa agora e o schema Zod de `./contract.ts`, sobre o corpo CRU e
+    // DEPOIS da auth acima — quem nao prova identidade recebe 401, nao um 422
+    // que confirmaria o formato esperado. O conjunto recusado e o mesmo do
+    // antigo `validarPedido` (etapa 067), campo a campo; o que muda e o
+    // envelope: era um corpo `{code,message,fields}` improvisado com status
+    // **400**, agora e o envelope unico de `_shared/contracts` com **422**
+    // `VALIDATION_FAILED` e `fields[].path`. O front ja le `code` do corpo
+    // (`src/lib/edgeClient.ts:181`) e so melhora com o 422: pelo status sozinho
+    // o 400 virava `INTERNAL_ERROR` (`src/lib/edgeClient.ts:122`).
+    // Corpo que nao e JSON continua recusado: `null` nao casa com o
+    // `z.object` do contrato.
     const bruto = await req.json().catch(() => null);
-    const validado = validarPedido(bruto);
-    if (!validado.ok) {
-      log.warn(`Invalid rate limit request: ${validado.erro}`);
-      return new Response(
-        JSON.stringify({
-          code: "VALIDATION_FAILED",
-          message: validado.erro,
-          fields: [{ path: validado.campo, code: validado.codigo }],
-        }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+
+    let dados: Input;
+    try {
+      dados = validarCom(contratoDeEntrada, bruto);
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure(
+              "VALIDATION_FAILED",
+              err instanceof Error ? err.message : String(err),
+            );
+      // So os `path` do envelope vao para o log: o valor recusado e do cliente
+      // e `endpoint` e ecoado em linha de log mais abaixo.
+      log.warn("Invalid rate limit request", {
+        fields: falha.fields.map((f) => f.path).join(","),
+      });
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
-    const { ip_address, endpoint, user_id }: RateLimitRequest =
-      validado.pedido;
+
+    const { ip_address, endpoint, user_id } = dados;
 
     log.info(`Rate limit check for IP: ${ip_address}, endpoint: ${endpoint}`);
 

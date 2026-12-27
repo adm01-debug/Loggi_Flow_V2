@@ -10,6 +10,11 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
+import { type Input, v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 interface SecurityEventRequest {
   user_id?: string;
@@ -19,123 +24,6 @@ interface SecurityEventRequest {
   ip_address?: string;
   user_agent?: string;
   metadata?: Record<string, unknown>;
-}
-
-const EVENT_TYPE_PATTERN = /^[a-z][a-z0-9_]{1,63}$/;
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_DESCRIPTION = 2_000;
-const MAX_METADATA_BYTES = 8_192;
-const MAX_USER_AGENT = 512;
-const MAX_IP = 45;
-const SEVERIDADES = ["info", "warning", "critical"] as const;
-
-type ResultadoValidacao =
-  | { ok: true; event: SecurityEventRequest }
-  | { ok: false; campo: string; codigo: string; erro: string };
-
-function falha(campo: string, codigo: string, erro: string): ResultadoValidacao {
-  return { ok: false, campo, codigo, erro };
-}
-
-function texto(valor: unknown): string | null {
-  return typeof valor === "string" ? valor : null;
-}
-
-/**
- * O `event_type` NÃO é enum fixo: não há check na tabela e a UI manda rótulos
- * novos sem deploy da função. O que se cobra é o formato — minúsculo com
- * underscores — porque é o que mantém a coluna grepável e o alerta legível.
- */
-export function validarEvento(bruto: unknown): ResultadoValidacao {
-  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
-    return falha("body", "invalid_type", "corpo precisa ser um objeto JSON");
-  }
-  const corpo = bruto as Record<string, unknown>;
-
-  const eventType = texto(corpo.event_type)?.trim() ?? "";
-  if (!EVENT_TYPE_PATTERN.test(eventType)) {
-    return falha(
-      "event_type",
-      "invalid_format",
-      "event_type precisa ter de 2 a 64 caracteres, minúsculo, letras/números/underscore",
-    );
-  }
-
-  const description = texto(corpo.description)?.trim() ?? "";
-  if (description.length === 0 || description.length > MAX_DESCRIPTION) {
-    return falha(
-      "description",
-      "invalid_length",
-      `description precisa ter de 1 a ${MAX_DESCRIPTION} caracteres`,
-    );
-  }
-
-  let severity: SecurityEventRequest["severity"] = "info";
-  if (corpo.severity !== undefined && corpo.severity !== null) {
-    const s = texto(corpo.severity);
-    if (!s || !(SEVERIDADES as readonly string[]).includes(s)) {
-      return falha(
-        "severity",
-        "invalid_enum",
-        `severity precisa ser uma de: ${SEVERIDADES.join(", ")}`,
-      );
-    }
-    severity = s as SecurityEventRequest["severity"];
-  }
-
-  if (corpo.user_id !== undefined && corpo.user_id !== null) {
-    const id = texto(corpo.user_id);
-    if (!id || !UUID_PATTERN.test(id)) {
-      return falha("user_id", "invalid_uuid", "user_id precisa ser uuid");
-    }
-  }
-
-  if (corpo.ip_address !== undefined && corpo.ip_address !== null) {
-    const ip = texto(corpo.ip_address);
-    if (!ip || ip.length > MAX_IP) {
-      return falha("ip_address", "invalid_length", "ip_address inválido");
-    }
-  }
-
-  if (corpo.user_agent !== undefined && corpo.user_agent !== null) {
-    const ua = texto(corpo.user_agent);
-    if (!ua || ua.length > MAX_USER_AGENT) {
-      return falha(
-        "user_agent",
-        "invalid_length",
-        `user_agent até ${MAX_USER_AGENT} caracteres`,
-      );
-    }
-  }
-
-  let metadata: Record<string, unknown> = {};
-  if (corpo.metadata !== undefined && corpo.metadata !== null) {
-    if (typeof corpo.metadata !== "object" || Array.isArray(corpo.metadata)) {
-      return falha("metadata", "invalid_type", "metadata precisa ser objeto");
-    }
-    const serializado = JSON.stringify(corpo.metadata);
-    if (serializado.length > MAX_METADATA_BYTES) {
-      return falha(
-        "metadata",
-        "too_large",
-        `metadata até ${MAX_METADATA_BYTES} bytes serializados`,
-      );
-    }
-    metadata = corpo.metadata as Record<string, unknown>;
-  }
-
-  return {
-    ok: true,
-    event: {
-      event_type: eventType,
-      description,
-      severity,
-      user_id: texto(corpo.user_id) ?? undefined,
-      ip_address: texto(corpo.ip_address) ?? undefined,
-      user_agent: texto(corpo.user_agent) ?? undefined,
-      metadata,
-    },
-  };
 }
 
 export const handler = async (req: Request) => {
@@ -178,37 +66,44 @@ export const handler = async (req: Request) => {
     // Etapa 067: o corpo entrava sem forma definida. Um `event_type` de 2 MB,
     // `metadata` com objeto aninhado enorme ou `severity` inventada viravam
     // linha em `security_events` (e, no critical, e-mail para o dono).
+    //
+    // Quem recusa agora e o schema Zod de `contract.ts`, sobre o corpo CRU e
+    // depois do limite de taxa e do `requireUser` acima: quem nao prova
+    // identidade recebe 401, nao um 422 que confirmaria o formato esperado. O
+    // conjunto recusado e o mesmo que o antigo `validarEvento` media (ver os
+    // limites comentados em `contract.ts`); o que muda e so a FORMA da recusa,
+    // que sai no envelope unico de `_shared/contracts` (422 `VALIDATION_FAILED`
+    // com `fields[].path`, `version` e `requestId`) em vez do 422 proprio desta
+    // function, que nao levava nem versao nem id de correlacao.
     const bruto = await req.json().catch(() => null);
-    const validado = validarEvento(bruto);
-    if (!validado.ok) {
-      return new Response(
-        JSON.stringify({
-          code: "VALIDATION_FAILED",
-          message: validado.erro,
-          fields: [{ path: validado.campo, code: validado.codigo }],
-        }),
-        {
-          status: 422,
-          headers: { ...headers, "Content-Type": "application/json" },
-        },
-      );
+    let entrada: Input;
+    try {
+      entrada = validarCom(contratoDeEntrada, bruto);
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
-    const event: SecurityEventRequest = validado.event;
+
+    // `severity` ausente OU `null` vira `info`, os dois casos que
+    // `validarEvento` ja resolvia assim antes de o bloco de severidade abaixo
+    // decidir se o `critical` pedido pode ficar de pe.
+    const event: SecurityEventRequest = {
+      event_type: entrada.event_type,
+      description: entrada.description,
+      severity: entrada.severity ?? "info",
+      user_id: entrada.user_id ?? undefined,
+      ip_address: entrada.ip_address ?? undefined,
+      user_agent: entrada.user_agent ?? undefined,
+      metadata: entrada.metadata ?? {},
+    };
 
     // Usuário autenticado só registra eventos em nome próprio: sobrescreve o
     // user_id do payload com o sub do token para impedir falsificação.
     if (auth.claims.role === "authenticated") {
       event.user_id = auth.claims.sub;
-    }
-
-    if (!event.event_type || !event.description) {
-      return new Response(
-        JSON.stringify({ error: "event_type and description are required" }),
-        {
-          status: 400,
-          headers: { ...headers, "Content-Type": "application/json" },
-        },
-      );
     }
 
     // SEG-06 (ficha H2): `critical` e o unico nivel que dispara e-mail e Slack

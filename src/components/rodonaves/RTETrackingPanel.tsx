@@ -109,7 +109,7 @@ export function RTETrackingPanel() {
     if (!paramCnpj) return;
     rte.trackBatchByParams({
       cnpjRemetente: paramCnpj,
-      cTeNumber: cteNumber ? parseInt(cteNumber) : undefined,
+      cTeNumber: cteNumber || undefined,
       nfNumero: paramNf || undefined,
       protocolNumber: protocolParam || undefined,
       page,
