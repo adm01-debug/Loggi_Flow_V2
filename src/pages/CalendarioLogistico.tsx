@@ -2,6 +2,14 @@ import { useState, useMemo } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import {
   Calendar,
@@ -11,7 +19,10 @@ import {
   Package,
   Loader2,
 } from "lucide-react";
-import { useLogisticsCalendar } from "@/hooks/logistics/useLogisticsCalendar";
+import {
+  useLogisticsCalendar,
+  useTransportadoras,
+} from "@/hooks/logistics/useLogisticsCalendar";
 import { cn } from "@/lib/utils";
 import {
   format,
@@ -30,17 +41,31 @@ import {
   resumoDoDia,
 } from "@/lib/rodonaves/agendaDeColetas";
 
+const TODAS = "todas";
+
 export default function CalendarioLogistico() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
+  const [transportadora, setTransportadora] = useState(TODAS);
+  const transportadoras = useTransportadoras();
+  const filtrado = transportadora !== TODAS;
+
   // Use proper filter format
-  const calendarResult = useLogisticsCalendar({
+  const filtroDoMes = {
     status: [],
-    transportadoraId: null,
-    type: "all",
+    type: "all" as const,
     from: startOfMonth(currentMonth),
     to: endOfMonth(currentMonth),
+  };
+  const calendarResult = useLogisticsCalendar({
+    ...filtroDoMes,
+    transportadoraId: filtrado ? transportadora : null,
+  });
+  // A doca é compartilhada: a lotação conta todas as transportadoras.
+  const docaResult = useLogisticsCalendar({
+    ...filtroDoMes,
+    transportadoraId: null,
   });
 
   const events = useMemo(
@@ -65,7 +90,7 @@ export default function CalendarioLogistico() {
 
   // Etapa 086: quantas coletas caem em cada dia e quanto passa da doca.
   const agendaPorDia = useMemo(() => {
-    const coletas = events
+    const coletas = (docaResult.data || [])
       .filter((e) => e.type === "coleta")
       .map((e) => ({
         id: e.id,
@@ -76,7 +101,7 @@ export default function CalendarioLogistico() {
       }));
     const mapa = new Map(montarAgenda(coletas).map((dia) => [dia.dia, dia]));
     return mapa;
-  }, [events]);
+  }, [docaResult.data]);
 
   const agendaDoDia = (date: Date) => {
     const chave = chaveDoDia(date);
@@ -126,6 +151,43 @@ export default function CalendarioLogistico() {
               </div>
             </div>
           </h1>
+        </div>
+        <div className="space-y-1.5 md:w-72">
+          <Label htmlFor="calendario-transportadora">Transportadora</Label>
+          <Select value={transportadora} onValueChange={setTransportadora}>
+            <SelectTrigger
+              id="calendario-transportadora"
+              disabled={transportadoras.isLoading}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={TODAS}>Todas as transportadoras</SelectItem>
+              {transportadoras.data?.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {t.nome_fantasia}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {transportadoras.isError && (
+            <p className="text-xs text-destructive">
+              Não foi possível carregar as transportadoras.{" "}
+              <Button
+                variant="link"
+                size="sm"
+                className="h-auto p-0 text-xs"
+                onClick={() => transportadoras.refetch()}
+              >
+                Tentar novamente
+              </Button>
+            </p>
+          )}
+          {transportadoras.data?.length === 0 && (
+            <p className="text-xs text-muted-foreground">
+              Nenhuma transportadora homologada
+            </p>
+          )}
         </div>
       </div>
 
@@ -224,6 +286,7 @@ export default function CalendarioLogistico() {
           {selectedDate && agendaDoDia(selectedDate) && (
             <p className="text-xs text-muted-foreground mb-3">
               {resumoDoDia(agendaDoDia(selectedDate)!)}
+              {filtrado && " (todas as transportadoras)"}
             </p>
           )}
           {selectedDate ? (
