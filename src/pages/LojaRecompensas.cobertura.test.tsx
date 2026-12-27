@@ -41,6 +41,11 @@ vi.mock("@/components/rewards/RewardPurchaseHistory", () => ({
 vi.mock("@/components/rewards/RewardDeliveryManager", () => ({
   RewardDeliveryManager: () => <div data-testid="entregas" />,
 }));
+vi.mock("@/components/rewards/RewardItemManager", () => ({
+  RewardItemManager: ({ items }: { items: unknown[] }) => (
+    <div data-testid="premios">{items.length}</div>
+  ),
+}));
 vi.mock("sonner", () => ({
   toast: { success: h.toastSuccess, error: h.toastError },
 }));
@@ -189,6 +194,18 @@ describe("LojaRecompensas — estados da tela", () => {
     ).toBeInTheDocument();
   });
 
+  it("catalogo vazio para admin mantem o caminho para cadastrar", async () => {
+    h.auth = { user: { id: "user-1" }, isAdmin: true };
+    prepararLista(() => Promise.resolve({ data: [], error: null }));
+    renderLoja();
+    fireEvent.mouseDown(
+      await screen.findByRole("tab", { name: /Gerenciar prêmios/ }),
+      { button: 0 },
+    );
+    expect(await screen.findByTestId("premios")).toHaveTextContent("0");
+    expect(screen.queryByText("Nenhuma recompensa encontrada")).toBeNull();
+  });
+
   it("consulta reward_items ordenado por preco crescente", async () => {
     const chain = prepararLista(() =>
       Promise.resolve({ data: ITENS, error: null }),
@@ -290,6 +307,7 @@ describe("LojaRecompensas — abas, filtros e ordenacao", () => {
     renderLoja();
     await screen.findByText("Café premium");
     expect(screen.queryByRole("tab", { name: /Entregas/ })).toBeNull();
+    expect(screen.queryByRole("tab", { name: /Gerenciar prêmios/ })).toBeNull();
   });
 
   it("filtro de disponibilidade separa disponiveis e indisponiveis", async () => {

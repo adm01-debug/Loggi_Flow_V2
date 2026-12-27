@@ -20,19 +20,10 @@ import {
   Gift,
   Coins,
   ShoppingCart,
-  Award,
-  Crown,
-  Coffee,
-  Shirt,
-  Mouse,
-  Fuel,
-  UtensilsCrossed,
-  Package,
   Loader2,
-  Sparkles,
-  LucideIcon,
   History,
   PackageCheck,
+  Settings,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -47,31 +38,10 @@ import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { RewardPurchaseHistory } from "@/components/rewards/RewardPurchaseHistory";
 import { RewardDeliveryManager } from "@/components/rewards/RewardDeliveryManager";
+import { RewardItemManager } from "@/components/rewards/RewardItemManager";
+import { iconMap } from "@/components/rewards/rewardItemOptions";
+import type { RewardItem } from "@/hooks/gamification/useRewardItemsAdmin";
 
-interface RewardItem {
-  id: string;
-  name: string;
-  description: string;
-  coins_cost: number;
-  category: string;
-  icon: string;
-  rarity: string;
-  available: boolean;
-  stock: number | null;
-}
-
-const iconMap: Record<string, LucideIcon> = {
-  Gift,
-  Award,
-  Crown,
-  Coffee,
-  Shirt,
-  Mouse,
-  Fuel,
-  UtensilsCrossed,
-  Package,
-  Sparkles,
-};
 const rarityColors: Record<string, string> = {
   common: "from-muted-foreground/40 to-muted-foreground/60",
   rare: "from-info to-info/80",
@@ -132,6 +102,7 @@ export default function LojaRecompensas() {
       "experiencia",
       "historico",
       "entregas",
+      "premios",
     ] as const,
     "all",
   );
@@ -257,7 +228,8 @@ export default function LojaRecompensas() {
     );
   }
 
-  if (rewardItems.length === 0) {
+  // O admin segue para a tela: é nela que se cadastra o primeiro prêmio.
+  if (rewardItems.length === 0 && !isAdmin) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <EmptyState
@@ -306,6 +278,12 @@ export default function LojaRecompensas() {
             <TabsTrigger value="entregas">
               <PackageCheck className="w-4 h-4 mr-1" />
               Entregas
+            </TabsTrigger>
+          )}
+          {isAdmin && (
+            <TabsTrigger value="premios">
+              <Settings className="w-4 h-4 mr-1" />
+              Gerenciar prêmios
             </TabsTrigger>
           )}
         </TabsListSegmentada>
@@ -446,7 +424,8 @@ export default function LojaRecompensas() {
       {!isLoading &&
         sortedData.length === 0 &&
         tab !== "historico" &&
-        tab !== "entregas" && (
+        tab !== "entregas" &&
+        tab !== "premios" && (
           <div className="flex flex-col items-center py-12">
             <ShoppingCart className="w-12 h-12 text-muted-foreground/30 mb-4" />
             <p className="text-muted-foreground">
@@ -457,6 +436,7 @@ export default function LojaRecompensas() {
 
       {tab === "historico" && <RewardPurchaseHistory />}
       {tab === "entregas" && <RewardDeliveryManager />}
+      {tab === "premios" && <RewardItemManager items={rewardItems} />}
       {sortedData.length > 0 && (
         <Pagination
           currentPage={pagination.currentPage}
