@@ -4,18 +4,18 @@ Documento gerado pela **etapa 112** do `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS
 Não edite à mão: rode `node scripts/contracts/report.mjs` (a CI reprova se o arquivo
 estiver desatualizado — `--check`).
 
-> Medido em 2026-12-26 sobre 55 funções em `supabase/functions/`.
+> Medido em 2026-12-27 sobre 55 funções em `supabase/functions/`.
 
 ## Resumo
 
 | Métrica | Valor |
 | --- | --- |
 | Funções | 55 |
-| Com schema de contrato (`contract.ts`) | 13 |
-| Com teste de contrato | 17 |
+| Com schema de contrato (`contract.ts`) | 14 |
+| Com teste de contrato | 18 |
 | Com `withContract` no handler | 0 |
-| Com 7+ casos de teste | 13 |
-| Sem schema e sem teste | 35 |
+| Com 7+ casos de teste | 14 |
+| Sem schema e sem teste | 34 |
 
 **O que o número significa:** schema é o único lugar que define o payload aceito;
 sem ele a função aceita qualquer coisa e o erro só aparece longe (no banco, na
@@ -38,7 +38,7 @@ informativo — a lacuna está listada abaixo.
 | `db-health-snapshot` | nao | — | 0 | nao | — |
 | `db-health-weekly-report` | nao | — | 0 | nao | — |
 | `db-regression-monitor` | nao | — | 0 | nao | — |
-| `eventos-admin` | nao | — | 0 | nao | — |
+| `eventos-admin` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `eventos-despachante` | nao | — | 0 | nao | — |
 | `eventos-inbox` | nao | — | 0 | nao | — |
 | `evolution-whatsapp` | sim | v1 | 7 | nao | `contract.test.ts` |
@@ -97,7 +97,6 @@ despercebidas até quebrar em produção):
 - `db-health-snapshot`
 - `db-health-weekly-report`
 - `db-regression-monitor`
-- `eventos-admin`
 - `eventos-despachante`
 - `eventos-inbox`
 - `external-db-bridge`
@@ -124,4 +123,4 @@ despercebidas até quebrar em produção):
 - `sync-risk-zones`
 - `validate-login`
 
-Funções com menos de 7 casos (42 de 55).
+Funções com menos de 7 casos (41 de 55).

@@ -225,6 +225,127 @@ components:
         - carrier_id
         - event_type
       additionalProperties: {}
+    EventosAdminInput:
+      oneOf:
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: fila
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: entregas
+            status: {}
+            limite: {}
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: entradas
+            limite: {}
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: falhas
+            limite: {}
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: destinos
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: rotas
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reenfileirar
+            evento_id:
+              type: string
+              pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[1-9a-f][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+            destino:
+              type: string
+              pattern: '^[a-z][a-z0-9_.-]{1,62}$'
+          required:
+            - acao
+            - evento_id
+            - destino
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reenviar_janela
+            destino:
+              type: string
+              pattern: '^[a-z][a-z0-9_.-]{1,62}$'
+            de:
+              type: string
+            ate:
+              type: string
+          required:
+            - acao
+            - destino
+            - de
+            - ate
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reprocessar_entrada
+            evento_id:
+              type: string
+              pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[1-9a-f][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+          required:
+            - acao
+            - evento_id
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reprocessar_inbox
+            limite: {}
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: testar_rota
+            destino:
+              type: string
+              pattern: '^[a-z][a-z0-9_.-]{1,62}$'
+          required:
+            - acao
+            - destino
+          additionalProperties: {}
     EvolutionWhatsappInput:
       oneOf:
         - type: object
@@ -1459,6 +1580,12 @@ components:
         application/json:
           schema:
             '$ref': '#/components/schemas/CarrierWebhookReceiverInput'
+    EventosAdmin:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/EventosAdminInput'
     EvolutionWhatsapp:
       required: true
       content:

@@ -21,6 +21,7 @@ import type { Handler } from "./invoke.ts";
 import type { CampoDoPayload } from "./negativeCases.ts";
 
 import { handler as carrierWebhookReceiver } from "../../carrier-webhook-receiver/index.ts";
+import { handler as eventosAdmin } from "../../eventos-admin/index.ts";
 import { handler as evolutionWhatsapp } from "../../evolution-whatsapp/index.ts";
 import { handler as freightWebhookDispatch } from "../../freight-webhook-dispatch/index.ts";
 import { handler as geocodeAddress } from "../../geocode-address/index.ts";
@@ -269,6 +270,27 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
     cabecalhos: { Authorization: "Bearer service-de-teste" },
   },
+  {
+    nome: "eventos-admin",
+    handler: eventosAdmin,
+    // Menor corpo valido de um dos onze ramos: `reprocessar_entrada` le so o
+    // UUID do evento (`_shared/eventosAdmin.ts:110-122`). Os outros dez (seis
+    // paineis de leitura e quatro acoes) ficam no `eventos-admin/contract.test.ts`,
+    // que compara ramo a ramo com `decidirLeitura`/`decidirChamada`.
+    payloadValido: {
+      acao: "reprocessar_entrada",
+      evento_id: "3f1c9b7e-2a4d-4c8e-9f10-5b6d7e8a9c01",
+    },
+    campos: [{ nome: "evento_id", tipo: "string" }],
+    discriminador: { nome: "acao", pathNoErro: "acao" },
+    // `contract.ts` e `.passthrough()`: o handler le so as chaves do ramo e
+    // ignora o resto do corpo (`eventos-admin/index.ts:96,128`).
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    // `requireRole(req, ["admin"])` roda antes da validacao: sem o token de
+    // servico todo caso para em 401 e nenhum chega ao schema.
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+  },
 ];
 
 /**
@@ -277,7 +299,8 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
  * dispensa: enquanto estiver nesta lista a funcao recusa payload invalido com
  * envelope proprio, que o front trata caso a caso.
  *
- * Medido em 2026-12-26, depois de a leva desta branch tirar daqui oito funcoes.
+ * Medido em 2026-12-27, depois de `eventos-admin` sair daqui para
+ * `CONTRATOS_DE_ENTRADA`.
  * Baixar esta lista e o trabalho; subir exige decisao do dono.
  */
 export const SEM_SCHEMA_LIGADO: readonly string[] = [
@@ -288,7 +311,6 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   "carrier-gateway",
   "check-password-breach",
   "check-rate-limit",
-  "eventos-admin",
   "execute-protocol",
   "external-db-bridge",
   "freight-quote-for-gifts",

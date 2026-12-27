@@ -22,6 +22,11 @@ import {
   decidirLeitura,
   leituraAceita,
 } from "../_shared/eventosAdmin.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 const json = (corpo: unknown, status: number, req: Request) =>
   new Response(JSON.stringify(corpo), {
@@ -60,6 +65,25 @@ export const handler = async (req: Request): Promise<Response> => {
     corpo = (await req.json()) as Record<string, unknown>;
   } catch {
     return json({ success: false, error: "JSON_INVALIDO" }, 400, req);
+  }
+
+  // O schema de `contract.ts` e quem recusa agora, sobre o corpo cru e DEPOIS
+  // do `requireRole` acima: quem nao prova papel admin recebe 401/403, nao um
+  // 422 que confirmaria o formato esperado. Ate aqui a recusa saia so de
+  // `decidirLeitura`/`decidirChamada`, em 400 com envelope proprio
+  // (`{ success: false, error: "DESTINO_INVALIDO" }`); agora sai no envelope
+  // unico de `_shared/contracts` (422 `VALIDATION_FAILED` com `fields[].path`).
+  // As duas funcoes de decisao seguem no caminho porque sao elas que montam a
+  // consulta e a chamada de RPC — o schema nao aperta nem afrouxa o conjunto que
+  // elas aceitam.
+  try {
+    validarCom<unknown>(contratoDeEntrada, corpo);
+  } catch (err) {
+    const falha =
+      err instanceof ContractFailure
+        ? err
+        : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+    return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
   }
 
   const supabase = createClient(
