@@ -79,6 +79,10 @@ Fatos que já custaram retrabalho:
 - **Allowlist do gitleaks (`.gitleaks.toml`) cobre só credencial pública por design**: anon key do Supabase
   (JWT com `role=anon`) e token `pk.` do Mapbox, em `.env`, `.env.example` e `tests/security/*.spec.ts`.
   Nunca adicione `service_role`, `sb_secret_`, senha ou token privado ali.
+- **`Workflow Lint` só gasta runner quando a PR toca `.github/`** (2026-12-27): o job baixa o
+  `actionlint` por `curl` e instala o `zizmor` por `pip` a cada PR, mesmo quando a mudança é só de `src/`.
+  Passou a usar `./.github/actions/escopo` com `exige: '^\.github/'`. Não é required check, então o verde
+  sem executar não trava nada.
 - **E2E não roda em PR; roda depois do merge** (mudado em 2026-12-27): `.github/workflows/e2e.yml`
   dispara em `push` para `main` (ignorando `docs/**` e `*.md`) e em `workflow_dispatch`. `E2E (chromium)`
   nunca esteve na lista dos 11 checks obrigatórios, e cada PR custava um runner de ~10 min: em 27/12 a fila
