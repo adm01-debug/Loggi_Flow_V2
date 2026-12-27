@@ -7,6 +7,11 @@
  */
 import { describe, it, expect, beforeAll } from "vitest";
 
+// Soma das 4 tentativas de `readTable` + espera: precisa caber no testTimeout
+// global de 10 s, senão o teste morre sem dizer qual tabela falhou — e é esse
+// `testTimeout` que o Vitest lê (export nomeado no topo da suíte).
+export const testTimeout = 45000;
+
 const SUPABASE_URL = "https://jvfhclubfpxrtrrazrgr.supabase.co";
 // anon key (pública) do projeto jvfhclubfpxrtrrazrgr
 const ANON_KEY =
@@ -22,19 +27,26 @@ const headers = {
 // Evita timeout individual nos testes quando o runner não alcança o Supabase.
 let online = false;
 
-// 3 tentativas com espera crescente. O runner do GitHub derruba a primeira
+// O runner hospedado, sob 100+ execuções na fila, levou mais de 4 s para
+// fechar o TLS com o Supabase e o gate reprovou em `freight_webhooks` (medido
+// em 27/12: 5272/5273 testes passando, só este por timeout). Local, a mesma
+// consulta leva 169-875 ms. 8 s é 2x a pior medição e continua reprovando
+// quando o banco não responde: o teste não fica verde sem ter verificado.
+const TIMEOUT_MS = 8000;
+
+// 4 tentativas com espera crescente. O runner do GitHub derruba a primeira
 // conexão TLS com o Supabase de vez em quando (medido: o mesmo passo passou
 // 37/37 às 13:21 e reprovou em 13:45, sem mudança de código). Uma tentativa
 // única transformava ruído de rede do runner em "gate de segurança quebrado".
-// Continua rigoroso: se as 3 falharem, o gate reprova.
-const TENTATIVAS = 3;
+// Continua rigoroso: se as 4 falharem, o gate reprova.
+const TENTATIVAS = 4;
 
 beforeAll(async () => {
   for (let i = 1; i <= TENTATIVAS && !online; i += 1) {
     try {
       const r = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
         headers: { apikey: ANON_KEY },
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       online = r.ok;
     } catch {
@@ -77,7 +89,7 @@ async function readTable(table: string) {
   try {
     r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, {
       headers,
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
     return null;
