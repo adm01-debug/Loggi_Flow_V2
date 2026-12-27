@@ -3,8 +3,13 @@ name: CI/CD Pipeline
 on:
   push:
     branches: [main, develop]
+  # PR em rascunho roda so o rapido (seguranca, lint, tipos, contratos, docs); a suite e o build
+  # rodam ao sair do rascunho. O `${{ '' }}` no nome e de proposito: job pulado e publicado com o
+  # nome cru, entao o check obrigatorio fica AUSENTE e a PR nao entra sem ele. Sem o sufixo, o
+  # GitHub contaria o job pulado como verde.
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -75,7 +80,8 @@ jobs:
         run: npm run lint:budget
 
   test:
-    name: Unit & Integration Tests
+    name: Unit & Integration Tests${{ '' }}
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -118,9 +124,10 @@ jobs:
           CLAUDE_MD_BASE=FETCH_HEAD node scripts/ci/check-claude-md-integrity.mjs
 
   build:
-    name: Build Artifact
+    name: Build Artifact${{ '' }}
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    # Sem `needs`: todos sao obrigatorios, e esperar os outros o punha duas vezes na fila.
     runs-on: ubuntu-latest
-    needs: [security, lint, typecheck, warning-budget, test]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
