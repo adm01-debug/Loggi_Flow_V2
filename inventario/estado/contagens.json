@@ -1,8 +1,8 @@
 {
-  "coletado_em": "2026-12-28",
-  "gerado_em": "2026-12-28T10:28:30.727Z",
-  "edges": 55,
-  "migrations_no_repo": 384,
+  "coletado_em": "2026-12-21",
+  "gerado_em": "2026-12-21T10:27:59.917Z",
+  "edges": 54,
+  "migrations_no_repo": 370,
   "rotas_no_app": 96,
   "paridade_com_o_banco": "nao medida aqui: exigiria SUPABASE_ACCESS_TOKEN (functions publicadas) e SUPABASE_DB_URL (migrations aplicadas)"
 }

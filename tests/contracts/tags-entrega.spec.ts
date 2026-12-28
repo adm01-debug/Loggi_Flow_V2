@@ -16,7 +16,7 @@ describe("editor de etiquetas no modal de despachos", () => {
   it("usa o vocabulário e a regra do lib, não lista própria", () => {
     expect(modal).toContain('from "@/lib/tagsEntrega"');
     expect(modal).toContain("{TAGS_ENTREGA.map((tag) => {");
-    expect(modal).toContain("alternarTag(tagsDaEntrega, tag)");
+    expect(modal).toContain("alternarTag(delivery.tags, tag)");
   });
 
   it("grava o array na entrega aberta", () => {

@@ -2321,7 +2321,6 @@ components:
           schema:
             '$ref': '#/components/schemas/CarrierWebhookReceiverInput'
     CheckPasswordBreach:
-    EventosAdmin:
       required: true
       content:
         application/json:
@@ -2333,6 +2332,11 @@ components:
         application/json:
           schema:
             '$ref': '#/components/schemas/CheckRateLimitInput'
+    EventosAdmin:
+      required: true
+      content:
+        application/json:
+          schema:
             '$ref': '#/components/schemas/EventosAdminInput'
     EvolutionWhatsapp:
       required: true

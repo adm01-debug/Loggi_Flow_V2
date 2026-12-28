@@ -11,16 +11,11 @@ estiver desatualizado — `--check`).
 | Métrica | Valor |
 | --- | --- |
 | Funções | 55 |
-| Com schema de contrato (`contract.ts`) | 40 |
-| Com teste de contrato | 35 |
+| Com schema de contrato (`contract.ts`) | 41 |
+| Com teste de contrato | 36 |
 | Com `withContract` no handler | 0 |
-| Com 7+ casos de teste | 29 |
-| Sem schema e sem teste | 15 |
-| Com schema de contrato (`contract.ts`) | 14 |
-| Com teste de contrato | 18 |
-| Com `withContract` no handler | 0 |
-| Com 7+ casos de teste | 14 |
-| Sem schema e sem teste | 34 |
+| Com 7+ casos de teste | 30 |
+| Sem schema e sem teste | 14 |
 
 **O que o número significa:** schema é o único lugar que define o payload aceito;
 sem ele a função aceita qualquer coisa e o erro só aparece longe (no banco, na
@@ -108,5 +103,4 @@ despercebidas até quebrar em produção):
 - `predict-delays-scheduled`
 - `sync-risk-zones`
 
-Funções com menos de 7 casos (26 de 55).
-Funções com menos de 7 casos (41 de 55).
+Funções com menos de 7 casos (25 de 55).

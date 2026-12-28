@@ -9,7 +9,6 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { v1 as contratoDeEntrada } from "./contract.ts";
-import { envelopeV2 } from "../_shared/contracts/envelopeV2.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
 import { fail } from "../_shared/contracts/respond.ts";
 import { ContractFailure } from "../_shared/contracts/errors.ts";
@@ -126,15 +125,7 @@ export const handler = async (req: Request): Promise<Response> => {
     // (422 `VALIDATION_FAILED` com `fields[].path`).
     let erroDeContrato: Error | undefined;
     try {
-      // Corpo que ja chega no envelope v2 nao e descrito pelo schema v1 (ali
-      // `eventType`/`data` ficam na raiz): quem recusa nesse caso e
-      // `envelopeV2`. Mesmo criterio de `paraV2` (`webhookV2.ts:174`); o efeito
-      // sobre corpo em forma v1 que mande a chave `version` esta documentado em
-      // `envelopeV2.ts`.
-      validarCom<unknown>(
-        webhookData?.version === "v2" ? envelopeV2 : contratoDeEntrada,
-        webhookData,
-      );
+      validarCom<unknown>(contratoDeEntrada, webhookData);
     } catch (err) {
       erroDeContrato = err as Error;
     }

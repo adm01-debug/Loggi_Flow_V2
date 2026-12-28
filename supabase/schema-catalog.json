@@ -2089,7 +2089,6 @@
     ],
     "functions": [
         "add_user_xp",
-        "admin_listar_segundo_fator",
         "alert_slow_queries",
         "apply_index_proposal",
         "auto_revert_ineffective_indexes",
@@ -2129,7 +2128,6 @@
         "eventos_segredo_destino",
         "execute_nexus_protocol",
         "exigir_aal2",
-        "fn_porteiro_segundo_fator",
         "fn_registrar_leitura_pii",
         "fn_regra_condicao_ok",
         "fn_regra_condicoes_ok",
@@ -2223,7 +2221,7 @@
         "transportadora_credenciais_migrar_claro",
         "update_user_streak"
     ],
-    "generated_at": "2026-12-27",
+    "generated_at": "2026-12-25",
     "format_version": 2,
     "check_constraints": [
         "achievements.achievements_rarity_check:CHECK ((rarity = ANY (ARRAY['common'::text, 'rare'::text, 'epic'::text, 'legendary'::text])))",
@@ -2372,7 +2370,6 @@
     ],
     "function_signatures": [
         "add_user_xp(p_user_id uuid, p_xp_amount integer, p_coins_amount integer)->void|kind=f",
-        "admin_listar_segundo_fator()->TABLE(user_id uuid, nome text, email text, admin boolean, tem_2fa boolean)|kind=f",
         "alert_slow_queries(threshold_ms integer)->integer|kind=f",
         "apply_index_proposal(p_id uuid)->jsonb|kind=f",
         "auto_revert_ineffective_indexes(p_min_hours integer, p_min_improvement numeric)->jsonb|kind=f",
@@ -2412,7 +2409,6 @@
         "eventos_segredo_destino(p_nome text)->text|kind=f",
         "execute_nexus_protocol(vehicle_id text, protocol_name text)->jsonb|kind=f",
         "exigir_aal2()->boolean|kind=f",
-        "fn_porteiro_segundo_fator()->void|kind=f",
         "fn_registrar_leitura_pii(p_tabela text, p_record_id text, p_correlation_id text, p_campos text[])->uuid|kind=f",
         "fn_regra_condicao_ok(p_cond jsonb, p_dados jsonb)->boolean|kind=f",
         "fn_regra_condicoes_ok(p_condicoes jsonb, p_dados jsonb)->boolean|kind=f",

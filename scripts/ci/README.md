@@ -119,7 +119,7 @@ environments com `github-settings-baseline.json` (o estado canônico de `docs/ag
 `settings-guard.yml` (diário, 07:15 UTC).
 
 - **Divergência** → exit 1, issue `[settings-guard] perimeter regression detected` aberta ou comentada (dedupe de
-  6 h por causa). O guard nunca escreve em configuração: quem corrige é uma pessoa ou a coordenação.
+  6 h por causa) e tentativa de restaurar `strict` e `allow_auto_merge` para o valor do baseline.
 - **Ponto cego** (o token não tem escopo para ler) → exit 0 com `::warning::` e a mesma issue (dedupe de 7 dias).
   Com só o `GITHUB_TOKEN`, branch protection, merge, Actions e environments ficam cegos; o secret
   `SETTINGS_GUARD_TOKEN` (PAT fine-grained com `administration:read`, no environment `perimetro-leitura`) fecha isso.
@@ -128,20 +128,19 @@ environments com `github-settings-baseline.json` (o estado canônico de `docs/ag
   `environments_vercel_managed` podem aparecer ou sumir sem alarme.
 
 ```sh
-# local, só leitura: não mexe em issue
+# local, só leitura: não restaura nada e não mexe em issue
 GITHUB_TOKEN=<token> node scripts/ci/github-settings-guard.mjs --dry-run
 node scripts/ci/github-settings-guard.mjs --help
 ```
 
 Variáveis: `GITHUB_TOKEN` (obrigatória), `ADMIN_READ_TOKEN` (o PAT; vazio = usa o `GITHUB_TOKEN`),
 `GITHUB_REPOSITORY`, `PERIMETER_SNAPSHOT_PATH`, `SETTINGS_GUARD_AUTOR`. **Sem `--dry-run` o script escreve no
-GitHub** (só issue).
+GitHub** (issue e, se o token permitir, PATCH de restauração).
 
 Mudou uma configuração de propósito? Atualize `github-settings-baseline.json` **e** a tabela de
 `docs/agentes/github-ci.md` no mesmo PR. Chaves opcionais do baseline: `repo`, `allow_deletions`,
 `required_pull_request_reviews` (`null` = nenhum review obrigatório; número = aprovações), `workflow_permissions`,
-`rulesets` (cada regra pelo nome: situação, ramos, exclusões, verificações e quem pode pular),
-`security_and_analysis`, `selected_actions_*`. Chave de topo desconhecida gera `::warning::`.
+`rulesets_count`, `security_and_analysis`, `selected_actions_*`. Chave de topo desconhecida gera `::warning::`.
 
 ## `typecheck-ratchet.mjs` — catraca de erros de tipo
 

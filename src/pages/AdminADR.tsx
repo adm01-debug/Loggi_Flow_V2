@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/common/PageHeader";
 import {
@@ -19,7 +19,6 @@ import {
   Clock,
   AlertCircle,
   Trash2,
-  Pencil,
   Save,
   Loader2,
 } from "lucide-react";
@@ -54,19 +53,7 @@ export default function AdminADR() {
   const { confirmDelete } = useConfirm();
   const queryClient = useQueryClient();
   const [isAdding, setIsAdding] = useState(false);
-  // Com `id`, o formulário está editando essa decisão; sem `id`, criando.
   const [newAdr, setNewAdr] = useState<Partial<ADR>>({ status: "proposed" });
-  const formRef = useRef<HTMLFormElement>(null);
-
-  // O formulário fica no topo: ao editar um cartão lá embaixo, leva até ele.
-  useEffect(() => {
-    if (newAdr.id) formRef.current?.scrollIntoView?.({ block: "center" });
-  }, [newAdr.id]);
-
-  const fecharFormulario = () => {
-    setIsAdding(false);
-    setNewAdr({ status: "proposed" });
-  };
 
   const {
     data: adrs = [],
@@ -85,46 +72,28 @@ export default function AdminADR() {
     },
   });
 
-  const saveMutation = useMutation({
+  const createMutation = useMutation({
     mutationFn: async (adr: Partial<ADR>) => {
       if (!adr.title) throw new Error("Título obrigatório");
-      const campos = {
+      const { error } = await supabase.from("architecture_decisions").insert({
         title: adr.title,
         status: adr.status,
         context: adr.context,
         decision: adr.decision,
         consequences: adr.consequences,
-      };
-      if (!adr.id) {
-        const { error } = await supabase
-          .from("architecture_decisions")
-          .insert(campos);
-        if (error) throw error;
-        return;
-      }
-      const { error, count } = await supabase
-        .from("architecture_decisions")
-        .update(campos, { count: "exact" })
-        .eq("id", adr.id);
+      });
       if (error) throw error;
-      assertGravou(count, "Salvar a ADR");
     },
 
-    onSuccess: (_nada, adr) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["architecture-decisions"] });
-      fecharFormulario();
-      toast({
-        title: "Sucesso",
-        description: adr.id
-          ? "ADR atualizada com sucesso."
-          : "ADR registrada com sucesso.",
-      });
+      setIsAdding(false);
+      setNewAdr({ status: "proposed" });
+      toast({ title: "Sucesso", description: "ADR registrada com sucesso." });
     },
-    onError: (error: Error, adr) => {
+    onError: (error: Error) => {
       toast({
-        title: adr.id
-          ? "Não foi possível salvar a ADR"
-          : "Não foi possível registrar a ADR",
+        title: "Não foi possível registrar a ADR",
         description: descreverFalha(error),
         variant: "destructive",
       });
@@ -184,9 +153,7 @@ export default function AdminADR() {
         description="Registro formal de decisões técnicas significativas do sistema."
         icon={BookOpen}
         actions={
-          <Button
-            onClick={() => (isAdding ? fecharFormulario() : setIsAdding(true))}
-          >
+          <Button onClick={() => setIsAdding(!isAdding)}>
             {isAdding ? (
               "Cancelar"
             ) : (
@@ -201,22 +168,13 @@ export default function AdminADR() {
       {isAdding && (
         <Card className="border-primary/50 shadow-lg animate-in fade-in slide-in-from-top-4">
           <CardHeader>
-            <CardTitle>
-              {newAdr.id ? "Editar Decisão" : "Registrar Nova Decisão"}
-            </CardTitle>
+            <CardTitle>Registrar Nova Decisão</CardTitle>
             <CardDescription>
               Documente o contexto e a justificativa para esta mudança
               arquitetural.
             </CardDescription>
           </CardHeader>
-          <form
-            ref={formRef}
-            className="space-y-4 p-6 pt-0"
-            onSubmit={(e) => {
-              e.preventDefault();
-              saveMutation.mutate(newAdr);
-            }}
-          >
+          <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Título</label>
@@ -282,20 +240,20 @@ export default function AdminADR() {
               />
             </div>
             <Button
-              type="submit"
               className="w-full"
+              onClick={() => createMutation.mutate(newAdr)}
               disabled={
-                !newAdr.title || !newAdr.decision || saveMutation.isPending
+                !newAdr.title || !newAdr.decision || createMutation.isPending
               }
             >
-              {saveMutation.isPending ? (
+              {createMutation.isPending ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ) : (
                 <Save className="w-4 h-4 mr-2" />
               )}
               Salvar ADR
             </Button>
-          </form>
+          </CardContent>
         </Card>
       )}
 
@@ -321,33 +279,17 @@ export default function AdminADR() {
                   })}
                 </CardDescription>
               </div>
-              <div className="flex gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="opacity-0 group-hover:opacity-100"
-                  aria-label="Editar decisão"
-                  onClick={() => {
-                    setNewAdr(adr);
-                    setIsAdding(true);
-                  }}
-                >
-                  <Pencil className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="opacity-0 group-hover:opacity-100 text-destructive"
-                  aria-label="Excluir decisão"
-                  onClick={() =>
-                    confirmDelete(adr.title, () =>
-                      deleteMutation.mutate(adr.id),
-                    )
-                  }
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="opacity-0 group-hover:opacity-100 text-destructive"
+                aria-label="Excluir decisão"
+                onClick={() =>
+                  confirmDelete(adr.title, () => deleteMutation.mutate(adr.id))
+                }
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
             </CardHeader>
             <CardContent className="grid md:grid-cols-3 gap-6 text-sm">
               <div className="space-y-2 p-3 bg-muted/30 rounded-lg">

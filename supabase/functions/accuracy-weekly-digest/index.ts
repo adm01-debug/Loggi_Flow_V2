@@ -53,7 +53,6 @@ async function handlePreview(req: Request): Promise<Response> {
   const service = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    { auth: { autoRefreshToken: false, persistSession: false } },
   );
   const { data: userRes, error: uErr } = await service.auth.getUser(token);
   if (uErr || !userRes?.user || !(await segundoFatorCumprido(token))) {
@@ -153,7 +152,6 @@ export const handler = async (req: Request): Promise<Response> => {
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    { auth: { autoRefreshToken: false, persistSession: false } },
   );
 
   try {

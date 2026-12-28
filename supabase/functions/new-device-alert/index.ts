@@ -271,7 +271,7 @@ export const handler = async (req: Request): Promise<Response> => {
     // Log security event
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     await supabase.from("security_events").insert({
       user_id: userId,

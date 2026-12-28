@@ -4,8 +4,7 @@
  * transportadora. As tabelas `faturas_transportadora` e `itens_fatura` existiam
  * desde a migration `20261207220000` sem nenhuma tela — o valor cobrado nao
  * tinha onde ser comparado com o frete cotado. Esta tela fecha o ciclo: importa
- * os CT-es, vincula o frete cotado de `entregas.valor_frete`, aponta divergencia
- * de valor e de peso (`entregas.peso_kg`/`peso_cubado_kg`),
+ * os CT-es, vincula o frete cotado de `entregas.valor_frete`, aponta divergencia,
  * alerta vencimento e gera a contestacao para a transportadora.
  */
 import { useMemo, useRef, useState } from "react";
@@ -68,11 +67,8 @@ import {
   STATUS_FATURA,
   alertaDeVencimento,
   classificarItem,
-  excessoDePeso,
   itensDaPlanilha,
   montarEmailDeContestacao,
-  pesoConhecido,
-  quilos,
   resumoDaConferencia,
   type ItemImportado,
   type StatusFatura,
@@ -89,7 +85,6 @@ interface ItemFatura {
   valor_cobrado: number;
   valor_cotado: number | null;
   peso_cobrado_kg: number | null;
-  peso_conhecido_kg: number | null;
   status: StatusItem;
   motivo_divergencia: string | null;
   entrega_valor_frete: number | null;
@@ -157,9 +152,6 @@ const descricaoVazia = (admin: boolean) =>
     ? "Cadastre a fatura que a transportadora enviou e importe os CT-es para conferir o frete."
     : "Assim que o financeiro cadastrar uma fatura, ela aparece aqui.";
 
-const pesoOuTraco = (peso: number | null) =>
-  peso === null ? "-" : quilos(peso);
-
 const dataBr = (iso?: string | null) => {
   if (!iso) return "-";
   const partes = String(iso).slice(0, 10).split("-");
@@ -178,7 +170,7 @@ const SELECAO_FATURA = `
   itens_fatura (
     id, numero_cte, chave_cte, chave_nfe, valor_cobrado, valor_cotado,
     peso_cobrado_kg, status, motivo_divergencia, entrega_id,
-    entregas ( valor_frete, numero_entrega, peso_kg, peso_cubado_kg )
+    entregas ( valor_frete, numero_entrega )
   )
 `;
 
@@ -191,8 +183,6 @@ const normalizarFatura = (linha: Record<string, unknown>): Fatura => {
         entregas?: {
           valor_frete: number | null;
           numero_entrega: number | null;
-          peso_kg: number | null;
-          peso_cubado_kg: number | null;
         } | null;
       };
       return {
@@ -200,10 +190,6 @@ const normalizarFatura = (linha: Record<string, unknown>): Fatura => {
         entrega_valor_frete: bruto.entregas?.valor_frete ?? null,
         entrega_id: (bruto.entrega_id as string | null) ?? null,
         numero_entrega: bruto.entregas?.numero_entrega ?? null,
-        peso_conhecido_kg: pesoConhecido(
-          bruto.entregas?.peso_kg,
-          bruto.entregas?.peso_cubado_kg,
-        ),
       };
     }),
   };
@@ -211,18 +197,12 @@ const normalizarFatura = (linha: Record<string, unknown>): Fatura => {
 
 /** Cotado de lastro: primeiro o valor que veio na planilha, depois o frete da
  * entrega casada pelo CT-e (via `envios_transportadora`) e, por ultimo, pela
- * chave da NF-e. A entrega e procurada mesmo quando a planilha traz o cotado,
- * porque e dela que sai o peso conhecido. */
+ * chave da NF-e. */
 type CotadoResolvido = { valor: number | null; entregaId: string | null };
 
 const SEM_COTADO: CotadoResolvido = { valor: null, entregaId: null };
 
-/** O numero do CT-e e sequencia de cada transportadora: so vale dentro da dona
- * da fatura. A chave de acesso ja e unica. */
-async function cotadoPorCte(
-  item: ItemImportado,
-  transportadoraId: string,
-): Promise<CotadoResolvido> {
+async function cotadoPorCte(item: ItemImportado): Promise<CotadoResolvido> {
   if (!item.chave_cte && !item.numero_cte) return SEM_COTADO;
 
   let consulta = supabase
@@ -232,9 +212,7 @@ async function cotadoPorCte(
     .limit(1);
   consulta = item.chave_cte
     ? consulta.eq("chave_cte", item.chave_cte)
-    : consulta
-        .eq("numero_cte", item.numero_cte as string)
-        .eq("transportadora_id", transportadoraId);
+    : consulta.eq("numero_cte", item.numero_cte as string);
   const { data: envios, error } = await consulta;
   if (error) throw error;
 
@@ -248,11 +226,9 @@ async function cotadoPorCte(
     .maybeSingle();
   if (erroEntrega) throw erroEntrega;
 
-  return {
-    valor:
-      typeof entrega?.valor_frete === "number" ? entrega.valor_frete : null,
-    entregaId,
-  };
+  return typeof entrega?.valor_frete === "number"
+    ? { valor: entrega.valor_frete, entregaId }
+    : SEM_COTADO;
 }
 
 async function cotadoPorNfe(chaveNfe: string | null): Promise<CotadoResolvido> {
@@ -266,28 +242,19 @@ async function cotadoPorNfe(chaveNfe: string | null): Promise<CotadoResolvido> {
     .limit(1)
     .maybeSingle();
   if (error) throw error;
-  if (!entrega) return SEM_COTADO;
 
-  return {
-    valor: typeof entrega.valor_frete === "number" ? entrega.valor_frete : null,
-    entregaId: entrega.id,
-  };
+  return typeof entrega?.valor_frete === "number"
+    ? { valor: entrega.valor_frete, entregaId: entrega.id }
+    : SEM_COTADO;
 }
 
-async function resolverCotado(
-  item: ItemImportado,
-  transportadoraId: string,
-): Promise<CotadoResolvido> {
-  const porCte = await cotadoPorCte(item, transportadoraId);
-  const casada =
-    porCte.valor !== null ? porCte : await cotadoPorNfe(item.chave_nfe);
-  return {
-    valor: item.valor_cotado ?? casada.valor,
-    entregaId:
-      casada.valor !== null
-        ? casada.entregaId
-        : (porCte.entregaId ?? casada.entregaId),
-  };
+async function resolverCotado(item: ItemImportado): Promise<CotadoResolvido> {
+  if (item.valor_cotado !== null) {
+    return { valor: item.valor_cotado, entregaId: null };
+  }
+  const porCte = await cotadoPorCte(item);
+  if (porCte.valor !== null) return porCte;
+  return cotadoPorNfe(item.chave_nfe);
 }
 
 export default function FaturasTransportadora() {
@@ -435,11 +402,9 @@ export default function FaturasTransportadora() {
       faturaId: string;
       itens: ItemImportado[];
     }) => {
-      const fatura = faturas.find((atual) => atual.id === faturaId);
-      if (!fatura) throw new Error("Fatura nao encontrada");
       const resolvidos = await Promise.all(
         itens.map(async (item) => {
-          const cotado = await resolverCotado(item, fatura.transportadora_id);
+          const cotado = await resolverCotado(item);
           return {
             fatura_id: faturaId,
             numero_cte: item.numero_cte,
@@ -629,8 +594,6 @@ export default function FaturasTransportadora() {
         valor_cobrado: item.valor_cobrado,
         valor_cotado: cotadoDoItem(item),
         motivo: item.motivo_divergencia,
-        peso_cobrado_kg: item.peso_cobrado_kg,
-        peso_conhecido_kg: item.peso_conhecido_kg,
       })),
     });
     setEmailTransportadora("");
@@ -670,10 +633,10 @@ export default function FaturasTransportadora() {
 
   if (isError) {
     return (
-      <ErrorState
-        title="Nao foi possivel carregar as faturas"
-        description="Tente novamente em instantes."
-      />
+        <ErrorState
+          title="Nao foi possivel carregar as faturas"
+          description="Tente novamente em instantes."
+        />
     );
   }
 
@@ -1098,7 +1061,6 @@ export default function FaturasTransportadora() {
                   <TableHead>NF-e</TableHead>
                   <TableHead className="text-right">Cobrado</TableHead>
                   <TableHead className="text-right">Cotado</TableHead>
-                  <TableHead className="text-right">Peso cobrado</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1119,9 +1081,6 @@ export default function FaturasTransportadora() {
                       {item.valor_cotado === null
                         ? "-"
                         : formatCurrency(item.valor_cotado)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {pesoOuTraco(item.peso_cobrado_kg)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -1192,9 +1151,6 @@ export default function FaturasTransportadora() {
                         {resumo.semCotacao} sem cotacao
                       </Badge>
                       <Badge variant="outline">
-                        {resumo.pesoAcima} com peso a mais
-                      </Badge>
-                      <Badge variant="outline">
                         diferenca {formatCurrency(resumo.diferencaTotal)}
                       </Badge>
                     </div>
@@ -1212,12 +1168,6 @@ export default function FaturasTransportadora() {
                             <TableHead className="text-right">
                               Diferenca
                             </TableHead>
-                            <TableHead className="text-right">
-                              Peso cobrado
-                            </TableHead>
-                            <TableHead className="text-right">
-                              Peso conhecido
-                            </TableHead>
                             <TableHead>Situacao</TableHead>
                             {isAdmin && (
                               <TableHead className="text-right">
@@ -1230,7 +1180,7 @@ export default function FaturasTransportadora() {
                           {itens.length === 0 ? (
                             <TableRow>
                               <TableCell
-                                colSpan={isAdmin ? 9 : 8}
+                                colSpan={isAdmin ? 7 : 6}
                                 className="py-8 text-center text-muted-foreground"
                               >
                                 Nenhum CT-e importado nesta fatura.
@@ -1265,18 +1215,6 @@ export default function FaturasTransportadora() {
                                     )}
                                   >
                                     {formatCurrency(conferido.diferenca)}
-                                  </TableCell>
-                                  <TableCell
-                                    className={cn(
-                                      "text-right",
-                                      excessoDePeso(item) !== null &&
-                                        "font-medium text-amber-600",
-                                    )}
-                                  >
-                                    {pesoOuTraco(item.peso_cobrado_kg)}
-                                  </TableCell>
-                                  <TableCell className="text-right">
-                                    {pesoOuTraco(item.peso_conhecido_kg)}
                                   </TableCell>
                                   <TableCell>
                                     <Badge

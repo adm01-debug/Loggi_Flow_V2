@@ -29,7 +29,7 @@ export const handler = async (req: Request): Promise<Response> => {
     // Etapa 012: health é pública (verify_jwt=false); usar anon_key para não expor service_role
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-    const supabaseClient = createClient(supabaseUrl, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const supabaseClient = createClient(supabaseUrl, supabaseKey);
 
     // 1. Database Check
     const { error: dbError } = await supabaseClient

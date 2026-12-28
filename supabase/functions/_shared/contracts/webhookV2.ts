@@ -164,8 +164,7 @@ export const NORMALIZACOES: Readonly<Record<string, Normalizacao>> = {
 
 /**
  * Converte o corpo cru de qualquer versao para o formato v2.
- * Corpo que SE DECLARA v2 passa direto; corpo v1 cru e traduzido, mesmo quando a
- * versao negociada foi v2 — quem define o formato e o corpo, nao o cabecalho.
+ * `v2` passa direto (so confere que e v2 mesmo); `v1` (ou ausente) e traduzido.
  */
 export function paraV2(
   parceiro: string,
@@ -183,29 +182,13 @@ export function paraV2(
         },
       ]);
     }
-    // O criterio de passthrough e `version: "v2"` no CORPO, e nao a versao
-    // negociada: nenhum parceiro fala v2 hoje (comentario no topo), entao
-    // `x-contract-version: v2` diz o que o cliente aceita na RESPOSTA, enquanto
-    // o corpo continua chegando em v1 cru. Tratar negociado como corpo v2 pulava
-    // as NORMALIZACOES e descartava o evento: medido em 2026-12-27 com o corpo
-    // real da Lalamove (`{"eventType":"ORDER_STATUS_CHANGED","data":{...}}`), que
-    // saia 200 `ORDER_STATUS_CHANGED` sem cabecalho e 202
-    // `{"success":false,"eventType":"lalamove.event","tratado":false}` com ele.
-    // Corpo ja em formato v2 mas sem `version` nao precisa de ramo proprio: cai
-    // nas NORMALIZACOES, que procuram `occurred_at`, `event_id` e `event_type`
-    // antes dos nomes v1, entao um envelope COMPLETO sai igual. Num envelope
-    // incompleto o campo que falta vem do nome v1 (no carrier, `event_type`
-    // ausente sai `carrier.status_updated` em vez de `carrier.event`): mais
-    // informativo que o rotulo generico, e nao e caso de parceiro real hoje.
-    if (versaoDoCorpo === "v2") {
-      return {
-        version: "v2",
-        occurred_at: occurredAt(corpo.occurred_at),
-        event_id: texto(corpo.event_id),
-        event_type: texto(corpo.event_type) ?? `${parceiro}.event`,
-        payload: payloadDe(corpo),
-      };
-    }
+    return {
+      version: "v2",
+      occurred_at: occurredAt(corpo.occurred_at),
+      event_id: texto(corpo.event_id),
+      event_type: texto(corpo.event_type) ?? `${parceiro}.event`,
+      payload: payloadDe(corpo),
+    };
   }
 
   const regra = NORMALIZACOES[parceiro];

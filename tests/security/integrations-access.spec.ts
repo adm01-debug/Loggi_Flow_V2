@@ -41,9 +41,7 @@ beforeAll(async () => {
       await new Promise((r) => setTimeout(r, i * 2000));
     }
   }
-  // As 3 tentativas somam até 18 s (3 x 4 s + 2 s + 4 s). O `hookTimeout` geral, de
-  // 8 s, matava a preparação antes da terceira.
-}, 20_000);
+});
 
 // Na CI, inalcançável é FALHA, não "pulado": antes, se o runner não chegasse ao
 // Supabase, os 3 (ou 5) testes de RLS eram pulados e o passo `npm run test:rls`
@@ -69,26 +67,15 @@ describe("pré-condição", () => {
   });
 });
 
-/**
- * Requisição que ficou sem resposta (conexão pendurada no runner) ganha uma segunda
- * tentativa. Resposta, qualquer que seja, vale de primeira: o gate não afrouxa.
- * Duas de 4 s cabem no `testTimeout` de 10 s.
- */
-async function pedir(url: string, init: RequestInit): Promise<Response> {
-  const tentar = () => fetch(url, { ...init, signal: AbortSignal.timeout(4000) });
-  try {
-    return await tentar();
-  } catch {
-    return await tentar();
-  }
-}
-
 describe("Integração: freight_webhooks — RLS", () => {
   it("SELECT anônimo é vazio (secret_key protegido)", async (ctx) => {
     if (!online) ctx.skip();
-    const r = await pedir(
+    const r = await fetch(
       `${SUPABASE_URL}/rest/v1/freight_webhooks?select=id,secret_key&limit=1`,
-      { headers: restHeaders },
+      {
+        headers: restHeaders,
+        signal: AbortSignal.timeout(4000),
+      },
     );
     const body = await r.text();
     // Não pode vazar o secret_key em nenhuma hipótese
@@ -103,16 +90,17 @@ describe("Integração: freight_webhooks — RLS", () => {
     if (!online) ctx.skip();
     let r: Response;
     try {
-      r = await pedir(`${SUPABASE_URL}/rest/v1/freight_webhooks`, {
+      r = await fetch(`${SUPABASE_URL}/rest/v1/freight_webhooks`, {
         method: "POST",
         headers: restHeaders,
         body: JSON.stringify({
           url: "https://evil.example.com",
           secret_key: "x",
         }),
+        signal: AbortSignal.timeout(4000),
       });
     } catch {
-      throw new Error("POST em freight_webhooks não respondeu em 2 x 4s");
+      throw new Error("POST em freight_webhooks não respondeu em 4s");
     }
     expect(r.status).not.toBe(201);
     expect(r.status).toBeGreaterThanOrEqual(400);

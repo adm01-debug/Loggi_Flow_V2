@@ -5,7 +5,6 @@ import {
   itensDaPlanilha,
   montarEmailDeContestacao,
   paraNumero,
-  pesoConhecido,
   resumoDaConferencia,
   vencimentoDaPlanilha,
 } from "./fatura";
@@ -63,99 +62,6 @@ describe("classificarItem", () => {
         status: "contestado",
       }).status,
     ).toBe("contestado");
-  });
-});
-
-describe("conferencia de peso", () => {
-  it("usa o maior entre o peso real e o cubado como referencia", () => {
-    expect(pesoConhecido(10, 14)).toBe(14);
-    expect(pesoConhecido(10, null)).toBe(10);
-    expect(pesoConhecido(null, undefined)).toBeNull();
-    expect(pesoConhecido(0, 0)).toBeNull();
-  });
-
-  it("marca divergente o peso cobrado a mais mesmo com o valor batendo", () => {
-    const resultado = classificarItem({
-      valor_cobrado: 100,
-      valor_cotado: 100,
-      peso_cobrado_kg: 20,
-      peso_conhecido_kg: 12.5,
-    });
-    expect(resultado.status).toBe("divergente");
-    expect(resultado.motivo).toBe("peso cobrado acima do conhecido");
-  });
-
-  it("junta os dois motivos e alerta o peso sem cotacao", () => {
-    expect(
-      classificarItem({
-        valor_cobrado: 150,
-        valor_cotado: 100,
-        peso_cobrado_kg: 20,
-        peso_conhecido_kg: 12.5,
-      }).motivo,
-    ).toBe("cobrado acima do cotado; peso cobrado acima do conhecido");
-    expect(
-      classificarItem({
-        valor_cobrado: 150,
-        valor_cotado: null,
-        peso_cobrado_kg: 20,
-        peso_conhecido_kg: 12.5,
-      }).status,
-    ).toBe("divergente");
-  });
-
-  it("nao alerta dentro da tolerancia, a menor ou sem peso conhecido", () => {
-    const base = { valor_cobrado: 100, valor_cotado: 100 };
-    for (const [cobrado, conhecido] of [
-      [13.5, 12.5],
-      [2.2, 1.2],
-      [8, 12.5],
-      [20, null],
-      [null, 12.5],
-    ]) {
-      expect(
-        classificarItem({
-          ...base,
-          peso_cobrado_kg: cobrado,
-          peso_conhecido_kg: conhecido,
-        }).status,
-      ).toBe("conciliado");
-    }
-  });
-
-  it("conta o peso a mais no resumo mesmo depois do aceite", () => {
-    const resumo = resumoDaConferencia([
-      {
-        valor_cobrado: 100,
-        valor_cotado: 100,
-        peso_cobrado_kg: 20,
-        peso_conhecido_kg: 12,
-        status: "aceito",
-      },
-    ]);
-    expect(resumo.pesoAcima).toBe(1);
-    expect(resumo.aceitos).toBe(1);
-    expect(resumo.divergentes).toBe(0);
-  });
-
-  it("leva os dois pesos para o e-mail de contestacao", () => {
-    const email = montarEmailDeContestacao({
-      numero: "FAT-901",
-      transportadora: "Braspress",
-      itens: [
-        {
-          numero_cte: "1",
-          valor_cobrado: 100,
-          valor_cotado: 100,
-          peso_cobrado_kg: 20,
-          peso_conhecido_kg: 12.5,
-        },
-      ],
-    });
-    expect(email.corpo).toContain("divergencia de valor ou de peso");
-    expect(email.corpo).toContain(
-      "peso cobrado 20 kg | peso conhecido 12,5 kg",
-    );
   });
 });
 

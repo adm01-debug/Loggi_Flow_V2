@@ -167,7 +167,7 @@ function emitTelemetry(meta: TelemetryMeta) {
       const localUrl = Deno.env.get("SUPABASE_URL");
       const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
       if (localUrl && serviceKey) {
-        const localClient = createClient(localUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+        const localClient = createClient(localUrl, serviceKey);
         localClient
           .from("query_telemetry")
           .insert({
@@ -335,7 +335,7 @@ export const handler = async (req: Request): Promise<Response> => {
         { status: 503, headers },
       );
     }
-    const externalClient = createClient(externalUrl, externalKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const externalClient = createClient(externalUrl, externalKey);
 
     // userId vem das claims ja validadas acima; o bloco abaixo so resolve o id
     // para o caso de token de usuario (service_role nao tem sub).
@@ -346,7 +346,6 @@ export const handler = async (req: Request): Promise<Response> => {
         const localUrl = Deno.env.get("SUPABASE_URL")!;
         const localAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
         const localClient = createClient(localUrl, localAnonKey, {
-          auth: { autoRefreshToken: false, persistSession: false },
           global: { headers: { Authorization: authHeader } },
         });
         const {

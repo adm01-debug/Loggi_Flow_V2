@@ -123,7 +123,7 @@ export const handler = async (req: Request): Promise<Response> => {
     return json({ ok: false, error: "CONFIG_AUSENTE" }, 503);
   }
 
-  const admin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const admin = createClient(supabaseUrl, serviceKey);
   // Fechado ANTES de sondar os outros servicos, de proposito (ver `edgeFunctions`).
   const latenciaDoRuntimeMs = Date.now() - entradaNoHandler;
 

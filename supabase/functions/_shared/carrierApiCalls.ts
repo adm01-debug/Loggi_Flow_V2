@@ -37,7 +37,7 @@ function obterCliente(): Cliente | null {
   if (cliente !== undefined) return cliente;
   const url = Deno.env.get("SUPABASE_URL");
   const chave = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  cliente = url && chave ? (createClient(url, chave, { auth: { autoRefreshToken: false, persistSession: false } }) as unknown as Cliente) : null;
+  cliente = url && chave ? (createClient(url, chave) as unknown as Cliente) : null;
   return cliente;
 }
 

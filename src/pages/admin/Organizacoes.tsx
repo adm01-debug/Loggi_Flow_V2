@@ -11,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { AcoesOrganizacao } from "@/components/admin/AcoesOrganizacao";
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -64,12 +63,6 @@ const COLUNAS: ResponsiveColumn<Organizacao>[] = [
         {o.criadaEm ? formatDateTime(o.criadaEm) : "—"}
       </span>
     ),
-  },
-  {
-    key: "acoes",
-    header: "Ações",
-    priority: 1,
-    render: (o) => <AcoesOrganizacao organizacao={o} />,
   },
 ];
 
@@ -281,9 +274,7 @@ export default function Organizacoes() {
               e, por isso, recebem erro de permissão ao lançar frete interno.
               Escolha a organização de cada um na última coluna: a gravação usa
               a policy{" "}
-              <code className="font-mono text-xs">
-                Admins can update any profile
-              </code>{" "}
+              <code className="font-mono text-xs">Admins can update any profile</code>{" "}
               (migration 20261217030000) e fica registrada no log de auditoria.
             </CardDescription>
           </CardHeader>

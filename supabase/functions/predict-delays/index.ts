@@ -93,7 +93,6 @@ export const handler = async (req: Request) => {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
     // `ai_predictions_enabled` esta no banco e nenhum lado a lia: o front ja

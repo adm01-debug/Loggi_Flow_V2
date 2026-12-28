@@ -65,7 +65,7 @@ async function carregarFlagsCarrier(): Promise<FeatureFlagRow[]> {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return [];
   try {
-    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const supabase = createClient(supabaseUrl, serviceKey);
     const { data, error } = await supabase
       .from("feature_flags")
       .select("key, is_enabled, metadata")
@@ -97,7 +97,7 @@ async function carregarConfigTransportadora(
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return null;
   try {
-    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const supabase = createClient(supabaseUrl, serviceKey);
     const { data, error } = await supabase
       .from("transportadoras")
       .select(
@@ -133,7 +133,7 @@ async function ehAdmin(sub: string | undefined): Promise<boolean> {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return false;
   try {
-    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const supabase = createClient(supabaseUrl, serviceKey);
     const { data } = await supabase.rpc("has_role", {
       _role: "admin",
       _user_id: sub,

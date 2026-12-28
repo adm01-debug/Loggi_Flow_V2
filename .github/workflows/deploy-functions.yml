@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: denoland/setup-deno@v2
         with:
-          deno-version: 2.9.9
+          deno-version: v1.x
       - name: Deno Type Check (entradas das edge functions)
         run: deno check supabase/functions/
       - name: Deno Edge Function Tests

@@ -2,13 +2,7 @@ import type { AlertaCusto } from "@/hooks/logistics/useCostAlerts";
 
 export type TipoAlertaCusto = AlertaCusto["tipo"];
 
-export const ROTULO_TIPO_ALERTA: Record<TipoAlertaCusto, string> = {
-  global: "Global (todas as entregas)",
-  transportadora: "Por transportadora",
-  rota: "Por estado de destino",
-};
-
-/** Estado do formulário do alerta: números como texto, para o usuário poder digitar. */
+/** Estado do formulário de edição: números como texto, para o usuário poder digitar. */
 export interface AlertaCustoFormValues {
   tipo: TipoAlertaCusto;
   transportadora_id: string;
@@ -19,18 +13,7 @@ export interface AlertaCustoFormValues {
   ativo: boolean;
 }
 
-/** Valores iniciais de um alerta novo (80% é o default da coluna). */
-export const ALERTA_CUSTO_NOVO: AlertaCustoFormValues = {
-  tipo: "global",
-  transportadora_id: "",
-  estado_destino: "",
-  limite_mensal: "",
-  limite_por_entrega: "",
-  notificar_percentual: "80",
-  ativo: true,
-};
-
-/** Colunas de `alertas_custo` que o formulário grava. */
+/** Colunas de `alertas_custo` que a edição grava. */
 export interface AlertaCustoEdicao {
   tipo: TipoAlertaCusto;
   transportadora_id: string | null;

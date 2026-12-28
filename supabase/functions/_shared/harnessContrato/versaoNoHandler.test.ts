@@ -10,8 +10,7 @@
  * - sem cabecalho nenhum -> aceito (e o que toda transportadora manda hoje);
  * - `v1` explicito -> aceito, e com `Deprecation`/`Sunset`/`Link` quando o
  *   registro marca data de corte (so a Rodonaves tem);
- * - `v2` e a grafia curta `?v=2` -> aceitos, com o MESMO corpo v1, e com a mesma
- *   resposta e o mesmo evento processado da chamada sem cabecalho: quem garante
+ * - `v2` e a grafia curta `?v=2` -> aceitos, com o MESMO corpo v1: quem garante
  *   a retrocompatibilidade e o adaptador `paraV2`;
  * - versao inexistente -> 400 `UNSUPPORTED_VERSION`;
  * - depois do `sunset` -> 410 `version_retired`, nunca 200. Evento aceito e
@@ -23,40 +22,13 @@ import {
   assert,
   assertEquals,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { chamarWebhook, type ExtrasDaChamada } from "./chamada.ts";
+import { chamarWebhook } from "./chamada.ts";
 import { CONTRATOS_DE_ENTRADA } from "./contratoDeEntrada.ts";
-import { versaoDepreciada, type NomeContrato } from "../contracts/registry.ts";
+import { versaoDepreciada } from "../contracts/registry.ts";
 import { definirRelogio } from "../contracts/version.ts";
-import { resolverVersao } from "../contracts/versaoNoWebhook.ts";
-import type { EventoV2 } from "../contracts/webhookV2.ts";
 
 /** Status que significam "a versao barrou o evento". */
 const RECUSA_DE_VERSAO = [400, 410];
-
-/**
- * Request so com a negociacao de versao, para medir o EVENTO que o handler
- * processaria. O status da resposta nao basta: a Rodonaves respondia o mesmo 404
- * ("Entrega nao encontrada") nas duas versoes enquanto processava
- * `rodonaves.event` em vez de `rodonaves.status_updated` — medido em 2026-12-27,
- * antes do fix de `paraV2`. O evento adaptado e o unico lugar onde esse descarte
- * aparece.
- */
-function requisicaoDeVersao(extras: ExtrasDaChamada = {}): Request {
-  const url = new URL("https://teste.local/");
-  for (const [nome, valor] of Object.entries(extras.query ?? {})) {
-    url.searchParams.set(nome, valor);
-  }
-  return new Request(url, { method: "POST", headers: extras.headers ?? {} });
-}
-
-function eventoProcessado(
-  parceiro: NomeContrato,
-  corpo: Record<string, unknown>,
-  extras: ExtrasDaChamada = {},
-): EventoV2 {
-  return resolverVersao<EventoV2>(requisicaoDeVersao(extras), parceiro, corpo)
-    .payload;
-}
 
 // So as integracoes de terceiro negociam versao: funcao interna nao esta em
 // `registry.ts` e nao tem envelope v1/v2 para manter compativel.
@@ -91,12 +63,6 @@ for (const contrato of CONTRATOS_DE_ENTRADA.filter((c) => c.parceiro)) {
           200,
         )}`,
       );
-      const semCabecalho = await chamarWebhook(
-        contrato,
-        contrato.payloadValido,
-      );
-      assertEquals(res.status, semCabecalho.status, contrato.nome);
-      assertEquals(res.json, semCabecalho.json, contrato.nome);
       if (corteDoV1) {
         // Depreciada mas viva: o parceiro precisa saber a data em que quebra.
         assertEquals(res.headers.get("Deprecation"), "true", contrato.nome);
@@ -134,51 +100,6 @@ for (const contrato of CONTRATOS_DE_ENTRADA.filter((c) => c.parceiro)) {
             0,
             200,
           )}`,
-        );
-
-        // "Nao recusou" nao e aceitar: 202 com `tratado: false` tambem passa no
-        // assert acima, e era exatamente o que a Lalamove devolvia com
-        // `x-contract-version: v2` (medido em 2026-12-27:
-        // `{"success":false,"eventType":"lalamove.event","tratado":false}` contra
-        // 200 `ORDER_STATUS_CHANGED` sem cabecalho). O mesmo corpo tem de dar a
-        // mesma resposta E o mesmo evento processado nas duas versoes.
-        const semCabecalho = await chamarWebhook(
-          contrato,
-          contrato.payloadValido,
-        );
-        assertEquals(
-          res.status,
-          semCabecalho.status,
-          `${contrato.nome}: ${pedido.titulo} mudou o status (${res.texto.slice(0, 200)})`,
-        );
-        assertEquals(
-          res.json,
-          semCabecalho.json,
-          `${contrato.nome}: ${pedido.titulo} mudou a resposta`,
-        );
-
-        const evento = eventoProcessado(
-          parceiro,
-          contrato.payloadValido,
-          pedido.extras,
-        );
-        const eventoV1 = eventoProcessado(parceiro, contrato.payloadValido);
-        // `occurred_at` fica de fora: corpo de parceiro sem data assume o
-        // instante da chegada (`webhookV2.ts:82-85`), que muda entre as chamadas.
-        assertEquals(
-          evento.event_type,
-          eventoV1.event_type,
-          `${contrato.nome}: ${pedido.titulo} processou outro evento`,
-        );
-        assertEquals(
-          evento.event_id,
-          eventoV1.event_id,
-          `${contrato.nome}: ${pedido.titulo} mudou o id do evento (idempotencia)`,
-        );
-        assertEquals(
-          evento.payload,
-          eventoV1.payload,
-          `${contrato.nome}: ${pedido.titulo} mudou o payload do evento`,
         );
       },
     );

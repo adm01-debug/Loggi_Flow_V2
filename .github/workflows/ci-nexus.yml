@@ -9,11 +9,12 @@ on:
 permissions:
   contents: read
 
-# Etapa 182: em PR, um push novo cancela o run anterior em vez de empilhar — o
-# gate roda ~20 passos. Na main, quem esta rodando termina e no maximo um espera.
+# Etapa 182: um push novo no mesmo ref cancela o run anterior em vez de
+# empilhar — o gate roda ~20 passos e a fila crescia linearmente na fila do
+# repo, que ja tem 4 workflows.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   quality-gate:
@@ -157,7 +158,7 @@ jobs:
       - name: Bundle Size Budget
         run: npm run size
 
-      # Os numeros que o AGENTS.md afirma (required checks, workflows) tem de bater (etapa 255)
+      # Os numeros que o AGENTS.md afirma (required checks, migrations, workflows) tem de bater (etapa 255)
       - name: Validate Agents Facts (AGENTS.md)
         run: npm run validate:agents-facts
 

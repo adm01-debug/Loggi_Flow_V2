@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { assertGravou } from "@/lib/conflitoVersao";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 
@@ -117,23 +116,19 @@ export function slugDoNome(nome: string): string {
     .slice(0, 48);
 }
 
-function nomeESlug(nome: string): { name: string; slug: string } {
-  const name = nome.trim();
-  if (name === "") throw new Error("Informe o nome da organização.");
-  const slug = slugDoNome(name);
-  if (slug === "")
-    throw new Error("O nome precisa de ao menos uma letra ou número.");
-  return { name, slug };
-}
-
 export function useCriarOrganizacao() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (nome: string): Promise<void> => {
+      const limpo = nome.trim();
+      if (limpo === "") throw new Error("Informe o nome da organização.");
+      const slug = slugDoNome(limpo);
+      if (slug === "")
+        throw new Error("O nome precisa de ao menos uma letra ou número.");
       const { error } = await supabase
         .from("organizations")
-        .insert(nomeESlug(nome));
+        .insert({ name: limpo, slug });
       if (error) throw error;
     },
     onSuccess: (_nada, nome) => {
@@ -141,61 +136,6 @@ export function useCriarOrganizacao() {
       toast.success(`Organização ${nome.trim()} criada`);
     },
     onError: (e: Error) => toast.error(textoDeFalha("criar a organização", e)),
-  });
-}
-
-export function useRenomearOrganizacao() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (p: { id: string; nome: string }): Promise<void> => {
-      const { error, count } = await supabase
-        .from("organizations")
-        .update(nomeESlug(p.nome), { count: "exact" })
-        .eq("id", p.id);
-      if (error) throw error;
-      assertGravou(count, "Salvar a organização");
-    },
-    onSuccess: (_nada, p) => {
-      queryClient.invalidateQueries({ queryKey: ["organizacoes"] });
-      toast.success(`Organização ${p.nome.trim()} salva`);
-    },
-    onError: (e: Error) => toast.error(textoDeFalha("salvar a organização", e)),
-  });
-}
-
-const ORGANIZACAO_EM_USO =
-  "Não foi possível excluir a organização: há usuários ou fretes internos ligados a ela.";
-
-/**
- * Exclusão física: `organizations` não tem `deleted_at`. As FKs de `profiles` e
- * `fretes_internos` são NO ACTION, então o banco recusa (23503) excluir uma
- * organização em uso.
- */
-export function useExcluirOrganizacao() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (id: string): Promise<void> => {
-      const { error, count } = await supabase
-        .from("organizations")
-        .delete({ count: "exact" })
-        .eq("id", id);
-      if (error?.code === "23503") throw new Error(ORGANIZACAO_EM_USO);
-      if (error) throw error;
-      assertGravou(count, "Excluir a organização");
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["organizacoes"] });
-      toast.success("Organização excluída");
-    },
-    // Em uso não se resolve repetindo: sai sem o "Tente de novo" genérico.
-    onError: (e: Error) =>
-      toast.error(
-        e.message === ORGANIZACAO_EM_USO
-          ? e.message
-          : textoDeFalha("excluir a organização", e),
-      ),
   });
 }
 

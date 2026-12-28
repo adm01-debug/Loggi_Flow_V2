@@ -52,7 +52,7 @@ function clientePadrao(): SupabaseClient {
   cached = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    { auth: { autoRefreshToken: false, persistSession: false } },
+    { auth: { persistSession: false } },
   );
   return cached;
 }
