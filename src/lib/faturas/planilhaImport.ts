@@ -1,4 +1,5 @@
 import { toISODate } from "@/lib/conciliacaoImport";
+import { parseLocaleNumber } from "@/lib/formatters";
 
 /**
  * Leitura de planilha (numero BR + cabecalho sem acento) que a conferencia de
@@ -18,6 +19,12 @@ export function paraNumero(valor: unknown): number | null {
   if (limpo === "") return null;
   const numeroConvertido = Number(limpo);
   return Number.isFinite(numeroConvertido) ? numeroConvertido : null;
+}
+
+/** Dinheiro: "1.500" é mil e quinhentos. Texto com letra continua ilegível. */
+export function emReais(valor: unknown): number | null {
+  if (typeof valor === "string" && !/^[R$\s\d.,-]+$/.test(valor)) return null;
+  return parseLocaleNumber(valor);
 }
 
 /** Busca uma coluna pelo nome canônico, ignorando acento, caixa e pontuação. */
@@ -145,7 +152,7 @@ export function itensDaPlanilha(
       continue;
     }
 
-    const valor = paraNumero(valorBruto);
+    const valor = emReais(valorBruto);
     if (valor === null) {
       ilegiveis += 1;
       continue;
@@ -156,7 +163,7 @@ export function itensDaPlanilha(
       chave_cte: chaveCte || null,
       chave_nfe: chaveNfe || null,
       valor_cobrado: valor,
-      valor_cotado: paraNumero(valorCotadoBruto),
+      valor_cotado: emReais(valorCotadoBruto),
       peso_cobrado_kg: paraNumero(pesoBruto),
     });
   }

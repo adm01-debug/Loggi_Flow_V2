@@ -20,6 +20,7 @@ import {
   versaoPedida,
 } from "../_shared/contracts/versaoNoWebhook.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
+import { camposDaEntregaConfirmada } from "../_shared/dataEntregaReal.ts";
 import { paraEntregaStatus } from "../_shared/carrierStatusCanonico.ts";
 import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
 
@@ -463,7 +464,7 @@ export const handler = async (req: Request): Promise<Response> => {
     if (trackingCode || numeroEntrega) {
       const entregaQuery = supabaseClient
         .from("entregas")
-        .select("id, status, numero_entrega")
+        .select("id, status, numero_entrega, observacoes")
         .limit(1);
 
       if (trackingCode) {
@@ -481,10 +482,13 @@ export const handler = async (req: Request): Promise<Response> => {
         if (applyStatus && applyStatus !== entrega.status) {
           updateData.status = applyStatus;
           if (applyStatus === "entregue") {
-            updateData.data_entrega_efetiva =
-              payload.entregue_em ??
-              payload.timestamp ??
-              new Date().toISOString();
+            Object.assign(
+              updateData,
+              camposDaEntregaConfirmada(
+                payload.entregue_em ?? payload.timestamp,
+                entrega.observacoes,
+              ),
+            );
             if (payload.recebedor) updateData.recebedor = payload.recebedor;
           }
         }
