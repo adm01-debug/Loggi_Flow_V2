@@ -37,6 +37,9 @@ vi.mock("@/hooks/logistics/useRodonavesTracking", () => ({
     quotationResult: undefined,
   }),
 }));
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ user: { id: "u-1" }, isAdmin: false }),
+}));
 vi.mock("@/hooks/logistics/useMelhorEnvio", () => ({
   useMelhorEnvio: () => ({
     calcularFrete: { mutate: calcularFrete, isPending: false },
