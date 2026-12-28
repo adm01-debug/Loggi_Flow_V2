@@ -1092,35 +1092,20 @@
     }
   ,
     {
-      "id": "check-codeql-versao",
+      "id": "legacy-codeql-version",
       "kind": "legacy",
-      "files": [
-        "scripts/ci/check-codeql-versao.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/check-codeql-versao.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Trava a versao do codeql-action (init e analyze iguais); roda no job de contratos do ci-nexus. O dispatcher nao executa esta operacao."
+      "files": ["scripts/ci/check-codeql-action-version.mjs"],
+      "manual": ["node", "scripts/ci/check-codeql-action-version.mjs"],
+      "triggers": ["manual"],
+      "reason": "Exige init e analyze do github/codeql-action na mesma versão; acionado por npm run validate:codeql-version. Em 27/12/2026 o Dependabot subiu só o analyze e o CodeQL de toda PR morreu com configuração de versão divergente. O dispatcher não executa esta operação."
     },
     {
-      "id": "check-codeql-versao-unit",
+      "id": "legacy-codeql-version-unit",
       "kind": "legacy",
-      "files": [
-        "scripts/ci/check-codeql-versao.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "--test",
-        "scripts/ci/check-codeql-versao.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Teste do gate acima. O runner de scripts-tests.yml o coleta por padrao (*.unit.mjs). O dispatcher nao executa esta operacao."
+      "files": ["scripts/ci/check-codeql-action-version.unit.mjs"],
+      "manual": ["node", "scripts/ci/check-codeql-action-version.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do guarda de versão do CodeQL; o runner de scripts-tests.yml o coleta pelo padrão *.unit.mjs. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
