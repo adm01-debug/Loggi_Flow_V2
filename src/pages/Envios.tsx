@@ -2,12 +2,14 @@
    que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable max-lines */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { DetailDialog } from "@/components/common/DetailDialog";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import { useDebounce } from "@/hooks/common/useDebounce";
+import { useUrlState } from "@/hooks/common/useUrlState";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import {
   entregaSchema,
@@ -454,15 +456,26 @@ export default function Envios() {
     createMut.mutate(form);
   };
 
+  // Mesma fonte que o `useFiltersNaUrl` usa depois (`q` e `status` na URL):
+  // o valor digitado é o que consulta o banco. O atraso evita uma consulta
+  // por tecla.
+  const [buscaNaUrl] = useUrlState("q", "", { modo: "replace" });
+  const [statusNaUrl] = useUrlState("status", "all");
+  const buscaDaUrl = useDebounce(buscaNaUrl, 350);
+  const statusDaUrl = statusNaUrl;
+
   const {
     data: list = [],
     isLoading,
     error,
     refetch,
   } = useQuery({
-    queryKey: ["entregas"],
+    // Busca e status vão para o servidor: antes a tela baixava os 500 mais
+    // recentes e filtrava em memória, então uma entrega mais antiga que isso
+    // era invisível para a busca (só achava o que estava na página carregada).
+    queryKey: ["entregas", buscaDaUrl, statusDaUrl],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let consulta = supabase
         .from("entregas")
         .select(
           `id, numero_entrega, endereco_entrega, contato_cliente, status,
@@ -472,13 +485,34 @@ export default function Envios() {
            cliente:clientes(id, razao_social, nome_fantasia),
            transportadora:transportadoras(id, nome_fantasia)`,
         )
-        .is("deleted_at", null)
+        .is("deleted_at", null);
+
+      const termo = buscaDaUrl.trim();
+      if (termo) {
+        // Vírgula e parêntese quebram o `.or()` do PostgREST: sem limpar, a
+        // busca do operador virava erro de sintaxe em vez de lista vazia.
+        const limpo = termo.replace(/[,()%]/g, " ").trim();
+        if (limpo) {
+          consulta = consulta.or(
+            filterConfig.search!.fields
+              .map((campo) => `${campo}.ilike.%${limpo}%`)
+              .join(","),
+          );
+        }
+      }
+      if (statusDaUrl && statusDaUrl !== "all") {
+        consulta = consulta.eq("status", statusDaUrl as Entrega["status"]);
+      }
+
+      const { data, error } = await consulta
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) throw error;
       return data as Entrega[];
     },
   });
+  // A lista já vem filtrada pelo banco; o limite é de leitura, não de filtro.
+  const listTruncada = list.length === 500;
 
   // A ficha le o envio pelo id da URL: `sel` se perdia na troca de rota e o
   // link direto abria vazio. Fora dos 500 da lista, busca o registro sozinho.
@@ -548,12 +582,22 @@ export default function Envios() {
     totalOriginal,
   } = useFiltersNaUrl(list, filterConfig);
 
+  // A lista já vem filtrada do banco (busca e status na consulta). Refiltrar
+  // em memória desfaria o ganho: um termo que o banco casou por ILIKE em
+  // `codigo_rastreamento` sumiria se a comparação local fosse mais estreita.
+  const dadosDaTela = useMemo(() => {
+    if (!buscaDaUrl.trim() && (statusDaUrl === "all" || !statusDaUrl)) {
+      return filteredData;
+    }
+    return list;
+  }, [filteredData, list, buscaDaUrl, statusDaUrl]);
+
   const handleClearFilters = () => {
     playWhoosh();
     clearFilters();
   };
   const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
-    filteredData,
+    dadosDaTela,
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
   // Colunas planas: o CSV/Excel nao tem como representar o objeto aninhado
