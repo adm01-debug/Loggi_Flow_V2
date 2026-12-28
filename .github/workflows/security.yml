@@ -46,10 +46,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2 # o escopo compara a PR com a main
+
+      # Baixa actionlint e instala zizmor por pip: caro, e inutil quando a PR nao
+      # toca workflow nem toolchain. Nao e required check, entao pular responde
+      # verde sem bloquear nada.
+      - name: Ver se a mudanca exige esta verificacao
+        id: escopo
+        uses: ./.github/actions/escopo
+        with:
+          exige: '^\.github/'
 
       # Reprova o job: medido em 2026-12-18 com esta mesma versao e estes mesmos
       # argumentos, os 19 workflows do repo passam limpos (0 achados).
       - name: actionlint
+        if: steps.escopo.outputs.rodar == 'true'
         run: |
           VERSAO=$(jq -r '."actionlint-version"' .github/toolchain.json)
           SHA=$(jq -r '."actionlint-sha256-linux-amd64"' .github/toolchain.json)
@@ -71,6 +83,7 @@ jobs:
       # vermelha por divida que ja existia. Vira bloqueante quando o dono
       # mandar, depois de zerar os `unpinned-uses`.
       - name: zizmor (relatório, não bloqueia)
+        if: steps.escopo.outputs.rodar == 'true'
         continue-on-error: true
         run: |
           VERSAO=$(jq -r '.zizmor' .github/toolchain.json)

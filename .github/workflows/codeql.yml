@@ -19,7 +19,14 @@ on:
   # Etapa 181: o SAST so rodava agendado, entao um PR podia introduzir padrao
   # vulneravel e o alerta so aparecia horas depois do merge. Em PR o job roda
   # sobre o merge commit e o achado aparece antes do merge.
-  pull_request:
+  #
+  # 2026-12-27: pull_request removido. CodeQL NAO e required check e, medido no
+  # mesmo dia, eram 6 runs falhando seguidos (10-17 min cada, 2 jobs por run)
+  # por causa do init em 4.39.6 com o analyze em 4.39.7. O gate que impede a
+  # regressao e o scripts/ci/check-codeql-versao.mjs no ci-nexus; o SAST em si
+  # continua no push da main (todo codigo que entra fica analisado) e no
+  # agendado. Para rodar numa PR: gh workflow run codeql.yml --ref <branch>.
+  push:
     branches: [main, master]
     # Não há código para analisar em documentação nem em SQL.
     paths-ignore:
@@ -35,8 +42,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: codeql-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   analyze:

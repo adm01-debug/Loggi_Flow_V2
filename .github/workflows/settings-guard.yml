@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: '24'
 
-      - name: 🛡️ Verificar configurações
+      - name: 🛡️ Verificar e restaurar configurações
         run: node scripts/ci/github-settings-guard.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
