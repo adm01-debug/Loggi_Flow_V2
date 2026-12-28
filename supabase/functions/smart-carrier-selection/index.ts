@@ -10,6 +10,11 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import { parseSmartSelectionInput } from "./parse.ts";
 import { custoDaTabela, tabelaCobrePeso } from "./custoTabela.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import {
   cotarEmParalelo,
   explicarFalhaDeCotacao,
@@ -47,7 +52,30 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const body = (await req.json()) as Record<string, unknown>;
+    let body = (await req.json()) as Record<string, unknown>;
+
+    // Contract Validation: quem recusa agora e o schema Zod de `./contract.ts`,
+    // rodando sobre o corpo CRU e DEPOIS do `requireUser` acima — quem nao
+    // prova identidade recebe 401, nao um 422 que confirmaria o formato
+    // esperado. O conjunto recusado e o mesmo de antes (`parse.ts`); o que muda
+    // e o envelope: 422 `VALIDATION_FAILED` com `fields[].path` em vez do
+    // `{error, field, message}` de `validationErrorResponse`.
+    let erroDeContrato: Error | undefined;
+    try {
+      body = validarCom(contratoDeEntrada, body) as Record<string, unknown>;
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+
+    // `parse.ts` segue no caminho porque e ele quem monta o objeto tipado
+    // (`regras` normalizada, UF em maiuscula) que o resto do handler consome.
     const { estado_destino, peso_kg, urgencia, tipo_carga, regras } =
       parseSmartSelectionInput(body);
 
@@ -233,7 +261,8 @@ export const handler = async (req: Request): Promise<Response> => {
       .from("carrier_rankings")
       .select("transportadora_id, sla_percentage, total_shipments")
       .eq("period", "all_time");
-    const rankingPorCarrier: Record<string, { sla: number; total: number }> = {};
+    const rankingPorCarrier: Record<string, { sla: number; total: number }> =
+      {};
     (rankings || []).forEach((linha: any) => {
       rankingPorCarrier[linha.transportadora_id] = {
         sla: Number(linha.sla_percentage) || 0,
@@ -408,7 +437,8 @@ export const handler = async (req: Request): Promise<Response> => {
       scorePerformance: opcao.desempenhoPct ?? opcao.nota,
       precoPorKg:
         Number(tabelaDoCarrier.get(opcao.carrierId)?.["preco_por_kg"]) || 0,
-      taxaFixa: Number(tabelaDoCarrier.get(opcao.carrierId)?.["taxa_fixa"]) || 0,
+      taxaFixa:
+        Number(tabelaDoCarrier.get(opcao.carrierId)?.["taxa_fixa"]) || 0,
       regiao: tabelaDoCarrier.get(opcao.carrierId)?.["regiao_destino"] ?? "",
       totalEntregas: carrierMetrics[opcao.carrierId]?.total ?? 0,
       carrier_id: opcao.carrierId,
@@ -467,6 +497,10 @@ export const handler = async (req: Request): Promise<Response> => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
+    // Inalcancavel desde a ligacao do schema: o contrato acima recusa o mesmo
+    // conjunto que `parse.ts` recusaria, e antes dele. Fica porque `parse.ts`
+    // continua declarando `throw new ValidationError` e a tipagem nao sabe que
+    // o caminho morreu; sem o ramo, um erro desses viraria 500.
     if (error instanceof ValidationError) {
       return validationErrorResponse(error, corsHeaders);
     }

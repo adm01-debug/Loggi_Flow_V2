@@ -276,7 +276,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, em todos os cartões, o right do botão "Ações de ..." é menor ou igual ao right do cartão, e nome com 80 caracteres termina em reticências.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E017 — Impedir que o conteúdo do modal passe da largura da tela no celular
 
@@ -318,7 +318,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /cotacao-frete a 1366 px, os 4 nomes têm x diferentes e o topo de cada um fica de 0 a 8 px abaixo da base do próprio círculo. A linha entre os números continua na mesma altura dos círculos.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E020 — Tirar o anel azul do título ao abrir a tela
 
@@ -332,7 +332,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366, depois de navegar pelo teclado de /envios para /coletas, document.activeElement é o h1 e o box-shadow calculado dele é none (hoje tem o anel azul). Um botão focado com Tab continua com anel.
 - Impacto: M · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E021 — Mostrar por inteiro os botões do topo do início em 1366
 
@@ -346,7 +346,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, dentro e fora do modo de edição, o scrollWidth da fileira é menor ou igual ao clientWidth (hoje 659 para 528) e nenhum botão tem right maior que o da fileira.
 - Impacto: A · Esforço: M · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E022 — Trocar a barra de situação do início por uma linha simples que não se sobrepõe
 
@@ -360,7 +360,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'Nexus|Mainframe|Data Core|Global Node|Last Sync|Sync em' src/components/dashboard/LiveStatusBar.tsx` retorna 0 (hoje 9). Em 1366 e 375 a barra tem scrollWidth menor ou igual ao clientWidth e altura de até 36 px (hoje 102).
 - Impacto: A · Esforço: M · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E023 — Juntar os avisos de atraso em um só
 
@@ -374,7 +374,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Ao abrir /coletas com 9 entregas atrasadas existe exatamente 1 [data-sonner-toast] (hoje 9). Com entregas e coletas atrasadas existem 2. Em 375 de largura o bottom do aviso é menor que o top da barra inferior.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E024 — Acabar com o carregamento sem fim do Início, de Custos e do Dossiê
 
@@ -402,7 +402,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c '<SelectTrigger> id=' src/pages/ClientesForm.tsx` retorna 0 (hoje 1). Em Novo Cliente e Editar Cliente o texto cli-uf não aparece, e clicar no rótulo UF põe o foco no campo.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E026 — Parar de sobrepor botão e textos na linha de Ocorrências no celular
 
@@ -430,7 +430,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812 com 24 eventos, a caixa do mapa mede 400 px ou mais de altura (hoje 2) e o mapa tem a mesma altura da caixa.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E028 — Conter a altura do mapa e da lista de eventos em Mapa de Rotas
 
@@ -444,7 +444,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366x768 com 24 eventos, a coluna do mapa e a de eventos medem 538 px de altura, com tolerância de 4 px (hoje 2.715), e o CardContent dos eventos tem scrollHeight maior que clientHeight.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: E027
-- Status: [ ]
+- Status: [x]
 
 #### E029 — Mostrar o texto do botão Nova Solicitação em Logística Reversa
 
@@ -486,7 +486,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Sem entregas no período, em 1366 e em 375 px o título 'Relatórios PDF' e o campo Período aparecem (hoje nenhum dos dois). `grep -c "location.reload" src/pages/RelatorioPDF.tsx` retorna 0 (hoje 1).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E032 — Alargar os campos do formulário de busca em Cotação multicanal
 
@@ -982,7 +982,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /exportacao a 1366 px, a borda direita do texto "VALOR" e a dos valores diferem no máximo 1 px (hoje cerca de 90 px).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E067 — Usar a mesma moldura nas três janelas do sistema
 
@@ -1040,7 +1040,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c "PROSSEGUIR" src/pages/Despachos.tsx` retorna 0 (hoje 1). Cada uma das 3 colunas mostra o nome da sua etapa.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E071 — Tirar a localização inventada da coleta em trânsito
 

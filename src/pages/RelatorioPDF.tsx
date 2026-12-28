@@ -453,22 +453,6 @@ export default function RelatorioPDF() {
     );
   }
 
-  if (totalEntregas === 0) {
-    return (
-      <div className="px-2">
-        <EmptyState
-          icon={Package}
-          title="Nenhuma entrega no período"
-          description="Ajuste o período ou gere relatório quando houver entregas registradas"
-          action={{
-            label: "Tentar novamente",
-            onClick: () => window.location.reload(),
-          }}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -606,6 +590,22 @@ export default function RelatorioPDF() {
           </div>
         </CardContent>
       </Card>
+
+      {totalEntregas === 0 && (
+        <EmptyState
+          icon={Package}
+          title="Nenhuma entrega no período"
+          description="Ajuste o período ou gere relatório quando houver entregas registradas"
+          action={
+            period === "90"
+              ? undefined
+              : {
+                  label: "Ver últimos 90 dias",
+                  onClick: () => setPeriod("90"),
+                }
+          }
+        />
+      )}
     </div>
   );
 }
