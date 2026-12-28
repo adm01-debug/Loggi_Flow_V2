@@ -7,6 +7,12 @@ import * as webpush from "https://esm.sh/web-push@3.6.7?target=deno";
 import { log } from "../_shared/logger.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
+import { segundoFatorCumprido } from "../_shared/auth.ts";
 
 const MAX_BATCH = 100;
 
@@ -85,12 +91,12 @@ export const handler = async (req: Request): Promise<Response> => {
     const body = await req.json().catch(() => null);
 
     if (!isService) {
-      const admin = createClient(supabaseUrl, token);
+      const admin = createClient(supabaseUrl, token, { auth: { autoRefreshToken: false, persistSession: false } });
       const {
         data: { user },
         error: authErr,
       } = await admin.auth.getUser(token);
-      if (authErr || !user) {
+      if (authErr || !user || !(await segundoFatorCumprido(token))) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { ...headers, "Content-Type": "application/json" },
@@ -101,10 +107,34 @@ export const handler = async (req: Request): Promise<Response> => {
       targetUserId = body?.userId ?? null;
     }
 
+    // Contrato de entrada ligado ao handler: a validacao vem DEPOIS do limite de
+    // taxa (429 acima) e DEPOIS da autenticacao (401 acima) — quem nao prova
+    // identidade nao pode receber um 422 confirmando o formato que esta funcao
+    // espera. Roda sobre o corpo cru de `req.json()`, sem adaptador de versao
+    // nenhum no meio (esta funcao nao negocia versao).
+    //
+    // `body` NAO e reatribuido de proposito: `contract.ts` e um `passthrough`
+    // sem `.trim()`, `.default()` nem coercao, entao o valor validado e o mesmo
+    // objeto que o handler ja tem em maos — e `title`/`body` seguem indo crus
+    // para o payload da notificacao.
+    try {
+      validarCom<unknown>(contratoDeEntrada, body);
+    } catch (err) {
+      // `validarCom` so lanca `ContractFailure` (`_shared/contracts/parseBody.ts`);
+      // o ramo generico existe porque o `catch` nao e tipado e um erro inesperado
+      // nao pode virar 500 sem envelope.
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+
     // A chave publica VAPID e, por definicao, publica — ela vai no navegador para
     // o `pushManager.subscribe`. Devolve-la aqui e o que faz o front assinar com o
     // MESMO par que este servidor usa para assinar o envio. Antes o front usava
-    // uma chave de DEMO fixa (usePushNotifications.tsx), par diferente do
+    // uma chave de DEMO fixa (caminho medido em 2026-12-26:
+    // src/hooks/notifications/usePushNotifications.tsx), par diferente do
     // VAPID_PUBLIC_KEY/PRIVATE do servidor: a inscricao ficava presa na chave de
     // demonstracao e NENHUMA notificacao chegava, porque o push assinado com a
     // outra chave e recusado pelo navegador. Ficha 05-06.
@@ -119,20 +149,6 @@ export const handler = async (req: Request): Promise<Response> => {
       return new Response(JSON.stringify({ publicKey: vapidAtual.publicKey }), {
         headers: { ...headers, "Content-Type": "application/json" },
       });
-    }
-
-    if (
-      !body ||
-      typeof body?.title !== "string" ||
-      typeof body?.body !== "string"
-    ) {
-      return new Response(
-        JSON.stringify({ error: "title and body (string) are required" }),
-        {
-          status: 400,
-          headers: { ...headers, "Content-Type": "application/json" },
-        },
-      );
     }
 
     const vapid = getVapid();
@@ -152,7 +168,7 @@ export const handler = async (req: Request): Promise<Response> => {
 
     webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
 
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
     let q = supabase.from("push_subscriptions").select("*");
     if (targetUserId) {

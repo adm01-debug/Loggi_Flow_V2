@@ -533,6 +533,7 @@ export default function PainelOTIF() {
                   header: "OTIF",
                   priority: 1,
                   headClassName: "text-center",
+                  className: "text-center",
                   render: (t) => (
                     <div className="space-y-1">
                       <span
@@ -577,6 +578,7 @@ export default function PainelOTIF() {
                   header: "Classificação",
                   priority: 1,
                   headClassName: "text-center",
+                  className: "text-center",
                   render: (t) => getOTIFBadge(t.otif_rate),
                 },
               ]}

@@ -109,7 +109,10 @@ describe("ocr-receipt-processor/index.ts", () => {
   const src = readFileSync(EDGE, "utf8");
 
   it("valida antes de ler o arquivo e usa os valores validados", () => {
-    expect(src).toContain("parseReceiptRequest(p);");
+    // Etapa 050: o callback do `validateContract` (que recebia `p`) saiu; o
+    // handler roda o proprio validador sobre o corpo, dentro do try.
+    expect(src).toContain("parseReceiptRequest(body);");
+    expect(src).toContain("registrarContratoLog(");
     expect(src).toContain(
       "const { storagePath, deliveryId } = parseReceiptRequest(body);",
     );

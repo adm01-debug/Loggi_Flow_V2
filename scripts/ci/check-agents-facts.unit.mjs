@@ -1,5 +1,5 @@
 // Teste do gate de fatos do AGENTS.md (scripts/ci/check-agents-facts.mjs).
-// Cada caso monta um repositorio sintetico (AGENTS.md + baseline + migrations + workflows) e roda o CLI
+// Cada caso monta um repositorio sintetico (AGENTS.md + baseline + workflows) e roda o CLI
 // como subprocesso: o contrato e a saida e o codigo de saida.
 // Rodar: node --test scripts/ci/check-agents-facts.unit.mjs
 
@@ -27,7 +27,7 @@ const BASELINE = {
   },
 };
 
-function repo({ agents, migrations = 3, workflows = ["ci-nexus.yml"], lintWarnings = 0 }) {
+function repo({ agents, workflows = ["ci-nexus.yml"], lintWarnings = 0 }) {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "agents-facts-"));
   temporarios.push(raiz);
   fs.writeFileSync(path.join(raiz, "AGENTS.md"), agents);
@@ -36,13 +36,6 @@ function repo({ agents, migrations = 3, workflows = ["ci-nexus.yml"], lintWarnin
     path.join(raiz, "scripts", "ci", "github-settings-baseline.json"),
     JSON.stringify(BASELINE),
   );
-  fs.mkdirSync(path.join(raiz, "supabase", "migrations"), { recursive: true });
-  for (let i = 0; i < migrations; i += 1) {
-    fs.writeFileSync(
-      path.join(raiz, "supabase", "migrations", `20260101${i}_teste.sql`),
-      "",
-    );
-  }
   if (lintWarnings !== null)
     fs.writeFileSync(
       path.join(raiz, ".warning-budget.json"),
@@ -62,12 +55,12 @@ function rodar(raiz) {
 }
 
 const CERTO =
-  "Mergeie quando os 3 required checks estiverem verdes.\nAs migrations (hoje **3** em 2026-11-25).\nO teto e `lintWarnings: 0`.\nCI em `.github/workflows/ci-nexus.yml`.\n";
+  "Mergeie quando os 3 required checks estiverem verdes.\nO teto e `lintWarnings: 0`.\nCI em `.github/workflows/ci-nexus.yml`.\n";
 
 test("fatos conferidos passam", () => {
   const r = rodar(repo({ agents: CERTO }));
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /agents-facts] OK: 3 required checks, 3 migrations e 0 avisos/);
+  assert.match(r.out, /agents-facts] OK: 3 required checks e 0 avisos/);
 });
 
 test("numero de required checks divergente reprova", () => {
@@ -76,12 +69,6 @@ test("numero de required checks divergente reprova", () => {
   );
   assert.equal(r.code, 1);
   assert.match(r.out, /diz "os 9 required checks", mas .*lista 3/);
-});
-
-test("contagem de migrations divergente reprova", () => {
-  const r = rodar(repo({ agents: CERTO, migrations: 5 }));
-  assert.equal(r.code, 1);
-  assert.match(r.out, /diz 3 migrations .*ha 5 arquivos/);
 });
 
 test("workflow citado que nao existe reprova", () => {
@@ -96,7 +83,6 @@ test("frase removida do AGENTS.md reprova em vez de passar em silencio", () => {
   const r = rodar(repo({ agents: "Nada afirmado.\n" }));
   assert.equal(r.code, 1);
   assert.match(r.out, /nao afirma mais "os N required checks"/);
-  assert.match(r.out, /nao afirma mais a contagem de migrations/);
   assert.match(r.out, /nao afirma mais o teto de avisos/);
 });
 

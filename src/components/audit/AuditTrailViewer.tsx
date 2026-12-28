@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useCallback, useEffect } from "react";
+import type { DateRange } from "react-day-picker";
 import { gerarRequestId } from "@/lib/requestId";
 import { SortIcon } from "@/components/common/SortIcon";
 import {
@@ -36,14 +37,16 @@ import { toast } from "sonner";
 
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
+import { ErrorState } from "@/components/common/ErrorState";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { usePagination } from "@/hooks/common/usePagination";
-import { useFilters } from "@/hooks/common/useFilters";
+import { useFilters, limitesDoPeriodo } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { useExport } from "@/hooks/common/useExport";
 import { useVirtualTable } from "@/hooks/ui/useVirtualTable";
+import { log } from "@/utils/logSeguro";
 
 interface AuditTrailViewerProps {
   recordId?: string;
@@ -61,16 +64,23 @@ export function AuditTrailViewer({
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [actionFilter, setActionFilter] = useState("all");
   const [tableFilter, setTableFilter] = useState("all");
+  const [periodo, setPeriodo] = useState<DateRange>();
   const { exportToCSV } = useExport();
+  // O periodo vai na consulta: filtrar so os 500 mais recentes esconderia os antigos.
+  const { inicio, fim } = limitesDoPeriodo(periodo);
 
   const {
     data: logs = [],
     isLoading,
+    isError,
+    error,
     refetch,
   } = useAuditLogs({
     table_name: tableName || undefined,
     record_id: recordId || undefined,
     limit: 500,
+    startDate: inicio?.toISOString(),
+    endDate: fim?.toISOString(),
   });
 
   // Referencia estavel (contrato em src/hooks/data/useRealtime.tsx).
@@ -113,10 +123,7 @@ export function AuditTrailViewer({
         // A RPC só existe depois da migration lgpd_fks_e_leitura_pii; sem ela a
         // trilha continua abrindo (a tela não pode quebrar por causa da auditoria).
         if (error)
-          console.warn(
-            "[auditoria] leitura de PII não registrada",
-            error.message,
-          );
+          log.warn("[auditoria] leitura de PII não registrada", error.message);
       });
   }, [recordId, tableName]);
 
@@ -237,6 +244,8 @@ export function AuditTrailViewer({
               { value: "READ_PII", label: "Leitura de Dados Pessoais" },
             ]}
             statusLabel="Ação"
+            dateRange={periodo}
+            onDateRangeChange={setPeriodo}
             extraFilters={[
               {
                 key: "table_name",
@@ -252,12 +261,14 @@ export function AuditTrailViewer({
             hasActiveFilters={
               hasActiveFilters ||
               actionFilter !== "all" ||
-              tableFilter !== "all"
+              tableFilter !== "all" ||
+              periodo !== undefined
             }
             onClearFilters={() => {
               clearFilters();
               setActionFilter("all");
               setTableFilter("all");
+              setPeriodo(undefined);
             }}
             totalFiltered={sortedData.length}
             totalOriginal={logs.length}
@@ -503,7 +514,15 @@ export function AuditTrailViewer({
         </div>
       </div>
 
-      {sortedData.length === 0 && (
+      {isError && (
+        <ErrorState
+          title="Não foi possível carregar a trilha de auditoria"
+          onRetry={() => refetch()}
+          error={error}
+        />
+      )}
+
+      {!isError && sortedData.length === 0 && (
         <div className="flex flex-col items-center py-12">
           <History className="w-12 h-12 text-muted-foreground/30 mb-4" />
           <p className="text-muted-foreground">Nenhum log encontrado</p>

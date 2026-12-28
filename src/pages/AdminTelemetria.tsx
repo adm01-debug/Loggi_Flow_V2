@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Info } from "lucide-react";
 import { TelemetriaCabecalho } from "@/components/admin/TelemetriaCabecalho";
+import { RealtimeStatus } from "@/components/common/RealtimeStatus";
+import { SystemPulse } from "@/components/layout/SystemPulse";
 import { TelemetriaAbas } from "@/components/admin/TelemetriaAbas";
 import { TelemetriaFiltros } from "@/components/admin/TelemetriaFiltros";
 import { TelemetryCharts } from "@/components/admin/telemetry/TelemetryCharts";
@@ -253,6 +255,11 @@ export default function AdminTelemetriaPage() {
         onLimpar={handleCleanup}
         onAtualizar={() => refetch()}
       />
+      {/* E004: conexao em tempo real e pulso do sistema sairam do cabecalho global. */}
+      <div className="flex flex-wrap items-center gap-4">
+        <RealtimeStatus />
+        <SystemPulse />
+      </div>
 
       <Tabs defaultValue="database" className="space-y-4">
         <TelemetriaAbas />

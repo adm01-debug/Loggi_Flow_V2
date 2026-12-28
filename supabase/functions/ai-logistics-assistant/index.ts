@@ -8,6 +8,11 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { ValidationError } from "../_shared/validate.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
 import { parseAssistantRequest } from "./parse.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 // Type definitions for contextual data
 interface Transportadora {
@@ -79,7 +84,11 @@ export const handler = async (req: Request) => {
     const auth = await requireUser(req);
     if (!auth.ok) {
       return new Response(
-        JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Não autorizado." }),
+        JSON.stringify({
+          success: false,
+          error: "UNAUTHORIZED",
+          message: "Não autorizado.",
+        }),
         {
           status: auth.status,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -87,15 +96,37 @@ export const handler = async (req: Request) => {
       );
     }
     // O usuário é identificado pelas claims do JWT, nunca por um campo do body.
-    const userId = auth.claims.sub;
-
     const body = await req.json();
+
+    // Contrato de entrada ligado ao handler: a recusa de payload sai no
+    // envelope unico (422 `VALIDATION_FAILED` com `fields[].path`), e nao mais
+    // num texto livre por funcao. Fica DEPOIS do limite de taxa e da auth de
+    // proposito: quem nao prova identidade recebe 401, nao um 422 que
+    // confirmaria o formato esperado do corpo. O resultado e descartado porque
+    // `parseAssistantRequest` continua sendo quem normaliza (apara o texto,
+    // resolve o alias `prompt`, assume historico vazio e `stream` desligado);
+    // o schema recusa o mesmo conjunto que ele, so que antes.
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, body);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+
     const { message, conversationHistory, stream } =
       parseAssistantRequest(body);
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
     // `ai-assistant-v2` esta no banco e nenhum lado a lia: cada pergunta e uma
@@ -303,6 +334,13 @@ ${linhasPerformance || "      • sem dado de performance disponivel"}
       },
     );
   } catch (error) {
+    // Inalcancavel pelo caminho normal desde que o contrato passou a recusar o
+    // mesmo conjunto ANTES de `parseAssistantRequest` (medido em 2026-12-27:
+    // todo caso que caia aqui ja sai 422 acima). Fica por duas razoes: e a rede
+    // de seguranca caso o schema e o parse divirjam num campo novo — sem ela a
+    // divergencia viraria 500 —, e
+    // `tests/contracts/ai-logistics-assistant-texto.spec.ts:169` exige este
+    // ramo com `status: 400` no fonte, arquivo fora desta pasta.
     if (error instanceof ValidationError) {
       return new Response(
         JSON.stringify({

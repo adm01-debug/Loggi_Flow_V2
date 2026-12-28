@@ -2,6 +2,11 @@ import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 export const handler = async (req: Request) => {
   const headers = getCorsHeaders(req);
@@ -22,23 +27,36 @@ export const handler = async (req: Request) => {
   }
 
   try {
-    const { prefix } = await req.json();
+    const corpo: unknown = await req.json();
 
     // k-anonymity: o cliente envia apenas o prefixo de 5 hex do SHA-1 (etapa 007).
     // A senha completa nunca chega aqui. Devolvemos os sufixos + contagens para
     // o cliente comparar localmente.
-    if (
-      !prefix ||
-      typeof prefix !== "string" ||
-      !/^[0-9A-Fa-f]{5}$/.test(prefix)
-    ) {
-      return new Response(
-        JSON.stringify({ error: "Valid 5-hex prefix is required" }),
-        {
-          status: 400,
-          headers: { ...headers, "Content-Type": "application/json" },
-        },
-      );
+    //
+    // Quem recusa agora e o schema Zod de `contract.ts`, sobre o corpo cru (esta
+    // funcao nao tem adaptador de versao). Antes a recusa era um 400 proprio com
+    // texto livre (`"Valid 5-hex prefix is required"`), sem `version` nem
+    // `requestId`; agora sai no envelope unico (422 `VALIDATION_FAILED` com
+    // `fields[].path` = "prefix"), o mesmo que o front ja le nos webhooks. O
+    // conjunto recusado nao mudou: o regex do schema e o mesmo do antigo `if`,
+    // aplicado ao mesmo valor cru, por isso aquele bloco saiu em vez de ficar
+    // inalcancavel.
+    //
+    // A validacao continua ANTES do limite de taxa, de proposito (ver o bloco
+    // abaixo): depois dele, 20 corpos invalidos por minuto passariam a consumir a
+    // cota e um prefixo valido que hoje e atendido viraria 429. Aqui nao ha
+    // guarda de identidade para esta ordem atropelar — o endpoint e publico por
+    // desenho (chamado no cadastro, antes de haver sessao), entao nao existe 401
+    // que o 422 pudesse adiantar.
+    let prefix: string;
+    try {
+      prefix = validarCom(contratoDeEntrada, corpo).prefix;
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
 
     // Rate limit por IP (consulta de vazamento de senha: 20/min por IP). Esta funcao nao tinha limite nenhum, apesar de

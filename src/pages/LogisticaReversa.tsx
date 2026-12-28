@@ -79,7 +79,7 @@ export default function LogisticaReversa() {
       },
       aprovado: {
         label: "Aprovado",
-        color: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+        color: "bg-blue-500/10 text-blue-600 border-blue-500/20",
         icon: CheckCircle2,
       },
       em_transito: {
@@ -214,7 +214,7 @@ export default function LogisticaReversa() {
         <div className="flex items-center gap-3">
           <Button
             size="lg"
-            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
+            className="h-14 px-8 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-black uppercase tracking-widest text-xs gap-3 transition-all shadow-lg shadow-primary/20"
             onClick={() => {
               setEditItem(null);
               setIsCreateOpen(true);
@@ -283,11 +283,10 @@ export default function LogisticaReversa() {
         <CardHeader className="pb-0">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
             <div className="relative w-full md:w-96">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
+                leftIcon={<Search className="h-4 w-4" />}
                 data-filtro-busca=""
                 placeholder="Pesquisar por motivo, cliente ou rastreio..."
-                className="pl-10"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -449,7 +448,7 @@ export default function LogisticaReversa() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        className="gap-2 text-blue-500"
+                        className="gap-2 text-blue-600"
                         onClick={() =>
                           updateStatus.mutate({
                             id: item.id,

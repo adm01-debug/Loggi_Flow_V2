@@ -21,11 +21,15 @@ export function useLgpdErase() {
 
   return useMutation({
     mutationFn: async (userId: string) => {
-      const data = await invokeEdge("lgpd-erase-user", { userId }, {
-        headers: session?.access_token
-          ? { Authorization: `Bearer ${session.access_token}` }
-          : undefined,
-      });
+      const data = await invokeEdge(
+        "lgpd-erase-user",
+        { userId, confirm: true },
+        {
+          headers: session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : undefined,
+        },
+      );
       return data as { message?: string };
     },
     onSuccess: () => {

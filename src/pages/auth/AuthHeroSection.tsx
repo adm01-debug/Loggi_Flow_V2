@@ -267,7 +267,9 @@ function StatCard({ stat, index }: { stat: (typeof stats)[0]; index: number }) {
             // discordaria do número que entra no lugar dele.
             formatValue={(v) =>
               `${stat.prefix}${
-                stat.decimals ? v.toFixed(stat.decimals) : v.toLocaleString("pt-BR")
+                stat.decimals
+                  ? v.toFixed(stat.decimals)
+                  : v.toLocaleString("pt-BR")
               }${stat.suffix}`
             }
           />
@@ -407,10 +409,13 @@ export function AuthHeroSection() {
             <Users className="w-4 h-4" />
             <span>O que nossos clientes dizem</span>
           </div>
-          <div className="flex gap-1">
+          <div className="flex gap-1" aria-hidden="true">
             {testimonials.map((_, i) => (
               <button
                 key={i}
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
                 onClick={() => setCurrentTestimonial(i)}
                 className={`w-2 h-2 rounded-full transition-all ${i === currentTestimonial ? "bg-primary w-4" : "bg-muted-foreground/30 hover:bg-muted-foreground/50"}`}
               />

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { MemoryRouter, useLocation } from "react-router-dom";
 
 interface Op {
   m: string;
@@ -82,8 +84,25 @@ async function esvaziar() {
   });
 }
 
+function Sonda() {
+  return <output data-testid="rota">{useLocation().pathname}</output>;
+}
+
+function Roteador({ children }: { children: ReactNode }) {
+  return (
+    <MemoryRouter>
+      <Sonda />
+      {children}
+    </MemoryRouter>
+  );
+}
+
+function renderizar() {
+  return renderHook(() => useSmartAlerts(), { wrapper: Roteador });
+}
+
 async function montar() {
-  const hook = renderHook(() => useSmartAlerts());
+  const hook = renderizar();
   await esvaziar();
   return hook;
 }
@@ -97,7 +116,7 @@ beforeEach(async () => {
   mocks.canais.length = 0;
   mocks.inserirTatico = null;
   // o store de alertas e global do modulo: zera antes de cada teste
-  const limpeza = renderHook(() => useSmartAlerts());
+  const limpeza = renderizar();
   act(() => limpeza.result.current.clearAllAlerts());
   limpeza.unmount();
   vi.clearAllMocks();
@@ -134,11 +153,8 @@ describe("useSmartAlerts prazos criticos", () => {
     });
     expect(result.current.unreadCount).toBe(1);
     expect(mocks.toastError).toHaveBeenCalledWith(
-      "Coleta Atrasada",
-      expect.objectContaining({
-        description: "Coleta COL-1 ultrapassou 48h sem finalização",
-        duration: 8000,
-      }),
+      "1 coleta atrasada",
+      expect.objectContaining({ id: "coleta_atrasada", duration: 8000 }),
     );
   });
 
@@ -182,8 +198,8 @@ describe("useSmartAlerts prazos criticos", () => {
       message: "Coleta COL-2 está próxima do limite de 48h",
     });
     expect(mocks.toastWarning).toHaveBeenCalledWith(
-      "Prazo Crítico",
-      expect.objectContaining({ duration: 5000 }),
+      "1 coleta perto do limite de 48 h",
+      expect.objectContaining({ id: "prazo_critico", duration: 5000 }),
     );
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
@@ -245,9 +261,7 @@ describe("useSmartAlerts prazos criticos", () => {
     expect(mocks.toastError).toHaveBeenCalledTimes(1);
   });
 
-  it("acao do toast leva para a lista da entidade", async () => {
-    const local = { href: "/" };
-    vi.stubGlobal("location", local);
+  it("acao do aviso leva para a lista pelo roteador, sem refazer a checagem", async () => {
     mocks.tabelas.coletas = [
       {
         id: "c1",
@@ -256,14 +270,30 @@ describe("useSmartAlerts prazos criticos", () => {
         status: "agendada",
       },
     ];
+    mocks.tabelas.entregas = [
+      {
+        id: "e1",
+        numero_entrega: "ENT-1",
+        previsao_entrega: horasAtras(2),
+        status: "em_transito",
+      },
+    ];
     await montar();
+    const consultas = mocks.chamadas.length;
 
-    const opcoes = mocks.toastError.mock.calls[0][1] as {
-      action: { label: string; onClick: () => void };
+    const clicarAcao = (ordem: number) => {
+      const { action } = mocks.toastError.mock.calls[ordem][1] as {
+        action: { label: string; onClick: () => void };
+      };
+      act(() => action.onClick());
+      return action.label;
     };
-    expect(opcoes.action.label).toBe("Ver detalhes");
-    opcoes.action.onClick();
-    expect(local.href).toBe("/coletas");
+    expect(clicarAcao(0)).toBe("Ver coletas");
+    expect(screen.getByTestId("rota")).toHaveTextContent("/coletas");
+    expect(clicarAcao(1)).toBe("Ver entregas");
+    expect(screen.getByTestId("rota")).toHaveTextContent("/entregas");
+    await esvaziar();
+    expect(mocks.chamadas).toHaveLength(consultas);
   });
 });
 
@@ -293,8 +323,17 @@ describe("useSmartAlerts alertas taticos em tempo real", () => {
     });
     expect(mocks.toastError).toHaveBeenCalledWith(
       "TÁTICO: CRÍTICO",
-      expect.objectContaining({ duration: 8000 }),
+      expect.objectContaining({
+        id: "nexus_tactical",
+        description: "ABC-1234: pneu furado",
+        duration: 8000,
+      }),
     );
+    const { action } = mocks.toastError.mock.calls[0][1] as {
+      action: { onClick: () => void };
+    };
+    act(() => action.onClick());
+    expect(screen.getByTestId("rota")).toHaveTextContent("/ocorrencias");
   });
 
   it("log nao critico sem veiculo vira aviso do SISTEMA", async () => {

@@ -1,4 +1,4 @@
-import { ReactNode, Suspense, lazy, useState } from "react";
+import { ReactNode, Suspense, lazy, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { AppSidebar } from "./AppSidebar";
 import { Header } from "./Header";
@@ -15,10 +15,10 @@ import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { DrenarFilaOffline } from "@/components/pwa/DrenarFilaOffline";
 import { LevelUpModal } from "@/components/gamification/LevelUpModal";
 import { useUserPreferences } from "@/features/preferences";
-import { useTouchGestures } from "@/hooks/ui/useTouchGestures";
 import { useGestoBordaEsquerda } from "@/hooks/ui/useGestoBordaEsquerda";
 import { usePerformanceMonitor } from "@/hooks/analytics/usePerformanceMonitor";
 import { useOnboarding } from "@/hooks/ui/useOnboarding";
+import { setMuted } from "@/utils/celebrationSounds";
 
 const OnboardingWizard = lazy(() =>
   import("@/components/onboarding/OnboardingWizard").then((m) => ({
@@ -38,6 +38,11 @@ const OnboardingChecklist = lazy(() =>
 const BrowserNotificationPrompt = lazy(() =>
   import("@/components/notifications/BrowserNotificationPrompt").then((m) => ({
     default: m.BrowserNotificationPrompt,
+  })),
+);
+const AvisosDoNavegador = lazy(() =>
+  import("@/components/notifications/AvisosDoNavegador").then((m) => ({
+    default: m.AvisosDoNavegador,
   })),
 );
 const KeyboardShortcutsHelp = lazy(() =>
@@ -66,8 +71,10 @@ interface MainLayoutProps {
 }
 
 export function MainLayout({ children }: MainLayoutProps) {
-  useUserPreferences(); // Applies global styles and classes based on stored preferences
-  useTouchGestures();
+  // Applies global styles and classes based on stored preferences
+  const { preferences } = useUserPreferences();
+  const efeitosSonoros = preferences.gamification.soundEffects;
+  useEffect(() => setMuted(!efeitosSonoros), [efeitosSonoros]);
   // Etapa 163: deslizar da borda esquerda abre o mesmo menu do botao.
   const [menuCelularAberto, setMenuCelularAberto] = useState(false);
   useGestoBordaEsquerda(() => setMenuCelularAberto(true));
@@ -137,6 +144,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         <InstallPrompt />
         <UpdatePrompt />
         <BrowserNotificationPrompt />
+        <AvisosDoNavegador />
         <KeyboardShortcutsHelp />
         <OnboardingWizard />
         {/* Etapa 102 do plano de UX: o checklist era o unico passo do

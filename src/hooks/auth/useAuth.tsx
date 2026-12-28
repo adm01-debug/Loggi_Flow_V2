@@ -4,14 +4,17 @@ import {
   useEffect,
   useState,
   ReactNode,
+  useRef,
 } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { authService, Profile } from "@/services/api/authService";
 import { limparTodosOsRascunhos } from "@/lib/rascunhoFluxo";
+import { limparDadosLocaisDoUsuario } from "@/lib/dadosLocaisDoUsuario";
 import { limparTodosOsArquivosRascunho } from "@/lib/rascunhoArquivo";
 import { CHAVE_SESSAO } from "@/lib/chaveSessao";
 import { useSessaoEntreAbas } from "@/hooks/auth/useSessaoEntreAbas";
+import { log } from "@/utils/logSeguro";
 
 // P25: hidratação instantânea via localStorage.
 //
@@ -124,6 +127,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRoles([]);
   }, user !== null);
 
+  // O efeito de montagem precisa da versao mais atual de `fetchUserData` sem
+  // re-assinar `onAuthStateChange` a cada render.
+  const fetchUserDataRef = useRef<(userId: string) => Promise<void>>(
+    async () => undefined,
+  );
+
   const fetchUserData = async (userId: string) => {
     try {
       const [profileData, rolesData] = await Promise.all([
@@ -147,12 +156,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.getItem(streakKey) !== today
       ) {
         localStorage.setItem(streakKey, today);
-        await authService.updateStreak(userId);
+        if ((await authService.updateStreak(userId)) === false) {
+          localStorage.removeItem(streakKey);
+        }
       }
     } catch (err) {
-      console.error("Error fetching user data:", err);
+      log.error("[auth] falha ao carregar dados do usuario:", err);
     }
   };
+
+  useEffect(() => {
+    // Sempre a versao mais recente: o efeito de montagem abaixo so le a ref.
+    fetchUserDataRef.current = fetchUserData;
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -168,9 +184,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // ProtectedRoute se a rede estiver lenta.
     const timer = user
       ? setTimeout(() => {
-          fetchUserData(user.id).catch((err) =>
-            console.error("[auth] fetchUserData failed:", err),
-          );
+          fetchUserDataRef
+            .current(user.id)
+            .catch((err) =>
+              log.error("[auth] falha ao carregar dados do usuario:", err),
+            );
         }, 0)
       : null;
 
@@ -183,9 +201,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(newSession?.user ?? null);
 
       if (newSession?.user) {
-        fetchUserData(newSession.user.id).catch((err) =>
-          console.error("[auth] fetchUserData failed:", err),
-        );
+        fetchUserDataRef
+          .current(newSession.user.id)
+          .catch((err) =>
+            log.error("[auth] falha ao carregar dados do usuario:", err),
+          );
       } else {
         setProfile(null);
         setRoles([]);
@@ -197,6 +217,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isMounted = false;
       subscription.unsubscribe();
     };
+    // Sessao inicial vem do cache: monta uma vez e o `onAuthStateChange`
+    // assume depois. `fetchUserData` e lido pela ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -235,6 +257,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Etapa 090: rascunho pertence ao usuario que saiu, nunca ao proximo.
     limparTodosOsRascunhos();
     void limparTodosOsArquivosRascunho();
+    // Etapa 144: fila offline e origens de despacho nao ficam para o proximo usuario.
+    limparDadosLocaisDoUsuario();
     setUser(null);
     setSession(null);
     setProfile(null);

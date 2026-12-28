@@ -15,6 +15,7 @@ import {
   BarChart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FOCO_ACIONAVEL } from "@/lib/cardAcionavel";
 import { useNavigate } from "react-router-dom";
 import { useNexusHealth } from "@/hooks/system/useNexusHealth";
 import { m, AnimatePresence } from "framer-motion";
@@ -36,6 +37,9 @@ interface AlertsPanelProps extends React.HTMLAttributes<HTMLDivElement> {
   isLoading?: boolean;
   onDismiss?: (alertId: string) => void;
   onViewDetails?: (alert: RecentAlert) => void;
+  /** Alertas ativos que o usuario dispensou e o painel nao mostra. */
+  dismissedCount?: number;
+  onRestoreDismissed?: () => void;
 }
 
 const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
@@ -45,6 +49,8 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
       isLoading,
       onDismiss,
       onViewDetails,
+      dismissedCount = 0,
+      onRestoreDismissed,
       className,
       ...props
     },
@@ -210,6 +216,7 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
+                        aria-label="Configurar alertas"
                         variant="ghost"
                         size="icon"
                         className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 transition-all"
@@ -256,7 +263,10 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
                   <div className="relative group/counter">
                     <div className="absolute inset-0 bg-destructive/30 blur-xl rounded-full animate-pulse" />
-                    <div className="relative bg-destructive text-white px-4 sm:px-8 py-2 sm:py-3 rounded-xl sm:rounded-2xl border-b-[4px] border-black/40 font-black text-xs sm:text-base shadow-2xl transform hover:scale-105 transition-all cursor-default tracking-tighter">
+                    {/* Contraste (etapa 160): branco sobre `--destructive` (0 84% 60%) da
+                        3.78:1 e o axe reprova. `--destructive-foreground` e o token
+                        do tema para texto sobre essa cor. */}
+                    <div className="relative bg-destructive text-destructive-foreground px-4 sm:px-8 py-2 sm:py-3 rounded-xl sm:rounded-2xl border-b-[4px] border-black/40 font-black text-xs sm:text-base shadow-2xl transform hover:scale-105 transition-all cursor-default tracking-tighter">
                       {alerts.length} DELTA DETECTADOS
                     </div>
                   </div>
@@ -280,11 +290,14 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                   <ShieldCheck className="w-14 h-14 text-primary" />
                 </div>
                 <h4 className="text-3xl font-black text-white italic uppercase tracking-tighter relative z-10 mb-2">
-                  NÚCLEO ESTÁVEL
+                  {dismissedCount > 0
+                    ? "ALERTAS DISPENSADOS"
+                    : "NÚCLEO ESTÁVEL"}
                 </h4>
                 <p className="text-sm text-muted-foreground font-bold uppercase tracking-widest relative z-10 max-w-sm mx-auto leading-relaxed">
-                  Todos os protocolos operando em conformidade total. Nenhuma
-                  divergência detectada no perímetro Nexus.
+                  {dismissedCount > 0
+                    ? "Há alertas ativos que você dispensou neste navegador."
+                    : "Todos os protocolos operando em conformidade total. Nenhuma divergência detectada no perímetro Nexus."}
                 </p>
               </m.div>
             ) : (
@@ -386,7 +399,22 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
                             <div className="space-y-2">
                               <h4 className="text-lg sm:text-2xl font-black text-white leading-tight tracking-tighter group-hover/alert:translate-x-2 transition-transform duration-700 uppercase italic">
-                                {alert.message}
+                                {onViewDetails ? (
+                                  // Teclado: o clique do botao sobe ate o
+                                  // cartao. O cartao nao pode ser botao porque
+                                  // contem o "Dispensar alerta".
+                                  <button
+                                    type="button"
+                                    className={cn(
+                                      "text-left uppercase",
+                                      FOCO_ACIONAVEL,
+                                    )}
+                                  >
+                                    {alert.message}
+                                  </button>
+                                ) : (
+                                  alert.message
+                                )}
                               </h4>
                               <p className="text-sm font-bold text-muted-foreground uppercase tracking-[0.2em] font-mono">
                                 ID_PROTOCOL: NX-{index + 1024}-SRV
@@ -412,9 +440,10 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
 
                           {onDismiss && (
                             <Button
+                              aria-label="Dispensar alerta"
                               variant="ghost"
                               size="icon"
-                              className="h-14 w-14 shrink-0 opacity-0 group-hover/alert:opacity-100 transition-all hover:bg-destructive hover:text-white rounded-[1.25rem] border border-white/10 group-hover/alert:rotate-90"
+                              className="h-14 w-14 shrink-0 [@media(hover:hover)]:opacity-0 focus-visible:opacity-100 group-hover/alert:opacity-100 transition-all hover:bg-destructive hover:text-white rounded-[1.25rem] border border-white/10 group-hover/alert:rotate-90"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onDismiss(alert.id);
@@ -429,6 +458,14 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
                   })}
                 </AnimatePresence>
               </ScrollArea>
+            )}
+
+            {dismissedCount > 0 && onRestoreDismissed && (
+              <div className="mt-6 flex justify-center">
+                <Button variant="outline" onClick={onRestoreDismissed}>
+                  Mostrar alertas dispensados ({dismissedCount})
+                </Button>
+              </div>
             )}
 
             {/* Footer Control */}

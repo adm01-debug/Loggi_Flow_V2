@@ -5,7 +5,9 @@ import AlertasCusto from "../AlertasCusto";
 
 // A pagina usa os hooks de URL (etapas 174-183); o teste nasceu antes deles.
 const render = (ui: React.ReactElement) =>
-  renderBase(<MemoryRouter initialEntries={["/alertas-custo"]}>{ui}</MemoryRouter>);
+  renderBase(
+    <MemoryRouter initialEntries={["/alertas-custo"]}>{ui}</MemoryRouter>,
+  );
 
 const mocks = vi.hoisted(() => ({
   isAdmin: false,
@@ -62,9 +64,9 @@ const RESTRICAO = "Somente administradores gerenciam alertas de custo";
 
 const alerta = {
   id: "a-1",
-  nome: "Frete SP",
-  tipo: "valor_maximo",
-  valor_limite: 500,
+  tipo: "rota",
+  estado_destino: "SP",
+  limite_mensal: 500,
   ativo: true,
   created_at: "2026-12-01T10:00:00.000Z",
 };
@@ -115,7 +117,7 @@ describe("AlertasCusto - visibilidade por papel", () => {
     mocks.alertas = [alerta];
     render(<AlertasCusto />);
     expect(
-      screen.getByRole("button", { name: "Editar Frete SP" }),
+      screen.getByRole("button", { name: "Editar Rota SP" }),
     ).toBeEnabled();
     expect(screen.getByRole("switch")).toBeEnabled();
   });
@@ -123,9 +125,9 @@ describe("AlertasCusto - visibilidade por papel", () => {
   it("nao-admin com dados (defesa) ve a lista com acoes desabilitadas", () => {
     mocks.alertas = [alerta];
     render(<AlertasCusto />);
-    expect(screen.getByText("Frete SP")).toBeInTheDocument();
+    expect(screen.getByText("Rota SP")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Editar Frete SP" }),
+      screen.getByRole("button", { name: "Editar Rota SP" }),
     ).toBeDisabled();
     expect(screen.getByRole("switch")).toBeDisabled();
     expect(screen.getByRole("button", { name: /Novo Alerta/ })).toBeDisabled();

@@ -1,6 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString } from "../_shared/validate.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { envelopeV2 } from "../_shared/contracts/envelopeV2.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { buildEventKey, claimIdempotencyKey } from "../_shared/idempotency.ts";
@@ -8,6 +10,10 @@ import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  resolverVersao,
+  versaoPedida,
+} from "../_shared/contracts/versaoNoWebhook.ts";
 import { fail, type ContextoDeResposta } from "../_shared/contracts/respond.ts";
 import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { REQUEST_ID_HEADER } from "../_shared/requestId.ts";
@@ -187,41 +193,92 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const body = JSON.parse(raw);
+    const corpoCru = JSON.parse(raw);
     log.info("Nexus Webhook received");
 
-    // Contract Validation
-    const { isValid, errors } = await validateContract(
+    // Contract Validation: quem recusa agora e o schema Zod de `./contract.ts`,
+    // que existia no repo sem nenhum handler importa-lo (codigo morto). Ele
+    // descreve o corpo do PARCEIRO (`event`/`source`/`carrier_id`/`text` na
+    // raiz), entao a validacao vem ANTES do adaptador v1->v2 — os quatro
+    // `requireString` que faziam a recusa rodavam DEPOIS, sobre o envelope v2,
+    // onde esses campos nao existem na raiz: todo evento, valido ou nao, caia
+    // no ramo "Unsupported event source or type" e era recusado. A resposta sai
+    // no envelope unico dos contratos (422 `VALIDATION_FAILED` com
+    // `fields[].path`) em vez do 400 `Contract Violation` com texto livre.
+    //
+    // `validarCom<unknown>`: o `v1` daqui termina em `transform`, entao entrada
+    // e saida tem tipos diferentes e o generico nao casa sozinho.
+    let erroDeContrato: Error | undefined;
+    try {
+      // Corpo que ja chega no envelope v2 nao e descrito pelo schema v1 (ali
+      // `event`/`source` ficam na raiz): quem recusa nesse caso e `envelopeV2`.
+      // Mesmo criterio de `paraV2` (`webhookV2.ts:174`); o efeito sobre corpo em
+      // forma v1 que mande a chave `version` esta documentado em
+      // `envelopeV2.ts`.
+      validarCom<unknown>(
+        corpoCru?.version === "v2" ? envelopeV2 : contratoDeEntrada,
+        corpoCru,
+      );
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    await registrarContratoLog(
       supabaseClient,
       "nexus-webhook-receiver",
-      body,
-      (p) => {
-        if (p.event === "messages.upsert") {
-          requireString(p, "event");
-          if (!p.data) throw new Error("data is required for messages.upsert");
-        } else if (p.source === "generic_api") {
-          requireString(p, "source");
-          requireString(p, "carrier_id");
-          requireString(p, "text");
-        } else {
-          throw new Error("Unsupported event source or type");
-        }
-      },
+      corpoCru,
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: versaoPedida(req) ?? "v1",
+        requestId: ctx.requestId,
+      });
+    }
+
+    // Etapas 116-119: versao negociada depois da validacao de contrato.
+    const versaoNexus = resolverVersao(req, "nexus", corpoCru);
+    if (!versaoNexus.negociacao.aceita) {
       return new Response(
         JSON.stringify({
-          error: "Contract Violation",
-          details: errors,
-          nexus_protocol: "CORE_GATE_REJECTION",
+          error: versaoNexus.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: versaoNexus.versao,
         }),
         {
-          headers: { ...headers, "Content-Type": "application/json" },
-          status: 400,
+          status: versaoNexus.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...versaoNexus.negociacao.headers,
+            "Content-Type": "application/json",
+          },
         },
       );
     }
+
+    // Versao viva mas com data de corte: `Deprecation`/`Sunset`/`Link` so eram
+    // devolvidos quando a negociacao RECUSAVA, entao o parceiro que ainda manda
+    // v1 nunca era avisado de que a versao morre. Fundir aqui faz toda resposta
+    // seguinte carregar o aviso.
+    Object.assign(headers, versaoNexus.negociacao.headers);
+
+    // Etapas 116-119: daqui para baixo tudo le o formato v2 — o corpo que o
+    // parceiro mandou mora em `payload` e o tipo em `event_type`.
+    const body = versaoNexus.payload as Record<string, any> & {
+      event?: string;
+      source?: string;
+      event_id?: string;
+      id?: unknown;
+      carrier_id?: string;
+      cotacao_id?: string;
+      text?: string;
+      data?: any;
+    };
 
     // Idempotency guard - etapa 140 (B-02): a chave nao pode depender do relogio do
     // servidor, que muda a cada reenvio. Identificadores reais do evento, na ordem,

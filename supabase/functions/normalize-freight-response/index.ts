@@ -1,6 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString, ValidationError } from "../_shared/validate.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { log } from "../_shared/logger.ts";
 import { parseLocaleNumber } from "../_shared/number.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
@@ -8,10 +12,6 @@ import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { requireUser } from "../_shared/auth.ts";
-
-/** Formato aceito por `transportadoras.id` / `cotacoes_multicanal.transportadora_id`. */
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
@@ -32,50 +32,48 @@ export const handler = async (req: Request): Promise<Response> => {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
     const body = await req.json();
-    log.info("Normalize Freight call received", {
-      body_summary: body.text?.substring(0, 50),
-    });
 
-    // Contract Validation — transportadora_id is optional (omitted for new/unsaved carriers)
-    const { isValid, errors } = await validateContract(
+    // Contract Validation: quem recusa agora e o schema Zod de `contract.ts`,
+    // rodando sobre o corpo cru logo apos o parse do JSON e DEPOIS da auth
+    // (ficha 07-06) — quem nao prova identidade continua recebendo 401, nao um
+    // 422 que confirmaria o formato. Antes a recusa era feita por dois
+    // `requireString` soltos e saia como 400 `Contract Violation` +
+    // `nexus_protocol`, envelope proprio que o front tratava caso a caso; agora
+    // sai no envelope unico de `_shared/contracts` (422 `VALIDATION_FAILED` com
+    // `fields[].path` apontando o campo). O schema congela o mesmo que esses
+    // `requireString` exigiam, nada a mais.
+    //
+    // A validacao vem ANTES do `log.info` abaixo de proposito: ele faz
+    // `body.text?.substring(...)`, que com `text` nao textual (ex. numero)
+    // lancava TypeError e virava 500 no catch geral — um tipo trocado tem que
+    // sair como 422, nao como erro interno.
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, body);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    await registrarContratoLog(
       supabaseClient,
       "normalize-freight-response",
       body,
-      (p) => {
-        // Etapa 059: `minLength: 36` aceitava qualquer texto de 36 caracteres como
-        // id de transportadora — virava consulta a uma linha que nao existe. O
-        // valor vem de `cotacoes_multicanal.transportadora_id`, que e FK para
-        // `transportadoras.id` (uuid). `null`/`undefined` continua valendo: e o
-        // caso do cadastro novo, em que ainda nao ha transportadora salva.
-        requireString(p, "text", { minLength: 1, maxLength: 20000 });
-        if (p.transportadora_id !== undefined && p.transportadora_id !== null) {
-          const id = requireString(p, "transportadora_id", { maxLength: 36 });
-          if (!UUID_PATTERN.test(id)) {
-            throw new ValidationError(
-              "transportadora_id",
-              "transportadora_id precisa ser um uuid",
-            );
-          }
-        }
-      },
+      erroDeContrato,
     );
-
-    if (!isValid) {
-      return new Response(
-        JSON.stringify({
-          error: "Contract Violation",
-          details: errors,
-          nexus_protocol: "NORMALIZE_GATE_REJECTION",
-        }),
-        {
-          headers: { ...headers, "Content-Type": "application/json" },
-          status: 400,
-        },
-      );
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
+
+    log.info("Normalize Freight call received", {
+      body_summary: body.text?.substring(0, 50),
+    });
 
     const { text, transportadora_id, cotacao_id } = body;
 
@@ -193,7 +191,7 @@ export const handler = async (req: Request): Promise<Response> => {
     try {
       const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
       const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-      const supabaseClient = createClient(supabaseUrl, supabaseKey);
+      const supabaseClient = createClient(supabaseUrl, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
       const { data: usersToNotify } = await supabaseClient
         .from("user_notification_preferences")

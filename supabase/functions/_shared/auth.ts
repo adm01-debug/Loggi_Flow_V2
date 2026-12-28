@@ -23,11 +23,32 @@ function timingSafeEqual(a: string, b: string): boolean {
 }
 
 /**
+ * 2FA no servidor: `false` quando o dono do token tem fator verificado e a sessao
+ * ainda e `aal1`. Quem decide e o banco (`exigir_aal2`), a mesma regra das policies.
+ * FAIL-CLOSED: erro na consulta nega. O token ja precisa ter sido validado.
+ */
+export async function segundoFatorCumprido(token: string): Promise<boolean> {
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    },
+  );
+  const { data, error } = await supabase.rpc("exigir_aal2");
+  return !error && data === true;
+}
+
+/**
  * Valida o Bearer do header Authorization via auth.getClaims (padrão secure-store).
  * Aceita apenas role 'authenticated' (com sub) ou 'service_role' — o anon key é
  * um JWT válido com role 'anon' e precisa ser rejeitado.
  */
-export async function requireUser(req: Request): Promise<AuthResult> {
+export async function requireUser(
+  req: Request,
+  opcoes: { aceitarAal1?: boolean } = {},
+): Promise<AuthResult> {
   const authHeader = req.headers.get("Authorization") || "";
   if (!authHeader.startsWith("Bearer ")) {
     return { ok: false, status: 401 };
@@ -58,6 +79,14 @@ export async function requireUser(req: Request): Promise<AuthResult> {
     return { ok: false, status: 401 };
   }
   if (claims.role === "authenticated" && !claims.sub) {
+    return { ok: false, status: 401 };
+  }
+  if (
+    claims.role === "authenticated" &&
+    !opcoes.aceitarAal1 &&
+    claims.aal !== "aal2" &&
+    !(await segundoFatorCumprido(token))
+  ) {
     return { ok: false, status: 401 };
   }
   return { ok: true, claims };

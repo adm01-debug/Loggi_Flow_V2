@@ -1,11 +1,20 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString } from "../_shared/validate.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { envelopeV2 } from "../_shared/contracts/envelopeV2.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  resolverVersao,
+  versaoPedida,
+} from "../_shared/contracts/versaoNoWebhook.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
 import { eventoIndicaEntrega } from "../_shared/comprovanteRodonaves.ts";
@@ -66,43 +75,79 @@ export const handler = async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const payload = JSON.parse(raw);
-    log.info("Rodonaves webhook received:", { payload: redact(payload) });
+    let payload = JSON.parse(raw);
 
-    // Contract Validation
-    const { isValid, errors } = await validateContract(
+    // Contract Validation: o schema Zod de `contract.ts` e quem recusa, e ele
+    // descreve o corpo v1 DO PARCEIRO — por isso a validacao vem ANTES do
+    // adaptador v1->v2. Ate aqui o schema existia no repo sem o handler
+    // importa-lo: a recusa eram tres `requireString` soltos, rodando sobre o
+    // corpo JA adaptado, onde `status_code` e `codigo_rastreamento` nao existem
+    // na raiz do envelope v2 — todo evento era recusado com 400. A resposta
+    // agora e o envelope unico de `_shared/contracts` (422 `VALIDATION_FAILED`
+    // com `fields[].path`).
+    let erroDeContrato: Error | undefined;
+    try {
+      // Corpo que ja chega no envelope v2 nao e descrito pelo schema v1 (ali
+      // `status_code`/`codigo_rastreamento` ficam na raiz): quem recusa nesse
+      // caso e `envelopeV2`. Mesmo criterio de `paraV2` (`webhookV2.ts:174`); o
+      // efeito sobre corpo em forma v1 que mande a chave `version` esta
+      // documentado em `envelopeV2.ts`.
+      validarCom<unknown>(
+        payload?.version === "v2" ? envelopeV2 : contratoDeEntrada,
+        payload,
+      );
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    await registrarContratoLog(
       supabaseAdmin,
       "rodonaves-webhook",
       payload,
-      (p) => {
-        if (!p.nf_numero && !p.codigo_rastreamento) {
-          throw new Error("nf_numero or codigo_rastreamento is required");
-        }
-        // Presente, tem de ser texto nao vazio: "  " (so espacos) passava no
-        // `!p.codigo_rastreamento` e virava `.eq("codigo_rastreamento", "  ")`;
-        // o stub do fuzz (etapa 108) devolve `{}` e o handler quebrava em
-        // `entrega.id` -> 500. O schema v1 ja exige `string` nesses dois campos.
-        if (p.nf_numero !== undefined) requireString(p, "nf_numero");
-        if (p.codigo_rastreamento !== undefined) {
-          requireString(p, "codigo_rastreamento");
-        }
-        requireString(p, "status_code");
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: versaoPedida(req) ?? "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
+    // Etapas 116-119: a versao negociada define o formato processado. Rodonaves
+    // ainda manda v1; o adaptador normaliza para v2 e o sunset do v1 esta no
+    // registro (etapa 122), que responde 410 quando vencer.
+    const normalizado = resolverVersao(req, "rodonaves", payload);
+    if (!normalizado.negociacao.aceita) {
       return new Response(
         JSON.stringify({
-          error: "Contract Violation",
-          details: errors,
-          nexus_protocol: "RODONAVES_GATE_REJECTION",
+          error: normalizado.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: normalizado.versao,
         }),
         {
-          headers: { ...headers, "Content-Type": "application/json" },
-          status: 400,
+          status: normalizado.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...normalizado.negociacao.headers,
+            "Content-Type": "application/json",
+          },
         },
       );
     }
+    // Versao viva mas com data de corte: `Deprecation`/`Sunset`/`Link` so eram
+    // devolvidos quando a negociacao RECUSAVA, entao o parceiro que ainda manda
+    // v1 nunca era avisado de que a versao morre (medido: resposta de sucesso da
+    // Rodonaves saia sem nenhum dos tres, com `sunset: v1 = 2027-03-31` no
+    // registro). Fundir aqui faz toda resposta seguinte carregar o aviso.
+    Object.assign(headers, normalizado.negociacao.headers);
+    payload = normalizado.payload;
+
+    log.info("Rodonaves webhook received:", { payload: redact(payload) });
 
     const {
       nf_numero,
@@ -111,8 +156,8 @@ export const handler = async (req: Request) => {
       data_evento,
       codigo_rastreamento,
       recebedor,
-      event_id,
-    } = payload;
+    } = payload.payload ?? {};
+    const event_id = payload.event_id ?? payload.payload?.event_id;
 
     // Idempotency: use event_id or create one from unique fields
     const finalEventId =

@@ -2,37 +2,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { log } from "../_shared/logger.ts";
+import { type Input, v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
+import { segundoFatorCumprido } from "../_shared/auth.ts";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-type ResultadoEliminacao =
-  | { ok: true; userId: string }
-  | { ok: false; campo: string; codigo: string; erro: string };
-
-/**
- * `confirm` é literal `true`: string `"true"`, `1` ou `"sim"` NÃO valem. O
- * objetivo é que a chamada errada — copiar o corpo de outro lugar, script que
- * monta JSON por concatenação — pare antes de apagar o perfil de alguém.
- */
-export function validarEliminacao(bruto: unknown): ResultadoEliminacao {
-  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) {
-    return { ok: false, campo: "body", codigo: "invalid_type", erro: "corpo precisa ser um objeto JSON" };
-  }
-  const corpo = bruto as Record<string, unknown>;
-
-  if (typeof corpo.userId !== "string" || !UUID_PATTERN.test(corpo.userId)) {
-    return { ok: false, campo: "userId", codigo: "invalid_uuid", erro: "userId precisa ser uuid" };
-  }
-  if (corpo.confirm !== true) {
-    return {
-      ok: false,
-      campo: "confirm",
-      codigo: "invalid_literal",
-      erro: "confirm precisa ser o booleano true",
-    };
-  }
-  return { ok: true, userId: corpo.userId };
-}
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -59,7 +35,11 @@ export const handler = async (req: Request): Promise<Response> => {
       data: { user: caller },
       error: authError,
     } = await supabaseClient.auth.getUser(authHeader.replace("Bearer ", ""));
-    if (authError || !caller) {
+    if (
+      authError ||
+      !caller ||
+      !(await segundoFatorCumprido(authHeader.replace("Bearer ", "")))
+    ) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 401,
@@ -88,19 +68,32 @@ export const handler = async (req: Request): Promise<Response> => {
     // perfil e só depois estourava. Agora exige uuid **e** `confirm: true`
     // — a confirmação explícita que a ficha pede, para nunca ser acidente.
     const bruto: unknown = await req.json().catch(() => null);
-    const validado = validarEliminacao(bruto);
-    if (!validado.ok) {
-      return new Response(
-        JSON.stringify({
-          code: "VALIDATION_FAILED",
-          message: validado.erro,
-          fields: [{ path: validado.campo, code: validado.codigo, message: validado.erro }],
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 422,
-        },
-      );
+
+    // Quem recusa agora e o schema Zod de `./contract.ts`, sobre o corpo CRU e
+    // DEPOIS da auth e do papel de admin acima: quem nao prova identidade
+    // recebe 401/403, nao um 422 que confirmaria o formato esperado. O conjunto
+    // recusado e o mesmo do antigo `validarEliminacao` (medido caso a caso em
+    // `contract.test.ts`); o que muda e o envelope, que passa a ser o unico de
+    // `_shared/contracts` (422 `VALIDATION_FAILED` com `fields[].path`).
+    let erroDeContrato: Error | undefined;
+    let validado: Input | undefined;
+    try {
+      validado = validarCom(contratoDeEntrada, bruto);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    // `!validado` e inalcancavel quando nao houve erro (o `safeParse` de
+    // `validarCom` devolve o objeto), mas a tipagem exige a guarda para `userId`
+    // abaixo nao ser `possibly undefined`.
+    if (erroDeContrato || !validado) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure(
+              "VALIDATION_FAILED",
+              erroDeContrato?.message ?? "Payload invalido.",
+            );
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
     }
     const userId = validado.userId;
 
@@ -156,11 +149,14 @@ export const handler = async (req: Request): Promise<Response> => {
         },
       });
     if (auditError) {
-      log.error("[lgpd-erase-user] Falha ao registrar auditoria do apagamento:", {
-        step: "audit_logs.insert",
-        code: auditError.code,
-        message: auditError.message,
-      });
+      log.error(
+        "[lgpd-erase-user] Falha ao registrar auditoria do apagamento:",
+        {
+          step: "audit_logs.insert",
+          code: auditError.code,
+          message: auditError.message,
+        },
+      );
       throw new Error("Falha ao registrar auditoria do apagamento");
     }
 

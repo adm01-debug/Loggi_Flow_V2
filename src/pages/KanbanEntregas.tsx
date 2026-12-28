@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -100,6 +103,7 @@ function EntregaCard({ entrega }: { entrega: KanbanEntrega }) {
     useDraggable({ id: entrega.id });
 
   return (
+    // ACIONAVEL traz role=button e tabIndex=0 (etapa 154)
     <div
       ref={setNodeRef}
       className={cn(
@@ -664,10 +668,10 @@ export default function KanbanEntregas() {
 
           <div className="flex items-center gap-2">
             <div className="relative group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input
+                leftIcon={<Search className="h-4 w-4" />}
                 placeholder="Filtrar por NF, Código ou Cliente..."
-                className="pl-9 w-[280px] bg-muted/30 border-none shadow-inner"
+                className="w-[280px] bg-muted/30 border-none shadow-inner"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -679,6 +683,7 @@ export default function KanbanEntregas() {
                 queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] })
               }
               className="gap-2 border-primary/20 hover:bg-primary/5"
+              aria-label="Sincronizar entregas"
             >
               <RefreshCw
                 className={cn("w-4 h-4", isLoading && "animate-spin")}

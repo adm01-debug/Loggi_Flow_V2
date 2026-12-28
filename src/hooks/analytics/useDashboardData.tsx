@@ -11,14 +11,18 @@ export function useDashboardData(dateRange: DateRange) {
   const { user } = useAuth();
   const {
     data: combinedData,
-    isLoading,
-    isError,
+    // isPending: enquanto nao ha dado nenhum (inclui esperar usuario/rede).
+    isPending: isLoading,
+    // So quando nao ha dado: recarga que falha mantem o que ja esta na tela.
+    isLoadingError: isError,
     refetch,
   } = useQuery({
     queryKey: [
       "dashboard-data-combined",
-      dateRange.from,
-      dateRange.to,
+      // Etapa 024: chave em dia, nao no objeto Date (identidade nova a cada
+      // render do padrao reiniciava a consulta); o filtro abaixo segue completo.
+      dateRange.from ? format(dateRange.from, "yyyy-MM-dd") : null,
+      dateRange.to ? format(dateRange.to, "yyyy-MM-dd") : null,
       user?.id,
     ],
     queryFn: async () => {
@@ -27,7 +31,7 @@ export function useDashboardData(dateRange: DateRange) {
       const startDate = startOfDay(dateRange.from).toISOString();
       const endDate = endOfDay(dateRange.to).toISOString();
 
-      const [{ data: coletas }, { data: entregas }] = await Promise.all([
+      const [coletas, entregas] = await Promise.all([
         supabase
           .from("coletas")
           .select("id, status, created_at")
@@ -43,7 +47,10 @@ export function useDashboardData(dateRange: DateRange) {
           .lte("created_at", endDate)
           .limit(1000),
       ]);
-      return { coletas: coletas || [], entregas: entregas || [] };
+      // O supabase-js devolve a falha no resultado: sem o throw ela virava zero.
+      const erro = coletas.error || entregas.error;
+      if (erro) throw erro;
+      return { coletas: coletas.data || [], entregas: entregas.data || [] };
     },
     staleTime: QUERY_STALE_TIME.DASHBOARD,
     // P23: não dispara a query até o user estar carregado. Sem isso,

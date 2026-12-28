@@ -1,6 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateContract } from "../_shared/contract-validator.ts";
-import { requireString } from "../_shared/validate.ts";
+import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { envelopeV2 } from "../_shared/contracts/envelopeV2.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import {
@@ -10,6 +15,10 @@ import {
 } from "../_shared/idempotency.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  resolverVersao,
+  versaoPedida,
+} from "../_shared/contracts/versaoNoWebhook.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
 import { paraEntregaStatus } from "../_shared/carrierStatusCanonico.ts";
 import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
@@ -299,30 +308,75 @@ export const handler = async (req: Request): Promise<Response> => {
       redact(payload) as Record<string, unknown>,
     );
 
-    // Contract Validation
-    const { isValid, errors } = await validateContract(
+    // Contract Validation: o schema Zod de `contract.ts` e quem recusa, e ele
+    // descreve o corpo v1 DO PARCEIRO — por isso a validacao vem ANTES do
+    // adaptador v1->v2, nao depois. Ate aqui o schema existia no repo mas
+    // nenhum handler o importava: a recusa era feita por dois `requireString`
+    // soltos, rodando sobre o corpo JA adaptado, onde `carrier_id` nao existe
+    // no topo (o adaptador leva os campos do parceiro para dentro de
+    // `payload`). A recusa agora sai no envelope unico de `_shared/contracts`
+    // (422 `VALIDATION_FAILED` com `fields[].path`), o mesmo que o front le.
+    let erroDeContrato: Error | undefined;
+    try {
+      // Corpo que ja chega no envelope v2 nao e descrito pelo schema v1 (ali
+      // `carrier_id` mora dentro de `payload`): quem recusa nesse caso e
+      // `envelopeV2`. Mesmo criterio de `paraV2` (`webhookV2.ts:174`); o efeito
+      // sobre corpo em forma v1 que mande a chave `version` esta documentado em
+      // `envelopeV2.ts`.
+      payload = validarCom<unknown>(
+        payload?.version === "v2" ? envelopeV2 : contratoDeEntrada,
+        payload,
+      ) as Record<string, unknown>;
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    await registrarContratoLog(
       supabaseClient,
       "carrier-webhook-receiver",
       payload,
-      (p) => {
-        requireString(p, "carrier_id", { minLength: 2 });
-        requireString(p, "event_type", { minLength: 3 });
-      },
+      erroDeContrato,
     );
 
-    if (!isValid) {
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: versaoPedida(req) ?? "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
+    // Etapas 116-119: a versao negociada define o formato que o handler processa.
+    // v1 (o que as transportadoras mandam hoje) passa pelo adaptador e sai daqui
+    // como v2; v9 e recusada; versao aposentada responde 410 com `Link`.
+    const normalizado = resolverVersao(req, "carrier", payload);
+    if (!normalizado.negociacao.aceita) {
       return new Response(
         JSON.stringify({
-          error: "Contract Violation",
-          details: errors,
-          nexus_protocol: "SHIELD_GATE_REJECTION",
+          error: normalizado.negociacao.aposentada
+            ? "version_retired"
+            : "UNSUPPORTED_VERSION",
+          contract_version: normalizado.versao,
         }),
         {
-          headers: { ...headers, "Content-Type": "application/json" },
-          status: 400,
+          status: normalizado.negociacao.aposentada ? 410 : 400,
+          headers: {
+            ...headers,
+            ...normalizado.negociacao.headers,
+            "Content-Type": "application/json",
+          },
         },
       );
     }
+    // Versao viva mas com data de corte: `Deprecation`/`Sunset`/`Link` so eram
+    // devolvidos quando a negociacao RECUSAVA, entao o parceiro que ainda manda
+    // v1 nunca era avisado de que a versao morre (medido: resposta de sucesso da
+    // Rodonaves saia sem nenhum dos tres, com `sunset: v1 = 2027-03-31` no
+    // registro). Fundir aqui faz toda resposta seguinte carregar o aviso.
+    Object.assign(headers, normalizado.negociacao.headers);
+    payload = normalizado.payload;
 
     // Ficha 09-10: a tela /configuracoes-frete liga e desliga o "gateway" por
     // transportadora (`freight_integration_mappings.is_active`). A checagem antiga so
@@ -330,9 +384,14 @@ export const handler = async (req: Request): Promise<Response> => {
     // `.maybeSingle()` com o erro descartado (2+ linhas = PGRST116, data null, evento
     // processado). Agora o interruptor e lido pelo codigo gravado no proprio gateway OU pelo
     // uuid resolvido, roda sempre, e o erro de consulta nao e mais engolido.
-    const idTransportadora = String(payload.carrier_id ?? "");
-    const trackingCode = payload.codigo_rastreamento || payload.tracking_code;
-    const numeroEntrega = payload.numero_entrega || payload.delivery_code;
+    // Etapas 116-119: depois do adaptador o corpo e o envelope v2, e o corpo v1
+    // do parceiro mora em `payload`.
+    const campos = payload.payload ?? {};
+    const idTransportadora = String(
+      payload.carrier_id ?? campos.carrier_id ?? "",
+    );
+    const trackingCode = campos.codigo_rastreamento || campos.tracking_code;
+    const numeroEntrega = campos.numero_entrega || campos.delivery_code;
 
     const { recusar, alvo } = await deveRecusarEvento(
       supabaseClient,

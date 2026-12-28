@@ -357,8 +357,8 @@ export function PickupDialog({
         {...guard}
         className="sm:max-w-[700px] max-h-[95vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-2xl rounded-[2.5rem] p-8 scrollbar-none shadow-2xl"
       >
-        <DialogHeader className="mb-8">
-          <div className="flex items-center justify-between">
+        <DialogHeader className="mb-8 pr-12">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <DialogTitle className="font-black text-3xl tracking-tighter uppercase italic text-white flex items-center gap-3">
               <div className="p-2 rounded-xl bg-primary/20">
                 {pickup ? (
@@ -369,7 +369,7 @@ export function PickupDialog({
               </div>
               {pickup ? "Editar Protocolo" : "Injetar Coleta_Grid"}
             </DialogTitle>
-            <div className="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/10">
+            <div className="flex flex-wrap items-center gap-2 bg-white/5 p-1 rounded-xl border border-white/10 sm:shrink-0">
               <Button
                 type="button"
                 variant={!isReverse ? "secondary" : "ghost"}
@@ -433,15 +433,15 @@ export function PickupDialog({
               </Label>
               <div className="relative group">
                 <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                 <Input
+                  leftIcon={<Search className="h-4 w-4" />}
                   id="numero_coleta"
                   {...register("numero_coleta")}
                   readOnly={!pickup?.id}
                   placeholder={
                     pickup?.id ? undefined : "Automático (COL-AAAA-NNNN)"
                   }
-                  className="h-14 pl-12 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-sm focus:border-primary/50 transition-all"
+                  className="h-14 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-sm focus:border-primary/50 transition-all"
                 />
                 {!pickup?.id && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -517,13 +517,13 @@ export function PickupDialog({
               Endereço de Origem
             </Label>
             <div className="relative group">
-              <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
               <Input
+                leftIcon={<MapPin className="h-4 w-4" />}
                 id="endereco_coleta"
                 {...ariaDoCampoInvalido(camposInvalidos, "endereco_coleta")}
                 {...register("endereco_coleta", { required: true })}
                 placeholder="Rua, Número, Bairro, Cidade - UF"
-                className="h-14 pl-12 rounded-2xl bg-white/5 border-white/10 italic"
+                className="h-14 rounded-2xl bg-white/5 border-white/10 italic"
               />
             </div>
           </div>
@@ -597,12 +597,12 @@ export function PickupDialog({
                 Data_SLA
               </Label>
               <div className="relative">
-                <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" />
                 <Input
+                  leftIcon={<Calendar className="h-4 w-4" />}
                   id="data_prevista_coleta"
                   type="date"
                   {...register("data_prevista_coleta")}
-                  className="h-14 pl-12 rounded-2xl bg-black/40 border-white/10 text-white font-black uppercase text-xs"
+                  className="h-14 rounded-2xl bg-black/40 border-white/10 text-white font-black uppercase text-xs"
                 />
               </div>
             </div>
@@ -614,12 +614,12 @@ export function PickupDialog({
                 Volumes
               </Label>
               <div className="relative">
-                <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" />
                 <Input
+                  leftIcon={<Package className="h-4 w-4" />}
                   id="qtd_volumes"
                   type="number"
                   {...register("qtd_volumes")}
-                  className="h-14 pl-12 rounded-2xl bg-black/40 border-white/10 font-black text-2xl italic tracking-tighter"
+                  className="h-14 rounded-2xl bg-black/40 border-white/10 font-black text-2xl italic tracking-tighter"
                 />
               </div>
             </div>
@@ -631,13 +631,13 @@ export function PickupDialog({
                 Peso Est. (KG)
               </Label>
               <div className="relative">
-                <Truck className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" />
                 <Input
+                  leftIcon={<Truck className="h-4 w-4" />}
                   id="peso_estimado_kg"
                   type="number"
                   step="0.01"
                   {...register("peso_estimado_kg")}
-                  className="h-14 pl-12 rounded-2xl bg-black/40 border-white/10 font-black text-2xl italic tracking-tighter"
+                  className="h-14 rounded-2xl bg-black/40 border-white/10 font-black text-2xl italic tracking-tighter"
                 />
               </div>
             </div>

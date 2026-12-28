@@ -155,6 +155,63 @@ components:
               message: 'minimo 1'
           version: v1
           requestId: '0f7d456e-d404-4f55-a097-2312b0f333e8'
+    AiLogisticsAssistantInput:
+      type: object
+      properties:
+        message:
+          type:
+            - string
+            - 'null'
+        prompt: {}
+        conversationHistory:
+          anyOf:
+            - maxItems: 10
+              type: array
+              items:
+                type: object
+                properties:
+                  role:
+                    type: string
+                  content:
+                    type: string
+                    minLength: 1
+                    maxLength: 8000
+                required:
+                  - role
+                  - content
+                additionalProperties: {}
+            - type: 'null'
+        stream:
+          type:
+            - boolean
+            - 'null'
+      required:
+        - prompt
+      additionalProperties: {}
+    BraspressSyncInput:
+      type: object
+      properties:
+        envioId: {}
+      required:
+        - envioId
+      additionalProperties: {}
+    CarrierGatewayInput:
+      type: object
+      properties:
+        carrier:
+          type: string
+        operation:
+          type: string
+        payload: {}
+        dryRun: {}
+        idempotencyKey: {}
+      required:
+        - carrier
+        - operation
+        - payload
+        - dryRun
+        - idempotencyKey
+      additionalProperties: {}
     CarrierWebhookReceiverInput:
       type: object
       properties:
@@ -167,45 +224,87 @@ components:
           minLength: 3
           maxLength: 64
         event_id:
-          type: string
-          minLength: 1
-          maxLength: 128
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 128
+            - type: 'null'
         id:
-          type: string
-          minLength: 1
-          maxLength: 128
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 128
+            - type: 'null'
         tracking_code:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 64
+            - type: 'null'
         codigo_rastreamento:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 64
+            - type: 'null'
         numero_entrega:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 64
+            - type: 'null'
         delivery_code:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 64
+            - type: 'null'
         timestamp:
+          anyOf:
+            - anyOf:
+                - type: string
+                  maxLength: 40
+                - type: number
+            - type: 'null'
+        occurred_at:
           anyOf:
             - type: string
               maxLength: 40
-            - type: number
-        occurred_at:
-          type: string
-          maxLength: 40
+            - type: 'null'
         payload:
-          type: object
-          propertyNames:
-            type: string
-          additionalProperties: {}
+          anyOf:
+            - type: object
+              propertyNames:
+                type: string
+              additionalProperties: {}
+            - type: 'null'
       required:
         - carrier_id
         - event_type
+      additionalProperties: {}
+    CheckPasswordBreachInput:
+      type: object
+      properties:
+        prefix:
+          type: string
+          pattern: '^[0-9A-Fa-f]{5}$'
+      required:
+        - prefix
+      additionalProperties: {}
+    CheckRateLimitInput:
+      type: object
+      properties:
+        ip_address:
+          type: string
+        endpoint:
+          type: string
+        user_id:
+          type:
+            - string
+            - 'null'
+      required:
+        - ip_address
+        - endpoint
       additionalProperties: {}
     EvolutionWhatsappInput:
       oneOf:
@@ -255,23 +354,35 @@ components:
                   minLength: 8
                   maxLength: 20
                 transportadora:
-                  type: string
-                  maxLength: 200
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: 'null'
                 origem:
-                  type: string
-                  maxLength: 200
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: 'null'
                 destino:
-                  type: string
-                  maxLength: 200
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: 'null'
                 peso:
-                  type: string
-                  maxLength: 200
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: 'null'
                 volumes:
-                  type: string
-                  maxLength: 200
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: 'null'
                 valor_mercadoria:
-                  type: string
-                  maxLength: 200
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: 'null'
               required:
                 - instance
                 - phone
@@ -294,79 +405,286 @@ components:
               type: string
               const: check_status
             data:
-              type: object
-              properties:
-                instance:
-                  type: string
-                  minLength: 1
-                  maxLength: 64
-              required:
-                - instance
-              additionalProperties: {}
+              anyOf:
+                - type: object
+                  properties:
+                    instance:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                  required:
+                    - instance
+                  additionalProperties: {}
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
+    ExecuteProtocolInput:
+      type: object
+      properties:
+        vehicle_id:
+          type: string
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        protocol_name:
+          type: string
+      required:
+        - vehicle_id
+        - protocol_name
+      additionalProperties: {}
+    ExternalDbBridgeInput:
+      anyOf:
+        - type: object
+          properties:
+            action:
+              type: string
+              const: rpc
+            rpcName:
+              type: string
+              minLength: 1
+            filters:
+              type: array
+              items: {}
+          required:
+            - action
+            - rpcName
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              enum:
+                - select
+                - insert
+                - update
+                - delete
+            table:
+              type: string
+              minLength: 1
+            filters:
+              type: array
+              items: {}
+          required:
+            - action
+            - table
+          additionalProperties: {}
+    FreightQuoteForGiftsInput:
+      type: object
+      properties:
+        origin_cep:
+          type: string
+          pattern: '^\d{5}-\d{3}$'
+        destination_cep:
+          type: string
+          pattern: '^\d{5}-\d{3}$'
+        declared_value_brl:
+          type: number
+        volumes:
+          minItems: 1
+          maxItems: 500
+          type: array
+          items:
+            type: object
+            properties:
+              height_cm:
+                type: number
+              width_cm:
+                type: number
+              length_cm:
+                type: number
+              weight_g:
+                type: number
+            required:
+              - height_cm
+              - width_cm
+              - length_cm
+              - weight_g
+            additionalProperties: {}
+        ready_date:
+          type: string
+      required:
+        - origin_cep
+        - destination_cep
+        - declared_value_brl
+        - volumes
+      additionalProperties: {}
+    FreightWebhookDispatchInput:
+      type: object
+      properties:
+        event_type:
+          type: string
+          minLength: 1
+        transportadora_id: {}
+        payload:
+          type: object
+          propertyNames:
+            type: string
+          additionalProperties: {}
+      required:
+        - event_type
+        - transportadora_id
+        - payload
+      additionalProperties: {}
+    FreteFinalApurarInput:
+      type: object
+      properties:
+        entrega_id:
+          type: string
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[1-9a-f][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+        frete_real:
+          type: number
+        frete_estimado:
+          type:
+            - number
+            - 'null'
+      required:
+        - entrega_id
+        - frete_real
+      additionalProperties: {}
+    GeocodeAddressInput:
+      type: object
+      properties:
+        address:
+          type: string
+      required:
+        - address
+      additionalProperties: {}
+    GetWeatherDataInput:
+      anyOf:
+        - type: object
+          properties:
+            lat:
+              anyOf:
+                - anyOf:
+                    - type: number
+                    - type: string
+                    - type: boolean
+                    - type: array
+                      items: {}
+                - type: 'null'
+            lon:
+              anyOf:
+                - anyOf:
+                    - type: number
+                    - type: string
+                    - type: boolean
+                    - type: array
+                      items: {}
+                - type: 'null'
+          additionalProperties: {}
+        - type: 'null'
     IngestBiosyncInput:
       type: object
       properties:
         driver_id:
           type: string
           minLength: 1
-          maxLength: 64
         vehicle_id:
           type: string
           minLength: 1
-          maxLength: 64
         heart_rate:
-          type: number
-          minimum: 20
-          maximum: 300
+          anyOf:
+            - type: number
+            - type: string
+              minLength: 1
         fatigue_index:
-          type: string
-          enum:
-            - LOW
-            - MEDIUM
-            - HIGH
+          type:
+            - string
+            - 'null'
         device_id:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - type: string
+              minLength: 1
+            - type: 'null'
         captured_at:
-          type: string
-          maxLength: 40
+          type:
+            - string
+            - 'null'
         metrics:
-          maxItems: 100
-          type: array
-          items:
-            type: object
-            properties:
-              name:
-                type: string
-                minLength: 1
-                maxLength: 64
-              value:
-                type: number
-              unit:
-                type: string
-                maxLength: 16
-              captured_at:
-                type: string
-                maxLength: 40
-            required:
-              - name
-              - value
-            additionalProperties: false
+          anyOf:
+            - type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    minLength: 1
+                  value:
+                    type:
+                      - number
+                      - string
+                  unit:
+                    type:
+                      - string
+                      - 'null'
+                  captured_at:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - name
+                  - value
+                additionalProperties: {}
+            - type: 'null'
         event_time:
-          type: string
-          maxLength: 40
+          type:
+            - string
+            - 'null'
         timestamp:
-          type: string
-          maxLength: 40
+          type:
+            - string
+            - 'null'
       required:
         - driver_id
         - vehicle_id
         - heart_rate
-      additionalProperties: false
+      additionalProperties: {}
+    LalamoveApiInput:
+      type: object
+      properties:
+        path:
+          type: string
+          minLength: 1
+        method:
+          type: string
+      required:
+        - path
+        - method
+      additionalProperties: {}
+    LalamoveTrackingInput:
+      oneOf:
+        - type: object
+          properties:
+            action:
+              type: string
+              const: test
+          required:
+            - action
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: getOrderDetails
+            orderId:
+              type: string
+          required:
+            - action
+            - orderId
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: getDriverLocation
+            orderId:
+              type: string
+            driverId:
+              type: string
+          required:
+            - action
+            - orderId
+            - driverId
+          additionalProperties: {}
     LalamoveWebhookInput:
       anyOf:
         - oneOf:
@@ -388,32 +706,38 @@ components:
                       maxLength: 64
                     timestamp:
                       anyOf:
-                        - type: string
-                          maxLength: 40
-                        - type: number
+                        - anyOf:
+                            - type: string
+                              maxLength: 40
+                            - type: number
+                        - type: 'null'
                     location:
-                      type: object
-                      properties:
-                        lat:
-                          type: number
-                          minimum: -90
-                          maximum: 90
-                        lng:
-                          type: number
-                          minimum: -180
-                          maximum: 180
-                      required:
-                        - lat
-                        - lng
-                      additionalProperties: {}
+                      anyOf:
+                        - type: object
+                          properties:
+                            lat:
+                              type: number
+                              minimum: -90
+                              maximum: 90
+                            lng:
+                              type: number
+                              minimum: -180
+                              maximum: 180
+                          required:
+                            - lat
+                            - lng
+                          additionalProperties: {}
+                        - type: 'null'
                   required:
                     - orderId
                     - status
                   additionalProperties: {}
                 eventId:
-                  type: string
-                  minLength: 1
-                  maxLength: 128
+                  anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 128
+                    - type: 'null'
               required:
                 - eventType
                 - data
@@ -431,9 +755,11 @@ components:
                       minLength: 1
                       maxLength: 128
                     driverId:
-                      type: string
-                      minLength: 1
-                      maxLength: 128
+                      anyOf:
+                        - type: string
+                          minLength: 1
+                          maxLength: 128
+                        - type: 'null'
                     location:
                       type: object
                       properties:
@@ -451,17 +777,21 @@ components:
                       additionalProperties: {}
                     timestamp:
                       anyOf:
-                        - type: string
-                          maxLength: 40
-                        - type: number
+                        - anyOf:
+                            - type: string
+                              maxLength: 40
+                            - type: number
+                        - type: 'null'
                   required:
                     - orderId
                     - location
                   additionalProperties: {}
                 eventId:
-                  type: string
-                  minLength: 1
-                  maxLength: 128
+                  anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 128
+                    - type: 'null'
               required:
                 - eventType
                 - data
@@ -482,42 +812,54 @@ components:
                       type: object
                       properties:
                         driverId:
-                          type: string
-                          minLength: 1
-                          maxLength: 128
+                          anyOf:
+                            - type: string
+                              minLength: 1
+                              maxLength: 128
+                            - type: 'null'
                         name:
-                          type: string
-                          maxLength: 160
+                          anyOf:
+                            - type: string
+                              maxLength: 160
+                            - type: 'null'
                         phone:
-                          type: string
-                          maxLength: 32
+                          anyOf:
+                            - type: string
+                              maxLength: 32
+                            - type: 'null'
                         plateNumber:
-                          type: string
-                          maxLength: 16
+                          anyOf:
+                            - type: string
+                              maxLength: 16
+                            - type: 'null'
                         location:
-                          type: object
-                          properties:
-                            lat:
-                              type: number
-                              minimum: -90
-                              maximum: 90
-                            lng:
-                              type: number
-                              minimum: -180
-                              maximum: 180
-                          required:
-                            - lat
-                            - lng
-                          additionalProperties: {}
+                          anyOf:
+                            - type: object
+                              properties:
+                                lat:
+                                  type: number
+                                  minimum: -90
+                                  maximum: 90
+                                lng:
+                                  type: number
+                                  minimum: -180
+                                  maximum: 180
+                              required:
+                                - lat
+                                - lng
+                              additionalProperties: {}
+                            - type: 'null'
                       additionalProperties: {}
                   required:
                     - orderId
                     - driver
                   additionalProperties: {}
                 eventId:
-                  type: string
-                  minLength: 1
-                  maxLength: 128
+                  anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 128
+                    - type: 'null'
               required:
                 - eventType
                 - data
@@ -535,15 +877,19 @@ components:
                       minLength: 1
                       maxLength: 128
                     reason:
-                      type: string
-                      maxLength: 500
+                      anyOf:
+                        - type: string
+                          maxLength: 500
+                        - type: 'null'
                   required:
                     - orderId
                   additionalProperties: {}
                 eventId:
-                  type: string
-                  minLength: 1
-                  maxLength: 128
+                  anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 128
+                    - type: 'null'
               required:
                 - eventType
                 - data
@@ -561,15 +907,19 @@ components:
                       minLength: 1
                       maxLength: 128
                     reason:
-                      type: string
-                      maxLength: 500
+                      anyOf:
+                        - type: string
+                          maxLength: 500
+                        - type: 'null'
                   required:
                     - orderId
                   additionalProperties: {}
                 eventId:
-                  type: string
-                  minLength: 1
-                  maxLength: 128
+                  anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 128
+                    - type: 'null'
               required:
                 - eventType
                 - data
@@ -581,17 +931,176 @@ components:
               minLength: 1
               maxLength: 64
             eventId:
-              type: string
-              minLength: 1
-              maxLength: 128
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 128
+                - type: 'null'
             data:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties: {}
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties: {}
+                - type: 'null'
           required:
             - eventType
           additionalProperties: {}
+    LgpdEraseUserInput:
+      type: object
+      properties:
+        userId:
+          type: string
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        confirm:
+          type: boolean
+          const: true
+      required:
+        - userId
+        - confirm
+      additionalProperties: {}
+    LogLoginAttemptInput:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+        success:
+          type: boolean
+        user_agent: {}
+        failure_reason: {}
+      required:
+        - email
+        - success
+        - user_agent
+        - failure_reason
+      additionalProperties: {}
+    LogSecurityEventInput:
+      type: object
+      properties:
+        event_type:
+          type: string
+          pattern: '^[a-z][a-z0-9_]{1,63}$'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        severity:
+          anyOf:
+            - type: string
+              enum:
+                - info
+                - warning
+                - critical
+            - type: 'null'
+        user_id:
+          anyOf:
+            - type: string
+              pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+            - type: 'null'
+        ip_address:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 45
+            - type: 'null'
+        user_agent:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 512
+            - type: 'null'
+        metadata:
+          anyOf:
+            - type: object
+              propertyNames:
+                type: string
+              additionalProperties: {}
+            - type: 'null'
+      required:
+        - event_type
+        - description
+      additionalProperties: {}
+    MelhorEnvioApiInput:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - ambiente
+            - calcularFrete
+            - inserirCarrinho
+            - inserirLogisticaReversa
+            - listarCarrinho
+            - exibirItemCarrinho
+            - removerItemCarrinho
+            - comprarFretes
+            - gerarEtiquetas
+            - imprimirEtiquetas
+            - imprimirEtiquetasArquivo
+            - preVisualizarEtiquetas
+            - pesquisarEtiqueta
+            - listarEtiquetas
+            - infoEtiqueta
+            - verificarCancelamento
+            - cancelarEtiquetas
+            - rastrearEnvios
+            - listarTransportadoras
+            - infoTransportadora
+            - listarServicos
+            - infoServico
+            - listarAgencias
+            - infoAgencia
+            - infoUsuario
+            - enderecosUsuario
+            - saldoUsuario
+            - inserirSaldo
+            - listarLojas
+            - cadastrarLoja
+            - visualizarLoja
+            - cadastrarEnderecoLoja
+            - listarEnderecosLoja
+            - cadastrarTelefonesLoja
+            - listarTelefonesLoja
+        params: {}
+        useSandbox: {}
+      required:
+        - action
+        - params
+        - useSandbox
+      additionalProperties: {}
+    NewDeviceAlertInput:
+      type: object
+      properties:
+        device_info:
+          type: object
+          properties:
+            browser:
+              type: string
+            os:
+              type: string
+            device_type:
+              type: string
+            ip_address:
+              type:
+                - string
+                - 'null'
+            location:
+              anyOf:
+                - type: string
+                  maxLength: 254
+                - type: 'null'
+          required:
+            - browser
+            - os
+            - device_type
+          additionalProperties: {}
+        login_time:
+          type: string
+      required:
+        - device_info
+        - login_time
+      additionalProperties: {}
     NexusWebhookReceiverInput:
       anyOf:
         - type: object
@@ -610,11 +1119,15 @@ components:
                       minLength: 5
                       maxLength: 64
                     id:
-                      type: string
-                      minLength: 1
-                      maxLength: 128
+                      anyOf:
+                        - type: string
+                          minLength: 1
+                          maxLength: 128
+                        - type: 'null'
                     fromMe:
-                      type: boolean
+                      type:
+                        - boolean
+                        - 'null'
                   required:
                     - remoteJid
                   additionalProperties: {}
@@ -622,9 +1135,11 @@ components:
                 - key
               additionalProperties: {}
             event_id:
-              type: string
-              minLength: 1
-              maxLength: 128
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 128
+                - type: 'null'
           required:
             - event
             - data
@@ -643,18 +1158,128 @@ components:
               minLength: 1
               maxLength: 65536
             cotacao_id:
-              type: string
-              format: uuid
-              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+              anyOf:
+                - type: string
+                  format: uuid
+                  pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+                - type: 'null'
             event_id:
-              type: string
-              minLength: 1
-              maxLength: 128
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 128
+                - type: 'null'
           required:
             - source
             - carrier_id
             - text
           additionalProperties: {}
+    NormalizeFreightResponseInput:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        transportadora_id:
+          anyOf:
+            - type: string
+              pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+            - type: 'null'
+      required:
+        - text
+      additionalProperties: {}
+    NotifyClientStatusInput:
+      type: object
+      properties:
+        entrega_id:
+          type: string
+          minLength: 1
+        fase: {}
+      required:
+        - entrega_id
+        - fase
+      additionalProperties: {}
+    OcrReceiptProcessorInput:
+      type: object
+      properties:
+        storage_path:
+          type: string
+        delivery_id:
+          type: string
+      required:
+        - storage_path
+        - delivery_id
+      additionalProperties: {}
+    PredictDelaysInput:
+      type: object
+      properties:
+        force:
+          type: boolean
+      additionalProperties: {}
+    PushSendInput:
+      anyOf:
+        - type: object
+          properties:
+            action:
+              type: string
+              const: public-key
+          required:
+            - action
+          additionalProperties: {}
+        - type: object
+          properties:
+            title:
+              type: string
+            body:
+              type: string
+          required:
+            - title
+            - body
+          additionalProperties: {}
+    ResendEmailInput:
+      type: object
+      properties:
+        to:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 320
+            - minItems: 1
+              maxItems: 50
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 320
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 200
+        html:
+          type: string
+          minLength: 1
+          maxLength: 100000
+        from:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 320
+            - type: 'null'
+      required:
+        - to
+        - subject
+        - html
+      additionalProperties: {}
+    RodonavesApiInput:
+      type: object
+      properties:
+        action:
+          type: string
+          minLength: 1
+      required:
+        - action
+      additionalProperties: {}
     RodonavesWebhookInput:
       type: object
       properties:
@@ -667,57 +1292,407 @@ components:
           minLength: 1
           maxLength: 64
         chave_nfe:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 64
+            - type: 'null'
         status_code:
           type: string
           minLength: 1
           maxLength: 16
         status_descricao:
-          type: string
-          maxLength: 500
+          anyOf:
+            - type: string
+              maxLength: 500
+            - type: 'null'
         data_evento:
           anyOf:
-            - type: string
-              maxLength: 40
-            - type: number
+            - anyOf:
+                - type: string
+                  maxLength: 40
+                - type: number
+            - type: 'null'
         event_code:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 64
+                - type: number
+            - type: 'null'
         step_code:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 64
+                - type: number
+            - type: 'null'
         proceda_code:
-          type: string
-          minLength: 1
-          maxLength: 64
+          anyOf:
+            - anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 64
+                - type: number
+            - type: 'null'
         historic_id:
-          type: integer
-          minimum: 0
-          maximum: 9007199254740991
+          anyOf:
+            - anyOf:
+                - type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                - type: string
+                  minLength: 1
+                  maxLength: 32
+            - type: 'null'
         occurred_at:
           anyOf:
-            - type: string
-              maxLength: 40
-            - type: number
+            - anyOf:
+                - type: string
+                  maxLength: 40
+                - type: number
+            - type: 'null'
         new_date_schedule:
           anyOf:
-            - type: string
-              maxLength: 40
-            - type: number
+            - anyOf:
+                - type: string
+                  maxLength: 40
+                - type: number
+            - type: 'null'
         recebedor:
-          type: string
-          maxLength: 160
+          anyOf:
+            - type: string
+              maxLength: 160
+            - type: 'null'
         event_id:
-          type: string
-          minLength: 1
-          maxLength: 128
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 128
+            - type: 'null'
       required:
         - status_code
       additionalProperties: {}
+    ScheduledReportsInput:
+      oneOf:
+        - type: object
+          properties:
+            action:
+              type: string
+              const: create
+            reportData:
+              type: object
+              properties:
+                frequency:
+                  type:
+                    - string
+                    - 'null'
+                day_of_week:
+                  type:
+                    - number
+                    - string
+                    - 'null'
+                day_of_month:
+                  type:
+                    - number
+                    - string
+                    - 'null'
+                time_of_day:
+                  type:
+                    - string
+                    - 'null'
+                recipients:
+                  anyOf:
+                    - type: array
+                      items: {}
+                    - type: 'null'
+                filters:
+                  anyOf:
+                    - type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                    - type: 'null'
+                is_active:
+                  type: boolean
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                report_type:
+                  type: string
+              required:
+                - name
+                - report_type
+              additionalProperties: {}
+          required:
+            - action
+            - reportData
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: update
+            reportId:
+              type: string
+              minLength: 1
+              maxLength: 64
+            reportData:
+              type: object
+              properties:
+                frequency:
+                  type:
+                    - string
+                    - 'null'
+                day_of_week:
+                  type:
+                    - number
+                    - string
+                    - 'null'
+                day_of_month:
+                  type:
+                    - number
+                    - string
+                    - 'null'
+                time_of_day:
+                  type:
+                    - string
+                    - 'null'
+                recipients:
+                  anyOf:
+                    - type: array
+                      items: {}
+                    - type: 'null'
+                filters:
+                  anyOf:
+                    - type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                    - type: 'null'
+                is_active:
+                  type: boolean
+                name:
+                  type:
+                    - string
+                    - 'null'
+                report_type:
+                  type:
+                    - string
+                    - 'null'
+              additionalProperties: {}
+          required:
+            - action
+            - reportId
+            - reportData
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: delete
+            reportId:
+              type: string
+              minLength: 1
+              maxLength: 64
+          required:
+            - action
+            - reportId
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: list
+          required:
+            - action
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: generate
+            reportData:
+              type: object
+              properties:
+                report_type:
+                  type: string
+              required:
+                - report_type
+              additionalProperties: {}
+          required:
+            - action
+            - reportData
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: run_due
+          required:
+            - action
+          additionalProperties: {}
+    SecureStoreInput:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - encrypt
+            - decrypt
+        value:
+          type: string
+          minLength: 1
+          maxLength: 8192
+      required:
+        - action
+        - value
+      additionalProperties: {}
+    SendCotacaoEmailInput:
+      type: object
+      properties:
+        to:
+          type: string
+        transportadora:
+          type: string
+        origem:
+          type: string
+        destino:
+          type: string
+        peso_kg:
+          type: string
+        volumes:
+          type: string
+        valor_mercadoria:
+          type: string
+        observacoes:
+          type: string
+      required:
+        - to
+        - transportadora
+        - origem
+        - destino
+      additionalProperties: {}
+    SendPasswordResetInput:
+      type: object
+      properties:
+        requestId:
+          anyOf:
+            - type: string
+            - type: array
+              items: {}
+      required:
+        - requestId
+      additionalProperties: {}
+    SmartCarrierSelectionInput:
+      type: object
+      properties:
+        estado_destino:
+          type: string
+        peso_kg:
+          type:
+            - number
+            - string
+        urgencia:
+          type:
+            - string
+            - 'null'
+        tipo_carga:
+          type:
+            - string
+            - 'null'
+        regras: {}
+      required:
+        - estado_destino
+        - peso_kg
+        - regras
+      additionalProperties: {}
+    ValidateLoginInput:
+      type: object
+      properties:
+        email: {}
+        user_agent: {}
+      required:
+        - email
+        - user_agent
+      additionalProperties: {}
+    WebhookStatusInput:
+      oneOf:
+        - type: object
+          properties:
+            action:
+              type: string
+              const: notify_status_change
+            data:
+              type: object
+              properties:
+                entity:
+                  type:
+                    - string
+                    - 'null'
+                entrega_id:
+                  type: string
+                  minLength: 1
+                coleta_id:
+                  type:
+                    - string
+                    - 'null'
+                new_status:
+                  type: string
+                  minLength: 1
+                old_status:
+                  type:
+                    - string
+                    - 'null'
+                numero_entrega:
+                  type:
+                    - string
+                    - 'null'
+                numero_coleta:
+                  type:
+                    - string
+                    - 'null'
+                codigo_rastreamento:
+                  type:
+                    - string
+                    - 'null'
+              required:
+                - entrega_id
+                - new_status
+              additionalProperties: {}
+          required:
+            - action
+            - data
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: redeliver
+            data:
+              type: object
+              properties:
+                delivery_id:
+                  type: string
+                  minLength: 1
+              required:
+                - delivery_id
+              additionalProperties: {}
+          required:
+            - action
+            - data
+          additionalProperties: {}
+        - type: object
+          properties:
+            action:
+              type: string
+              const: list_webhooks
+          required:
+            - action
+          additionalProperties: {}
     WhatsappNotificationInput:
       oneOf:
         - type: object
@@ -730,26 +1705,31 @@ components:
               format: uuid
               pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
             - entrega_id
@@ -771,26 +1751,31 @@ components:
                 - saiu_entrega
                 - entregue
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
             - entrega_id
@@ -802,34 +1787,43 @@ components:
               type: string
               const: send_delivery_notification
             entrega_id:
-              type: string
-              format: uuid
-              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+              anyOf:
+                - type: string
+                  format: uuid
+                  pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+                - type: 'null'
             coleta_id:
-              type: string
-              format: uuid
-              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+              anyOf:
+                - type: string
+                  format: uuid
+                  pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+                - type: 'null'
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -839,30 +1833,37 @@ components:
               type: string
               const: send_delivery_receipt
             entrega_id:
-              type: string
-              format: uuid
-              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+              anyOf:
+                - type: string
+                  format: uuid
+                  pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+                - type: 'null'
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -872,30 +1873,37 @@ components:
               type: string
               const: send_pickup_instructions
             coleta_id:
-              type: string
-              format: uuid
-              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+              anyOf:
+                - type: string
+                  format: uuid
+                  pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+                - type: 'null'
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -905,30 +1913,37 @@ components:
               type: string
               const: send_reschedule_notice
             entrega_id:
-              type: string
-              format: uuid
-              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+              anyOf:
+                - type: string
+                  format: uuid
+                  pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+                - type: 'null'
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -938,30 +1953,37 @@ components:
               type: string
               const: send_carrier_pickup_alert
             entrega_id:
-              type: string
-              format: uuid
-              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+              anyOf:
+                - type: string
+                  format: uuid
+                  pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+                - type: 'null'
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -971,30 +1993,37 @@ components:
               type: string
               const: send_collection_alert
             coleta_id:
-              type: string
-              format: uuid
-              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+              anyOf:
+                - type: string
+                  format: uuid
+                  pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+                - type: 'null'
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -1004,26 +2033,31 @@ components:
               type: string
               const: send_delay_alert
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -1033,26 +2067,31 @@ components:
               type: string
               const: send_normalization_alert
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -1062,26 +2101,31 @@ components:
               type: string
               const: send_internal_alert
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -1091,26 +2135,31 @@ components:
               type: string
               const: send_custom
             phone:
-              type: string
-              minLength: 8
-              maxLength: 20
+              type:
+                - string
+                - 'null'
             destinatario:
-              type: string
-              enum:
-                - interno
-                - cliente
-                - transportadora
+              anyOf:
+                - type: string
+                  enum:
+                    - interno
+                    - cliente
+                    - transportadora
+                - type: 'null'
             template:
-              type: string
-              minLength: 1
-              maxLength: 80
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 80
+                - type: 'null'
             variables:
-              type: object
-              propertyNames:
-                type: string
-              additionalProperties:
-                type: string
-                maxLength: 2000
+              anyOf:
+                - type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties:
+                    type: string
+                - type: 'null'
           required:
             - action
           additionalProperties: {}
@@ -1126,42 +2175,240 @@ components:
           - v1
         default: v1
   requestBodies:
+    AiLogisticsAssistant:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/AiLogisticsAssistantInput'
+    BraspressSync:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/BraspressSyncInput'
+    CarrierGateway:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/CarrierGatewayInput'
     CarrierWebhookReceiver:
       required: true
       content:
         application/json:
           schema:
             '$ref': '#/components/schemas/CarrierWebhookReceiverInput'
+    CheckPasswordBreach:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/CheckPasswordBreachInput'
+    CheckRateLimit:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/CheckRateLimitInput'
     EvolutionWhatsapp:
       required: true
       content:
         application/json:
           schema:
             '$ref': '#/components/schemas/EvolutionWhatsappInput'
+    ExecuteProtocol:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ExecuteProtocolInput'
+    ExternalDbBridge:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ExternalDbBridgeInput'
+    FreightQuoteForGifts:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/FreightQuoteForGiftsInput'
+    FreightWebhookDispatch:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/FreightWebhookDispatchInput'
+    FreteFinalApurar:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/FreteFinalApurarInput'
+    GeocodeAddress:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/GeocodeAddressInput'
+    GetWeatherData:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/GetWeatherDataInput'
     IngestBiosync:
       required: true
       content:
         application/json:
           schema:
             '$ref': '#/components/schemas/IngestBiosyncInput'
+    LalamoveApi:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/LalamoveApiInput'
+    LalamoveTracking:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/LalamoveTrackingInput'
     LalamoveWebhook:
       required: true
       content:
         application/json:
           schema:
             '$ref': '#/components/schemas/LalamoveWebhookInput'
+    LgpdEraseUser:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/LgpdEraseUserInput'
+    LogLoginAttempt:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/LogLoginAttemptInput'
+    LogSecurityEvent:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/LogSecurityEventInput'
+    MelhorEnvioApi:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/MelhorEnvioApiInput'
+    NewDeviceAlert:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/NewDeviceAlertInput'
     NexusWebhookReceiver:
       required: true
       content:
         application/json:
           schema:
             '$ref': '#/components/schemas/NexusWebhookReceiverInput'
+    NormalizeFreightResponse:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/NormalizeFreightResponseInput'
+    NotifyClientStatus:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/NotifyClientStatusInput'
+    OcrReceiptProcessor:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/OcrReceiptProcessorInput'
+    PredictDelays:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/PredictDelaysInput'
+    PushSend:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/PushSendInput'
+    ResendEmail:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ResendEmailInput'
+    RodonavesApi:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/RodonavesApiInput'
     RodonavesWebhook:
       required: true
       content:
         application/json:
           schema:
             '$ref': '#/components/schemas/RodonavesWebhookInput'
+    ScheduledReports:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ScheduledReportsInput'
+    SecureStore:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/SecureStoreInput'
+    SendCotacaoEmail:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/SendCotacaoEmailInput'
+    SendPasswordReset:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/SendPasswordResetInput'
+    SmartCarrierSelection:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/SmartCarrierSelectionInput'
+    ValidateLogin:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/ValidateLoginInput'
+    WebhookStatus:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/WebhookStatusInput'
     WhatsappNotification:
       required: true
       content:

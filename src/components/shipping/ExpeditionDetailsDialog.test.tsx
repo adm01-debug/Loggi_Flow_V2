@@ -1,5 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { Truck } from "lucide-react";
 import { ExpeditionDetailsDialog } from "./ExpeditionDetailsDialog";
 import { withQuery } from "@/test/renderWithQuery";
@@ -165,5 +171,73 @@ describe("ExpeditionDetailsDialog: escrita sem efeito", () => {
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
     expect(mocks.insert).toHaveBeenCalled();
     expect(onStatusUpdate).toHaveBeenCalled();
+  });
+});
+
+describe("ExpeditionDetailsDialog: abas no celular", () => {
+  it("fileira rola no celular e só vira grade de 4 colunas a partir de sm", () => {
+    montar();
+    const lista = screen.getByRole("tablist");
+    expect(lista).toHaveClass(
+      "flex",
+      "overflow-x-auto",
+      "sm:grid",
+      "sm:grid-cols-4",
+    );
+    expect(lista).not.toHaveClass("grid", "grid-cols-4");
+    const abas = screen.getAllByRole("tab");
+    expect(abas).toHaveLength(4);
+    for (const aba of abas) {
+      expect(aba).toHaveClass("shrink-0", "max-sm:min-h-[44px]", "max-sm:px-3");
+    }
+  });
+
+  it("a segunda etiqueta mantém a primeira, sem reabrir o modal", async () => {
+    vi.clearAllMocks();
+    mocks.resultado = { error: null, count: 1 };
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: /frágil/ }));
+    await waitFor(() => expect(mocks.playSuccess).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: /urgente/ }));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(2));
+
+    expect(mocks.update.mock.calls[1][0]).toMatchObject({
+      tags: ["frágil", "urgente"],
+    });
+  });
+
+  it("link e etiqueta gravando ao mesmo tempo não se apagam", async () => {
+    vi.clearAllMocks();
+    const respostas: (() => void)[] = [];
+    const original = tabelaEntregas.update;
+    tabelaEntregas.update = (payload: unknown, opcoes: unknown) => {
+      mocks.update(payload, opcoes);
+      return {
+        eq: () =>
+          new Promise<typeof mocks.resultado>((resolve) =>
+            respostas.push(() => resolve({ error: null, count: 1 })),
+          ),
+      };
+    };
+    try {
+      montar();
+      fireEvent.change(
+        screen.getByLabelText("Link de rastreio da transportadora"),
+        { target: { value: "https://rastreio.exemplo.com/1" } },
+      );
+      fireEvent.click(screen.getByRole("button", { name: /Salvar/ }));
+      fireEvent.click(screen.getByRole("button", { name: /frágil/ }));
+      await waitFor(() => expect(respostas).toHaveLength(2));
+      await act(async () => respostas[1]());
+      await act(async () => respostas[0]());
+
+      fireEvent.click(screen.getByRole("button", { name: /urgente/ }));
+      await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(3));
+      expect(mocks.update.mock.calls[2][0]).toMatchObject({
+        tags: ["frágil", "urgente"],
+      });
+    } finally {
+      tabelaEntregas.update = original;
+    }
   });
 });

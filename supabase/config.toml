@@ -96,3 +96,7 @@ verify_jwt = false
 # o POST do cron leva 401 e a fila nunca anda.
 [functions.eventos-despachante]
 verify_jwt = false
+
+# IP de quem chamou, lido do header da plataforma (etapa 146). JWT in-code via requireUser.
+[functions.get-client-ip]
+verify_jwt = false

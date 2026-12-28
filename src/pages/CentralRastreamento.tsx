@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { useUrlState } from "@/hooks/common/useUrlState";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsListSegmentada, TabsTrigger } from "@/components/ui/tabs";
 import { StatsCard } from "@/components/common/StatsCard";
 import { TrackingAlertsPanel } from "@/components/logistics/TrackingAlertsPanel";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -84,7 +84,7 @@ export default function CentralRastreamento() {
     shipments,
     summary,
     isLoading,
-    isError,
+    semDados,
     filter,
     setFilter: aplicarFiltro,
     searchTerm,
@@ -163,9 +163,10 @@ export default function CentralRastreamento() {
 
   // Etapa 130: a regra central decide o estado — espera vence erro, para uma
   // recarga em andamento nao trocar os envios ja carregados por tela de erro.
+  // So e erro de tela quando uma das consultas nunca trouxe dados (a lista
+  // sairia incompleta). Recarga que falha mantem o que ja estava na tela.
   if (
-    estadoDaTela({ isLoading, isError, temItens: shipments.length > 0 }) ===
-    "erro"
+    estadoDaTela({ isLoading, isError: semDados, temItens: false }) === "erro"
   ) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
@@ -384,12 +385,11 @@ export default function CentralRastreamento() {
       {/* Search + Filters */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            leftIcon={<Search className="h-4 w-4" />}
             placeholder="Buscar nº, NF, destino, transportadora..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
           />
         </div>
         {/* Etapa 166: o codigo lido vira a busca, sem trocar de rota. */}
@@ -404,7 +404,7 @@ export default function CentralRastreamento() {
           value={filter}
           onValueChange={(v) => setFilter(v as TrackingFilter)}
         >
-          <TabsList>
+          <TabsListSegmentada aria-label="Filtrar rastreamentos por situação">
             {FILTER_TABS.map((tab) => (
               <TabsTrigger
                 key={tab.value}
@@ -420,7 +420,7 @@ export default function CentralRastreamento() {
                 )}
               </TabsTrigger>
             ))}
-          </TabsList>
+          </TabsListSegmentada>
         </Tabs>
       </div>
 
@@ -511,6 +511,7 @@ export default function CentralRastreamento() {
                     header: "Status",
                     priority: 1,
                     headClassName: "text-center",
+                    className: "text-center",
                     render: (s) => (
                       <Badge
                         variant="outline"
@@ -529,6 +530,7 @@ export default function CentralRastreamento() {
                     header: "Situação",
                     priority: 2,
                     headClassName: "text-center",
+                    className: "text-center",
                     render: (s) => {
                       const situacao = situacoes.get(s.id) ?? "em_andamento";
                       return (
@@ -557,6 +559,7 @@ export default function CentralRastreamento() {
                     header: "Atraso",
                     priority: 1,
                     headClassName: "text-center",
+                    className: "text-center",
                     render: (s) =>
                       s.atrasado ? (
                         <Badge variant="destructive" className="text-xs">

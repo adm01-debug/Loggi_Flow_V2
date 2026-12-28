@@ -18,6 +18,7 @@ const EXIGEM_REQUIRE_USER = [
   // Achado #4 da auditoria exaustiva de 2026-12-05 (ficha 07-06, segunda onda):
   // só front (autenticado) e/ou edge→edge (service_role via invokeFunction).
   "geocode-address",
+  "get-client-ip",
   "get-weather-data",
   "lalamove-api",
   "lalamove-tracking",
@@ -82,7 +83,7 @@ Deno.test("funções chamadas pelo front exigem requireUser", async () => {
       `${nome}: não importa os helpers de auth`,
     );
     assert(
-      src.includes("requireUser(req)"),
+      /requireUser\(req[,)]/.test(src),
       `${nome}: não chama requireUser(req)`,
     );
     // Identidade opcional não vale: era o furo de external-db-bridge e
@@ -189,3 +190,19 @@ Deno.test(
     }
   },
 );
+
+// 2FA no servidor: so quem roda entre a senha e o codigo pode aceitar sessao aal1.
+Deno.test("aceitarAal1 fica restrito às funções chamadas antes do segundo fator", async () => {
+  const liberadas: string[] = [];
+  const raiz = new URL("../", import.meta.url);
+  for await (const dir of Deno.readDir(raiz)) {
+    if (!dir.isDirectory || dir.name === "_shared") continue;
+    const src = await fonte(dir.name).catch(() => "");
+    if (src.includes("aceitarAal1")) liberadas.push(dir.name);
+  }
+  assertEquals(liberadas.sort(), [
+    "get-client-ip",
+    "log-security-event",
+    "new-device-alert",
+  ]);
+});

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+import { useSessionStorage } from "@/hooks/common/useSessionStorage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,11 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
 import { Calculator, Loader2, Plus, Trash2 } from "lucide-react";
-import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+
 import { MECepAutoFill } from "./MECepAutoFill";
 import { MEQuoteResults } from "./MEQuoteResults";
 import { MECartDialog } from "./MECartDialog";
 import type { MEQuotationResult } from "./types";
+import { ErrorState } from "@/components/common/ErrorState";
 
 interface Volume {
   width: number;
@@ -63,7 +66,8 @@ export function MECotacaoPanel() {
     [],
   );
   const [cartDialog, setCartDialog] = useState<CartDialogData | null>(null);
-  const [senderForm, setSenderForm] = useLocalStorage(
+  const [falhasCotacao, setFalhasCotacao] = useState<MEQuotationResult[]>([]);
+  const [senderForm, setSenderForm] = useSessionStorage(
     "me-sender-form",
     SENDER_INITIAL,
   );
@@ -103,7 +107,9 @@ export function MECotacaoPanel() {
         onSuccess: (data) => {
           const arr = Array.isArray(data) ? data : [];
           setResults(arr.filter((r: MEQuotationResult) => !r.error));
+          setFalhasCotacao(arr.filter((r: MEQuotationResult) => !!r.error));
         },
+        onError: () => setFalhasCotacao([]),
       },
     );
   };
@@ -150,17 +156,30 @@ export function MECotacaoPanel() {
           </div>
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
-              <Switch id="m-e-cotacao-panel-aviso-recebimento" checked={receipt} onCheckedChange={setReceipt} />
-              <Label htmlFor="m-e-cotacao-panel-aviso-recebimento">Aviso de Recebimento</Label>
+              <Switch
+                id="m-e-cotacao-panel-aviso-recebimento"
+                checked={receipt}
+                onCheckedChange={setReceipt}
+              />
+              <Label htmlFor="m-e-cotacao-panel-aviso-recebimento">
+                Aviso de Recebimento
+              </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Switch id="m-e-cotacao-panel-mao-propria" checked={ownHand} onCheckedChange={setOwnHand} />
+              <Switch
+                id="m-e-cotacao-panel-mao-propria"
+                checked={ownHand}
+                onCheckedChange={setOwnHand}
+              />
               <Label htmlFor="m-e-cotacao-panel-mao-propria">Mão Própria</Label>
             </div>
           </div>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span id="m-e-cotacao-panel-volumes" className="text-base font-semibold leading-none">
+              <span
+                id="m-e-cotacao-panel-volumes"
+                className="text-base font-semibold leading-none"
+              >
                 Volumes / Produtos
               </span>
               <Button variant="outline" size="sm" onClick={addVolume}>
@@ -173,16 +192,22 @@ export function MECotacaoPanel() {
                 className="grid grid-cols-2 md:grid-cols-7 gap-2 items-end p-3 rounded-lg bg-muted/50"
               >
                 <div>
-                  <Label htmlFor="m-e-cotacao-panel-largura-cm">Largura (cm)</Label>
-                  <Input id="m-e-cotacao-panel-largura-cm"
+                  <Label htmlFor="m-e-cotacao-panel-largura-cm">
+                    Largura (cm)
+                  </Label>
+                  <Input
+                    id="m-e-cotacao-panel-largura-cm"
                     type="number"
                     value={v.width}
                     onChange={(e) => updateVolume(i, "width", +e.target.value)}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="m-e-cotacao-panel-altura-cm">Altura (cm)</Label>
-                  <Input id="m-e-cotacao-panel-altura-cm"
+                  <Label htmlFor="m-e-cotacao-panel-altura-cm">
+                    Altura (cm)
+                  </Label>
+                  <Input
+                    id="m-e-cotacao-panel-altura-cm"
                     type="number"
                     value={v.height}
                     onChange={(e) => updateVolume(i, "height", +e.target.value)}
@@ -190,7 +215,8 @@ export function MECotacaoPanel() {
                 </div>
                 <div>
                   <Label htmlFor="m-e-cotacao-panel-comp-cm">Comp. (cm)</Label>
-                  <Input id="m-e-cotacao-panel-comp-cm"
+                  <Input
+                    id="m-e-cotacao-panel-comp-cm"
                     type="number"
                     value={v.length}
                     onChange={(e) => updateVolume(i, "length", +e.target.value)}
@@ -198,7 +224,8 @@ export function MECotacaoPanel() {
                 </div>
                 <div>
                   <Label htmlFor="m-e-cotacao-panel-peso-kg">Peso (kg)</Label>
-                  <Input id="m-e-cotacao-panel-peso-kg"
+                  <Input
+                    id="m-e-cotacao-panel-peso-kg"
                     type="number"
                     step="0.1"
                     value={v.weight}
@@ -207,7 +234,8 @@ export function MECotacaoPanel() {
                 </div>
                 <div>
                   <Label htmlFor="m-e-cotacao-panel-valor-r">Valor (R$)</Label>
-                  <Input id="m-e-cotacao-panel-valor-r"
+                  <Input
+                    id="m-e-cotacao-panel-valor-r"
                     type="number"
                     value={v.insurance_value}
                     onChange={(e) =>
@@ -217,7 +245,8 @@ export function MECotacaoPanel() {
                 </div>
                 <div>
                   <Label htmlFor="m-e-cotacao-panel-qtd">Qtd</Label>
-                  <Input id="m-e-cotacao-panel-qtd"
+                  <Input
+                    id="m-e-cotacao-panel-qtd"
                     type="number"
                     value={v.quantity}
                     onChange={(e) =>
@@ -226,6 +255,7 @@ export function MECotacaoPanel() {
                   />
                 </div>
                 <Button
+                  aria-label="Remover volume"
                   variant="ghost"
                   size="icon"
                   onClick={() => removeVolume(i)}
@@ -254,6 +284,38 @@ export function MECotacaoPanel() {
           </Button>
         </CardContent>
       </Card>
+
+      {calcularFrete.isError && (
+        <ErrorState
+          error={calcularFrete.error}
+          title="Não foi possível cotar o frete"
+          size="sm"
+          onRetry={handleCalculate}
+          retryLabel="Calcular de novo"
+        />
+      )}
+
+      {falhasCotacao.length > 0 && (
+        <Card className="border-amber-500/40">
+          <CardHeader>
+            <CardTitle className="text-base">
+              {falhasCotacao.length} transportadora(s) recusaram a cotação
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            {falhasCotacao.map((f, i) => (
+              <p key={i} className="text-sm text-muted-foreground">
+                <span className="font-medium">
+                  {f.name || `Serviço ${f.id}`}:
+                </span>{" "}
+                {typeof f.error === "string"
+                  ? f.error
+                  : "sem detalhe informado"}
+              </p>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <MEQuoteResults
         results={results}

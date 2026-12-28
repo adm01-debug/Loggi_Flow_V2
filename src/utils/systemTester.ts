@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeEdge } from "@/lib/edgeClient";
+import { log } from "@/utils/logSeguro";
 
 /**
  * Enterprise System Auditor & Multi-Scenario Tester
@@ -27,7 +28,7 @@ export const runSystemSanityChecks = async () => {
       name: "Edge Functions (Deep Health)", 
       fn: async () => { 
         try {
-          const data = await invokeEdge<{ status?: string; checks?: { database?: boolean } }>('health-check'); 
+          const data = await invokeEdge<{ status?: string; checks?: { database?: boolean } }>('health-check', undefined, { method: 'GET' }); 
           return data?.status === 'healthy' && data?.checks?.database === true; 
         } catch { return false; }
       } 
@@ -89,17 +90,13 @@ export const runSystemSanityChecks = async () => {
       description: "Verifique o console do desenvolvedor para detalhes técnicos.",
       duration: 6000,
     });
-    console.group("❌ Falha na Integridade do Sistema");
-    console.table(results);
-    console.groupEnd();
+    log.error("Falha na integridade do sistema", { resultados: results });
   } else {
     toast.success("Sistema 10/10 validado para produção!", {
       description: `Todas as ${checks.length} camadas operando com sucesso (${duration}ms).`,
       duration: 4000,
     });
-    console.group("✅ Sistema Íntegro (10/10)");
-    console.table(results);
-    console.groupEnd();
+    log.info("Sistema integro", { resultados: results });
   }
   
   return results;

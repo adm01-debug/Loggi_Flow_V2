@@ -25,15 +25,24 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   gamification: {
     showParticles: true,
     soundEffects: true,
-    accentColor: "#ea384c",
+    accentColor: "#0ea5e9",
     animationSpeed: "normal",
     vibrationIntensity: "low",
   },
 };
 
 /** Preferências salvas antes de um campo novo existir ficam com o padrão do campo. */
-function mesclar(salvas: Partial<UserPreferences> | null | undefined): UserPreferences {
+function mesclar(
+  salvas: Partial<UserPreferences> | null | undefined,
+): UserPreferences {
   if (!salvas) return DEFAULT_PREFERENCES;
+  const gamification = {
+    ...DEFAULT_PREFERENCES.gamification,
+    ...(salvas.gamification ?? {}),
+  };
+  if (gamification.accentColor === "#ea384c") {
+    gamification.accentColor = DEFAULT_PREFERENCES.gamification.accentColor;
+  }
   return {
     ...DEFAULT_PREFERENCES,
     ...salvas,
@@ -41,11 +50,56 @@ function mesclar(salvas: Partial<UserPreferences> | null | undefined): UserPrefe
       ...DEFAULT_PREFERENCES.accessibility,
       ...(salvas.accessibility ?? {}),
     },
-    gamification: {
-      ...DEFAULT_PREFERENCES.gamification,
-      ...(salvas.gamification ?? {}),
-    },
+    gamification,
   };
+}
+
+const TEXTO_CLARO = "0 0% 100%";
+const TEXTO_ESCURO = "222 47% 4%";
+
+/** "#rrggbb" → "H S% L%", o formato que hsl(var(--primary)) espera. */
+function hexParaHsl(hex: string): string | null {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  let h = 0;
+  let s = 0;
+  if (d !== 0) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h = Math.round(h * 60);
+    if (h < 0) h += 360;
+  }
+  return `${h} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+}
+
+function luminancia(r: number, g: number, b: number): number {
+  const canal = (c: number) =>
+    c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+}
+
+/** Entre branco e o quase preto do fundo, o que dá mais contraste sobre a cor. */
+function textoSobreCor(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const fundo = luminancia(
+    ((n >> 16) & 255) / 255,
+    ((n >> 8) & 255) / 255,
+    (n & 255) / 255,
+  );
+  const escuro = luminancia(5 / 255, 8 / 255, 15 / 255);
+  const contrasteClaro = 1.05 / (fundo + 0.05);
+  const contrasteEscuro = (fundo + 0.05) / (escuro + 0.05);
+  return contrasteClaro >= contrasteEscuro ? TEXTO_CLARO : TEXTO_ESCURO;
 }
 
 /**
@@ -108,8 +162,9 @@ export function useUserPreferences() {
     onSuccess: (_data, proximas) => {
       queryClient.setQueryData(["user-ui-preferences", user?.id], proximas);
     },
-      onError: (e) => toast.error("Erro: " + descreverFalha(e, "salvar as preferências")),
-});
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "salvar as preferências")),
+  });
 
   const persistir = useCallback(
     (proximas: UserPreferences) => {
@@ -186,9 +241,16 @@ export function useUserPreferences() {
       lg: "1.15",
       xl: "1.3",
     };
+    // Sem escala conhecida vale o tamanho padrao (`1`), nao o maior: o `?? "1.3"`
+    // anterior ampliava a pagina em 30% para qualquer perfil sem `fontSize`
+    // gravado — inclusive no primeiro acesso e nos builds de E2E, cujo seed de
+    // preferencias nao traz a chave. Com o texto ampliado, os rotulos de 10px do
+    // shell e dos widgets passavam do limiar de contraste do axe (medido em
+    // webkit, 2026-12-24: `.sm:inline` de "Algo confuso?" a 10.5px sobre
+    // `bg-secondary/80`).
     root.style.setProperty(
       "--font-scale",
-      fontScaleMap[preferences.accessibility.fontSize] ?? "1.3",
+      fontScaleMap[preferences.accessibility.fontSize] ?? "1",
     );
 
     // Apply Dyslexic Font
@@ -206,12 +268,25 @@ export function useUserPreferences() {
 
     if (isDark) {
       root.classList.add("dark");
+      root.classList.remove("light");
     } else {
       root.classList.remove("dark");
+      root.classList.add("light");
     }
 
     // Apply Gamification Accent
-    root.style.setProperty("--primary", preferences.gamification.accentColor);
+    const cor = preferences.gamification.accentColor;
+    const hsl =
+      cor === DEFAULT_PREFERENCES.gamification.accentColor
+        ? null
+        : hexParaHsl(cor);
+    if (hsl) {
+      root.style.setProperty("--primary", hsl);
+      root.style.setProperty("--primary-foreground", textoSobreCor(cor));
+    } else {
+      root.style.removeProperty("--primary");
+      root.style.removeProperty("--primary-foreground");
+    }
 
     // Apply Animation Speed
     const speedMap = { fast: "0.6", normal: "1.0", smooth: "1.6" };

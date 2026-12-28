@@ -69,10 +69,15 @@ export function WebhookEventosProcessadosPanel() {
           <p className="p-6 text-sm text-muted-foreground">Carregando…</p>
         )}
         {isError && (
-          <p className="p-6 text-sm text-destructive">
-            Não foi possível ler os eventos:{" "}
-            {error instanceof Error ? error.message : "erro"}
-          </p>
+          <div className="p-6 space-y-3">
+            <p className="text-sm text-destructive">
+              Não foi possível ler os eventos:{" "}
+              {error instanceof Error ? error.message : "erro"}
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar de novo
+            </Button>
+          </div>
         )}
         {data && data.eventos.length === 0 && (
           <p className="p-6 text-sm text-muted-foreground">

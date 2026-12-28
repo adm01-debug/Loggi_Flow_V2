@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
+import type { DateRange } from "react-day-picker";
 import { m, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,10 +23,14 @@ import {
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { FilterBar } from "@/components/common/FilterBar";
 import { ErrorState } from "@/components/common/ErrorState";
-import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import {
+  useFilters,
+  limitesDoPeriodo,
+  FilterConfig,
+} from "@/hooks/common/useFilters";
 import { cn } from "@/lib/utils";
 import { estadoDaTela } from "@/lib/estadosDeTela";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
@@ -33,6 +38,7 @@ import { toast } from "sonner";
 type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
+import { DataExporter } from "@/components/common/DataExporter";
 import { ExpeditionDetailsDialog } from "@/components/shipping/ExpeditionDetailsDialog";
 import { situacaoPrazo } from "@/lib/prazoDespacho";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
@@ -43,6 +49,7 @@ import {
   mensagemRecusaTransicao,
 } from "@/lib/statusTransitions";
 import { assertAtualizou } from "@/lib/conflitoVersao";
+import { log } from "@/utils/logSeguro";
 
 interface Despacho {
   id: string;
@@ -89,22 +96,25 @@ const filterConfig: FilterConfig<Despacho> = {
 
 const statusConfig: Record<
   string,
-  { label: string; color: string; icon: LucideIcon }
+  { label: string; color: string; icon: LucideIcon; acao?: string }
 > = {
   pronto_despacho: {
     label: "BOX",
-    color: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    color: "bg-blue-500/10 text-blue-700 border-blue-500/20",
     icon: Package,
+    acao: "Iniciar cotação",
   },
   cotacao_frete: {
     label: "Cotação",
-    color: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+    color: "bg-amber-500/10 text-amber-800 border-amber-500/20",
     icon: Clock,
+    acao: "Registrar NF",
   },
   nf_emitida: {
     label: "NF",
-    color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+    color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
     icon: FileText,
+    acao: "Autorizar despacho",
   },
   despachado: {
     label: "Despacho",
@@ -138,6 +148,11 @@ export default function Despachos() {
   const [selectedItem, setSelectedItem] = useState<Despacho | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const { playSuccess, playWhoosh, playNotification } = useAudioFeedback();
+  const [periodo, setPeriodo] = useState<DateRange>();
+  // O periodo vai na consulta: filtrar so os 200 mais recentes esconderia os antigos.
+  const { inicio, fim } = limitesDoPeriodo(periodo);
+  const de = inicio?.toISOString();
+  const ate = fim?.toISOString();
 
   const {
     data: despachos = [],
@@ -146,9 +161,9 @@ export default function Despachos() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["despachos"],
+    queryKey: ["despachos", { de, ate }],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let consulta = supabase
         .from("entregas")
         .select(
           "id, numero_entrega, status, nf_remessa, box_alocado, tags, version, link_rastreamento, endereco_entrega, created_at, valor_frete, peso_kg, transportadora_id, despacho_limite, despacho_limite_sugerido, despacho_limite_confirmado_em, despacho_limite_motivo, entrega_prometida_ate, prazo_iniciado_em, prioridade_prazo, dias_uteis_prometidos, cliente:clientes(razao_social, nome_fantasia), transportadora:transportadoras(nome_fantasia)",
@@ -159,7 +174,10 @@ export default function Despachos() {
           "nf_emitida",
           "despachado",
         ])
-        .is("deleted_at", null)
+        .is("deleted_at", null);
+      if (de) consulta = consulta.gte("created_at", de);
+      if (ate) consulta = consulta.lte("created_at", ate);
+      const { data, error } = await consulta
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
@@ -203,15 +221,22 @@ export default function Despachos() {
     },
   });
 
+  // Cada periodo e um cache proprio: depois de uma mudanca, todos ficam velhos, senao
+  // voltar a outro periodo mostra o card na etapa (e na version) antiga.
+  const queryClient = useQueryClient();
+  const recarregarFila = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ["despachos"] });
+  }, [queryClient]);
+
   // Referencias estaveis: som dentro de callback instavel pode tocar duas vezes se o
   // canal reabrir no meio do evento (contrato em src/hooks/data/useRealtime.tsx).
   const onEntregaNova = useCallback(() => {
     playNotification();
-    refetch();
-  }, [playNotification, refetch]);
+    recarregarFila();
+  }, [playNotification, recarregarFila]);
   const onEntregaAtualizada = useCallback(() => {
-    refetch();
-  }, [refetch]);
+    recarregarFila();
+  }, [recarregarFila]);
 
   useRealtime({
     table: "entregas",
@@ -276,7 +301,7 @@ export default function Despachos() {
           action_by: user?.id,
           notes: `Transição automática no Kanban: ${item.status} -> ${nextStatus}`,
         });
-      if (histError) console.warn("kanban_history insert:", histError.message);
+      if (histError) log.warn("kanban_history insert:", histError.message);
 
       return nextStatus;
     },
@@ -286,7 +311,7 @@ export default function Despachos() {
       toast.success(
         `Movido para ${statusConfig[nextStatus]?.label || nextStatus}`,
       );
-      refetch();
+      recarregarFila();
     },
     onError: (error: Error) =>
       toast.error(mensagemRecusaTransicao(error, "entrega") ?? error.message),
@@ -338,13 +363,13 @@ export default function Despachos() {
           action_by: user?.id,
           notes: "Despacho final autorizado",
         });
-      if (histError) console.warn("kanban_history insert:", histError.message);
+      if (histError) log.warn("kanban_history insert:", histError.message);
     },
     onSuccess: () => {
       playSuccess();
       toast.success("Entrega despachada com sucesso!");
       setConfirmItem(null);
-      refetch();
+      recarregarFila();
     },
     onError: (error: Error) =>
       toast.error(mensagemRecusaTransicao(error, "entrega") ?? error.message),
@@ -380,10 +405,10 @@ export default function Despachos() {
     <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
         <div className="space-y-2">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-foreground flex items-center gap-4 tracking-tighter uppercase italic">
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-              <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
+              <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-border/50 shadow-2xl transition-transform hover:scale-110">
                 <Package className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
               </div>
             </div>
@@ -404,11 +429,30 @@ export default function Despachos() {
           </h1>
         </div>
         <div className="flex items-center gap-3">
+          {/* Exporta o quadro como esta na tela (filtro aplicado). */}
+          {filteredData.length > 0 && (
+            <DataExporter
+              data={filteredData.map((d) => ({
+                numero_entrega: d.numero_entrega,
+                cliente: d.cliente,
+                destino: d.destino,
+                status: d.status,
+                transportadora: d.transportadora ?? "",
+                box_alocado: d.box_alocado ?? "",
+                despacho_limite:
+                  d.despacho_limite ?? d.despacho_limite_sugerido ?? "",
+                nf_remessa: d.nf_remessa ?? "",
+                valor_frete: d.valor_frete ?? "",
+                peso_kg: d.peso_kg ?? "",
+              }))}
+              filename="despachos"
+            />
+          )}
           <Button
             variant="outline"
             size="lg"
             onClick={() => refetch()}
-            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-white/5 transition-all group"
+            className="h-14 px-8 rounded-2xl border-border/50 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-xs gap-3 hover:bg-muted/50 transition-all group"
           >
             <RefreshCw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-700 text-primary" />
             Sincronizar
@@ -445,7 +489,7 @@ export default function Despachos() {
                     {count}
                   </span>
                 </div>
-                <p className="text-xs font-black uppercase tracking-[0.4em] opacity-60">
+                <p className="text-xs font-black uppercase tracking-[0.4em]">
                   {config.label}
                 </p>
               </div>
@@ -462,8 +506,13 @@ export default function Despachos() {
           status={filters.status}
           onStatusChange={setStatus}
           statusOptions={filterConfig.status?.options}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={clearFilters}
+          dateRange={periodo}
+          onDateRangeChange={setPeriodo}
+          hasActiveFilters={hasActiveFilters || periodo !== undefined}
+          onClearFilters={() => {
+            clearFilters();
+            setPeriodo(undefined);
+          }}
           totalFiltered={totalFiltered}
           totalOriginal={totalOriginal}
         />
@@ -471,9 +520,9 @@ export default function Despachos() {
 
       <div className="flex items-center gap-3 px-6 py-4 rounded-[2rem] bg-amber-500/5 border border-amber-500/10 mx-2 backdrop-blur-sm">
         <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 animate-pulse" />
-        <p className="text-xs font-black uppercase tracking-widest text-amber-500/80">
+        <p className="text-xs font-black uppercase tracking-widest text-amber-700">
           Protocolo de Segurança:{" "}
-          <span className="text-white underline decoration-amber-500/30 underline-offset-4">
+          <span className="text-foreground underline decoration-amber-500/30 underline-offset-4">
             NF de Remessa obrigatória
           </span>{" "}
           para transição final de despacho.
@@ -488,7 +537,7 @@ export default function Despachos() {
           </p>
         </div>
       )}
-      {!isLoading && despachos.length === 0 && (
+      {!isLoading && !periodo && despachos.length === 0 && (
         // Etapa 130: tela sem nenhum despacho explica o caminho em vez de mostrar 4 colunas vazias.
         <div className="px-2">
           <EmptyStateGuide
@@ -499,7 +548,7 @@ export default function Despachos() {
           />
         </div>
       )}
-      {!isLoading && despachos.length > 0 && (
+      {!isLoading && (periodo || despachos.length > 0) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
           {columns.map((col) => {
             const config = statusConfig[col];
@@ -522,7 +571,7 @@ export default function Despachos() {
                   </div>
                   <Badge
                     variant="outline"
-                    className="bg-black/40 text-white border-white/10 font-black px-3 py-1 rounded-full text-xs"
+                    className="bg-black/40 text-foreground border-border/50 font-black px-3 py-1 rounded-full text-xs"
                   >
                     {items.length}
                   </Badge>
@@ -538,17 +587,8 @@ export default function Despachos() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         whileHover={{ y: -5 }}
-                        className="group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card/40 to-card/20 border border-white/5 backdrop-blur-xl shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all cursor-pointer p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Abrir detalhes do despacho ${item.id}`}
+                        className="group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card/40 to-card/20 border border-border/50 backdrop-blur-xl shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all cursor-pointer p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         onClick={() => handleOpenDetails(item)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            handleOpenDetails(item);
-                          }
-                        }}
                       >
                         <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
                           <div className="p-2 rounded-full bg-primary/10 text-primary">
@@ -557,7 +597,7 @@ export default function Despachos() {
                         </div>
 
                         <div className="flex items-center gap-3 mb-4">
-                          <span className="px-3 py-1 rounded-lg bg-black/40 border border-white/5 text-xs font-black text-primary tracking-widest uppercase">
+                          <span className="px-3 py-1 rounded-lg bg-black/40 border border-border/50 text-xs font-black text-primary tracking-widest uppercase">
                             #{item.numero_entrega.slice(-6)}
                           </span>
                           {item.box_alocado && (
@@ -586,9 +626,27 @@ export default function Despachos() {
                           )}
                         </div>
 
-                        <h3 className="font-black text-lg tracking-tighter uppercase italic text-white group-hover:text-primary transition-colors truncate mb-1">
+                        {/* O gatilho acessivel e o titulo, nao o card inteiro:
+                            o card contem o botao de avancar, e `role=button`
+                            no card o axe reprovava como `nested-interactive`. */}
+                        <button
+                          type="button"
+                          aria-label={`Abrir detalhes do despacho ${item.cliente}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenDetails(item);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleOpenDetails(item);
+                            }
+                          }}
+                          className="font-black text-lg tracking-tighter uppercase italic text-foreground group-hover:text-primary transition-colors truncate mb-1 max-w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                        >
                           {item.cliente}
-                        </h3>
+                        </button>
 
                         {item.tags && item.tags.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mb-3">
@@ -608,14 +666,14 @@ export default function Despachos() {
                           {item.destino}
                         </p>
 
-                        <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border/50">
                           <div className="flex gap-2">
                             {item.nf_remessa ? (
                               <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-xs font-black uppercase tracking-widest">
                                 NF_LINKED
                               </Badge>
                             ) : (
-                              <Badge className="bg-white/5 text-muted-foreground border-white/10 text-xs font-black uppercase tracking-widest">
+                              <Badge className="bg-muted/50 text-muted-foreground border-border/50 text-xs font-black uppercase tracking-widest">
                                 NF_PENDING
                               </Badge>
                             )}
@@ -623,16 +681,16 @@ export default function Despachos() {
 
                           {col !== "despachado" && proximoDestinoUnico(col) && (
                             <Button
-                              variant="ghost"
+                              variant="outline"
                               size="sm"
                               disabled={moveToNextMutation.isPending}
-                              className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-black text-xs uppercase tracking-widest gap-2 group/btn"
+                              className="h-auto max-w-full whitespace-normal px-3 py-1.5 rounded-xl font-black gap-2 group/btn"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 moveToNext(item);
                               }}
                             >
-                              PROSSEGUIR
+                              {config.acao}
                               <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
                             </Button>
                           )}
@@ -642,8 +700,8 @@ export default function Despachos() {
                   </AnimatePresence>
 
                   {items.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-20 bg-white/5 rounded-[2.5rem] border-2 border-dashed border-white/5">
-                      <History className="w-10 h-10 text-white/10 mb-3" />
+                    <div className="flex flex-col items-center justify-center py-20 bg-muted/50 rounded-[2.5rem] border-2 border-dashed border-border/50">
+                      <History className="w-10 h-10 text-foreground/10 mb-3" />
                       <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">
                         Fila Limpa
                       </p>
@@ -666,9 +724,7 @@ export default function Despachos() {
             { color: string; label: string; icon: LucideIcon }
           >
         }
-        onStatusUpdate={() => {
-          refetch();
-        }}
+        onStatusUpdate={recarregarFila}
       />
 
       <ConfirmDialog

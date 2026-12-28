@@ -10,13 +10,12 @@ permissions:
   contents: read
   pull-requests: read # gitleaks lê os commits do PR pela API (o repo é publico; a permissão vale nos dois casos)
 
-# Um push novo no mesmo ref cancela o run anterior em vez de empilhar.
-# Sem isto, cada push cria 7 jobs novos e a fila cresce linearmente.
-# Vale tambem para push na main: um run cancelado por outro push fica coberto pelo run seguinte,
-# e antes o merge esperava ate 1h pela fila e o commit ficava sem CI verde.
+# Em PR, um push novo cancela o run anterior em vez de empilhar 7 jobs.
+# Na main, quem esta rodando termina e no maximo um run espera (o mais novo toma o lugar do que
+# esperava). Cancelar tambem na main deixou 6 runs seguidos sem terminar em 27/12/2026 (#1375).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   security:
@@ -46,6 +45,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
+      - name: Sem ciclo de import
+        run: npm run cycles
 
   typecheck:
     name: Type Check
@@ -84,6 +85,21 @@ jobs:
       - run: npm ci
       - run: npm run test:coverage
 
+  contracts:
+    name: Contract Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      # Etapa 110: unitários dos contratos das edge functions (node --test).
+      # Cobre `supabase/functions/_shared/contracts/**`, que a suíte do vitest
+      # importa por especificador do Deno e por isso fica fora do `coverage.include`.
+      - run: npm run test:contracts
+
   agents-docs:
     name: Agents Docs Integrity
     runs-on: ubuntu-latest
@@ -94,6 +110,9 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
+      # Antes do passo abaixo: a busca rasa da main la esconde o commit anterior em push na main.
+      - name: Migrations da main intactas (nenhuma some nem muda)
+        run: node scripts/ci/check-migrations-da-main.mjs
       # Guard sem dependencias: nao roda npm ci de proposito.
       - name: Integridade das instrucoes para agentes
         run: |

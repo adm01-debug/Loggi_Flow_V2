@@ -269,7 +269,7 @@ export default function Coletas() {
           `id, numero_coleta, endereco_coleta, contato_coleta, tipo_coleta,
            fornecedor_id, transportadora_id, data_prevista_coleta,
            data_efetiva_coleta, data_recebimento, qtd_volumes, qtd_recebida,
-           responsavel_recebimento, comprovante_coleta_url,
+           responsavel_recebimento, comprovante_coleta_url, nf_fornecedor, nf_anexo_url,
            peso_estimado_kg, peso_efetivo, codigo_rastreamento, status,
            observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
            created_at, version,
@@ -314,7 +314,7 @@ export default function Coletas() {
         `id, numero_coleta, endereco_coleta, contato_coleta, tipo_coleta,
          fornecedor_id, transportadora_id, data_prevista_coleta,
          data_efetiva_coleta, data_recebimento, qtd_volumes, qtd_recebida,
-         responsavel_recebimento, comprovante_coleta_url,
+         responsavel_recebimento, comprovante_coleta_url, nf_fornecedor, nf_anexo_url,
          peso_estimado_kg, peso_efetivo, codigo_rastreamento, status,
          observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
          created_at, version,
@@ -573,6 +573,7 @@ export default function Coletas() {
                 })
               }
               className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-xs gap-2 hover:bg-primary/5 transition-all"
+              aria-label="Exportar coletas em CSV"
             >
               <Download className="w-4 h-4" />{" "}
               <span className="hidden sm:inline">Exportar</span>
@@ -1030,9 +1031,9 @@ export default function Coletas() {
                             >
                               <Icon className="w-6 h-6" />
                             </div>
-                            <div>
-                              <div className="flex items-center gap-3">
-                                <p className="font-black text-xl tracking-tighter uppercase italic">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-black text-xl tracking-tighter uppercase italic whitespace-nowrap shrink-0">
                                   {c.numero_coleta}
                                 </p>
                                 <Badge
@@ -1067,12 +1068,15 @@ export default function Coletas() {
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 flex-[2] bg-sidebar-accent/30 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
-                            <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
+                          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-4 flex-[2] bg-sidebar-accent/30 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
+                            <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80 min-w-0">
                               <div className="p-2 rounded-lg bg-background shadow-sm">
                                 <MapPin className="w-4 h-4 text-primary" />
                               </div>
-                              <span className="truncate max-w-[150px] uppercase text-xs tracking-tight">
+                              <span
+                                className="min-w-0 flex-1 truncate uppercase text-xs tracking-tight"
+                                title={c.endereco_coleta}
+                              >
                                 {c.endereco_coleta}
                               </span>
                             </div>
@@ -1082,7 +1086,7 @@ export default function Coletas() {
                               </div>
                               <span
                                 className={cn(
-                                  "uppercase text-xs tracking-tight",
+                                  "uppercase text-xs tracking-tight whitespace-nowrap",
                                   isAtrasado && "text-destructive font-black",
                                 )}
                               >
@@ -1100,7 +1104,7 @@ export default function Coletas() {
                               <div className="p-2 rounded-lg bg-background shadow-sm">
                                 <Package className="w-4 h-4 text-primary" />
                               </div>
-                              <span className="uppercase text-xs tracking-tight">
+                              <span className="uppercase text-xs tracking-tight whitespace-nowrap">
                                 {c.qtd_volumes} VOLUMES
                               </span>
                             </div>

@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
-import { useState, useEffect, memo, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, memo, lazy, Suspense } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Truck,
   Clock,
@@ -7,15 +8,16 @@ import {
   CheckCircle2,
   RefreshCw,
   Settings2,
-  RotateCcw,
   Activity,
-  Zap,
+  MoreHorizontal,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
+import { destinoDoAlerta } from "@/components/dashboard/alertsDestino";
 const PerformanceChart = lazy(() =>
-  import("@/components/dashboard/PerformanceChart").then((m) => ({ default: m.PerformanceChart }))
+  import("@/components/dashboard/PerformanceChart").then((m) => ({
+    default: m.PerformanceChart,
+  })),
 );
 import { TransportadoraRanking } from "@/components/dashboard/TransportadoraRanking";
 import { XPProgressBar } from "@/components/dashboard/XPProgressBar";
@@ -40,15 +42,24 @@ import {
   widgetsDisponiveis,
 } from "@/components/dashboard/widgetOrder";
 import { Button } from "@/components/ui/button";
+import { SkeletonChart, SkeletonKPICard } from "@/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ErrorState } from "@/components/common/ErrorState";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { subDays } from "date-fns";
 import { DateRange } from "react-day-picker";
 import {
   useDashboardMetrics,
-  useRecentAlerts,
+  type RecentAlert,
   useTransportadoraPerformance,
 } from "@/hooks/analytics/useDashboardMetrics";
+import { useAlertasDoPainel } from "@/hooks/analytics/useAlertasDoPainel";
 import { useDashboardData } from "@/hooks/analytics/useDashboardData";
 import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useDashboardWidgets } from "@/hooks/analytics/useDashboardWidgets";
@@ -75,7 +86,7 @@ const RefreshTimer = memo(({ lastRefresh }: { lastRefresh: Date }) => {
   return (
     <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-success/10 text-success text-xs font-medium">
       <Activity className="w-3 h-3 animate-pulse" />
-      <span className="hidden sm:inline">{formatTimeSince(secondsAgo)}</span>
+      <span>{formatTimeSince(secondsAgo)}</span>
     </div>
   );
 });
@@ -94,11 +105,19 @@ export default function Index() {
   const { refetch: refetchMetrics, isError: isErrorMetrics } =
     useDashboardMetrics();
   const {
-    data: alerts = [],
+    alertas: alerts,
+    ocultos: alertsOcultos,
+    dispensar: dispensarAlerta,
+    restaurar: restaurarAlertas,
     isLoading: alertsLoading,
     isError: isErrorAlerts,
     refetch: refetchAlerts,
-  } = useRecentAlerts();
+  } = useAlertasDoPainel();
+  const navigate = useNavigate();
+  const abrirAlerta = (alerta: RecentAlert) => {
+    const destino = destinoDoAlerta(alerta);
+    if (destino) navigate(destino);
+  };
   const {
     data: transportadoras = [],
     isLoading: transportadorasLoading,
@@ -107,6 +126,7 @@ export default function Index() {
   const { userLevel } = useGamification();
   const { isEditMode, toggleEditMode, availableWidgets } =
     useDashboardWidgets();
+  const moreOptionsRef = useRef<HTMLButtonElement>(null);
 
   // Cumprimento calculado no inicializador (o relogio do cliente so existe
   // depois da montagem, por isso nao da para usar no estado inicial do SSR).
@@ -118,10 +138,13 @@ export default function Index() {
     return "Boa noite";
   });
 
-  const [dateRange, setDateRange] = usePeriodoNaUrl({
+  // Etapa 024: literal recriado a cada render mudava a identidade do padrao e,
+  // por tabela, a chave da consulta — periodo memoizado uma vez por montagem.
+  const [defaultRange] = useState(() => ({
     from: subDays(new Date(), 6),
     to: new Date(),
-  });
+  }));
+  const [dateRange, setDateRange] = usePeriodoNaUrl(defaultRange);
 
   const [widgetOrder, setWidgetOrder] = useLocalStorage<string[]>(
     "dashboard-widget-order",
@@ -136,6 +159,7 @@ export default function Index() {
   const {
     chartData,
     statusStats,
+    isLoading: dadosLoading,
     isError: isErrorChart,
     refetch: combinedRefetch,
   } = useDashboardData(dateRange);
@@ -188,15 +212,19 @@ export default function Index() {
       size: "small",
       render: () => (
         <WidgetErrorBoundary widgetName="KPI Pendentes">
-          <KPICard
-            title="Pendentes"
-            value={statusStats.pendentes}
-            icon={Clock}
-            trend="neutral"
-            status={statusStats.pendentes > 20 ? "warning" : "neutral"}
-            target={100}
-            performanceMode={performanceMode}
-          />
+          {dadosLoading ? (
+            <SkeletonKPICard />
+          ) : (
+            <KPICard
+              title="Pendentes"
+              value={statusStats.pendentes}
+              icon={Clock}
+              trend="neutral"
+              status={statusStats.pendentes > 20 ? "warning" : "neutral"}
+              target={100}
+              performanceMode={performanceMode}
+            />
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -204,15 +232,19 @@ export default function Index() {
       size: "small",
       render: () => (
         <WidgetErrorBoundary widgetName="KPI Trânsito">
-          <KPICard
-            title="Em Trânsito"
-            value={statusStats.transito}
-            icon={Truck}
-            trend="neutral"
-            status="neutral"
-            target={100}
-            performanceMode={performanceMode}
-          />
+          {dadosLoading ? (
+            <SkeletonKPICard />
+          ) : (
+            <KPICard
+              title="Em Trânsito"
+              value={statusStats.transito}
+              icon={Truck}
+              trend="neutral"
+              status="neutral"
+              target={100}
+              performanceMode={performanceMode}
+            />
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -220,15 +252,19 @@ export default function Index() {
       size: "small",
       render: () => (
         <WidgetErrorBoundary widgetName="KPI Finalizadas">
-          <KPICard
-            title="Finalizadas"
-            value={statusStats.finalizadas}
-            icon={CheckCircle2}
-            trend="neutral"
-            status="success"
-            target={100}
-            performanceMode={performanceMode}
-          />
+          {dadosLoading ? (
+            <SkeletonKPICard />
+          ) : (
+            <KPICard
+              title="Finalizadas"
+              value={statusStats.finalizadas}
+              icon={CheckCircle2}
+              trend="neutral"
+              status="success"
+              target={100}
+              performanceMode={performanceMode}
+            />
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -236,15 +272,19 @@ export default function Index() {
       size: "small",
       render: () => (
         <WidgetErrorBoundary widgetName="KPI Problemas">
-          <KPICard
-            title="Problemas"
-            value={statusStats.problemas}
-            icon={AlertTriangle}
-            trend="neutral"
-            status={statusStats.problemas > 0 ? "danger" : "neutral"}
-            target={10}
-            performanceMode={performanceMode}
-          />
+          {dadosLoading ? (
+            <SkeletonKPICard />
+          ) : (
+            <KPICard
+              title="Problemas"
+              value={statusStats.problemas}
+              icon={AlertTriangle}
+              trend="neutral"
+              status={statusStats.problemas > 0 ? "danger" : "neutral"}
+              target={10}
+              performanceMode={performanceMode}
+            />
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -268,16 +308,24 @@ export default function Index() {
       size: "large",
       render: () => (
         <WidgetErrorBoundary widgetName="Gráfico Performance">
-          <Suspense fallback={<div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />}>
-            <PerformanceChart
-              title="Fluxo Operacional"
-              subtitle="Volume de Carga em Tempo Real"
-              data={chartData}
-              dataKey="entregas"
-              secondaryDataKey="coletas"
-              performanceMode={performanceMode}
-            />
-          </Suspense>
+          {dadosLoading ? (
+            <SkeletonChart />
+          ) : (
+            <Suspense
+              fallback={
+                <div className="h-[300px] w-full animate-pulse rounded-lg bg-muted" />
+              }
+            >
+              <PerformanceChart
+                title="Fluxo Operacional"
+                subtitle="Volume de Carga em Tempo Real"
+                data={chartData}
+                dataKey="entregas"
+                secondaryDataKey="coletas"
+                performanceMode={performanceMode}
+              />
+            </Suspense>
+          )}
         </WidgetErrorBoundary>
       ),
     },
@@ -285,7 +333,14 @@ export default function Index() {
       size: "large",
       render: () => (
         <WidgetErrorBoundary widgetName="Alertas">
-          <AlertsPanel alerts={alerts} isLoading={alertsLoading} />
+          <AlertsPanel
+            alerts={alerts}
+            isLoading={alertsLoading}
+            onViewDetails={abrirAlerta}
+            onDismiss={dispensarAlerta}
+            dismissedCount={alertsOcultos}
+            onRestoreDismissed={restaurarAlertas}
+          />
         </WidgetErrorBoundary>
       ),
     },
@@ -391,8 +446,7 @@ export default function Index() {
           </h1>
         </div>
 
-        {/* Actions - Scrollable on mobile */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-none animate-in fade-in duration-500 delay-100">
+        <div className="flex flex-wrap items-center gap-2 animate-in fade-in duration-500 delay-100">
           <div className="shrink-0">
             <DateRangePicker
               value={dateRange}
@@ -414,9 +468,6 @@ export default function Index() {
           <div className="shrink-0">
             <RefreshTimer lastRefresh={lastRefresh} />
           </div>
-          <div className="shrink-0">
-            <div className="h-6 w-px bg-border hidden sm:block" />
-          </div>
           {isEditMode && (
             <>
               <div className="shrink-0">
@@ -427,52 +478,55 @@ export default function Index() {
               </div>
               <div className="shrink-0">
                 <Button
-                  variant="outline"
                   size="sm"
-                  onClick={handleResetOrder}
+                  onClick={() => {
+                    toggleEditMode();
+                    // O botao sai da tela: sem isto o foco do teclado cai no body.
+                    moreOptionsRef.current?.focus();
+                  }}
                   className="whitespace-nowrap"
                 >
-                  <RotateCcw className="w-4 h-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Resetar</span>
+                  <Settings2 className="w-4 h-4 mr-2" />
+                  Salvar
                 </Button>
               </div>
             </>
           )}
           <div className="shrink-0">
-            <Button
-              variant={performanceMode ? "default" : "outline"}
-              size="sm"
-              onClick={() => setPerformanceMode(!performanceMode)}
-              className={cn(
-                "whitespace-nowrap transition-all duration-500",
-                performanceMode
-                  ? "bg-primary shadow-[0_0_20px_rgba(var(--primary-rgb),0.4)]"
-                  : "",
-              )}
-            >
-              <Zap
-                className={cn(
-                  "w-4 h-4 sm:mr-2",
-                  performanceMode && "fill-current animate-pulse",
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  ref={moreOptionsRef}
+                  variant="outline"
+                  size="icon"
+                  aria-label="Mais opções"
+                  title="Mais opções"
+                  className="h-9 w-9 sm:h-10 sm:w-10"
+                >
+                  <MoreHorizontal className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuCheckboxItem
+                  checked={performanceMode}
+                  onCheckedChange={setPerformanceMode}
+                >
+                  Modo desempenho
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuItem
+                  inset
+                  disabled={isEditMode}
+                  onSelect={toggleEditMode}
+                >
+                  Personalizar painel
+                </DropdownMenuItem>
+                {isEditMode && (
+                  <DropdownMenuItem inset onSelect={handleResetOrder}>
+                    Restaurar padrão
+                  </DropdownMenuItem>
                 )}
-              />
-              <span className="hidden sm:inline">
-                {performanceMode ? "Performance ON" : "Modo Performance"}
-              </span>
-            </Button>
-          </div>
-          <div className="shrink-0">
-            <Button
-              variant={isEditMode ? "default" : "outline"}
-              size="sm"
-              onClick={toggleEditMode}
-              className="whitespace-nowrap"
-            >
-              <Settings2 className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">
-                {isEditMode ? "Salvar" : "Personalizar"}
-              </span>
-            </Button>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>

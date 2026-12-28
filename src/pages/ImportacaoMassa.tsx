@@ -32,6 +32,7 @@ import {
 } from "@/lib/importacaoMassa";
 import { toast } from "sonner";
 import { z } from "zod";
+import { log } from "@/utils/logSeguro";
 
 const entregaSchema = z.object({
   // Vazio quando o usuario escolhe a opcao padrao do template: o DEFAULT da
@@ -203,6 +204,8 @@ async function inserirLoteIndividualmente(
 export default function ImportacaoMassa() {
   const queryClient = useQueryClient();
   const [history, setHistory] = useState<ImportStats[]>([]);
+  const [historyErro, setHistoryErro] = useState<string | null>(null);
+  const [historyCarregando, setHistoryCarregando] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
   const [importProgress, setImportProgress] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
@@ -236,7 +239,7 @@ export default function ImportacaoMassa() {
       },
     });
     if (error) {
-      console.warn(
+      log.warn(
         "Falha ao registrar o historico da importacao:",
         error.message,
       );
@@ -251,8 +254,14 @@ export default function ImportacaoMassa() {
       .eq("table_name", "importacao_massa")
       .order("created_at", { ascending: false })
       .limit(10)
-      .then(({ data }) => {
-        if (!ativo || !data) return;
+      .then(({ data, error: historyError }) => {
+        if (!ativo) return;
+        setHistoryCarregando(false);
+        if (historyError) {
+          setHistoryErro(historyError.message);
+          return;
+        }
+        if (!data) return;
         setHistory(
           data.map((row) => {
             const d = (row.new_data ?? {}) as Record<string, unknown>;
@@ -638,6 +647,19 @@ export default function ImportacaoMassa() {
         </Card>
       )}
 
+      {/* Import History */}
+      {historyCarregando && (
+        <p className="text-sm text-muted-foreground">
+          Carregando o histórico de importações…
+        </p>
+      )}
+      {historyErro && (
+        <Card className="border-destructive/40">
+          <CardContent className="py-4 text-sm text-destructive">
+            Não foi possível carregar o histórico de importações: {historyErro}
+          </CardContent>
+        </Card>
+      )}
       {/* Import History */}
       {history.length > 0 && (
         <Card>

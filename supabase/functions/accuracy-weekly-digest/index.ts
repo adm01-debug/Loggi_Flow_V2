@@ -15,7 +15,11 @@ import {
   renderDigestEmail,
 } from "./digest.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import {
+  requireInternalSecret,
+  requireUser,
+  segundoFatorCumprido,
+} from "../_shared/auth.ts";
 
 // Etapa 163 (achado B-05): o envio do digest passa pelo helper com tempo
 // limite — sem ele um resend-email lento prendia a funcao por destinatario.
@@ -49,9 +53,10 @@ async function handlePreview(req: Request): Promise<Response> {
   const service = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
   );
   const { data: userRes, error: uErr } = await service.auth.getUser(token);
-  if (uErr || !userRes?.user) {
+  if (uErr || !userRes?.user || !(await segundoFatorCumprido(token))) {
     return new Response(
       JSON.stringify({ ok: false, error: "Invalid session" }),
       {
@@ -148,6 +153,7 @@ export const handler = async (req: Request): Promise<Response> => {
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
   );
 
   try {

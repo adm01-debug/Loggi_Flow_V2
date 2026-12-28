@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Search, Loader2, Package, FileText } from 'lucide-react';
 import { formatCurrency } from "@/lib/formatters";
+import { ErrorState } from '@/components/common/ErrorState';
 
 export function RTEOrdersPanel() {
   const rte = useRodonavesTracking();
@@ -55,6 +56,16 @@ export function RTEOrdersPanel() {
         </div>
       </div>
 
+      {rte.ordersError && (
+        <ErrorState
+          error={rte.ordersError}
+          title="Não foi possível consultar os pedidos"
+          size="sm"
+          onRetry={handleSearch}
+          retryLabel="Consultar de novo"
+        />
+      )}
+
       {items.length > 0 && (
         <div className="space-y-2 max-h-96 overflow-y-auto">
           <p className="text-sm text-muted-foreground">{items.length} pedido(s) encontrado(s)</p>
@@ -72,7 +83,7 @@ export function RTEOrdersPanel() {
         </div>
       )}
 
-      {orders && items.length === 0 && <p className="text-sm text-muted-foreground">Nenhum pedido encontrado no período.</p>}
+      {orders && !rte.ordersError && items.length === 0 && <p className="text-sm text-muted-foreground">Nenhum pedido encontrado no período.</p>}
     </div>
   );
 }

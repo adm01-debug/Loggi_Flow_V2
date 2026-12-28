@@ -3,6 +3,12 @@
 # criado em https://supabase.com/dashboard/account/tokens e salvo em Settings → Secrets → Actions).
 # Deploy automatico em merge para a main (paths supabase/functions/**) e manual via workflow_dispatch.
 # O secret SUPABASE_ACCESS_TOKEN esta configurado desde 13/11; se for removido, o job falha na checagem inicial.
+#
+# etapa 183 — deploy com gate:
+#   `needs` nao enxerga jobs de ci.yml/ci-nexus.yml, entao os testes que precisam passar
+#   antes do deploy sao declarados neste proprio workflow (contract-tests + deno-check).
+#   `environment: producao-edge` exige aprovacao de quem administra o environment antes
+#   de a SUPABASE_ACCESS_TOKEN ser usada. O CLI sai de `latest` (tag movel) para versao fixa.
 name: Deploy Edge Functions
 
 on:
@@ -20,9 +26,47 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-edge-functions
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
 jobs:
+  contract-tests:
+    name: Contract Tests (gate do deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run test:contracts
+      - run: npm run contracts:check
+
+  deno-check:
+    name: Deno Check (gate do deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.9.9
+      - name: Deno Type Check (entradas das edge functions)
+        run: deno check supabase/functions/
+      - name: Deno Edge Function Tests
+        run: deno test --allow-net --allow-env --allow-read supabase/functions/
+
   deploy:
     runs-on: ubuntu-latest
+    needs: [contract-tests, deno-check]
+    environment: producao-edge
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       PROJECT_REF: jvfhclubfpxrtrrazrgr
@@ -34,13 +78,30 @@ jobs:
             echo "::error::SUPABASE_ACCESS_TOKEN não configurado (Settings → Secrets and variables → Actions)."
             exit 1
           fi
-      - uses: supabase/setup-cli@v3
+      # Pinado no mesmo SHA que o types-sync.yml ja usa: `@v3` e tag movel, e
+      # este job carrega o SUPABASE_ACCESS_TOKEN. `latest` tambem era movel
+      # (etapa 183): o deploy usa a mesma versao fixa do types-sync.yml.
+      - uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
         with:
-          version: latest
+          version: 2.116.0
       - name: Deploy
+        # A entrada vem por `env`, nunca interpolada no shell: `${{ }}` dentro de
+        # `run:` e substituido antes do bash rodar, entao um nome com `;` ou `$()`
+        # viraria comando neste job, que e exatamente o que guarda o token de
+        # deploy. Padrao que o resto do repo ja segue (aplicar-migration.yml:31).
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
-          if [ -n "${{ github.event.inputs.only }}" ]; then
-            supabase functions deploy "${{ github.event.inputs.only }}" --project-ref "$PROJECT_REF" --yes
+          if [ -n "$ONLY" ]; then
+            # Nome de function e so letra minuscula, digito, hifen e sublinhado.
+            # Barreira extra: valor estranho para aqui em vez de virar argumento.
+            case "$ONLY" in
+              *[!a-z0-9_-]*)
+                echo "::error::Nome de function inválido: use apenas a-z, 0-9, - e _."
+                exit 1
+                ;;
+            esac
+            supabase functions deploy "$ONLY" --project-ref "$PROJECT_REF" --yes
           else
             supabase functions deploy --project-ref "$PROJECT_REF" --yes
           fi

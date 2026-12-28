@@ -59,9 +59,13 @@ describe("lalamove-api: resposta de erro do parceiro nao chega ao chamador", () 
   });
 
   it("payload invalido segue 422 e a chamada ao parceiro nao mudou", () => {
-    expect(src).toContain("if (error instanceof ValidationError) {");
+    // Envelope unico: a recusa de corpo saiu de `ValidationError` +
+    // `validationErrorResponse` (`{error, field, message}`) para
+    // `ContractFailure` + `fail()` (`{code, message, fields[]}`), em
+    // `index.ts:126-129`. O status segue 422 e o conjunto recusado nao mudou.
+    expect(src).toContain("err instanceof ContractFailure");
     expect(src).toContain(
-      "return validationErrorResponse(error, corsHeaders);",
+      'return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });',
     );
     expect(src).toContain("safeFetch(`${LALAMOVE_BASE_URL}${path}`, {");
     expect(src).toContain("const errorText = await response.text();");

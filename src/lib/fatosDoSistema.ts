@@ -21,13 +21,15 @@ import { rotas } from "@/lib/routes";
  * de dentro do navegador, então o valor mora aqui e o teste de contrato
  * reconta no disco.
  */
-export const EDGE_FUNCTIONS = 54;
+export const EDGE_FUNCTIONS = 55;
 
 /**
  * Pipelines de CI/CD, isto é, workflows em `.github/workflows/`. Mesma
  * situação do número acima: fixado aqui, reconferido pelo teste.
  */
-export const PIPELINES_CI_CD = 19;
+// Etapa 190: `warning-budget-ratchet.yml` entrou no repositorio junto do commit
+// que sobe o teto de avisos sozinho em push na main.
+export const PIPELINES_CI_CD = 20;
 
 /**
  * Telas com rota própria, derivado do registro de rotas (`src/lib/routes.ts`).

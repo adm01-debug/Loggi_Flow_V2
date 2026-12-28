@@ -66,7 +66,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: No tema escuro, logado com a preferência padrão, getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() é "199 89% 48%" (hoje "#ea384c"). Com qualquer outra amostra, o valor casa com /^\d+(\.\d+)? \d+(\.\d+)?% \d+(\.\d+)?%$/. Nos dois casos um elemento bg-primary tem fundo diferente de rgba(0,0,0,0). No tema escuro com a preferência padrão, o texto de um botão bg-primary tem contraste de 4,5 ou mais com o fundo.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E002 — Mostrar os dados do envio na janela de detalhe em Envios
 
@@ -80,7 +80,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, abrir /envios/<id> pelo link e pelo menu "Ver Detalhes" mostra número, cliente e endereço (hoje só a palavra "Entrega"). Com id inexistente aparece "Envio não encontrado" e o botão leva para /envios.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E003 — Devolver espaço ao menu principal dentro da lateral
 
@@ -94,7 +94,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366x768 como administrador, #sidebar-menu tem clientHeight de 400 px ou mais (hoje 28) e o link Configurações tem bottom menor ou igual a innerHeight. Abrir /auditoria deixa a seção Administração aberta.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E004 — Fazer caber o cabeçalho em 1366 e baixar para 56 px
 
@@ -108,7 +108,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1024, 1366, 1440 e 1536 de largura: header.scrollWidth <= header.clientWidth, altura do header 56 px, título com largura maior que 0 e botão do usuário com right <= innerWidth.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E005 — Endireitar os indicadores do início e parar de cortar números e rótulos
 
@@ -122,7 +122,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'rotate[XY]|bg-clip-text|Nexus_Protocol' src/components/dashboard/KPICard.tsx` retorna 0 (hoje 5). Em 1366 e 375 a borda direita de cada texto do cartão fica dentro do cartão (hoje em 375 'OBJETIVO: 100' termina em x=211 e o cartão em x=177).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E006 — Tirar do mapa do início os painéis e enfeites que cobrem botões e entregas
 
@@ -150,7 +150,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812, na janela Nova coleta e na de edição, scrollWidth é menor ou igual a clientWidth (hoje 550 e 540 para 373). Em 1366, os retângulos dos botões Urgente e Fechar não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E008 — Separar as abas sobrepostas nas janelas de coleta e despacho no celular
 
@@ -164,7 +164,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 px, na janela da coleta e na do despacho, cada aba tem scrollWidth menor ou igual a clientWidth e altura de 44 px ou mais, e os retângulos das abas não se cruzam.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E009 — Dar leitura ao botão Novo envio em Envios
 
@@ -178,7 +178,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c "text-black" src/pages/Envios.tsx` retorna 0 (hoje 1). Em 1366, no botão, getComputedStyle dá color igual a --primary-foreground e backgroundImage diferente de none. O contraste de 4,5 se completa em E036, que escurece esse token.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: E001
-- Status: [ ]
+- Status: [x]
 
 #### E010 — Corrigir cortes e sobreposições no cartão da coleta
 
@@ -192,7 +192,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375 nenhuma etiqueta tem right maior que o do cartão (hoje x=493). Em 375 e 1366 o código fica em uma linha e os retângulos dos textos não se cruzam. O texto do endereço tem ao menos 150 px em 1366 e 280 px em 1920.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E011 — Fazer caber abas e etapas no celular na Central e no rastreamento da entrega
 
@@ -220,7 +220,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /coletas a 1366, o header tem top 0 (hoje 36) e o botão "Algo confuso?" tem position fixed e fica inteiro dentro da janela. Em /auth o botão Mostrar senha tem position absolute e fica dentro do campo.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E013 — Impedir que o gesto de abrir o menu também volte de tela
 
@@ -234,7 +234,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, deslizar de x=4 a x=240 em /coletas mantém a URL e deixa #menu-celular-lateral aberto após 2 s. `grep -rl useTouchGestures src | wc -l` retorna 0 (hoje 6).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E014 — Encaixar avisos e assistente na largura da tela
 
@@ -254,15 +254,15 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 
 - Onda: 1 Quebras de design
 - Tipo: Correção
-- Problema: O Input tem fundo próprio e `relative z-0`, e cobre o ícone posicionado antes dele. São 29 pontos em 18 arquivos: a lupa, o cadeado e o envelope somem e sobra um recuo vazio. Em /auth o ícone ainda aparece porque o fundo é translúcido.
+- Problema: O Input tem fundo próprio e `relative z-0`, e cobre o ícone posicionado antes dele. São 28 pontos em 18 arquivos (medido em 2026-12-25; o de src/pages/MapaSite.tsx não casa com o grep do aceite porque o ícone tem `aria-hidden` depois do `className`): a lupa, o cadeado e o envelope somem e sobra um recuo vazio. Em /auth o ícone ainda aparece porque o fundo é translúcido.
 - Usuário percebe: A lupa, o cadeado e o envelope aparecem dentro dos campos e a pessoa reconhece de longe onde buscar.
 - Evidência: `src/components/ui/input.tsx:110`, `src/components/ui/input.tsx:8`, `src/components/ui/input.tsx:90`, `src/pages/NotFound.tsx:157`, `src/pages/ResetPassword.tsx:165`, `src/pages/auth/AuthForgotPassword.tsx:84`, `src/pages/RastreamentoPublico.tsx:318`, `src/pages/CentralRastreamento.tsx:387`, `src/pages/GerenciamentoUsuarios.tsx:341`, `src/pages/ConfiguracoesFrete.tsx:447`, `src/pages/LogisticaReversa.tsx:286`, `src/pages/KanbanEntregas.tsx:667`, `src/pages/aprovacao-reset/ResetRequestsTable.tsx:56`, `src/components/security/SecurityEventsPanel.tsx:155` (14 pontos)
 - Mudança: Em cada ponto listado pelo comando do aceite, apagar o ícone solto com `absolute` e o recuo `pl-9`, `pl-10` ou `pl-12`, e passar o mesmo ícone na prop `leftIcon` do Input, que já existe (src/components/ui/input.tsx:41), com `h-4 w-4`. No Input, tirar `relative z-0` (linha 110), o brilho (linhas 81 a 88) e a propriedade `animated` (linhas 47 e 63), que nenhum arquivo passa.
 - Arquivos: `src/components/ui/input.tsx`, `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx`
-- Aceite: `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx | wc -l` retorna 0 (hoje 18). `grep -c "relative z-0" src/components/ui/input.tsx` retorna 0 (hoje 1). Em /rastrear e /reset-password, a 1366, a lupa e o cadeado aparecem na captura.
+- Aceite: `grep -rPzl '<\w+\s+className="[^"]*\babsolute\b[^"]*\bleft-[^"]*"\s*/>\s*<Input\b' src --include=*.tsx | wc -l` retorna 0 (era 17 em 2026-12-25). `grep -c "relative z-0" src/components/ui/input.tsx` retorna 0 (hoje 1). Em /rastrear e /reset-password, a 1366, a lupa e o cadeado aparecem na captura.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E016 — Mostrar o menu de ações e o nome inteiro no cartão de transportadora
 
@@ -276,7 +276,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, em todos os cartões, o right do botão "Ações de ..." é menor ou igual ao right do cartão, e nome com 80 caracteres termina em reticências.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E017 — Impedir que o conteúdo do modal passe da largura da tela no celular
 
@@ -290,7 +290,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375, com o detalhe de uma fatura aberto, o scrollWidth de [role=dialog] é igual ao clientWidth e os botões do rodapé têm right menor ou igual a 375. Em 1366 a largura do modal não muda.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E018 — Aplicar cores claras de verdade no rastreio público
 
@@ -304,7 +304,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'bg-white|slate-|green-' src/pages/RastreamentoPublico.tsx` retorna 0 (hoje 36). Em 375 e 1366, com o tema escuro no sistema, o contraste do texto digitado e o dos 3 botões (copiar, WhatsApp e Compartilhar) é de 4,5:1 ou mais.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E019 — Colocar o nome de cada etapa embaixo do número na barra de etapas
 
@@ -318,7 +318,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /cotacao-frete a 1366 px, os 4 nomes têm x diferentes e o topo de cada um fica de 0 a 8 px abaixo da base do próprio círculo. A linha entre os números continua na mesma altura dos círculos.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E020 — Tirar o anel azul do título ao abrir a tela
 
@@ -332,7 +332,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366, depois de navegar pelo teclado de /envios para /coletas, document.activeElement é o h1 e o box-shadow calculado dele é none (hoje tem o anel azul). Um botão focado com Tab continua com anel.
 - Impacto: M · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E021 — Mostrar por inteiro os botões do topo do início em 1366
 
@@ -346,7 +346,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366 e 375, dentro e fora do modo de edição, o scrollWidth da fileira é menor ou igual ao clientWidth (hoje 659 para 528) e nenhum botão tem right maior que o da fileira.
 - Impacto: A · Esforço: M · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E022 — Trocar a barra de situação do início por uma linha simples que não se sobrepõe
 
@@ -360,7 +360,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -cE 'Nexus|Mainframe|Data Core|Global Node|Last Sync|Sync em' src/components/dashboard/LiveStatusBar.tsx` retorna 0 (hoje 9). Em 1366 e 375 a barra tem scrollWidth menor ou igual ao clientWidth e altura de até 36 px (hoje 102).
 - Impacto: A · Esforço: M · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E023 — Juntar os avisos de atraso em um só
 
@@ -374,7 +374,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Ao abrir /coletas com 9 entregas atrasadas existe exatamente 1 [data-sonner-toast] (hoje 9). Com entregas e coletas atrasadas existem 2. Em 375 de largura o bottom do aviso é menor que o top da barra inferior.
 - Impacto: A · Esforço: M · Risco: M
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E024 — Acabar com o carregamento sem fim do Início, de Custos e do Dossiê
 
@@ -402,7 +402,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c '<SelectTrigger> id=' src/pages/ClientesForm.tsx` retorna 0 (hoje 1). Em Novo Cliente e Editar Cliente o texto cli-uf não aparece, e clicar no rótulo UF põe o foco no campo.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E026 — Parar de sobrepor botão e textos na linha de Ocorrências no celular
 
@@ -430,7 +430,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 375x812 com 24 eventos, a caixa do mapa mede 400 px ou mais de altura (hoje 2) e o mapa tem a mesma altura da caixa.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E028 — Conter a altura do mapa e da lista de eventos em Mapa de Rotas
 
@@ -444,7 +444,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em 1366x768 com 24 eventos, a coluna do mapa e a de eventos medem 538 px de altura, com tolerância de 4 px (hoje 2.715), e o CardContent dos eventos tem scrollHeight maior que clientHeight.
 - Impacto: A · Esforço: P · Risco: M
 - Depende de: E027
-- Status: [ ]
+- Status: [x]
 
 #### E029 — Mostrar o texto do botão Nova Solicitação em Logística Reversa
 
@@ -486,7 +486,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Sem entregas no período, em 1366 e em 375 px o título 'Relatórios PDF' e o campo Período aparecem (hoje nenhum dos dois). `grep -c "location.reload" src/pages/RelatorioPDF.tsx` retorna 0 (hoje 1).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E032 — Alargar os campos do formulário de busca em Cotação multicanal
 
@@ -982,7 +982,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: Em /exportacao a 1366 px, a borda direita do texto "VALOR" e a dos valores diferem no máximo 1 px (hoje cerca de 90 px).
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E067 — Usar a mesma moldura nas três janelas do sistema
 
@@ -1040,7 +1040,7 @@ As 15 fecham entre si: nenhuma depende de etapa de fora da lista.
 - Aceite: `grep -c "PROSSEGUIR" src/pages/Despachos.tsx` retorna 0 (hoje 1). Cada uma das 3 colunas mostra o nome da sua etapa.
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 #### E071 — Tirar a localização inventada da coleta em trânsito
 

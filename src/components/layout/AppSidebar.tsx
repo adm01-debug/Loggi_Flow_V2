@@ -1,3 +1,6 @@
+/* Etapa 147: o no recebe role/tabIndex/handler por spread (ACIONAVEL ou propsLinha),
+   que o jsx-a11y nao consegue provar; o comportamento existe e esta testado. */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 /* eslint-disable max-lines */
 import { useState, useCallback, useEffect, lazy, Suspense, memo } from "react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -52,17 +55,26 @@ import { useGamification } from "@/hooks/gamification/useGamification";
 import { useMenuTeclado } from "@/hooks/ui/useMenuTeclado";
 import { Progress } from "@/components/ui/progress";
 
+/* E003: o bloco Admin fixo fora da rolagem tomava a lateral; agora e a ultima
+   secao recolhivel do menu, so para admin. */
+const secaoAdmin: MenuSection = {
+  id: "admin",
+  title: "Administração",
+  icon: Shield,
+  items: adminItems,
+};
+
 interface AppSidebarProps {
   /** Etapa 102: acao de reabrir o tour; injetada pelo MainLayout para a sidebar nao depender do provider. */
   reabrirOnboarding?: () => void;
 }
 
-export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSidebarProps = {}) {
+export const AppSidebar = memo(function AppSidebar({
+  reabrirOnboarding,
+}: AppSidebarProps = {}) {
   // Etapa 015 do plano de UX: recarregar mantem a sidebar como o usuario deixou.
-  const [recolhidoPeloUsuario, setRecolhidoPeloUsuario] = useLocalStorage<boolean>(
-    "sidebar-collapsed",
-    false,
-  );
+  const [recolhidoPeloUsuario, setRecolhidoPeloUsuario] =
+    useLocalStorage<boolean>("sidebar-collapsed", false);
   /* Etapa 165: entre 769px e 1024px a barra fica em modo icone por padrao; a
      preferencia salva continua valendo no desktop. */
   const isTablet = useIsTablet();
@@ -74,7 +86,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
 
   // Secao dona da rota atual; "overview" quando a rota nao esta no menu.
   const secaoDaRota = (pathname: string) => {
-    for (const section of menuSections) {
+    for (const section of [...menuSections, secaoAdmin]) {
       if (section.items.some((item) => pathname === item.url)) {
         return section.id;
       }
@@ -110,6 +122,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
     [],
   );
   const menuTeclado = useMenuTeclado({ fecharSecao });
+  const secoes = isAdmin ? [...menuSections, secaoAdmin] : menuSections;
 
   return (
     <div
@@ -123,24 +136,19 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
       {/* Dynamic Tactical Background */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(234,56,76,0.03),transparent_50%)] pointer-events-none opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-1000" />
       <div className="absolute inset-y-0 right-0 w-[1px] bg-gradient-to-b from-transparent via-primary/20 to-transparent" />
-
       {/* Logo */}
-      <div className="flex items-center gap-4 p-8 border-b border-sidebar-border/30 bg-gradient-to-b from-sidebar via-sidebar to-transparent shrink-0">
-        <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-primary/40 shadow-[0_8px_30px_rgba(var(--primary-rgb),0.5)] border border-white/20 animate-float">
-          <Truck className="w-7 h-7 text-white" />
+      <div className="flex items-center gap-4 h-[56px] px-4 border-b border-sidebar-border/30 bg-gradient-to-b from-sidebar via-sidebar to-transparent shrink-0">
+        <div className="flex items-center justify-center w-8 h-8 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-primary/40 shadow-[0_8px_30px_rgba(var(--primary-rgb),0.5)] border border-white/20 animate-float">
+          <Truck className="w-5 h-5 text-white" />
         </div>
         {!collapsed && (
           <div className="flex flex-col animate-in fade-in slide-in-from-left-4 duration-700 ease-out-expo">
             <span className="font-display font-black text-2xl tracking-tighter uppercase italic bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent drop-shadow-sm">
               Loggi Flow
             </span>
-            <span className="text-xs text-primary font-black tracking-[0.4em] uppercase opacity-80">
-              Nexus Edition
-            </span>
           </div>
         )}
       </div>
-
       {/* Etapa 140: o recolher/expandir fica no DOM junto do logo, onde ele
           aparece na tela — antes era o ultimo elemento e o Tab passava por todo
           o menu antes de chegar ao botao que estava no topo. */}
@@ -159,7 +167,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           <ChevronLeft className="h-3 w-3" />
         )}
       </Button>
-
       {/* XP Progress Bar */}
       {!collapsed && (
         <div className="px-4 py-3 border-b border-sidebar-border/50 bg-sidebar-accent/30 shrink-0">
@@ -201,7 +208,11 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               {Math.round(levelProgress.progress)}%
             </span>
           </div>
-          <Progress value={levelProgress.progress} className="h-1 bg-xp/10" />
+          <Progress
+            value={levelProgress.progress}
+            className="h-1 bg-xp/10"
+            aria-label={`Progresso de XP do nível ${levelProgress.currentLevel}`}
+          />
           <div className="flex justify-between items-center mt-1.5">
             <div className="flex items-center gap-1">
               <Coins className="w-3 h-3 text-warning" />
@@ -215,18 +226,15 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           </div>
         </div>
       )}
-
-      {/* Scroll indicator top */}
-      <div className="absolute top-[145px] left-0 right-0 h-6 bg-gradient-to-b from-sidebar to-transparent z-10 pointer-events-none" />
-
       {/* Navigation */}
+      {/* o nav usa roving tabindex: setas/Home/End movem o foco entre os links (etapa 139) */}
       <nav
         id="sidebar-menu"
         aria-label="Módulos do sistema"
         onKeyDown={menuTeclado}
         className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none"
       >
-        {menuSections.map((section) => (
+        {secoes.map((section) => (
           <Collapsible
             key={section.id}
             data-secao-id={section.id}
@@ -236,7 +244,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
             <CollapsibleTrigger asChild>
               <button
                 data-gatilho-secao={section.id}
-                aria-label={section.title}
                 aria-expanded={openSection === section.id || collapsed}
                 title={collapsed ? section.title : undefined}
                 className={cn(
@@ -245,6 +252,12 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                   isSectionActive(section)
                     ? "bg-primary/10 text-primary shadow-sm shadow-primary/5 border border-primary/10"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground border border-transparent",
+                  // `--density-font-size` (0.875rem no padrao) em vez de `.text-xs`:
+                  // o rotulo usa `text-muted-foreground`, que fica em 4.3:1 sobre o
+                  // `bg-primary/10` da secao ativa — abaixo do 4.5:1 exigido para
+                  // texto normal. Em 14 px ele entra na faixa de texto grande e o
+                  // contraste passa (webkit, `/transportadoras`, 2026-12-24).
+                  "text-[length:var(--density-font-size,0.875rem)]",
                 )}
               >
                 <section.icon
@@ -260,7 +273,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                     <span className="flex-1 text-left text-xs font-black uppercase tracking-[0.15em]">
                       {section.title}
                     </span>
-                    <span className="text-xs font-bold text-muted-foreground/40 tabular-nums mr-1">
+                    <span className="text-xs font-bold text-muted-foreground tabular-nums mr-1">
                       {itensVisiveis(section.items, isAdmin).length}
                     </span>
                     <ChevronDown
@@ -350,9 +363,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
             >
               <Sparkles className="w-4 h-4 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" />
               {!collapsed && (
-                <span className="text-sm font-medium">
-                  Retomar tour
-                </span>
+                <span className="text-sm font-medium">Retomar tour</span>
               )}
             </button>
             {gamificationItems.map((item) => (
@@ -390,50 +401,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           </div>
         </div>
       </nav>
-
-      {/* Scroll indicator bottom */}
-      <div className="absolute bottom-[180px] left-0 right-0 h-6 bg-gradient-to-t from-sidebar to-transparent z-10 pointer-events-none" />
-
-      {/* Admin Section */}
-      {isAdmin && (
-        <div className="px-3 py-2 border-t border-sidebar-border/50 shrink-0">
-          {!collapsed && (
-            <div className="flex items-center gap-2 px-3 mb-2">
-              <Shield className="w-3 h-3 text-warning" />
-              <span className="text-xs font-bold text-warning uppercase tracking-wider">
-                Admin
-              </span>
-            </div>
-          )}
-          {adminItems.map((item) => (
-            <NavLink
-              key={item.url}
-              to={item.url}
-              aria-label={item.title}
-              title={collapsed ? item.title : undefined}
-              onClick={() =>
-                registrarEventoNavegacao(
-                  { tipo: "menu", rota: item.url, rotulo: item.title },
-                  user?.id,
-                ).catch(() => undefined)
-              }
-              className={cn(
-                "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[var(--density-nav-item-padding,0.5rem)] rounded-lg transition-all duration-200 group",
-                collapsed && "justify-center",
-                isActive(item.url)
-                  ? "bg-warning/20 text-warning border border-warning/30"
-                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-              )}
-            >
-              <item.icon className="w-4 h-4 flex-shrink-0" />
-              {!collapsed && (
-                <span className="text-sm font-medium">{item.title}</span>
-              )}
-            </NavLink>
-          ))}
-        </div>
-      )}
-
       {/* AI Assistant Button */}
       <div className="p-3 border-t border-sidebar-border shrink-0">
         <Sheet>
@@ -480,7 +447,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           </SheetContent>
         </Sheet>
       </div>
-
       {/* Settings */}
       <div className="p-3 border-t border-sidebar-border">
         <NavLink
@@ -507,7 +473,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           )}
         </NavLink>
       </div>
-
     </div>
   );
 });

@@ -1,11 +1,19 @@
 import { requestIdAtual } from "./requestId.ts";
 
-export enum LogLevel {
-  INFO = "INFO",
-  WARN = "WARN",
-  ERROR = "ERROR",
-  DEBUG = "DEBUG",
-}
+// Objeto `as const` + tipo, nao `enum`: o gerador de `docs/api/openapi.yaml`
+// importa cada `contract.ts` pelo Node (`scripts/contracts/gen-openapi.mjs:53`),
+// que roda TypeScript em modo strip-only e recusa `enum` com
+// ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX. `carrier-gateway/contract.ts` chega aqui
+// por `_shared/carrierRegistry.ts`, de onde tira a lista de transportadoras em
+// vez de copia-la. O uso (`LogLevel.INFO`) e o tipo nao mudam.
+export const LogLevel = {
+  INFO: "INFO",
+  WARN: "WARN",
+  ERROR: "ERROR",
+  DEBUG: "DEBUG",
+} as const;
+
+export type LogLevel = (typeof LogLevel)[keyof typeof LogLevel];
 
 interface LogEntry {
   level: LogLevel;

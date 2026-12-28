@@ -100,7 +100,9 @@ export function usePredictionAccuracySettings(carrier: string | null) {
         if (error) throw error;
         qc.setQueryData(keyFor(carrier), next);
       } catch (e) {
-        toast.error("N\u00e3o foi poss\u00edvel salvar: " + (e as Error).message);
+        toast.error(
+          "N\u00e3o foi poss\u00edvel salvar: " + (e as Error).message,
+        );
         throw e;
       }
     },
@@ -137,6 +139,7 @@ export function useDebouncedEffect(
   useEffect(() => {
     const t = setTimeout(effect, delay);
     return () => clearTimeout(t);
+    // Lista explicita: o ESLint nao consegue validar spread.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [effect, delay, ...deps]);
 }

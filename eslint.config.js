@@ -5,6 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import sonarjs from "eslint-plugin-sonarjs";
 import unusedImports from "eslint-plugin-unused-imports";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 
 export default tseslint.config(
   // `coverage` entra aqui pelo mesmo motivo de `dist`: e saida gerada, nao codigo nosso.
@@ -35,6 +36,7 @@ export default tseslint.config(
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
       "unused-imports": unusedImports,
+      "jsx-a11y": jsxA11y,
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
@@ -96,6 +98,35 @@ export default tseslint.config(
       "@typescript-eslint/no-empty-object-type": "warn",
       "sonarjs/class-name": "warn",
 
+      // Etapa 147: acessibilidade nao tinha lint. O preset recomendado do
+      // jsx-a11y entra como aviso (mesma politica das regras de refactor
+      // acima): a divida existente fica visivel no orcamento de avisos e o
+      // ponto novo nao passa calado. As regras de correcao barata seguem como
+      // error porque nao ha codigo legitimo que as viole.
+      ...Object.fromEntries(
+        Object.entries(jsxA11y.configs.recommended.rules).filter(
+          // `label-has-associated-control` depende de `minimatch`, e o
+          // minimatch 11 (overrides do repo) virou ESM puro: o `require` CJS
+          // do plugin estoura com `(0, _minimatch.default) is not a function`
+          // e aborta o lint inteiro. Medido em 2026-12-24. A checagem
+          // equivalente fica no axe do E2E (etapa 160).
+          ([nome]) => nome !== "jsx-a11y/label-has-associated-control",
+        ),
+      ),
+
+      // Etapa 160: area com rolagem precisa de `tabIndex=0` para o teclado
+      // alcancar o conteudo escondido (o axe reprova
+      // `scrollable-region-focusable` sem isso). O `region` e o papel padrao
+      // para isso — o preset so libera `tabpanel`.
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        {
+          tags: [],
+          roles: ["tabpanel", "region"],
+          allowExpressionValues: true,
+        },
+      ],
+
       // Kept as errors: these flag genuine correctness / security problems.
       // sonarjs/no-unenclosed-multiline-block, sonarjs/no-hardcoded-secrets and
       // sonarjs/link-with-target-blank remain at their recommended "error" severity.
@@ -131,7 +162,11 @@ export default tseslint.config(
     // valida contrato e devolve a mensagem real do backend. Chamar o
     // `functions.invoke` cru esconde a recusa do contrato.
     files: ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
-    ignores: ["src/lib/edgeClient.ts", "src/lib/**/*.test.{ts,tsx}", "src/lib/**/*.spec.{ts,tsx}"],
+    ignores: [
+      "src/lib/edgeClient.ts",
+      "src/lib/**/*.test.{ts,tsx}",
+      "src/lib/**/*.spec.{ts,tsx}",
+    ],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -168,6 +203,23 @@ export default tseslint.config(
     rules: {
       "sonarjs/no-floating-point-equality": "off",
       "sonarjs/no-clear-text-protocols": "off",
+    },
+  },
+  {
+    // Etapa 186: `console.*` direto no front nao tem destino nem nivel, e o
+    // console do usuario e o unico lugar onde esses logs morrem. Os 51 pontos
+    // que existiam foram eliminados (orcamento zerado), entao a regra virou
+    // error: ponto novo barra o CI em vez de virar divida. `src/lib/telemetria.ts`
+    // e a saida legitima — o console e a ultima rede quando o insert falha.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/**/*.test.{ts,tsx}",
+      "src/**/*.spec.{ts,tsx}",
+      "src/lib/telemetria.ts",
+      "src/utils/logSeguro.ts",
+    ],
+    rules: {
+      "no-console": "error",
     },
   },
 );

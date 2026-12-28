@@ -4,6 +4,11 @@ import { join } from "node:path";
 
 const EDGE = join(process.cwd(), "supabase/functions/lgpd-erase-user/index.ts");
 const src = readFileSync(EDGE, "utf8");
+const CONTRATO = join(
+  process.cwd(),
+  "supabase/functions/lgpd-erase-user/contract.ts",
+);
+const contrato = readFileSync(CONTRATO, "utf8");
 
 // `fim` string = indice puro; `fim` RegExp = inicio da linha que casa (o bloco
 // termina em `\n});` na main, mas o handler exportado fecha com `\n};`).
@@ -78,18 +83,32 @@ describe("lgpd-erase-user: erro do banco nao vaza para o chamador", () => {
     expect(iAuditoria).toBeGreaterThan(iAuth);
     expect(src).toContain('.eq("id", userId)');
     expect(src).toContain("const userId = validado.userId;");
-    expect(src).toContain("const bruto: unknown = await req.json().catch(() => null);");
+    expect(src).toContain(
+      "const bruto: unknown = await req.json().catch(() => null);",
+    );
   });
 
   it("payload invalido vira 422 VALIDATION_FAILED antes de tocar no banco", () => {
     // Etapa 072: userId precisa ser uuid e confirm precisa ser o booleano true.
-    expect(src).toContain('code: "VALIDATION_FAILED"');
-    expect(src).toContain("status: 422,");
+    // A regra e a mesma; quem a aplica agora e o schema Zod de `contract.ts`,
+    // ligado ao handler, e o 422 sai no envelope unico de `_shared/contracts`.
+    expect(contrato).toContain("userId: z");
+    expect(contrato).toContain(".regex(UUID_PATTERN,");
+    expect(contrato).toContain("confirm: z.literal(true,");
     expect(src).toContain(
-      'if (typeof corpo.userId !== "string" || !UUID_PATTERN.test(corpo.userId)) {',
+      'import { type Input, v1 as contratoDeEntrada } from "./contract.ts";',
     );
-    expect(src).toContain("if (corpo.confirm !== true) {");
-    expect(src.indexOf("validarEliminacao(bruto)")).toBeLessThan(
+    expect(src).toContain(
+      'import { validarCom } from "../_shared/contracts/parseBody.ts";',
+    );
+    expect(src).toContain(
+      'import { fail } from "../_shared/contracts/respond.ts";',
+    );
+    expect(src).toContain("new ContractFailure(");
+    expect(src).toContain(
+      'return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });',
+    );
+    expect(src.indexOf("validarCom(contratoDeEntrada, bruto)")).toBeLessThan(
       src.indexOf('.from("profiles")'),
     );
     expect(src).not.toContain("User ID is required");

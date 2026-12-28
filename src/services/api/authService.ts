@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { log } from "@/utils/logSeguro";
 
 export interface Profile {
   id: string;
@@ -28,7 +29,9 @@ const SESSION_EXPIRED_KEY = "auth:sessaoExpirada";
 /** Guarda a tela atual (com os filtros) como destino do proximo login. */
 export function rememberCurrentRoute() {
   if (typeof window === "undefined") return;
-  rememberRouteBeforeAuth(`${window.location.pathname}${window.location.search}`);
+  rememberRouteBeforeAuth(
+    `${window.location.pathname}${window.location.search}`,
+  );
 }
 
 /** Marca que a sessao caiu por tempo: o login avisa a pessoa ao reaparecer. */
@@ -71,7 +74,7 @@ export const authService = {
       .maybeSingle();
 
     if (error) {
-      console.error("Error fetching profile:", error);
+      log.error("[authService] falha ao carregar profile:", error);
       return null;
     }
     return data;
@@ -84,13 +87,14 @@ export const authService = {
       .eq("user_id", userId);
 
     if (error) {
-      console.error("Error fetching roles:", error);
+      log.error("[authService] falha ao carregar papeis:", error);
       return [];
     }
     return data.map((r: { role: string }) => r.role);
   },
 
-  async updateStreak(userId: string): Promise<void> {
+  /** `false` = o servidor ainda espera o 2FA; tentar de novo depois do código. */
+  async updateStreak(userId: string): Promise<false | void> {
     // Caminho certo: o RPC `update_user_streak()` (sem parâmetro, usa auth.uid())
     // é o único que mexe em `streak_days`. Antes só se gravava
     // `last_activity_date`, então a sequência exibida em Header/Ranking/Profile
@@ -105,11 +109,12 @@ export const authService = {
       // hook React e nao pode usar `useFeatureFlags`. Le a flag direto: desligada,
       // a sequencia congela no valor atual, sem apagar historico. Erro de leitura
       // nao desliga nada (flag ausente conta como ligada).
-      const { data: linhaFlag } = await supabase
+      const { data: linhaFlag, error: erroFlag } = await supabase
         .from("feature_flags")
         .select("key, is_enabled")
         .eq("key", "gamification_enabled")
         .maybeSingle();
+      if (erroFlag?.code === "PT403") return false;
       if (
         isFlagDisabled(
           linhaFlag ? [linhaFlag as FeatureFlagRow] : [],
@@ -128,7 +133,7 @@ export const authService = {
         .update({ last_activity_date: today })
         .eq("user_id", userId);
     } catch (err) {
-      console.error("Error updating streak:", err);
+      log.error("[authService] falha ao atualizar sequencia:", err);
     }
   },
 
@@ -147,7 +152,11 @@ export const authService = {
       for (let i = window.localStorage.length - 1; i >= 0; i -= 1) {
         const key = window.localStorage.key(i);
         if (!key || !key.startsWith("recent-pages")) continue;
-        if (userId ? key === `recent-pages:${userId}` || key === "recent-pages" : true) {
+        if (
+          userId
+            ? key === `recent-pages:${userId}` || key === "recent-pages"
+            : true
+        ) {
           window.localStorage.removeItem(key);
         }
       }

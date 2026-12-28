@@ -62,6 +62,7 @@ export function SLANotificationSettings() {
             "relative",
             config.enabled && permission === "granted" && "text-success",
           )}
+          aria-label="Configurar alertas de SLA"
         >
           {config.enabled && permission === "granted" ? (
             <Bell className="w-5 h-5" />

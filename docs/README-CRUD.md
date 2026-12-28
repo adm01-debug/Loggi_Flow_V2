@@ -14,7 +14,7 @@ Este documento descreve os componentes e hooks CRUD implementados no Loggi-Flow.
 | Hook                | Existe?       | Onde                                                                     |
 | ------------------- | ------------- | ------------------------------------------------------------------------ |
 | `useSoftDelete`     | ✅            | `src/hooks/data/useSoftDelete.ts`                                        |
-| `useBulkActions`    | ✅            | `src/hooks/common/useBulkActions.ts`                                     |
+| `useBulkActions`    | ❌ removido   | — (apagado em 2026-12-23 sem consumidor; seleção com `useSelection`)     |
 | `useSavedFilters`   | ❌ não existe | —                                                                        |
 | `useVersions`       | ❌ não existe | — (a concorrência real é coluna `version` + `src/lib/conflitoVersao.ts`) |
 | `useDuplicate`      | ❌ não existe | —                                                                        |
@@ -34,20 +34,14 @@ const { softDelete, restore, isDeleting, isRestoring } = useSoftDelete(
 );
 ```
 
-### useBulkActions
+### Ações em lote
 
-Ações em lote sobre a seleção da tabela. Desde 2026-12-02 **não existe `bulkDelete` físico**, só
-`bulkSoftDelete` (a exclusão física furava a política de soft delete e o `audit_log_trigger`).
+Não há hook de lote: `useBulkActions` foi apagado em 2026-12-23 (nenhuma tela o usava). A seleção vem de
+`useSelection` e a exclusão em lote é um `update` de `deleted_at` com a tabela escrita por extenso, conferido
+por `assertGravou` (exemplo vivo: `src/pages/Clientes.tsx`, mutação `bulkDeleteMut`).
 
 ```tsx
-const {
-  selectedIds,
-  toggle,
-  selectAll,
-  clearSelection,
-  bulkSoftDelete,
-  bulkUpdate,
-} = useBulkActions({ table: "entregas", queryKey: ["entregas"] });
+const { selectedIds, toggle, selectAll, clearSelection } = useSelection(itens);
 ```
 
 ## 🧩 Componentes Disponíveis
@@ -106,7 +100,7 @@ Só com o que existe de fato (`useSavedFilters`, `SavedFiltersDropdown` e `Trash
 implementados; `bulkDelete` físico foi removido em 2026-12-02):
 
 ```tsx
-import { usePagination, useFilters, useSorting, useBulkActions } from '@/hooks';
+import { usePagination, useFilters, useSorting, useSelection } from '@/hooks';
 import { FilterBar, Pagination, DataExporter } from '@/components/common';
 
 function EntregasPage() {
@@ -114,10 +108,7 @@ function EntregasPage() {
   const { filteredData, filters, setFilter } = useFilters(data, filterConfig);
   const { sortedData, toggleSort } = useSorting(filteredData);
   const { paginatedData, currentPage, goToPage } = usePagination(sortedData);
-  const { selectedIds, toggle, bulkSoftDelete } = useBulkActions({
-    table: 'entregas',
-    queryKey: ['entregas'],
-  });
+  const { selectedIds, toggle } = useSelection(paginatedData);
 
   return (
     <div>

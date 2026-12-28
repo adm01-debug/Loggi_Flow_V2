@@ -10,6 +10,11 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import { parseSmartSelectionInput } from "./parse.ts";
 import { custoDaTabela, tabelaCobrePeso } from "./custoTabela.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import {
   cotarEmParalelo,
   explicarFalhaDeCotacao,
@@ -20,6 +25,14 @@ import {
 } from "../_shared/motorMulticanal.ts";
 import { credenciaisConfiguradas } from "../_shared/carrierCredentials.ts";
 import { aplicarRegrasDePreferencia } from "../_shared/regrasPreferencia.ts";
+
+// A selecao segue mesmo sem auditoria, mas a falha precisa aparecer no log.
+const registrarFalhaDeAuditoria = (erro: string) =>
+  log({
+    level: LogLevel.ERROR,
+    message: "Error saving freight decision",
+    meta: { error: erro },
+  });
 
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
@@ -39,14 +52,37 @@ export const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const body = (await req.json()) as Record<string, unknown>;
+    let body = (await req.json()) as Record<string, unknown>;
+
+    // Contract Validation: quem recusa agora e o schema Zod de `./contract.ts`,
+    // rodando sobre o corpo CRU e DEPOIS do `requireUser` acima — quem nao
+    // prova identidade recebe 401, nao um 422 que confirmaria o formato
+    // esperado. O conjunto recusado e o mesmo de antes (`parse.ts`); o que muda
+    // e o envelope: 422 `VALIDATION_FAILED` com `fields[].path` em vez do
+    // `{error, field, message}` de `validationErrorResponse`.
+    let erroDeContrato: Error | undefined;
+    try {
+      body = validarCom(contratoDeEntrada, body) as Record<string, unknown>;
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+
+    // `parse.ts` segue no caminho porque e ele quem monta o objeto tipado
+    // (`regras` normalizada, UF em maiuscula) que o resto do handler consome.
     const { estado_destino, peso_kg, urgencia, tipo_carga, regras } =
       parseSmartSelectionInput(body);
 
     const authHeader = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = createClient(supabaseUrl, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
     let userId: string | undefined = auth.claims.sub;
     if (!userId && authHeader) {
@@ -136,14 +172,17 @@ export const handler = async (req: Request): Promise<Response> => {
         "Nenhuma transportadora disponível para este destino e peso";
 
       // Log failed decision
-      await supabase.from("freight_decisions").insert({
-        user_id: userId,
-        request_params: { estado_destino, peso_kg, urgencia, tipo_carga },
-        recommendations: [],
-        rule_applied: activeRule,
-        status: "no_options",
-        error_message: errorMsg,
-      });
+      const { error: erroRegistro } = await supabase
+        .from("freight_decisions")
+        .insert({
+          user_id: userId,
+          request_params: { estado_destino, peso_kg, urgencia, tipo_carga },
+          recommendations: [],
+          rule_applied: activeRule,
+          status: "no_options",
+          error_message: errorMsg,
+        });
+      if (erroRegistro) registrarFalhaDeAuditoria(erroRegistro.message);
 
       log({
         level: LogLevel.WARN,
@@ -222,7 +261,8 @@ export const handler = async (req: Request): Promise<Response> => {
       .from("carrier_rankings")
       .select("transportadora_id, sla_percentage, total_shipments")
       .eq("period", "all_time");
-    const rankingPorCarrier: Record<string, { sla: number; total: number }> = {};
+    const rankingPorCarrier: Record<string, { sla: number; total: number }> =
+      {};
     (rankings || []).forEach((linha: any) => {
       rankingPorCarrier[linha.transportadora_id] = {
         sla: Number(linha.sla_percentage) || 0,
@@ -397,7 +437,8 @@ export const handler = async (req: Request): Promise<Response> => {
       scorePerformance: opcao.desempenhoPct ?? opcao.nota,
       precoPorKg:
         Number(tabelaDoCarrier.get(opcao.carrierId)?.["preco_por_kg"]) || 0,
-      taxaFixa: Number(tabelaDoCarrier.get(opcao.carrierId)?.["taxa_fixa"]) || 0,
+      taxaFixa:
+        Number(tabelaDoCarrier.get(opcao.carrierId)?.["taxa_fixa"]) || 0,
       regiao: tabelaDoCarrier.get(opcao.carrierId)?.["regiao_destino"] ?? "",
       totalEntregas: carrierMetrics[opcao.carrierId]?.total ?? 0,
       carrier_id: opcao.carrierId,
@@ -419,16 +460,19 @@ export const handler = async (req: Request): Promise<Response> => {
     }));
     // Log the decision
     if (recommendations.length > 0) {
-      await supabase.from("freight_decisions").insert({
-        user_id: userId,
-        request_params: { estado_destino, peso_kg, urgencia, tipo_carga },
-        selected_carrier_id: recommendations[0].carrier_id,
-        selected_carrier_name: recommendations[0].carrier_name,
-        recommendations: recommendations,
-        descartadas,
-        rule_applied: activeRule,
-        status: "success",
-      });
+      const { error: erroRegistro } = await supabase
+        .from("freight_decisions")
+        .insert({
+          user_id: userId,
+          request_params: { estado_destino, peso_kg, urgencia, tipo_carga },
+          selected_carrier_id: recommendations[0].carrier_id,
+          selected_carrier_name: recommendations[0].carrier_name,
+          recommendations: recommendations,
+          // A tabela nao tem coluna `descartadas`: vai no jsonb da regra.
+          rule_applied: { ...activeRule, descartadas },
+          status: "success",
+        });
+      if (erroRegistro) registrarFalhaDeAuditoria(erroRegistro.message);
     }
 
     log({
@@ -453,6 +497,10 @@ export const handler = async (req: Request): Promise<Response> => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
+    // Inalcancavel desde a ligacao do schema: o contrato acima recusa o mesmo
+    // conjunto que `parse.ts` recusaria, e antes dele. Fica porque `parse.ts`
+    // continua declarando `throw new ValidationError` e a tipagem nao sabe que
+    // o caminho morreu; sem o ramo, um erro desses viraria 500.
     if (error instanceof ValidationError) {
       return validationErrorResponse(error, corsHeaders);
     }

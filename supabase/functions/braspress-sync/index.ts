@@ -30,6 +30,11 @@ import {
 } from "../_shared/carrierFlags.ts";
 import type { FeatureFlagRow } from "../_shared/featureFlags.ts";
 import { planejarOcorrencias } from "../_shared/carrierOcorrenciasSync.ts";
+import { UUID_ENVIO, v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import {
   chaveDoEvento,
   conhecimentosCrusDaResposta,
@@ -47,8 +52,6 @@ import {
 const SLUG = "braspress";
 const OPERACAO = "track";
 const FONTE = "braspress-sync";
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface LinhaDaFila {
   id: string;
@@ -291,20 +294,29 @@ export const handler = async (req: Request): Promise<Response> => {
   //
   // O `envioId` chega pela query (cron/curl) ou pelo corpo, porque o
   // `supabase.functions.invoke` do front manda JSON, nao query string.
-  let envioIdDoCorpo: string | null = null;
+  let corpoDoPost: unknown;
   if (req.method === "POST") {
     try {
-      const corpo = await req.clone().json();
-      const valor = (corpo as { envioId?: unknown } | null)?.envioId;
-      if (typeof valor === "string") envioIdDoCorpo = valor;
+      corpoDoPost = await req.clone().json();
     } catch {
-      // Corpo vazio ou nao-JSON: o modo em lote nao manda corpo nenhum.
+      // Corpo vazio ou nao-JSON: o modo em lote nao manda corpo nenhum. Segue
+      // aceito como antes — o schema so olha objeto JSON (ver abaixo).
     }
   }
-  const envioIdBruto = url.searchParams.get("envioId") ?? envioIdDoCorpo;
+  const valorDoCorpo = (corpoDoPost as { envioId?: unknown } | null | undefined)
+    ?.envioId;
+  const envioIdDoCorpo = typeof valorDoCorpo === "string" ? valorDoCorpo : null;
+  const envioIdDaQuery = url.searchParams.get("envioId");
+  const envioIdBruto = envioIdDaQuery ?? envioIdDoCorpo;
   const envioId =
-    envioIdBruto !== null && UUID_RE.test(envioIdBruto) ? envioIdBruto : null;
-  if (envioIdBruto !== null && envioId === null) {
+    envioIdBruto !== null && UUID_ENVIO.test(envioIdBruto)
+      ? envioIdBruto
+      : null;
+  // Este 400 ficou SO para o `envioId` da query: o do corpo passou a ser
+  // recusado pelo schema, no envelope unico 422, depois da auth. A query nao
+  // entra no schema (ele valida corpo), entao o ramo continua alcancavel — e e
+  // o que `index_test.ts` mede com `?envioId=nao-e-uuid`.
+  if (envioIdDaQuery !== null && envioId === null) {
     return new Response(
       JSON.stringify({ ok: false, error: "ENVIO_ID_INVALIDO" }),
       {
@@ -350,6 +362,33 @@ export const handler = async (req: Request): Promise<Response> => {
     }
   }
 
+  // Validacao do corpo DEPOIS da auth e do rate limit: quem nao prova
+  // identidade recebe 401, nao um 422 que confirmaria o formato esperado.
+  // So objeto JSON simples entra no schema — corpo vazio, nao-JSON, texto,
+  // numero, array ou `null` nunca tiveram `envioId` lido (o handler faz
+  // `corpo?.envioId`) e seguiam no modo em lote. Com `envioId` na query o corpo
+  // tambem nao e validado, porque a query vence e o valor do corpo ja era
+  // ignorado nesse caso. Medido em 2026-12-27 nos dois caminhos.
+  const corpoEhObjeto =
+    typeof corpoDoPost === "object" &&
+    corpoDoPost !== null &&
+    !Array.isArray(corpoDoPost);
+  if (envioIdDaQuery === null && corpoEhObjeto) {
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, corpoDoPost);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+  }
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) {
@@ -370,7 +409,7 @@ export const handler = async (req: Request): Promise<Response> => {
   const ensaio = url.searchParams.get("dryRun") === "true";
 
   try {
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
     // Etapa 034 do plano de transportadoras: flag `carrier:braspress:track`
     // desliga a automação sem deploy. Flag ausente não bloqueia.
