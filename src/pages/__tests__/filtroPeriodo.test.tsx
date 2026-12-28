@@ -231,7 +231,7 @@ describe("filtro por periodo", () => {
     escolherHoje();
     await waitFor(() => expect(recorte("entregas").de).toBeDefined());
     const prosseguir = await screen.findByRole("button", {
-      name: /prosseguir/i,
+      name: /iniciar cotação/i,
     });
     banco.linhas.entregas = [entrega("1", "Alfa movida", new Date())];
     fireEvent.click(prosseguir);
