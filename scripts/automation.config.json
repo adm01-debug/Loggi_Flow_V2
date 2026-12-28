@@ -1089,7 +1089,8 @@
       "manual": ["node", "scripts/cycles-gate.mjs"],
       "triggers": ["manual"],
       "reason": "Trava ciclos de dependência (etapa 181); acionado por npm run cycles no job de lint em .github/workflows/ci.yml. O dispatcher não executa esta operação."
-    },
+    }
+  ,
     {
       "id": "legacy-codeql-version",
       "kind": "legacy",
