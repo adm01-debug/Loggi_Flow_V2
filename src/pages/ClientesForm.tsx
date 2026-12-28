@@ -105,8 +105,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
             value={form.estado}
             onValueChange={(v) => setForm({ ...form, estado: v })}
           >
-            <SelectTrigger> id="cli-uf"
-              <SelectValue />
+            <SelectTrigger id="cli-uf">
+              <SelectValue placeholder="UF" />
             </SelectTrigger>
             <SelectContent>
               {UFS.map((e) => (

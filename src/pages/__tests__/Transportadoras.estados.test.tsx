@@ -94,3 +94,37 @@ describe("Transportadoras: os quatro estados (etapa 130)", () => {
     expect(await screen.findByText("Alfa Log")).toBeInTheDocument();
   });
 });
+
+// E016 — o nome encolhe com reticencias e o menu nao sai do cartao. O jsdom nao
+// faz layout: aqui ficam as classes e o `title`; a medida e feita no navegador.
+describe("Transportadoras: cabecalho do cartao (E016)", () => {
+  const NOME = "Transportadora ".repeat(6).slice(0, 80);
+  const RAZAO = `${NOME} LTDA`;
+
+  it("nome e razao social encolhem com title e o botao de acoes nao encolhe", async () => {
+    Object.assign(estado.respostas, {
+      transportadoras: {
+        data: [
+          { ...UMA_TRANSPORTADORA, nome_fantasia: NOME, razao_social: RAZAO },
+        ],
+        error: null,
+      },
+    });
+    renderizar();
+
+    const botao = await screen.findByRole("button", {
+      name: `Ações de ${NOME}`,
+    });
+    expect(botao).toHaveClass("shrink-0");
+
+    const nome = screen.getByTitle(NOME);
+    const razao = screen.getByTitle(RAZAO);
+    expect(nome).toHaveClass("truncate");
+    expect(razao).toHaveClass("truncate");
+
+    const bloco = nome.parentElement as HTMLElement;
+    expect(bloco).toHaveClass("min-w-0", "flex-1");
+    expect(bloco.parentElement).toHaveClass("min-w-0", "flex-1");
+    expect(bloco.previousElementSibling).toHaveClass("shrink-0");
+  });
+});

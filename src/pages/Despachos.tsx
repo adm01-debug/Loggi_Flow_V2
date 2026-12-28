@@ -96,22 +96,25 @@ const filterConfig: FilterConfig<Despacho> = {
 
 const statusConfig: Record<
   string,
-  { label: string; color: string; icon: LucideIcon }
+  { label: string; color: string; icon: LucideIcon; acao?: string }
 > = {
   pronto_despacho: {
     label: "BOX",
     color: "bg-blue-500/10 text-blue-700 border-blue-500/20",
     icon: Package,
+    acao: "Iniciar cotação",
   },
   cotacao_frete: {
     label: "Cotação",
     color: "bg-amber-500/10 text-amber-800 border-amber-500/20",
     icon: Clock,
+    acao: "Registrar NF",
   },
   nf_emitida: {
     label: "NF",
     color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
     icon: FileText,
+    acao: "Autorizar despacho",
   },
   despachado: {
     label: "Despacho",
@@ -624,7 +627,7 @@ export default function Despachos() {
                         </div>
 
                         {/* O gatilho acessivel e o titulo, nao o card inteiro:
-                            o card contem o botao "PROSSEGUIR", e `role=button`
+                            o card contem o botao de avancar, e `role=button`
                             no card o axe reprovava como `nested-interactive`. */}
                         <button
                           type="button"
@@ -663,7 +666,7 @@ export default function Despachos() {
                           {item.destino}
                         </p>
 
-                        <div className="flex items-center justify-between pt-4 border-t border-border/50">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border/50">
                           <div className="flex gap-2">
                             {item.nf_remessa ? (
                               <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-xs font-black uppercase tracking-widest">
@@ -678,16 +681,16 @@ export default function Despachos() {
 
                           {col !== "despachado" && proximoDestinoUnico(col) && (
                             <Button
-                              variant="ghost"
+                              variant="outline"
                               size="sm"
                               disabled={moveToNextMutation.isPending}
-                              className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-foreground transition-all font-black text-xs uppercase tracking-widest gap-2 group/btn"
+                              className="h-auto max-w-full whitespace-normal px-3 py-1.5 rounded-xl font-black gap-2 group/btn"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 moveToNext(item);
                               }}
                             >
-                              PROSSEGUIR
+                              {config.acao}
                               <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
                             </Button>
                           )}

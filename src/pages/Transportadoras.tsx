@@ -801,10 +801,10 @@ export default function Transportadoras() {
           />
         )}
 
-        {loading && <CardGridSkeleton count={6} />}
+        {loading && <CardGridSkeleton count={6} className="lg:grid-cols-2 xl:grid-cols-3" />}
 
         {!loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {pagination.paginatedData.map((t, i) => (
               <div key={t.id} className="pb-4">
                 <div
@@ -814,7 +814,7 @@ export default function Transportadoras() {
                   )}
                 >
                   <div className="flex items-start justify-between mb-6">
-                    <div className="flex items-center gap-5">
+                    <div className="flex min-w-0 flex-1 items-center gap-4">
                       <div className="relative group/check">
                         <Checkbox
                           checked={isSelected(t.id)}
@@ -825,7 +825,7 @@ export default function Transportadoras() {
                       </div>
                       <div
                         className={cn(
-                          "p-4 rounded-2xl transition-all shadow-inner group-hover:scale-110 duration-500",
+                          "p-4 rounded-2xl transition-all shadow-inner group-hover:scale-110 duration-500 shrink-0",
                           t.homologada
                             ? "bg-success/15 text-success"
                             : "bg-muted/20 text-muted-foreground",
@@ -833,11 +833,17 @@ export default function Transportadoras() {
                       >
                         <Truck className="w-6 h-6" />
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-black text-xl tracking-tighter uppercase italic truncate text-white">
+                      <div className="min-w-0 flex-1">
+                        <p
+                          title={t.nome_fantasia}
+                          className="font-black text-xl tracking-tighter uppercase italic truncate text-white"
+                        >
                           {t.nome_fantasia}
                         </p>
-                        <p className="text-xs text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5 truncate">
+                        <p
+                          title={t.razao_social}
+                          className="text-xs text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5 truncate"
+                        >
                           {t.razao_social}
                         </p>
                       </div>
@@ -848,7 +854,7 @@ export default function Transportadoras() {
                           variant="ghost"
                           size="icon"
                           aria-label={`Ações de ${t.nome_fantasia || t.razao_social}`}
-                          className="h-10 w-10 rounded-xl hover:bg-white/5"
+                          className="h-10 w-10 shrink-0 rounded-xl hover:bg-white/5"
                         >
                           <MoreVertical
                             className="w-5 h-5 text-muted-foreground"
