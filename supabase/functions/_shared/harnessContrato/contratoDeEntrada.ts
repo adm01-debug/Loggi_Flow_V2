@@ -25,6 +25,7 @@ import { handler as braspressSync } from "../../braspress-sync/index.ts";
 import { handler as carrierGateway } from "../../carrier-gateway/index.ts";
 import { handler as carrierWebhookReceiver } from "../../carrier-webhook-receiver/index.ts";
 import { handler as evolutionWhatsapp } from "../../evolution-whatsapp/index.ts";
+<<<<<<< HEAD
 import { handler as externalDbBridge } from "../../external-db-bridge/index.ts";
 import { handler as freightQuoteForGifts } from "../../freight-quote-for-gifts/index.ts";
 import { handler as freteFinalApurar } from "../../frete-final-apurar/index.ts";
@@ -35,6 +36,8 @@ import { handler as ocrReceiptProcessor } from "../../ocr-receipt-processor/inde
 import { handler as predictDelays } from "../../predict-delays/index.ts";
 import { handler as rodonavesApi } from "../../rodonaves-api/index.ts";
 import { handler as smartCarrierSelection } from "../../smart-carrier-selection/index.ts";
+=======
+>>>>>>> eda9c5955 (feat(contratos): ligar schema Zod ao handler em mais 15 edge functions)
 import { handler as executeProtocol } from "../../execute-protocol/index.ts";
 import { handler as freightWebhookDispatch } from "../../freight-webhook-dispatch/index.ts";
 import { handler as checkPasswordBreach } from "../../check-password-breach/index.ts";
@@ -418,12 +421,16 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     cabecalhos: { Authorization: "Bearer service-de-teste" },
     // Sem isto o handler le a lista vazia do stub como "nao e admin" e recusa
     // com 403 antes de validar o corpo — nenhum caso chegaria ao schema.
+<<<<<<< HEAD
     // `exigir_aal2` entrou em `index.ts:41` com o 2FA de servidor (#1337) e e
     // checado ANTES do corpo: sem a resposta, todo caso para em 401.
     respostasDeRede: [
       { quando: "user_roles", corpo: [{ role: "admin" }] },
       { quando: "exigir_aal2", corpo: true },
     ],
+=======
+    respostasDeRede: [{ quando: "user_roles", corpo: [{ role: "admin" }] }],
+>>>>>>> eda9c5955 (feat(contratos): ligar schema Zod ao handler em mais 15 edge functions)
   },
   {
     nome: "notify-client-status",
@@ -505,12 +512,17 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     cabecalhos: { Authorization: "Bearer service-de-teste" },
     // O papel admin e checado em `index.ts:79-88`, ANTES do corpo: sem esta
     // resposta o stub devolve lista vazia, a funcao recusa com 403 e nenhum
+<<<<<<< HEAD
     // caso negativo chega ao schema. `exigir_aal2` e o 2FA de servidor (#1337),
     // checado antes ainda: sem ele todo caso para em 401.
     respostasDeRede: [
       { quando: "user_roles", corpo: [{ role: "admin" }] },
       { quando: "exigir_aal2", corpo: true },
     ],
+=======
+    // caso negativo chega ao schema.
+    respostasDeRede: [{ quando: "user_roles", corpo: [{ role: "admin" }] }],
+>>>>>>> eda9c5955 (feat(contratos): ligar schema Zod ao handler em mais 15 edge functions)
   },
   {
     nome: "scheduled-reports",
@@ -537,6 +549,7 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
     cabecalhos: { Authorization: "Bearer service-de-teste" },
   },
+<<<<<<< HEAD
   // --- Onda 4: as integracoes de frete e os servicos de IA/ponte. Cada entrada
   // traz so os campos cujo erro o envelope cita no proprio nome; o resto da
   // forma continua coberto pelo `contract.test.ts` de cada funcao.
@@ -731,6 +744,8 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
     cabecalhos: { Authorization: "Bearer service-de-teste" },
   },
+=======
+>>>>>>> eda9c5955 (feat(contratos): ligar schema Zod ao handler em mais 15 edge functions)
 ];
 
 /**
@@ -751,10 +766,28 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   // ligacao nao e so de formato: muda o caminho. Fica como divida medida ate o
   // dono decidir o comportamento do `preview` com tipo errado.
   "accuracy-weekly-digest",
+<<<<<<< HEAD
   // Pronto para ligar, parado pela regra de PR concorrente: a #1385 altera a
   // mesma linha de `_shared/eventosAdmin.ts` (`const DESTINO = ...`) que a
   // ligacao precisa exportar. Entra assim que ela mergear.
   "eventos-admin",] as const;
+=======
+  "rodonaves-api",
+  "ai-logistics-assistant",
+  "braspress-sync",
+  "carrier-gateway",
+  "eventos-admin",
+  "external-db-bridge",
+  "freight-quote-for-gifts",
+  "frete-final-apurar",
+  "lalamove-api",
+  "lalamove-tracking",
+  "melhor-envio-api",
+  "ocr-receipt-processor",
+  "predict-delays",
+  "smart-carrier-selection",
+] as const;
+>>>>>>> eda9c5955 (feat(contratos): ligar schema Zod ao handler em mais 15 edge functions)
 
 /**
  * Funcoes que validam o corpo com Zod LIGADO ao handler, mas respondem em
