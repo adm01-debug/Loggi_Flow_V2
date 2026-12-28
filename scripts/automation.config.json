@@ -1089,8 +1089,7 @@
       "manual": ["node", "scripts/cycles-gate.mjs"],
       "triggers": ["manual"],
       "reason": "Trava ciclos de dependência (etapa 181); acionado por npm run cycles no job de lint em .github/workflows/ci.yml. O dispatcher não executa esta operação."
-    }
-  ,
+    },
     {
       "id": "legacy-codeql-version",
       "kind": "legacy",
@@ -1106,6 +1105,22 @@
       "manual": ["node", "scripts/ci/check-codeql-action-version.unit.mjs"],
       "triggers": ["manual"],
       "reason": "Teste do guarda de versão do CodeQL; o runner de scripts-tests.yml o coleta pelo padrão *.unit.mjs. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-codeql-versao-comentario",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-codeql-versao.mjs"],
+      "manual": ["node", "scripts/ci/check-codeql-versao.mjs"],
+      "triggers": ["manual"],
+      "reason": "Exige que todas as referências a github/codeql-action do repositório usem o mesmo sha E que cada uma traga o comentário de versão (# vX.Y.Z). Acionado por npm run validate:codeql-versao no job de lint em .github/workflows/ci.yml. Sem o comentário, um bump do Dependabot fica invisível na revisão. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-codeql-versao-comentario-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-codeql-versao.unit.mjs"],
+      "manual": ["node", "scripts/ci/check-codeql-versao.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do guarda de versão do CodeQL com comentário obrigatório; o runner de scripts-tests.yml o coleta pelo padrão *.unit.mjs. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
