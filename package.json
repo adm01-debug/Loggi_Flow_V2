@@ -24,6 +24,7 @@
     "validate:agents-facts": "node scripts/ci/check-agents-facts.mjs",
     "validate:migrations-da-main": "node scripts/ci/check-migrations-da-main.mjs",
     "validate:doc-paths": "node scripts/ci/check-doc-paths.mjs",
+    "validate:codeql-version": "node scripts/ci/check-codeql-action-version.mjs",
     "validate:root-files": "node scripts/ci/check-root-files.mjs",
     "contracts:report": "node scripts/contracts/report.mjs",
     "contracts:check": "node scripts/contracts/report.mjs --check",
