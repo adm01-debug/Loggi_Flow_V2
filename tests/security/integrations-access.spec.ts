@@ -72,7 +72,9 @@ describe("pré-condição", () => {
 /**
  * Requisição que ficou sem resposta (conexão pendurada no runner) ganha uma segunda
  * tentativa. Resposta, qualquer que seja, vale de primeira: o gate não afrouxa.
- * Duas de 4 s cabem no `testTimeout` de 10 s.
+ * 4 s por tentativa e os testes que usam `pedir` declaram `timeout: 15000`, porque
+ * o Supabase frio levou 8 s numa única tentativa e o retry nunca caberia nos 10 s
+ * padrão do `testTimeout`.
  */
 async function pedir(url: string, init: RequestInit): Promise<Response> {
   const tentar = () => fetch(url, { ...init, signal: AbortSignal.timeout(4000) });
@@ -84,7 +86,7 @@ async function pedir(url: string, init: RequestInit): Promise<Response> {
 }
 
 describe("Integração: freight_webhooks — RLS", () => {
-  it("SELECT anônimo é vazio (secret_key protegido)", async (ctx) => {
+  it("SELECT anônimo é vazio (secret_key protegido)", { timeout: 15000 }, async (ctx) => {
     if (!online) ctx.skip();
     const r = await pedir(
       `${SUPABASE_URL}/rest/v1/freight_webhooks?select=id,secret_key&limit=1`,
@@ -99,7 +101,7 @@ describe("Integração: freight_webhooks — RLS", () => {
     }
   });
 
-  it("INSERT anônimo é rejeitado", async (ctx) => {
+  it("INSERT anônimo é rejeitado", { timeout: 15000 }, async (ctx) => {
     if (!online) ctx.skip();
     let r: Response;
     try {
