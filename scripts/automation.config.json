@@ -1090,6 +1090,38 @@
       "triggers": ["manual"],
       "reason": "Trava ciclos de dependência (etapa 181); acionado por npm run cycles no job de lint em .github/workflows/ci.yml. O dispatcher não executa esta operação."
     }
+  ,
+    {
+      "id": "check-codeql-versao",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-codeql-versao.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-codeql-versao.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a versao do codeql-action (init e analyze iguais); roda no job de contratos do ci-nexus. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "check-codeql-versao-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-codeql-versao.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-codeql-versao.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Teste do gate acima. O runner de scripts-tests.yml o coleta por padrao (*.unit.mjs). O dispatcher nao executa esta operacao."
+    }
   ],
   "ci": [
     {
