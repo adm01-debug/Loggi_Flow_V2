@@ -12,7 +12,7 @@ Deno.env.set("GOOGLE_API_KEY", "test-ai-key");
 const AUTH = "Authorization: Bearer test-service-key";
 
 Deno.test({
-  name: "AI Logistics Assistant - Missing Message - Returns 400",
+  name: "AI Logistics Assistant - Missing Message - 422 no envelope unico",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
@@ -25,9 +25,38 @@ Deno.test({
     const res = await handler(req);
     const data = await res.json();
 
-    assertEquals(res.status, 400);
-    assertEquals(data.success, false);
-    assertEquals(data.message, "Por favor, envie uma mensagem.");
+    // Era 400 com `{success,message,field}`. Com o contrato ligado, a recusa de
+    // payload sai no envelope unico — mesmo conjunto recusado, outro formato.
+    assertEquals(res.status, 422);
+    assertEquals(data.code, "VALIDATION_FAILED");
+    assertEquals(data.fields[0].path, "message");
+    // `mensagemDaFalha` (`_shared/contracts/parseBody.ts`) prefixa com o path
+    // quando a mensagem nao nomeia o campo — por isso `message: ` na frente da
+    // frase que a UI ja mostrava, que segue intacta no fim do texto.
+    assertEquals(data.message, "message: Por favor, envie uma mensagem.");
+  },
+});
+
+Deno.test({
+  name: "AI Logistics Assistant - historico com role invalido aponta o item",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const req = new Request("https://localhost/ai-logistics-assistant", {
+      method: "POST",
+      headers: { [AUTH.split(":")[0]]: AUTH.split(":")[1].trim() },
+      body: JSON.stringify({
+        message: "oi",
+        conversationHistory: [{ role: "tool", content: "x" }],
+      }),
+    });
+
+    const res = await handler(req);
+    const data = await res.json();
+
+    assertEquals(res.status, 422);
+    assertEquals(data.code, "VALIDATION_FAILED");
+    assertEquals(data.fields[0].path, "conversationHistory.0.role");
   },
 });
 

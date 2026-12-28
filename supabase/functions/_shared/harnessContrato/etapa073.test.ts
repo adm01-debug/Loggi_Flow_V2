@@ -31,8 +31,14 @@ async function conferir422(filters: unknown) {
     );
     assertEquals(res.status, 422);
     const corpo = await res.json();
-    assertEquals(corpo.error, "VALIDATION_FAILED");
-    assertEquals(corpo.field, "filters");
+    // Envelope unico dos contratos: `{code, message, fields[]}`. Era
+    // `{error, field}` ate o schema de `external-db-bridge` ser ligado ao
+    // handler; a recusa e o `path` continuam os mesmos, so o formato mudou.
+    assertEquals(corpo.code, "VALIDATION_FAILED");
+    assertEquals(
+      (corpo.fields as { path: string }[]).map((f) => f.path),
+      ["filters"],
+    );
     return corpo.message as string;
   } finally {
     Deno.env.delete("EXTERNAL_DB_ALLOWED_TABLES");
@@ -50,11 +56,12 @@ Deno.test("etapa 073: operador fora da lista responde 422", async () => {
   assertEquals(m.includes("filter operator"), true);
 });
 
-Deno.test("etapa 073: coluna que nao e identificador responde 422", async () => {
-  await conferir422([
-    { column: "id) or 1=1 --", operator: "eq", value: 1 },
-  ]);
-});
+Deno.test(
+  "etapa 073: coluna que nao e identificador responde 422",
+  async () => {
+    await conferir422([{ column: "id) or 1=1 --", operator: "eq", value: 1 }]);
+  },
+);
 
 Deno.test("etapa 073: valor de objeto responde 422", async () => {
   await conferir422([
@@ -78,25 +85,28 @@ Deno.test("etapa 073: campo desconhecido no filtro responde 422", async () => {
   assertEquals(m.includes("unknown field"), true);
 });
 
-Deno.test("etapa 073: filtro valido passa da validacao (senao 503 de banco nao configurado)", async () => {
-  Deno.env.set("EXTERNAL_DB_ALLOWED_TABLES", "pedidos");
-  Deno.env.delete("EXTERNAL_SUPABASE_URL");
-  Deno.env.delete("EXTERNAL_SUPABASE_SERVICE_KEY");
-  try {
-    const res = await externalDbBridge(
-      postar({
-        action: "select",
-        table: "pedidos",
-        filters: [
-          { column: "id", operator: "eq", value: 1 },
-          { column: "status", operator: "in", value: ["pago", "enviado"] },
-          { column: "deleted_at", operator: "is", value: null },
-        ],
-      }),
-    );
-    assertEquals(res.status, 503);
-    assertEquals((await res.json()).error, "SERVICE_UNAVAILABLE");
-  } finally {
-    Deno.env.delete("EXTERNAL_DB_ALLOWED_TABLES");
-  }
-});
+Deno.test(
+  "etapa 073: filtro valido passa da validacao (senao 503 de banco nao configurado)",
+  async () => {
+    Deno.env.set("EXTERNAL_DB_ALLOWED_TABLES", "pedidos");
+    Deno.env.delete("EXTERNAL_SUPABASE_URL");
+    Deno.env.delete("EXTERNAL_SUPABASE_SERVICE_KEY");
+    try {
+      const res = await externalDbBridge(
+        postar({
+          action: "select",
+          table: "pedidos",
+          filters: [
+            { column: "id", operator: "eq", value: 1 },
+            { column: "status", operator: "in", value: ["pago", "enviado"] },
+            { column: "deleted_at", operator: "is", value: null },
+          ],
+        }),
+      );
+      assertEquals(res.status, 503);
+      assertEquals((await res.json()).error, "SERVICE_UNAVAILABLE");
+    } finally {
+      Deno.env.delete("EXTERNAL_DB_ALLOWED_TABLES");
+    }
+  },
+);

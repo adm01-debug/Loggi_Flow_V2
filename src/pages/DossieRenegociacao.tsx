@@ -113,6 +113,7 @@ export default function DossieRenegociacao() {
       header: "Entregas",
       priority: 2,
       headClassName: "text-right",
+      className: "text-right",
       render: (d) => (
         <span className="text-right tabular-nums">{d.entregas}</span>
       ),
@@ -122,6 +123,7 @@ export default function DossieRenegociacao() {
       header: "Frete total",
       priority: 2,
       headClassName: "text-right",
+      className: "text-right",
       render: (d) => (
         <span className="text-right tabular-nums">{brl(d.frete_total)}</span>
       ),
@@ -132,6 +134,7 @@ export default function DossieRenegociacao() {
       priority: 1,
       mobileLabel: "Frete médio",
       headClassName: "text-right",
+      className: "text-right",
       render: (d) => (
         <span className="text-right tabular-nums">{brl(d.frete_medio)}</span>
       ),
@@ -141,6 +144,7 @@ export default function DossieRenegociacao() {
       header: "R$/kg",
       priority: 2,
       headClassName: "text-right",
+      className: "text-right",
       render: (d) => (
         <span className="text-right tabular-nums">{brl(d.custo_por_kg)}</span>
       ),
@@ -151,6 +155,7 @@ export default function DossieRenegociacao() {
       priority: 1,
       mobileLabel: "Prazo cumprido",
       headClassName: "text-right",
+      className: "text-right",
       render: (d) => (
         <span className="text-right tabular-nums">
           {pct(d.prazo_cumprido_pct)}
@@ -163,6 +168,7 @@ export default function DossieRenegociacao() {
       priority: 1,
       mobileLabel: "Concentração",
       headClassName: "text-right",
+      className: "text-right",
       render: (d) => (
         <span className="text-right tabular-nums">
           {pct(d.concentracao_pct)}

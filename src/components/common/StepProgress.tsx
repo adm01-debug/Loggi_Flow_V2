@@ -158,7 +158,7 @@ export function StepProgress({
       <div
         className={cn(
           "flex",
-          isHorizontal ? "flex-row items-center" : "flex-col",
+          isHorizontal ? "flex-row items-center sm:pb-6" : "flex-col",
         )}
         role="navigation"
         aria-label="Progresso do fluxo"
@@ -190,7 +190,7 @@ export function StepProgress({
               <div
                 className={cn(
                   "flex items-center",
-                  isHorizontal ? "" : "flex-col",
+                  isHorizontal ? "relative" : "flex-col",
                 )}
               >
                 <StepIndicator
@@ -201,6 +201,28 @@ export function StepProgress({
                   onStepClick={onStepClick}
                   config={config}
                 />
+
+                {isHorizontal && (
+                  <div
+                    className={cn(
+                      "hidden sm:block absolute top-full mt-1 w-24",
+                      // Centralizado, o primeiro nome vazaria para fora do componente.
+                      index === 0
+                        ? "left-0 text-left"
+                        : "left-1/2 -translate-x-1/2 text-center",
+                    )}
+                  >
+                    <p
+                      className={cn(
+                        "font-medium text-xs truncate",
+                        isCurrent && "text-primary",
+                      )}
+                      title={step.title}
+                    >
+                      {step.title}
+                    </p>
+                  </div>
+                )}
 
                 {!isHorizontal && (
                   <div className="ml-4 pb-8">
@@ -254,20 +276,6 @@ export function StepProgress({
                     }}
                     transition={{ duration: 0.3, delay: 0.1 }}
                   />
-                </div>
-              )}
-
-              {isHorizontal && (
-                <div className="hidden sm:block absolute -bottom-8 left-1/2 -translate-x-1/2 text-center w-24">
-                  <p
-                    className={cn(
-                      "font-medium truncate",
-                      config.text,
-                      isCurrent && "text-primary",
-                    )}
-                  >
-                    {step.title}
-                  </p>
                 </div>
               )}
             </div>

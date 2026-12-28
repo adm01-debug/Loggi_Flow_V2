@@ -414,8 +414,8 @@ export default function MapaRotas() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[70vh]">
-        <div className="lg:col-span-3 relative rounded-[2.5rem] overflow-hidden border border-border/50 bg-black shadow-2xl group">
+      <div className="grid grid-cols-1 lg:grid-cols-4 lg:grid-rows-[minmax(0,1fr)] gap-6 h-auto lg:h-[70vh]">
+        <div className="lg:col-span-3 relative h-[60vh] min-h-[400px] lg:h-auto lg:min-h-0 rounded-[2.5rem] overflow-hidden border border-border/50 bg-black shadow-2xl group">
           <MapboxMap
             markers={mapMarkers}
             showRouteLines={showRouteLines}
@@ -423,10 +423,11 @@ export default function MapaRotas() {
             mapStyle={mapStyle}
             pitch={mapPitch}
             onMarkerClick={handleMarkerClick}
+            className="h-full"
           />
           <CinematicHUD isLiveData={isLiveData} lastSync={lastSync} />
           {selectedRoute && (
-            <div className="absolute top-4 right-4 z-40 w-72 rounded-2xl bg-black/90 backdrop-blur-xl border border-cyan-500/20 shadow-2xl overflow-hidden">
+            <div className="absolute top-4 right-4 z-40 w-72 max-h-[calc(100%-11rem)] rounded-2xl bg-black/90 backdrop-blur-xl border border-cyan-500/20 shadow-2xl overflow-y-auto">
               <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-cyan-500/5">
                 <div className="flex items-center gap-2">
                   <Navigation className="w-3.5 h-3.5 text-cyan-500" />
@@ -522,7 +523,7 @@ export default function MapaRotas() {
               </div>
             </div>
           )}
-          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-[85%] z-50">
+          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-[85%] z-30">
             <div className="px-10 py-8 bg-black/80 backdrop-blur-3xl rounded-3xl border border-border/50 shadow-2xl space-y-6 relative overflow-hidden">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -556,8 +557,8 @@ export default function MapaRotas() {
           </div>
         </div>
 
-        <div className="space-y-6 flex flex-col">
-          <Card className="flex-1 bg-black/60 backdrop-blur-xl border-border/50 rounded-[2rem] overflow-hidden flex flex-col">
+        <div className="space-y-6 flex flex-col min-h-0">
+          <Card className="flex-1 min-h-0 bg-black/60 backdrop-blur-xl border-border/50 rounded-[2rem] overflow-hidden flex flex-col">
             <CardHeader className="border-b border-border/50 bg-white/[0.02] space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

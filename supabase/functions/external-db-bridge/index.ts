@@ -2,22 +2,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { requireRole } from "../_shared/auth.ts";
-import {
-  requireEnum,
-  requireString,
-  ValidationError,
-  validationErrorResponse,
-} from "../_shared/validate.ts";
+import { ValidationError } from "../_shared/validate.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 const SLOW_QUERY_THRESHOLD_MS = 3000;
 const VERY_SLOW_QUERY_THRESHOLD_MS = 8000;
-const ALLOWED_ACTIONS = [
-  "select",
-  "insert",
-  "update",
-  "delete",
-  "rpc",
-] as const;
 // Lidas na hora da chamada, nao no import: o valor do env pode chegar depois
 // (e o teste precisa poder exercitar allowlist vazia e preenchida).
 const tabelasPermitidas = (): string[] =>
@@ -49,7 +42,8 @@ const FILTER_KEYS = new Set(["column", "operator", "value"]);
 type FiltroValido = {
   column: string;
   operator: string;
-  value: string | number | boolean | null | Array<string | number | boolean | null>;
+  value:
+    string | number | boolean | null | Array<string | number | boolean | null>;
 };
 
 function valorDeFiltroValido(
@@ -245,6 +239,34 @@ export const handler = async (req: Request): Promise<Response> => {
     if (body === null || typeof body !== "object" || Array.isArray(body)) {
       throw new ValidationError("body", "corpo precisa ser um objeto JSON");
     }
+
+    // Quem recusa o FORMATO do corpo agora e o schema Zod de `./contract.ts`,
+    // sobre o corpo cru e DEPOIS do `requireRole` acima: quem nao prova
+    // identidade recebe 401, nao um 422 que confirmaria o formato esperado.
+    // O resultado validado e descartado de proposito — o handler segue lendo o
+    // corpo CRU abaixo. Usar o dado transformado mudaria o conjunto do que
+    // executa: `{"action":" select "}` passa pelo schema (o `requireEnum` de
+    // antes tambem o aceitava, porque comparava o texto aparado), mas a cadeia
+    // de `if (action === "select")` nunca o reconheceu e ele termina no 400
+    // "Unknown action" da linha final — com o valor aparado ele passaria a
+    // DISPARAR uma consulta no banco de terceiro. Recusa so muda de formato.
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, body);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
     const ALLOWED_TABLES = tabelasPermitidas();
     const ALLOWED_RPCS = rpcsPermitidas();
     const externalUrl = Deno.env.get("EXTERNAL_SUPABASE_URL");
@@ -263,9 +285,13 @@ export const handler = async (req: Request): Promise<Response> => {
       orderBy,
       ascending = true,
     } = body;
-    requireEnum(body, "action", ALLOWED_ACTIONS);
+    // Sem `requireEnum(body, "action", ...)` nem `requireString(body, "table")`
+    // /`requireString(body, "rpcName")`: o schema de `./contract.ts` recusa
+    // exatamente o mesmo conjunto (acao fora da lista, campo ausente, de outro
+    // tipo, vazio ou nulo) e responde no envelope unico, entao aqueles tres
+    // ficaram inalcancaveis. A allowlist abaixo NAO e do schema: depende de
+    // `Deno.env`, que o gerador de OpenAPI nao tem ao importar o contrato.
     if (action === "rpc") {
-      requireString(body, "rpcName");
       // FAIL-CLOSED: lista vazia **nega**. Antes era
       // `ALLOWED_RPCS.length > 0 && ...`, ou seja, sem a variavel de ambiente
       // configurada QUALQUER rpc do banco externo era permitida (ficha 05-10).
@@ -282,7 +308,6 @@ export const handler = async (req: Request): Promise<Response> => {
         );
       }
     } else {
-      requireString(body, "table");
       // FAIL-CLOSED, mesma razao do bloco de rpc acima.
       if (ALLOWED_TABLES.length === 0) {
         throw new ValidationError(
@@ -303,7 +328,10 @@ export const handler = async (req: Request): Promise<Response> => {
     // externo importa. Ausente = indisponivel (503), nao erro do chamador.
     if (!externalUrl || !externalKey) {
       return new Response(
-        JSON.stringify({ error: "SERVICE_UNAVAILABLE", message: "External database not configured" }),
+        JSON.stringify({
+          error: "SERVICE_UNAVAILABLE",
+          message: "External database not configured",
+        }),
         { status: 503, headers },
       );
     }
@@ -524,13 +552,29 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
+    // AINDA ALCANCAVEL depois do schema, e por isso nao foi removido: o schema
+    // valida o texto APARADO e o handler compara o CRU, entao `" select "` sai
+    // por aqui (medido). Mantem o 400 de sempre, sem executar nada.
     return new Response(
       JSON.stringify({ error: `Unknown action: ${action}` }),
       { status: 400, headers },
     );
   } catch (err) {
     if (err instanceof ValidationError) {
-      return validationErrorResponse(err, headers);
+      // Envelope UNICO de 422 nesta funcao. Antes aqui saia
+      // `validationErrorResponse` ({error, field, message}) enquanto a recusa do
+      // schema saia em {code, message, fields[], version, requestId}: medido que
+      // `{"action":"select","table":12345}` e `{"action":"select","table":"x"}`
+      // respondiam 422 com DOIS formatos para o mesmo campo `table`. O conjunto
+      // de corpos recusados e o status (422) nao mudam — so o formato, agora um
+      // so, com o nome do campo em `fields[].path` como no resto dos contratos.
+      return fail(
+        new ContractFailure("VALIDATION_FAILED", err.message, [
+          { path: err.field, code: "custom", message: err.message },
+        ]),
+        req,
+        { version: "v1", requestId: requestIdDe(req) },
+      );
     }
     log.error("[external-db-bridge] Error:", { error: String(err) });
     return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
