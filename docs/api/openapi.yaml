@@ -669,6 +669,63 @@ components:
       required:
         - address
       additionalProperties: {}
+    GerenciarUsuariosInput:
+      oneOf:
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: listar
+          required:
+            - acao
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: convidar
+            email:
+              type: string
+              maxLength: 254
+              format: email
+              pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+            nome:
+              type: string
+              minLength: 1
+              maxLength: 120
+            papel:
+              type: string
+              enum:
+                - admin
+                - user
+          required:
+            - acao
+            - email
+            - nome
+            - papel
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: desativar
+            userId:
+              type: string
+              format: uuid
+              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+          required:
+            - acao
+            - userId
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reativar
+            userId:
+              type: string
+              format: uuid
+              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+          required:
+            - acao
+            - userId
     GetWeatherDataInput:
       anyOf:
         - type: object
@@ -2380,6 +2437,12 @@ components:
         application/json:
           schema:
             '$ref': '#/components/schemas/GeocodeAddressInput'
+    GerenciarUsuarios:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/GerenciarUsuariosInput'
     GetWeatherData:
       required: true
       content:
@@ -2626,6 +2689,23 @@ paths:
           description: OK
         '401':
           '$ref': '#/components/responses/Unauthorized'
+  '/gerenciar-usuarios':
+    post:
+      summary: 'Convida, desativa (ban reversível) e reativa usuários — só admin com segundo fator'
+      security:
+        - ApiKey: []
+          BearerAuth: []
+      requestBody:
+        '$ref': '#/components/requestBodies/GerenciarUsuarios'
+      responses:
+        '200':
+          description: OK
+        '401':
+          '$ref': '#/components/responses/Unauthorized'
+        '409':
+          description: 'Própria conta, último admin ativo ou e-mail já cadastrado'
+        '422':
+          '$ref': '#/components/responses/UnprocessableEntity'
   '/ai-logistics-assistant':
     post:
       summary: 'Assistente logístico (Google Gemini via `generativelanguage.googleapis.com`, `GOOGLE_API_KEY`)'
