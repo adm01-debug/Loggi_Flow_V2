@@ -148,6 +148,14 @@ describe("normalizarRespostaCotacao", () => {
     expect(cotacao.modal).toBe("A");
   });
 
+  it("lê milhar em reais sem dividir por mil nem perder o valor", () => {
+    const valorDe = (totalFrete: unknown) =>
+      normalizarRespostaCotacao({ data: { totalFrete } }, "R").valor;
+    expect(valorDe("1.500")).toBe(1500);
+    expect(valorDe("1.234,56")).toBe(1234.56);
+    expect(valorDe(1500.5)).toBe(1500.5);
+  });
+
   it("não inventa valor quando a resposta veio sem cotação", () => {
     const cotacao = normalizarRespostaCotacao(
       { ok: false, data: null, error: {} },

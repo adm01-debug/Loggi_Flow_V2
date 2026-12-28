@@ -353,7 +353,9 @@ export const handler = async (req: Request): Promise<Response> => {
         message =
           `✅ *Loggi Flow - Entrega Confirmada*\n\n` +
           `Pedido: *${entrega.numero_entrega}*\n` +
-          `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n` +
+          (entrega.data_entrega_efetiva
+            ? `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n`
+            : "") +
           (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
           `\nObrigado pela confiança!`;
         break;

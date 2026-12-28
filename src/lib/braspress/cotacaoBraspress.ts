@@ -11,6 +11,7 @@ import {
   somenteDigitos,
   validarCep,
 } from "../../../supabase/functions/_shared/documentoBr.ts";
+import { parseLocaleNumber } from "@/lib/formatters";
 
 /** 1 = CIF (por conta do remetente), 2 = FOB, 3 = consignado. */
 export type TipoFreteBraspress = 1 | 2 | 3;
@@ -244,11 +245,12 @@ export function normalizarRespostaCotacao(
 ): CotacaoBraspressNormalizada {
   const data = (envelope as { data?: unknown } | null)?.data;
   const bruto = (data ?? envelope ?? {}) as Record<string, unknown>;
-  const numero = (...chaves: string[]): number | null => {
+  const primeiro = (
+    ler: (valor: unknown) => unknown,
+    ...chaves: string[]
+  ): number | null => {
     for (const chave of chaves) {
-      const valor = bruto[chave];
-      const convertido =
-        typeof valor === "string" ? Number(valor.replace(",", ".")) : valor;
+      const convertido = ler(bruto[chave]);
       if (typeof convertido === "number" && Number.isFinite(convertido)) {
         return convertido;
       }
@@ -263,8 +265,20 @@ export function normalizarRespostaCotacao(
     return null;
   };
   return {
-    valor: numero("totalFrete", "valorFrete", "vlrFrete", "frete"),
-    prazoDias: numero("prazo", "prazoEntrega", "diasEntrega"),
+    valor: primeiro(
+      parseLocaleNumber,
+      "totalFrete",
+      "valorFrete",
+      "vlrFrete",
+      "frete",
+    ),
+    prazoDias: primeiro(
+      (valor) =>
+        typeof valor === "string" ? Number(valor.replace(",", ".")) : valor,
+      "prazo",
+      "prazoEntrega",
+      "diasEntrega",
+    ),
     modal,
     validade: texto("validade", "dataValidade", "vigencia"),
   };

@@ -3,6 +3,7 @@ import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
+import { semDataReal } from "../_shared/dataEntregaReal.ts";
 
 // trigger, não updated_at (que qualquer edição posterior do registro
 // empurra pra frente). Sem linha de auditoria (registro de antes do
@@ -95,18 +96,22 @@ export const handler = async (req: Request): Promise<Response> => {
     // 1. Repair: Entregas 'entregue' with no delivery date
     const { data: missingDates } = await admin()
       .from("entregas")
-      .select("id, status, updated_at")
+      .select("id, status, updated_at, observacoes")
       .eq("status", "entregue")
       .is("data_entrega_efetiva", null);
 
     if (missingDates && missingDates.length > 0) {
       for (const item of missingDates) {
+        // A transportadora confirmou sem dizer quando: o vazio e a verdade.
+        if (semDataReal(item.observacoes)) continue;
         const { data: dataEfetiva, fonte } = await dataRealDoStatus(
           "entregas",
           item.id,
           "entregue",
           item.updated_at,
         );
+        // `updated_at` e a hora da ultima edicao, nao a da entrega.
+        if (fonte === "updated_at") continue;
         await admin()
           .from("entregas")
           .update({ data_entrega_efetiva: dataEfetiva })

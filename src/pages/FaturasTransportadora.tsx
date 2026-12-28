@@ -60,7 +60,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, parseLocaleNumber } from "@/lib/formatters";
 import { readSheetRows } from "@/lib/conciliacaoImport";
 import { baixarModeloItens } from "@/lib/faturas/planilhaImport";
 import {
@@ -354,9 +354,7 @@ export default function FaturasTransportadora() {
         serie: dados.serie.trim() || null,
         emissao: dados.emissao || null,
         vencimento: dados.vencimento || null,
-        valor_total: dados.valor_total
-          ? Number(dados.valor_total.replace(",", "."))
-          : null,
+        valor_total: parseLocaleNumber(dados.valor_total),
         linha_digitavel: dados.linha_digitavel.trim() || null,
         boleto_url: dados.boleto_url.trim() || null,
         observacoes: dados.observacoes.trim() || null,
