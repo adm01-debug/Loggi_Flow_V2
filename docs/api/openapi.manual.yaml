@@ -195,6 +195,17 @@ paths:
       summary: LGPD — anonimização/erase de usuário
       security: [{ ApiKey: [], BearerAuth: [] }]
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /gerenciar-usuarios:
+    post:
+      summary: Convida, desativa (ban reversível) e reativa usuários — só admin com segundo fator
+      security: [{ ApiKey: [], BearerAuth: [] }]
+      requestBody:
+        $ref: '#/components/requestBodies/GerenciarUsuarios'
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: 'Própria conta, último admin ativo ou e-mail já cadastrado' }
+        '422': { $ref: '#/components/responses/UnprocessableEntity' }
 
   # ============ AI / ML ============
   /ai-logistics-assistant:
