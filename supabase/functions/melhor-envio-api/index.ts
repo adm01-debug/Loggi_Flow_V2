@@ -9,6 +9,11 @@ import {
   ValidationError,
   validationErrorResponse,
 } from "../_shared/validate.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 import { parseMelhorEnvioQuote } from "./parse.ts";
 import { resolveMelhorEnvioAmbiente } from "./ambiente.ts";
 import { montarUserAgent } from "./contato.ts";
@@ -60,6 +65,32 @@ export const handler = async (req: Request): Promise<Response> => {
     }
 
     const body = await req.json();
+
+    // Contrato de entrada: quem recusa `action` desconhecida e `params` nulo
+    // agora e o schema Zod de `./contract.ts`, sobre o corpo CRU e DEPOIS do
+    // limite de taxa e da auth acima — quem nao prova identidade recebe 401,
+    // nao um 422 que confirmaria o formato esperado. Antes a recusa saia em
+    // dois formatos diferentes: 400 `{ error: "Unknown action: ..." }` no
+    // `default:` do `switch` e 500 quando `params` ausente derrubava
+    // `params.id`/`params.orders` com TypeError. O corpo validado NAO e
+    // reatribuido: o que segue para o parceiro continua sendo o objeto cru.
+    let erroDeContrato: Error | undefined;
+    try {
+      validarCom<unknown>(contratoDeEntrada, body);
+    } catch (err) {
+      erroDeContrato = err as Error;
+    }
+    if (erroDeContrato) {
+      const falha =
+        erroDeContrato instanceof ContractFailure
+          ? erroDeContrato
+          : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
+      return fail(falha, req, {
+        version: "v1",
+        requestId: requestIdDe(req),
+      });
+    }
+
     const { action, params, useSandbox } = body ?? {};
 
     // Etapa 008: quem decide o ambiente e o servidor. A acao `ambiente` so devolve a configuracao - nao
@@ -358,15 +389,6 @@ export const handler = async (req: Request): Promise<Response> => {
       case "listarTelefonesLoja":
         url = `${baseUrl}/me/companies/${params.company_id}/phones`;
         break;
-
-      default:
-        return new Response(
-          JSON.stringify({ error: `Unknown action: ${action}` }),
-          {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          },
-        );
     }
 
     // For calcularFrete, we already returned early with cache or custom response

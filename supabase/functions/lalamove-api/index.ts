@@ -3,12 +3,13 @@ import { getCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { getRedisClient } from "../_shared/redis.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
-import {
-  ValidationError,
-  validationErrorResponse,
-} from "../_shared/validate.ts";
 import { parseLalamoveRoute } from "./parse.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { v1 as contratoDeEntrada } from "./contract.ts";
+import { ContractFailure } from "../_shared/contracts/errors.ts";
+import { validarCom } from "../_shared/contracts/parseBody.ts";
+import { fail } from "../_shared/contracts/respond.ts";
+import { requestIdDe } from "../_shared/requestId.ts";
 
 const LALAMOVE_API_KEY = Deno.env.get("LALAMOVE_API_KEY") || "";
 const LALAMOVE_API_SECRET = Deno.env.get("LALAMOVE_API_SECRET") || "";
@@ -110,9 +111,29 @@ export const handler = async (req: Request): Promise<Response> => {
     // POST (o `method` do corpo é só a intenção de rota do chamador), então
     // o roteamento abaixo usa body.method, não req.method — do contrário
     // GET e PUT nunca casam e toda chamada cai no ramo de criar pedido.
-    const body = await req.json().catch(() => ({}) as Record<string, any>);
+    let body = await req.json().catch(() => ({}) as Record<string, any>);
+
+    // O schema de `contract.ts` recusa aqui: DEPOIS do `requireUser` acima
+    // (quem nao prova identidade recebe 401, nao um 422 que confirmaria o
+    // formato esperado) e sobre o corpo CRU, antes de qualquer roteamento.
+    // O schema chama o proprio `parseLalamoveRoute`, entao o conjunto de
+    // recusas e o mesmo de antes; o que muda e o formato: era um 422
+    // `{ error, field, message }` de `validationErrorResponse`, agora e o
+    // envelope unico `VALIDATION_FAILED` com `fields[].path`.
+    try {
+      body = validarCom(contratoDeEntrada, body) as Record<string, any>;
+    } catch (err) {
+      const falha =
+        err instanceof ContractFailure
+          ? err
+          : new ContractFailure("VALIDATION_FAILED", (err as Error).message);
+      return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });
+    }
+
     // `path`/`method` do corpo são roteamento: passam por lista fechada e o
     // caminho da Lalamove é montado aqui, nunca concatenado do que veio de fora.
+    // Segunda chamada de proposito: o schema ja validou com ela, aqui o que se
+    // quer e a rota em si (funcao pura, sem efeito).
     const { route, upstreamPath } = parseLalamoveRoute(body);
 
     // POST /quotations - Criar cotação
@@ -208,11 +229,12 @@ export const handler = async (req: Request): Promise<Response> => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    if (error instanceof ValidationError) {
-      return validationErrorResponse(error, corsHeaders);
-    }
-
-    const isBreaker = error instanceof Error && error.message.includes("Circuit Breaker");
+    // O ramo `instanceof ValidationError` saiu daqui: o unico lancador era
+    // `parseLalamoveRoute`, e o schema de `contract.ts` agora o executa antes,
+    // devolvendo a mesma recusa no envelope unico — nenhuma requisicao chegava
+    // mais a este ponto com `ValidationError`.
+    const isBreaker =
+      error instanceof Error && error.message.includes("Circuit Breaker");
     log({
       level: LogLevel.ERROR,
       message: `Lalamove function failure`,
