@@ -1073,6 +1073,22 @@
       "manual": ["node", "scripts/cycles-gate.mjs"],
       "triggers": ["manual"],
       "reason": "Trava ciclos de dependência (etapa 181); acionado por npm run cycles no job de lint em .github/workflows/ci.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-codeql-version",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-codeql-action-version.mjs"],
+      "manual": ["node", "scripts/ci/check-codeql-action-version.mjs"],
+      "triggers": ["manual"],
+      "reason": "Exige init e analyze do github/codeql-action na mesma versão; acionado por npm run validate:codeql-version. Em 27/12/2026 o Dependabot subiu só o analyze e o CodeQL de toda PR morreu com configuração de versão divergente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-codeql-version-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-codeql-action-version.unit.mjs"],
+      "manual": ["node", "scripts/ci/check-codeql-action-version.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do guarda de versão do CodeQL; o runner de scripts-tests.yml o coleta pelo padrão *.unit.mjs. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
