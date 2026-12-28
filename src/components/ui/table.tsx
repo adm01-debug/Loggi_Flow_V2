@@ -154,7 +154,7 @@ const TableHead = React.forwardRef<
       onClick={sortable ? onSort : undefined}
       {...props}
     >
-      <div className="flex items-center gap-2">
+      <div className="inline-flex items-center gap-2">
         {children}
         {sortable && (
           <SortIcon

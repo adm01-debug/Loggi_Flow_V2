@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { registrarContratoLog } from "../_shared/registrarContratoLog.ts";
 import { v1 as contratoDeEntrada } from "./contract.ts";
+import { envelopeV2 } from "../_shared/contracts/envelopeV2.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
@@ -209,7 +210,15 @@ export const handler = async (req: Request): Promise<Response> => {
     // e saida tem tipos diferentes e o generico nao casa sozinho.
     let erroDeContrato: Error | undefined;
     try {
-      validarCom<unknown>(contratoDeEntrada, corpoCru);
+      // Corpo que ja chega no envelope v2 nao e descrito pelo schema v1 (ali
+      // `event`/`source` ficam na raiz): quem recusa nesse caso e `envelopeV2`.
+      // Mesmo criterio de `paraV2` (`webhookV2.ts:174`); o efeito sobre corpo em
+      // forma v1 que mande a chave `version` esta documentado em
+      // `envelopeV2.ts`.
+      validarCom<unknown>(
+        corpoCru?.version === "v2" ? envelopeV2 : contratoDeEntrada,
+        corpoCru,
+      );
     } catch (err) {
       erroDeContrato = err as Error;
     }

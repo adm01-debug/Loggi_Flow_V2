@@ -975,6 +975,22 @@
       "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/ci-nexus.yml. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "check-migrations-da-main",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-migrations-da-main.mjs"],
+      "manual": ["node", "scripts/ci/check-migrations-da-main.mjs"],
+      "triggers": ["manual"],
+      "reason": "Conferencia do job Agents Docs Integrity (.github/workflows/ci.yml); referencia tambem em package.json:scripts. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "check-migrations-da-main-unit",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-migrations-da-main.unit.mjs"],
+      "manual": ["node", "scripts/ci/check-migrations-da-main.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do gate acima. O runner de scripts-tests.yml o coleta por padrao (*.unit.mjs). O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-59c11756161f7edd",
       "kind": "legacy",
       "files": ["scripts/ci/check-agents-facts.unit.mjs"],

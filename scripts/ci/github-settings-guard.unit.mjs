@@ -83,7 +83,7 @@ const CHECKS = [
 ];
 const protecaoViva = () => ({
   required_status_checks: {
-    strict: true,
+    strict: false,
     contexts: [...CHECKS],
     checks: CHECKS.map((context) => ({ context, app_id: 15368 })),
   },
@@ -111,7 +111,7 @@ const repoVivo = () => ({
   allow_squash_merge: true,
   allow_merge_commit: true,
   allow_rebase_merge: true,
-  allow_auto_merge: false,
+  allow_auto_merge: true,
   delete_branch_on_merge: false,
   squash_merge_commit_message: "COMMIT_MESSAGES",
   squash_merge_commit_title: "COMMIT_OR_PR_TITLE",
@@ -137,6 +137,30 @@ const negado = (doc) => ({
   },
 });
 
+/** A trava de banco como a API devolve no detalhe da regra, conforme o baseline. */
+const trava = (por = {}) => {
+  const [exigida] = baselineReal().rulesets;
+  return {
+    id: 7,
+    name: exigida.nome,
+    enforcement: "active",
+    conditions: { ref_name: { include: [...exigida.ramos], exclude: [] } },
+    target: "branch",
+    bypass_actors: [],
+    rules: [
+      {
+        type: "required_status_checks",
+        parameters: {
+          required_status_checks: exigida.verificacoes.map((context) => ({
+            context,
+          })),
+        },
+      },
+    ],
+    ...por,
+  };
+};
+
 /** Tudo legivel e igual ao baseline (token com leitura administrativa); sem issue aberta. */
 const rotasAdmin = (por = {}) => ({
   [`GET ${P}/branches/main/protection`]: { body: protecaoViva() },
@@ -154,7 +178,8 @@ const rotasAdmin = (por = {}) => ({
       can_approve_pull_request_reviews: true,
     },
   },
-  [`GET ${P}/rulesets`]: { body: [] },
+  [`GET ${P}/rulesets`]: { body: [{ id: 7, name: trava().name }] },
+  [`GET ${P}/rulesets/7`]: { body: trava() },
   [`GET ${P}/environments`]: { body: ambientes() },
   [`GET ${P}/issues`]: { body: [] },
   [`POST ${P}/labels`]: { status: 201, body: { name: "settings-guard" } },
@@ -276,7 +301,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
   assert.deepEqual(problemasDoBaseline(bl), { erros: [], avisos: [] });
   assert.deepEqual(bl.branch_protection_main.required_status_checks, CHECKS);
   assert.equal(bl.branch_protection_main.required_status_checks.length, 11);
-  assert.equal(bl.branch_protection_main.strict, true);
+  assert.equal(bl.branch_protection_main.strict, false);
   assert.equal(bl.branch_protection_main.enforce_admins, true);
   assert.equal(bl.branch_protection_main.required_pull_request_reviews, null);
   assert.equal(bl.branch_protection_main.allow_force_pushes, false);
@@ -286,7 +311,7 @@ test("baseline versionado bate com o perimetro canonico (docs/agentes/github-ci.
     allow_squash_merge: true,
     allow_merge_commit: true,
     allow_rebase_merge: true,
-    allow_auto_merge: false,
+    allow_auto_merge: true,
     delete_branch_on_merge: false,
     squash_merge_commit_message: "COMMIT_MESSAGES",
     squash_merge_commit_title: "COMMIT_OR_PR_TITLE",
@@ -643,77 +668,31 @@ test('branch protection removida ("Branch not protected") e divergencia, nao pon
   assert.match(corpoDaIssue(r), /## ⚠️ Divergência de perímetro detectada/);
   assert.ok(
     !r.escritas.some((c) => c.metodo === "PATCH"),
-    "nada a restaurar sozinho",
+    "o guard nunca escreve em configuracao",
   );
 });
 
-test("strict desligado ao vivo: restaura para o valor do BASELINE (true), preservando os checks", () => {
+test("strict e allow_auto_merge divergentes: acusa e nunca escreve em configuracao", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = false;
+  p.required_status_checks.strict = true;
   const r = divergindo(
     rotasAdmin({
       [`GET ${P}/branches/main/protection`]: { body: p },
-      [`PATCH ${P}/branches/main/protection/required_status_checks`]: {
-        body: {},
-      },
+      [`GET ${P}`]: { body: { ...repoVivo(), allow_auto_merge: false } },
     }),
   );
   assert.match(
     r.out,
-    /divergencia: branch_protection_main\.strict esperado=true encontrado=false/,
+    /divergencia: branch_protection_main\.strict esperado=false encontrado=true/,
   );
-  const patch = r.escritas.find((c) => c.metodo === "PATCH");
-  assert.deepEqual(patch.body, { strict: true, contexts: CHECKS });
-  assert.equal(
-    patch.token,
-    "tok-workflow",
-    "escrita nunca usa o PAT de leitura",
-  );
-  assert.match(r.out, /Restaurado: branch_protection_main\.strict/);
   assert.match(
-    corpoDaIssue(r),
-    /### Restaurações aplicadas\n\n- `branch_protection_main\.strict` restaurado para `true`/,
+    r.out,
+    /divergencia: merge\.allow_auto_merge esperado=true encontrado=false/,
   );
-});
-
-test("restauracao negada (403, o caso do GITHUB_TOKEN): registra a falha e segue saindo 1", () => {
-  const p = protecaoViva();
-  p.required_status_checks.strict = false;
-  const r = divergindo(
-    rotasAdmin({
-      [`GET ${P}/branches/main/protection @tok-admin`]: { body: p },
-      [`GET ${P}/branches/main/protection @tok-workflow`]: negado("branches"),
-    }),
+  assert.ok(
+    r.escritas.every((c) => /\/(issues|labels)(\/|$)/.test(c.caminho)),
+    JSON.stringify(r.escritas.map((c) => c.caminho)),
   );
-  assert.ok(!r.escritas.some((c) => c.metodo === "PATCH"));
-  assert.match(
-    corpoDaIssue(r),
-    /⚠️ falhou ao restaurar `branch_protection_main\.strict`: 403 em/,
-  );
-});
-
-test("restauracao efetiva forca comentario mesmo com a causa em dedupe", () => {
-  const p = protecaoViva();
-  p.required_status_checks.strict = false;
-  const assinatura = assinaturaDe(
-    [{ campo: "branch_protection_main.strict", encontrado: false }],
-    [],
-  );
-  const r = divergindo(
-    rotasAdmin({
-      [`GET ${P}/branches/main/protection`]: { body: p },
-      [`PATCH ${P}/branches/main/protection/required_status_checks`]: {
-        body: {},
-      },
-      [`GET ${P}/issues`]: {
-        body: [
-          issueAberta({ body: `<!-- causa:${assinatura} -->`, haMs: HORA }),
-        ],
-      },
-      [`POST ${P}/issues/117/comments`]: { status: 201, body: { id: 1 } },
-    }),
-  );
-  assert.equal(r.escritas.at(-1).caminho, `${P}/issues/117/comments`);
 });
 
 test("divergencia repetida em menos de 6 h e suprimida; depois de 6 h comenta de novo", () => {
@@ -753,7 +732,7 @@ const casosDeProtecao = [
     (p) => {
       p.required_status_checks = null;
     },
-    /strict esperado=true encontrado=required_status_checks desligado/,
+    /strict esperado=false encontrado=required_status_checks desligado/,
   ],
   [
     "enforce_admins desligado",
@@ -812,16 +791,13 @@ for (const [nome, mexer, esperado] of casosDeProtecao) {
     const r = divergindo(
       rotasAdmin({
         [`GET ${P}/branches/main/protection`]: { body: p },
-        [`PATCH ${P}/branches/main/protection/required_status_checks`]: {
-          body: {},
-        },
       }),
     );
     assert.match(r.out, esperado);
   });
 }
 
-test("required_status_checks desligado nao tenta PATCH (nao ha bloco para atualizar)", () => {
+test("required_status_checks desligado: acusa e nao escreve", () => {
   const p = protecaoViva();
   p.required_status_checks = null;
   const r = divergindo(
@@ -857,7 +833,7 @@ const casosDeMerge = [
   ["squash_merge_commit_message", "BLANK"],
 ];
 for (const [campo, valor] of casosDeMerge) {
-  test(`merge.${campo}=${valor} → divergencia sem restauracao automatica`, () => {
+  test(`merge.${campo}=${valor} → divergencia, sem escrever em configuracao`, () => {
     const r = divergindo(
       rotasAdmin({ [`GET ${P}`]: { body: { ...repoVivo(), [campo]: valor } } }),
     );
@@ -870,18 +846,6 @@ for (const [campo, valor] of casosDeMerge) {
     assert.ok(!r.escritas.some((c) => c.metodo === "PATCH"));
   });
 }
-
-test("allow_auto_merge ligado: restaura para false (valor do baseline) com PATCH no repo", () => {
-  const r = divergindo(
-    rotasAdmin({
-      [`GET ${P}`]: { body: { ...repoVivo(), allow_auto_merge: true } },
-      [`PATCH ${P}`]: { body: {} },
-    }),
-  );
-  assert.deepEqual(r.escritas.find((c) => c.metodo === "PATCH").body, {
-    allow_auto_merge: false,
-  });
-});
 
 test("actions e workflow permissions: valor diferente e campo ausente no payload divergem", () => {
   const a = divergindo(
@@ -921,9 +885,20 @@ test("actions e workflow permissions: valor diferente e campo ausente no payload
 
 test('rulesets: um ruleset criado diverge; resposta 200 sem lista vira ponto cego (nao "zero rulesets")', () => {
   const um = divergindo(
-    rotasAdmin({ [`GET ${P}/rulesets`]: { body: [{ id: 1, name: "x" }] } }),
+    rotasAdmin({
+      [`GET ${P}/rulesets`]: {
+        body: [
+          { id: 7, name: trava().name },
+          { id: 1, name: "x" },
+        ],
+      },
+      [`GET ${P}/rulesets/1`]: { body: trava({ id: 1, name: "x" }) },
+    }),
   );
-  assert.match(um.out, /rulesets\.count esperado=0 encontrado=1/);
+  assert.match(
+    um.out,
+    /divergencia: rulesets\.x esperado=\(regra fora do baseline\)/,
+  );
   const vazio = rodar({
     rotas: rotasAdmin({ [`GET ${P}/rulesets`]: { status: 200, texto: "" } }),
   });
@@ -1001,7 +976,10 @@ test('environments: lista cortada pela paginacao vira ponto cego, nao "faltando"
 
 test("divergencia + ponto cego no mesmo run: exit 1 e as duas secoes na issue", () => {
   const r = divergindo(
-    rotasSoWorkflow({ [`GET ${P}/rulesets`]: { body: [{ id: 9 }] } }),
+    rotasSoWorkflow({
+      [`GET ${P}/rulesets`]: { body: [{ id: 9 }] },
+      [`GET ${P}/rulesets/9`]: { body: trava({ id: 9, name: "x" }) },
+    }),
     SO_WORKFLOW,
   );
   const corpo = corpoDaIssue(r);
@@ -1167,7 +1145,7 @@ test("rate limit secundario curto (429 + retry-after): espera e repete", () => {
           headers: { "retry-after": "3" },
           body: { message: "secondary rate limit" },
         },
-        { body: [] },
+        { body: [{ id: 7, name: trava().name }] },
       ],
     }),
   });
@@ -1218,7 +1196,12 @@ test("label que ja existe (422) nao impede abrir a issue", () => {
 test("PERIMETER_SNAPSHOT_PATH: grava divergencias e pontos cegos em JSON", () => {
   const arquivo = path.join(TMP, "snapshot-ok.json");
   const r = rodar({
-    rotas: rotasSoWorkflow({ [`GET ${P}/rulesets`]: { body: [{ id: 1 }] } }),
+    rotas: rotasSoWorkflow({
+      [`GET ${P}/rulesets`]: {
+        body: [{ id: 7, name: trava().name }, { id: 1 }],
+      },
+      [`GET ${P}/rulesets/1`]: { body: trava({ id: 1, name: "x" }) },
+    }),
     env: { ...SO_WORKFLOW, PERIMETER_SNAPSHOT_PATH: arquivo },
   });
   assert.equal(r.status, 1);
@@ -1226,7 +1209,7 @@ test("PERIMETER_SNAPSHOT_PATH: grava divergencias e pontos cegos em JSON", () =>
   assert.equal(snapshot.run_id, "777");
   assert.deepEqual(
     snapshot.divergencias.map((d) => d.campo),
-    ["rulesets.count"],
+    ["rulesets.x"],
   );
   assert.equal(snapshot.nao_verificaveis.length, 5);
   assert.ok(!Number.isNaN(Date.parse(snapshot.medido_em)));
@@ -1250,29 +1233,20 @@ test("snapshot em caminho impossivel: avisa e o resultado do perimetro continua 
 
 // ------------------------------------------------------------------ --dry-run
 
-test("--dry-run com divergencia restauravel: nenhuma escrita, mesmo exit code, mostra o que faria", () => {
+test("--dry-run com divergencia: nenhuma escrita, mesmo exit code, mostra o que iria para a issue", () => {
   const p = protecaoViva();
-  p.required_status_checks.strict = false;
+  p.required_status_checks.strict = true;
   const r = rodar({
     args: ["--dry-run"],
     rotas: rotasAdmin({
       [`GET ${P}/branches/main/protection`]: { body: p },
-      [`GET ${P}`]: { body: { ...repoVivo(), allow_auto_merge: true } },
+      [`GET ${P}`]: { body: { ...repoVivo(), allow_auto_merge: false } },
     }),
   });
   assert.equal(r.status, 1, r.tudo);
   assert.deepEqual(r.escritas, []);
-  assert.match(
-    r.out,
-    /\[dry-run\] restauraria branch_protection_main\.strict para true\./,
-  );
-  assert.match(
-    r.out,
-    /\[dry-run\] restauraria merge\.allow_auto_merge para false\./,
-  );
   assert.match(r.out, /\[dry-run\] corpo que iria para a issue:\n<!-- causa:/);
   assert.match(r.out, /\[dry-run\] POST .*\/issues nao enviado\./);
-  assert.doesNotMatch(r.out, /Restaurado:/);
 });
 
 test("--dry-run com tudo OK e issue aberta: nao fecha a issue", () => {
@@ -1534,4 +1508,85 @@ test("problemasDoBaseline: aceita o minimo valido e ignora chaves que comecam co
     erros: ["o arquivo nao contem um objeto JSON"],
     avisos: [],
   });
+});
+
+test("trava de banco: acusa cada jeito de afrouxar a regra", () => {
+  const casos = {
+    apagada: { lista: [] },
+    desligada: { detalhe: { enforcement: "disabled" } },
+    "outro ramo": {
+      detalhe: { conditions: { ref_name: { include: ["refs/heads/x"] } } },
+    },
+    "exclui a main": {
+      detalhe: {
+        conditions: {
+          ref_name: {
+            include: ["~DEFAULT_BRANCH"],
+            exclude: ["refs/heads/main"],
+          },
+        },
+      },
+    },
+    "vale para etiqueta, nao para ramo": { detalhe: { target: "tag" } },
+    "alguem pode pular": {
+      detalhe: {
+        bypass_actors: [{ actor_type: "RepositoryRole", actor_id: 5 }],
+      },
+    },
+    "sem a verificacao": { detalhe: { rules: [] } },
+    "verificacao presa a um app": {
+      detalhe: {
+        rules: [
+          {
+            type: "required_status_checks",
+            parameters: {
+              required_status_checks: [
+                { context: "Liberacao de banco", integration_id: 15368 },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    "duas regras com o mesmo nome": {
+      lista: [
+        { id: 7, name: trava().name },
+        { id: 8, name: trava().name },
+      ],
+    },
+  };
+  for (const [nome, { lista, detalhe }] of Object.entries(casos)) {
+    const r = rodar({
+      rotas: rotasAdmin({
+        ...(lista ? { [`GET ${P}/rulesets`]: { body: lista } } : {}),
+        [`GET ${P}/rulesets/7`]: { body: trava(detalhe) },
+        [`GET ${P}/rulesets/8`]: {
+          body: trava({ id: 8, enforcement: "disabled" }),
+        },
+      }),
+    });
+    assert.equal(r.status, 1, `${nome}\n${r.tudo}`);
+    assert.ok(
+      r.out.includes(`divergencia: rulesets.${trava().name} `),
+      `${nome}\n${r.tudo}`,
+    );
+  }
+});
+
+test("trava de banco: sem ver quem pode pular, avisa ponto cego", () => {
+  const semCampo = trava();
+  delete semCampo.bypass_actors;
+  const r = rodar({
+    rotas: rotasAdmin({ [`GET ${P}/rulesets/7`]: { body: semCampo } }),
+  });
+  assert.equal(r.status, 0, r.tudo);
+  assert.match(r.out, /::warning::rulesets: PARCIALMENTE VERIFICAVEL/);
+});
+
+test("trava de banco: detalhe ilegivel nao conta como conferida", () => {
+  const r = rodar({
+    rotas: rotasAdmin({ [`GET ${P}/rulesets/7`]: { body: {} } }),
+  });
+  assert.equal(r.status, 1, r.tudo);
+  assert.doesNotMatch(r.out, /rulesets: OK/);
 });

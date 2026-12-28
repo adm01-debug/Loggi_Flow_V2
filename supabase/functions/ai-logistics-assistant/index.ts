@@ -126,6 +126,7 @@ export const handler = async (req: Request) => {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
     // `ai-assistant-v2` esta no banco e nenhum lado a lia: cada pergunta e uma

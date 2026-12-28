@@ -22,6 +22,7 @@
     "validate:rollbacks": "node scripts/ci/check-rollbacks.mjs",
     "validate:secdef": "node scripts/ci/check-definer.mjs",
     "validate:agents-facts": "node scripts/ci/check-agents-facts.mjs",
+    "validate:migrations-da-main": "node scripts/ci/check-migrations-da-main.mjs",
     "validate:doc-paths": "node scripts/ci/check-doc-paths.mjs",
     "validate:root-files": "node scripts/ci/check-root-files.mjs",
     "contracts:report": "node scripts/contracts/report.mjs",

@@ -11,11 +11,19 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      closeButton
+      mobileOffset={{
+        bottom: "calc(4rem + env(safe-area-inset-bottom) + 8px)",
+      }}
       toastOptions={{
+        closeButtonAriaLabel: "Fechar aviso",
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
+            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg [@media(pointer:coarse)]:!pl-10",
           description: "group-[.toast]:text-muted-foreground",
+          // Sem isto o botao segue o tema do sistema, e nao o do app.
+          closeButton:
+            "group-[.toaster]:!bg-background group-[.toaster]:!text-foreground group-[.toaster]:!border-border",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton:

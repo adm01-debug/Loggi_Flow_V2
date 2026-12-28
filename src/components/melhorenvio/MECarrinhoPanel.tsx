@@ -35,7 +35,10 @@ import { MEFormField } from "./MEFormField";
 import { usePagination } from "@/hooks/common/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 import { formatCurrency, maskPhone } from "@/lib/formatters";
-import type { MECartItem } from "./types";
+import { toast } from "sonner";
+import { lerValorME, somarFretes } from "./saldo";
+import { MESaldoCarteira } from "./MESaldoCarteira";
+import type { MEBalance, MECartItem } from "./types";
 
 export function MECarrinhoPanel() {
   const {
@@ -44,7 +47,9 @@ export function MECarrinhoPanel() {
     comprarFretes,
     inserirLogisticaReversa,
     exibirItemCarrinho,
+    saldoUsuario,
   } = useMelhorEnvio();
+  const [conferindoSaldo, setConferindoSaldo] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showReverse, setShowReverse] = useState(false);
   const [itemDetail, setItemDetail] = useState<Record<string, unknown> | null>(
@@ -124,9 +129,37 @@ export function MECarrinhoPanel() {
     );
   };
 
-  const handleCheckout = () => {
+  const saldo = lerValorME(
+    (saldoUsuario.data as MEBalance | undefined)?.balance,
+  );
+  const totalSelecionado = somarFretes(
+    items.filter((item) => selectedIds.includes(item.id)),
+  );
+  const saldoInsuficiente = saldo !== null && totalSelecionado > saldo;
+
+  const handleCheckout = async () => {
     if (selectedIds.length === 0) return;
-    comprarFretes.mutate(selectedIds);
+    setConferindoSaldo(true);
+    try {
+      // o saldo em tela pode estar velho: confere de novo antes de pagar
+      const consulta = await saldoUsuario.refetch();
+      const atual = consulta.isError
+        ? null
+        : lerValorME((consulta.data as MEBalance | undefined)?.balance);
+      if (atual === null) {
+        toast.error(
+          "Não foi possível conferir o saldo da carteira. A compra não foi enviada.",
+        );
+      } else if (totalSelecionado > atual) {
+        toast.error("Saldo insuficiente. A compra não foi enviada.");
+      } else {
+        comprarFretes.mutate(selectedIds, {
+          onSuccess: () => saldoUsuario.refetch(),
+        });
+      }
+    } finally {
+      setConferindoSaldo(false);
+    }
   };
 
   const handleViewItem = (id: string) => {
@@ -256,7 +289,10 @@ export function MECarrinhoPanel() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => listarCarrinho.refetch()}
+              onClick={() => {
+                listarCarrinho.refetch();
+                saldoUsuario.refetch();
+              }}
             >
               <RefreshCw className="w-4 h-4 mr-1" /> Atualizar
             </Button>
@@ -264,9 +300,13 @@ export function MECarrinhoPanel() {
               <Button
                 size="sm"
                 onClick={handleCheckout}
-                disabled={comprarFretes.isPending}
+                disabled={
+                  comprarFretes.isPending ||
+                  conferindoSaldo ||
+                  saldoInsuficiente
+                }
               >
-                {comprarFretes.isPending ? (
+                {comprarFretes.isPending || conferindoSaldo ? (
                   <Loader2 className="w-4 h-4 mr-1 animate-spin" />
                 ) : (
                   <CreditCard className="w-4 h-4 mr-1" />
@@ -277,6 +317,13 @@ export function MECarrinhoPanel() {
           </div>
         </CardHeader>
         <CardContent>
+          <MESaldoCarteira
+            saldo={saldo}
+            total={totalSelecionado}
+            carregando={saldoUsuario.isLoading}
+            comErro={saldoUsuario.isError}
+            onRetry={() => saldoUsuario.refetch()}
+          />
           {stateElement ?? (
             <>
               {items.length > 0 && (

@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     count: number | null;
   },
   deleteArgs: [] as unknown[][],
+  updates: [] as unknown[][],
   toast: vi.fn(),
 }));
 
@@ -48,9 +49,15 @@ vi.mock("@/integrations/supabase/client", () => {
       mocks.deleteArgs.push(args);
       return { eq };
     };
+    const update = (...args: unknown[]) => ({
+      eq: (coluna: string, id: string) => {
+        mocks.updates.push([...args, coluna, id]);
+        return Promise.resolve(mocks.escrita);
+      },
+    });
     const order = () => Promise.resolve({ data: [adr], error: null });
     const select = () => ({ order });
-    return { select, delete: del };
+    return { select, delete: del, update };
   };
   return { supabase: { from } };
 });
@@ -60,15 +67,20 @@ import AdminADR from "./AdminADR";
 beforeEach(() => {
   mocks.escrita = { error: null, count: 1 };
   mocks.deleteArgs = [];
+  mocks.updates = [];
   mocks.toast.mockReset();
 });
 
-async function excluirAdr() {
+function abrirTela() {
   render(
     <QueryClientProvider client={makeQueryClient()}>
       <AdminADR />
     </QueryClientProvider>,
   );
+}
+
+async function excluirAdr() {
+  abrirTela();
   fireEvent.click(await screen.findByLabelText(/Excluir decis/));
 }
 
@@ -102,5 +114,68 @@ describe("AdminADR - excluir decisao", () => {
       title: "Sucesso",
       description: "ADR removida.",
     });
+  });
+});
+
+async function editarTitulo(titulo: string) {
+  abrirTela();
+  fireEvent.click(await screen.findByLabelText(/Editar decis/));
+  const campo = screen.getByDisplayValue("Usar Supabase");
+  fireEvent.change(campo, { target: { value: titulo } });
+  fireEvent.click(screen.getByRole("button", { name: /Salvar ADR/ }));
+}
+
+describe("AdminADR - editar decisao", () => {
+  it("abre o formulario preenchido e grava por update com count exact", async () => {
+    await editarTitulo("Usar Postgres");
+
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith({
+        title: "Sucesso",
+        description: "ADR atualizada com sucesso.",
+      }),
+    );
+    expect(mocks.updates).toEqual([
+      [
+        {
+          title: "Usar Postgres",
+          status: "accepted",
+          context: "ctx",
+          decision: "dec",
+          consequences: "cons",
+        },
+        { count: "exact" },
+        "id",
+        "adr-1",
+      ],
+    ]);
+    expect(screen.queryByText("Editar Decisão")).not.toBeInTheDocument();
+  });
+
+  it("count 0 (RLS filtrou) avisa falha e mantem o formulario", async () => {
+    mocks.escrita = { error: null, count: 0 };
+
+    await editarTitulo("Usar Postgres");
+
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Não foi possível salvar a ADR",
+          variant: "destructive",
+        }),
+      ),
+    );
+    expect(screen.getByDisplayValue("Usar Postgres")).toBeInTheDocument();
+  });
+
+  it("cancelar descarta a edicao e a nova decisao comeca vazia", async () => {
+    abrirTela();
+    fireEvent.click(await screen.findByLabelText(/Editar decis/));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: /Nova Decis/ }));
+
+    expect(screen.getByText("Registrar Nova Decisão")).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Usar Supabase")).not.toBeInTheDocument();
+    expect(mocks.updates).toEqual([]);
   });
 });
