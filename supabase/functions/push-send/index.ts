@@ -91,7 +91,7 @@ export const handler = async (req: Request): Promise<Response> => {
     const body = await req.json().catch(() => null);
 
     if (!isService) {
-      const admin = createClient(supabaseUrl, token);
+      const admin = createClient(supabaseUrl, token, { auth: { autoRefreshToken: false, persistSession: false } });
       const {
         data: { user },
         error: authErr,
@@ -168,7 +168,7 @@ export const handler = async (req: Request): Promise<Response> => {
 
     webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
 
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
     let q = supabase.from("push_subscriptions").select("*");
     if (targetUserId) {

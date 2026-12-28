@@ -730,7 +730,6 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     ],
     recusaCampoExtra: false,
     env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
-    cabecalhos: { Authorization: "Bearer service-de-teste" },
   },
   {
     nome: "eventos-admin",
@@ -761,7 +760,8 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
  * dispensa: enquanto estiver nesta lista a funcao recusa payload invalido com
  * envelope proprio, que o front trata caso a caso.
  *
- * Medido em 2026-12-26, depois de a leva desta branch tirar daqui oito funcoes.
+ * Medido em 2026-12-27, depois de `eventos-admin` sair daqui para
+ * `CONTRATOS_DE_ENTRADA`.
  * Baixar esta lista e o trabalho; subir exige decisao do dono.
  */
 export const SEM_SCHEMA_LIGADO: readonly string[] = [
@@ -776,7 +776,6 @@ export const SEM_SCHEMA_LIGADO: readonly string[] = [
   // Pronto para ligar, parado pela regra de PR concorrente: a #1385 altera a
   // mesma linha de `_shared/eventosAdmin.ts` (`const DESTINO = ...`) que a
   // ligacao precisa exportar. Entra assim que ela mergear.
-  "eventos-admin",
 ] as const;
 
 /**

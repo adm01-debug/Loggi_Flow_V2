@@ -149,7 +149,7 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = createClient(supabaseUrl, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const body: WhatsAppRequest = await req.json();
 
     // O schema Zod de `contract.ts` existia desde a etapa 048 mas nenhum handler

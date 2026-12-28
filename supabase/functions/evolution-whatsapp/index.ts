@@ -161,6 +161,7 @@ export const handler = async (req: Request): Promise<Response> => {
         const supabaseAudit = createClient(
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+          { auth: { autoRefreshToken: false, persistSession: false } },
         );
         await supabaseAudit
           .from("audit_logs")

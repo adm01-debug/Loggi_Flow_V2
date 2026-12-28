@@ -12,6 +12,12 @@
  */
 export const TOLERANCIA_DIVERGENCIA = 1;
 
+/**
+ * Ate um quilo a mais e arredondamento de balanca ou de faixa da tabela, nao
+ * divergencia.
+ */
+export const TOLERANCIA_PESO_KG = 1;
+
 export type StatusFatura =
   | "recebida"
   | "em_conferencia"
@@ -45,6 +51,8 @@ export interface ItemConferencia {
   valor_cobrado: number;
   valor_cotado?: number | null;
   status?: StatusItem | string | null;
+  peso_cobrado_kg?: number | null;
+  peso_conhecido_kg?: number | null;
 }
 
 export interface ConferenciaDoItem {
@@ -61,6 +69,8 @@ export interface ResumoConferencia {
   divergentes: number;
   aceitos: number;
   contestados: number;
+  /** CT-es com peso cobrado acima do conhecido, qualquer que seja o status. */
+  pesoAcima: number;
   totalCobrado: number;
   totalCotado: number;
   diferencaTotal: number;
@@ -68,6 +78,32 @@ export interface ResumoConferencia {
 
 const numero = (valor: number | null | undefined) =>
   typeof valor === "number" && Number.isFinite(valor) ? valor : 0;
+
+/**
+ * A transportadora cobra o maior entre o peso real e o cubado, entao a
+ * referencia da entrega e o maior dos dois. Sem nenhum, nao ha o que comparar.
+ */
+export function pesoConhecido(
+  pesoKg?: number | null,
+  pesoCubadoKg?: number | null,
+): number | null {
+  const maior = Math.max(numero(pesoKg), numero(pesoCubadoKg));
+  return maior > 0 ? maior : null;
+}
+
+/** Quilos cobrados alem do conhecido, quando passam da tolerancia. */
+export function excessoDePeso(
+  item: Pick<ItemConferencia, "peso_cobrado_kg" | "peso_conhecido_kg">,
+): number | null {
+  const conhecido = item.peso_conhecido_kg;
+  if (!conhecido) return null;
+  // Arredonda no grama: 2,2 - 1,2 em ponto flutuante passa de 1.
+  const excesso =
+    Math.round((numero(item.peso_cobrado_kg) - conhecido) * 1000) / 1000;
+  return excesso > TOLERANCIA_PESO_KG ? excesso : null;
+}
+
+const MOTIVO_PESO = "peso cobrado acima do conhecido";
 
 /**
  * Status manual vence a regra: quem aceitou ou contestou um item nao quer que a
@@ -92,24 +128,29 @@ export function classificarItem(
     };
   }
 
+  const pesoAcima = excessoDePeso(item) !== null;
+
   if (item.valor_cotado === null || item.valor_cotado === undefined) {
     return {
-      status: "pendente",
+      status: pesoAcima ? "divergente" : "pendente",
       diferenca: 0,
-      motivo: "sem cotacao vinculada",
+      motivo: pesoAcima ? MOTIVO_PESO : "sem cotacao vinculada",
     };
   }
 
   const diferenca = cobrado - numero(item.valor_cotado);
-  if (Math.abs(diferenca) <= tolerancia) {
+  const motivos: string[] = [];
+  if (Math.abs(diferenca) > tolerancia) {
+    motivos.push(
+      diferenca > 0 ? "cobrado acima do cotado" : "cobrado abaixo do cotado",
+    );
+  }
+  if (pesoAcima) motivos.push(MOTIVO_PESO);
+
+  if (motivos.length === 0) {
     return { status: "conciliado", diferenca, motivo: null };
   }
-  return {
-    status: "divergente",
-    diferenca,
-    motivo:
-      diferenca > 0 ? "cobrado acima do cotado" : "cobrado abaixo do cotado",
-  };
+  return { status: "divergente", diferenca, motivo: motivos.join("; ") };
 }
 
 export function resumoDaConferencia(
@@ -123,6 +164,7 @@ export function resumoDaConferencia(
     divergentes: 0,
     aceitos: 0,
     contestados: 0,
+    pesoAcima: 0,
     totalCobrado: 0,
     totalCotado: 0,
     diferencaTotal: 0,
@@ -133,6 +175,7 @@ export function resumoDaConferencia(
     resumo.totalCobrado += numero(item.valor_cobrado);
     resumo.totalCotado += numero(item.valor_cotado);
     resumo.diferencaTotal += conferido.diferenca;
+    if (excessoDePeso(item) !== null) resumo.pesoAcima += 1;
 
     if (item.valor_cotado === null || item.valor_cotado === undefined) {
       resumo.semCotacao += 1;
@@ -222,6 +265,8 @@ export interface ItemParaContestacao {
   valor_cobrado: number;
   valor_cotado?: number | null;
   motivo?: string | null;
+  peso_cobrado_kg?: number | null;
+  peso_conhecido_kg?: number | null;
 }
 
 export interface DadosContestacao {
@@ -241,6 +286,9 @@ export interface EmailDeContestacao {
 
 const reais = (valor: number) =>
   valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+export const quilos = (valor: number) =>
+  `${valor.toLocaleString("pt-BR", { maximumFractionDigits: 3 })} kg`;
 
 const dataBr = (iso?: string | null) => {
   if (!iso) return "-";
@@ -278,8 +326,15 @@ export function montarEmailDeContestacao(
         ? "sem cotacao"
         : reais(item.valor_cotado);
     const motivo = item.motivo ? ` (${item.motivo})` : "";
-    return `- CT-e ${identificacao}: cobrado ${reais(item.valor_cobrado)} | cotado ${cotado} | diferenca ${reais(classificarItem(item).diferenca)}${motivo}`;
+    const peso =
+      excessoDePeso(item) === null
+        ? ""
+        : ` | peso cobrado ${quilos(numero(item.peso_cobrado_kg))} | peso conhecido ${quilos(numero(item.peso_conhecido_kg))}`;
+    return `- CT-e ${identificacao}: cobrado ${reais(item.valor_cobrado)} | cotado ${cotado} | diferenca ${reais(classificarItem(item).diferenca)}${peso}${motivo}`;
   });
+  const oQueDiverge = itens.some((item) => excessoDePeso(item) !== null)
+    ? "divergencia de valor ou de peso cobrado"
+    : "valor cobrado diferente do frete cotado";
 
   const assunto =
     itens.length === 0
@@ -298,7 +353,7 @@ export function montarEmailDeContestacao(
     "",
     itens.length === 0
       ? "Nenhum CT-e desta fatura apresenta diferenca acima da tolerancia de conferencia."
-      : `Identificamos ${itens.length} CT-e(s) com valor cobrado diferente do frete cotado:`,
+      : `Identificamos ${itens.length} CT-e(s) com ${oQueDiverge}:`,
     ...(itens.length === 0
       ? []
       : ["", ...linhas, "", `Diferenca total: ${reais(diferenca)}.`]),

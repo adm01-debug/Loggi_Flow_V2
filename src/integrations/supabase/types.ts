@@ -7558,6 +7558,14 @@ export type Database = {
       }
     }
     Functions: {
+      add_user_xp: {
+        Args: {
+          p_coins_amount?: number
+          p_user_id: string
+          p_xp_amount: number
+        }
+        Returns: undefined
+      }
       admin_listar_segundo_fator: {
         Args: never
         Returns: {
@@ -7567,14 +7575,6 @@ export type Database = {
           tem_2fa: boolean
           user_id: string
         }[]
-      }
-      add_user_xp: {
-        Args: {
-          p_coins_amount?: number
-          p_user_id: string
-          p_xp_amount: number
-        }
-        Returns: undefined
       }
       alert_slow_queries: { Args: { threshold_ms?: number }; Returns: number }
       apply_index_proposal: { Args: { p_id: string }; Returns: Json }
@@ -7761,6 +7761,7 @@ export type Database = {
         Returns: Json
       }
       exigir_aal2: { Args: never; Returns: boolean }
+      fn_porteiro_segundo_fator: { Args: never; Returns: undefined }
       fn_registrar_leitura_pii: {
         Args: {
           p_campos?: string[]
