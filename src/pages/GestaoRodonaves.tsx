@@ -11,6 +11,7 @@ import { RTESelfAttendance } from "@/components/rodonaves/RTESelfAttendance";
 import { RTEAdvancedQuotation } from "@/components/rodonaves/RTEAdvancedQuotation";
 import { RTEGatewayHealthPanel } from "@/components/rodonaves/RTEGatewayHealthPanel";
 import { RTECoberturaDadosPanel } from "@/components/rodonaves/RTECoberturaDadosPanel";
+import { RTECodigosRastreioPanel } from "@/components/rodonaves/RTECodigosRastreioPanel";
 import { RTEFreightAnomalies } from "@/components/rodonaves/RTEFreightAnomalies";
 import { RTEContaPanel } from "@/components/rodonaves/RTEContaPanel";
 import { RTEMalhaPanel } from "@/components/rodonaves/RTEMalhaPanel";
@@ -227,6 +228,8 @@ export default function GestaoRodonaves() {
               <RTEGatewayHealthPanel />
               {/* Etapa 195: quanto do ciclo esta automatizado por transportadora. */}
               <RTECoberturaDadosPanel />
+              {/* Etapas 016/027: codigos novos da RTE esperando classificacao. */}
+              <RTECodigosRastreioPanel />
             </div>
           </TabsContent>
           <TabsContent value="conta">
