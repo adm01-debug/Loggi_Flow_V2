@@ -77,6 +77,11 @@ jobs:
       - name: Validate Doc Paths (documentacao de agentes)
         run: npm run validate:doc-paths
 
+      # init e analyze de github/codeql-action tem de estar na mesma versao. Em 27/12/2026 o
+      # Dependabot subiu so o analyze (v4.39.7) e o CodeQL de toda PR passou a falhar.
+      - name: Validate CodeQL Action version
+        run: npm run validate:codeql-version
+
       # docs/api/CONTRATOS_STATUS.md e gerado: contract/contract.test novo sem regenerar reprova (etapa 112)
       - name: Validate Contracts Status (relatorio de contratos)
         run: npm run contracts:check
