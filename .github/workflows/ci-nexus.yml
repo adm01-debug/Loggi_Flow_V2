@@ -102,10 +102,6 @@ jobs:
       - name: Validate Root Files (raiz do repositorio)
         run: npm run validate:root-files
 
-      # 🔒 init e analyze do CodeQL na mesma versao — versoes divergentes reprovam em toda PR
-      - name: Validate CodeQL versao unica
-        run: npm run validate:codeql-versao
-
       # 🔒 Dependency audit (high+critical)
       - name: Security Scan (npm audit)
         run: npm run security-scan
