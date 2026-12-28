@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { isFlagEnabled } from "../_shared/featureFlags.ts";
 
@@ -34,7 +35,11 @@ export const handler = async (req: Request): Promise<Response> => {
       const auth = await requireUser(req);
       if (!auth.ok || auth.claims.role !== "service_role") {
         return new Response(
-          JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Unauthorized" }),
+          JSON.stringify({
+            success: false,
+            error: "UNAUTHORIZED",
+            message: "Unauthorized",
+          }),
           {
             status: 401,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -42,6 +47,13 @@ export const handler = async (req: Request): Promise<Response> => {
         );
       }
     }
+
+    // Etapa 074/075: esta funcao nao le corpo. Body com chave (typo, campo de
+    // versao antiga) era ignorado em silencio. Depois da auth: corpo invalido
+    // nao vira 422 antes de o chamador provar quem e. O cron manda `{}`, que
+    // continua passando.
+    const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+    if (corpoRecusado) return corpoRecusado;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -58,7 +70,8 @@ export const handler = async (req: Request): Promise<Response> => {
       .limit(1);
 
     if (recent && recent.length > 0) {
-      log(LogLevel.INFO,
+      log(
+        LogLevel.INFO,
         "Scheduled prediction skipped — recent run within 2min window",
       );
       return new Response(
@@ -123,9 +136,13 @@ export const handler = async (req: Request): Promise<Response> => {
     );
 
     if (newAlerts.length === 0) {
-      log(LogLevel.INFO, "Scheduled prediction complete — no new high-risk alerts", {
-        total: predictions.length,
-      });
+      log(
+        LogLevel.INFO,
+        "Scheduled prediction complete — no new high-risk alerts",
+        {
+          total: predictions.length,
+        },
+      );
       return new Response(
         JSON.stringify({
           success: true,
@@ -163,7 +180,8 @@ export const handler = async (req: Request): Promise<Response> => {
       const { error: notifErr } = await supabase
         .from("notifications")
         .insert(notifRows);
-      if (notifErr) log(LogLevel.ERROR, "Failed to insert notifications", notifErr);
+      if (notifErr)
+        log(LogLevel.ERROR, "Failed to insert notifications", notifErr);
     }
 
     log(LogLevel.INFO, "Scheduled prediction complete", {

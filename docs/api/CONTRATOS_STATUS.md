@@ -11,11 +11,11 @@ estiver desatualizado — `--check`).
 | Métrica | Valor |
 | --- | --- |
 | Funções | 55 |
-| Com schema de contrato (`contract.ts`) | 28 |
-| Com teste de contrato | 24 |
+| Com schema de contrato (`contract.ts`) | 41 |
+| Com teste de contrato | 36 |
 | Com `withContract` no handler | 0 |
-| Com 7+ casos de teste | 20 |
-| Sem schema e sem teste | 26 |
+| Com 7+ casos de teste | 30 |
+| Sem schema e sem teste | 14 |
 
 **O que o número significa:** schema é o único lugar que define o payload aceito;
 sem ele a função aceita qualquer coisa e o erro só aparece longe (no banco, na
@@ -29,24 +29,24 @@ informativo — a lacuna está listada abaixo.
 | --- | --- | --- | --- | --- | --- |
 | `accuracy-meta-monitor` | nao | — | 0 | nao | — |
 | `accuracy-weekly-digest` | nao | — | 0 | nao | — |
-| `ai-logistics-assistant` | nao | — | 0 | nao | — |
-| `braspress-sync` | nao | — | 0 | nao | — |
-| `carrier-gateway` | nao | — | 0 | nao | — |
+| `ai-logistics-assistant` | sim | v1 | 4 | nao | `contract.test.ts` |
+| `braspress-sync` | sim | v1 | 0 | nao | — |
+| `carrier-gateway` | sim | v1 | 9 | nao | `contract.test.ts` |
 | `carrier-webhook-receiver` | sim | v1 | 7 | nao | `contract.test.ts` |
 | `check-password-breach` | sim | v1 | 7 | nao | `contract.test.ts` |
 | `check-rate-limit` | sim | v1 | 11 | nao | `contract.test.ts` |
 | `db-health-snapshot` | nao | — | 0 | nao | — |
 | `db-health-weekly-report` | nao | — | 0 | nao | — |
 | `db-regression-monitor` | nao | — | 0 | nao | — |
-| `eventos-admin` | nao | — | 0 | nao | — |
+| `eventos-admin` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `eventos-despachante` | nao | — | 0 | nao | — |
 | `eventos-inbox` | nao | — | 0 | nao | — |
 | `evolution-whatsapp` | sim | v1 | 7 | nao | `contract.test.ts` |
 | `execute-protocol` | sim | v1 | 6 | nao | `contract.test.ts` |
-| `external-db-bridge` | nao | — | 0 | nao | — |
-| `freight-quote-for-gifts` | sim | — | 0 | nao | — |
+| `external-db-bridge` | sim | v1 | 13 | nao | `contract.test.ts` |
+| `freight-quote-for-gifts` | sim | v1 | 5 | nao | `contract.test.ts` |
 | `freight-webhook-dispatch` | sim | v1 | 6 | nao | `contract.test.ts` |
-| `frete-final-apurar` | nao | — | 0 | nao | — |
+| `frete-final-apurar` | sim | v1 | 7 | nao | `contract.test.ts` |
 | `geocode-address` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `get-client-ip` | nao | — | 0 | nao | — |
 | `get-weather-data` | sim | v1 | 0 | nao | — |
@@ -54,30 +54,30 @@ informativo — a lacuna está listada abaixo.
 | `health-check` | nao | — | 0 | nao | — |
 | `health-probe` | nao | — | 0 | nao | — |
 | `ingest-biosync` | sim | v1 | 14 | nao | `contract.test.ts` |
-| `lalamove-api` | nao | — | 0 | nao | — |
-| `lalamove-tracking` | nao | — | 0 | nao | — |
+| `lalamove-api` | sim | v1 | 6 | nao | `contract.test.ts` |
+| `lalamove-tracking` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `lalamove-webhook` | sim | v1 | 11 | nao | `contract.test.ts` |
 | `lgpd-erase-user` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `log-login-attempt` | sim | v1 | 9 | nao | `contract.test.ts` |
 | `log-security-event` | sim | v1 | 14 | nao | `contract.test.ts` |
-| `melhor-envio-api` | nao | — | 0 | nao | — |
+| `melhor-envio-api` | sim | v1 | 9 | nao | `contract.test.ts` |
 | `new-device-alert` | sim | v1 | 14 | nao | `contract.test.ts` |
 | `nexus-auto-healing` | nao | — | 0 | nao | — |
 | `nexus-webhook-receiver` | sim | v1 | 11 | nao | `contract.test.ts` |
 | `normalize-freight-response` | sim | v1 | 7 | nao | `contract.test.ts` |
 | `notify-client-status` | sim | v1 | 10 | nao | `contract.test.ts` |
-| `ocr-receipt-processor` | nao | — | 0 | nao | — |
-| `predict-delays` | nao | — | 6 | nao | `contract.test.ts` |
+| `ocr-receipt-processor` | sim | v1 | 8 | nao | `contract.test.ts` |
+| `predict-delays` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `predict-delays-scheduled` | nao | — | 0 | nao | — |
 | `push-send` | sim | v1 | 0 | nao | — |
 | `resend-email` | sim | v1 | 12 | nao | `contract.test.ts` |
-| `rodonaves-api` | nao | — | 0 | nao | — |
+| `rodonaves-api` | sim | v1 | 8 | nao | `contract.test.ts` |
 | `rodonaves-webhook` | sim | v1 | 10 | nao | `contract.test.ts` |
 | `scheduled-reports` | sim | v1 | 12 | nao | `contract.test.ts` |
 | `secure-store` | sim | v1 | 12 | nao | `contract.test.ts` |
 | `send-cotacao-email` | sim | v1 | 0 | nao | — |
 | `send-password-reset` | sim | v1 | 14 | nao | `contract.test.ts` |
-| `smart-carrier-selection` | nao | — | 0 | nao | — |
+| `smart-carrier-selection` | sim | v1 | 10 | nao | `contract.test.ts` |
 | `sync-risk-zones` | nao | — | 0 | nao | — |
 | `validate-login` | sim | v1 | 4 | nao | `contract.test.ts` |
 | `webhook-status` | sim | v1 | 0 | nao | — |
@@ -90,29 +90,17 @@ despercebidas até quebrar em produção):
 
 - `accuracy-meta-monitor`
 - `accuracy-weekly-digest`
-- `ai-logistics-assistant`
-- `braspress-sync`
-- `carrier-gateway`
 - `db-health-snapshot`
 - `db-health-weekly-report`
 - `db-regression-monitor`
-- `eventos-admin`
 - `eventos-despachante`
 - `eventos-inbox`
-- `external-db-bridge`
-- `frete-final-apurar`
 - `get-client-ip`
 - `health`
 - `health-check`
 - `health-probe`
-- `lalamove-api`
-- `lalamove-tracking`
-- `melhor-envio-api`
 - `nexus-auto-healing`
-- `ocr-receipt-processor`
 - `predict-delays-scheduled`
-- `rodonaves-api`
-- `smart-carrier-selection`
 - `sync-risk-zones`
 
-Funções com menos de 7 casos (35 de 55).
+Funções com menos de 7 casos (25 de 55).

@@ -42,8 +42,11 @@ describe("predict-delays: aviso interno com tempo limite", () => {
   });
 
   it("registra o resumo dos avisos que falharam, sem lancar", () => {
+    // `\s*` entre os argumentos: o bloco ganhou um nivel de indentacao quando o
+    // schema passou a ser validado antes dele, e o `deno fmt` quebrou a chamada
+    // em tres linhas. O que se mede e o aviso com a contagem, nao o formato.
     expect(principal).toMatch(
-      /if \(falhasAlerta > 0\) \{\s*log\(LogLevel\.WARN, "Delay alerts not delivered", \{ falhas: falhasAlerta \}\);\s*\}/,
+      /if \(falhasAlerta > 0\) \{\s*log\(\s*LogLevel\.WARN,\s*"Delay alerts not delivered",\s*\{\s*falhas: falhasAlerta,?\s*\},?\s*\);\s*\}/,
     );
     expect(blocoDoAviso()).not.toContain("throw ");
   });

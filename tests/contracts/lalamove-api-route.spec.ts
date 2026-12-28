@@ -137,9 +137,13 @@ describe("lalamove-api: path/method por lista fechada (etapa 149 / B-04)", () =>
     expect(fonte).toContain('if (route === "cancel_order") {');
     expect(fonte).toContain('lalamoveRequest("GET", upstreamPath)');
     expect(fonte).toContain('lalamoveRequest("PUT", upstreamPath)');
-    expect(fonte).toContain("if (error instanceof ValidationError) {");
+    // Envelope unico: a recusa de corpo saiu de `ValidationError` +
+    // `validationErrorResponse` (`{error, field, message}`) para
+    // `ContractFailure` + `fail()` (`{code, message, fields[]}`), em
+    // `index.ts:126-129`. O status segue 422 e o conjunto recusado nao mudou.
+    expect(fonte).toContain("err instanceof ContractFailure");
     expect(fonte).toContain(
-      "return validationErrorResponse(error, corsHeaders);",
+      'return fail(falha, req, { version: "v1", requestId: requestIdDe(req) });',
     );
   });
 });

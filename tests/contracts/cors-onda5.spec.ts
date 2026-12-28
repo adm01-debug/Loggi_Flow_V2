@@ -16,7 +16,7 @@ const FUNCOES: Record<string, number> = {
   // +4: aviso de reagendamento (etapa 166): 400 sem entrega_id, 404 sem
   // entrega, 200 quando o teto de avisos por envio ja estourou e 409 sem data
   // nova valida.
-  "whatsapp-notification": 34, // +1: o 409 `mensagem_ao_cliente_desligada` (aviso ao cliente fechado ate o contrato) / +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166) / +1: canal interno send_internal_alert (503 sem destino configurado)
+  "whatsapp-notification": 33, // +1: o 409 `mensagem_ao_cliente_desligada` (aviso ao cliente fechado ate o contrato) / +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166) / +1: canal interno send_internal_alert (503 sem destino configurado) / -1: o 422 de acao desconhecida virou `fail()`
   // 11 (era 12): a recusa de corpo agora sai por `fail()` do contrato, nao por
   // `new Response(` a mao (ficha 05-06 segue valendo para a acao public-key).
   "push-send": 11,
@@ -43,7 +43,7 @@ const FUNCOES: Record<string, number> = {
   // `...headers` (204 do preflight, 401/403 da auth e 200).
   "execute-protocol": 3,
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
-  "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)
+  "ocr-receipt-processor": 4, // +1: 401 do requireUser (07-06); -1: o 422 do contrato virou `fail()`
   "webhook-status": 9, // +4: a acao redeliver (reenvio de entrega de webhook)
   "normalize-freight-response": 4, // 401 do requireUser (07-06); -1: o 422 do contrato virou `fail()`
   "nexus-auto-healing": 5, // +1: 405 para metodo que nao e POST (funcao grava reparos) / +1: 401 do requireUser ou requireInternalSecret (07-06)
