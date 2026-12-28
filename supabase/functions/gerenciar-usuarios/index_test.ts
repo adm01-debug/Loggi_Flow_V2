@@ -302,9 +302,9 @@ Deno.test("convidar cria o link, aplica o papel e manda o e-mail", async () => {
   );
   const email = acha("/functions/v1/resend-email").corpo;
   assertEquals(email.to, "nova@exemplo.com");
-  const convite = email.html.match(/href="([^"]+)"/);
-  assert(convite, "o e-mail de convite tem um link");
-  assertEquals(new URL(convite[1]).hostname, "teste.local");
+  const linkDoConvite = email.html.match(/href="([^"]+)"/);
+  assert(linkDoConvite, "o e-mail de convite tem um link");
+  assertEquals(new URL(linkDoConvite[1]).hostname, "teste.local");
 });
 
 Deno.test("e-mail que já tem conta vira 409 sem mexer no papel", async () => {
