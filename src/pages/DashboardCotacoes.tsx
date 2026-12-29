@@ -449,9 +449,16 @@ export default function DashboardCotacoes() {
                   key: "expira",
                   header: "Expira em",
                   priority: 2,
-                  render: (cotacao) => (
-                    <TimeRemaining expiresAt={cotacao.expires_at} />
-                  ),
+                  render: (cotacao) =>
+                    // Sem validade da transportadora, `expires_at` é só o
+                    // padrão de 24h do banco: não é prazo de ninguém.
+                    cotacao.normalization_data?.validade_informada === false ? (
+                      <span className="text-muted-foreground">
+                        Não informada
+                      </span>
+                    ) : (
+                      <TimeRemaining expiresAt={cotacao.expires_at} />
+                    ),
                 },
                 {
                   key: "acoes",
