@@ -337,7 +337,7 @@ botao ausente - era ele que travava o proprio defeito.
 - **Escopo — NÃO fazer:** não mudar o motor.
 - **Arquivos/objetos esperados:** `src/pages/CotacaoFrete.tsx`; `src/components/freight/SmartCarrierSelector.tsx`; `src/pages/auth/AuthHeroSection.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
   - [ ] `grep -rnE "Economia Garantida|IA Recomendação" src` → 0 ocorrências
   - [ ] PR mergeada na `main`, checks verdes
   - [ ] Vercel `READY` em produção com o SHA (id registrado)
@@ -346,3 +346,13 @@ botao ausente - era ele que travava o proprio defeito.
 - **Evidência a anexar no fechamento:** link da PR, id do deploy, saída dos comandos e captura da tela.
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
+
+**Execução (2026-12-29):**
+
+- **Lacuna reconfirmada na `main`** antes do patch: `CotacaoFrete.tsx:270` (`IA Recomendação`), `CotacaoFrete.tsx:347` (`Economia Garantida`), `SmartCarrierSelector.tsx:144` (`IA e regras de negócio analisam...`), `AuthHeroSection.tsx:76` (`gamificação ... baseadas em entregas reais`).
+- **Prova de que o motor é só regra:** a aba `value="ia"` renderiza `<SmartCarrierSelector>`, que lê `score_performance` e SLA das transportadoras — não há chamada de modelo em nenhum ponto do fluxo.
+- **Prova de que não há XP por entrega:** `supabase/migrations/20260831120100*.sql:3-5` dropa `coleta_xp_trigger`, `entrega_xp_trigger` e `frete_interno_xp_trigger`; `grep -rln "fn_grant_xp\|award_xp" supabase/migrations` não retorna nada.
+- **Textos novos**: `IA Recomendação` → `Recomendação por regras`; `Economia Garantida` → `Menor preço encontrado` (+ uma frase dizendo que a escolha é por regras); `IA e regras de negócio analisam` → `Regras de negócio analisam`; a promessa de gamificação por entregas reais virou `Indicadores OTIF e produtividade por motorista, calculados a partir das entregas registradas no sistema`.
+- **Provas**: `grep -rln "Economia Garantida\|IA Recomendação\|entregas reais" src/` → 0 arquivos; `tsc --noEmit` exit 0; `vitest src/pages/CotacaoFrete.etapas.test.tsx` 4/4; `lint:budget` 0 warnings / 0 errors.
+- **Não feito de propósito:** o motor não foi tocado (escopo "NÃO fazer"). Quando a etapa de XP por evento existir, a frase pode voltar.
+
