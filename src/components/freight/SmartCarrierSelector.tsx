@@ -141,7 +141,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 Nexus Smart Selection Engine
               </CardTitle>
               <CardDescription>
-                IA e regras de negócio analisam performance e SLA em tempo real
+                Regras de negócio analisam performance e SLA em tempo real
               </CardDescription>
             </div>
             <div className="flex gap-2">
