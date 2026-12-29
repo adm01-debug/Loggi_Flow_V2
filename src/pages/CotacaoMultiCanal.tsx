@@ -72,7 +72,8 @@ import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
 import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
-import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
+import { origemCompleta } from "@/lib/rodonaves/origens";
+import { useOrigensDespacho } from "@/hooks/logistics/useCadastrosCotacao";
 import {
   dispararWebhooksFrete,
   EVENTO_COTACAO_SOLICITADA,
@@ -300,18 +301,22 @@ export default function CotacaoMultiCanal() {
     setCampoTrecho("destinatarioDoc", v);
   const setTipoFreteBraspress = (v: string) => setCampoTrecho("tipoFrete", v);
   const setModalBraspress = (v: string) => setCampoTrecho("modal", v);
-  const setMedidasCm = (v: DadosRascunhoCotacao["medidasCm"]) =>
-    setCampoTrecho("medidasCm", v);
+  // Sobre o estado anterior: a caixa padrão grava as três medidas de uma vez.
   const setMedidaCm = (
     campo: "comprimento" | "largura" | "altura",
     valor: string,
-  ) => setMedidasCm({ ...medidasCm, [campo]: valor });
+  ) =>
+    setTrecho((atual) => ({
+      ...atual,
+      medidasCm: { ...atual.medidasCm, [campo]: valor },
+    }));
+  const { origens } = useOrigensDespacho();
   // Etapa 041: a cotação Braspress exige origem cadastrada (CEP/CNPJ), documento
   // do destinatário e medidas. Sem isso o canal é pulado em vez de virar card
   // vermelho em toda busca — o bloco "Dados exigidos pelas cotações com API"
   // no formulário explica o que falta.
   const braspressPronta = useMemo(() => {
-    const origem = origemDaCotacao(origemEstado, lerOrigens());
+    const origem = origemDaCotacao(origemEstado, origens, origemCep);
     const medidas = [
       medidasCm.comprimento,
       medidasCm.largura,
@@ -323,7 +328,7 @@ export default function CotacaoMultiCanal() {
       destinatarioDoc.replace(/\D/g, "").length >= 11 &&
       medidas.every((valor) => Number(valor) > 0),
     );
-  }, [origemEstado, destinatarioDoc, medidasCm]);
+  }, [origemEstado, origemCep, origens, destinatarioDoc, medidasCm]);
   const [carriers, setCarriers] = useState<TransportadoraComCanal[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isBlasting, setIsBlasting] = useState(false);
@@ -536,7 +541,7 @@ export default function CotacaoMultiCanal() {
     vol: number,
   ): Promise<string | undefined> => {
     const modal: ModalBraspress = modalBraspress === "A" ? "A" : "R";
-    const origem = origemDaCotacao(origemEstado, lerOrigens());
+    const origem = origemDaCotacao(origemEstado, origens, cepOrigem);
     if (!origem) {
       throw new Error(
         `Nenhuma origem declarada sai de ${origemEstado || "uma UF sem origem"}: configure a origem antes de cotar pela Braspress`,
