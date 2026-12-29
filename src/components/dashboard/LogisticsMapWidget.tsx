@@ -69,6 +69,12 @@ import { TacticalTerminal } from "../map/TacticalTerminal";
 import { CinematicHUD } from "../map/CinematicHUD";
 import { MapIntelligenceOverlay } from "../map/MapIntelligenceOverlay";
 
+// E041 / D22: nao existe provedor de roteirizacao integrado neste sistema.
+// Enquanto nao existir, o botao "Auto-Otimizar" fica escondido (o plano manda
+// esconder sem provedor). Quando o provedor entrar, troque para true e o botao
+// reaparece; nada de interface prometendo o que nao ha.
+const roteirizadorDisponivel = false;
+
 export function LogisticsMapWidget() {
   const { allShipments: shipments, isLoading } = useUnifiedTracking();
   const { data: anomalies = [] } = useBiometricAnomalies();
@@ -274,19 +280,21 @@ export function LogisticsMapWidget() {
                 {mapStyle === "dark" ? "Satélite" : "Tático"}
               </Button>
 
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  toast.info(
-                    "Otimização automática de rotas requer integração com provedor de roteirização.",
-                  )
-                }
-                className="h-9 rounded-full bg-primary/10 border-primary/20 text-primary gap-2 font-black text-xs uppercase tracking-widest px-4 border-2 transition-all"
-              >
-                <Zap className="w-3 h-3" />
-                Auto-Otimizar
-              </Button>
+              {roteirizadorDisponivel && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    toast.info(
+                      "Otimização automática de rotas requer integração com provedor de roteirização.",
+                    )
+                  }
+                  className="h-9 rounded-full bg-primary/10 border-primary/20 text-primary gap-2 font-black text-xs uppercase tracking-widest px-4 border-2 transition-all"
+                >
+                  <Zap className="w-3 h-3" />
+                  Auto-Otimizar
+                </Button>
+              )}
 
               <Button
                 variant="outline"
@@ -1119,8 +1127,12 @@ export function LogisticsMapWidget() {
                   anomaly.vehicle_id,
                   "REBOOT_OBD_GATEWAY",
                 );
+                // E041 (plano 200 etapas): a RPC execute_nexus_protocol so faz
+                // INSERT em nexus_tactical_logs - nenhum comando sai para o
+                // veiculo. Dizer "executado" fazia o operador achar que o
+                // equipamento tinha recebido a ordem.
                 toast.success(
-                  "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!",
+                  "Protocolo registrado. Nenhum comando foi enviado ao veículo.",
                 );
               } catch (erro) {
                 toast.error(
