@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { invokeEdge } from "@/lib/edgeClient";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 /**
  * Convite, desativacao e reativacao pela edge `gerenciar-usuarios`. A situacao
@@ -42,6 +44,7 @@ export function useConvidarUsuario() {
     // `onSettled`: a conta pode ter sido criada mesmo com o e-mail falhando.
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["users-with-roles"] }),
+    onError: (e) => toast.error("Erro: " + descreverFalha(e, "enviar o convite")),
   });
 }
 
@@ -52,5 +55,7 @@ export function useMudarAcesso() {
       invokeEdge(FUNCAO, pedido),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["users-with-roles"] }),
+    onError: (e) =>
+      toast.error("Erro: " + descreverFalha(e, "alterar o acesso")),
   });
 }
