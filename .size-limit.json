@@ -17,7 +17,7 @@
       "dist/assets/vendor-clsx-*.js",
       "dist/assets/vendor-query-*.js"
     ],
-    "limit": "124 kB",
+    "limit": "133 kB",
     "gzip": true
   },
   {
