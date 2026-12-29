@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // `user_levels.nexus_score` tem default 0 e nenhuma rotina o recalcula hoje.
 // O hook devolvia 85 quando a linha nao existia, entao o card "Eficiencia de
 // Rede" mostrava 85% para conta nova e as 4 barras de 5 ficavam acesas sempre.
+// E043 / D35: 0 nao e nota, e ausencia de calculo - o hook devolve `null` e o
+// card escreve "sem dados".
 
 const nivel = vi.hoisted(() => ({
   linha: null as null | { nexus_score: number | null; total_xp: number },
@@ -61,12 +63,12 @@ describe("useGamification — Nexus Score real", () => {
     nivel.linha = null;
   });
 
-  it("conta sem linha em user_levels mostra 0, nao 85", async () => {
+  it("conta sem linha em user_levels fica sem nota, nao 85 nem 0", async () => {
     const { result } = montar();
     await waitFor(() =>
       expect(result.current.isLoading).toBe(false),
     );
-    expect(result.current.nexusScore).toBe(0);
+    expect(result.current.nexusScore).toBeNull();
   });
 
   it("mostra o nexus_score gravado na linha", async () => {
@@ -78,12 +80,21 @@ describe("useGamification — Nexus Score real", () => {
     expect(result.current.nexusScore).toBe(42);
   });
 
-  it("nexus_score nulo tambem cai em 0", async () => {
+  it("nexus_score nulo tambem fica sem nota", async () => {
     nivel.linha = { nexus_score: null, total_xp: 100 };
     const { result } = montar();
     await waitFor(() =>
       expect(result.current.isLoading).toBe(false),
     );
-    expect(result.current.nexusScore).toBe(0);
+    expect(result.current.nexusScore).toBeNull();
+  });
+
+  it("nexus_score gravado como 0 (default da coluna) tambem fica sem nota", async () => {
+    nivel.linha = { nexus_score: 0, total_xp: 100 };
+    const { result } = montar();
+    await waitFor(() =>
+      expect(result.current.isLoading).toBe(false),
+    );
+    expect(result.current.nexusScore).toBeNull();
   });
 });

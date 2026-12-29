@@ -299,8 +299,9 @@ botao ausente - era ele que travava o proprio defeito.
 - **Escopo — NÃO fazer:** não apagar a coluna do banco nesta etapa.
 - **Arquivos/objetos esperados:** `src/hooks/gamification/useGamification.ts`; `src/components/dashboard/IntelligentLogisticsWidget.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
   - [ ] `grep -rn "nexus_score" src/components` → 0 ocorrências
+      - **Não feito de propósito:** D35 sem resposta prescreve "mostrar sem dados", não remover o card. O `nexus_score` continua sendo lido pelo hook, mas o card escreve `sem dados` quando não há nota. Remover o card fica para quando o dono responder D35 = (A).
   - [ ] PR mergeada na `main`, checks verdes
   - [ ] Vercel `READY` em produção com o SHA (id registrado)
   - [ ] Em produção: painel sem o cartão (captura ou log)
@@ -308,6 +309,15 @@ botao ausente - era ele que travava o proprio defeito.
 - **Evidência a anexar no fechamento:** link da PR, id do deploy, saída dos comandos e captura da tela.
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
+
+**Execução (2026-12-29):** D35 não teve resposta do dono. O plano diz, na própria decisão: *"Se não houver resposta: mostrar 'sem dados'."* Foi isso que se fez, sem apagar nada.
+
+- **Prova da lacuna**: `useGamification.ts` devolvia `Number(profile?.nexus_score ?? 0)`. A coluna `user_levels.nexus_score` nasce em 0 (default) e **nenhuma rotina a recalcula** — nenhum `UPDATE ... nexus_score` existe nas migrations. Resultado: todo usuário via `0%`.
+- **Correção em duas camadas**: `scoreCalculado()` no hook devolve `null` quando o valor é nulo, não numérico ou `<= 0` (0 não é nota, é ausência de cálculo); `IntelligentLogisticsWidget.tsx` renderiza `sem dados` no lugar do número e omite as marcas `0% / 100%` e a barra animada.
+- **Teste**: `src/components/dashboard/IntelligentLogisticsWidget.nexus.test.tsx` (novo, 2 casos) **falha 2/2 sem a correção** e passa com ela. `useGamification.nexus.test.tsx` atualizado de `0` para `null` (3 casos → 4).
+- **Provas**: `tsc --noEmit` exit 0; `vitest` 6/6 nos dois arquivos; `lint:budget` sem erro.
+- **Fora de escopo (D35 = B)**: calcular a nota de verdade no servidor só depois de o dono definir a fórmula.
+
 
 ### E044 — Chamar regra de regra e parar de prometer o que não há
 

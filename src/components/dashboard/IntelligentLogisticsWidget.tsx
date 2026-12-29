@@ -41,9 +41,12 @@ export function IntelligentLogisticsWidget() {
   const navigate = useNavigate();
   const { healthScore, optimizations } = useLogisticsIntelligence();
   const { nexusScore } = useGamification();
+  // E043 / D35: `nexusScore` e `null` quando a conta ainda nao tem nota
+  // calculada. Mostrar "sem dados" em vez de inventar 0%.
+  const semScore = nexusScore === null;
   // As barras do card seguem o mesmo numero exibido; antes eram 4 de 5 fixas
   // independentemente do score.
-  const barrasDoScore = Math.round((nexusScore / 100) * 5);
+  const barrasDoScore = semScore ? 0 : Math.round((nexusScore / 100) * 5);
 
   const getScoreColor = (score: number) => {
     if (score >= 90)
@@ -141,28 +144,45 @@ export function IntelligentLogisticsWidget() {
                     </div>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="text-right" data-testid="nexus-score-valor">
                   <div className="relative inline-block">
-                    <span className="text-6xl font-black text-foreground italic tracking-tighter leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
-                      {nexusScore}
-                    </span>
-                    <span className="text-2xl font-black text-primary italic ml-1">
-                      %
-                    </span>
+                    {semScore ? (
+                      <span
+                        className="text-3xl font-black text-muted-foreground italic tracking-tighter leading-none"
+                        title="Nenhuma nota de eficiência foi calculada para esta conta ainda"
+                      >
+                        sem dados
+                      </span>
+                    ) : (
+                      <>
+                        <span className="text-6xl font-black text-foreground italic tracking-tighter leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                          {nexusScore}
+                        </span>
+                        <span className="text-2xl font-black text-primary italic ml-1">
+                          %
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
 
               <div className="relative pt-2">
                 <div className="flex justify-between text-xs font-black text-muted-foreground uppercase mb-2 tracking-widest px-1">
-                  <span>0%</span>
-                  <span>Setor Operacional</span>
-                  <span>100%</span>
+                  {semScore ? (
+                    <span>Nenhuma nota calculada</span>
+                  ) : (
+                    <>
+                      <span>0%</span>
+                      <span>Setor Operacional</span>
+                      <span>100%</span>
+                    </>
+                  )}
                 </div>
                 <div className="h-4 w-full bg-black/40 rounded-full border border-border/50 p-[2px] relative overflow-hidden">
                   <m.div
                     initial={{ width: 0 }}
-                    animate={{ width: `${nexusScore}%` }}
+                    animate={{ width: `${semScore ? 0 : nexusScore}%` }}
                     transition={{ duration: 1.5, ease: "circOut" }}
                     className="h-full rounded-full bg-gradient-to-r from-primary/40 via-primary to-primary/60 relative"
                   >
