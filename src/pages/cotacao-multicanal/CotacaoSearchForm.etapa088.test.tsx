@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { withQuery } from "@/test/renderWithQuery";
 import { describe, it, expect, vi } from "vitest";
 import { CotacaoSearchForm } from "./CotacaoSearchForm";
 
@@ -34,7 +35,7 @@ function montar(overrides: Partial<Parameters<typeof CotacaoSearchForm>[0]> = {}
     onSearch: vi.fn(),
     ...overrides,
   };
-  render(<CotacaoSearchForm {...props} />);
+  render(<CotacaoSearchForm {...props} />, { wrapper: withQuery() });
   return props;
 }
 

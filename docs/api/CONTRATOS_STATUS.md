@@ -4,16 +4,16 @@ Documento gerado pela **etapa 112** do `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS
 Não edite à mão: rode `node scripts/contracts/report.mjs` (a CI reprova se o arquivo
 estiver desatualizado — `--check`).
 
-> Medido em 2026-12-28 sobre 55 funções em `supabase/functions/`.
+> Medido em 2026-12-29 sobre 56 funções em `supabase/functions/`.
 
 ## Resumo
 
 | Métrica | Valor |
 | --- | --- |
-| Funções | 55 |
-| Com schema de contrato (`contract.ts`) | 41 |
+| Funções | 56 |
+| Com schema de contrato (`contract.ts`) | 42 |
 | Com teste de contrato | 36 |
-| Com `withContract` no handler | 0 |
+| Com `withContract` no handler | 1 |
 | Com 7+ casos de teste | 30 |
 | Sem schema e sem teste | 14 |
 
@@ -48,6 +48,7 @@ informativo — a lacuna está listada abaixo.
 | `freight-webhook-dispatch` | sim | v1 | 6 | nao | `contract.test.ts` |
 | `frete-final-apurar` | sim | v1 | 7 | nao | `contract.test.ts` |
 | `geocode-address` | sim | v1 | 8 | nao | `contract.test.ts` |
+| `gerenciar-usuarios` | sim | v1 | 0 | sim | — |
 | `get-client-ip` | nao | — | 0 | nao | — |
 | `get-weather-data` | sim | v1 | 0 | nao | — |
 | `health` | nao | — | 0 | nao | — |
@@ -103,4 +104,4 @@ despercebidas até quebrar em produção):
 - `predict-delays-scheduled`
 - `sync-risk-zones`
 
-Funções com menos de 7 casos (25 de 55).
+Funções com menos de 7 casos (26 de 56).

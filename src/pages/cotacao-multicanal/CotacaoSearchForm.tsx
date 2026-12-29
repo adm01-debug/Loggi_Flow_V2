@@ -12,6 +12,9 @@ import {
 } from "@/components/ui/select";
 import { Search, MapPin, Loader2, Truck } from "lucide-react";
 import { CampoEstado } from "./CampoEstado";
+import { SeletorOrigem } from "@/components/freight/SeletorOrigem";
+import { SeletorCaixa } from "@/components/freight/SeletorCaixa";
+import { pesoDosVolumes, type CaixaPadrao } from "@/lib/cadastrosCotacao";
 import {
   FATOR_CUBAGEM_POR_MODAL,
   pesoTaxavel,
@@ -115,6 +118,18 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
     setErrosTrecho((atual) => ({ ...atual, destinoEstado: undefined }));
   };
 
+  // E138: o campo de peso é o total da remessa; o da caixa é por volume.
+  const aplicarCaixa = (caixa: CaixaPadrao, sugeridos: number | null) => {
+    const quantos = sugeridos ?? (parseInt(volumes) || 1);
+    setMedidaCm("comprimento", String(caixa.comprimento_cm));
+    setMedidaCm("largura", String(caixa.largura_cm));
+    setMedidaCm("altura", String(caixa.altura_cm));
+    if (sugeridos) setVolumes(String(sugeridos));
+    if (caixa.peso_kg) {
+      setPesoKg(String(pesoDosVolumes(caixa.peso_kg, quantos)));
+    }
+  };
+
   // Etapa 049: mostrar o peso taxável antes de cotar — sem isto o operador só
   // descobria que pagava volume depois de ver o frete mais caro.
   const modalCotacao: ModalBraspress = modal === "A" ? "A" : "R";
@@ -144,6 +159,13 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               <MapPin className="w-4 h-4 text-success" /> ORIGEM
             </div>
             <div className="grid grid-cols-1 gap-3">
+              <SeletorOrigem
+                cep={origemCep}
+                onEscolher={(origem) => {
+                  setOrigemCep(origem.cep);
+                  if (origem.uf) escolherOrigem(origem.uf);
+                }}
+              />
               <div>
                 <Label htmlFor="cotacao-search-form-cep">CEP</Label>
                 <Input id="cotacao-search-form-cep"
@@ -208,6 +230,7 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
             </div>
           </div>
         </div>
+        <SeletorCaixa onAplicar={aplicarCaixa} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <Label htmlFor="cotacao-search-form-peso-kg">Peso (kg)</Label>

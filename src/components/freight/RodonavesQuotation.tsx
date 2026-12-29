@@ -27,6 +27,10 @@ import {
   formatarIndicador,
 } from "@/lib/rodonaves/custoFrete";
 import { formatCurrency } from "@/lib/formatters";
+import { SeletorOrigem } from "./SeletorOrigem";
+import { SeletorCaixa } from "./SeletorCaixa";
+import { useOrigensDespacho } from "@/hooks/logistics/useCadastrosCotacao";
+import { pesoDosVolumes, type CaixaPadrao } from "@/lib/cadastrosCotacao";
 
 /** Etapa 045: data de calendário da validade em pt-BR, tolerante a ISO inválido. */
 function dataCurta(iso?: string): string | undefined {
@@ -73,6 +77,14 @@ export function RodonavesQuotation() {
     documentoDestinatario: "",
   });
   const formEnviado = useMarcaEdicao(form);
+  const { origens, doBanco } = useOrigensDespacho();
+  const [origemId, setOrigemId] = useState("");
+
+  const daEmpresa = doBanco
+    ? origens.filter((o) => o.cep === form.cepOrigem.replace(/\D/g, ""))
+    : [];
+  const cnpjRemetente =
+    (daEmpresa.find((o) => o.id === origemId) ?? daEmpresa[0])?.cnpj ?? "";
 
   const updateField = useCallback((field: string, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -90,12 +102,15 @@ export function RodonavesQuotation() {
         peso: parseFloat(form.peso),
         volumes: parseInt(form.volumes) || 1,
         valorMercadoria: parseFloat(form.valorMercadoria) || 0,
-        cnpjRemetente: "",
+        // E137: CEP de uma origem do cadastro da empresa leva o CNPJ dela (da
+        // escolhida, se duas tiverem o mesmo CEP); sem isso o servidor usa o
+        // remetente padrão.
+        cnpjRemetente,
         documentoDestinatario: form.documentoDestinatario.replace(/\D/g, ""),
       },
       { onSuccess: () => formEnviado() },
     );
-  }, [form, rodonaves, formEnviado]);
+  }, [form, cnpjRemetente, rodonaves, formEnviado]);
 
   // Etapa 047: custo por km e por kg do valor cotado, para comparar rotas e
   // transportadoras. Sem distancia na resposta ou sem peso, nao mostra nada.
@@ -152,6 +167,24 @@ export function RodonavesQuotation() {
     setDims((prev) => ({ ...prev, [field]: value }));
   }, []);
 
+  // E138: a caixa preenche as medidas; o peso do formulário é o total.
+  const aplicarCaixa = (caixa: CaixaPadrao, sugeridos: number | null) => {
+    const quantos = sugeridos ?? (parseInt(form.volumes) || 1);
+    setDims({
+      lengthCm: String(caixa.comprimento_cm),
+      widthCm: String(caixa.largura_cm),
+      heightCm: String(caixa.altura_cm),
+      quantity: String(quantos),
+    });
+    setForm((prev) => ({
+      ...prev,
+      volumes: String(quantos),
+      peso: caixa.peso_kg
+        ? String(pesoDosVolumes(caixa.peso_kg, quantos))
+        : prev.peso,
+    }));
+  };
+
   const hasDims = Boolean(dims.lengthCm && dims.widthCm && dims.heightCm);
   const factor = resolveCubageFactor(
     rodonaves.cubageResult?.data?.CubingFactor ??
@@ -175,6 +208,16 @@ export function RodonavesQuotation() {
         <div className="flex items-center gap-2 mb-4">
           <Truck className="w-5 h-5 text-primary" />
           <span className="font-semibold">Cotação via API Rodonaves</span>
+        </div>
+        <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <SeletorOrigem
+            cep={form.cepOrigem}
+            onEscolher={(origem) => {
+              setOrigemId(origem.id);
+              updateField("cepOrigem", maskCEP(origem.cep));
+            }}
+          />
+          <SeletorCaixa onAplicar={aplicarCaixa} />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div>
