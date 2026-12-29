@@ -295,7 +295,7 @@ describe("LogisticsMapWidget - anomalias", () => {
       body: { vehicle_id: "V-1", protocol_name: "REBOOT_OBD_GATEWAY" },
     });
     expect(h.toastSuccess).toHaveBeenCalledWith(
-      "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!",
+      "Protocolo registrado. Nenhum comando foi enviado ao veículo.",
     );
   });
 
