@@ -27,7 +27,7 @@ referência no código e continuam genuinamente pendentes.
 | 023 | Um atalho Alt+← | `src/components/layout/Header.tsx:48:  // Etapa 023 do plano de UX: o Alt+<- vive so em useKeybo` |
 | 024 | Login sem armadilha | `src/pages/Auth.tsx:137:    // Etapa 024: com `replace`, o Voltar depois de entrar nao cai no lo` |
 | 025 | Voltar do header | `src/hooks/common/useNavigationHistory.tsx:237:  // Etapa 025: o Voltar anuncia o destino. Sem p`<br>`src/hooks/common/navigationContext.ts:19:  /** Rotulo do destino do Voltar: pagina anterior ou ` |
-| 028 | Gesto de borda | `src/hooks/ui/useTouchGestures.ts:5:  // Etapa 028 do plano de UX: o gesto usa o mesmo goBack do` |
+| 028 | Gesto de borda | **Substituida pela E013** (`docs/auditoria-design/PLANO-150.md`): o gesto de voltar foi removido de proposito porque disparava junto com o do menu. O gesto da borda agora so abre o menu (`src/hooks/ui/useGestoBordaEsquerda.ts:5`, etapa 163) e voltar fica no botao da barra inferior. |
 | 029 | Voltar no 404 | `src/pages/NotFound.tsx:115:        {/* Etapa 029 do plano de UX: o Voltar usa a pilha do app e ` |
 | 030 | Voltar no ErrorBoundary | `src/components/common/ErrorBoundary.tsx:101:    // Etapa 030: sem historico anterior o history.`<br>`src/lib/statusTransitions.ts:30: * Espelha o que a funcao fn_valida_transicao_coleta do banco a` |
 | 031 | Ícone e texto padronizados | `src/lib/statusTransitions.ts:166: * Ate a etapa 031 levar a regra para o trigger do banco, este`<br>`src/lib/saudeTransportadoras.ts:36:   * Etapa 031: o gateway diz "configurado / não configurado` |
