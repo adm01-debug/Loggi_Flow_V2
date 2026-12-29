@@ -121,6 +121,7 @@ const AMBIENTES = [
   "copilot",
   "perimetro-leitura",
   "Preview",
+  "producao-edge",
   "producao-edge-functions",
   "Production",
 ];
@@ -919,6 +920,7 @@ test("environments: faltando e extra inesperado divergem", () => {
           "perimetro-leitura",
           "Preview",
           "Production",
+          "producao-edge",
           "producao-edge-functions",
           "intruso",
         ]),
