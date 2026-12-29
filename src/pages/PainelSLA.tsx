@@ -244,8 +244,10 @@ export default function PainelSLA() {
     const alto = items.filter((i) => i.risco === "alto").length;
     const medio = items.filter((i) => i.risco === "medio").length;
     const ok = items.filter((i) => i.risco === "ok").length;
+    // E036 (plano 200 etapas): sem nenhuma entrega o card dizia "100% no prazo".
+    // Indicador vazio tem que parecer vazio, nao desempenho perfeito.
     const onTimePct =
-      total > 0 ? Math.round(((ok + medio) / total) * 100) : 100;
+      total > 0 ? Math.round(((ok + medio) / total) * 100) : null;
     return { total, critico, alto, medio, ok, onTimePct };
   }, [items]);
 
@@ -404,9 +406,15 @@ export default function PainelSLA() {
         />
         <StatCard
           label={`OTIF (meta ${metas.metaOnTimePct}%)`}
-          value={`${stats.onTimePct}%`}
+          value={stats.onTimePct === null ? "sem dados" : `${stats.onTimePct}%`}
           icon={CheckCircle2}
-          tone={stats.onTimePct >= metas.metaOnTimePct ? "success" : "warning"}
+          tone={
+            stats.onTimePct === null
+              ? "default"
+              : stats.onTimePct >= metas.metaOnTimePct
+                ? "success"
+                : "warning"
+          }
         />
       </section>
 
