@@ -108,11 +108,16 @@ alter table public.corridas_loggi_aviso_orfao enable row level security;
 drop policy if exists corridas_loggi_leitura_equipe on public.corridas_loggi;
 create policy corridas_loggi_leitura_equipe on public.corridas_loggi
   for select to authenticated
-  using (public.has_role(auth.uid(), 'admin'::public.app_role));
+  using (auth.uid() is not null and public.has_role(auth.uid(), 'admin'::public.app_role));
 
-drop policy if exists corridas_loggi_sem_escrita_direta on public.corridas_loggi;
 -- Escrita so pelas funcoes security definer abaixo: gravar corrida na mao pela
 -- API pularia a barreira dos R$ 150.
+-- Sem policy de insert/update/delete = negado para quem nao e service_role.
+drop policy if exists corridas_loggi_sem_escrita_direta on public.corridas_loggi;
+create policy corridas_loggi_sem_escrita_direta on public.corridas_loggi
+  for all to authenticated
+  using (public.has_role(auth.uid(), 'admin'::public.app_role))
+  with check (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 grant select on public.corridas_loggi to authenticated;
 grant all on public.corridas_loggi to service_role;
