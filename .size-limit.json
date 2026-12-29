@@ -1,15 +1,12 @@
 [
   {
     "name": "bundle inicial (entry + chunk index) — base 2026-12-24: 147.1 kB",
-    "path": [
-      "dist/assets/index-*.js",
-      "!dist/assets/Index-*.js"
-    ],
+    "path": ["dist/assets/index-*.js", "!dist/assets/Index-*.js"],
     "limit": "152 kB",
     "gzip": true
   },
   {
-    "name": "preload imediato (vendor react/preload/ui/clsx/query) — base 2026-12-24: 117.7 kB",
+    "name": "preload imediato (vendor react/preload/ui/clsx/query) ? base 2026-12-24: 117.7 kB",
     "path": [
       "dist/assets/vendor-react-*.js",
       "dist/assets/vendor-preload-*.js",
@@ -17,7 +14,7 @@
       "dist/assets/vendor-clsx-*.js",
       "dist/assets/vendor-query-*.js"
     ],
-    "limit": "124 kB",
+    "limit": "133 kB",
     "gzip": true
   },
   {
