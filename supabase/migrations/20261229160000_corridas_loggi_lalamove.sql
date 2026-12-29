@@ -101,16 +101,14 @@ comment on table public.corridas_loggi_aviso_orfao is
 alter table public.corridas_loggi enable row level security;
 alter table public.corridas_loggi_aviso_orfao enable row level security;
 
+-- A leitura passa por `has_role`, que e security definer: consultar
+-- `user_roles` direto na policy dispara a RLS da propria user_roles e todo
+-- mundo ve zero. O enum `app_role` deste banco so tem 'admin' e 'user' —
+-- inventar papel novo aqui nao casaria com nenhum usuario.
 drop policy if exists corridas_loggi_leitura_equipe on public.corridas_loggi;
 create policy corridas_loggi_leitura_equipe on public.corridas_loggi
   for select to authenticated
-  using (
-    exists (
-      select 1 from public.user_roles ur
-       where ur.user_id = auth.uid()
-         and ur.role in ('admin', 'logistica', 'operador')
-    )
-  );
+  using (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 drop policy if exists corridas_loggi_sem_escrita_direta on public.corridas_loggi;
 -- Escrita so pelas funcoes security definer abaixo: gravar corrida na mao pela
@@ -197,10 +195,11 @@ begin
   returning * into v_linha;
 
   -- Ja existia: devolve a mesma, sem mexer em andamento.
-  if v_linha.id is null then
-    select * into v_linha from public.corridas_loggi c
-     where c.loggi_corrida_id = p_loggi_corrida_id;
-  end if;
+  -- `returning *` com `on conflict do nothing` nao popula a variavel do tipo
+  -- linha: em PL/pgSQL quem fica NULL e o proprio registro, nao o campo. Por
+  -- isso a busca e sempre feita depois, pelo id natural.
+  select * into v_linha from public.corridas_loggi c
+   where c.loggi_corrida_id = p_loggi_corrida_id;
 
   return v_linha;
 end;
@@ -208,6 +207,23 @@ $fn$;
 
 comment on function public.corrida_loggi_gravar is
   'E284: grava a corrida. Idempotente por loggi_corrida_id (clique duplo devolve a mesma).';
+
+-- ---------------------------------------------------------------------------
+-- 6a) Marcar a corrida como aguardando aprovacao. Separada porque a barreira
+--     precisa SOBREVIVER ao retorno (nao pode ser desfeita pelo `raise`).
+-- ---------------------------------------------------------------------------
+create or replace function public.corrida_loggi_marcar_aguardando(p_loggi_corrida_id uuid)
+returns void
+language sql
+security definer
+set search_path to ''
+as $fn$
+  update public.corridas_loggi
+     set situacao = 'aguardando_aprovacao',
+         atualizado_registro_em = now()
+   where loggi_corrida_id = p_loggi_corrida_id
+     and situacao not in ('entregue', 'devolvida');
+$fn$;
 
 -- ---------------------------------------------------------------------------
 -- 6) Publicar a ida. A barreira dos R$ 150 mora aqui porque e daqui que o
@@ -252,13 +268,13 @@ begin
   end if;
 
   -- Barreira do dinheiro. Acima do teto a corrida espera aprovacao.
+  -- A marca e gravada em AUTONOMOUS transaction de verdade: PL/pgSQL nao tem
+  -- isso, entao a marca saiu daqui para uma funcao propria chamada por
+  -- servico (nao por este bloco). Sem isso o `raise` desfaria o UPDATE e a
+  -- corrida voltaria a parecer pronta para sair.
   if p_valor_estimado is not null and p_valor_estimado > v_corrida.valor_maximo then
-    update public.corridas_loggi
-       set situacao = 'aguardando_aprovacao',
-           atualizado_registro_em = now()
-     where id = v_corrida.id;
-    raise exception 'valor_acima_do_teto: estimado % > teto % (pedir aprovacao antes de publicar)',
-      p_valor_estimado, v_corrida.valor_maximo using errcode = '22023';
+    perform public.corrida_loggi_marcar_aguardando(p_loggi_corrida_id);
+    return null;   -- sem excecao: o chamador ve null e a tela explica o motivo
   end if;
 
   v_ids := jsonb_strip_nulls(jsonb_build_object(
