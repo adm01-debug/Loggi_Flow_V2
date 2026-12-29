@@ -66,6 +66,7 @@
     "perimetro-leitura",
     "Preview",
     "Production",
+    "producao-edge",
     "producao-edge-functions"
   ],
   "environments_vercel_managed": {
