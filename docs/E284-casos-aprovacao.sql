@@ -21,13 +21,13 @@ insert into public.user_roles (user_id, role) values
   ('aaaaaaaa-0000-0000-0000-000000000002','admin'),
   ('aaaaaaaa-0000-0000-0000-000000000003','user')
 on conflict do nothing;
-select set_config('request.jwt.claims', '{"sub":"AAAAAAAA-0000-0000-0000-000000000001"}', true) is not null as x;
+select set_config('request.jwt.claims', '{"sub":"AAAAAAAA-0000-0000-0000-000000000001"}', false) is not null as x;
 
-select public.corrida_loggi_gravar(
-  p_loggi_corrida_id => 'b0000000-0000-0000-0000-000000000001'::uuid,
+select (public.corrida_loggi_gravar(
+      p_loggi_corrida_id => 'b0000000-0000-0000-0000-000000000001'::uuid,
   p_tipo => 'entrega', p_valor_maximo => 150, p_solicitada_em => now(),
   p_paradas => '[{"ordem":1,"papel":"coleta"},{"ordem":2,"papel":"entrega"}]'::jsonb
-) is not null as "1_gravou";
+)).loggi_corrida_id is not null as "1_gravou";
 
 \echo '=== CASO 1: barrada em 200 nao publica'
 select public.corrida_loggi_publicar('b0000000-0000-0000-0000-000000000001', 200) is null as "1_barrou";
@@ -44,7 +44,7 @@ select situacao = 'aguardando_aprovacao' as "2_nao_andou" from public.corridas_l
 \echo '=== CASO 3: usuario comum NAO aprova'
 begin;
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000003"}', true) is not null as x;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000003"}', false) is not null as x;
 do $$ begin
   perform public.corrida_loggi_aprovar('b0000000-0000-0000-0000-000000000001', 200, 'quero');
   raise notice 'FALHOU: comum aprovou';
@@ -54,7 +54,7 @@ reset role;
 commit;
 
 \echo '=== CASO 4: motivo vazio NAO aprova'
-select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001"}', true) is not null as x;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001"}', false) is not null as x;
 do $$ begin
   perform public.corrida_loggi_aprovar('b0000000-0000-0000-0000-000000000001', 200, '   ');
   raise notice 'FALHOU: aprovou sem motivo';
@@ -81,11 +81,11 @@ select count(*) = 1 as "6_nao_duplicou" from public.outbox
  where chave_unica = 'corrida:b0000000-0000-0000-0000-000000000001:solicitada';
 
 \echo '=== CASO 7: recusa por gestor encerra sem publicar'
-select public.corrida_loggi_gravar(
-  p_loggi_corrida_id => 'b0000000-0000-0000-0000-000000000002'::uuid,
+select (public.corrida_loggi_gravar(
+      p_loggi_corrida_id => 'b0000000-0000-0000-0000-000000000002'::uuid,
   p_tipo => 'coleta', p_valor_maximo => 150, p_solicitada_em => now(),
   p_paradas => '[{"ordem":1,"papel":"coleta"},{"ordem":2,"papel":"entrega"}]'::jsonb
-) is not null as "7_gravou";
+)).loggi_corrida_id is not null as "7_gravou";
 select public.corrida_loggi_publicar('b0000000-0000-0000-0000-000000000002', 400) is null as "7_barrou";
 select public.corrida_loggi_recusar('b0000000-0000-0000-0000-000000000002', 'caro demais') = 'recusada' as "7_recusou";
 select situacao = 'devolvida' as "7_encerrou",
@@ -103,18 +103,18 @@ exception when invalid_parameter_value then raise notice 'OK: recusa de publicad
 end $$;
 
 \echo '=== CASO 9: admin tambem aprova (nao so gestor)'
-select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000002"}', true) is not null as x;
-select public.corrida_loggi_gravar(
-  p_loggi_corrida_id => 'b0000000-0000-0000-0000-000000000003'::uuid,
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000002"}', false) is not null as x;
+select (public.corrida_loggi_gravar(
+      p_loggi_corrida_id => 'b0000000-0000-0000-0000-000000000003'::uuid,
   p_tipo => 'transferencia', p_valor_maximo => 150, p_solicitada_em => now(),
   p_paradas => '[{"ordem":1,"papel":"coleta"},{"ordem":2,"papel":"entrega"}]'::jsonb
-) is not null as "9_gravou";
+)).loggi_corrida_id is not null as "9_gravou";
 select public.corrida_loggi_publicar('b0000000-0000-0000-0000-000000000003', 900) is null as "9_barrou";
 select public.corrida_loggi_aprovar('b0000000-0000-0000-0000-000000000003', 900, 'admin liberou') is not null as "9_admin_aprovou";
 
 \echo '=== CASO 10: ninguem logado nao aprova'
 do $$ begin
-  perform set_config('request.jwt.claims', '{}', true);
+  perform set_config('request.jwt.claims', '{}', false);
   perform public.corrida_loggi_aprovar('b0000000-0000-0000-0000-000000000001', 300, 'x');
   raise notice 'FALHOU: anonimo aprovou';
 exception when insufficient_privilege then raise notice 'OK: sem sessao recusado';
