@@ -18,6 +18,16 @@
 -- Rollback: supabase/rollbacks/20261229210000_corrida_aprovacao_e_barreira.sql
 
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014).
+-- As funcoes abaixo precisam rodar com o dono, e nao com quem chama, porque a
+-- decisao depende de `user_roles` e `profiles`, que tem RLS por papel: sem
+-- DEFINER um gestor nao enxergaria a propria linha e negaria o acesso.
+-- A autorizacao NAO vem do privilegio: toda funcao confere `auth.uid()` por
+-- `pode_aprovar_corrida` e recusa com 42501 antes de tocar em linha alguma.
+-- `set search_path to ''` e nomes qualificados fecham sequestro de schema.
+-- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
 -- 1) Quem aprova gasto de corrida: admin ou gestor. O dono da regra e a
 --    Logistica; `profiles.cargo = 'gestor'` ja e o papel de gestao do sistema
 --    (mesma condicao usada nas policies de 20260519165436).
