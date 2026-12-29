@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
 import { useDebounce } from "@/hooks/common/useDebounce";
+import { statusEntregaSchema } from "@/lib/schemas/common";
 import { useUrlState } from "@/hooks/common/useUrlState";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import {
@@ -702,12 +703,19 @@ export default function Envios() {
       status: EntregaStatus;
       recebedor?: string;
     }) => {
+      // `statusEntregaSchema` acompanha o enum do banco por tipo: status
+      // novo em `entrega_status` quebra o typecheck em `schemas/common.ts`
+      // em vez de a tela mandar valor que o banco recusa em silencio.
+      const conferido = statusEntregaSchema.safeParse(status);
+      if (!conferido.success) {
+        throw new Error(`Status de entrega inválido: ${String(status)}`);
+      }
       const update: {
         status: EntregaStatus;
         data_entrega_efetiva?: string;
         recebedor?: string;
       } = {
-        status,
+        status: conferido.data,
       };
       if (status === "entregue")
         Object.assign(update, camposBaixaEntrega(recebedor));

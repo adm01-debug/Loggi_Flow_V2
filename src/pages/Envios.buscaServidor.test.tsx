@@ -165,3 +165,36 @@ describe("Envios: busca e status vao para o servidor", () => {
     }
   });
 });
+
+describe("Envios: status de entrega conferido contra o enum do banco", () => {
+  // O schema tem consumidor a partir daqui: era o unico dos arquivos
+  // resgatados da #1394 sem uso. O caso garante que ele barra um valor que nao
+  // existe em `entrega_status` antes de o banco recusar em silencio.
+  it("aceita todo status do enum do banco", async () => {
+    const { statusEntregaSchema } = await import("@/lib/schemas/common");
+    const { Database } = await import("@/integrations/supabase/types");
+    type Enum = Database["public"]["Enums"]["entrega_status"];
+    const doBanco: Enum[] = [
+      "aguardando_producao",
+      "pronto_despacho",
+      "cotacao_frete",
+      "nf_emitida",
+      "despachado",
+      "em_transito",
+      "saiu_entrega",
+      "entregue",
+      "ocorrencia",
+      "finalizado",
+    ];
+    for (const status of doBanco) {
+      expect(statusEntregaSchema.safeParse(status).success).toBe(true);
+    }
+  });
+
+  it("recusa status que ja existiu em codigo e nunca no banco", async () => {
+    const { statusEntregaSchema } = await import("@/lib/schemas/common");
+    for (const invalido of ["atrasado", "cancelado", "em_transito "]) {
+      expect(statusEntregaSchema.safeParse(invalido).success).toBe(false);
+    }
+  });
+});
