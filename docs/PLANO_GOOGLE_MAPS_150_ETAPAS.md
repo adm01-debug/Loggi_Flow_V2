@@ -159,19 +159,23 @@ errada muda as etapas indicadas.
 
 ### 008 — Registrar a arquitetura em ADR
 
-- [ ] ADR "Provedores de mapa alternáveis" com as regras de licença 1 e 2
-- [ ] Registrar por que a troca é do pacote inteiro e não por função
-- [ ] Listar o que é proibido: resultado Google em mapa Mapbox ou MapLibre
+- [x] ADR "Provedores de mapa alternáveis" com as regras de licença 1 e 2
+- [x] Registrar por que a troca é do pacote inteiro e não por função
+- [x] Listar o que é proibido: resultado Google em mapa Mapbox ou MapLibre
 
 **Pronto quando:** o ADR está em `docs/adr/` e é citado no contrato da etapa 011.
 
+> **Executado em 2026-12-29.** `docs/adr/0019-provedores-de-mapa.md` registra por que a troca e do pacote inteiro (a licenca fala do resultado e do mapa onde ele aparece, nao da funcao), as regras 1 e 2 e a lista do que e proibido. O ADR esta citado no cabeçalho de `src/lib/maps/contrato.ts` e ligado a etapa 018.
+
 ### 009 — Corrigir a documentação desatualizada
 
-- [ ] Corrigir `ESTADO_ATUAL.md:358` (D3) e a linha de "Mapa de rotas"
-- [ ] Atualizar a seção "Mapas e endereço" de `docs/agentes/integracoes.md`
-- [ ] Rodar `node scripts/ci/check-claude-md-integrity.mjs`
+- [x] Corrigir `ESTADO_ATUAL.md:358` (D3) e a linha de "Mapa de rotas"
+- [x] Atualizar a seção "Mapas e endereço" de `docs/agentes/integracoes.md`
+- [x] Rodar `node scripts/ci/check-claude-md-integrity.mjs`
 
 **Pronto quando:** a documentação descreve o estado real: MapLibre + OSM, sem Google e sem Mapbox.
+
+> **Executado em 2026-12-29.** `ESTADO_ATUAL.md:341` descrevia a edge `get-mapbox-token` como **implantada**, mas ela nao existe mais (`ls supabase/functions` so tem `geocode-address`): a linha agora diz MapLibre + estilos sem token + `geocode-address` (OSM) e aponta o ADR 0019. A secao `docs/agentes/integracoes.md:65` ja estava correta (token revogado, etapa 295/S-08). `check-claude-md-integrity.mjs`: AGENTS.md OK.
 
 ### 010 — Simular volume e escolher o modelo de cobrança `[CUSTO]`
 
