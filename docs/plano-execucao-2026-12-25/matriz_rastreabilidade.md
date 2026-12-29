@@ -119,7 +119,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | UI-MapaRotas-03 | Telemetria BIOSYNC | aberto | E042 |
 | UI-MapaRotas-04 | Entrega sem endereço não vira pino | parcial | E051 |
 | UI-RastreamentoRealTime-03 | Dados do veículo reais | parcial | E040 |
-| UI-RastreamentoPublico-01 | Erro distinto de "não achado" | aberto | E050 |
+| UI-RastreamentoPublico-01 | Erro distinto de "não achado" | resolvido (E050) | E050 |
 | UI-CotacaoFrete-02 | Texto da aba "IA Recomendação" | parcial | E044 |
 | UI-CotacaoFrete-03 | Modelos, favoritos e histórico de cotação | parcial | E139 |
 | UI-RotasTransportadoras-01 | Selecionar a transportadora da rota | parcial | E167 |
@@ -138,7 +138,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | UI-ConfiguracoesFrete-01 | Fluxo RPA (retentativa e captura de PDF) | aberto | E053 |
 | UI-InteligenciaFrete-01 | Economia potencial por consolidação | resolvido (E035/E036) | E035 |
 | UI-DashboardExecutivo-01 | Metas configuráveis | aberto | E037 |
-| UI-AuditTrail-01 | Mostrar erro de carga | aberto | E050 |
+| UI-AuditTrail-01 | Mostrar erro de carga | resolvido (E050) | E050 |
 | UI-Despachos-01 | Histórico do Kanban gravado | aberto | E049 |
 | UI-LojaRecompensas-01 | XP e moedas só pelo servidor | parcial | E015 |
 | UI-Morto-04 | Schemas Zod compartilhados | parcial | E168 |
@@ -584,7 +584,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H1-183 | Página do motorista com GPS | aberto | E161 |
 | H1-185 | Telemetria BIOSYNC do motorista | bloqueado | E042 |
 | H1-186 | Protocolo "REBOOT_OBD_GATEWAY" no veículo | resolvido (E041) | E041 |
-| H1-187 | Cliente consulta por código, NF ou número… | parcial | E050 |
+| H1-187 | Cliente consulta por código, NF ou número… | resolvido (E050) | E050 |
 | H1-190 | WhatsApp ao cliente na mudança de status | bloqueado | E076 |
 | H1-191 | Aviso de atraso ao cliente | bloqueado | E076 |
 | H1-192 | Webhook de status para o sistema do cliente | parcial | E066 |
@@ -636,7 +636,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H2-031 | SEG-01 Bloquear login após muitas tentativas | parcial | E018 |
 | H2-032 | SEG-02 Bloquear acesso por país ou IP | parcial | E018 |
 | H2-033 | SEG-03 Ver histórico de tentativas de login | parcial | E014 |
-| H2-037 | SEG-07 Trilha de auditoria (quem mudou o quê) | parcial | E050 |
+| H2-037 | SEG-07 Trilha de auditoria (quem mudou o quê) | resolvido (E050) | E050 |
 | H2-038 | SEG-08 Registrar quem leu dado pessoal | parcial | E176 |
 | H2-039 | SEG-09 Credenciais das transportadoras… | aberto | E007, E008 |
 | H2-040 | SEG-10 Funções do servidor só para quem pode… | parcial | E024 |

@@ -155,7 +155,14 @@ export default function RastreamentoPublico() {
   );
   const [searchCode, setSearchCode] = useState(code);
 
-  const { data: tracking, isLoading } = useQuery({
+  // E050: sem `isError`, falha de rede/RPC caia no mesmo "Código não encontrado"
+  // e o cliente achava que tinha digitado errado. `refetch` alimenta "Tentar de novo".
+  const {
+    data: tracking,
+    isLoading,
+    isError: falhouConsulta,
+    refetch,
+  } = useQuery({
     queryKey: ["tracking-public", searchCode],
     queryFn: async () => {
       if (!searchCode) return null;
@@ -179,7 +186,7 @@ export default function RastreamentoPublico() {
     staleTime: QUERY_STALE_TIME.STATIC,
   });
 
-  const aviso = avisoRastreioPublico(consultaHabilitada);
+  const aviso = avisoRastreioPublico(consultaHabilitada, falhouConsulta);
 
   // Etapa 088: trilha normalizada da transportadora. Vem vazia enquanto a
   // migration do RPC não for aplicada — a página segue mostrando o estado.
@@ -612,18 +619,29 @@ export default function RastreamentoPublico() {
             <p className="text-muted-foreground mt-2 max-w-xs mx-auto">
               {aviso.descricao}
             </p>
-            {aviso.permiteNovaBusca && (
-              <Button
-                variant="link"
-                onClick={() => {
-                  setCode("");
-                  setSearchCode("");
-                }}
-                className="mt-4 font-bold"
-              >
-                LIMPAR BUSCA
-              </Button>
-            )}
+            {aviso.permiteNovaBusca &&
+              (falhouConsulta ? (
+                // E050: falhou ao carregar, nao "nao achei". O cliente tenta de
+                // novo o mesmo codigo em vez de reescrever a busca.
+                <Button
+                  variant="link"
+                  onClick={() => void refetch()}
+                  className="mt-4 font-bold"
+                >
+                  TENTAR DE NOVO
+                </Button>
+              ) : (
+                <Button
+                  variant="link"
+                  onClick={() => {
+                    setCode("");
+                    setSearchCode("");
+                  }}
+                  className="mt-4 font-bold"
+                >
+                  LIMPAR BUSCA
+                </Button>
+              ))}
           </div>
         )}
       </div>
