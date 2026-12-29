@@ -38,6 +38,7 @@ import {
   RotateCcw,
   Route,
   Send,
+  ShieldCheck,
   Shield,
   SlidersHorizontal,
   Sparkles,
@@ -165,6 +166,12 @@ export const menuSections: MenuSection[] = [
         title: "Rastreamento de Motorista",
         url: "/rastreamento-motorista",
         icon: Navigation,
+      },
+      {
+        // E284: corrida acima do teto espera decisao aqui.
+        title: "Corridas a Aprovar",
+        url: "/corridas-aprovacao",
+        icon: ShieldCheck,
       },
       {
         title: "Integrações de Transportadoras",
