@@ -340,7 +340,9 @@ export const handler = async (req: Request) => {
                 .update({ comprovante_entrega_url: url })
                 .eq("id", entrega.id),
           });
-          comprovante = resultado;
+          comprovante = "caminho" in resultado
+            ? { estado: resultado.estado, caminho: resultado.caminho }
+            : { estado: resultado.estado };
           log.info(`[rodonaves-webhook] comprovante ${resultado.estado}`, {
             entrega_id: entrega.id,
           });
