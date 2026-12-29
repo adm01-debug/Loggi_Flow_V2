@@ -172,7 +172,9 @@ describe("Envios: status de entrega conferido contra o enum do banco", () => {
   // existe em `entrega_status` antes de o banco recusar em silencio.
   it("aceita todo status do enum do banco", async () => {
     const { statusEntregaSchema } = await import("@/lib/schemas/common");
-    const { Database } = await import("@/integrations/supabase/types");
+    // `types.ts` só exporta `Database` como tipo, então o `import()` acima
+    // não serve: o valor não existe em tempo de execução.
+    type Database = import("@/integrations/supabase/types").Database;
     type Enum = Database["public"]["Enums"]["entrega_status"];
     const doBanco: Enum[] = [
       "aguardando_producao",
