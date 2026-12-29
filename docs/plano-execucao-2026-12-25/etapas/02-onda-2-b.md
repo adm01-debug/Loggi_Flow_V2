@@ -163,7 +163,7 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não mexer em mapa ou previsão da página pública.
 - **Arquivos/objetos esperados:** `src/pages/RastreamentoPublico.tsx`; `src/components/audit/AuditTrailViewer.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
   - [ ] Teste: falha da RPC mostra erro de conexão; código inexistente mostra "não encontrado"
   - [ ] PR mergeada na `main`, checks verdes
   - [ ] Vercel `READY` em produção com o SHA (id registrado)
@@ -173,6 +173,24 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
 
+
+**Executado (2026-12-29).** Reconferido item por item:
+
+- **UI-AuditTrail-01 / H2-037 — JA ESTAVA RESOLVIDO na main.**
+  `AuditTrailViewer.tsx:75` le `isError`, `error` e `refetch`; linha 517 mostra
+  `ErrorState` com `onRetry` e a linha 525 condiciona o "Nenhum log encontrado" a
+  `!isError`. Nada a fazer; fechado com essa prova.
+- **UI-RastreamentoPublico-01 / H1-187 — LACUNA VIVA.** `RastreamentoPublico.tsx`
+  desestruturava so `data` e `isLoading`, entao falha da RPC `get_public_tracking`
+  caia no mesmo "Código não encontrado" de quem digitou errado.
+
+Correcao: `isError` e `refetch` lidos da `useQuery`; `avisoRastreioPublico` ganhou o
+parametro `falhouCarregar` (antes de `habilitado`, para falha tecnica vencer o estado
+desconhecido); o botao vira **TENTAR DE NOVO** (`refetch`) quando foi falha, e
+**LIMPAR BUSCA** quando foi codigo inexistente.
+
+Provas: `tsc --noEmit` exit 0; `vitest src/lib/rastreioPublico src/components/audit`
+**10/10**; `npm run lint:budget` 0 warnings / 0 errors.
 ### E051 — Não desenhar posição que não se conhece
 
 - **Rastreio:** #46 (A) · UI-MapaRotas-04 (C) · GMAPS-040 (E1) · H1-176, H1-135 (H1) · H2-097 (H2)
