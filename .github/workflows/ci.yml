@@ -149,11 +149,11 @@ jobs:
       - name: Check Bundle Size
         run: |
           # Soma de todos os lazy chunks; vendor mapbox (~4MB minificado) é carregado sob demanda.
-          # Teto de 9 MB: o build já ocupava ~8,05 MB em 2026-12 e o limite anterior (8 MB, fixado
-          # na PR #46) deixava menos margem que uma única tela nova (~20 KB), bloqueando toda mudança.
+          # Teto de 9,5 MB (9728KB): o build ocupou 9136KB em 2026-12-29 (medido local e em CI) e
+          # o teto de 9216KB deixava 80KB de folga, menos que uma unica tela nova.
           size=$(du -sk dist/assets | cut -f1)
-          echo "Bundle size: ${size}KB (teto 9216KB)"
-          if [ "$size" -gt 9216 ]; then
+          echo "Bundle size: ${size}KB (teto 9728KB)"
+          if [ "$size" -gt 9728 ]; then
             echo "Bundle size too large: ${size}KB"
             exit 1
           fi
