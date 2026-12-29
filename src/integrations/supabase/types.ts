@@ -2511,6 +2511,7 @@ export type Database = {
           dados: Json
           evento_id: string
           ids: Json
+          motivo: string | null
           ocorrido_em: string | null
           origem: string | null
           processado_em: string | null
@@ -2521,6 +2522,7 @@ export type Database = {
           dados?: Json
           evento_id: string
           ids?: Json
+          motivo?: string | null
           ocorrido_em?: string | null
           origem?: string | null
           processado_em?: string | null
@@ -2531,6 +2533,7 @@ export type Database = {
           dados?: Json
           evento_id?: string
           ids?: Json
+          motivo?: string | null
           ocorrido_em?: string | null
           origem?: string | null
           processado_em?: string | null
@@ -7492,6 +7495,16 @@ export type Database = {
         }
         Relationships: []
       }
+      evento_inbox_sem_tratador: {
+        Row: {
+          mais_antigo: string | null
+          mais_recente: string | null
+          origem: string | null
+          quantidade: number | null
+          tipo: string | null
+        }
+        Relationships: []
+      }
       evento_rota_entrada: {
         Row: {
           origem: string | null
@@ -7746,6 +7759,10 @@ export type Database = {
         Args: { p_evento_id: string }
         Returns: boolean
       }
+      eventos_reprocessar_sem_tratador: {
+        Args: { p_desde?: string; p_limite?: number; p_tipo?: string }
+        Returns: number
+      }
       eventos_republicar_sem_destino: {
         Args: { p_limite?: number; p_tipo?: string }
         Returns: number
@@ -7756,6 +7773,10 @@ export type Database = {
         Returns: Json
       }
       eventos_segredo_destino: { Args: { p_nome: string }; Returns: string }
+      eventos_tratador_do_sistema: {
+        Args: { p_evento_id: string }
+        Returns: Json
+      }
       execute_nexus_protocol: {
         Args: { protocol_name: string; vehicle_id: string }
         Returns: Json
