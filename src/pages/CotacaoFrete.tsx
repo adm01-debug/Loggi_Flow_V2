@@ -267,7 +267,7 @@ export default function CotacaoFrete() {
             <FileCheck className="w-4 h-4 mr-1" />
             Cotações Salvas
           </TabsTrigger>
-          <TabsTrigger value="ia">🤖 IA Recomendação</TabsTrigger>
+          <TabsTrigger value="ia">🤖 Recomendação por regras</TabsTrigger>
         </TabsList>
 
         <TabsContent value="cotacao" className="space-y-4">
@@ -344,11 +344,12 @@ export default function CotacaoFrete() {
               <div className="card-base p-6 border-primary/20 bg-primary/5">
                 <h3 className="text-lg font-bold flex items-center gap-2 mb-4">
                   <TrendingDown className="w-5 h-5 text-primary" />
-                  Economia Garantida
+                  Menor preço encontrado
                 </h3>
                 <p className="text-sm text-muted-foreground mb-4">
                   Comparamos o preço de todas as transportadoras cotadas para
-                  este envio e mostramos o menor valor encontrado.
+                  este envio e mostramos o menor valor encontrado. A escolha é
+                  feita por regras (preço, prazo e SLA), não por IA.
                 </p>
                 {quotationStats ? (
                   <div className="space-y-3">

@@ -41,7 +41,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | #78 | Prontidão para produção | aberto | E193 |
 | #79 | Webhooks de transportadora disparam | parcial | E065 |
 | O-01 | Push dispara (05-06 RESOLVIDO) | parcial | E067 |
-| O-06 | "Economia Garantida" sem IA/Bitrix falsos… | parcial | E044 |
+| O-06 | "Economia Garantida" sem IA/Bitrix falsos… | resolvido (E044) | E044 |
 | O-08 | 2FA no servidor (07-01 RESOLVIDO) | bloqueado | E017 |
 | O-10 | Alerta de rollback (10-04 RESOLVIDO) | parcial | E058 |
 | O-12 | SLO sem cron fantasma (01-21) | aberto | E194 |
@@ -120,7 +120,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | UI-MapaRotas-04 | Entrega sem endereço não vira pino | parcial | E051 |
 | UI-RastreamentoRealTime-03 | Dados do veículo reais | parcial | E040 |
 | UI-RastreamentoPublico-01 | Erro distinto de "não achado" | resolvido (E050) | E050 |
-| UI-CotacaoFrete-02 | Texto da aba "IA Recomendação" | parcial | E044 |
+| UI-CotacaoFrete-02 | Texto da aba "IA Recomendação" | resolvido (E044) | E044 |
 | UI-CotacaoFrete-03 | Modelos, favoritos e histórico de cotação | parcial | E139 |
 | UI-RotasTransportadoras-01 | Selecionar a transportadora da rota | parcial | E167 |
 | UI-AlertasCusto-01 | Criar alerta de custo como configurado | aberto | E069 |
@@ -504,7 +504,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H1-081 | Cotações salvas | parcial | E090 |
 | H1-082 | Simulador de cenários | parcial | E140 |
 | H1-083 | Cotar Rodonaves na aba própria | bloqueado | E060, E061 |
-| H1-084 | Texto "Economia garantida / IA / histórico… | parcial | E044 |
+| H1-084 | Texto "Economia garantida / IA / histórico… | resolvido (E044) | E044 |
 | H1-089 | Cotar Rodonaves no multicanal | bloqueado | E060, E061 |
 | H1-091 | Cotar Melhor Envio com medidas reais | aberto | E101 |
 | H1-092 | Canal "API" só para quem tem API | aberto | E045 |
@@ -618,7 +618,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H1-243 | Tela, menu, cartão de configuração e botão… | parcial | E195 |
 | H2-003 | AUT-03 Criar conta só para pessoa autorizada… | aberto | E010 |
 | H2-004 | AUT-04 Entrar com Google | aberto | E010 |
-| H2-007 | AUT-07 Tela de login sem promessa falsa | parcial | E044 |
+| H2-007 | AUT-07 Tela de login sem promessa falsa | resolvido (E044) | E044 |
 | H2-010 | MFA-02 Pedir o código 2FA no login | bloqueado | E017 |
 | H2-011 | MFA-03 2FA obrigatório para administrador | aberto | E016 |
 | H2-012 | MFA-04 Entrar com passkey (biometria do… | parcial | E173 |
