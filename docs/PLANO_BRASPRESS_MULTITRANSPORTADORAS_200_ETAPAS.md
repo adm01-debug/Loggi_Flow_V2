@@ -273,7 +273,7 @@ precisar, executar a etapa RTE correspondente primeiro.
 | 053 | Prazo em dias úteis             | Previsão = data de despacho + `prazo` úteis com feriados                   | Data prometida bate com a Braspress                              |
 | 054 | Cotação em lote                 | Vários pedidos pela fila (→RTE 033)                                        | 50 pedidos cotados sem travar                                    |
 | 055 | Cotação na venda                | Simulação rápida na tela de pedido/Bitrix                                  | Vendedor vê frete Braspress na venda                             |
-| 056 | Frete no card do Bitrix24       | Gravar valor e prazo escolhidos no deal                                    | Card mostra frete Braspress                                      |
+| 056 | ~~Frete no card do Bitrix24~~ (CANCELADA) | Bitrix descomissionado; frete e prazo ficam na propria entrega e saem por evento | Frete Braspress gravado na entrega, consultado pelas telas do Loggi |
 | 057 | Comparação com tabela           | Mostrar diferença entre API e `tabelas_frete`                              | Tabela desatualizada aparece                                     |
 | 058 | Atualizar `tabelas_frete`       | Recalcular faixa Braspress a partir das cotações reais do mês              | Reserva estática fica próxima do real                            |
 | 059 | Cobertura aprendida             | CEP que a API recusa vai para lista "fora da malha" com motivo             | CEP recusado não é cotado de novo                                |
@@ -573,7 +573,7 @@ decisão da 107 (canal da filial) e continua pendente.
 | 179 | Registro da decisão      | Opções e escolha em `freight_decisions`                            | Economia medida                    |
 | 180 | WhatsApp por marco       | Coletado, em trânsito, saiu, entregue para Braspress (→RTE 165)    | Cliente avisado sem ação           |
 | 181 | Aviso de atraso          | Previsão estourada → mensagem com nova data                        | Cliente sabe antes de reclamar     |
-| 182 | Bitrix24                 | Fase, CT-e, previsão e comprovante no card (→RTE 169–170)          | Vendedor vê sem abrir o Loggi Flow |
+| 182 | ~~Bitrix24~~ (CANCELADA) | Bitrix descomissionado: fase, CT-e e previsao saem pelo outbox (RTE 169-170) | Consumidor ve pelo barramento, sem abrir o Loggi Flow |
 | 183 | Resumo diário            | Braspress no resumo das 8 h (→RTE 172)                             | Equipe começa com a lista          |
 | 184 | Assistente de IA         | `ai-logistics-assistant` responde rastreio Braspress               | Pergunta respondida com dado real  |
 | 185 | Regras configuráveis     | Gatilhos de rastreio Braspress em `AutomacaoRegras`                | Admin cria automação sem código    |
