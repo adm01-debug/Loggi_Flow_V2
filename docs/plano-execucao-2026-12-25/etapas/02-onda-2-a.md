@@ -218,7 +218,7 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não integrar rastreador nem provedor de rota.
 - **Arquivos/objetos esperados:** `src/components/dashboard/LogisticsMapWidget.tsx`; `supabase/functions/execute-protocol/index.ts`; `src/components/map/MapboxMap.tsx`; `supabase/functions/smart-carrier-selection/index.ts`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
   - [ ] `grep -rn "executado com sucesso" src/components/dashboard` → 0 ocorrências
   - [ ] `grep -rn "Auto-Otimizar" src` → 0 ocorrências
   - [ ] PR mergeada na `main`, checks verdes
@@ -230,6 +230,23 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
 
+
+**Executado (2026-12-29, PR #1498).** Duas lacunas vivas na main, provadas no codigo:
+1. `LogisticsMapWidget.tsx` dizia "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!", mas a RPC
+   `execute_nexus_protocol` (`20260520163558:1-17`) so faz `INSERT` em `nexus_tactical_logs`; nenhum
+   comando sai para o veiculo. O proprio `execute-protocol/index.ts:74` tem o comentario
+   "record and execute" entre aspas. Texto agora: "Protocolo registrado. Nenhum comando foi enviado ao
+   veiculo."
+2. Botao "Auto-Otimizar" so chamava `toast.info` dizendo que faltava provedor de roteirizacao. Nao existe
+   roteirizador no codigo: `grep -ril roteiriz supabase/functions src/lib src/hooks` so acha
+   `src/lib/maps/contrato.*`, que e desenho de mapa. A decisao **D22** ja prescreve o comportamento sem
+   resposta do dono: "esconder os botoes, sem apagar tabela". Criada constante `roteirizadorDisponivel =
+   false` no topo do modulo; o botao fica dentro de `{roteirizadorDisponivel && (...)}`, com o codigo
+   preservado para quando houver provedor.
+Provas: `tsc --noEmit` exit 0; `vitest src/components/dashboard/LogisticsMapWidget` **37/37**;
+`npm run lint:budget` -> 0 warnings / 0 errors / "All checks within budget". O teste
+`LogisticsMapWidget.filtros.cobertura.test.tsx` que exigia o toast antigo foi reescrito para provar o
+botao ausente - era ele que travava o proprio defeito.
 ### E042 — Remover o BIOSYNC, que não tem aparelho por trás
 
 - **Rastreio:** F19 (D) · H1-185 (H1) · H2-095 (H2) · OLD-QA-A09 (F) · UI-MapaRotas-03 (C) · GMAPS-070 (E1)
