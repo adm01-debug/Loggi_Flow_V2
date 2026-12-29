@@ -45,13 +45,24 @@ vi.mock("@/integrations/supabase/client", () => {
     const final = (): Promise<Resposta> => {
       if (tabela === "entregas")
         return Promise.resolve({ data: [ENTREGA], error: null });
+      // E590: a mesma tabela serve as duas perguntas. A de "ja usadas" pede
+      // `item_sistema_id, status` e passa por `.not(...)`; a de pendentes pede
+      // `*` e filtra por status "pendente".
       if (tabela === "conciliacao_itens_importados")
-        return Promise.resolve({ data: [ITEM], error: null });
+        return Promise.resolve({ data: pedeUsadas ? [] : [ITEM], error: null });
       return Promise.resolve({ data: null, error: null });
     };
+    // E590: a tela pergunta duas coisas na mesma tabela — os itens pendentes
+    // (select "*", filtra por status "pendente") e as entregas ja usadas
+    // (select com colunas, passa por ".not(...)"). So a segunda e marcada.
+    let pedeUsadas = false;
     const encadeavel: Record<string, unknown> = {};
-    for (const metodo of ["select", "is", "not", "order", "limit", "eq"])
+    for (const metodo of ["select", "is", "order", "limit", "eq"])
       encadeavel[metodo] = () => encadeavel;
+    encadeavel.not = () => {
+      pedeUsadas = true;
+      return encadeavel;
+    };
     encadeavel.then = (ok: (v: Resposta) => unknown, falha?: (e: unknown) => unknown) =>
       final().then(ok, falha);
     encadeavel.catch = (falha: (e: unknown) => unknown) => final().catch(falha);
