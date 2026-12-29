@@ -66,6 +66,8 @@ const EXIGEM_PAPEL = [
   // `loggi_apurar_frete_final`, que só `service_role` executa, e o UPDATE publica
   // `frete_final.apurado` para o Champions. Não é ação de usuário comum.
   "frete-final-apurar",
+  // `gerenciar-usuarios`: convida, desativa e reativa contas com service_role.
+  "gerenciar-usuarios",
 ];
 
 async function fonte(nome: string): Promise<string> {
@@ -165,14 +167,12 @@ Deno.test(
       "funcao repetida entre as listas",
     );
     // Sem isto, esvaziar uma lista deixaria o teste verde sem conferir nada.
-    for (
-      const [rotulo, lista] of [
-        ["EXIGEM_REQUIRE_USER", EXIGEM_REQUIRE_USER],
-        ["EXIGEM_SEGREDO_INTERNO", EXIGEM_SEGREDO_INTERNO],
-        ["EXIGEM_PAPEL", EXIGEM_PAPEL],
-        ["EXIGEM_SEGREDO_OU_USUARIO", EXIGEM_SEGREDO_OU_USUARIO],
-      ] as const
-    ) {
+    for (const [rotulo, lista] of [
+      ["EXIGEM_REQUIRE_USER", EXIGEM_REQUIRE_USER],
+      ["EXIGEM_SEGREDO_INTERNO", EXIGEM_SEGREDO_INTERNO],
+      ["EXIGEM_PAPEL", EXIGEM_PAPEL],
+      ["EXIGEM_SEGREDO_OU_USUARIO", EXIGEM_SEGREDO_OU_USUARIO],
+    ] as const) {
       assert(lista.length > 0, `${rotulo} ficou vazia`);
     }
     for (const nome of todas) {
@@ -192,17 +192,20 @@ Deno.test(
 );
 
 // 2FA no servidor: so quem roda entre a senha e o codigo pode aceitar sessao aal1.
-Deno.test("aceitarAal1 fica restrito às funções chamadas antes do segundo fator", async () => {
-  const liberadas: string[] = [];
-  const raiz = new URL("../", import.meta.url);
-  for await (const dir of Deno.readDir(raiz)) {
-    if (!dir.isDirectory || dir.name === "_shared") continue;
-    const src = await fonte(dir.name).catch(() => "");
-    if (src.includes("aceitarAal1")) liberadas.push(dir.name);
-  }
-  assertEquals(liberadas.sort(), [
-    "get-client-ip",
-    "log-security-event",
-    "new-device-alert",
-  ]);
-});
+Deno.test(
+  "aceitarAal1 fica restrito às funções chamadas antes do segundo fator",
+  async () => {
+    const liberadas: string[] = [];
+    const raiz = new URL("../", import.meta.url);
+    for await (const dir of Deno.readDir(raiz)) {
+      if (!dir.isDirectory || dir.name === "_shared") continue;
+      const src = await fonte(dir.name).catch(() => "");
+      if (src.includes("aceitarAal1")) liberadas.push(dir.name);
+    }
+    assertEquals(liberadas.sort(), [
+      "get-client-ip",
+      "log-security-event",
+      "new-device-alert",
+    ]);
+  },
+);
