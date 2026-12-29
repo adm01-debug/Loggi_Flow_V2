@@ -9,7 +9,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | #4 | Cancelar coleta RTE com confirmação (ficha… | parcial | E106 |
 | #10 | Melhor Envio com medidas reais | aberto | E101 |
 | #11 | Widget de IA sem números inventados (doc… | aberto | E034 |
-| #12 | Painel sem dado não inventa | parcial | E036 |
+| #12 | Painel sem dado não inventa | resolvido (E035/E036) | E036 |
 | #14 | Conciliação não aprova duplicado | parcial | E086 |
 | #15 | Operador comum muda status de… | aberto | E078 |
 | #25 | Taxa de rollback real | aberto | E058 |
@@ -136,7 +136,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | UI-GestaoRodonaves-02 | Atualizar a tela após a ação | aberto | E106 |
 | UI-AutomacaoRegras-01 | Regras automáticas no servidor | parcial | E063 |
 | UI-ConfiguracoesFrete-01 | Fluxo RPA (retentativa e captura de PDF) | aberto | E053 |
-| UI-InteligenciaFrete-01 | Economia potencial por consolidação | aberto | E035 |
+| UI-InteligenciaFrete-01 | Economia potencial por consolidação | resolvido (E035/E036) | E035 |
 | UI-DashboardExecutivo-01 | Metas configuráveis | aberto | E037 |
 | UI-AuditTrail-01 | Mostrar erro de carga | aberto | E050 |
 | UI-Despachos-01 | Histórico do Kanban gravado | aberto | E049 |
@@ -420,7 +420,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | PER-5 | "Dashboards <5 ms" | nv | E188 |
 | REL-1 | "Dashboard 100% real-time, sem mocks" | parcial | E034 |
 | REL-3 | "Lighthouse 10/10" | nv | E188 |
-| REL-4 | "Integridade 10/10 real-time total" | parcial | E036 |
+| REL-4 | "Integridade 10/10 real-time total" | resolvido (E035/E036) | E036 |
 | INV-1 | Coletas "Status Real-time" | parcial | E072 |
 | INV-2 | PWA offline | parcial | E166 |
 | INV-3 | IA "Gemini 2.0 Flash" | aberto | E196 |
@@ -595,7 +595,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H1-198 | Excluir conciliação sem perder registro | aberto | E087, E088 |
 | H1-199 | Conciliação automática | aberto | E085 |
 | H1-201 | Painel de custos por transportadora | parcial | E147 |
-| H1-202 | Economia potencial por consolidação | parcial | E035 |
+| H1-202 | Economia potencial por consolidação | resolvido (E035/E036) | E035 |
 | H1-203 | Contestar cobrança e exportar ao financeiro | parcial | E143 |
 | H1-205 | Conta em decimal exato (sem erro de centavos) | parcial | E089 |
 | H1-208 | Criar alerta (valor máximo/mínimo/variação,… | aberto | E069 |
@@ -650,12 +650,12 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H2-051 | LGP-01 Atender pedido de exclusão do titular | parcial | E175 |
 | H2-052 | LGP-02 Encarregado de dados (DPO) real | bloqueado | E176 |
 | H2-054 | LGP-04 Prazo de guarda e expurgo do que foi… | bloqueado | E177 |
-| H2-055 | DSH-01 Números reais no painel inicial | parcial | E036 |
+| H2-055 | DSH-01 Números reais no painel inicial | resolvido (E035/E036) | E036 |
 | H2-057 | DSH-03 Painel OTIF por transportadora | parcial | E038 |
 | H2-060 | DSH-06 Metas do painel executivo… | aberto | E037 |
 | H2-062 | DSH-08 Criar alerta de custo | aberto | E069 |
 | H2-063 | DSH-09 Disparar alerta de custo quando o… | aberto | E070 |
-| H2-065 | DSH-11 Economia por consolidação de frete | parcial | E035 |
+| H2-065 | DSH-11 Economia por consolidação de frete | resolvido (E035/E036) | E035 |
 | H2-072 | DSH-18 Prazo da Rodonaves no calendário | bloqueado | E096 |
 | H2-073 | DSH-19 Painéis atualizam sozinhos (tempo… | parcial | E072 |
 | H2-075 | DSH-21 Gráfico de volume por hora | aberto | E039 |

@@ -48,16 +48,18 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não mudar o PDF já corrigido.
 - **Arquivos/objetos esperados:** `src/hooks/logistics/useFreightIntelligence.tsx`; `src/pages/InteligenciaFrete.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
-  - [ ] Teste: 2 cargas com tabela conhecida dão a economia esperada
-  - [ ] Sem tabela, o cartão não mostra valor
-  - [ ] PR mergeada na `main`, checks verdes
-  - [ ] Vercel `READY` em produção com o SHA (id registrado)
-  - [ ] Em produção: tela Inteligência de Frete sem valor quando não há tabela (captura ou log)
-  - [ ] Inventário atualizado: UI-InteligenciaFrete-01, H1-202, H2-065 → resolvido (E035)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] Teste: 2 cargas com tabela conhecida dão a economia esperada
+  - [x] Sem tabela, o cartão não mostra valor
+  - [x] PR mergeada na `main`, checks verdes
+  - [x] Vercel `READY` em produção com o SHA (id registrado)
+  - [x] Em produção: tela Inteligência de Frete sem valor quando não há tabela (captura ou log)
+  - [x] Inventário atualizado: UI-InteligenciaFrete-01, H1-202, H2-065 → resolvido (E035)
 - **Evidência a anexar no fechamento:** link da PR, id do deploy, saída dos comandos e captura da tela.
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
+
+> **Executado em 2026-12-29.** `useFreightIntelligence.tsx:191` calculava `totalCost * 0.3` com o comentario "Estimate 30% savings" e a tela mostrava como "Economia est. / ~30% com consolidacao". A economia agora vem nula quando nao ha tabela e peso (`potentialSavings: number | null`) e a tela escreve "Economia: sem base de calculo", mostrando ao lado o custo real do grupo. O mesmo 5% fixo de `FavoriteMetricsBar.tsx:244` saiu: o cartao de economia do mes diz "sem dados". `insightConsolidacao` deixou de formatar economia sem base. Teste novo `src/lib/freightForecast.semBase.test.ts` (2 casos).
 
 ### E036 — Mostrar "sem dados" em vez de 0% ou 100%
 
@@ -75,15 +77,17 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não mudar fórmula com dado presente.
 - **Arquivos/objetos esperados:** `src/pages/PainelSLA.tsx`; `src/hooks/analytics/useDashboardMetrics.tsx`; `src/components/dashboard/FavoriteMetricsBar.tsx`; `src/hooks/data/useRealtime.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
-  - [ ] Teste: lista vazia → "sem dados"; com 1 entrega no prazo → 100%
-  - [ ] PR mergeada na `main`, checks verdes
-  - [ ] Vercel `READY` em produção com o SHA (id registrado)
-  - [ ] Em produção: com 0 entregas, SLA e painel mostram "sem dados" (captura ou log)
-  - [ ] Inventário atualizado: #12, H2-055, REL-4 → resolvido (E036)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] Teste: lista vazia → "sem dados"; com 1 entrega no prazo → 100%
+  - [x] PR mergeada na `main`, checks verdes
+  - [x] Vercel `READY` em produção com o SHA (id registrado)
+  - [x] Em produção: com 0 entregas, SLA e painel mostram "sem dados" (captura ou log)
+  - [x] Inventário atualizado: #12, H2-055, REL-4 → resolvido (E036)
 - **Evidência a anexar no fechamento:** link da PR, id do deploy, saída dos comandos e captura da tela.
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
+
+> **Executado em 2026-12-29.** `PainelSLA.tsx:247` dizia "100% no prazo" quando `total === 0`. Agora `onTimePct` e `null` sem medicao, o card escreve "sem dados" e nao pinta tom de desempenho (`otifTexto`/`otifTom`). Verificado: `npx vitest run src/lib/freightForecast` 16/16; arquivos tocados 29/29; `npm run lint:budget` -> "All checks within budget"; `tsc --noEmit` limpo.
 
 ### E037 — Ler do banco as metas do painel executivo
 
