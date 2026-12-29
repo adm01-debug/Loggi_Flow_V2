@@ -132,6 +132,7 @@ import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { descreverFalha } from "@/lib/mensagensErro";
+import { pesoCubadoDaEmbalagem } from "@/lib/custosFrete";
 import { ACIONAVEL, onKeyDownAcionavel } from "@/lib/cardAcionavel";
 import { DataExporter } from "@/components/common/DataExporter";
 
@@ -380,6 +381,29 @@ const emptyForm = {
   transportadora_id: "",
   previsao_entrega: "",
   observacoes: "",
+  peso_kg: "",
+  volumes: "",
+  comprimento_cm: "",
+  largura_cm: "",
+  altura_cm: "",
+  nf_remessa: "",
+};
+
+/**
+ * Dimensoes para `entregas.dimensoes` (etapa 013). So grava quando as tres
+ * medidas vieram: uma embalagem com duas medidas nao calcula cubagem e faria
+ * `pesoCubadoDaEmbalagem` devolver null de qualquer jeito.
+ */
+const dimensoesDoForm = (f: typeof emptyForm) => {
+  const medidas = [f.comprimento_cm, f.largura_cm, f.altura_cm].map((v) =>
+    Number(v),
+  );
+  if (medidas.some((n) => !Number.isFinite(n) || n <= 0)) return null;
+  return {
+    comprimento: medidas[0],
+    largura: medidas[1],
+    altura: medidas[2],
+  };
 };
 
 // Os selects de cliente e transportadora guardam "" enquanto ninguem escolhe, e
@@ -657,6 +681,14 @@ export default function Envios() {
         observacoes: d.observacoes || null,
         status: "aguardando_producao",
         numero_entrega: null,
+        peso_kg: Number(d.peso_kg) > 0 ? Number(d.peso_kg) : null,
+        volumes: Number(d.volumes) > 0 ? Math.trunc(Number(d.volumes)) : null,
+        dimensoes: dimensoesDoForm(d),
+        peso_cubado_kg: pesoCubadoDaEmbalagem(
+          dimensoesDoForm(d),
+          Number(d.volumes),
+        ),
+        nf_remessa: d.nf_remessa.trim() || null,
       };
       const { data: criadas, error } = await supabase
         .from("entregas")
@@ -1431,6 +1463,91 @@ export default function Envios() {
                   value={form.previsao_entrega}
                   onChange={(e) =>
                     setForm({ ...form, previsao_entrega: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="envios-peso">Peso real (kg)</Label>
+                <Input
+                  id="envios-peso"
+                  type="number"
+                  min="0"
+                  step="0.001"
+                  placeholder="Opcional"
+                  value={form.peso_kg}
+                  onChange={(e) =>
+                    setForm({ ...form, peso_kg: e.target.value })
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="envios-volumes">Volumes</Label>
+                <Input
+                  id="envios-volumes"
+                  type="number"
+                  min="1"
+                  step="1"
+                  placeholder="1"
+                  value={form.volumes}
+                  onChange={(e) =>
+                    setForm({ ...form, volumes: e.target.value })
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="envios-comprimento">Comprimento (cm)</Label>
+                <Input
+                  id="envios-comprimento"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  placeholder="Opcional"
+                  value={form.comprimento_cm}
+                  onChange={(e) =>
+                    setForm({ ...form, comprimento_cm: e.target.value })
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="envios-largura">Largura (cm)</Label>
+                <Input
+                  id="envios-largura"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  placeholder="Opcional"
+                  value={form.largura_cm}
+                  onChange={(e) =>
+                    setForm({ ...form, largura_cm: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="envios-altura">Altura (cm)</Label>
+                <Input
+                  id="envios-altura"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  placeholder="Opcional"
+                  value={form.altura_cm}
+                  onChange={(e) =>
+                    setForm({ ...form, altura_cm: e.target.value })
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="envios-nf">N de NF</Label>
+                <Input
+                  id="envios-nf"
+                  placeholder="Opcional"
+                  value={form.nf_remessa}
+                  onChange={(e) =>
+                    setForm({ ...form, nf_remessa: e.target.value })
                   }
                 />
               </div>
