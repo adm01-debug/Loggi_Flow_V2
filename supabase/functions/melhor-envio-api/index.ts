@@ -1,4 +1,6 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { safeFetch } from "../_shared/safeFetch.ts";
+import { credencialDoSlug } from "../_shared/carrierCredentialStore.ts";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { getCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { getRedisClient } from "../_shared/redis.ts";
@@ -106,7 +108,19 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const token = Deno.env.get("MELHOR_ENVIO_TOKEN");
+    // E107: a credencial da tela vence o ambiente. Sem nada gravado, o
+    // `Deno.env` continua valendo — nada que hoje funciona quebra.
+    const token = (
+      await credencialDoSlug(
+        createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+          { auth: { autoRefreshToken: false, persistSession: false } },
+        ),
+        "melhor-envio",
+        "MELHOR_ENVIO_TOKEN",
+      )
+    ).valor;
     if (!isSecretConfigured(token)) {
       return new Response(
         JSON.stringify({ error: "MELHOR_ENVIO_TOKEN not configured" }),

@@ -27,7 +27,8 @@ export function CredenciaisTransportadora({
   transportadoraId: string;
   transportadoraNome: string;
 }) {
-  const { isAdmin } = useAuth();
+  // E107: a ficha pede dev e admin; o banco recusa os demais.
+  const { podeGerenciarCredenciais } = useAuth();
   const queryClient = useQueryClient();
   const [novaChave, setNovaChave] = useState("");
   const [novoValor, setNovoValor] = useState("");
@@ -35,7 +36,7 @@ export function CredenciaisTransportadora({
 
   const { data: chaves = [], isLoading } = useQuery({
     queryKey: ["credenciais-transportadora", transportadoraId],
-    enabled: isAdmin && !!transportadoraId,
+    enabled: podeGerenciarCredenciais && !!transportadoraId,
     queryFn: async (): Promise<string[]> => {
       const { data, error } = await supabase.rpc("transportadora_credenciais_chaves", {
         p_transportadora_id: transportadoraId,
@@ -71,7 +72,7 @@ export function CredenciaisTransportadora({
       toast.error(textoDeFalha("gravar a credencial", e)),
   });
 
-  if (!isAdmin) {
+  if (!podeGerenciarCredenciais) {
     return (
       <p className="text-sm text-muted-foreground">
         Somente administradores veem e alteram as credenciais de {transportadoraNome}.
