@@ -81,7 +81,7 @@ jobs:
       # Pinado no mesmo SHA que o types-sync.yml ja usa: `@v3` e tag movel, e
       # este job carrega o SUPABASE_ACCESS_TOKEN. `latest` tambem era movel
       # (etapa 183): o deploy usa a mesma versao fixa do types-sync.yml.
-      - uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 2.116.0
       - name: Deploy
