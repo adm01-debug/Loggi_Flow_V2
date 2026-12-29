@@ -1,0 +1,313 @@
+
+-- ---------------------------------------------------------------------------
+-- 4) GRUPO DE ROLES: as policies acima dependem de user_roles ter esses nomes.
+--    Se o banco usa outro conjunto, o grant de leitura falha em silencio (a tela
+--    so mostra vazio). Conferir e falar alto, nao passar pano.
+-- ---------------------------------------------------------------------------
+
+-- 5) Gravar a corrida. Idempotente por `loggi_corrida_id`: clicar duas vezes
+--    devolve a MESMA corrida e nao cria outra (contrato caso 2).
+create or replace function public.corrida_loggi_gravar(
+  p_loggi_corrida_id uuid,
+  p_tipo text,
+  p_solicitada_em timestamptz,
+  p_paradas jsonb,
+  p_valor_maximo numeric default null,
+  p_veiculo text default null,
+  p_volumes integer default null,
+  p_peso_kg numeric default null,
+  p_valor_declarado numeric default null,
+  p_retirar_a_partir_de timestamptz default null,
+  p_concluir_ate timestamptz default null,
+  p_loggi_coleta_id uuid default null,
+  p_loggi_entrega_id uuid default null,
+  p_champions_pedido_id text default null,
+  p_supply_pedido_compra_id text default null,
+  p_champions_devolucao_id text default null
+)
+returns public.corridas_loggi
+language plpgsql
+security definer
+set search_path to ''
+as $fn$
+declare
+  v_linha public.corridas_loggi;
+  v_situacao text;
+begin
+  if p_loggi_corrida_id is null then
+    raise exception 'loggi_corrida_id_obrigatorio' using errcode = '22023';
+  end if;
+  if p_tipo is null or p_tipo not in ('coleta', 'entrega', 'devolucao', 'transferencia') then
+    raise exception 'tipo_invalido: %', p_tipo using errcode = '22023';
+  end if;
+  if p_solicitada_em is null then
+    raise exception 'solicitada_em_obrigatorio' using errcode = '22023';
+  end if;
+  -- Caso 5 do contrato: uma parada so nao vira corrida; a tela explica.
+  if p_paradas is null
+     or jsonb_typeof(p_paradas) <> 'array'
+     or jsonb_array_length(p_paradas) < 2 then
+    raise exception 'paradas_insuficientes: a corrida precisa de 2 ou mais paradas'
+      using errcode = '22023';
+  end if;
+  -- Sem teto o Lalamove nao chama sozinho e a corrida nunca sai.
+  if p_valor_maximo is null or p_valor_maximo <= 0 then
+    raise exception 'valor_maximo_obrigatorio' using errcode = '22023';
+  end if;
+
+  -- Regra do dono: ate R$ 150 contrata sem aprovacao; acima precisa de teto
+  -- aprovado. Quem chama informa o teto aprovado; a barreira de verdade fica
+  -- em `corrida_loggi_publicar`, que e o unico caminho para a rua.
+  v_situacao := 'pedida';
+
+  insert into public.corridas_loggi (
+    loggi_corrida_id, loggi_coleta_id, loggi_entrega_id,
+    champions_pedido_id, supply_pedido_compra_id, champions_devolucao_id,
+    tipo, veiculo, volumes, peso_kg, valor_declarado,
+    retirar_a_partir_de, concluir_ate, valor_maximo, solicitada_em, paradas,
+    situacao
+  ) values (
+    p_loggi_corrida_id, p_loggi_coleta_id, p_loggi_entrega_id,
+    p_champions_pedido_id, p_supply_pedido_compra_id, p_champions_devolucao_id,
+    p_tipo, p_veiculo, p_volumes, p_peso_kg, p_valor_declarado,
+    p_retirar_a_partir_de, p_concluir_ate, p_valor_maximo, p_solicitada_em, p_paradas,
+    v_situacao
+  )
+  on conflict (loggi_corrida_id) do nothing
+  returning * into v_linha;
+
+  -- Ja existia: devolve a mesma, sem mexer em andamento.
+  if v_linha.id is null then
+    select * into v_linha from public.corridas_loggi c
+     where c.loggi_corrida_id = p_loggi_corrida_id;
+  end if;
+
+  return v_linha;
+end;
+$fn$;
+
+comment on function public.corrida_loggi_gravar is
+  'E284: grava a corrida. Idempotente por loggi_corrida_id (clique duplo devolve a mesma).';
+
+-- ---------------------------------------------------------------------------
+-- 6) Publicar a ida. A barreira dos R$ 150 mora aqui porque e daqui que o
+--    aviso vai para a rua: acima do teto sem aprovacao nao publica (caso 4).
+--    Usa `eventos_publicar` com p_chave_unica = 'corrida:<id>:solicitada'.
+-- ---------------------------------------------------------------------------
+create or replace function public.corrida_loggi_publicar(
+  p_loggi_corrida_id uuid,
+  p_valor_estimado numeric default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path to ''
+as $fn$
+declare
+  v_corrida public.corridas_loggi;
+  v_evento uuid;
+  v_ids jsonb;
+  v_dados jsonb;
+begin
+  select * into v_corrida from public.corridas_loggi c
+   where c.loggi_corrida_id = p_loggi_corrida_id
+   for update;
+
+  if v_corrida.id is null then
+    raise exception 'corrida_nao_encontrada: %', p_loggi_corrida_id using errcode = 'P0002';
+  end if;
+
+  -- Ja publicada: devolve o evento e nao republica (idempotencia do contrato).
+  if v_corrida.publicada_em is not null then
+    select o.evento_id into v_evento from public.outbox o
+     where o.tipo = 'corrida.solicitada'
+       and o.chave_unica = 'corrida:' || v_corrida.loggi_corrida_id::text || ':solicitada';
+    return v_evento;
+  end if;
+
+  -- Estado final nao volta atras e nao se republica.
+  if v_corrida.situacao in ('entregue', 'devolvida') then
+    raise exception 'corrida_encerrada: % (%)', p_loggi_corrida_id, v_corrida.situacao
+      using errcode = '22023';
+  end if;
+
+  -- Barreira do dinheiro. Acima do teto a corrida espera aprovacao.
+  if p_valor_estimado is not null and p_valor_estimado > v_corrida.valor_maximo then
+    update public.corridas_loggi
+       set situacao = 'aguardando_aprovacao',
+           atualizado_registro_em = now()
+     where id = v_corrida.id;
+    raise exception 'valor_acima_do_teto: estimado % > teto % (pedir aprovacao antes de publicar)',
+      p_valor_estimado, v_corrida.valor_maximo using errcode = '22023';
+  end if;
+
+  v_ids := jsonb_strip_nulls(jsonb_build_object(
+    'loggi_corrida_id', v_corrida.loggi_corrida_id,
+    'loggi_coleta_id', v_corrida.loggi_coleta_id,
+    'loggi_entrega_id', v_corrida.loggi_entrega_id,
+    'champions_pedido_id', v_corrida.champions_pedido_id,
+    'supply_pedido_compra_id', v_corrida.supply_pedido_compra_id,
+    'champions_devolucao_id', v_corrida.champions_devolucao_id
+  ));
+
+  v_dados := jsonb_strip_nulls(jsonb_build_object(
+    'tipo', v_corrida.tipo,
+    'solicitada_em', v_corrida.solicitada_em,
+    'paradas', v_corrida.paradas,
+    'veiculo', v_corrida.veiculo,
+    'volumes', v_corrida.volumes,
+    'peso_kg', v_corrida.peso_kg,
+    'valor_declarado', v_corrida.valor_declarado,
+    'retirar_a_partir_de', v_corrida.retirar_a_partir_de,
+    'concluir_ate', v_corrida.concluir_ate,
+    'valor_maximo', v_corrida.valor_maximo
+  ));
+
+  v_evento := public.eventos_publicar(
+    p_tipo       => 'corrida.solicitada',
+    p_origem     => 'loggi',
+    p_dados      => v_dados,
+    p_ids        => v_ids,
+    p_chave_unica => 'corrida:' || v_corrida.loggi_corrida_id::text || ':solicitada',
+    p_versao     => 1
+  );
+
+  -- eventos_publicar devolve null quando nao ha destino ativo que assine o
+  -- tipo. Antes o evento sumia em silencio; aqui a corrida fica visivel na
+  -- tela como `sem_destino` em vez de parecer publicada.
+  update public.corridas_loggi
+     set situacao = case when v_evento is null then 'sem_destino' else 'publicada' end,
+         publicada_em = case when v_evento is null then null else now() end,
+         atualizado_registro_em = now()
+   where id = v_corrida.id;
+
+  return v_evento;
+end;
+$fn$;
+
+comment on function public.corrida_loggi_publicar is
+  'E284: publica corrida.solicitada. Barra acima do teto (R$ 150 sem aprovacao) e nao republica.';
+
+-- ---------------------------------------------------------------------------
+-- 7) Aplicar a volta `corrida.status`. Uma funcao so, porque as regras 1 a 5 do
+--    contrato valem para os 8 estados:
+--      1. aviso repetido nao muda nada;
+--      2. fora de ordem: usa atualizado_em; final nao volta atras;
+--      3. COMPLETED sem PICKED_UP antes vale como coletado e entregue;
+--      4. devolvida nao e refeita sozinha;
+--      5. sem loggi_corrida_id (ou id desconhecido): guarda em aviso_orfao.
+-- ---------------------------------------------------------------------------
+create or replace function public.corrida_loggi_aplicar_status(
+  p_chave_unica text,
+  p_loggi_corrida_id uuid,
+  p_lalamove_corrida_id uuid,
+  p_lalamove_order_id text,
+  p_status text,
+  p_atualizado_em timestamptz,
+  p_motorista_primeiro_nome text default null,
+  p_veiculo_placa text default null,
+  p_custo numeric default null,
+  p_motivo text default null,
+  p_dados jsonb default '{}'::jsonb
+)
+returns text
+language plpgsql
+security definer
+set search_path to ''
+as $fn$
+declare
+  v_corrida public.corridas_loggi;
+  v_status text := upper(btrim(coalesce(p_status, '')));
+  v_novo text;
+  v_apos timestamp;
+begin
+  if btrim(coalesce(p_chave_unica, '')) = '' then
+    raise exception 'chave_negocio_obrigatoria: corrida.status' using errcode = '22023';
+  end if;
+
+  -- Regra 5: sem id do Loggi nao ha corrida para atualizar.
+  if p_loggi_corrida_id is null then
+    insert into public.corridas_loggi_aviso_orfao
+      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
+    values (p_chave_unica, null, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
+    on conflict (chave_unica) do nothing;
+    return 'orfao_sem_id';
+  end if;
+
+  select * into v_corrida from public.corridas_loggi c
+   where c.loggi_corrida_id = p_loggi_corrida_id
+   for update;
+
+  if v_corrida.id is null then
+    insert into public.corridas_loggi_aviso_orfao
+      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
+    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
+    on conflict (chave_unica) do nothing;
+    return 'orfao_id_desconhecido';
+  end if;
+
+  -- Regra 2: estado final nao volta atras.
+  if v_corrida.situacao in ('entregue', 'devolvida') then
+    return 'ignorado_estado_final';
+  end if;
+
+  -- Regra 2: fora de ordem — aviso com carimbo mais velho que o ultimo aplicado.
+  if p_atualizado_em is not null
+     and v_corrida.atualizado_em is not null
+     and p_atualizado_em < v_corrida.atualizado_em then
+    return 'ignorado_fora_de_ordem';
+  end if;
+
+  v_novo := case v_status
+    when 'ASSIGNING_DRIVER' then 'procurando_motorista'
+    when 'ON_GOING'         then 'a_caminho'
+    when 'PICKED_UP'        then 'coletada'
+    when 'COMPLETED'        then 'entregue'
+    when 'CANCELED'         then 'devolvida'
+    when 'CANCELLED'        then 'devolvida'   -- as duas grafias valem
+    when 'EXPIRED'          then 'devolvida'
+    when 'REJECTED'         then 'devolvida'
+    else null
+  end;
+
+  if v_novo is null then
+    -- Status desconhecido: guarda o aviso e nao inventa andamento.
+    insert into public.corridas_loggi_aviso_orfao
+      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
+    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
+    on conflict (chave_unica) do nothing;
+    return 'status_desconhecido';
+  end if;
+
+  -- Regra 3: COMPLETED sem PICKED_UP antes vale como coletado e entregue.
+  v_apos := case when v_novo = 'entregue' then now() else v_corrida.coletada_em end;
+
+  update public.corridas_loggi c
+     set situacao = v_novo,
+         lalamove_corrida_id = coalesce(p_lalamove_corrida_id, c.lalamove_corrida_id),
+         lalamove_order_id   = coalesce(p_lalamove_order_id, c.lalamove_order_id),
+         -- Regra do contrato: primeiro nome e placa so a partir de ON_GOING.
+         motorista_primeiro_nome = case
+           when v_novo in ('a_caminho', 'coletada', 'entregue')
+             then coalesce(nullif(btrim(coalesce(p_motorista_primeiro_nome, '')), ''), c.motorista_primeiro_nome)
+           else c.motorista_primeiro_nome end,
+         veiculo_placa = case
+           when v_novo in ('a_caminho', 'coletada', 'entregue')
+             then coalesce(nullif(btrim(coalesce(p_veiculo_placa, '')), ''), c.veiculo_placa)
+           else c.veiculo_placa end,
+         -- Regra do dinheiro: custo so em COMPLETED, e o segundo COMPLETED nao
+         -- reescreve o valor ja gravado (caso 14).
+         custo = case
+           when v_novo = 'entregue' then coalesce(c.custo, p_custo)
+           else c.custo end,
+         motivo = case when v_novo = 'devolvida' then coalesce(p_motivo, c.motivo) else c.motivo end,
+         atualizado_em = coalesce(p_atualizado_em, c.atualizado_em),
+         atualizado_registro_em = now()
+   where c.id = v_corrida.id;
+
+  return 'aplicado:' || v_novo;
+end;
+$fn$;
+
+comment on function public.corrida_loggi_aplicar_status is
+  'E284: aplica corrida.status (8 estados) com idempotencia por carimbo. Guarda orfao sem criar corrida.';
