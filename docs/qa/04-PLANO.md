@@ -1,7 +1,11 @@
 # 04 — PLANO DE CORREÇÃO EM 300 ETAPAS
 
 > Gerado por auditoria somente-leitura em 2026-11-22/23, sobre `main` em **`d37ba30`**.
-> **Estado: plano. Nenhuma etapa executada.**
+> **Estado: EXECUTADO (2026-12-29). Nao reexecute nada daqui.**
+> As 300 etapas foram entregues: `05-PROGRESSO.md` tem **300 de 300** fechadas, cada uma com a
+> evidencia no "Registro de execucao". Este arquivo e o **enunciado** lido de `d37ba30` em
+> 2026-11-22/23 e fica como historico: os checkboxes dele nao sao o estado da execucao e nao
+> devem ser marcados. O unico lugar que diz onde a execucao parou e `05-PROGRESSO.md`.
 > Achados e evidências: `03-ACHADOS.md` · Inventário e cobertura: `01-INVENTARIO.md` ·
 > Cenários: `02-CENARIOS.md` · Marcação de progresso: `05-PROGRESSO.md`
 
