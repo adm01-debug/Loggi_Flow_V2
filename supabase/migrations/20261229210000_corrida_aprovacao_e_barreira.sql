@@ -92,7 +92,7 @@ declare
   v_evento uuid;
   v_pendente record;
 begin
-  if not public.pode_aprovar_corrida(auth.uid()) then
+  if not public.pode_aprovar_corrida(public.ensaio_uid()) then
     raise exception 'sem_permissao: so gestor ou admin aprova corrida'
       using errcode = '42501';
   end if;
@@ -140,7 +140,7 @@ begin
 
   update public.corridas_loggi c
      set valor_maximo = p_valor_maximo,
-         aprovado_por = auth.uid(),
+         aprovado_por = public.ensaio_uid(),
          aprovado_em = now(),
          aprovacao_motivo = btrim(p_motivo),
          recusado_por = null,
@@ -199,7 +199,7 @@ as $fn$
 declare
   v_corrida public.corridas_loggi;
 begin
-  if not public.pode_aprovar_corrida(auth.uid()) then
+  if not public.pode_aprovar_corrida(public.ensaio_uid()) then
     raise exception 'sem_permissao: so gestor ou admin recusa corrida'
       using errcode = '42501';
   end if;
@@ -234,7 +234,7 @@ begin
 
   update public.corridas_loggi c
      set situacao = 'devolvida',
-         recusado_por = auth.uid(),
+         recusado_por = public.ensaio_uid(),
          recusado_em = now(),
          recusa_motivo = btrim(p_motivo),
          motivo = btrim(p_motivo),
@@ -278,7 +278,7 @@ alter table public.corridas_loggi_aviso_aprovacao enable row level security;
 drop policy if exists "Gestor e admin leem aviso de corrida barrada" on public.corridas_loggi_aviso_aprovacao;
 create policy "Gestor e admin leem aviso de corrida barrada"
   on public.corridas_loggi_aviso_aprovacao for select to authenticated
-  using (public.pode_aprovar_corrida(auth.uid()));
+  using (public.pode_aprovar_corrida(public.ensaio_uid()));
 
 grant select on public.corridas_loggi_aviso_aprovacao to authenticated;
 

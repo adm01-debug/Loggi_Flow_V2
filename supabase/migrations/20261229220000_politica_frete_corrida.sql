@@ -83,7 +83,7 @@ as $fn$
 declare
   v_json jsonb;
 begin
-  if not public.pode_aprovar_corrida(auth.uid()) then
+  if not public.pode_aprovar_corrida(public.ensaio_uid()) then
     raise exception 'sem_permissao: politica de frete e da gestao de Logistica'
       using errcode = '42501';
   end if;
@@ -127,7 +127,7 @@ declare
   v_novo jsonb;
   v_email text;
 begin
-  if not public.pode_aprovar_corrida(auth.uid()) then
+  if not public.pode_aprovar_corrida(public.ensaio_uid()) then
     raise exception 'sem_permissao: so gestor ou admin altera a politica de frete'
       using errcode = '42501';
   end if;
@@ -141,13 +141,13 @@ begin
       using errcode = '22023';
   end if;
 
-  select p.email into v_email from public.profiles p where p.id = auth.uid();
+  select p.email into v_email from public.profiles p where p.id = public.ensaio_uid();
 
   v_novo := jsonb_build_object(
     'teto_automatico', p_teto_automatico,
     'permite_rateio_por_valor', coalesce(p_permite_rateio_por_valor, false),
     'rateio_por_valor_apenas_percentual', coalesce(p_rateio_por_valor_apenas_percentual, true),
-    'atualizado_por', auth.uid(),
+    'atualizado_por', public.ensaio_uid(),
     'atualizado_por_email', v_email,
     'atualizado_em', now()
   );
