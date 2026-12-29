@@ -16,6 +16,7 @@ import { requestIdDe } from "../_shared/requestId.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { credencialDoSlug } from "../_shared/carrierCredentialStore.ts";
 import { requireUser } from "../_shared/auth.ts";
 
 const LALAMOVE_SANDBOX_URL = "https://rest.sandbox.lalamove.com";
@@ -65,6 +66,17 @@ async function generateSignature(
     .join("");
 }
 
+/** Le a credencial da Lalamove: linha da transportadora primeiro, ambiente depois. */
+async function valorLalamove(chave: string): Promise<string | null> {
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  const achada = await credencialDoSlug(supabase, "lalamove", chave);
+  return achada.valor;
+}
+
 // Make authenticated request to Lalamove API
 async function lalamoveRequest(
   method: string,
@@ -79,8 +91,11 @@ async function lalamoveRequest(
       sandbox: Deno.env.get("LALAMOVE_SANDBOX"),
       supabaseUrl: Deno.env.get("SUPABASE_URL"),
     }) === "sandbox";
-  const apiKey = Deno.env.get("LALAMOVE_API_KEY");
-  const apiSecret = Deno.env.get("LALAMOVE_API_SECRET");
+  // E107: a credencial que a tela salvou na Configuracoes de Frete vence o
+  // `Deno.env`; sem nada gravado, o ambiente continua valendo (nao quebra
+  // quem nunca usou a tela).
+  const apiKey = await valorLalamove("LALAMOVE_API_KEY");
+  const apiSecret = await valorLalamove("LALAMOVE_API_SECRET");
 
   if (!isSecretConfigured(apiKey) || !isSecretConfigured(apiSecret)) {
     throw new Error("Lalamove API credentials not configured");

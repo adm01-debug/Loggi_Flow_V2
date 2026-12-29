@@ -89,6 +89,12 @@ interface AuthContextType {
   profile: Profile | null;
   roles: string[];
   isAdmin: boolean;
+  /**
+   * Pode ler e gravar credencial de transportadora (E107). O banco aceita
+   * admin e dev; o papel `dev` é o da equipe técnica, sem as demais
+   * permissões de admin.
+   */
+  podeGerenciarCredenciais: boolean;
   /** Os papéis só chegam depois do código do 2FA: ainda não se sabe se é admin. */
   rolesPendentes: boolean;
   isLoading: boolean;
@@ -283,6 +289,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const isAdmin = roles.includes("admin");
+  const podeGerenciarCredenciais =
+    isAdmin || roles.includes("dev");
 
   return (
     <AuthContext.Provider
@@ -292,6 +300,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         roles,
         isAdmin,
+        podeGerenciarCredenciais,
         rolesPendentes,
         isLoading,
         signIn,
