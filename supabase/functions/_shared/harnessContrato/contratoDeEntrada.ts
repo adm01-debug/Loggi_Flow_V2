@@ -25,6 +25,7 @@ import { handler as braspressSync } from "../../braspress-sync/index.ts";
 import { handler as carrierGateway } from "../../carrier-gateway/index.ts";
 import { handler as carrierWebhookReceiver } from "../../carrier-webhook-receiver/index.ts";
 import { handler as eventosAdmin } from "../../eventos-admin/index.ts";
+import { handler as gerenciarUsuarios } from "../../gerenciar-usuarios/index.ts";
 import { handler as evolutionWhatsapp } from "../../evolution-whatsapp/index.ts";
 import { handler as externalDbBridge } from "../../external-db-bridge/index.ts";
 import { handler as freightQuoteForGifts } from "../../freight-quote-for-gifts/index.ts";
