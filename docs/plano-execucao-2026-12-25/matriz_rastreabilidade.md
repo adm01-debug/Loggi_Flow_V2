@@ -111,7 +111,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | _regras-de-negocio | Regras extraídas | aberto | E192 |
 | _ordem | Ordem/placar do backlog | aberto | E192 |
 | UI-Index-02 | Recomendações de IA reais | aberto | E034 |
-| UI-Index-03 | Nexus Score real | parcial | E043 |
+| UI-Index-03 | Nexus Score real | resolvido (E043) | E043 |
 | UI-Index-04 | Otimizar rotas no mapa do painel | resolvido (E041) | E041 |
 | UI-Index-05 | Gráfico de volume por hora | aberto | E039 |
 | UI-Index-06 | Ação "REBOOT_OBD_GATEWAY" na anomalia | resolvido (E041) | E041 |
@@ -671,7 +671,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H2-090 | ANA-14 Auto-cura de dados (Nexus) | parcial | E047 |
 | H2-091 | ANA-15 Log tático do Nexus | parcial | E073 |
 | H2-092 | ANA-16 Executar protocolo Nexus no veículo | resolvido (E041) | E041 |
-| H2-093 | ANA-17 Nexus Score do usuário | parcial | E043 |
+| H2-093 | ANA-17 Nexus Score do usuário | resolvido (E043) | E043 |
 | H2-095 | ANA-19 Telemetria biométrica do motorista… | bloqueado | E042 |
 | H2-097 | MAP-02 Pino no endereço certo (sem pino… | parcial | E051 |
 | H2-098 | MAP-03 Transformar endereço em coordenada | parcial | E155 |
