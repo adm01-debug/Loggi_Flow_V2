@@ -754,6 +754,23 @@ export const CONTRATOS_DE_ENTRADA: ContratoDeEntrada[] = [
     // servico todo caso para em 401 e nenhum chega ao schema.
     cabecalhos: { Authorization: "Bearer service-de-teste" },
   },
+  {
+    nome: "gerenciar-usuarios",
+    handler: gerenciarUsuarios,
+    // Menor corpo valido: `listar` nao le mais nada alem da acao
+    // (`gerenciar-usuarios/contract.ts`).
+    payloadValido: { acao: "listar" },
+    campos: [],
+    discriminador: { nome: "acao", pathNoErro: "acao" },
+    // `contract.ts` nao e `.strict()`: chave extra e descartada.
+    recusaCampoExtra: false,
+    env: { SUPABASE_SERVICE_ROLE_KEY: "service-de-teste" },
+    // `requireRole(req, ["admin"])` roda antes da validacao
+    // (`gerenciar-usuarios/index.ts:252`): sem o token de servico e o papel na
+    // `user_roles` todo caso para em 401/403 e nenhum chega ao schema.
+    cabecalhos: { Authorization: "Bearer service-de-teste" },
+    respostasDeRede: [{ quando: "user_roles", corpo: [{ role: "admin" }] }],
+  },
 ];
 
 /**
