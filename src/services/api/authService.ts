@@ -80,13 +80,15 @@ export const authService = {
     return data;
   },
 
-  async fetchRoles(userId: string): Promise<string[]> {
+  /** `null` = o servidor ainda espera o 2FA; os papéis são desconhecidos. */
+  async fetchRoles(userId: string): Promise<string[] | null> {
     const { data, error } = await supabase
       .from("user_roles")
       .select("role")
       .eq("user_id", userId);
 
     if (error) {
+      if (error.code === "PT403") return null;
       log.error("[authService] falha ao carregar papeis:", error);
       return [];
     }

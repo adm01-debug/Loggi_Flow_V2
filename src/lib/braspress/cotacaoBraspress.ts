@@ -215,12 +215,19 @@ export function montarPayloadCotacao(
 /**
  * Origem declarada para a UF de saída da cotação, já com CEP e CNPJ remetente
  * (etapa 044). Devolve `null` quando a UF não tem origem cadastrada no app.
+ * Origem do cadastro da empresa traz a própria UF (E137); com mais de uma na
+ * mesma UF, vale a do CEP informado e, sem coincidência, a primeira cadastrada.
  */
-export function origemDaCotacao<T extends { id: string }>(
-  ufOrigem: string,
-  origens: readonly T[],
-): T | null {
-  const id = ORIGEM_POR_UF[ufOrigem.trim().toUpperCase()];
+export function origemDaCotacao<
+  T extends { id: string; uf?: string; cep?: string },
+>(ufOrigem: string, origens: readonly T[], cepOrigem = ""): T | null {
+  const uf = ufOrigem.trim().toUpperCase();
+  const daUf = uf ? origens.filter((origem) => origem.uf === uf) : [];
+  if (daUf.length > 0) {
+    const cep = somenteDigitos(cepOrigem);
+    return daUf.find((origem) => origem.cep === cep) ?? daUf[0];
+  }
+  const id = ORIGEM_POR_UF[uf];
   if (!id) return null;
   return origens.find((origem) => origem.id === id) ?? null;
 }

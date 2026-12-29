@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { Calculator, Download } from "lucide-react";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { canDispatch, dispatchBlockReason } from "@/lib/rodonaves";
-import { origemPadrao } from "@/lib/rodonaves/origens";
+import { origemPadraoDe } from "@/lib/rodonaves/origens";
+import { useOrigensDespacho } from "@/hooks/logistics/useCadastrosCotacao";
 import {
   executarLote,
   paraCsvLote,
@@ -34,7 +35,8 @@ export function RTELoteCotacao() {
   const [progresso, setProgresso] = useState(0);
   const [concorrencia, setConcorrencia] = useState("3");
 
-  const origem = origemPadrao();
+  const { origens } = useOrigensDespacho();
+  const origem = origemPadraoDe(origens);
   const cepOrigem = (origem?.cep ?? "").replace(/\D/g, "");
   const permitido = canDispatch("quotation");
   const motivo = dispatchBlockReason("quotation") ?? undefined;

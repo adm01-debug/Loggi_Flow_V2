@@ -117,10 +117,12 @@ async function sessaoPeloLink(page: Page, link: string): Promise<void> {
   const ler = () =>
     page.evaluate((nome) => window.localStorage.getItem(nome), chave);
 
-  for (let i = 0; i < 30; i += 1) {
-    if (await ler()) return;
-    await page.waitForTimeout(300);
-  }
+  await page
+    .waitForFunction((nome) => localStorage.getItem(nome) !== null, chave, {
+      timeout: 9_000,
+    })
+    .catch(() => undefined);
+  if (await ler()) return;
 
   // O app não trocou o hash pela sessão. O GoTrue confirma que
   // `http://127.0.0.1:8099/` está na `uri_allow_list` do projeto (responde 303

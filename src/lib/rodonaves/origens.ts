@@ -3,6 +3,8 @@ export interface OrigemFrete {
   nome: string;
   cep: string;
   cnpj: string;
+  /** UF de saída; só as origens do cadastro da empresa trazem. */
+  uf?: string;
 }
 
 export const CHAVE_ORIGENS = "loggi:rodonaves:origens";
@@ -63,7 +65,13 @@ export function origemPorId(id: string): OrigemFrete | null {
 }
 
 export function origemPadrao(): OrigemFrete | null {
-  const origens = lerOrigens();
+  return origemPadraoDe(lerOrigens());
+}
+
+/** A origem preferida deste navegador dentre `origens`, ou a primeira completa. */
+export function origemPadraoDe(
+  origens: readonly OrigemFrete[],
+): OrigemFrete | null {
   const idSalvo =
     typeof localStorage !== "undefined"
       ? localStorage.getItem(CHAVE_ORIGEM_PADRAO)

@@ -7,7 +7,8 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { lerOrigens, type OrigemFrete } from "@/lib/rodonaves/origens";
+import { type OrigemFrete } from "@/lib/rodonaves/origens";
+import { useOrigensDespacho } from "@/hooks/logistics/useCadastrosCotacao";
 import { useMarcaEdicao } from "@/hooks/common/useMarcaEdicao";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -139,7 +140,7 @@ export function RTEAdvancedQuotation() {
 
   // CEP e CNPJ da origem cadastrada voltam sozinhos ao recarregar: não contam
   // como digitação.
-  const origens = lerOrigens();
+  const { origens } = useOrigensDespacho();
   const semOrigem = (form: typeof genForm) => ({
     ...form,
     originZip: origens.some((o) => o.cep === form.originZip)

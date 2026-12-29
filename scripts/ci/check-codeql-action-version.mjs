@@ -48,6 +48,14 @@ export function checar(root = ROOT) {
         `${rel}: github/codeql-action em ${shas.length} versoes diferentes.\n${detalhe}`,
       );
     }
+    // Sem o comentario de versao um bump do Dependabot fica invisivel na revisao.
+    for (const a of achados) {
+      if (!a.tag) {
+        problemas.push(
+          `${rel}: ${a.step}@${a.sha.slice(0, 12)} sem comentario de versao (# vX.Y.Z)`,
+        );
+      }
+    }
   }
   return problemas;
 }
