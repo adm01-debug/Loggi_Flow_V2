@@ -196,7 +196,13 @@ export function montarPrevisaoFrete(
 
 export interface FonteInsights {
   abusivos: { estado: string; percentAbove: number }[];
-  consolidacao: { estado: string; cidade: string; potentialSavings: number }[];
+  consolidacao: {
+    estado: string;
+    cidade: string;
+    /** E035: nulo enquanto nao houver tabela e peso para calcular a economia. */
+    potentialSavings: number | null;
+    totalCost?: number;
+  }[];
   melhorTransportadora: Record<
     string,
     { best: string; worst: string; savings: number }
@@ -235,8 +241,13 @@ function insightAbusivos(
 function insightConsolidacao(
   consolidacao: FonteInsights["consolidacao"],
 ): InsightFrete | null {
-  if (consolidacao.length === 0) return null;
-  const melhor = consolidacao[0];
+  // E035: sem base de calculo `potentialSavings` vem nulo. Nesse caso o grupo
+  // nao promete economia - so nomeia o destino que pode ser consolidado.
+  const comValor = consolidacao.filter(
+    (c) => c.potentialSavings !== null && c.potentialSavings > 0,
+  );
+  if (comValor.length === 0) return null;
+  const melhor = comValor[0];
   return {
     id: "consolidacao",
     title: "Consolidação disponível",

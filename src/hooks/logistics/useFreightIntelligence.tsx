@@ -253,7 +253,7 @@ export function useFreightIntelligence() {
       0,
     );
     const totalConsolidationSavings = consolidationOpportunities.reduce(
-      (acc, o) => acc + o.potentialSavings,
+      (acc, o) => acc + (o.potentialSavings ?? 0),
       0,
     );
     const potentialNegotiationSavings = Object.values(

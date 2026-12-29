@@ -251,6 +251,14 @@ export default function PainelSLA() {
     return { total, critico, alto, medio, ok, onTimePct };
   }, [items]);
 
+  // E036: sem entrega medida o card nao mostra numero nem tom de desempenho.
+  const otifTexto =
+    stats.onTimePct === null ? "sem dados" : `${stats.onTimePct}%`;
+  const otifTom =
+    stats.onTimePct !== null && stats.onTimePct >= metas.metaOnTimePct
+      ? "success"
+      : "warning";
+
   const salvarMetas = () => {
     updateMetas(draftMetas, {
       onSuccess: () => {
@@ -406,15 +414,9 @@ export default function PainelSLA() {
         />
         <StatCard
           label={`OTIF (meta ${metas.metaOnTimePct}%)`}
-          value={stats.onTimePct === null ? "sem dados" : `${stats.onTimePct}%`}
+          value={otifTexto}
           icon={CheckCircle2}
-          tone={
-            stats.onTimePct === null
-              ? "default"
-              : stats.onTimePct >= metas.metaOnTimePct
-                ? "success"
-                : "warning"
-          }
+          tone={otifTom}
         />
       </section>
 
