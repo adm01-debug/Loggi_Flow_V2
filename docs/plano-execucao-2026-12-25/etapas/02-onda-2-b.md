@@ -107,7 +107,7 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não mudar a permissão.
 - **Arquivos/objetos esperados:** `src/pages/Envios.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
   - [ ] Teste: 0 linhas afetadas → mensagem de permissão
   - [ ] PR mergeada na `main`, checks verdes
   - [ ] Vercel `READY` em produção com o SHA (id registrado)
@@ -117,6 +117,22 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
 
+
+**Executado (2026-12-29).** Lacuna reconfirmada: `Envios.tsx` fazia
+`update({ deleted_at }).eq("id", id)` sem pedir contagem, entao com o RLS barrando
+zero linhas mudavam e a tela dizia "Excluido!". O resto do arquivo ja usava
+`assertGravou` (status linha 727, lote 776, comprovante 1534, NF 1548); a exclusao
+era o unico ponto de fora.
+
+Correcao: `update(...).eq(...).select("id")` + `assertGravou(count, "Excluir o envio")`.
+Zero linhas agora vira a mensagem de falta de permissao de `EscritaSemEfeitoError`.
+
+Provas: `tsc --noEmit` exit 0; `vitest src/pages/Envios` **9/9**; `npm run lint:budget`
+0 warnings / 0 errors. O teste novo `src/pages/Envios.exclusao.test.tsx` usa um duble
+**fiel ao PostgREST** (count so vem se a consulta pedir `.select()`): **falha sem a
+correcao e passa com ela**, provado rodando as duas vezes.
+
+Pendente do checklist: deploy Vercel e verificacao em producao (item 4 e 5).
 ### E049 — Gravar o histórico do Kanban pelo banco
 
 - **Rastreio:** UI-Despachos-01 (C) · H1-041 (H1)

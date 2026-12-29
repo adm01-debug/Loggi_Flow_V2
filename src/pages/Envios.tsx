@@ -744,11 +744,16 @@ export default function Envios() {
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      // E048 / H1-003: sem `count` a tela dizia "Excluido!" mesmo quando o RLS
+      // barrava o update e nenhuma linha mudava. O resto do arquivo ja usa
+      // `assertGravou` (status, lote, comprovante, NF); a exclusao ficou de fora.
+      const { error, count } = await supabase
         .from("entregas")
         .update({ deleted_at: new Date().toISOString() })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
       if (error) throw error;
+      assertGravou(count, "Excluir o envio");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["entregas"] });

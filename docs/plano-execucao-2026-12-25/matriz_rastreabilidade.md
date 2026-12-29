@@ -457,7 +457,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | DB-NEW-08 | O vault guarda em `service_role_key` uma… | nv | E028 |
 | DB-NEW-07 | Histórico de migrations fora do padrão | parcial | E059 |
 | H1-002 | Mudar status pela lista (unitário e em lote) | parcial | E078 |
-| H1-003 | Excluir entrega (exclusão lógica) | parcial | E048 |
+| H1-003 | Excluir entrega (exclusão lógica) | resolvido (E048) | E048 |
 | H1-005 | Cancelar entrega | aberto | E093, E094 |
 | H1-008 | Ler NF/comprovante por OCR | bloqueado | E180 |
 | H1-009 | Entrada automática de pedidos (sem digitar) | bloqueado | E083 |
