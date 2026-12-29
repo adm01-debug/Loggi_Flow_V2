@@ -16,6 +16,17 @@
 -- entra se nao existir.
 -- Rollback: supabase/rollbacks/20261229160000_rollback_corridas_loggi_lalamove.sql
 
+-- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014).
+-- As quatro funcoes abaixo (gravar, publicar, aplicar status e ler a corrida)
+-- rodam com o dono por dois motivos so: `corridas_loggi` tem RLS por papel e a
+-- checagem usa `has_role`, que depende de `user_roles` (tambem com RLS); e a
+-- publicacao escreve em `outbox`/`evento_destinos`, que nao tem GRANT para
+-- `authenticated`. A autorizacao NAO vem do privilegio: cada funcao confere o
+-- papel de `auth.uid()` e recusa com 42501 antes de gravar. `set search_path
+-- to ''` e nomes qualificados fecham sequestro de schema.
+-- ---------------------------------------------------------------------------
+
 -- 1) A corrida pedida pelo Loggi.
 create table if not exists public.corridas_loggi (
   id                    uuid primary key default gen_random_uuid(),
