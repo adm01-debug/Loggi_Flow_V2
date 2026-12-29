@@ -26,6 +26,15 @@ describe("parseLoteCsv", () => {
     expect(linhas[0].peso).toBe(1.25);
   });
 
+  it("no valor, R$ 1.500 e mil e quinhentos, nao R$ 1,50", () => {
+    const valores = ["1.500", "1.500,00", "R$ 1.500", "1500.00", "12.500"].map(
+      (valor) =>
+        parseLoteCsv(`cep;peso;valor_mercadoria\n01310100;1;${valor}`).linhas[0]
+          .valorMercadoria,
+    );
+    expect(valores).toEqual([1500, 1500, 1500, 1500, 12500]);
+  });
+
   it("aceita ponto e virgula com virgula decimal", () => {
     const { linhas } = parseLoteCsv(
       "referencia;cep;peso;valor_mercadoria;cnpj_destinatario\nA1;01310100;1,5;10,90;12345678000190",

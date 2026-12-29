@@ -49,36 +49,40 @@ for (const [nome, handler] of FUNCOES) {
       );
       assertEquals(res.status, 422);
       const corpo = await res.json();
-      assertEquals(corpo.error, "VALIDATION_FAILED");
-      assertEquals(corpo.field, "body");
+      assertEquals(corpo.code, "VALIDATION_FAILED");
+      assertEquals(corpo.fields[0].path, "body");
       assert(String(corpo.message).includes("persist"));
-    }));
+    }),
+  );
 
-  Deno.test(`${nome}: body ausente, vazio, {} e null passam da guarda (chega na auth)`, async () => {
-    for (const body of [undefined, "", "   ", "{}", "null"]) {
-      const res = await handler(posta(nome, body));
-      assertEquals(
-        res.status,
-        401,
-        `body ${JSON.stringify(body)} nao chegou na auth`,
-      );
-    }
-  });
+  Deno.test(
+    `${nome}: body ausente, vazio, {} e null passam da guarda (chega na auth)`,
+    async () => {
+      for (const body of [undefined, "", "   ", "{}", "null"]) {
+        const res = await handler(posta(nome, body));
+        assertEquals(
+          res.status,
+          401,
+          `body ${JSON.stringify(body)} nao chegou na auth`,
+        );
+      }
+    },
+  );
 
   Deno.test(`${nome}: body que nao e objeto JSON vira 422`, () =>
     comEnv(async () => {
       for (const body of ["{quebrado", "[1,2]", '"texto"', "42"]) {
         const res = await handler(posta(nome, body));
         assertEquals(res.status, 422, `body ${body} deveria ser recusado`);
-        assertEquals((await res.json()).field, "body");
+        assertEquals((await res.json()).fields[0].path, "body");
       }
-    }));
+    }),
+  );
 }
 
 Deno.test("recusarCorpoInesperado: regras puras", async () => {
-  const { recusarCorpoInesperado } = await import(
-    "../../_shared/corpoVazio.ts"
-  );
+  const { recusarCorpoInesperado } =
+    await import("../../_shared/corpoVazio.ts");
   const h = { "Access-Control-Allow-Origin": "https://loggi.gift.app.br" };
   const req = (body?: string) =>
     new Request("http://local/x", { method: "POST", headers: h, body });
@@ -88,7 +92,19 @@ Deno.test("recusarCorpoInesperado: regras puras", async () => {
   }
   const res = await recusarCorpoInesperado(req('{"persist":true}'), h);
   assertEquals(res?.status, 422);
-  assertEquals((await res!.json()).error, "VALIDATION_FAILED");
+  const envelope = await res!.json();
+  assertEquals(envelope.code, "VALIDATION_FAILED");
+  assertEquals(envelope.fields, [
+    {
+      path: "body",
+      code: "unrecognized_keys",
+      message: envelope.message,
+    },
+  ]);
+  assertEquals(envelope.version, "v1");
+  assert(
+    typeof envelope.requestId === "string" && envelope.requestId.length > 0,
+  );
   assertEquals(
     res!.headers.get("Access-Control-Allow-Origin"),
     h["Access-Control-Allow-Origin"],

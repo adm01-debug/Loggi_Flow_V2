@@ -7,6 +7,7 @@
  *
  * Módulo puro (sem React, sem rede): testado em `loteCotacao.test.ts`.
  */
+import { parseLocaleNumber } from "@/lib/formatters";
 
 export interface LinhaDoLote {
   /** Identificador livre do pedido (número da entrega, NF, referência). */
@@ -143,14 +144,15 @@ function lerLinha(
     return null;
   }
   const volumes = numeroBr(valorDe("volumes"));
-  const valor = numeroBr(valorDe("valorMercadoria"));
+  // Dinheiro nao tem 3 casas: "1.500" aqui e mil e quinhentos (no peso, 1,5 kg).
+  const valor = parseLocaleNumber(valorDe("valorMercadoria")) ?? 0;
   const documento = (valorDe("documentoDestinatario") ?? "").replace(/\D/g, "");
   return {
     referencia: valorDe("referencia") ?? `linha ${numeroDaLinha}`,
     cepDestino: cep,
     peso,
     volumes: Number.isFinite(volumes) && volumes > 0 ? Math.trunc(volumes) : 1,
-    valorMercadoria: Number.isFinite(valor) && valor > 0 ? valor : 0,
+    valorMercadoria: valor > 0 ? valor : 0,
     documentoDestinatario:
       documento.length === 11 || documento.length === 14
         ? documento

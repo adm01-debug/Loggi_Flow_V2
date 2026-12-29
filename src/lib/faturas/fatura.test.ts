@@ -9,6 +9,7 @@ import {
   resumoDaConferencia,
   vencimentoDaPlanilha,
 } from "./fatura";
+import { emReais } from "./planilhaImport";
 
 describe("classificarItem", () => {
   it("considera conciliado quando a diferenca cabe na tolerancia", () => {
@@ -293,6 +294,17 @@ describe("paraNumero", () => {
     expect(paraNumero("")).toBeNull();
     expect(paraNumero("abc")).toBeNull();
     expect(paraNumero(null)).toBeNull();
+  });
+});
+
+describe("emReais", () => {
+  it("lê milhar sem centavos e recusa texto com letra", () => {
+    expect(emReais("1.500")).toBe(1500);
+    expect(emReais("R$ 1.500,00")).toBe(1500);
+    expect(emReais("1234.56")).toBeCloseTo(1234.56, 2);
+    expect(emReais(42)).toBe(42);
+    expect(emReais("12 de 30")).toBeNull();
+    expect(emReais("")).toBeNull();
   });
 });
 

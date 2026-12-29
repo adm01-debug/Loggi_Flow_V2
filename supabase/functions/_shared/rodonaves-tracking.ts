@@ -306,14 +306,14 @@ export async function rastrearComCadeia<T>(
  * ficava sem dado. A conversao fica aqui, pura, para o contrato de escrita
  * ser testavel sem banco.
  */
-function dataIsoDeEvento(texto: string | null): string | null {
+export function dataIsoDeEvento(texto: string | null): string | null {
   if (texto === null || texto === "") return null;
   const limpo = texto.trim();
   if (limpo === "") return null;
   // A RTE é brasileira e manda data local sem fuso: interpretar como UTC
   // deslocaria a trilha em 3 horas e jogaria evento de fim de madrugada para
   // a partição do mês anterior.
-  const semFuso = /^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$/;
+  const semFuso = /^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/;
   const comFuso = /(?:Z|[+-]\d{2}:?\d{2})$/i;
   if (semFuso.test(limpo)) {
     const comHora = /\d{2}:\d{2}/.test(limpo) ? limpo.replace(" ", "T") : `${limpo}T00:00:00`;

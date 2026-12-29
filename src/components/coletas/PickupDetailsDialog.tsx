@@ -4,6 +4,7 @@ import { ColetaStatus } from "./types";
 import { toast } from "sonner";
 import { buildZappConversaUrl } from "@/lib/zappWeb";
 import { formatCurrency } from "@/lib/formatters";
+import { lerFreteEmReais } from "@/hooks/logistics/useApurarFreteFinal";
 import {
   Dialog,
   DialogContent,
@@ -205,14 +206,14 @@ export function PickupDetailsDialog({
   const salvarCustoReal = async () => {
     if (!pickup) return;
 
-    const texto = custoRealTexto.trim().replace(",", ".");
+    const texto = custoRealTexto.trim();
     // Vazio apaga o lancamento: a ficha volta a mostrar o estimado.
-    const valor = texto === "" ? null : Number(texto);
-    if (valor !== null && (!Number.isFinite(valor) || valor < 0)) {
+    const lido = texto === "" ? null : lerFreteEmReais(texto);
+    if (lido && !lido.ok) {
       toast.error("Informe o custo real em reais, por exemplo 1234,56");
       return;
     }
-    const emReais = valor === null ? null : Math.round(valor * 100) / 100;
+    const emReais = lido === null ? null : lido.valor;
 
     setSalvandoCusto(true);
     const consulta = supabase
