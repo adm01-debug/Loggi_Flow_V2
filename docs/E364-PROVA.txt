@@ -1,0 +1,83 @@
+# E364 - politica de frete configuravel (teto da corrida)
+
+Data: 29/12/2026   Branch: claude/feat-e364-politica-frete-<carimbo>
+
+## O defeito
+
+O teto de R$ 150 era numero fixo dentro da barreira de `corrida_loggi_publicar`
+(`p_valor_estimado > v_corrida.valor_maximo`), sem lugar nenhum onde a
+Logistica pudesse ajusta-lo. Mudar o limite exigia migration. O pedido da etapa
+E364 e: "Coordenador ajusta em tela e o sistema aplica o teto."
+
+## O que foi feito
+
+1. `supabase/migrations/20261229220000_politica_frete_corrida.sql`
+   - Politica unica em `app_config` (chave `corrida.politica_frete`), tabela sem
+     GRANT para authenticated: so SECURITY DEFINER le/escreve.
+     Nasce com `teto_automatico = 150` — mesmo numero que ja estava no codigo,
+     sem mudar comportamento no deploy.
+   - `corrida_teto_automatico()`: teto efetivo. Politica ausente ou corrompida
+     cai em 150, nunca em "sem teto".
+   - `corrida_politica_frete()`: leitura para a tela (gestor/admin).
+   - `corrida_politica_frete_definir(teto, por_valor, so_percentual)`:
+     grava quem mudou e quando; recusa zero, negativo e acima de R$ 100.000.
+   - `corrida_loggi_limite_frete(id)`: limite efetivo da corrida = MAIOR entre
+     a politica e o `valor_maximo` aprovado do pedido.
+   - `corrida_loggi_publicar` recriada usando esse limite.
+   - Rollback em `supabase/rollbacks/20261229220000_politica_frete_corrida.sql`.
+
+2. Tela: aba "Politica da Corrida" em `/config-frete`
+   (`src/components/frete/PoliticaFreteCorrida.tsx` + `src/hooks/usePoliticaFrete.ts`).
+   Mostra o teto atual, deixa digitar o novo, tem as duas chaves de rateio e
+   mostra quem mudou por ultimo. Visivel so para gestor/admin.
+
+3. Testes: `docs/E364-casos.sql` (13 assercoes) e
+   `src/pages/__tests__/PoliticaFreteCorrida.teto.test.ts` (validacao do teto).
+
+## Ensaio (pg-descartavel, base `e364b`, imagem supabase/postgres:15.8.1.085)
+
+Cadeia aplicada sem nenhum erro:
+20261229160000 (base corrida) -> 20261229210000 (aprovacao) -> 20261229220000.
+
+### Casos: 13 assercoes, todas `t`, zero `f`
+
+caso1_teto_padrao_150                 t     politica nasce em 150
+caso2_gestor_muda_para_200            t     gestor muda, servidor passa a usar 200
+caso2_registra_quem_mudou             t     guarda e-mail de quem mudou
+caso3_operador_nao_altera             t     operador recebe 42501
+caso4_teto_invalido_nao_entra         t     zero, negativo e 999999 recusados (3/3)
+caso5_politica_maior_que_pedido       t     limite = maior(politica, pedido)
+caso5_pedido_maior_que_politica       t     pedido aprovado maior vence
+caso6_180_passa_com_teto_200          t     R$ 180 que barraria em 150 agora publica
+caso6_850_abaixo_de_900_passa         t     abaixo do teto do pedido publica
+caso6_pedido_manda_acima_da_politica  t     R$ 850 com politica 200 e pedido 900 publica
+caso6_260_acima_de_tudo_barra         t     R$ 260 com pedido 250 vai para aguardando_aprovacao
+caso7_politica_corrompida_volta_150   t     JSON invalido nao desliga o teto
+caso7_politica_ausente_volta_150      t     politica apagada nao desliga o teto
+
+### Ciclo ida / volta
+
+Antes do rollback: 4 corridas, politica presente, teto = 150.
+Rollback aplicado sem erro:
+  - 4 corridas intactas (nada apagado, nenhum dado de corrida perdido);
+  - politica removida, `corrida_teto_automatico` deixa de existir (0 funcoes);
+  - barreira volta a comparar com `valor_maximo` cru: corrida com pedido 250 e
+    estimado 260 foi para `aguardando_aprovacao`, igual ao comportamento anterior.
+Reaplicada: teto volta a 150 e as 5 corridas continuam la.
+
+## Front
+
+- `npx tsc --noEmit` -> exit 0, sem saida.
+- `npx eslint` nos 3 arquivos tocados -> 0 erros, 1 aviso
+  (`react-hooks/set-state-in-effect`, espelhado de proposito: o formulario
+  parte do que veio do servidor).
+- `npx vitest run src/pages/__tests__/PoliticaFreteCorrida.teto.test.ts` -> 2/2.
+- `npx vitest run src/pages/ConfiguracoesFrete.escritaSilenciosa.test.tsx` -> 6/6.
+
+## O que NAO foi verificado
+
+- Nao abri `/config-frete` no navegador contra a base de producao: a tela so
+  sera exercitada de verdade depois do deploy. As duas RPCs foram chamadas no
+  banco de ensaio, que e o mesmo codigo.
+- Rateio de frete (dividir por peso x por valor) ficou so como politica
+  guardada: o calculo do rateio mora no Champions, nao aqui.
