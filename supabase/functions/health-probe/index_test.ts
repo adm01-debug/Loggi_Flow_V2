@@ -62,6 +62,59 @@ Deno.test(
   },
 );
 
+// Etapa 074/075: a sonda nao le corpo. Corpo ausente ou `{}` (o que o cron
+// manda, migration 20261202210000_cron_health_probe.sql) tem de continuar
+// passando; qualquer chave vira 422 no envelope unico.
+async function comAutorizacaoSemConfig(
+  body: string | undefined,
+): Promise<Response> {
+  Deno.env.set("INTERNAL_FN_SECRET", "segredo-certo");
+  const urlAntiga = Deno.env.get("SUPABASE_URL");
+  Deno.env.delete("SUPABASE_URL");
+  try {
+    return await handler(
+      new Request(url, {
+        method: "POST",
+        headers: {
+          "x-internal-secret": "segredo-certo",
+          "Content-Type": "application/json",
+        },
+        body,
+      }),
+    );
+  } finally {
+    Deno.env.delete("INTERNAL_FN_SECRET");
+    if (urlAntiga) Deno.env.set("SUPABASE_URL", urlAntiga);
+  }
+}
+
+Deno.test(
+  "health-probe: corpo ausente passa pelo filtro de corpo",
+  async () => {
+    const res = await comAutorizacaoSemConfig(undefined);
+    assertEquals(res.status, 503);
+    const body = await res.json();
+    assertEquals(body.error, "CONFIG_AUSENTE");
+  },
+);
+
+Deno.test("health-probe: corpo `{}` passa pelo filtro de corpo", async () => {
+  const res = await comAutorizacaoSemConfig("{}");
+  assertEquals(res.status, 503);
+  const body = await res.json();
+  assertEquals(body.error, "CONFIG_AUSENTE");
+});
+
+Deno.test("health-probe: corpo com chave devolve 422 no envelope", async () => {
+  const res = await comAutorizacaoSemConfig(JSON.stringify({ algo: 1 }));
+  assertEquals(res.status, 422);
+  const body = await res.json();
+  assertEquals(body.code, "VALIDATION_FAILED");
+  assertEquals(body.fields[0].path, "body");
+  assertEquals(body.fields[0].code, "unrecognized_keys");
+  assertEquals(typeof body.version, "string");
+});
+
 smokeTest(
   "health-probe: endpoint publicado nao devolve 5xx a anon nem vaza segredo",
   async () => {

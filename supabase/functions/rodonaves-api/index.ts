@@ -249,6 +249,7 @@ import {
   statusDoEvento,
   ultimoEvento,
 } from "../_shared/rodonaves-tracking.ts";
+import { camposDaEntregaConfirmada } from "../_shared/dataEntregaReal.ts";
 import {
   descricaoDaReversa,
   motivoDaReversa,
@@ -4080,7 +4081,7 @@ export const handler = async (req: Request): Promise<Response> => {
         const consultaEntregas = supabase
           .from("entregas")
           .select(
-            "id, nf_remessa, codigo_rastreamento, numero_entrega, status, previsao_entrega, transportadora_id, cliente:clientes(contato_telefone), transportadoras!inner(nome_fantasia, codigo_integracao)",
+            "id, nf_remessa, codigo_rastreamento, numero_entrega, status, observacoes, previsao_entrega, transportadora_id, cliente:clientes(contato_telefone), transportadoras!inner(nome_fantasia, codigo_integracao)",
           )
           .eq("transportadoras.codigo_integracao", "rodonaves")
           .not("nf_remessa", "is", null);
@@ -4300,7 +4301,10 @@ export const handler = async (req: Request): Promise<Response> => {
                   .update({
                     status: newStatus,
                     ...(newStatus === "entregue"
-                      ? { data_entrega_efetiva: new Date().toISOString() }
+                      ? camposDaEntregaConfirmada(
+                          ultimo.evento.date ?? ultimo.data,
+                          entrega.observacoes,
+                        )
                       : {}),
                   })
                   .eq("id", entrega.id);

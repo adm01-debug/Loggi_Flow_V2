@@ -7,6 +7,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { recusarCorpoInesperado } from "../_shared/corpoVazio.ts";
 import { getWeather } from "../_shared/weather.ts";
 import { avaliarClima } from "../_shared/riskZoneFromWeather.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
@@ -23,7 +24,11 @@ export const handler = async (req: Request): Promise<Response> => {
   }
   if (req.method !== "POST") {
     return new Response(
-      JSON.stringify({ success: false, error: "METHOD_NOT_ALLOWED", message: "Method not allowed" }),
+      JSON.stringify({
+        success: false,
+        error: "METHOD_NOT_ALLOWED",
+        message: "Method not allowed",
+      }),
       {
         status: 405,
         headers: {
@@ -39,7 +44,11 @@ export const handler = async (req: Request): Promise<Response> => {
     const auth = await requireUser(req);
     if (!auth.ok || auth.claims.role !== "service_role") {
       return new Response(
-        JSON.stringify({ success: false, error: "UNAUTHORIZED", message: "Unauthorized" }),
+        JSON.stringify({
+          success: false,
+          error: "UNAUTHORIZED",
+          message: "Unauthorized",
+        }),
         {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -47,6 +56,12 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
   }
+
+  // Esta funcao nao le o corpo: o cron manda `{}` e os parametros vem do banco.
+  // Sem esta guarda, um body como `{ "force": true }` era ignorado em silencio e
+  // o chamador acreditava que a opcao tinha valido.
+  const corpoRecusado = await recusarCorpoInesperado(req, corsHeaders);
+  if (corpoRecusado) return corpoRecusado;
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -66,7 +81,10 @@ export const handler = async (req: Request): Promise<Response> => {
       .eq("key", "weather_risk_enabled");
 
     if (isFlagDisabled(flagLinhas, "weather_risk_enabled")) {
-      log(LogLevel.INFO, "Risk zone sync skipped — weather_risk_enabled is off");
+      log(
+        LogLevel.INFO,
+        "Risk zone sync skipped — weather_risk_enabled is off",
+      );
       return new Response(
         JSON.stringify({
           success: true,

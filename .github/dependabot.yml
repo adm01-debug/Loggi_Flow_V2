@@ -29,3 +29,12 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # github/codeql-action/init e /analyze precisam andar SEMPRE na mesma versao: o init grava um
+      # arquivo de configuracao versionado que o analyze le, e versoes diferentes abortam o job com
+      # "Loaded a configuration file for version 'X', but running version 'Y'". Sem este grupo o
+      # Dependabot abria uma PR por sub-acao (#1293 bumpou so o analyze e quebrou o CodeQL de todas
+      # as PRs do repo). Qualquer outra action fica em grupo separado.
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"

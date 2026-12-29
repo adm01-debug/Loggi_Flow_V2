@@ -98,6 +98,8 @@ export const useCotacoesMulticanal = () => {
       prazo_dias?: number;
       observacoes?: string;
       status?: string;
+      expires_at?: string;
+      normalization_data?: Json;
     }) => {
       const { data: result, error } = await supabase
         .from("cotacoes_multicanal")

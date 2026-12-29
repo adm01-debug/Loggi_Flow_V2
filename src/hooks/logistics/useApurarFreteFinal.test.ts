@@ -73,6 +73,7 @@ describe("lerFreteEmReais", () => {
     expect(lerFreteEmReais("1234.56")).toEqual({ ok: true, valor: 1234.56 });
     expect(lerFreteEmReais("1.234,56")).toEqual({ ok: true, valor: 1234.56 });
     expect(lerFreteEmReais(" 90 ")).toEqual({ ok: true, valor: 90 });
+    expect(lerFreteEmReais("1.500")).toEqual({ ok: true, valor: 1500 });
   });
 
   it("recusa vazio, texto e negativo", () => {
