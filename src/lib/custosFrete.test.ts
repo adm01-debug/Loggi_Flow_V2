@@ -28,7 +28,7 @@ describe("custosFrete", () => {
     ).toBe(14.4);
     // aceita string, como o jsonb volta do banco
     expect(
-      pesoCubadoDaEmbalagem({ comprimento: "40", largura: "30", altura: "20" }, "1"),
+      pesoCubadoDaEmbalagem({ comprimento: "40", largura: "30", altura: "20" }, 1),
     ).toBe(7.2);
     expect(FATOR_CUBAGEM_RODOVIARIO).toBe(300);
   });

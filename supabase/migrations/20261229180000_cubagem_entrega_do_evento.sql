@@ -85,6 +85,8 @@ COMMENT ON FUNCTION public.loggi_peso_cubado_kg(numeric, numeric, numeric, integ
 -- -----------------------------------------------------------------------------
 -- 2. O consumidor de pedido.aprovado passa a ler medidas e volumes.
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: chamado pelo despachante no recebimento do
+-- evento (service_role), sem sessao de usuario; roda com o dono da funcao.
 CREATE OR REPLACE FUNCTION public.loggi_criar_entrega_do_pedido(p_evento_id uuid)
 returns boolean
 language plpgsql

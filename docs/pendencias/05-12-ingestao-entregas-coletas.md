@@ -45,6 +45,35 @@ destino, o motivo fica em `evento_publicacao_falha` com a linha **sem**
    emissor for combinado (`pedido.aprovado` não está em
    `_shared/promo-tarefas/contratos.gerado.ts`, porque o dono é outro sistema).
 
+## Atualização (2026-12-29) — a cubagem foi ligada; o resto depende do emissor
+
+Medido nesta data: `tipo_frete` e `prioridade_prazo` **não estavam órfãos**. O
+`tipo_frete` tem DEFAULT `'cif'` na tabela desde a criação e o cadastro manual
+já o escolhe na tela; `prioridade_prazo` é gravado por `loggi_aplicar_prazo_iniciado`
+(`20261215160000`), que consome `pedido.prazo_iniciado@1`. Nada a fazer nesses dois.
+
+`dimensoes` e `peso_cubado_kg` eram outro caso: as colunas nasceram em
+`20261207210000` (etapa 013), cujo comentário manda a aplicação calcular a
+cubagem (etapa 046), e **nenhum caminho gravava as duas** — nem o evento, nem o
+cadastro manual. Efeito: `pesoCobrado()` (`src/lib/custosFrete.ts`) caía sempre no
+peso real, e caixa grande e leve custava como caixa pequena.
+
+Fechado na PR da branch `claude/fix-cubagem-entrega-291229-1830`:
+
+- `pesoCubadoDaEmbalagem()` e `FATOR_CUBAGEM_RODOVIARIO = 300` em
+  `src/lib/custosFrete.ts`, com teste;
+- campos de peso, volumes, comprimento, largura, altura e NF no cadastro de
+  `src/pages/Envios.tsx`, gravando `dimensoes` e `peso_cubado_kg`;
+- migration `20261229180000_cubagem_entrega_do_evento.sql`: o consumidor de
+  `pedido.aprovado` passa a ler `comprimento_cm`/`largura_cm`/`altura_cm` e
+  gravar as duas colunas, com `coalesce` no caminho de evento repetido (nunca
+  sobrescreve o que a operação corrigiu na mão). Rollback correspondente.
+
+**O que continua aberto**: o item 1 (fonte oficial) e o item 2 (fornecedor da
+coleta) seguem sendo acordo entre sistemas, não código deste repositório. E o
+payload de `pedido.aprovado` só traz as medidas se o Champions passar a
+mandá-las — a função agora as consome, mas quem as preenche é o emissor.
+
 ## Histórico (mantido para rastreio)
 
 ## Bloqueio medido (2026-12-05) — não é falta de mapa, é falta de credencial válida

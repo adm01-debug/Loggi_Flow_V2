@@ -60,16 +60,19 @@ export interface MargemGeral {
  * (etapa 013): `{"comprimento":n,"largura":n,"altura":n}`. Lido como
  * `unknown` porque o jsonb volta sem tipo do banco.
  */
+/** Medida em cm como o jsonb devolve do banco: numero ou string numerica. */
+export type MedidaEmCm = number | string | null | undefined;
+
 export interface MedidasEmbalagem {
-  comprimento?: number | string | null;
-  largura?: number | string | null;
-  altura?: number | string | null;
+  comprimento?: MedidaEmCm;
+  largura?: MedidaEmCm;
+  altura?: MedidaEmCm;
 }
 
 /** Fator de cubagem rodoviario do setor, em kg/m3 (etapa 015/046). */
 export const FATOR_CUBAGEM_RODOVIARIO = 300;
 
-const medidaEmCm = (valor: number | string | null | undefined): number => {
+const medidaEmCm = (valor: MedidaEmCm): number => {
   const n = Number(valor);
   return Number.isFinite(n) && n > 0 ? n : 0;
 };

@@ -129,8 +129,10 @@ export function ImportarXmlCte({
         className="hidden"
         aria-label="Arquivo XML do CT-e"
         onChange={(e) => {
-          void escolherArquivo(e.target.files?.[0]);
-          e.target.value = "";
+          // Reset pelo ref, nao por e.target.value: nao reescreve o valor do
+          // arquivo de volta no DOM (sink de js/xss-through-dom, CodeQL #27).
+          void escolherArquivo(e.currentTarget.files?.[0]);
+          if (inputRef.current) inputRef.current.value = "";
         }}
       />
       <Button
