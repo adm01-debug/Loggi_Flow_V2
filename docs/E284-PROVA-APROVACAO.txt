@@ -1,0 +1,87 @@
+E284 - LAUDO DO LUX NA #1504: APROVACAO, RECUSA E BARREIRA DO STATUS
+=====================================================================
+
+O QUE O LAUDO APONTOU (commit 46e91862c)
+---------------------------------------
+1 (bloqueia) Corrida aprovada nao conseguia sair. Acima de R$ 150 ela ia para
+  `aguardando_aprovacao` e ficava la PARA SEMPRE: nao existia funcao de
+  aprovacao na migration, e `publicar` nao tem caminho de saida desse estado.
+  No negocio: toda corrida acima do teto travava, inclusive a que o dono aprovou.
+
+2 (bloqueia) O comentario de `corrida_loggi_publicar` dizia que a marca estava
+  em "AUTONOMOUS transaction de verdade" e que por isso saiu para uma funcao
+  propria. PL/pgSQL nao tem transacao autonoma; o codigo chama
+  `corrida_loggi_marcar_aguardando` dentro do proprio bloco. Documentacao falsa
+  numa funcao de dinheiro.
+
+3 (medio) Em `aguardando_aprovacao`, o status do Lalamove movia a corrida para
+  `a_caminho`: a marca barrava o aviso de saida, nao o andamento.
+
+REPRODUZIDO ANTES DA CORRECAO (pg-descartartavel e284, migrations da #1504)
+-------------------------------------------------------------------------
+  barra em 200        -> situacao aguardando_aprovacao, sem aviso na outbox
+  publicar com 130    -> SAIA (o teto era 150: nao barrava de novo!)
+  status ON_GOING     -> aplicado:a_caminho  (andou mesmo barrada)
+
+O QUE FOI FEITO (20261229210000_corrida_aprovacao_e_barreira.sql)
+----------------------------------------------------------------
+- `pode_aprovar_corrida(user)` -> admin (user_roles) OU gestor (profiles.cargo).
+- Colunas da decisao: aprovado_por / aprovado_em / aprovacao_motivo e
+  recusado_por / recusado_em / recusa_motivo, com restricao de que nao pode
+  haver aprovacao e recusa ao mesmo tempo.
+- `corrida_loggi_aprovar(id, teto, motivo)`: so gestor/admin, motivo obrigatorio,
+  so sai de `aguardando_aprovacao`, sobe o teto e PUBLICA na mesma chamada
+  (aprovada = vai para a rua). Clique duplo devolve o mesmo evento.
+- `corrida_loggi_recusar(id, motivo)`: so gestor/admin, encerra em `devolvida`
+  sem publicar. Recusar o que ja saiu e barrado (o cancelamento no Lalamove e
+  outro fluxo).
+- Tabela `corridas_loggi_aviso_aprovacao`: aviso de andamento que chega
+  enquanto a corrida espera aprovacao fica guardado e e aplicado na aprovacao.
+- `corrida_loggi_aplicar_status` devolve `guardado:aguardando_aprovacao` e NAO
+  move a corrida barrada (defeito 3).
+- Comentario de `corrida_loggi_publicar` reescrito para o que o codigo faz: a
+  marca sobrevive porque quem chama faz commit; rollback do chamador desfaz.
+- Rollback completo em supabase/rollbacks/20261229210000_...sql, que devolve
+  tambem a `aplicar_status` antiga.
+
+TELA (antes nao existia)
+------------------------
+`/corridas-aprovacao` (menu Rede Logistica > "Corridas a Aprovar"):
+fila das corridas barradas, com teto, tipo e data; Aprovar pede teto e motivo;
+Recusar pede motivo. Quem nao e gestor/admin ve o aviso e nao ve botao. O banco
+decide de verdade; a tela so chama.
+
+CICLO ENSAIADO (pg-descartavel pgd-lala29-6684, postgres:17, base minima)
+-------------------------------------------------------------------------
+aplicar 160000 + 210000   -> sem erro
+reaplicar 210000          -> sem erro
+voltar 210000             -> tabela, 3 funcoes e 6 colunas somem; a corrida
+                             barrada volta a andar com o status (comportamento
+                             antigo, esperado); dados preservados
+reaplicar 210000          -> volta, 3 corridas intactas
+
+10 CASOS / 26 ASSERCOES (docs/E284-casos-aprovacao.sql, todas verdes)
+----------------------------------------------------------------------
+ 1 barrada em 200 nao publica (situacao aguardando_aprovacao)
+ 2 status do Lalamove nao movimenta a barrada (guardado:, situacao igual)
+ 3 usuario comum recusado ao aprovar (42501)
+ 4 motivo vazio recusado
+ 5 gestor aprova em 200: SAI, com quem/quando/por que, teto 200, aviso limpo,
+   um unico aviso na outbox
+ 6 aprovar de novo e idempotente (nao duplica aviso)
+ 7 recusa por gestor encerra sem publicar, com autor e motivo
+ 8 recusar corrida ja publicada e barrado
+ 9 admin tambem aprova (acima de 900)
+10 sem sessao nao aprova
+
+FRONT
+-----
+npx tsc --noEmit exit 0; eslint sem erro (3 avisos de estilo);
+vitest: 3 testes novos da tela + 12 testes de rota verdes.
+
+NAO COBERTO
+-----------
+- A edge que recebe `corrida.status` do Lalamove nao existe nesta PR (a
+  `aplicar_status` e o banco dela); o laudo tambem nao pode testa-la.
+- O cancelamento no Lalamove depois de publicada continua fora: recusar so
+  vale antes de publicar.
