@@ -1,0 +1,85 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (1)"
+  ],
+  "componentes": [
+   "src/components (330)",
+   "src/pages (94)",
+   "src/features (48)"
+  ],
+  "hooks": [
+   "src/hooks (193)",
+   "src/features (46)",
+   "src/components (8)"
+  ],
+  "servicos_logica": [
+   "src/lib (142)",
+   "src/services (6)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (734)",
+   "tests/ (172)",
+   "outro (66)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (22)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (45)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (91%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (99%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (90%)"
+ },
+ "barrels_index": 13,
+ "extensao_componentes": [
+  ".tsx (482)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "@contracts/": "supabase/functions/_shared/contracts/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix(banco): desativar o cron de auditoria do banco antigo por cron.alter_job (#1398)",
+   "feat(eventos): Estoki recebe os avisos de pedido despachado e entregue (#1476)",
+   "feat(dashboard): metas do painel executivo lidas do banco (#1429)",
+   "feat(ocorrencias): responsável por ocorrência e filtro \"minhas ocorrências\" (#1428)",
+   "feat(cotacao): cadastro de origens de despacho e caixas padrão (#1427)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
