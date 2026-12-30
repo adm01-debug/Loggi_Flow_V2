@@ -14,6 +14,7 @@ drop view if exists public.freight_webhooks_sem_segredo;
 -- freight_webhooks volta a ser so admin (estado da migration 20260628133303).
 drop policy if exists "Alcada le webhooks de frete" on public.freight_webhooks;
 drop policy if exists "Alcada grava webhooks de frete" on public.freight_webhooks;
+drop policy if exists "Servidor acessa webhooks de frete" on public.freight_webhooks;
 create policy "Admins manage freight_webhooks"
   on public.freight_webhooks for all to authenticated
   using (public.has_role(auth.uid(), 'admin'))
@@ -23,6 +24,8 @@ create policy "Admins manage freight_webhooks"
 drop policy if exists "Leitura de logistica reversa" on public.logistica_reversa;
 drop policy if exists "Abertura de logistica reversa sem dinheiro" on public.logistica_reversa;
 drop policy if exists "Aprovacao de logistica reversa exige alcada" on public.logistica_reversa;
+drop policy if exists "Atualizacao de logistica reversa" on public.logistica_reversa;
+drop policy if exists "Servidor le e grava logistica reversa" on public.logistica_reversa;
 create policy "Allow authenticated read logistica_reversa"
   on public.logistica_reversa for select to authenticated using (true);
 create policy "Allow authenticated insert logistica_reversa"

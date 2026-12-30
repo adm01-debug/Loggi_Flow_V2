@@ -181,6 +181,50 @@ describe("RLS · escrita anônima bloqueada em tabelas sensíveis", () => {
   }
 });
 
+describe("E106 · alçada financeira no servidor", () => {
+  it("autorizacoes_gasto não é legível nem gravável por anônimo", async (ctx) => {
+    if (!online) ctx.skip();
+    const leitura = await pedir(`${SUPABASE_URL}/rest/v1/autorizacoes_gasto?select=id&limit=1`);
+    const corpo = await leitura.text();
+    const negado =
+      leitura.status === 401 ||
+      leitura.status === 403 ||
+      corpo.trim() === "[]";
+    expect(negado).toBe(true);
+
+    const escrita = await insertRow("autorizacoes_gasto", {
+      tipo: "estorno",
+      motivo: "tentativa anonima",
+    });
+    expect(escrita.status).not.toBe(201);
+    expect(escrita.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it("a view sem segredo não expõe a coluna secret_key", async (ctx) => {
+    if (!online) ctx.skip();
+    const r = await pedir(
+      `${SUPABASE_URL}/rest/v1/freight_webhooks_sem_segredo?select=secret_key&limit=1`,
+    );
+    expect(r.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it("a RPC de autorização não deixa anônimo registrar gasto", async (ctx) => {
+    if (!online) ctx.skip();
+    const r = await pedir(
+      `${SUPABASE_URL}/rest/v1/rpc/registrar_autorizacao_gasto`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          p_tipo: "estorno",
+          p_valor: 500,
+          p_motivo: "tentativa anonima",
+        }),
+      },
+    );
+    expect(r.status).not.toBe(200);
+  });
+});
+
 describe("RLS · endpoint público continua acessível", () => {
   it("RPC get_public_tracking não devolve permission denied", async (ctx) => {
     if (!online) ctx.skip();

@@ -59,11 +59,15 @@ export const handler = async (req: Request): Promise<Response> => {
   // Qualquer conta logada podia fazer isso; agora exige alcada financeira —
   // mesma regra da policy de escrita de `freight_webhooks`.
   if (auth.claims.role !== "service_role") {
+    const userId = auth.claims.sub;
+    if (!userId) {
+      return json({ success: false, error: "UNAUTHORIZED" }, 401, req);
+    }
     const { data: temAlcada, error: erroAlcada } = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       { auth: { autoRefreshToken: false, persistSession: false } },
-    ).rpc("tem_alcada_financeira", { _user_id: auth.claims.sub });
+    ).rpc("tem_alcada_financeira", { _user_id: userId });
 
     // Fail-closed: se nao deu para conferir, nao dispara.
     if (erroAlcada || temAlcada !== true) {

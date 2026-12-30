@@ -230,6 +230,16 @@ create trigger trg_logistica_reversa_alcada
   for each row
   execute function public.logistica_reversa_exige_alcada();
 
+-- service_role e o servidor (edge functions). Sem policy propria ele fica
+-- cego: RLS ligada e zero linha, e a automacao para. NAO e um furo: essas
+-- policies nao abrem nada para usuario logado.
+drop policy if exists "Servidor le e grava logistica reversa" on public.logistica_reversa;
+create policy "Servidor le e grava logistica reversa"
+  on public.logistica_reversa for all
+  to service_role
+  using (true)
+  with check (true);
+
 -- ---------------------------------------------------------------------------
 -- 4. Disparo pago (freight_webhooks).
 --    A policy de escrita ja e admin (migration 20260628133303). Falta a
@@ -249,6 +259,15 @@ create policy "Alcada grava webhooks de frete"
   to authenticated
   using (public.eu_tenho_alcada_financeira())
   with check (public.eu_tenho_alcada_financeira());
+
+-- O servidor (disparo de webhook, chamado por service_role) precisa do
+-- segredo para assinar a chamada: sem policy propria ele veria zero linha.
+drop policy if exists "Servidor acessa webhooks de frete" on public.freight_webhooks;
+create policy "Servidor acessa webhooks de frete"
+  on public.freight_webhooks for all
+  to service_role
+  using (true)
+  with check (true);
 
 -- O segredo do endpoint nao sai na view, mas a view PRECISA funcionar para o
 -- operador sem alcada: quem configura webhook de transportadora e o operador,
