@@ -1,11 +1,10 @@
-/* eslint-disable max-lines */
+ 
 import { m } from "framer-motion";
 import {
   Truck,
   Loader2,
   Mail,
   Lock,
-  User,
   Shield,
   Eye,
   EyeOff,
@@ -23,7 +22,6 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import {
   FadeIn,
   StaggerContainer,
@@ -41,15 +39,6 @@ interface AuthFormPanelProps {
   setLoginPassword: (v: string) => void;
   showLoginPassword: boolean;
   setShowLoginPassword: (v: boolean) => void;
-  // Signup
-  signupEmail: string;
-  setSignupEmail: (v: string) => void;
-  signupPassword: string;
-  setSignupPassword: (v: string) => void;
-  signupFullName: string;
-  setSignupFullName: (v: string) => void;
-  showSignupPassword: boolean;
-  setShowSignupPassword: (v: boolean) => void;
   // State
   isLoading: boolean;
   errors: Record<string, string>;
@@ -57,9 +46,7 @@ interface AuthFormPanelProps {
   lockoutRemaining: number;
   // Handlers
   handleLogin: (e: React.FormEvent) => void;
-  handleSignup: (e: React.FormEvent) => void;
   onForgotPassword: () => void;
-  onPasswordStrengthChange: (isStrong: boolean, isPwned: boolean) => void;
 }
 
 export function AuthFormPanel({
@@ -71,22 +58,12 @@ export function AuthFormPanel({
   setLoginPassword,
   showLoginPassword,
   setShowLoginPassword,
-  signupEmail,
-  setSignupEmail,
-  signupPassword,
-  setSignupPassword,
-  signupFullName,
-  setSignupFullName,
-  showSignupPassword,
-  setShowSignupPassword,
   isLoading,
   errors,
   ipBlocked,
   lockoutRemaining,
   handleLogin,
-  handleSignup,
   onForgotPassword,
-  onPasswordStrengthChange,
 }: AuthFormPanelProps) {
   return (
     <div className="w-full lg:w-1/2 xl:w-[45%] flex flex-col items-center justify-center gap-4 p-4 sm:p-6 md:p-8 relative z-10 min-h-[100dvh]">
@@ -136,18 +113,14 @@ export function AuthFormPanel({
               onValueChange={setActiveTab}
               className="w-full"
             >
-              <TabsList className="grid w-full grid-cols-2 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+              {/* E123: cadastro aberto fechado. So entra quem foi convidado pelo admin;
+                  a aba "Criar Conta" saiu. */}
+              <TabsList className="grid w-full grid-cols-1 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
                 <TabsTrigger
                   value="login"
                   className="rounded-xl py-3 data-[state=active]:!bg-[hsl(199_89%_26%)] data-[state=active]:!text-white font-black uppercase tracking-widest text-xs transition-all"
                 >
                   Entrar
-                </TabsTrigger>
-                <TabsTrigger
-                  value="signup"
-                  className="rounded-xl py-3 data-[state=active]:!bg-[hsl(199_89%_26%)] data-[state=active]:!text-white font-black uppercase tracking-widest text-xs transition-all"
-                >
-                  Criar Conta
                 </TabsTrigger>
               </TabsList>
 
@@ -291,130 +264,6 @@ export function AuthFormPanel({
                 </m.div>
               </TabsContent>
 
-              <TabsContent value="signup" className="mt-0">
-                <m.div
-                  key={`tab-signup-${activeTab}`}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <form onSubmit={handleSignup} className="space-y-4">
-                    <div className="space-y-3">
-                      <Label
-                        htmlFor="signup-name"
-                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
-                      >
-                        Protocolo_Identidade
-                      </Label>
-                      <div className="relative group">
-                        <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                        <Input
-                          leftIcon={<User className="h-4 w-4" />}
-                          id="signup-name"
-                          placeholder="Nome do Comandante"
-                          value={signupFullName}
-                          onChange={(e) => setSignupFullName(e.target.value)}
-                          className="h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
-                        />
-                      </div>
-                      {errors.signup_fullName && (
-                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
-                          {errors.signup_fullName}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-3">
-                      <Label
-                        htmlFor="signup-email"
-                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
-                      >
-                        Hub_Email
-                      </Label>
-                      <div className="relative group">
-                        <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                        <Input
-                          leftIcon={<Mail className="h-4 w-4" />}
-                          id="signup-email"
-                          type="email"
-                          placeholder="seu@email.com"
-                          value={signupEmail}
-                          onChange={(e) => setSignupEmail(e.target.value)}
-                          className="h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
-                        />
-                      </div>
-                      {errors.signup_email && (
-                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
-                          {errors.signup_email}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-3">
-                      <Label
-                        htmlFor="signup-password"
-                        className="text-xs font-black uppercase tracking-[0.4em] text-muted-foreground ml-1"
-                      >
-                        Senha_Segurança
-                      </Label>
-                      <div className="relative group">
-                        <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                        <Input
-                          leftIcon={<Lock className="h-4 w-4" />}
-                          id="signup-password"
-                          type={showSignupPassword ? "text" : "password"}
-                          placeholder="••••••••"
-                          value={signupPassword}
-                          onChange={(e) => setSignupPassword(e.target.value)}
-                          className="pr-12 h-14 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={
-                            showSignupPassword
-                              ? "Ocultar senha"
-                              : "Mostrar senha"
-                          }
-                          className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 hover:bg-white/5"
-                          onClick={() =>
-                            setShowSignupPassword(!showSignupPassword)
-                          }
-                        >
-                          {showSignupPassword ? (
-                            <EyeOff className="h-5 w-5" />
-                          ) : (
-                            <Eye className="h-5 w-5" />
-                          )}
-                        </Button>
-                      </div>
-                      {errors.signup_password && (
-                        <p className="text-xs font-black uppercase text-destructive tracking-widest mt-1 ml-1">
-                          {errors.signup_password}
-                        </p>
-                      )}
-                      <PasswordStrengthIndicator
-                        password={signupPassword}
-                        onStrengthChange={onPasswordStrengthChange}
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      className="w-full h-14 font-black text-xs uppercase tracking-[0.3em] shadow-[0_20px_50px_rgba(var(--primary-rgb),0.3)] hover:shadow-primary/50 transition-all hover:scale-[1.03] active:scale-[0.97] rounded-2xl bg-gradient-to-r from-primary via-primary/90 to-primary/80"
-                      disabled={isLoading}
-                    >
-                      {isLoading ? (
-                        <>
-                          <Loader2 className="mr-3 h-5 w-5 animate-spin" />{" "}
-                          INICIALIZANDO...
-                        </>
-                      ) : (
-                        "INJETAR_CONTA_REDE"
-                      )}
-                    </Button>
-                    <SocialLoginButtons isLoading={isLoading} />
-                  </form>
-                </m.div>
-              </TabsContent>
             </Tabs>
           </CardContent>
         </Card>

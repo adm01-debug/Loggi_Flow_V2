@@ -242,20 +242,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error };
   };
 
-  const signUp = async (email: string, password: string, fullName: string) => {
-    const redirectUrl = `${window.location.origin}/`;
-
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          full_name: fullName,
-        },
-      },
-    });
-    return { error };
+  // E123: cadastro aberto fechado. Conta nasce so por convite do admin
+  // (`gerenciar-usuarios` chama `auth.admin.inviteUserByEmail`, que e service_role).
+  // O caminho publico de `auth.signUp` deixava qualquer pessoa da internet criar
+  // conta e receber o papel `user` pelo `handle_new_user`. A aba e o formulario
+  // de cadastro tambem sairam (AuthFormPanel). Fica aqui a recusa para que
+  // nenhuma chamada futura volte a abrir o cadastro sem passar pelo convite.
+  const signUp = async (_email: string, _password: string, _fullName: string) => {
+    return {
+      error: new Error(
+        "O cadastro é por convite. Peça ao administrador para enviar o seu convite.",
+      ),
+    };
   };
 
   const signOut = async () => {
