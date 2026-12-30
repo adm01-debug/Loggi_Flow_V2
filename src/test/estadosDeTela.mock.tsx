@@ -18,7 +18,12 @@ export function dubleDoSupabase(fonte: Record<string, Resposta | Resposta[]>) {
   (globalThis as Record<string, unknown>).__limparFilaDuble = () => {
     for (const chave of Object.keys(usadas)) delete usadas[chave];
   };
+  // A leitura de transportadoras passa pela visao sem as colunas de credencial
+  // (E107); para o duble, a visao e a mesma tabela.
+  const fila = (tabela: string) =>
+    tabela === "transportadoras_publicas" ? "transportadoras" : tabela;
   const prox = (tabela: string) => {
+    tabela = fila(tabela);
     const bruto = respostas[tabela];
     if (bruto === undefined)
       throw new Error(

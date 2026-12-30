@@ -36,7 +36,7 @@ const TABELAS = [
   "coletas",
   "clientes",
   "fornecedores",
-  "transportadoras",
+  "transportadoras_publicas",
 ];
 
 function filtrosOr(table: string) {
@@ -81,7 +81,7 @@ describe("useGlobalSearch - termo digitado no filtro PostgREST", () => {
 
   it("transportadora sem nome_fantasia usa a razão social como título", async () => {
     h.tables = {
-      transportadoras: [
+      transportadoras_publicas: [
         { id: "t1", razao_social: "Transp SA", nome_fantasia: null },
       ],
     };

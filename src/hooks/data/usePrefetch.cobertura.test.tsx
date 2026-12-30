@@ -60,7 +60,7 @@ const ROTAS: {
   {
     rota: "/transportadoras",
     chave: "transportadoras",
-    tabela: "transportadoras",
+    tabela: "transportadoras_publicas",
     limite: 200,
     stale: QUERY_STALE_TIME.STATIC,
   },
@@ -147,7 +147,7 @@ describe("usePrefetch", () => {
       args: ["razao_social"],
     });
     expect(orders).toContainEqual({
-      table: "transportadoras",
+      table: "transportadoras_publicas",
       op: "order",
       args: ["nome_fantasia"],
     });

@@ -124,7 +124,7 @@ describe("useGlobalSearch - consultas ao banco", () => {
         "coletas",
         "clientes",
         "fornecedores",
-        "transportadoras",
+        "transportadoras_publicas",
       ]) {
         expect(callsFor(t, "limit")).toHaveLength(1);
       }
@@ -147,7 +147,7 @@ describe("useGlobalSearch - consultas ao banco", () => {
     expect(callsFor("coletas", "or")[0].args[0]).toBe(
       "numero_coleta.ilike.\"%abc%\",endereco_coleta.ilike.\"%abc%\",codigo_rastreamento.ilike.\"%abc%\"",
     );
-    expect(callsFor("transportadoras", "select")[0].args[0]).toBe(
+    expect(callsFor("transportadoras_publicas", "select")[0].args[0]).toBe(
       "id, razao_social, nome_fantasia, cnpj",
     );
   });

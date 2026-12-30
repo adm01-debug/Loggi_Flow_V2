@@ -208,7 +208,7 @@ describe("useExecutiveMetrics", () => {
       );
 
       expect(mocks.chamadas).toContainEqual({
-        tabela: "transportadoras",
+        tabela: "transportadoras_publicas",
         metodo: "eq",
         args: ["homologada", true],
       });
@@ -230,7 +230,7 @@ describe("useExecutiveMetrics", () => {
 
     it("calcula OTIF e custo medio, ordena por OTIF e descarta sem entregas", async () => {
       mocks.porTabela = {
-        transportadoras: [
+        transportadoras_publicas: [
           { id: "t1", nome_fantasia: "Rapida" },
           { id: "t2", nome_fantasia: null },
           { id: "t3", nome_fantasia: "Parada" },
@@ -307,7 +307,7 @@ describe("useExecutiveMetrics", () => {
 
     it("transportadora so com entregas em rota tem OTIF zero", async () => {
       mocks.porTabela = {
-        transportadoras: [{ id: "t1", nome_fantasia: "Rapida" }],
+        transportadoras_publicas: [{ id: "t1", nome_fantasia: "Rapida" }],
         carrier: [
           {
             transportadora_id: "t1",
@@ -335,7 +335,7 @@ describe("useExecutiveMetrics", () => {
     });
 
     it("sem dados devolve lista vazia", async () => {
-      mocks.porTabela = { transportadoras: null, carrier: null };
+      mocks.porTabela = { transportadoras_publicas: null, carrier: null };
       const { result } = renderHookWithQuery(() => useExecutiveMetrics());
       await waitFor(() =>
         expect(result.current.carrierOtif.isSuccess).toBe(true),
