@@ -21,7 +21,7 @@ declare
   v_evento uuid;
   v_ids jsonb;
   v_dados jsonb;
-  v_valor numeric;
+  v_teto numeric;
 begin
   select * into v_corrida from public.corridas_loggi c
    where c.loggi_corrida_id = p_loggi_corrida_id
@@ -45,21 +45,23 @@ begin
       using errcode = '22023';
   end if;
 
-  -- Barreira do dinheiro. Acima do teto a corrida espera aprovacao.
-  -- O numero comparado e SEMPRE o gravado na corrida (teto vigente ou valor
-  -- declarado, o maior); o parametro so pode aumentar.
-  v_valor := greatest(
-    coalesce(p_valor_estimado, 0),
+  -- Barreira do dinheiro (corpo da 20261229160000: teto = valor_maximo).
+  v_teto := greatest(
     coalesce(v_corrida.valor_maximo, 0),
-    coalesce(v_corrida.valor_declarado, 0)
+    coalesce(v_corrida.valor_declarado, 0),
+    coalesce(p_valor_estimado, 0)
   );
-  if v_valor <= 0 then
+  if v_teto <= 0 then
     raise exception 'valor_obrigatorio: corrida sem valor para conferir o teto'
       using errcode = '22023';
   end if;
-  if v_valor > v_corrida.valor_maximo and not p_liberar_por_aprovacao then
-    perform public.corrida_loggi_marcar_aguardando(p_loggi_corrida_id);
-    return null;   -- sem excecao: o chamador ve null e a tela explica o motivo
+  if v_teto > v_corrida.valor_maximo and not p_liberar_por_aprovacao then
+    update public.corridas_loggi c
+       set situacao = 'aguardando_aprovacao',
+           atualizado_registro_em = now()
+     where c.id = v_corrida.id
+       and c.situacao not in ('entregue', 'devolvida');
+    return null;   -- o chamador ve null: a corrida entrou na fila de aprovacao
   end if;
 
   v_ids := jsonb_strip_nulls(jsonb_build_object(
@@ -107,7 +109,7 @@ end;
 $fn$;
 
 comment on function public.corrida_loggi_publicar(uuid, numeric, boolean) is
-  'E284: publica corrida.solicitada. Barra acima do teto (R$ 150 sem aprovacao) e nao republica.';
+  'E284: publica corrida.solicitada. Acima do teto vai para aguardando_aprovacao e devolve null. Nao republica.';
 
 -- ---------------------------------------------------------------------------
 -- 7) Aplicar a volta `corrida.status`. Uma funcao so, porque as regras 1 a 5 do
