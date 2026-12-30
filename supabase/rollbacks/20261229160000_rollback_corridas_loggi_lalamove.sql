@@ -1,6 +1,8 @@
 -- Rollback de 20261229160000_corridas_loggi_lalamove (E284).
 -- Apaga as funcoes, as tabelas e o destino. Corrida ja publicada continua na
 -- outbox; o que se perde e o acompanhamento.
+-- As funcoes voltam primeiro: a tabela nao cai com dependente em cima (o
+-- create da #1506 cita public.corridas_loggi e e anterior na ordem).
 drop function if exists public.corrida_loggi_aplicar_status(text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb);
 drop function if exists public.corrida_loggi_publicar(uuid, numeric);
 drop function if exists public.corrida_loggi_publicar(uuid);
