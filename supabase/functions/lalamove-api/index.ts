@@ -5,6 +5,7 @@ import { getRedisClient } from "../_shared/redis.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
 import { parseLalamoveRoute } from "./parse.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { v1 as contratoDeEntrada } from "./contract.ts";
 import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
@@ -20,6 +21,35 @@ const lalamoveBreaker = getCircuitBreaker("lalamove", {
   failureThreshold: 5,
   resetTimeoutMs: 30000,
 });
+
+/**
+ * E106: alcada financeira conferida no servidor, pela RPC `tem_alcada_financeira`
+ * (mesma regra das policies do banco). `requireUser` sozinho deixa qualquer conta
+ * comum abrir corrida paga; aqui, nao.
+ */
+async function conferirAlcadaFinanceira(
+  userId: string | undefined,
+): Promise<{ ok: true } | { ok: false; status: 401 | 403 }> {
+  if (!userId) return { ok: false, status: 401 };
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  const { data, error } = await supabase.rpc("tem_alcada_financeira", {
+    _user_id: userId,
+  });
+  if (error) {
+    log({
+      level: LogLevel.ERROR,
+      message: "lalamove-api: falha ao conferir alcada financeira",
+      meta: { erro: error.message },
+    });
+    // Fail-closed: erro de leitura nunca vira permissao para gastar.
+    return { ok: false, status: 403 };
+  }
+  return data === true ? { ok: true } : { ok: false, status: 403 };
+}
 
 // Gerar assinatura HMAC para Lalamove
 async function generateSignature(
@@ -194,6 +224,28 @@ export const handler = async (req: Request): Promise<Response> => {
           "X-Cache": "MISS",
         },
       });
+    }
+
+    // E106: cotar e ler pedido e leitura de preco — qualquer pessoa logada.
+    // Criar pedido tira dinheiro do caixa (a Lalamove cobra a corrida) e
+    // cancelar pode gerar taxa: os dois exigem alcada financeira. Antes desta
+    // guarda, `requireUser` acima era a unica barreira e a chave anon + uma
+    // conta comum bastavam para abrir corrida paga.
+    if (route === "create_order" || route === "cancel_order") {
+      const alcada = await conferirAlcadaFinanceira(auth.claims.sub);
+      if (!alcada.ok) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "SEM_ALCADA",
+            message: "Pedido pago na Lalamove exige alcada financeira.",
+          }),
+          {
+            status: alcada.status,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+      }
     }
 
     // POST /orders - Criar pedido

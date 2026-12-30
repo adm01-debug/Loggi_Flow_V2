@@ -71,13 +71,16 @@ export function FreightWebhooksTab({
     enabled: Boolean(transportadoraId),
     queryFn: async (): Promise<WebhookRow[]> => {
       const { data, error } = await supabase
-        .from("freight_webhooks")
+        // E106: a tabela `freight_webhooks` guarda o `secret_key` que assina o
+        // disparo e passou a exigir alcada financeira ate para ler. O operador
+        // comum ve a lista pela view, que nao carrega a coluna do segredo.
+        .from("freight_webhooks_sem_segredo")
         .select("id, endpoint_url, event_type, is_active, last_called_at")
         .eq("transportadora_id", transportadoraId!)
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []) as WebhookRow[];
     },
   });
 
