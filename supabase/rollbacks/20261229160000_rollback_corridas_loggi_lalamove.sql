@@ -30,7 +30,14 @@ drop function if exists public.corrida_loggi_publicar(uuid, numeric);
 drop function if exists public.corrida_loggi_publicar(uuid);
 drop function if exists public.corrida_loggi_marcar_aguardando(uuid);
 drop function if exists public.corrida_loggi_gravar(uuid, text, timestamptz, jsonb, numeric, text, integer, numeric, numeric, timestamptz, timestamptz, uuid, uuid, text, text, text);
-delete from public.evento_destinos where nome = 'lalamove.inbox';
+-- O destino so sai se nao houver tentativa de entrega apontando para ele: as
+-- chaves do outbox (corrida:<chave>:orfao, :aguardando) tem uma linha em
+-- outbox_entregas por destino, e a FK impede o delete. Apagar entrega e apagar
+-- dado; a volta desativa o destino e o registro das tentativas continua.
+update public.evento_destinos set ativo = false where nome = 'lalamove.inbox';
+delete from public.evento_destinos d
+ where d.nome = 'lalamove.inbox'
+   and not exists (select 1 from public.outbox_entregas e where e.destino = 'lalamove.inbox');
 
 -- O `pode_aprovar_corrida` de ensaio so sai se o corpo for o de ensaio: a
 -- #1506 cria a de verdade e derrubar aquela quebraria a aprovacao que ficou de
