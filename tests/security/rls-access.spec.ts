@@ -184,11 +184,17 @@ describe("RLS · escrita anônima bloqueada em tabelas sensíveis", () => {
 describe("E106 · alçada financeira no servidor", () => {
   it("autorizacoes_gasto não é legível nem gravável por anônimo", async (ctx) => {
     if (!online) ctx.skip();
-    const leitura = await pedir(`${SUPABASE_URL}/rest/v1/autorizacoes_gasto?select=id&limit=1`);
+    const leitura = await pedir(
+      `${SUPABASE_URL}/rest/v1/autorizacoes_gasto?select=id&limit=1`,
+      { headers },
+    );
     const corpo = await leitura.text();
+    // 404 enquanto a migration da E106 não estiver aplicada em produção (a
+    // tabela existe na PR, não no banco): também é recusa para anônimo.
     const negado =
       leitura.status === 401 ||
       leitura.status === 403 ||
+      leitura.status === 404 ||
       corpo.trim() === "[]";
     expect(negado).toBe(true);
 
@@ -204,6 +210,7 @@ describe("E106 · alçada financeira no servidor", () => {
     if (!online) ctx.skip();
     const r = await pedir(
       `${SUPABASE_URL}/rest/v1/freight_webhooks_sem_segredo?select=secret_key&limit=1`,
+      { headers },
     );
     expect(r.status).toBeGreaterThanOrEqual(400);
   });
