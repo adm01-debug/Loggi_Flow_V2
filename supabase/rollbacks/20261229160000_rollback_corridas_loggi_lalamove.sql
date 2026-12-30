@@ -3,8 +3,28 @@
 -- outbox; o que se perde e o acompanhamento.
 drop function if exists public.corrida_loggi_aplicar_status(text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb);
 drop function if exists public.corrida_loggi_publicar(uuid, numeric);
+drop function if exists public.corrida_loggi_publicar(uuid);
 drop function if exists public.corrida_loggi_marcar_aguardando(uuid);
 drop function if exists public.corrida_loggi_gravar(uuid, text, timestamptz, jsonb, numeric, text, integer, numeric, numeric, timestamptz, timestamptz, uuid, uuid, text, text, text);
 delete from public.evento_destinos where nome = 'lalamove.inbox';
+
+-- A volta nao apaga corrida em andamento: se ja ha linha, o coordenador tem de
+-- decidir (arquivar ou publicar a correcao) em vez de perder o rastro.
+do $$
+begin
+  if to_regclass('public.corridas_loggi') is not null
+     and exists (select 1 from public.corridas_loggi) then
+    raise exception 'corridas_loggi_com_dados: % linhas; a volta nao apaga corrida em uso',
+      (select count(*) from public.corridas_loggi)
+      using errcode = '55000';
+  end if;
+  if to_regclass('public.corridas_loggi_aviso_orfao') is not null
+     and exists (select 1 from public.corridas_loggi_aviso_orfao) then
+    raise exception 'corridas_loggi_aviso_orfao_com_dados: % linhas; guarde antes de desfazer',
+      (select count(*) from public.corridas_loggi_aviso_orfao)
+      using errcode = '55000';
+  end if;
+end $$;
+
 drop table if exists public.corridas_loggi_aviso_orfao;
 drop table if exists public.corridas_loggi;

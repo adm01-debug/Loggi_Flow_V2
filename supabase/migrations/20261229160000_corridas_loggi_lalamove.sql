@@ -133,6 +133,7 @@ create policy corridas_loggi_sem_escrita_direta on public.corridas_loggi
 grant select on public.corridas_loggi to authenticated;
 grant all on public.corridas_loggi to service_role;
 grant all on public.corridas_loggi_aviso_orfao to service_role;
+
 -- ---------------------------------------------------------------------------
 -- 4) GRUPO DE ROLES: as policies acima dependem de user_roles ter esses nomes.
 --    Se o banco usa outro conjunto, o grant de leitura falha em silencio (a tela
@@ -168,6 +169,13 @@ declare
   v_linha public.corridas_loggi;
   v_situacao text;
 begin
+  -- Cada funcao confere o papel de auth.uid(): security definer sem guarda
+  -- deixa qualquer sessao gravar corrida.
+  if not public.has_role(auth.uid(), 'admin'::public.app_role)
+     and not public.pode_aprovar_corrida(auth.uid()) then
+    raise exception 'sem_permissao: so admin ou gestor grava corrida'
+      using errcode = '42501';
+  end if;
   if p_loggi_corrida_id is null then
     raise exception 'loggi_corrida_id_obrigatorio' using errcode = '22023';
   end if;
@@ -230,10 +238,16 @@ comment on function public.corrida_loggi_gravar is
 -- ---------------------------------------------------------------------------
 create or replace function public.corrida_loggi_marcar_aguardando(p_loggi_corrida_id uuid)
 returns void
-language sql
+language plpgsql
 security definer
 set search_path to ''
 as $fn$
+begin
+  if not public.has_role(auth.uid(), 'admin'::public.app_role)
+     and not public.pode_aprovar_corrida(auth.uid()) then
+    raise exception 'sem_permissao: so admin ou gestor libera a corrida'
+      using errcode = '42501';
+  end if;
   update public.corridas_loggi
      set situacao = 'aguardando_aprovacao',
          atualizado_registro_em = now()
@@ -261,6 +275,11 @@ declare
   v_ids jsonb;
   v_dados jsonb;
 begin
+  if not public.has_role(auth.uid(), 'admin'::public.app_role)
+     and not public.pode_aprovar_corrida(auth.uid()) then
+    raise exception 'sem_permissao: so admin ou gestor publica a corrida'
+      using errcode = '42501';
+  end if;
   select * into v_corrida from public.corridas_loggi c
    where c.loggi_corrida_id = p_loggi_corrida_id
    for update;
@@ -371,8 +390,15 @@ declare
   v_corrida public.corridas_loggi;
   v_status text := upper(btrim(coalesce(p_status, '')));
   v_novo text;
-
 begin
+  -- Quem aplica status e o webhook (service_role) ou admin/gestor; anonimo
+  -- nao muda corrida.
+  if auth.uid() is not null
+     and not public.has_role(auth.uid(), 'admin'::public.app_role)
+     and not public.pode_aprovar_corrida(auth.uid()) then
+    raise exception 'sem_permissao: so admin, gestor, ou o webhook aplica status'
+      using errcode = '42501';
+  end if;
   if btrim(coalesce(p_chave_unica, '')) = '' then
     raise exception 'chave_negocio_obrigatoria: corrida.status' using errcode = '22023';
   end if;
@@ -489,3 +515,34 @@ update public.evento_destinos d
                   from unnest(d.tipos || array['corrida.solicitada']) as t)
  where d.nome = 'lalamove.inbox'
    and not (d.tipos @> array['corrida.solicitada']);
+
+-- ---------------------------------------------------------------------------
+-- 8b) PERMISSAO: as quatro funcoes acima nao ficam abertas a visitante.
+-- ---------------------------------------------------------------------------
+-- Nenhuma das quatro funcoes fica aberta ao visitante: cada uma confere o papel
+-- de auth.uid() e so admin, gestor ou o webhook (service_role) executa.
+-- Os revokes vao DEPOIS das definicoes: um `create or replace` recria o
+-- privilegio padrao para PUBLIC e o anonimo voltaria a entrar.
+revoke all on function public.corrida_loggi_gravar(
+  uuid, text, timestamptz, jsonb, numeric, text, integer, numeric, numeric,
+  timestamptz, timestamptz, uuid, uuid, text, text, text
+) from public, anon, authenticated;
+revoke all on function public.corrida_loggi_marcar_aguardando(uuid)
+  from public, anon, authenticated;
+revoke all on function public.corrida_loggi_publicar(uuid)
+  from public, anon, authenticated;
+revoke all on function public.corrida_loggi_aplicar_status(
+  text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb
+) from public, anon, authenticated;
+
+grant execute on function public.corrida_loggi_gravar(
+  uuid, text, timestamptz, jsonb, numeric, text, integer, numeric, numeric,
+  timestamptz, timestamptz, uuid, uuid, text, text, text
+) to authenticated, service_role;
+grant execute on function public.corrida_loggi_marcar_aguardando(uuid)
+  to authenticated, service_role;
+grant execute on function public.corrida_loggi_publicar(uuid)
+  to authenticated, service_role;
+grant execute on function public.corrida_loggi_aplicar_status(
+  text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb
+) to authenticated, service_role;
