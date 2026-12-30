@@ -89,6 +89,9 @@ create table if not exists public.corridas_loggi (
 --    (`corridas_loggi.orfao`, destino `lalamove.inbox`) e volta pelo webhook
 --    quando a corrida existir. Tabela proprio de aviso ficaria sem leitor e
 --    guardaria chave/status de corrida fora do outbox.
+--    `eventos_publicar` DESCarta tipo sem destino ativo (devolve
+--    `sem_destino_ativo` e nao grava): por isso o tipo entra na lista do
+--    destino na secao 8. Aviso nao pode sumir em silencio.
 
 -- ---------------------------------------------------------------------------
 -- 2b) Papel: has_role e pode_aprovar_corrida vem de outra migration; aqui so
@@ -653,7 +656,7 @@ comment on function public.corrida_loggi_aplicar_status is
 insert into public.evento_destinos (nome, url, tipos, segredo_env, nome_chave, ativo, max_tentativas)
 select 'lalamove.inbox',
        'https://iecgydonctmabiijadsf.supabase.co/functions/v1/eventos-inbox',
-       ARRAY['corrida.solicitada'],
+       ARRAY['corrida.solicitada', 'corridas_loggi.orfao', 'corridas_loggi.aguardando'],
        'PROMO_EVENTOS_LALAMOVE',
        'ativa',
        true,
