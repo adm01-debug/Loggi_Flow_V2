@@ -63,7 +63,7 @@ export function normalizarParada(p: ParadaCorrida): ParadaCorrida {
  */
 export function conferirPedido(p: PedidoCorrida): string | null {
   if (!p.loggi_corrida_id) return "Corrida sem identificador: tente de novo.";
-  if (!(p.paradas?.length >= 2)) {
+  if ((p.paradas?.length ?? 0) < 2) {
     return "A corrida precisa de pelo menos duas paradas: a coleta e a entrega.";
   }
   const semEndereco = p.paradas.find(
@@ -76,7 +76,7 @@ export function conferirPedido(p: PedidoCorrida): string | null {
   if (cepRuim) {
     return `Parada ${cepRuim.ordem}: o CEP precisa ter 8 digitos.`;
   }
-  if (!(Number(p.valor_maximo) > 0)) {
+  if (Number(p.valor_maximo) <= 0) {
     return "Informe o teto em reais: sem ele o Lalamove nao chama sozinho.";
   }
   return null;
