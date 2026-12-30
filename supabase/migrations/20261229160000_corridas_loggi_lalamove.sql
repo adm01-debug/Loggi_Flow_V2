@@ -139,6 +139,39 @@ do $pode$ begin
   end if;
 end $pode$;
 
+-- 2c) A #1504 nao tem o pode_aprovar_corrida de verdade: ela nasce na #1506,
+--    que e a entrega que guarda a regra (admin por papel ou cargo, gestor por
+--    cargo, security definer com search_path vazio). Quando a funcao veio so
+--    do stub acima, o mesmo corpo entra aqui em `create or replace`, que nao
+--    depende de quem criou. Se o banco ja tem a versao da #1506, nada muda;
+--    a #1506 aplica logo depois por cima.
+do $aprovacao$
+begin
+  if not exists (
+    select 1 from pg_proc p
+     where p.oid = to_regprocedure('public.pode_aprovar_corrida(uuid)')
+       and p.prosrc like '%cargo in%'
+  ) then
+    execute $f$create or replace function public.pode_aprovar_corrida(p_user_id uuid)
+      returns boolean language sql stable
+      security definer
+      set search_path to ''
+      as $b$
+        select p_user_id is not null
+           and (
+             exists (
+               select 1 from public.user_roles r
+                where r.user_id = p_user_id and r.role = 'admin'
+             )
+             or exists (
+               select 1 from public.profiles p
+                where p.id = p_user_id and p.cargo in ('admin', 'gestor')
+             )
+           );
+      $b$$f$;
+  end if;
+end $aprovacao$;
+
 -- ---------------------------------------------------------------------------
 -- 3) RLS: a corrida carrega nome e telefone de contato. Fechado por padrao;
 --    quem le e a funcao abaixo e a tela pelo cliente autenticado com permissao.
