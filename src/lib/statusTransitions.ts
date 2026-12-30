@@ -21,6 +21,7 @@ export const TRANSICOES_ENTREGA: Record<EntregaStatus, EntregaStatus[]> = {
   em_transito: ["saiu_entrega"],
   saiu_entrega: ["entregue", "ocorrencia"],
   entregue: ["finalizado"],
+  cancelada: [],
   ocorrencia: ["saiu_entrega", "finalizado"],
   finalizado: [],
 };
@@ -37,6 +38,7 @@ export const TRANSICOES_COLETA: Record<ColetaStatus, ColetaStatus[]> = {
   conferencia_ok: ["finalizada"],
   divergencia: ["conferencia_ok", "finalizada"],
   finalizada: [],
+  cancelada: [],
 };
 
 /** Retorna true se a transicao de -> para e valida para entregas. */
@@ -67,6 +69,7 @@ export const ROTULOS_ENTREGA: Record<EntregaStatus, string> = {
   entregue: "Entregue",
   ocorrencia: "Ocorrência",
   finalizado: "Finalizado",
+  cancelada: "Cancelada",
 };
 
 /** Rotulo de operacao de cada status de coleta. */
@@ -78,6 +81,7 @@ export const ROTULOS_COLETA: Record<ColetaStatus, string> = {
   conferencia_ok: "Conferência OK",
   divergencia: "Divergência",
   finalizada: "Finalizada",
+  cancelada: "Cancelada",
 };
 
 /** SQLSTATE que as etapas 029 e 030 usam ao recusar uma transicao no banco. */
