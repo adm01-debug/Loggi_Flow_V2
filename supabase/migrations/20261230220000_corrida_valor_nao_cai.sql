@@ -24,6 +24,12 @@ begin;
 -- ---------------------------------------------------------------------------
 -- 1) A publica: fila de aprovacao nao republica e o valor so sobe.
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: mesmo motivo da versao original (20261229210000).
+-- A funcao precisa gravar `corridas_loggi` e ler `corrida_loggi_limite_frete`, e a
+-- RLS de `corridas_loggi` nao deixa o operador escrever direto; quem decide se o
+-- chamador pode publicar e a checagem de papel dentro do corpo, nao a policy.
+-- `set search_path to ''` obriga todo nome a vir qualificado, entao nada aqui pode
+-- ser sequestrado por um schema do chamador.
 create or replace function public.corrida_loggi_publicar(
   p_loggi_corrida_id uuid,
   p_valor_estimado numeric default null
