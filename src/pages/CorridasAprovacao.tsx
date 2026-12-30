@@ -46,6 +46,7 @@ export default function CorridasAprovacao() {
   // mostrar botao a quem nao vai conseguir aprovar de qualquer forma.
   const podeDecidir = isAdmin || roles.includes("gestor");
   const { data, isLoading, error } = useCorridasAguardandoAprovacao(true);
+  const corridas = data ?? [];
   const aprovar = useAprovarCorrida();
   const recusar = useRecusarCorrida();
 
@@ -66,30 +67,31 @@ export default function CorridasAprovacao() {
     setMotivo("");
   }
 
-  async function confirmar() {
-    if (!emDecisao) return;
+  function decidir(corrida: CorridaAguardando) {
     if (modo === "aprovar") {
-      const valor = Number(teto.replace(",", "."));
-      if (!Number.isFinite(valor) || valor <= 0) return;
-      await aprovar.mutateAsync({
-        loggi_corrida_id: emDecisao.loggi_corrida_id,
-        valor_maximo: valor,
-        motivo: motivo.trim(),
-      });
-    } else {
-      await recusar.mutateAsync({
-        loggi_corrida_id: emDecisao.loggi_corrida_id,
+      return aprovar.mutateAsync({
+        loggi_corrida_id: corrida.loggi_corrida_id,
+        valor_maximo: tetoNumerico,
         motivo: motivo.trim(),
       });
     }
+    return recusar.mutateAsync({
+      loggi_corrida_id: corrida.loggi_corrida_id,
+      motivo: motivo.trim(),
+    });
+  }
+
+  async function confirmar() {
+    if (!emDecisao || !podeConfirmar) return;
+    await decidir(emDecisao);
     fechar();
   }
 
+  const tetoNumerico = Number(teto.replace(",", "."));
   const podeConfirmar =
     motivo.trim().length > 0 &&
     (modo === "recusar" ||
-      (Number.isFinite(Number(teto.replace(",", "."))) &&
-        Number(teto.replace(",", ".")) > 0));
+      (Number.isFinite(tetoNumerico) && tetoNumerico > 0));
 
   return (
     <div className="space-y-6 p-6">
@@ -111,24 +113,7 @@ export default function CorridasAprovacao() {
         </Alert>
       ) : null}
 
-      {isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      ) : error ? (
-        <Alert variant="destructive">
-          <AlertDescription>
-            Não foi possível carregar a fila: {(error as Error).message}
-          </AlertDescription>
-        </Alert>
-      ) : (data ?? []).length === 0 ? (
-        <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            Nenhuma corrida esperando aprovação.
-          </CardContent>
-        </Card>
-      ) : (
+      {conteudoDaFila(isLoading, error, corridas, podeDecidir, abrir)}
         <div className="space-y-3">
           {(data ?? []).map((c) => (
             <Card key={c.id}>

@@ -35,7 +35,10 @@ export function useCorridasAguardandoAprovacao(podeDecidir: boolean) {
           "id, loggi_corrida_id, tipo, solicitada_em, valor_maximo, valor_declarado, paradas, loggi_entrega_id, loggi_coleta_id",
         )
         .eq("situacao", "aguardando_aprovacao")
-        .order("solicitada_em", { ascending: true });
+        .order("solicitada_em", { ascending: true })
+        // Fila de aprovação é operacional: mais de 100 esperando é incidente,
+        // não tela. Ordenado antes de cortar (regra do teto de listagem).
+        .limit(100);
       if (error) throw error;
       return (data ?? []) as unknown as CorridaAguardando[];
     },

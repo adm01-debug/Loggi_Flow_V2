@@ -18,6 +18,16 @@
 -- Rollback: supabase/rollbacks/20261229210000_corrida_aprovacao_e_barreira.sql
 
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014).
+-- As funcoes abaixo precisam rodar com o dono, e nao com quem chama, porque a
+-- decisao depende de `user_roles` e `profiles`, que tem RLS por papel: sem
+-- DEFINER um gestor nao enxergaria a propria linha e negaria o acesso.
+-- A autorizacao NAO vem do privilegio: toda funcao confere `auth.uid()` por
+-- `pode_aprovar_corrida` e recusa com 42501 antes de tocar em linha alguma.
+-- `set search_path to ''` e nomes qualificados fecham sequestro de schema.
+-- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
 -- 1) Quem aprova gasto de corrida: admin ou gestor. O dono da regra e a
 --    Logistica; `profiles.cargo = 'gestor'` ja e o papel de gestao do sistema
 --    (mesma condicao usada nas policies de 20260519165436).
@@ -92,7 +102,7 @@ declare
   v_evento uuid;
   v_pendente record;
 begin
-  if not public.pode_aprovar_corrida(public.ensaio_uid()) then
+  if not public.pode_aprovar_corrida(auth.uid()) then
     raise exception 'sem_permissao: so gestor ou admin aprova corrida'
       using errcode = '42501';
   end if;
@@ -140,7 +150,7 @@ begin
 
   update public.corridas_loggi c
      set valor_maximo = p_valor_maximo,
-         aprovado_por = public.ensaio_uid(),
+         aprovado_por = auth.uid(),
          aprovado_em = now(),
          aprovacao_motivo = btrim(p_motivo),
          recusado_por = null,
@@ -199,7 +209,7 @@ as $fn$
 declare
   v_corrida public.corridas_loggi;
 begin
-  if not public.pode_aprovar_corrida(public.ensaio_uid()) then
+  if not public.pode_aprovar_corrida(auth.uid()) then
     raise exception 'sem_permissao: so gestor ou admin recusa corrida'
       using errcode = '42501';
   end if;
@@ -234,7 +244,7 @@ begin
 
   update public.corridas_loggi c
      set situacao = 'devolvida',
-         recusado_por = public.ensaio_uid(),
+         recusado_por = auth.uid(),
          recusado_em = now(),
          recusa_motivo = btrim(p_motivo),
          motivo = btrim(p_motivo),
@@ -278,7 +288,7 @@ alter table public.corridas_loggi_aviso_aprovacao enable row level security;
 drop policy if exists "Gestor e admin leem aviso de corrida barrada" on public.corridas_loggi_aviso_aprovacao;
 create policy "Gestor e admin leem aviso de corrida barrada"
   on public.corridas_loggi_aviso_aprovacao for select to authenticated
-  using (public.pode_aprovar_corrida(public.ensaio_uid()));
+  using (public.pode_aprovar_corrida(auth.uid()));
 
 grant select on public.corridas_loggi_aviso_aprovacao to authenticated;
 
