@@ -73,7 +73,7 @@ const testimonials = [
     company: "Loggi Flow",
     avatar: "O",
     content:
-      "Indicadores OTIF, produtividade por motorista e gamificação com recompensas baseadas em entregas reais.",
+      "Indicadores OTIF e produtividade por motorista, calculados a partir das entregas registradas no sistema.",
     rating: 5,
   },
   {

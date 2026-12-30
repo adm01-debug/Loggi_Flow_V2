@@ -38,6 +38,7 @@ export const telas = {
     () => import("../pages/admin/BarramentoEventos"),
   ),
   AdminOrganizacoes: lazy(() => import("../pages/admin/Organizacoes")),
+  AdminCadastrosCotacao: lazy(() => import("../pages/admin/CadastrosCotacao")),
   AdminParametrosDeNegocio: lazy(
     () => import("../pages/admin/ParametrosDeNegocio"),
   ),
@@ -97,6 +98,8 @@ export const telas = {
   Profile: lazy(() => import("../pages/Profile")),
   Ranking: lazy(() => import("../pages/Ranking")),
   RastreamentoMotorista: lazy(() => import("../pages/RastreamentoMotorista")),
+  // E284: fila de corridas acima do teto; aprovar libera o gasto.
+  CorridasAprovacao: lazy(() => import("../pages/CorridasAprovacao")),
   RastreamentoPublico: lazy(() => import("../pages/RastreamentoPublico")),
   RastreamentoRealTime: lazy(() => import("../pages/RastreamentoRealTime")),
   RateLimitDashboard: lazy(() => import("../pages/RateLimitDashboard")),
@@ -143,6 +146,11 @@ export const rotasComElemento: ElementoDaRota[] = [
     path: "/rastreamento-motorista",
     tipo: "privada",
     alvo: "RastreamentoMotorista",
+  },
+  {
+    path: "/corridas-aprovacao",
+    tipo: "privada",
+    alvo: "CorridasAprovacao",
   },
   { path: "/notificacoes", tipo: "privada", alvo: "Notificacoes" },
   { path: "/pendencias", tipo: "privada", alvo: "Pendencias" },
@@ -225,6 +233,11 @@ export const rotasComElemento: ElementoDaRota[] = [
     alvo: "AdminParametrosDeNegocio",
   },
   { path: "/admin/organizacoes", tipo: "admin", alvo: "AdminOrganizacoes" },
+  {
+    path: "/admin/cadastros-cotacao",
+    tipo: "admin",
+    alvo: "AdminCadastrosCotacao",
+  },
   { path: "/config-frete", tipo: "privada", alvo: "ConfiguracoesFrete" },
   { path: "/exportacao", tipo: "privada", alvo: "ExportacaoDados" },
   { path: "/rastrear", tipo: "publica", alvo: "RastreamentoPublico" },

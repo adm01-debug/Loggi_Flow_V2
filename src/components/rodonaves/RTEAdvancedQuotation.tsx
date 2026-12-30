@@ -7,7 +7,8 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { lerOrigens, type OrigemFrete } from "@/lib/rodonaves/origens";
+import { type OrigemFrete } from "@/lib/rodonaves/origens";
+import { useOrigensDespacho } from "@/hooks/logistics/useCadastrosCotacao";
 import { useMarcaEdicao } from "@/hooks/common/useMarcaEdicao";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +47,7 @@ import {
   camposFaltando,
   mensagemDeFechamentoIncompleto,
 } from "@/lib/rodonaves/cotacaoFechamento";
+import { parseLocaleNumber } from "@/lib/formatters";
 
 export function RTEAdvancedQuotation() {
   const rte = useRodonavesTracking();
@@ -138,7 +140,7 @@ export function RTEAdvancedQuotation() {
 
   // CEP e CNPJ da origem cadastrada voltam sozinhos ao recarregar: não contam
   // como digitação.
-  const origens = lerOrigens();
+  const { origens } = useOrigensDespacho();
   const semOrigem = (form: typeof genForm) => ({
     ...form,
     originZip: origens.some((o) => o.cep === form.originZip)
@@ -165,7 +167,7 @@ export function RTEAdvancedQuotation() {
     DestinationZipCode: form.destinationZip,
     Weight: parseFloat(form.weight),
     Volumes: parseInt(form.volumes),
-    MerchandiseValue: parseFloat(form.merchandiseValue) || 0,
+    MerchandiseValue: parseLocaleNumber(form.merchandiseValue) ?? 0,
     ContactName: form.contactName,
     ContactPhone: form.contactPhone,
     ...(form.entregaId.trim() ? { EntregaId: form.entregaId.trim() } : {}),
@@ -286,7 +288,7 @@ export function RTEAdvancedQuotation() {
               peso: Number(genForm.weight.replace(",", ".")) || 0,
               volumes: Number(genForm.volumes) || 1,
               valorMercadoria:
-                Number(genForm.merchandiseValue.replace(",", ".")) || 0,
+                parseLocaleNumber(genForm.merchandiseValue) ?? 0,
               documentoDestinatario: genForm.recipientTaxId,
             }}
             cotar={(p) => rte.cotarEmLote(p)}

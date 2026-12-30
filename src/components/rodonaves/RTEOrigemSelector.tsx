@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -20,14 +20,13 @@ import { MapPin, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   definirOrigemPadrao,
-  lerOrigens,
   origemCompleta,
-  origemPadrao,
+  origemPadraoDe,
   salvarOrigem,
   type OrigemFrete,
 } from "@/lib/rodonaves/origens";
-
-const ORIGEM_FALLBACK = "207";
+import { useOrigensDespacho } from "@/hooks/logistics/useCadastrosCotacao";
+import { AvisoOrigens } from "@/components/freight/AvisoOrigens";
 
 interface RTEOrigemSelectorProps {
   onOrigemSelecionada: (origem: OrigemFrete) => void;
@@ -36,18 +35,25 @@ interface RTEOrigemSelectorProps {
 export function RTEOrigemSelector({
   onOrigemSelecionada,
 }: RTEOrigemSelectorProps) {
-  const [origens, setOrigens] = useState<OrigemFrete[]>(() => lerOrigens());
-  const [selecionadaId, setSelecionadaId] = useState<string>(
-    () => origemPadrao()?.id ?? ORIGEM_FALLBACK,
-  );
+  const { origens, doBanco, situacao } = useOrigensDespacho();
+  const [escolhidaId, setEscolhidaId] = useState<string | null>(null);
   const [editando, setEditando] = useState(false);
   const [form, setForm] = useState({ cep: "", cnpj: "" });
 
-  const selecionada = origens.find((o) => o.id === selecionadaId) ?? origens[0];
+  const selecionada =
+    origens.find((o) => o.id === escolhidaId) ??
+    origemPadraoDe(origens) ??
+    undefined;
 
+  // Aplica só quando a origem muda. A tela passa um callback novo a cada render,
+  // e reaplicar junto desfazia o CEP e o CNPJ digitados.
+  const aplicar = useRef(onOrigemSelecionada);
   useEffect(() => {
-    if (selecionada) onOrigemSelecionada(selecionada);
-  }, [selecionada, onOrigemSelecionada]);
+    aplicar.current = onOrigemSelecionada;
+  });
+  useEffect(() => {
+    if (selecionada) aplicar.current(selecionada);
+  }, [selecionada]);
 
   const abrirConfiguracao = () => {
     if (!selecionada) return;
@@ -58,7 +64,6 @@ export function RTEOrigemSelector({
   const salvar = () => {
     if (!selecionada) return;
     const atualizadas = salvarOrigem(selecionada.id, form);
-    setOrigens(atualizadas);
     definirOrigemPadrao(selecionada.id);
     const nova = atualizadas.find((o) => o.id === selecionada.id);
     if (nova) onOrigemSelecionada(nova);
@@ -73,9 +78,9 @@ export function RTEOrigemSelector({
       <div className="flex-1 min-w-[220px]">
         <Label htmlFor="rte-origem-origem-da-cotacao">Origem da cotação</Label>
         <Select
-          value={selecionadaId}
+          value={selecionada?.id ?? ""}
           onValueChange={(valor) => {
-            setSelecionadaId(valor);
+            setEscolhidaId(valor);
             definirOrigemPadrao(valor);
           }}
         >
@@ -99,10 +104,15 @@ export function RTEOrigemSelector({
           </SelectContent>
         </Select>
       </div>
-      <Button variant="outline" size="sm" onClick={abrirConfiguracao}>
-        <Settings2 className="w-4 h-4 mr-2" />
-        Configurar origem
-      </Button>
+      {!doBanco && (
+        <Button variant="outline" size="sm" onClick={abrirConfiguracao}>
+          <Settings2 className="w-4 h-4 mr-2" />
+          Configurar origem
+        </Button>
+      )}
+      <div className="w-full">
+        <AvisoOrigens situacao={situacao} doBanco={doBanco} />
+      </div>
       <Dialog open={editando} onOpenChange={setEditando}>
         <DialogContent className="max-w-md">
           <DialogHeader>

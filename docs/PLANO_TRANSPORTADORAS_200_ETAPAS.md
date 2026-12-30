@@ -2894,7 +2894,12 @@ de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 **Pronto quando:** consultas simples de rastreio são respondidas sem atendente.
 
-### 169 — Status no Bitrix24
+### 169 - Status no Bitrix24 (CANCELADA: Bitrix descomissionado)
+
+> Substituto: malha de eventos. `coleta.realizada`, `pedido.despachado`, `pedido.entregue` e
+> `despacho.data_confirmada` saem pelo outbox para `evento_destinos`
+> (`20261215160000_prazo_despacho_e_frete_apurado.sql`). O Bitrix foi removido por
+> `20261215200000_descomissiona_bitrix24.sql`.
 
 - [ ] Mudança de fase move o card do SPA EXPEDIÇÃO (premissa 7)
 - [ ] Campos: transportadora, protocolo, previsão, último evento
@@ -2902,7 +2907,10 @@ de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 **Pronto quando:** o vendedor vê o status no Bitrix sem abrir o Loggi Flow.
 
-### 170 — Comprovante no Bitrix24
+### 170 - Comprovante no Bitrix24 (CANCELADA: Bitrix descomissionado)
+
+> Substituto: o comprovante fica no bucket proprio e o mesmo estado de entrega publica
+> `pedido.entregue` no outbox; nao ha card para anexar.
 
 - [ ] Anexar o JPG do comprovante ao card
 - [ ] Mover para "Entregue"
@@ -2910,7 +2918,11 @@ de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 **Pronto quando:** comprovante aparece no card em até 1 h da entrega.
 
-### 171 — Pedido do Bitrix vira entrega
+### 171 - Pedido do Bitrix vira entrega (CANCELADA: Bitrix descomissionado)
+
+> Substituto: a entrada virou `nf.autorizada` / `romaneio.pronto` pelo inbox
+> (`20261215132000_eventos_vinculo_e_publicacao.sql:581-586`): `loggi_processar_inbox` cria a
+> entrega a partir do evento do Finance, sem Bitrix.
 
 - [ ] Deal ganho com NF cria entrega e dispara cotação
 - [ ] Evitar duplicidade

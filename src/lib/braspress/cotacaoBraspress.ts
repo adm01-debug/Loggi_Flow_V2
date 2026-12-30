@@ -11,6 +11,7 @@ import {
   somenteDigitos,
   validarCep,
 } from "../../../supabase/functions/_shared/documentoBr.ts";
+import { parseLocaleNumber } from "@/lib/formatters";
 
 /** 1 = CIF (por conta do remetente), 2 = FOB, 3 = consignado. */
 export type TipoFreteBraspress = 1 | 2 | 3;
@@ -214,12 +215,19 @@ export function montarPayloadCotacao(
 /**
  * Origem declarada para a UF de saída da cotação, já com CEP e CNPJ remetente
  * (etapa 044). Devolve `null` quando a UF não tem origem cadastrada no app.
+ * Origem do cadastro da empresa traz a própria UF (E137); com mais de uma na
+ * mesma UF, vale a do CEP informado e, sem coincidência, a primeira cadastrada.
  */
-export function origemDaCotacao<T extends { id: string }>(
-  ufOrigem: string,
-  origens: readonly T[],
-): T | null {
-  const id = ORIGEM_POR_UF[ufOrigem.trim().toUpperCase()];
+export function origemDaCotacao<
+  T extends { id: string; uf?: string; cep?: string },
+>(ufOrigem: string, origens: readonly T[], cepOrigem = ""): T | null {
+  const uf = ufOrigem.trim().toUpperCase();
+  const daUf = uf ? origens.filter((origem) => origem.uf === uf) : [];
+  if (daUf.length > 0) {
+    const cep = somenteDigitos(cepOrigem);
+    return daUf.find((origem) => origem.cep === cep) ?? daUf[0];
+  }
+  const id = ORIGEM_POR_UF[uf];
   if (!id) return null;
   return origens.find((origem) => origem.id === id) ?? null;
 }
@@ -244,11 +252,12 @@ export function normalizarRespostaCotacao(
 ): CotacaoBraspressNormalizada {
   const data = (envelope as { data?: unknown } | null)?.data;
   const bruto = (data ?? envelope ?? {}) as Record<string, unknown>;
-  const numero = (...chaves: string[]): number | null => {
+  const primeiro = (
+    ler: (valor: unknown) => unknown,
+    ...chaves: string[]
+  ): number | null => {
     for (const chave of chaves) {
-      const valor = bruto[chave];
-      const convertido =
-        typeof valor === "string" ? Number(valor.replace(",", ".")) : valor;
+      const convertido = ler(bruto[chave]);
       if (typeof convertido === "number" && Number.isFinite(convertido)) {
         return convertido;
       }
@@ -263,9 +272,50 @@ export function normalizarRespostaCotacao(
     return null;
   };
   return {
-    valor: numero("totalFrete", "valorFrete", "vlrFrete", "frete"),
-    prazoDias: numero("prazo", "prazoEntrega", "diasEntrega"),
+    valor: primeiro(
+      parseLocaleNumber,
+      "totalFrete",
+      "valorFrete",
+      "vlrFrete",
+      "frete",
+    ),
+    prazoDias: primeiro(
+      (valor) =>
+        typeof valor === "string" ? Number(valor.replace(",", ".")) : valor,
+      "prazo",
+      "prazoEntrega",
+      "diasEntrega",
+    ),
     modal,
     validade: texto("validade", "dataValidade", "vigencia"),
   };
+}
+
+/**
+ * Instante (ISO/UTC) em que a cotação vence, a partir da `validade` da API.
+ * Texto sem fuso é horário de Brasília e só a data vale até 23:59:59 do dia:
+ * ler como UTC venceria 3h antes. `null` = sem validade legível; quem chama
+ * não inventa prazo.
+ */
+export function validadeEmIso(validade: string | null): string | null {
+  const texto = validade?.trim() ?? "";
+  // dd/mm/aaaa vira aaaa-mm-dd; o resto do texto segue igual.
+  const iso = texto.replace(/^(\d{2})\/(\d{2})\/(\d{4})/, "$3-$2-$1");
+  const dia = iso.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return null;
+  // `Date` aceita 31/02 e rola para março: só vale o dia que volta igual.
+  const calendario = new Date(`${dia}T00:00:00Z`);
+  if (Number.isNaN(calendario.getTime())) return null;
+  if (!calendario.toISOString().startsWith(dia)) return null;
+
+  const resto = iso.slice(10);
+  const fuso = /(?:Z|[+-]\d{2}:?\d{2})$/.exec(resto)?.[0] ?? "";
+  const hora = resto.slice(0, resto.length - fuso.length);
+  if (!hora && fuso) return null;
+  if (hora && !/^[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(hora)) return null;
+  const deslocamento = fuso.replace(/([+-]\d{2})(\d{2})$/, "$1:$2") || "-03:00";
+  const instante = new Date(
+    `${dia}T${hora.slice(1) || "23:59:59"}${deslocamento}`,
+  );
+  return Number.isNaN(instante.getTime()) ? null : instante.toISOString();
 }

@@ -38,6 +38,7 @@ import {
   RotateCcw,
   Route,
   Send,
+  ShieldCheck,
   Shield,
   SlidersHorizontal,
   Sparkles,
@@ -167,6 +168,12 @@ export const menuSections: MenuSection[] = [
         icon: Navigation,
       },
       {
+        // E284: corrida acima do teto espera decisao aqui.
+        title: "Corridas a Aprovar",
+        url: "/corridas-aprovacao",
+        icon: ShieldCheck,
+      },
+      {
         title: "Integrações de Transportadoras",
         url: "/integracoes-transportadoras",
         icon: Cable,
@@ -246,5 +253,6 @@ export const adminItems = [
     icon: SlidersHorizontal,
   },
   { title: "Organizações", url: "/admin/organizacoes", icon: Building2 },
+  { title: "Origens e Caixas", url: "/admin/cadastros-cotacao", icon: Box },
   { title: "Mapa do Site", url: "/mapa", icon: Network },
 ];

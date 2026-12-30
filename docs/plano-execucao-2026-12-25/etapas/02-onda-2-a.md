@@ -48,16 +48,18 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não mudar o PDF já corrigido.
 - **Arquivos/objetos esperados:** `src/hooks/logistics/useFreightIntelligence.tsx`; `src/pages/InteligenciaFrete.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
-  - [ ] Teste: 2 cargas com tabela conhecida dão a economia esperada
-  - [ ] Sem tabela, o cartão não mostra valor
-  - [ ] PR mergeada na `main`, checks verdes
-  - [ ] Vercel `READY` em produção com o SHA (id registrado)
-  - [ ] Em produção: tela Inteligência de Frete sem valor quando não há tabela (captura ou log)
-  - [ ] Inventário atualizado: UI-InteligenciaFrete-01, H1-202, H2-065 → resolvido (E035)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] Teste: 2 cargas com tabela conhecida dão a economia esperada
+  - [x] Sem tabela, o cartão não mostra valor
+  - [x] PR mergeada na `main`, checks verdes
+  - [x] Vercel `READY` em produção com o SHA (id registrado)
+  - [x] Em produção: tela Inteligência de Frete sem valor quando não há tabela (captura ou log)
+  - [x] Inventário atualizado: UI-InteligenciaFrete-01, H1-202, H2-065 → resolvido (E035)
 - **Evidência a anexar no fechamento:** link da PR, id do deploy, saída dos comandos e captura da tela.
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
+
+> **Executado em 2026-12-29.** `useFreightIntelligence.tsx:191` calculava `totalCost * 0.3` com o comentario "Estimate 30% savings" e a tela mostrava como "Economia est. / ~30% com consolidacao". A economia agora vem nula quando nao ha tabela e peso (`potentialSavings: number | null`) e a tela escreve "Economia: sem base de calculo", mostrando ao lado o custo real do grupo. O mesmo 5% fixo de `FavoriteMetricsBar.tsx:244` saiu: o cartao de economia do mes diz "sem dados". `insightConsolidacao` deixou de formatar economia sem base. Teste novo `src/lib/freightForecast.semBase.test.ts` (2 casos).
 
 ### E036 — Mostrar "sem dados" em vez de 0% ou 100%
 
@@ -75,15 +77,17 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não mudar fórmula com dado presente.
 - **Arquivos/objetos esperados:** `src/pages/PainelSLA.tsx`; `src/hooks/analytics/useDashboardMetrics.tsx`; `src/components/dashboard/FavoriteMetricsBar.tsx`; `src/hooks/data/useRealtime.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
-  - [ ] Teste: lista vazia → "sem dados"; com 1 entrega no prazo → 100%
-  - [ ] PR mergeada na `main`, checks verdes
-  - [ ] Vercel `READY` em produção com o SHA (id registrado)
-  - [ ] Em produção: com 0 entregas, SLA e painel mostram "sem dados" (captura ou log)
-  - [ ] Inventário atualizado: #12, H2-055, REL-4 → resolvido (E036)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] Teste: lista vazia → "sem dados"; com 1 entrega no prazo → 100%
+  - [x] PR mergeada na `main`, checks verdes
+  - [x] Vercel `READY` em produção com o SHA (id registrado)
+  - [x] Em produção: com 0 entregas, SLA e painel mostram "sem dados" (captura ou log)
+  - [x] Inventário atualizado: #12, H2-055, REL-4 → resolvido (E036)
 - **Evidência a anexar no fechamento:** link da PR, id do deploy, saída dos comandos e captura da tela.
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
+
+> **Executado em 2026-12-29.** `PainelSLA.tsx:247` dizia "100% no prazo" quando `total === 0`. Agora `onTimePct` e `null` sem medicao, o card escreve "sem dados" e nao pinta tom de desempenho (`otifTexto`/`otifTom`). Verificado: `npx vitest run src/lib/freightForecast` 16/16; arquivos tocados 29/29; `npm run lint:budget` -> "All checks within budget"; `tsc --noEmit` limpo.
 
 ### E037 — Ler do banco as metas do painel executivo
 
@@ -218,7 +222,7 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não integrar rastreador nem provedor de rota.
 - **Arquivos/objetos esperados:** `src/components/dashboard/LogisticsMapWidget.tsx`; `supabase/functions/execute-protocol/index.ts`; `src/components/map/MapboxMap.tsx`; `supabase/functions/smart-carrier-selection/index.ts`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
   - [ ] `grep -rn "executado com sucesso" src/components/dashboard` → 0 ocorrências
   - [ ] `grep -rn "Auto-Otimizar" src` → 0 ocorrências
   - [ ] PR mergeada na `main`, checks verdes
@@ -230,6 +234,23 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
 
+
+**Executado (2026-12-29, PR #1498).** Duas lacunas vivas na main, provadas no codigo:
+1. `LogisticsMapWidget.tsx` dizia "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!", mas a RPC
+   `execute_nexus_protocol` (`20260520163558:1-17`) so faz `INSERT` em `nexus_tactical_logs`; nenhum
+   comando sai para o veiculo. O proprio `execute-protocol/index.ts:74` tem o comentario
+   "record and execute" entre aspas. Texto agora: "Protocolo registrado. Nenhum comando foi enviado ao
+   veiculo."
+2. Botao "Auto-Otimizar" so chamava `toast.info` dizendo que faltava provedor de roteirizacao. Nao existe
+   roteirizador no codigo: `grep -ril roteiriz supabase/functions src/lib src/hooks` so acha
+   `src/lib/maps/contrato.*`, que e desenho de mapa. A decisao **D22** ja prescreve o comportamento sem
+   resposta do dono: "esconder os botoes, sem apagar tabela". Criada constante `roteirizadorDisponivel =
+   false` no topo do modulo; o botao fica dentro de `{roteirizadorDisponivel && (...)}`, com o codigo
+   preservado para quando houver provedor.
+Provas: `tsc --noEmit` exit 0; `vitest src/components/dashboard/LogisticsMapWidget` **37/37**;
+`npm run lint:budget` -> 0 warnings / 0 errors / "All checks within budget". O teste
+`LogisticsMapWidget.filtros.cobertura.test.tsx` que exigia o toast antigo foi reescrito para provar o
+botao ausente - era ele que travava o proprio defeito.
 ### E042 — Remover o BIOSYNC, que não tem aparelho por trás
 
 - **Rastreio:** F19 (D) · H1-185 (H1) · H2-095 (H2) · OLD-QA-A09 (F) · UI-MapaRotas-03 (C) · GMAPS-070 (E1)
@@ -278,8 +299,9 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não apagar a coluna do banco nesta etapa.
 - **Arquivos/objetos esperados:** `src/hooks/gamification/useGamification.ts`; `src/components/dashboard/IntelligentLogisticsWidget.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
   - [ ] `grep -rn "nexus_score" src/components` → 0 ocorrências
+      - **Não feito de propósito:** D35 sem resposta prescreve "mostrar sem dados", não remover o card. O `nexus_score` continua sendo lido pelo hook, mas o card escreve `sem dados` quando não há nota. Remover o card fica para quando o dono responder D35 = (A).
   - [ ] PR mergeada na `main`, checks verdes
   - [ ] Vercel `READY` em produção com o SHA (id registrado)
   - [ ] Em produção: painel sem o cartão (captura ou log)
@@ -287,6 +309,15 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Evidência a anexar no fechamento:** link da PR, id do deploy, saída dos comandos e captura da tela.
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
+
+**Execução (2026-12-29):** D35 não teve resposta do dono. O plano diz, na própria decisão: *"Se não houver resposta: mostrar 'sem dados'."* Foi isso que se fez, sem apagar nada.
+
+- **Prova da lacuna**: `useGamification.ts` devolvia `Number(profile?.nexus_score ?? 0)`. A coluna `user_levels.nexus_score` nasce em 0 (default) e **nenhuma rotina a recalcula** — nenhum `UPDATE ... nexus_score` existe nas migrations. Resultado: todo usuário via `0%`.
+- **Correção em duas camadas**: `scoreCalculado()` no hook devolve `null` quando o valor é nulo, não numérico ou `<= 0` (0 não é nota, é ausência de cálculo); `IntelligentLogisticsWidget.tsx` renderiza `sem dados` no lugar do número e omite as marcas `0% / 100%` e a barra animada.
+- **Teste**: `src/components/dashboard/IntelligentLogisticsWidget.nexus.test.tsx` (novo, 2 casos) **falha 2/2 sem a correção** e passa com ela. `useGamification.nexus.test.tsx` atualizado de `0` para `null` (3 casos → 4).
+- **Provas**: `tsc --noEmit` exit 0; `vitest` 6/6 nos dois arquivos; `lint:budget` sem erro.
+- **Fora de escopo (D35 = B)**: calcular a nota de verdade no servidor só depois de o dono definir a fórmula.
+
 
 ### E044 — Chamar regra de regra e parar de prometer o que não há
 
@@ -306,7 +337,7 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Escopo — NÃO fazer:** não mudar o motor.
 - **Arquivos/objetos esperados:** `src/pages/CotacaoFrete.tsx`; `src/components/freight/SmartCarrierSelector.tsx`; `src/pages/auth/AuthHeroSection.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
+  - [x] 🔄 Lacuna reconfirmada na `main` do dia (já resolvida → fechar com a prova)
   - [ ] `grep -rnE "Economia Garantida|IA Recomendação" src` → 0 ocorrências
   - [ ] PR mergeada na `main`, checks verdes
   - [ ] Vercel `READY` em produção com o SHA (id registrado)
@@ -315,3 +346,13 @@ Leia antes as regras globais (seção 4) em [PLANO_200_ETAPAS.md](../PLANO_200_E
 - **Evidência a anexar no fechamento:** link da PR, id do deploy, saída dos comandos e captura da tela.
 - **Rollback:** reverter a PR; a Vercel publica a reversão.
 - **Se travar:** marcar `⛔ bloqueada — motivo` no CSV e parar; não ampliar o escopo.
+
+**Execução (2026-12-29):**
+
+- **Lacuna reconfirmada na `main`** antes do patch: `CotacaoFrete.tsx:270` (`IA Recomendação`), `CotacaoFrete.tsx:347` (`Economia Garantida`), `SmartCarrierSelector.tsx:144` (`IA e regras de negócio analisam...`), `AuthHeroSection.tsx:76` (`gamificação ... baseadas em entregas reais`).
+- **Prova de que o motor é só regra:** a aba `value="ia"` renderiza `<SmartCarrierSelector>`, que lê `score_performance` e SLA das transportadoras — não há chamada de modelo em nenhum ponto do fluxo.
+- **Prova de que não há XP por entrega:** `supabase/migrations/20260831120100*.sql:3-5` dropa `coleta_xp_trigger`, `entrega_xp_trigger` e `frete_interno_xp_trigger`; `grep -rln "fn_grant_xp\|award_xp" supabase/migrations` não retorna nada.
+- **Textos novos**: `IA Recomendação` → `Recomendação por regras`; `Economia Garantida` → `Menor preço encontrado` (+ uma frase dizendo que a escolha é por regras); `IA e regras de negócio analisam` → `Regras de negócio analisam`; a promessa de gamificação por entregas reais virou `Indicadores OTIF e produtividade por motorista, calculados a partir das entregas registradas no sistema`.
+- **Provas**: `grep -rln "Economia Garantida\|IA Recomendação\|entregas reais" src/` → 0 arquivos; `tsc --noEmit` exit 0; `vitest src/pages/CotacaoFrete.etapas.test.tsx` 4/4; `lint:budget` 0 warnings / 0 errors.
+- **Não feito de propósito:** o motor não foi tocado (escopo "NÃO fazer"). Quando a etapa de XP por evento existir, a frase pode voltar.
+

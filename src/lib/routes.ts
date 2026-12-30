@@ -80,6 +80,8 @@ export const rotas: RotaDoApp[] = [
   { path: "/mapa-rotas", label: "Mapa de Rotas", section: "Rede Logística" },
   { path: "/central-rastreamento", label: "Central de Rastreamento", section: "Rede Logística" },
   { path: "/rastreamento-motorista", label: "Rastreamento de Motorista", section: "Rede Logística" },
+  // E284: aprovacao de corrida acima do teto (gestor/admin).
+  { path: "/corridas-aprovacao", label: "Corridas a Aprovar", section: "Rede Logística" },
   { path: "/integracoes-transportadoras", label: "Integrações de Transportadoras", section: "Rede Logística", requiresAdmin: true },
   { path: "/matriz-capacidades", label: "Matriz de Capacidades", section: "Rede Logística", requiresAdmin: true },
   { path: "/gestao-rodonaves", label: "Rodonaves RTE", section: "Rede Logística" },
@@ -119,6 +121,7 @@ export const rotas: RotaDoApp[] = [
   { path: "/admin/barramento-eventos", label: "Barramento de Eventos", section: "Administração", requiresAdmin: true },
   { path: "/admin/parametros-negocio", label: "Parâmetros de Negócio", section: "Administração", requiresAdmin: true },
   { path: "/admin/organizacoes", label: "Organizações", section: "Administração", requiresAdmin: true },
+  { path: "/admin/cadastros-cotacao", label: "Origens e Caixas", section: "Administração", requiresAdmin: true },
   { path: "/mapa", label: "Mapa do Site", section: "Administração" },
 
   // Fora do menu, dentro do shell autenticado

@@ -1639,6 +1639,177 @@ export type Database = {
           },
         ]
       }
+      corridas_loggi: {
+        Row: {
+          id: string
+          loggi_corrida_id: string
+          loggi_coleta_id: string | null
+          loggi_entrega_id: string | null
+          champions_pedido_id: string | null
+          supply_pedido_compra_id: string | null
+          champions_devolucao_id: string | null
+          tipo: string
+          veiculo: string | null
+          volumes: number | null
+          peso_kg: number | null
+          valor_declarado: number | null
+          retirar_a_partir_de: string | null
+          concluir_ate: string | null
+          valor_maximo: number
+          solicitada_em: string
+          paradas: Json
+          situacao: string
+          lalamove_corrida_id: string | null
+          lalamove_order_id: string | null
+          motorista_primeiro_nome: string | null
+          veiculo_placa: string | null
+          custo: number | null
+          motivo: string | null
+          atualizado_em: string | null
+          publicada_em: string | null
+          aprovado_por: string | null
+          aprovado_em: string | null
+          aprovacao_motivo: string | null
+          recusado_por: string | null
+          recusado_em: string | null
+          recusa_motivo: string | null
+          criado_em: string
+          atualizado_registro_em: string
+        }
+        Insert: {
+          id?: string
+          loggi_corrida_id: string
+          loggi_coleta_id?: string | null
+          loggi_entrega_id?: string | null
+          champions_pedido_id?: string | null
+          supply_pedido_compra_id?: string | null
+          champions_devolucao_id?: string | null
+          tipo: string
+          veiculo?: string | null
+          volumes?: number | null
+          peso_kg?: number | null
+          valor_declarado?: number | null
+          retirar_a_partir_de?: string | null
+          concluir_ate?: string | null
+          valor_maximo: number
+          solicitada_em: string
+          paradas: Json
+          situacao?: string
+          lalamove_corrida_id?: string | null
+          lalamove_order_id?: string | null
+          motorista_primeiro_nome?: string | null
+          veiculo_placa?: string | null
+          custo?: number | null
+          motivo?: string | null
+          atualizado_em?: string | null
+          publicada_em?: string | null
+          aprovado_por?: string | null
+          aprovado_em?: string | null
+          aprovacao_motivo?: string | null
+          recusado_por?: string | null
+          recusado_em?: string | null
+          recusa_motivo?: string | null
+          criado_em?: string
+          atualizado_registro_em?: string
+        }
+        Update: {
+          id?: string
+          loggi_corrida_id?: string
+          loggi_coleta_id?: string | null
+          loggi_entrega_id?: string | null
+          champions_pedido_id?: string | null
+          supply_pedido_compra_id?: string | null
+          champions_devolucao_id?: string | null
+          tipo?: string
+          veiculo?: string | null
+          volumes?: number | null
+          peso_kg?: number | null
+          valor_declarado?: number | null
+          retirar_a_partir_de?: string | null
+          concluir_ate?: string | null
+          valor_maximo?: number
+          solicitada_em?: string
+          paradas?: Json
+          situacao?: string
+          lalamove_corrida_id?: string | null
+          lalamove_order_id?: string | null
+          motorista_primeiro_nome?: string | null
+          veiculo_placa?: string | null
+          custo?: number | null
+          motivo?: string | null
+          atualizado_em?: string | null
+          publicada_em?: string | null
+          aprovado_por?: string | null
+          aprovado_em?: string | null
+          aprovacao_motivo?: string | null
+          recusado_por?: string | null
+          recusado_em?: string | null
+          recusa_motivo?: string | null
+          criado_em?: string
+          atualizado_registro_em?: string
+        }
+        Relationships: []
+      }
+      corridas_loggi_aviso_aprovacao: {
+        Row: {
+          id: string
+          chave_unica: string
+          loggi_corrida_id: string
+          status: string
+          atualizado_em: string | null
+          dados: Json
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          chave_unica: string
+          loggi_corrida_id: string
+          status: string
+          atualizado_em?: string | null
+          dados?: Json
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          chave_unica?: string
+          loggi_corrida_id?: string
+          status?: string
+          atualizado_em?: string | null
+          dados?: Json
+          criado_em?: string
+        }
+        Relationships: []
+      }
+      corridas_loggi_aviso_orfao: {
+        Row: {
+          id: string
+          chave_unica: string
+          loggi_corrida_id: string | null
+          lalamove_corrida_id: string | null
+          status: string
+          dados: Json
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          chave_unica: string
+          loggi_corrida_id?: string | null
+          lalamove_corrida_id?: string | null
+          status: string
+          dados?: Json
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          chave_unica?: string
+          loggi_corrida_id?: string | null
+          lalamove_corrida_id?: string | null
+          status?: string
+          dados?: Json
+          criado_em?: string
+        }
+        Relationships: []
+      }
       conciliacoes: {
         Row: {
           created_at: string
@@ -2511,6 +2682,7 @@ export type Database = {
           dados: Json
           evento_id: string
           ids: Json
+          motivo: string | null
           ocorrido_em: string | null
           origem: string | null
           processado_em: string | null
@@ -2521,6 +2693,7 @@ export type Database = {
           dados?: Json
           evento_id: string
           ids?: Json
+          motivo?: string | null
           ocorrido_em?: string | null
           origem?: string | null
           processado_em?: string | null
@@ -2531,6 +2704,7 @@ export type Database = {
           dados?: Json
           evento_id?: string
           ids?: Json
+          motivo?: string | null
           ocorrido_em?: string | null
           origem?: string | null
           processado_em?: string | null
@@ -7492,6 +7666,16 @@ export type Database = {
         }
         Relationships: []
       }
+      evento_inbox_sem_tratador: {
+        Row: {
+          mais_antigo: string | null
+          mais_recente: string | null
+          origem: string | null
+          quantidade: number | null
+          tipo: string | null
+        }
+        Relationships: []
+      }
       evento_rota_entrada: {
         Row: {
           origem: string | null
@@ -7746,6 +7930,10 @@ export type Database = {
         Args: { p_evento_id: string }
         Returns: boolean
       }
+      eventos_reprocessar_sem_tratador: {
+        Args: { p_desde?: string; p_limite?: number; p_tipo?: string }
+        Returns: number
+      }
       eventos_republicar_sem_destino: {
         Args: { p_limite?: number; p_tipo?: string }
         Returns: number
@@ -7756,6 +7944,10 @@ export type Database = {
         Returns: Json
       }
       eventos_segredo_destino: { Args: { p_nome: string }; Returns: string }
+      eventos_tratador_do_sistema: {
+        Args: { p_evento_id: string }
+        Returns: Json
+      }
       execute_nexus_protocol: {
         Args: { protocol_name: string; vehicle_id: string }
         Returns: Json
@@ -8380,6 +8572,63 @@ export type Database = {
       }
       grant_user_achievement: {
         Args: { p_achievement_id: string }
+        Returns: boolean
+      }
+      corrida_loggi_gravar: {
+        Args: {
+          p_loggi_corrida_id: string
+          p_tipo: string
+          p_solicitada_em: string
+          p_paradas: Json
+          p_valor_maximo?: number | null
+          p_veiculo?: string | null
+          p_volumes?: number | null
+          p_peso_kg?: number | null
+          p_valor_declarado?: number | null
+          p_retirar_a_partir_de?: string | null
+          p_concluir_ate?: string | null
+          p_loggi_coleta_id?: string | null
+          p_loggi_entrega_id?: string | null
+          p_champions_pedido_id?: string | null
+          p_supply_pedido_compra_id?: string | null
+          p_champions_devolucao_id?: string | null
+        }
+        Returns: Json
+      }
+      corrida_loggi_aprovar: {
+        Args: {
+          p_loggi_corrida_id: string
+          p_valor_maximo: number
+          p_motivo: string
+        }
+        Returns: string | null
+      }
+      corrida_loggi_recusar: {
+        Args: { p_loggi_corrida_id: string; p_motivo: string }
+        Returns: string | null
+      }
+      corrida_loggi_publicar: {
+        Args: { p_loggi_corrida_id: string; p_valor_estimado?: number | null }
+        Returns: string | null
+      }
+      corrida_loggi_aplicar_status: {
+        Args: {
+          p_chave_unica: string
+          p_loggi_corrida_id: string
+          p_lalamove_corrida_id: string
+          p_lalamove_order_id: string
+          p_status: string
+          p_atualizado_em: string
+          p_motorista_primeiro_nome?: string | null
+          p_veiculo_placa?: string | null
+          p_custo?: number | null
+          p_motivo?: string | null
+          p_dados?: Json
+        }
+        Returns: string | null
+      }
+      pode_aprovar_corrida: {
+        Args: { p_user_id: string }
         Returns: boolean
       }
       has_permission: {

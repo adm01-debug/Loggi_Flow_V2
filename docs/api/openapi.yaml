@@ -306,6 +306,127 @@ components:
         - ip_address
         - endpoint
       additionalProperties: {}
+    EventosAdminInput:
+      oneOf:
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: fila
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: entregas
+            status: {}
+            limite: {}
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: entradas
+            limite: {}
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: falhas
+            limite: {}
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: destinos
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: rotas
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reenfileirar
+            evento_id:
+              type: string
+              pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[1-9a-f][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+            destino:
+              type: string
+              pattern: '^[a-z][a-z0-9_.-]{1,62}$'
+          required:
+            - acao
+            - evento_id
+            - destino
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reenviar_janela
+            destino:
+              type: string
+              pattern: '^[a-z][a-z0-9_.-]{1,62}$'
+            de:
+              type: string
+            ate:
+              type: string
+          required:
+            - acao
+            - destino
+            - de
+            - ate
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reprocessar_entrada
+            evento_id:
+              type: string
+              pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[1-9a-f][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+          required:
+            - acao
+            - evento_id
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reprocessar_inbox
+            limite: {}
+          required:
+            - acao
+          additionalProperties: {}
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: testar_rota
+            destino:
+              type: string
+              pattern: '^[a-z][a-z0-9_.-]{1,62}$'
+          required:
+            - acao
+            - destino
+          additionalProperties: {}
     EvolutionWhatsappInput:
       oneOf:
         - type: object
@@ -548,6 +669,63 @@ components:
       required:
         - address
       additionalProperties: {}
+    GerenciarUsuariosInput:
+      oneOf:
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: listar
+          required:
+            - acao
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: convidar
+            email:
+              type: string
+              maxLength: 254
+              format: email
+              pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+            nome:
+              type: string
+              minLength: 1
+              maxLength: 120
+            papel:
+              type: string
+              enum:
+                - admin
+                - user
+          required:
+            - acao
+            - email
+            - nome
+            - papel
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: desativar
+            userId:
+              type: string
+              format: uuid
+              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+          required:
+            - acao
+            - userId
+        - type: object
+          properties:
+            acao:
+              type: string
+              const: reativar
+            userId:
+              type: string
+              format: uuid
+              pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'
+          required:
+            - acao
+            - userId
     GetWeatherDataInput:
       anyOf:
         - type: object
@@ -2211,6 +2389,12 @@ components:
         application/json:
           schema:
             '$ref': '#/components/schemas/CheckRateLimitInput'
+    EventosAdmin:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/EventosAdminInput'
     EvolutionWhatsapp:
       required: true
       content:
@@ -2253,6 +2437,12 @@ components:
         application/json:
           schema:
             '$ref': '#/components/schemas/GeocodeAddressInput'
+    GerenciarUsuarios:
+      required: true
+      content:
+        application/json:
+          schema:
+            '$ref': '#/components/schemas/GerenciarUsuariosInput'
     GetWeatherData:
       required: true
       content:
@@ -2499,6 +2689,23 @@ paths:
           description: OK
         '401':
           '$ref': '#/components/responses/Unauthorized'
+  '/gerenciar-usuarios':
+    post:
+      summary: 'Convida, desativa (ban reversível) e reativa usuários — só admin com segundo fator'
+      security:
+        - ApiKey: []
+          BearerAuth: []
+      requestBody:
+        '$ref': '#/components/requestBodies/GerenciarUsuarios'
+      responses:
+        '200':
+          description: OK
+        '401':
+          '$ref': '#/components/responses/Unauthorized'
+        '409':
+          description: 'Própria conta, último admin ativo ou e-mail já cadastrado'
+        '422':
+          '$ref': '#/components/responses/UnprocessableEntity'
   '/ai-logistics-assistant':
     post:
       summary: 'Assistente logístico (Google Gemini via `generativelanguage.googleapis.com`, `GOOGLE_API_KEY`)'

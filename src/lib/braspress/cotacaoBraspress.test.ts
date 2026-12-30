@@ -5,6 +5,7 @@ import {
   pesoTaxavel,
   pesoCubado,
   type CotacaoBraspressInput,
+  validadeEmIso,
 } from "./cotacaoBraspress";
 
 const CNPJ_VALIDO = "11222333000181";
@@ -148,6 +149,14 @@ describe("normalizarRespostaCotacao", () => {
     expect(cotacao.modal).toBe("A");
   });
 
+  it("lê milhar em reais sem dividir por mil nem perder o valor", () => {
+    const valorDe = (totalFrete: unknown) =>
+      normalizarRespostaCotacao({ data: { totalFrete } }, "R").valor;
+    expect(valorDe("1.500")).toBe(1500);
+    expect(valorDe("1.234,56")).toBe(1234.56);
+    expect(valorDe(1500.5)).toBe(1500.5);
+  });
+
   it("não inventa valor quando a resposta veio sem cotação", () => {
     const cotacao = normalizarRespostaCotacao(
       { ok: false, data: null, error: {} },
@@ -156,5 +165,33 @@ describe("normalizarRespostaCotacao", () => {
     expect(cotacao.valor).toBeNull();
     expect(cotacao.prazoDias).toBeNull();
     expect(cotacao.validade).toBeNull();
+  });
+});
+
+describe("validadeEmIso", () => {
+  it.each([
+    // sem fuso vale Brasília; só a data vale até o fim do dia
+    ["2026-12-13T23:59:59", "2026-12-14T02:59:59.000Z"],
+    ["2026-12-13 18:00", "2026-12-13T21:00:00.000Z"],
+    ["2026-12-13", "2026-12-14T02:59:59.000Z"],
+    ["13/12/2026", "2026-12-14T02:59:59.000Z"],
+    ["13/12/2026 12:30:15", "2026-12-13T15:30:15.000Z"],
+    // fuso informado pela API é respeitado
+    ["2026-12-13T23:59:59Z", "2026-12-13T23:59:59.000Z"],
+    ["2026-12-13T23:59:59.000-0300", "2026-12-14T02:59:59.000Z"],
+  ])("%s vence em %s", (validade, esperado) => {
+    expect(validadeEmIso(validade)).toBe(esperado);
+  });
+
+  it.each([
+    null,
+    "",
+    "24 horas",
+    "31/02/2026",
+    "2026-13-01",
+    "2026-12-13T25:00:00",
+    "12-13-2026",
+  ])("não grava data inválida: %s", (validade) => {
+    expect(validadeEmIso(validade)).toBeNull();
   });
 });

@@ -62,7 +62,7 @@ Deno.test({
     });
 
     assertEquals(res.status, 422);
-    assertEquals(resposta.field, "filters");
+    assertEquals(resposta.fields[0].path, "filters");
     assertEquals(String(resposta.message).includes("filters"), true);
     // Nenhum INSERT: o cadastro nao nasce quebrado para morrer no cron depois.
     assertEquals(chamadas.length, 0);
@@ -80,7 +80,7 @@ Deno.test({
     });
 
     assertEquals(res.status, 422);
-    assertEquals(resposta.field, "filters");
+    assertEquals(resposta.fields[0].path, "filters");
     assertEquals(chamadas.length, 0);
   },
 });

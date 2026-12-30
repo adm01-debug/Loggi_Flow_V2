@@ -321,12 +321,13 @@ describe("LogisticsMapWidget - lista, busca e filtros", () => {
     expect(screen.getByTestId("mapa")).toHaveAttribute("data-estilo", "url");
   });
 
-  it("Auto-Otimizar avisa que depende de provedor de roteirização", () => {
+  it("E041: Auto-Otimizar fica escondido enquanto nao houver roteirizador", () => {
     render(<LogisticsMapWidget />);
-    fireEvent.click(screen.getByRole("button", { name: /Auto-Otimizar/ }));
-    expect(h.toastInfo).toHaveBeenCalledWith(
-      "Otimização automática de rotas requer integração com provedor de roteirização.",
-    );
+    // D22: sem provedor de roteirizacao integrado, o botao nao aparece - antes
+    // ele existia e so mostrava um toast dizendo que faltava o provedor.
+    expect(
+      screen.queryByRole("button", { name: /Auto-Otimizar/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("camada de alerta de variação inclui só remessas atrasadas ou com >2 dias, com severidade", () => {

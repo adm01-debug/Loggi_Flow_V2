@@ -4,6 +4,7 @@
  * Nenhuma tela fala com Google, Mapbox ou OpenStreetMap direto — todas pedem uma
  * destas operacoes. Todo resultado carrega de onde veio e ate quando vale, para
  * cache, medicao de custo e guarda de licenca (etapa 018).
+ * Regras de licenca e de troca de provedor: `docs/adr/0019-provedores-de-mapa.md` (etapa 008).
  */
 
 export type ProvedorDeMapa = "google" | "mapbox" | "openstreetmap";

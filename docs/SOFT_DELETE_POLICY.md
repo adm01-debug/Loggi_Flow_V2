@@ -48,6 +48,7 @@ edge function, com `service_role`.
 | `fornecedores`    | Cadastro referenciado por pagamentos e lançamentos.                  |
 | `transportadoras` | Não podem ser excluídas fisicamente se houverem entregas vinculadas. |
 | `fretes_internos` | Histórico de custo interno por período.                              |
+| `metas_empresa`   | Meta removida volta ao padrão; a linha é reativada ao gravar.        |
 
 A lista acima é derivada de `src/integrations/supabase/types.ts` (tabela com `deleted_at` na `Row`) e é
 verificada por `npm run validate:soft-delete` (`scripts/ci/check-soft-delete.mjs`), que roda na CI em

@@ -42,8 +42,8 @@ Deno.test("db-health-snapshot recusa persist fora de true/false (422)", async ()
     );
     assertEquals(res.status, 422, `persist=${valor} deveria ser recusado`);
     const corpo = await res.json();
-    assertEquals(corpo.error, "VALIDATION_FAILED");
-    assertEquals(corpo.field, "persist");
+    assertEquals(corpo.code, "VALIDATION_FAILED");
+    assertEquals(corpo.fields[0].path, "persist");
   }
 });
 

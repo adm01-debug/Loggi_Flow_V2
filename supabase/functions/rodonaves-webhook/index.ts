@@ -17,6 +17,7 @@ import {
 } from "../_shared/contracts/versaoNoWebhook.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
+import { camposDaEntregaConfirmada } from "../_shared/dataEntregaReal.ts";
 import { eventoIndicaEntrega } from "../_shared/comprovanteRodonaves.ts";
 import { guardarComprovanteDaEntrega } from "../_shared/comprovanteNoStorage.ts";
 import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
@@ -167,7 +168,7 @@ export const handler = async (req: Request) => {
     // Find the entrega
     let query = supabaseAdmin
       .from("entregas")
-      .select("id, status, numero_entrega, nf_remessa")
+      .select("id, status, numero_entrega, nf_remessa, observacoes")
       .limit(1);
     if (codigo_rastreamento) {
       query = query.eq("codigo_rastreamento", codigo_rastreamento);
@@ -246,7 +247,10 @@ export const handler = async (req: Request) => {
     // Update entrega
     const updateData: Record<string, unknown> = { status: newStatus };
     if (newStatus === "entregue") {
-      updateData.data_entrega_efetiva = data_evento || new Date().toISOString();
+      Object.assign(
+        updateData,
+        camposDaEntregaConfirmada(data_evento, entrega.observacoes),
+      );
       if (recebedor) updateData.recebedor = recebedor;
     }
 
@@ -336,7 +340,9 @@ export const handler = async (req: Request) => {
                 .update({ comprovante_entrega_url: url })
                 .eq("id", entrega.id),
           });
-          comprovante = resultado;
+          comprovante = "caminho" in resultado
+            ? { estado: resultado.estado, caminho: resultado.caminho }
+            : { estado: resultado.estado };
           log.info(`[rodonaves-webhook] comprovante ${resultado.estado}`, {
             entrega_id: entrega.id,
           });

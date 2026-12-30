@@ -37,7 +37,10 @@ export interface ConsolidationOpportunity {
   estado: string;
   cidade: string;
   entregas: FreightImpactEntry[];
-  potentialSavings: number;
+  /** E035: nulo enquanto nao houver tabela de frete e peso para calcular. */
+  potentialSavings: number | null;
+  /** Soma dos fretes do grupo - base que a tela pode mostrar sem inventar. */
+  totalCost: number;
 }
 
 export function useFreightIntelligence() {
@@ -187,12 +190,17 @@ export function useFreightIntelligence() {
       .filter(([, items]) => items.length >= 2)
       .map(([k, items]) => {
         const [estado, cidade] = k.split("|");
+        // E035 (plano 200 etapas): antes era `totalCost * 0.3`, um numero
+        // inventado que aparecia como "Economia est." na tela. A economia de uma
+        // consolidacao e a soma dos fretes que deixariam de existir se as cargas
+        // fossem juntadas, e isso so se sabe com a tabela da transportadora e o
+        // peso somado - dado que esta entrega nao carrega. Sem base, o campo vem
+        // nulo e a tela mostra "sem base de calculo".
         const totalCost = items.reduce((acc, e) => acc + e.valor_frete, 0);
-        // Estimate 30% savings from consolidation
-        const potentialSavings = totalCost * 0.3;
-        return { estado, cidade, entregas: items, potentialSavings };
+        const potentialSavings: number | null = null;
+        return { estado, cidade, entregas: items, potentialSavings, totalCost };
       })
-      .sort((a, b) => b.potentialSavings - a.potentialSavings);
+      .sort((a, b) => b.totalCost - a.totalCost);
   }, [rawData]);
 
   // Best carrier per state (cheapest average)
@@ -245,7 +253,7 @@ export function useFreightIntelligence() {
       0,
     );
     const totalConsolidationSavings = consolidationOpportunities.reduce(
-      (acc, o) => acc + o.potentialSavings,
+      (acc, o) => acc + (o.potentialSavings ?? 0),
       0,
     );
     const potentialNegotiationSavings = Object.values(

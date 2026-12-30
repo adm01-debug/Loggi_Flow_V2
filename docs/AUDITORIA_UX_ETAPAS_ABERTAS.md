@@ -27,7 +27,7 @@ referência no código e continuam genuinamente pendentes.
 | 023 | Um atalho Alt+← | `src/components/layout/Header.tsx:48:  // Etapa 023 do plano de UX: o Alt+<- vive so em useKeybo` |
 | 024 | Login sem armadilha | `src/pages/Auth.tsx:137:    // Etapa 024: com `replace`, o Voltar depois de entrar nao cai no lo` |
 | 025 | Voltar do header | `src/hooks/common/useNavigationHistory.tsx:237:  // Etapa 025: o Voltar anuncia o destino. Sem p`<br>`src/hooks/common/navigationContext.ts:19:  /** Rotulo do destino do Voltar: pagina anterior ou ` |
-| 028 | Gesto de borda | `src/hooks/ui/useTouchGestures.ts:5:  // Etapa 028 do plano de UX: o gesto usa o mesmo goBack do` |
+| 028 | Gesto de borda | **Substituida pela E013** (`docs/auditoria-design/PLANO-150.md`): o gesto de voltar foi removido de proposito porque disparava junto com o do menu. O gesto da borda agora so abre o menu (`src/hooks/ui/useGestoBordaEsquerda.ts:5`, etapa 163) e voltar fica no botao da barra inferior. |
 | 029 | Voltar no 404 | `src/pages/NotFound.tsx:115:        {/* Etapa 029 do plano de UX: o Voltar usa a pilha do app e ` |
 | 030 | Voltar no ErrorBoundary | `src/components/common/ErrorBoundary.tsx:101:    // Etapa 030: sem historico anterior o history.`<br>`src/lib/statusTransitions.ts:30: * Espelha o que a funcao fn_valida_transicao_coleta do banco a` |
 | 031 | Ícone e texto padronizados | `src/lib/statusTransitions.ts:166: * Ate a etapa 031 levar a regra para o trigger do banco, este`<br>`src/lib/saudeTransportadoras.ts:36:   * Etapa 031: o gateway diz "configurado / não configurado` |
@@ -153,8 +153,42 @@ aqui como pendente. Em 2026-12-13 conferi uma a uma e **nove já estavam entregu
 **Regra para não repetir o erro:** antes de tratar uma etapa desta lista como pendente, abrir a tela citada
 no plano e conferir o comportamento; a ausência do número da etapa no código não prova ausência da função.
 
-**Seguem sem verificação de comportamento:** 001–006, 009, 010, 017, 033, 034, 036, 041, 044, 066, 074,
-078, 079, 087–094, 096, 099–101, 105, 106, 109, 114, 151, 167, 168, 172, 184, 200.
+### Verificação de comportamento — 2026-12-29
+
+As 40 etapas que "seguiam sem verificação de comportamento" foram conferidas uma a uma contra a `main`
+(`15064b3d3`). **Todas as que são de interface estão entregues**; o que sobra é o que não se resolve por
+código. Evidência por etapa:
+
+| Etapa | Prova na `main` |
+| --- | --- |
+| 001 | `src/lib/routes.ts` é o registro (path, rótulo, seção, admin) e `rotasComElemento.ts` monta o roteador a partir dele |
+| 004 | `MobileBottomNav.tsx:43,128` monta as categorias de `menuSections`, não de lista escrita à mão |
+| 005 | `Breadcrumbs.tsx` e `useNavigationHistory.tsx` leem o rótulo de `routes.ts` |
+| 006 | No registro: `/painel-sla` = "Painel SLA", `/exportacao` = "Exportação de Dados" |
+| 009/010 | `grep -rl "<MainLayout" src/pages` na `main` devolve **0**: nenhuma página monta o shell sozinha |
+| 017 | `AppSidebar.tsx:98-108`: a seção nasce de `secaoDaRota` e um efeito a reabre a cada mudança de rota |
+| 036 | `PageTransition.tsx:46,52` lê `direction` do `useNavigationHistory` (`directionalVariants`) |
+| 041 | `RastreamentoPublico.tsx:297`: "Voltar ao sistema" |
+| 066 | `Envios.tsx:127`, `Coletas.tsx:62` e `Ocorrencias.tsx` usam `useFiltersNaUrl` |
+| 087 | Os 8 fluxos de `docs/FLUXOS_MULTIETAPA.md` desenham `StepProgress` (o último, `ConferenciaEtapas.tsx:22` via `PickupConference.tsx:203`, e o onboarding via `OnboardingProgress.tsx`). `ConciliacaoDialogs` é diálogo único, sem etapas |
+| 088 | `CotacaoSearchForm.tsx:93-115`: `validarTrecho` valida só o passo atual, escreve no campo (`erro={errosTrecho.origemEstado}`) e leva o foco; o erro some ao escolher a UF. 4 testes em `CotacaoSearchForm.etapa088.test.tsx` |
+| 089 | `CotacaoMultiCanal.tsx:253`: o trecho mora em um `useState<DadosRascunhoCotacao>` único |
+| 090 | `CotacaoMultiCanal.tsx:368` usa `useRascunhoFluxo`, concluído em `:389` |
+| 091 | `useRascunhoFluxo` no `PickupDialog.tsx` (`PickupDialog.rascunho.test.tsx`) |
+| 092 | `CSVImporter.tsx:192` e `ExcelImporter.tsx:131` com `useRascunhoArquivo` + `RetomadaRascunho` |
+| 093 | `RetomadaRascunho.tsx`: a escolha explícita entre continuar e recomeçar |
+| 094 | `useConfirmExit` em `CotacaoMultiCanal.tsx:400`, `Configuracoes.tsx:74` e `Profile.tsx` |
+| 096 | `blastConcluidos`/`blastItemAtual` em `CotacaoMultiCanal.tsx:406-407` |
+| 099/100/101 | ver o plano (`PLANO_UX_NAVEGACAO_200_ETAPAS.md`), que já registra a entrega com arquivo:linha |
+| 105/106/109 | idem, já registradas no plano com arquivo:linha |
+| 114 | `src/components/ui/skeleton.tsx` + os esqueletos por tela listados no plano |
+| 151 | `ResponsiveTable` nas quatro telas citadas |
+| 168 | `tests/e2e/viewports.spec.ts:11` roda 360, 768 e 1280 |
+| 172 | `useFiltersNaUrl` em Clientes, Fornecedores, Transportadoras, Envios e Coletas |
+| 184 | `/analytics` redireciona para `/analises` no registro de rotas |
+
+**Não são de código (nada a implementar):** 002, 003, 033, 034, 044, 074, 078, 079 (a prova é visual),
+167 (roteiro em aparelho real: só o dono) e 200.
 
 ## Como usar
 

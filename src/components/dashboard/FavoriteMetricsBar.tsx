@@ -239,12 +239,13 @@ export function FavoriteMetricsBar() {
         change: undefined,
         changeType: "neutral" as const,
       },
+      // E036 (plano 200 etapas): era `total_spent * 0.05` - 5% do gasto como se
+      // fosse economia, sem nenhuma conta por tras. Sem medicao, o cartao diz
+      // "sem dados" em vez de exibir um numero inventado.
       "economia-mes": {
-        value: formatCurrency(
-          costSummary?.total_spent ? costSummary.total_spent * 0.05 : 0,
-        ),
+        value: costSummary?.total_spent ? "sem dados" : "—",
         change: undefined,
-        changeType: "positive" as const,
+        changeType: "neutral" as const,
       },
       "xp-total": {
         value: userLevel?.total_xp ?? 0,

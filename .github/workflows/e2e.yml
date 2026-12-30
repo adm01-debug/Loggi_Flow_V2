@@ -10,13 +10,19 @@ name: E2E
 # Sem isso a suite de login nao tem como autenticar e o job falha de proposito.
 
 on:
-  pull_request:
+  # Saiu do `pull_request` em 27/12/2026: `E2E (chromium)` NAO e required check, e cada PR custava
+  # um runner de ~10 min numa fila que chegou a 114 execucoes com vazao de ~13/h. Roda depois do merge
+  # (push na main) e sob demanda.
+  push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -29,15 +35,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 2 # o escopo compara a PR com a main
+          fetch-depth: 2 # o escopo compara o commit com a main
 
       # Banco e documentação não mudam a interface. Não é check obrigatório.
       - name: Ver se a mudança exige esta verificação
         id: escopo
         uses: ./.github/actions/escopo
         with:
-          dispensa: '^docs/|^supabase/|\.md$'
-          prova: e2e
+          dispensa: '^docs/|^supabase/|^scripts/|^\.github/|^tests/|\.md$|^(AGENTS|CLAUDE|DOCUMENTATION)\.md$'
+          # sem `prova`: fora de PR nao ha cache de "ja passou nesta mudanca" para consultar.
       - uses: actions/setup-node@v7.2.0
         if: steps.escopo.outputs.rodar == 'true'
         with:

@@ -18,7 +18,7 @@
         "registrar_crash_ui(p_message text, p_stack_trace text, p_url text, p_metadata jsonb)",
         "set_fretes_sem_pedido_updated_at()"
     ],
-    "generated_at": "2026-12-27",
+    "generated_at": "2026-12-29",
     "anon_table_select": [
         "achievements",
         "ai_chat_messages",
@@ -169,6 +169,6 @@
         "webhook_inbound_failures"
     ],
     "how_to_regenerate": "scripts/db-audit/grants-baseline.sql (E26)",
-    "service_role_execute_count": 179,
+    "service_role_execute_count": 181,
     "authenticated_execute_count": 81
 }

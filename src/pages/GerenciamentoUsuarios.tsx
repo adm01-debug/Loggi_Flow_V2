@@ -33,6 +33,11 @@ import {
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useLgpdErase } from "@/hooks/auth/useLgpdErase";
+import {
+  useMudarAcesso,
+  useSituacaoDasContas,
+} from "@/hooks/auth/useGestaoUsuarios";
+import { ConvidarUsuarioDialog } from "@/components/usuarios/ConvidarUsuarioDialog";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import {
   Users,
@@ -43,6 +48,9 @@ import {
   ShieldOff,
   Loader2,
   AlertTriangle,
+  UserPlus,
+  UserCheck,
+  UserX,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -68,10 +76,16 @@ export default function GerenciamentoUsuarios() {
   const [usuarioParaApagar, setUsuarioParaApagar] =
     useState<UserWithRole | null>(null);
 
+  const [convidando, setConvidando] = useState(false);
+  const [usuarioParaDesativar, setUsuarioParaDesativar] =
+    useState<UserWithRole | null>(null);
+
   const { toast } = useToast();
   const { isAdmin, user: usuarioLogado } = useAuth();
   const lgpdErase = useLgpdErase();
   const queryClient = useQueryClient();
+  const situacao = useSituacaoDasContas(isAdmin);
+  const mudarAcesso = useMudarAcesso();
 
   // Fetch all users with their roles
   const {
@@ -187,6 +201,44 @@ export default function GerenciamentoUsuarios() {
         variant: "destructive",
       });
     }
+  };
+
+  // Desativar e reversivel: a conta e os dados ficam, so o login e barrado.
+  const handleMudarAcesso = async (
+    alvo: UserWithRole,
+    acao: "desativar" | "reativar",
+  ) => {
+    setUsuarioParaDesativar(null);
+    try {
+      await mudarAcesso.mutateAsync({ userId: alvo.id, acao });
+      toast({
+        title:
+          acao === "desativar" ? "Usuário desativado" : "Usuário reativado",
+        description: alvo.email || alvo.full_name || alvo.id,
+      });
+    } catch (erro) {
+      toast({
+        title: `Erro ao ${acao} usuário`,
+        description: erro instanceof Error ? erro.message : "Tente novamente.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const getSituacaoBadge = (userId: string) => {
+    if (situacao.isLoading) {
+      return (
+        <Loader2 className="h-4 w-4 animate-spin" aria-label="Carregando" />
+      );
+    }
+    const conta = situacao.data?.get(userId);
+    if (!conta) return "-";
+    if (conta.desativado)
+      return <Badge variant="destructive">Desativado</Badge>;
+    if (conta.convitePendente) {
+      return <Badge variant="outline">Convite pendente</Badge>;
+    }
+    return <Badge variant="secondary">Ativo</Badge>;
   };
 
   const handleSaveRole = () => {
@@ -328,11 +380,17 @@ export default function GerenciamentoUsuarios() {
 
       {/* Users Table */}
       <Card>
-        <CardHeader>
-          <CardTitle>Usuários</CardTitle>
-          <CardDescription>
-            Lista de todos os usuários do sistema e suas permissões
-          </CardDescription>
+        <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1.5">
+            <CardTitle>Usuários</CardTitle>
+            <CardDescription>
+              Lista de todos os usuários do sistema e suas permissões
+            </CardDescription>
+          </div>
+          <Button onClick={() => setConvidando(true)}>
+            <UserPlus className="h-4 w-4 mr-2" />
+            Convidar usuário
+          </Button>
         </CardHeader>
         <CardContent>
           {/* Search */}
@@ -346,6 +404,23 @@ export default function GerenciamentoUsuarios() {
               />
             </div>
           </div>
+
+          {situacao.isError && (
+            <div
+              role="alert"
+              className="mb-4 flex flex-wrap items-center gap-3 text-sm text-destructive"
+            >
+              Não foi possível carregar a situação das contas:{" "}
+              {situacao.error.message}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => situacao.refetch()}
+              >
+                Tentar de novo
+              </Button>
+            </div>
+          )}
 
           {/* Table */}
           {isLoading ? (
@@ -386,6 +461,11 @@ export default function GerenciamentoUsuarios() {
                   ),
                 },
                 {
+                  key: "situacao",
+                  header: "Situação",
+                  render: (user) => getSituacaoBadge(user.id),
+                },
+                {
                   key: "email",
                   header: "Email",
                   priority: 2,
@@ -421,6 +501,36 @@ export default function GerenciamentoUsuarios() {
                         <UserCog className="h-4 w-4 mr-1" />
                         Editar Role
                       </Button>
+                      {situacao.data?.get(user.id)?.desativado ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={mudarAcesso.isPending}
+                          onClick={() => handleMudarAcesso(user, "reativar")}
+                        >
+                          <UserCheck className="h-4 w-4 mr-1" />
+                          Reativar
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={
+                            !situacao.data ||
+                            user.id === usuarioLogado?.id ||
+                            mudarAcesso.isPending
+                          }
+                          title={
+                            user.id === usuarioLogado?.id
+                              ? "Não é possível desativar a própria conta"
+                              : "Desativar o acesso (pode ser reativado)"
+                          }
+                          onClick={() => setUsuarioParaDesativar(user)}
+                        >
+                          <UserX className="h-4 w-4 mr-1" />
+                          Desativar
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="sm"
@@ -465,6 +575,27 @@ export default function GerenciamentoUsuarios() {
         confirmText="Apagar em definitivo"
         isLoading={lgpdErase.isPending}
         onConfirm={handleApagarDadosLgpd}
+      />
+
+      <ConvidarUsuarioDialog open={convidando} onOpenChange={setConvidando} />
+
+      <ConfirmDialog
+        open={!!usuarioParaDesativar}
+        onOpenChange={(aberto) => {
+          if (!aberto) setUsuarioParaDesativar(null);
+        }}
+        title="Desativar usuário"
+        description={
+          usuarioParaDesativar
+            ? `${usuarioParaDesativar.full_name || usuarioParaDesativar.email || usuarioParaDesativar.id} deixa de conseguir entrar. Nada é apagado e você pode reativar quando quiser. Uma sessão já aberta pode continuar até expirar.`
+            : ""
+        }
+        confirmText="Desativar acesso"
+        onConfirm={() => {
+          if (usuarioParaDesativar) {
+            return handleMudarAcesso(usuarioParaDesativar, "desativar");
+          }
+        }}
       />
 
       {/* Edit Role Dialog */}

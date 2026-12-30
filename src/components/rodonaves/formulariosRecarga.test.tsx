@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { withQuery } from "@/test/renderWithQuery";
 import { haTrabalhoEmAndamento } from "@/lib/momentoSeguro";
 import { CHAVE_ORIGENS } from "@/lib/rodonaves/origens";
 
@@ -17,8 +18,8 @@ vi.mock("@/hooks/logistics/useRodonavesTracking", () => ({
       },
     ),
 }));
-// O seletor real reaplica a origem a cada render (laço que já existe na main) e
-// prenderia o act(); aqui ela é aplicada uma vez só.
+// Duplo do seletor: aplica a origem deste navegador uma vez, sem consultar o
+// cadastro do banco.
 vi.mock("./RTEOrigemSelector", async () => {
   const { useEffect, useRef } = await import("react");
   const { origemPadrao, ...resto } = await import("@/lib/rodonaves/origens");
@@ -71,7 +72,7 @@ describe("formulários de página seguram a recarga de versão nova", () => {
   });
 
   it("cotação Rodonaves: marca ao digitar e solta ao voltar ao início, enviar ou sair", () => {
-    const tela = render(<RodonavesQuotation />);
+    const tela = render(<RodonavesQuotation />, { wrapper: withQuery() });
     expect(segura()).toBe(false);
 
     digitar("rodonaves-peso", "10");
@@ -92,7 +93,7 @@ describe("formulários de página seguram a recarga de versão nova", () => {
   });
 
   it("prazo não dá como enviados os campos que não foram junto", () => {
-    const tela = render(<RodonavesQuotation />);
+    const tela = render(<RodonavesQuotation />, { wrapper: withQuery() });
     digitar("rodonaves-cep-origem", "01001000");
     digitar("rodonaves-cep-destino", "74000000");
     digitar("rodonaves-peso", "10");
@@ -105,7 +106,7 @@ describe("formulários de página seguram a recarga de versão nova", () => {
 
   it("envio que falha mantém a marca", () => {
     chamada.mockImplementationOnce(() => undefined);
-    const tela = render(<RTEAdvancedPickup />);
+    const tela = render(<RTEAdvancedPickup />, { wrapper: withQuery() });
     abrirAba(/Automática/);
     digitar("rte-coleta-avancada-chave-nf-e", "123");
     clicar(/Gerar Coleta Automática/);
@@ -116,8 +117,8 @@ describe("formulários de página seguram a recarga de versão nova", () => {
   });
 
   it("um formulário que sai não apaga a marca do outro", () => {
-    const cotacao = render(<RodonavesQuotation />);
-    const outra = render(<RTESelfAttendance />);
+    const cotacao = render(<RodonavesQuotation />, { wrapper: withQuery() });
+    const outra = render(<RTESelfAttendance />, { wrapper: withQuery() });
     digitar("rodonaves-peso", "10");
     digitar("rte-autoatendimento-nome-da-cidade", "Goiânia");
     outra.unmount();
@@ -127,7 +128,7 @@ describe("formulários de página seguram a recarga de versão nova", () => {
   });
 
   it("autoatendimento: a consulta solta só os campos que ela envia", () => {
-    const tela = render(<RTESelfAttendance />);
+    const tela = render(<RTESelfAttendance />, { wrapper: withQuery() });
     digitar("rte-autoatendimento-nome-da-cidade", "Goiânia");
     digitar("rte-autoatendimento-cep", "74000000");
     clicar(/Buscar Cidade/);
@@ -142,7 +143,7 @@ describe("formulários de página seguram a recarga de versão nova", () => {
       CHAVE_ORIGENS,
       JSON.stringify({ "207": { cep: "01001000", cnpj: "11222333000181" } }),
     );
-    const tela = render(<RTEAdvancedQuotation />);
+    const tela = render(<RTEAdvancedQuotation />, { wrapper: withQuery() });
     expect(screen.getByLabelText("CEP Origem *")).toHaveProperty(
       "value",
       "01001000",
@@ -163,7 +164,7 @@ describe("formulários de página seguram a recarga de versão nova", () => {
   });
 
   it("clientes: marca, solta depois da busca que deu certo", async () => {
-    const tela = render(<RTECustomerManager />);
+    const tela = render(<RTECustomerManager />, { wrapper: withQuery() });
     digitar("rte-clientes-cnpj-cpf", "11222333000181");
     expect(segura()).toBe(true);
     clicar(/^Buscar$/);

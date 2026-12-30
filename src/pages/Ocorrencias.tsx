@@ -38,6 +38,7 @@ import {
   Trash2,
   ArrowRight,
   Timer,
+  UserRound,
 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -99,6 +100,12 @@ import { useImageUpload } from "@/hooks/data/useImageUpload";
 import { useEntityHistory } from "@/hooks/security/useEntityHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
+import { usePerfisResponsaveis } from "@/hooks/logistics/useResponsavelOcorrencia";
+import { ResponsavelDialog } from "@/components/ocorrencias/ResponsavelDialog";
+import {
+  rotuloDoResponsavel,
+  temColunaResponsavel,
+} from "@/lib/ocorrencias/responsavel";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { ListItemSkeleton } from "@/components/ui/skeletons";
 
@@ -117,6 +124,8 @@ interface Ocorrencia {
   coleta_id: string | null;
   entrega_id: string | null;
   fotos_urls: string[] | null;
+  /** Ausente enquanto a migration do responsável não for aplicada. */
+  responsavel_id?: string | null;
   coleta?: { numero_coleta: string } | null;
   entrega?: {
     numero_entrega: string;
@@ -227,7 +236,7 @@ export default function Ocorrencias() {
   const [form, setForm] = useState(emptyForm);
   // Etapa 076: Esc e clique fora só abandonam a ocorrência depois de confirmar.
   const { confirm } = useConfirm();
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
   const excluirMut = useExcluirOcorrencia();
   const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
   const guardNovo = useDirtyDialogGuard({
@@ -243,6 +252,10 @@ export default function Ocorrencias() {
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [tipoFilter, setTipoFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [somenteMinhas, setSomenteMinhas] = useState(false);
+  const [alvoResponsavel, setAlvoResponsavel] = useState<Ocorrencia | null>(
+    null,
+  );
 
   // Link direto para /ocorrencias/:id: a ficha abre direto.
   useEffect(() => {
@@ -300,11 +313,18 @@ export default function Ocorrencias() {
     },
   });
 
+  const responsavelDisponivel = list.some(temColunaResponsavel);
+  const semColunaResponsavel = list.length > 0 && !responsavelDisponivel;
+  const { nomes: nomesResponsaveis } = usePerfisResponsaveis(
+    isAdmin && responsavelDisponivel,
+  );
+
   // Apply filters manually
   const filteredByCustom = list.filter((o) => {
     if (tipoFilter && o.tipo_ocorrencia !== tipoFilter) return false;
     if (statusFilter === "pendente" && o.resolvida) return false;
     if (statusFilter === "resolvida" && !o.resolvida) return false;
+    if (somenteMinhas && o.responsavel_id !== user?.id) return false;
     return true;
   });
 
@@ -513,6 +533,7 @@ export default function Ocorrencias() {
     clearFilters();
     setTipoFilter("");
     setStatusFilter("");
+    setSomenteMinhas(false);
   };
 
   const handleAddComment = () => {
@@ -705,7 +726,9 @@ export default function Ocorrencias() {
             onScan={(result) => setSearch(result.text.trim())}
           />
         }
-        hasActiveFilters={hasActiveFilters || !!tipoFilter || !!statusFilter}
+        hasActiveFilters={
+          hasActiveFilters || !!tipoFilter || !!statusFilter || somenteMinhas
+        }
         totalFiltered={sortedData.length}
         totalOriginal={list.length}
       />
@@ -728,7 +751,26 @@ export default function Ocorrencias() {
         >
           Tipo <SortIcon dir={getSortDirection("tipo_ocorrencia")} />
         </Button>
+        {responsavelDisponivel && user && (
+          <Button
+            variant={somenteMinhas ? "default" : "outline"}
+            size="sm"
+            aria-pressed={somenteMinhas}
+            onClick={() => setSomenteMinhas((v) => !v)}
+            className="ml-auto gap-1"
+          >
+            <UserRound className="w-4 h-4" aria-hidden="true" />
+            Minhas ocorrências
+          </Button>
+        )}
       </div>
+
+      {semColunaResponsavel && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Responsável por ocorrência indisponível: a atualização do banco de
+          dados ainda não foi aplicada. O restante da tela funciona normalmente.
+        </p>
+      )}
 
       {selectedIds.length > 0 && (
         <BulkActions
@@ -772,6 +814,11 @@ export default function Ocorrencias() {
               criadaEm: o.created_at,
               resolvidaEm: o.data_resolucao,
             });
+            const responsavel = rotuloDoResponsavel(
+              o.responsavel_id,
+              user?.id,
+              nomesResponsaveis,
+            );
             return (
               <div className="pb-3">
                 <div
@@ -868,6 +915,12 @@ export default function Ocorrencias() {
                             {o.entrega.numero_entrega}
                           </span>
                         )}
+                        {responsavel && (
+                          <span className="flex items-center gap-1">
+                            <UserRound className="w-3 h-3" aria-hidden="true" />
+                            Responsável: {responsavel}
+                          </span>
+                        )}
                       </div>
                     </div>
                     {!o.resolvida && (
@@ -909,6 +962,16 @@ export default function Ocorrencias() {
                           <Edit className="w-4 h-4 mr-2" />
                           Editar
                         </DropdownMenuItem>
+                        {isAdmin && temColunaResponsavel(o) && (
+                          <DropdownMenuItem
+                            onClick={() => setAlvoResponsavel(o)}
+                          >
+                            <UserRound className="w-4 h-4 mr-2" />
+                            {o.responsavel_id
+                              ? "Trocar responsável"
+                              : "Atribuir responsável"}
+                          </DropdownMenuItem>
+                        )}
                         {!o.resolvida && (
                           <>
                             <DropdownMenuSeparator />
@@ -958,8 +1021,14 @@ export default function Ocorrencias() {
       {!isLoading && sortedData.length === 0 && (
         <EmptyStateGuide
           icon={AlertTriangle}
-          title="Nenhuma ocorrência"
-          description="Nenhum problema registrado no período — é o resultado esperado. Acompanhe as entregas em risco na central de rastreamento."
+          title={
+            somenteMinhas ? "Nenhuma ocorrência sua" : "Nenhuma ocorrência"
+          }
+          description={
+            somenteMinhas
+              ? "Não há ocorrência com você como responsável nos filtros atuais."
+              : "Nenhum problema registrado no período — é o resultado esperado. Acompanhe as entregas em risco na central de rastreamento."
+          }
           link={{
             label: "Central de rastreamento",
             to: "/central-rastreamento",
@@ -1305,6 +1374,38 @@ export default function Ocorrencias() {
                       </div>
                     )}
                   </div>
+                  {temColunaResponsavel(sel) ? (
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm text-muted-foreground">
+                          Responsável
+                        </p>
+                        <p>
+                          {rotuloDoResponsavel(
+                            sel.responsavel_id,
+                            user?.id,
+                            nomesResponsaveis,
+                          ) ?? "Sem responsável"}
+                        </p>
+                      </div>
+                      {isAdmin && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setAlvoResponsavel(sel)}
+                        >
+                          {sel.responsavel_id
+                            ? "Trocar responsável"
+                            : "Atribuir responsável"}
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Responsável indisponível até a atualização do banco de
+                      dados ser aplicada.
+                    </p>
+                  )}
                   {sel.descricao && (
                     <div>
                       <p className="text-sm text-muted-foreground">Descrição</p>
@@ -1385,6 +1486,19 @@ export default function Ocorrencias() {
           </>
         )}
       </DetailDialog>
+
+      {alvoResponsavel && (
+        <ResponsavelDialog
+          key={alvoResponsavel.id}
+          ocorrencia={alvoResponsavel}
+          onClose={() => setAlvoResponsavel(null)}
+          onDefinido={(id, responsavelId) =>
+            setSel((s) =>
+              s?.id === id ? { ...s, responsavel_id: responsavelId } : s,
+            )
+          }
+        />
+      )}
     </div>
   );
 }

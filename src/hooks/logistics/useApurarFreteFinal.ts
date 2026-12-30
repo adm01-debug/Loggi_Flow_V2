@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { invokeEdge } from "@/lib/edgeClient";
+import { parseLocaleNumber } from "@/lib/formatters";
 
 /**
  * Apuração do frete final da entrega.
@@ -60,7 +61,7 @@ export function useFreteApurado(entregaId: string) {
 
 /**
  * Lê o valor digitado em reais.
- * Aceita `1234.56` e `1.234,56`; recusa vazio, texto e negativo — a própria RPC
+ * Aceita `1234.56`, `1.234,56` e `1.500` (mil e quinhentos); recusa vazio, texto e negativo — a própria RPC
  * recusa negativo com `frete_real_invalido`, e errar aqui é mais barato.
  */
 export function lerFreteEmReais(
@@ -68,10 +69,9 @@ export function lerFreteEmReais(
 ): { ok: true; valor: number } | { ok: false; erro: string } {
   const limpo = texto.trim();
   if (limpo === "") return { ok: false, erro: "Informe o frete real cobrado." };
-  const normalizado = limpo.includes(",")
-    ? limpo.replace(/\./g, "").replace(",", ".")
-    : limpo;
-  const valor = Number(normalizado);
+  const valor = /^-?[\d.,]+$/.test(limpo)
+    ? (parseLocaleNumber(limpo) ?? NaN)
+    : NaN;
   if (!Number.isFinite(valor)) {
     return { ok: false, erro: "Valor inválido. Use 1234.56 ou 1.234,56." };
   }
