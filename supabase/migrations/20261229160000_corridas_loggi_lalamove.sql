@@ -155,8 +155,8 @@ end $stub$;
 -- dono dela e derruba quem aplica esta migration.
 do $pode$ begin
   if to_regprocedure('public.pode_aprovar_corrida(uuid)') is null then
-    create function public.pode_aprovar_corrida(p_user uuid)
-    returns boolean language sql stable as $f$ select p_user is not null $f$;
+    create function public.pode_aprovar_corrida(p_user_id uuid)
+    returns boolean language sql stable as $f$ select p_user_id is not null $f$;
   end if;
 end $pode$;
 
