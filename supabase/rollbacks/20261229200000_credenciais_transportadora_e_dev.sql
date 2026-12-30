@@ -4,6 +4,12 @@
 -- has_role nao sao tocados (ver o comentario abaixo do DROP FUNCTION).
 BEGIN;
 
+-- Devolve o acesso de antes por coluna (a 20261215190000 fecha so `credentials`;
+-- a #1505 fechou `credentials_cifradas` tambem, porque a tela usava select *).
+GRANT SELECT (credentials_cifradas) ON public.transportadoras TO anon, authenticated;
+GRANT SELECT (credentials) ON public.transportadoras TO anon, authenticated;
+REVOKE SELECT (credentials) ON public.transportadoras FROM anon, authenticated;
+
 DROP POLICY IF EXISTS "Dev e admin leem trilha de credenciais" ON public.transportadora_credenciais_trilha;
 
 -- So agora as funcoes novas saem: a policy acima ainda dependia delas.
@@ -150,6 +156,15 @@ REVOKE ALL ON FUNCTION public.transportadora_credenciais_gravar(uuid, text, text
 REVOKE ALL ON FUNCTION public.transportadora_credenciais_chaves(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.transportadora_credenciais_gravar(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.transportadora_credenciais_chaves(uuid) TO authenticated;
+
+-- A policy de leitura da trilha volta a ser a que a 20261215190000 deixou (so
+-- admin). A "Dev e admin leem" ja caiu no topo deste arquivo; aqui nasce a de
+-- antes, com `has_role` de admin — nao com pode_gerenciar_credenciais, que e
+-- justamente a funcao que esta volta apaga.
+DROP POLICY IF EXISTS "Admin le trilha de credenciais" ON public.transportadora_credenciais_trilha;
+CREATE POLICY "Admin le trilha de credenciais" ON public.transportadora_credenciais_trilha
+  FOR SELECT TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 -- ---------------------------------------------------------------------------
 
