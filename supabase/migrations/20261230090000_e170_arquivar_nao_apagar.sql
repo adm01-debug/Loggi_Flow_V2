@@ -93,7 +93,10 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.arquivar_registro(text, uuid, text) FROM PUBLIC;
+-- `anon` precisa ser revogado pelo nome: o padrao do Supabase concede EXECUTE a ele
+-- na criacao da funcao, e o REVOKE FROM PUBLIC sozinho nao tira essa heranca. Sem esta
+-- linha, quem nao fez login chama arquivar_registro e arquiva registro (medido na #1526).
+REVOKE ALL ON FUNCTION public.arquivar_registro(text, uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arquivar_registro(text, uuid, text) TO authenticated;
 
 COMMENT ON FUNCTION public.arquivar_registro(text, uuid, text) IS

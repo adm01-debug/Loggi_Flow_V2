@@ -2,6 +2,31 @@
 --
 -- NAO devolve a policy "Allow all for authenticated" (era o defeito da E170).
 -- Se for preciso reabrir o gerenciamento, faca com admin: "Admins manage ..." ja cobre.
+--
+-- GUARDA: se ja existe registro arquivado, este rollback APAGA a prova de quem arquivou,
+-- quando e por que. Recusa e manda fazer o desarquivamento antes, em vez de destruir dado.
+
+DO $guarda$
+DECLARE
+  v_total bigint := 0;
+  v_parte bigint;
+  t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['entregas', 'coletas', 'clientes', 'fornecedores', 'transportadoras', 'ocorrencias'] LOOP
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = t AND column_name = 'deleted_at') THEN
+      EXECUTE format('SELECT count(*) FROM public.%I WHERE deleted_at IS NOT NULL', t) INTO v_parte;
+      v_total := v_total + v_parte;
+    END IF;
+  END LOOP;
+
+  IF v_total > 0 THEN
+    RAISE EXCEPTION
+      'rollback recusado: % registro(s) arquivado(s). O rollback apagaria a coluna deleted_by/delete_reason e perderia quem arquivou e por que. Desarquive antes (UPDATE ... SET deleted_at = NULL) e rode de novo.',
+      v_total USING ERRCODE = '55000';
+  END IF;
+END
+$guarda$;
 
 DROP FUNCTION IF EXISTS public.arquivar_registro(text, uuid, text);
 
