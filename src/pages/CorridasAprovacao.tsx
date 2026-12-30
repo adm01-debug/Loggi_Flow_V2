@@ -40,12 +40,72 @@ function quando(iso: string) {
   return new Date(iso).toLocaleString("pt-BR");
 }
 
+function ListaDeCorridas({
+  corridas,
+  podeDecidir,
+  abrir,
+}: {
+  corridas: CorridaAguardando[];
+  podeDecidir: boolean;
+  abrir: (c: CorridaAguardando, m: "aprovar" | "recusar") => void;
+}) {
+  if (corridas.length === 0) {
+    return (
+      <Card>
+        <CardContent className="py-10 text-center text-sm text-muted-foreground">
+          Nenhuma corrida esperando aprovação.
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {corridas.map((c) => (
+        <Card key={c.id}>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex flex-wrap items-center gap-3 text-base">
+              <span>{c.tipo}</span>
+              <Badge variant="outline">{reais(c.valor_maximo)}</Badge>
+              <span className="text-xs font-normal text-muted-foreground">
+                pedida em {quando(c.solicitada_em)}
+              </span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-muted-foreground">
+              Corrida {c.loggi_corrida_id}
+              {c.valor_declarado !== null
+                ? ` · valor declarado ${reais(c.valor_declarado)}`
+                : ""}
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" disabled={!podeDecidir} onClick={() => abrir(c, "aprovar")}>
+                Aprovar
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!podeDecidir}
+                onClick={() => abrir(c, "recusar")}
+              >
+                Recusar
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 export default function CorridasAprovacao() {
   const { isAdmin, roles } = useAuth();
   // O servidor decide de verdade (pode_aprovar_corrida); aqui e so para nao
   // mostrar botao a quem nao vai conseguir aprovar de qualquer forma.
   const podeDecidir = isAdmin || roles.includes("gestor");
   const { data, isLoading, error } = useCorridasAguardandoAprovacao(true);
+  const corridas = data ?? [];
   const aprovar = useAprovarCorrida();
   const recusar = useRecusarCorrida();
 
@@ -67,13 +127,11 @@ export default function CorridasAprovacao() {
   }
 
   async function confirmar() {
-    if (!emDecisao) return;
+    if (!emDecisao || !podeConfirmar) return;
     if (modo === "aprovar") {
-      const valor = Number(teto.replace(",", "."));
-      if (!Number.isFinite(valor) || valor <= 0) return;
       await aprovar.mutateAsync({
         loggi_corrida_id: emDecisao.loggi_corrida_id,
-        valor_maximo: valor,
+        valor_maximo: tetoNumerico,
         motivo: motivo.trim(),
       });
     } else {
@@ -85,11 +143,10 @@ export default function CorridasAprovacao() {
     fechar();
   }
 
+  const tetoNumerico = Number(teto.replace(",", "."));
   const podeConfirmar =
     motivo.trim().length > 0 &&
-    (modo === "recusar" ||
-      (Number.isFinite(Number(teto.replace(",", "."))) &&
-        Number(teto.replace(",", ".")) > 0));
+    (modo === "recusar" || (Number.isFinite(tetoNumerico) && tetoNumerico > 0));
 
   return (
     <div className="space-y-6 p-6">
@@ -116,60 +173,19 @@ export default function CorridasAprovacao() {
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
         </div>
-      ) : error ? (
+      ) : null}
+
+      {!isLoading && error ? (
         <Alert variant="destructive">
           <AlertDescription>
             Não foi possível carregar a fila: {(error as Error).message}
           </AlertDescription>
         </Alert>
-      ) : (data ?? []).length === 0 ? (
-        <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            Nenhuma corrida esperando aprovação.
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {(data ?? []).map((c) => (
-            <Card key={c.id}>
-              <CardHeader className="pb-2">
-                <CardTitle className="flex flex-wrap items-center gap-3 text-base">
-                  <span>{c.tipo}</span>
-                  <Badge variant="outline">{reais(c.valor_maximo)}</Badge>
-                  <span className="text-xs font-normal text-muted-foreground">
-                    pedida em {quando(c.solicitada_em)}
-                  </span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs text-muted-foreground">
-                  Corrida {c.loggi_corrida_id}
-                  {c.valor_declarado !== null
-                    ? ` · valor declarado ${reais(c.valor_declarado)}`
-                    : ""}
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    disabled={!podeDecidir}
-                    onClick={() => abrir(c, "aprovar")}
-                  >
-                    Aprovar
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={!podeDecidir}
-                    onClick={() => abrir(c, "recusar")}
-                  >
-                    Recusar
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+      ) : null}
+
+      {!isLoading && !error ? (
+        <ListaDeCorridas corridas={corridas} podeDecidir={podeDecidir} abrir={abrir} />
+      ) : null}
 
       <Dialog open={emDecisao !== null} onOpenChange={(v) => !v && fechar()}>
         <DialogContent>
