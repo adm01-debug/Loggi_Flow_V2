@@ -34,7 +34,7 @@ export function useSLAMetrics() {
       const nomePorId = new Map<string, string>();
       if (carrierIds.length > 0) {
         const { data: transportadoras } = await supabase
-          .from("transportadoras")
+          .from("transportadoras_publicas")
           .select("id, nome_fantasia")
           .in("id", carrierIds);
         for (const t of transportadoras ?? []) {

@@ -43,7 +43,7 @@ export function useCarrierRankings(period = "all_time") {
 
       const ids = [...new Set(data.map((r) => r.transportadora_id))];
       const { data: transportadoras } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, nome_fantasia")
         .in("id", ids);
       const nomePorId = new Map<string, string>();

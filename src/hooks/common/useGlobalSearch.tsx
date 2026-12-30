@@ -117,7 +117,7 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
     queryKey: ["search-transportadoras", searchQuery],
     queryFn: async () => {
       const { data } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, razao_social, nome_fantasia, cnpj")
         .is("deleted_at", null)
         .or(ilikeOr(["razao_social", "nome_fantasia", "cnpj"], searchQuery))

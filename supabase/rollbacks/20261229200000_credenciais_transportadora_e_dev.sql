@@ -4,11 +4,11 @@
 -- has_role nao sao tocados (ver o comentario abaixo do DROP FUNCTION).
 BEGIN;
 
--- Devolve o acesso de antes por coluna (a 20261215190000 fecha so `credentials`;
--- a #1505 fechou `credentials_cifradas` tambem, porque a tela usava select *).
-GRANT SELECT (credentials_cifradas) ON public.transportadoras TO anon, authenticated;
-GRANT SELECT (credentials) ON public.transportadoras TO anon, authenticated;
-REVOKE SELECT (credentials) ON public.transportadoras FROM anon, authenticated;
+-- Devolve o acesso de antes: GRANT SELECT de tabela para authenticated (o que a
+-- 20261207221000 deixou) e a view da #1505 sai. `credentials` continua fechada
+-- pela 20261215190000, que nao e desfeita aqui.
+DROP VIEW IF EXISTS public.transportadoras_publicas;
+GRANT SELECT ON public.transportadoras TO authenticated;
 
 DROP POLICY IF EXISTS "Dev e admin leem trilha de credenciais" ON public.transportadora_credenciais_trilha;
 

@@ -562,7 +562,7 @@ export default function Envios() {
     queryKey: ["transportadoras-select"],
     queryFn: async () => {
       const { data } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, nome_fantasia")
         .is("deleted_at", null)
         .order("nome_fantasia")

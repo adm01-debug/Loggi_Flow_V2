@@ -219,7 +219,7 @@ export default function FreightConfig() {
     queryKey: ["carriers-config"],
     queryFn: async (): Promise<CarrierConfig[]> => {
       const { data, error } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select(
           "id, nome_fantasia, regioes_atendidas, non_api_config, coverage_details",
         )

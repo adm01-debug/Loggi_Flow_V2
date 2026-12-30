@@ -6906,6 +6906,109 @@ export type Database = {
         }
         Relationships: []
       }
+
+      transportadoras_publicas: {
+        Row: {
+          api_disponivel: boolean | null
+          cnpj: string
+          codigo_integracao: string | null
+          contato_comercial: string
+          coverage_details: Json | null
+          created_at: string
+          data_homologacao: string | null
+          deleted_at: string | null
+          email_comercial: string
+          fator_cubagem: number | null
+          filial: string | null
+          homologacao_origem: string | null
+          homologacao_singu_id: string | null
+          homologacao_validade: string | null
+          homologada: boolean
+          id: string
+          limite_peso_modal: Json
+          modal_padrao: string | null
+          nome_fantasia: string
+          non_api_config: Json | null
+          observacoes: string | null
+          prazo_medio_dias: number | null
+          rank: string | null
+          razao_social: string
+          regioes_atendidas: string[] | null
+          score_performance: number | null
+          tipo_frete_padrao: number | null
+          updated_at: string
+          url_rastreamento: string | null
+          version: number | null
+          whatsapp_operacional: string | null
+        }
+        Insert: {
+          api_disponivel?: boolean | null
+          cnpj: string
+          codigo_integracao?: string | null
+          contato_comercial: string
+          coverage_details?: Json | null
+          created_at?: string
+          data_homologacao?: string | null
+          deleted_at?: string | null
+          email_comercial: string
+          fator_cubagem?: number | null
+          filial?: string | null
+          homologacao_origem?: string | null
+          homologacao_singu_id?: string | null
+          homologacao_validade?: string | null
+          homologada?: boolean
+          id?: string
+          limite_peso_modal?: Json
+          modal_padrao?: string | null
+          nome_fantasia: string
+          non_api_config?: Json | null
+          observacoes?: string | null
+          prazo_medio_dias?: number | null
+          rank?: string | null
+          razao_social: string
+          regioes_atendidas?: string[] | null
+          score_performance?: number | null
+          tipo_frete_padrao?: number | null
+          updated_at?: string
+          url_rastreamento?: string | null
+          version?: number | null
+          whatsapp_operacional?: string | null
+        }
+        Update: {
+          api_disponivel?: boolean | null
+          cnpj?: string
+          codigo_integracao?: string | null
+          contato_comercial?: string
+          coverage_details?: Json | null
+          created_at?: string
+          data_homologacao?: string | null
+          deleted_at?: string | null
+          email_comercial?: string
+          fator_cubagem?: number | null
+          filial?: string | null
+          homologacao_origem?: string | null
+          homologacao_singu_id?: string | null
+          homologacao_validade?: string | null
+          homologada?: boolean
+          id?: string
+          limite_peso_modal?: Json
+          modal_padrao?: string | null
+          nome_fantasia?: string
+          non_api_config?: Json | null
+          observacoes?: string | null
+          prazo_medio_dias?: number | null
+          rank?: string | null
+          razao_social?: string
+          regioes_atendidas?: string[] | null
+          score_performance?: number | null
+          tipo_frete_padrao?: number | null
+          updated_at?: string
+          url_rastreamento?: string | null
+          version?: number | null
+          whatsapp_operacional?: string | null
+        }
+        Relationships: []
+      }
       unidades_transportadora: {
         Row: {
           ativa: boolean

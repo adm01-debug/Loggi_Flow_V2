@@ -78,7 +78,7 @@ export default function ExportacaoDados() {
     queryKey: ["export-transportadoras"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, nome_fantasia")
         .is("deleted_at", null)
         .order("nome_fantasia", { ascending: true });

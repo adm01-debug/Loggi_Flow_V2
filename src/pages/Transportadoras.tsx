@@ -219,7 +219,7 @@ export default function Transportadoras() {
         // (coluna bytea com a credencial cifrada). A tela nao usa essa coluna:
         // a lista de chaves vem da RPC transportadora_credenciais_chaves.
         supabase
-          .from("transportadoras")
+          .from("transportadoras_publicas")
           .select(TRANSPORTADORA_LISTA_COLUNAS)
           .is("deleted_at", null)
           .order("nome_fantasia")

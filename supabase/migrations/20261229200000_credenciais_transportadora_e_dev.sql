@@ -212,12 +212,41 @@ CREATE POLICY "Dev e admin leem trilha de credenciais"
   USING (public.pode_gerenciar_credenciais(auth.uid()));
 
 -- ---------------------------------------------------------------------------
--- 6. A credencial nunca volta pela API. `transportadoras` tem GRANT de tabela
---    para authenticated, e GRANT de tabela cobre toda coluna: bastava um
---    `select('*')` na tela (era o caso de /transportadoras) para a credencial
---    cifrada e o JSON em claro antigo chegarem a qualquer usuario logado. O
---    revoke por coluna vence o grant de tabela; dev e admin continuam lendo a
---    LISTA de chaves pela RPC transportadora_credenciais_chaves (security
---    definer), que nunca devolve valor.
+-- 6. A credencial nunca volta pela API.
+--    MEDIDO no Postgres 17 (o do projeto): `REVOKE SELECT (coluna)` NAO vence
+--    um GRANT de tabela inteira -- quem tem SELECT na tabela continua lendo
+--    qualquer coluna, inclusive com `select *`. A versao anterior deste arquivo
+--    dizia que vencia; era falso, e um usuario comum lia `credentials` e
+--    `credentials_cifradas` (o Sentinela mediu). O unico caminho que o servidor
+--    honra e tirar o GRANT da tabela e publicar uma view sem as colunas de
+--    credencial, com `security_invoker = false` (com `true` ela herdaria a
+--    falta de GRANT e nao devolveria nada) e `security_barrier`.
+--    Leitura: a lista de chaves vem da RPC transportadora_credenciais_chaves
+--    (security definer), que nunca devolve valor; o valor so sai para as edges,
+--    com service_role.
 -- ---------------------------------------------------------------------------
-REVOKE SELECT (credentials_cifradas, credentials) ON public.transportadoras FROM anon, authenticated;
+REVOKE SELECT ON public.transportadoras FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.transportadoras TO service_role;
+
+DROP VIEW IF EXISTS public.transportadoras_publicas;
+CREATE VIEW public.transportadoras_publicas
+WITH (security_invoker = false, security_barrier = true)
+AS
+SELECT
+  id, razao_social, cnpj, nome_fantasia, contato_comercial, email_comercial,
+  whatsapp_operacional, regioes_atendidas, prazo_medio_dias, api_disponivel,
+  url_rastreamento, homologada, data_homologacao, score_performance,
+  observacoes, created_at, updated_at, deleted_at, version,
+  coverage_details, non_api_config, codigo_integracao, filial, rank,
+  homologacao_origem, homologacao_singu_id, homologacao_validade,
+  modal_padrao, tipo_frete_padrao, fator_cubagem, limite_peso_modal
+FROM public.transportadoras;
+
+REVOKE ALL ON public.transportadoras_publicas FROM anon;
+GRANT SELECT ON public.transportadoras_publicas TO authenticated;
+
+-- A tela e o resto do app leem a view; so as edges (service_role) leem a
+-- tabela. O que e escrita continua pela tabela, com o GRANT de coluna que a
+-- regra de admin ja exigia (nao ha coluna de credencial em insert/update do
+-- app -- quem escreve credencial e a RPC).
+GRANT INSERT, UPDATE ON public.transportadoras TO authenticated;

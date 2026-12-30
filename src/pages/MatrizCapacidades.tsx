@@ -34,7 +34,7 @@ export default function MatrizCapacidades() {
     queryKey: ["matriz-capacidades-cadastros"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select(
           "codigo_integracao, nome_fantasia, razao_social, homologada, api_disponivel",
         )
