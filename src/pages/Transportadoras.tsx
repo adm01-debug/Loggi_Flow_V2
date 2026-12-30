@@ -203,9 +203,15 @@ export default function Transportadoras() {
     queryFn: async () => {
       // Parallel fetch for transportadoras and their performance stats
       const [tRes, statsRes] = await Promise.all([
+        // Colunas nomeadas, nao `*`: `credentials` e `credentials_cifradas`
+        // sao segredo de servidor e não têm GRANT para conta logada
+        // (migration 20261230120000). `select("*")` aqui seria recusado pelo
+        // Postgres e a lista inteira pararia.
         supabase
           .from("transportadoras")
-          .select("*")
+          .select(
+            "id, nome_fantasia, razao_social, cnpj, codigo_integracao, email_comercial, contato_comercial, whatsapp_operacional, homologada, data_homologacao, homologacao_origem, homologacao_validade, homologacao_singu_id, api_disponivel, url_rastreamento, prazo_medio_dias, regioes_atendidas, coverage_details, non_api_config, observacoes, fator_cubagem, filial, limite_peso_modal, modal_padrao, rank, score_performance, tipo_frete_padrao, version, created_at, updated_at, deleted_at",
+          )
           .is("deleted_at", null)
           .order("nome_fantasia")
           .limit(500),
