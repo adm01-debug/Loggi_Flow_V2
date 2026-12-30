@@ -219,9 +219,12 @@ begin
     raise exception 'valor_maximo_obrigatorio' using errcode = '22023';
   end if;
 
-  -- Regra do dono: ate R$ 150 contrata sem aprovacao; acima precisa de teto
-  -- aprovado. Quem chama informa o teto aprovado; a barreira de verdade fica
-  -- em `corrida_loggi_publicar`, que e o unico caminho para a rua.
+  -- Regra do dono: ate o teto da politica (R$ 150) contrata sem aprovacao;
+  -- acima precisa de teto aprovado. O teto gravado nunca fica abaixo do teto
+  -- da politica: senao quem grava poderia zerar a barreira ("teto 1, valor 1").
+  -- A conferencia de verdade fica em `corrida_loggi_publicar`, o unico caminho
+  -- para a rua.
+  p_valor_maximo := greatest(p_valor_maximo, public.corrida_teto_automatico());
   v_situacao := 'pedida';
 
   insert into public.corridas_loggi (
@@ -265,10 +268,12 @@ security definer
 set search_path to ''
 as $fn$
 begin
-  if not public.has_role(auth.uid(), 'admin'::public.app_role) then
-    raise exception 'sem_permissao: so admin ou gestor libera a corrida'
-      using errcode = '42501';
-  end if;
+  -- Sem guarda de papel de proposito: esta funcao nao libera nada, so poe a
+  -- corrida na fila de aprovacao. Chamada por corrida_loggi_publicar, que e
+  -- o caminho de quem pede a corrida. Quem libera e corrida_loggi_aprovar.
+  -- Com guarda aqui, o solicitante comum via erro de permissao em vez de
+  -- aguardando_aprovacao, e a espera podia ser pulada chamando a publicacao
+  -- por outro caminho.
   update public.corridas_loggi
      set situacao = 'aguardando_aprovacao',
          atualizado_registro_em = now()
@@ -276,6 +281,10 @@ begin
      and situacao not in ('entregue', 'devolvida');
 end;
 $fn$;
+
+comment on function public.corrida_loggi_marcar_aguardando(uuid) is
+  'E284: poe a corrida acima do teto na fila de aprovacao. Sem exigencia de papel: nao libera dinheiro.';
+
 
 -- ---------------------------------------------------------------------------
 -- 6) Publicar a ida. A barreira dos R$ 150 mora aqui porque e daqui que o
@@ -561,7 +570,7 @@ revoke all on function public.corrida_loggi_gravar(
 ) from public, anon, authenticated;
 revoke all on function public.corrida_loggi_marcar_aguardando(uuid)
   from public, anon, authenticated;
-revoke all on function public.corrida_loggi_publicar(uuid, numeric)
+revoke all on function public.corrida_loggi_publicar(uuid, numeric, boolean)
   from public, anon, authenticated;
 revoke all on function public.corrida_loggi_aplicar_status(
   text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb
@@ -573,7 +582,7 @@ grant execute on function public.corrida_loggi_gravar(
 ) to authenticated, service_role;
 grant execute on function public.corrida_loggi_marcar_aguardando(uuid)
   to authenticated, service_role;
-grant execute on function public.corrida_loggi_publicar(uuid, numeric)
+grant execute on function public.corrida_loggi_publicar(uuid, numeric, boolean)
   to authenticated, service_role;
 grant execute on function public.corrida_loggi_aplicar_status(
   text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb
