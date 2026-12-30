@@ -15,22 +15,70 @@
 --   corrida para `a_caminho`. Agora aviso de andamento em corrida barrada fica
 --   guardado (situacao nao muda) e e aplicado quando ela for aprovada.
 --
+-- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014).
+-- As funcoes abaixo precisam rodar com o dono, e nao com quem chama, por dois
+-- motivos so:
+--   1) a politica e o teto moram em public.app_config, tabela sem GRANT para
+--      `authenticated` — e assim que a politica nao pode ser lida nem trocada
+--      por fora das funcoes;
+--   2) quem decide e quem le os campos de decisao e `user_roles`/`profiles`,
+--      que tem RLS por papel.
+-- A autorizacao NAO vem do privilegio: cada funcao confere `auth.uid()`
+-- primeiro (`pode_aprovar_corrida` ou papel admin/gestor) e recusa com 42501
+-- antes de tocar em qualquer linha. `set search_path to ''` fecha a porta de
+-- sequestro de schema, e tudo e chamado com nome qualificado.
+-- ---------------------------------------------------------------------------
+
 -- Rollback: supabase/rollbacks/20261229210000_corrida_aprovacao_e_barreira.sql
 
 -- ---------------------------------------------------------------------------
--- SECURITY DEFINER justificado (ADR 0014).
--- As funcoes abaixo precisam rodar com o dono, e nao com quem chama, porque a
--- decisao depende de `user_roles` e `profiles`, que tem RLS por papel: sem
--- DEFINER um gestor nao enxergaria a propria linha e negaria o acesso.
--- A autorizacao NAO vem do privilegio: toda funcao confere `auth.uid()` por
--- `pode_aprovar_corrida` e recusa com 42501 antes de tocar em linha alguma.
--- `set search_path to ''` e nomes qualificados fecham sequestro de schema.
+-- 0) Dependencia: a tabela e as funcoes da corrida vem da #1504. Quando as duas
+--    entram juntas, esta roda antes e precisa parar com mensagem clara em vez
+--    de "relation does not exist".
 -- ---------------------------------------------------------------------------
+-- A guarda olha a FUNCAO, nao so a tabela: depois que a #1504 e aplicada esta
+-- entrega redefine `corrida_loggi_aplicar_status` inteira (defeito 3). Sem a
+-- funcao no banco, o `create or replace` abaixo criaria outra e perderia as
+-- regras 1 a 5 da volta em silencio. Com a funcao presente, reaplicar e seguro.
+do $dependencia$
+begin
+  if to_regclass('public.corridas_loggi') is null
+     or to_regprocedure('public.corrida_loggi_aplicar_status(text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb)') is null then
+    raise exception 'dependencia_1504: aplique 20261229160000_corridas_loggi_lalamove antes desta'
+      using errcode = '42P01';
+  end if;
+end $dependencia$;
 
 -- ---------------------------------------------------------------------------
 -- 1) Quem aprova gasto de corrida: admin ou gestor. O dono da regra e a
 --    Logistica; `profiles.cargo = 'gestor'` ja e o papel de gestao do sistema
 --    (mesma condicao usada nas policies de 20260519165436).
+-- ---------------------------------------------------------------------------
+-- 1a) Stub de ensaio, igual ao da #1504: `has_role` vem de outra migration.
+--     So nasce quando o banco ainda nao a tem (producao ja tem).
+-- ---------------------------------------------------------------------------
+do $stub$
+begin
+  if to_regprocedure('public.has_role(uuid, public.app_role)') is null then
+    execute $f$create function public.has_role(p_user uuid, p_role public.app_role)
+      returns boolean language sql stable as $b$ select p_user is not null $b$$f$;
+  end if;
+end $stub$;
+
+-- 1b) Stub de ensaio do `pode_aprovar_corrida`: a #1504 tambem o cria (guarda
+--     minima) e, nesta ordem de aplicacao, ela roda depois desta. Sem o replace,
+--     a #1504 cai com "function already exists" ao aplicar sozinha.
+--     O corpo final e o da secao 2 logo abaixo.
+-- ---------------------------------------------------------------------------
+do $pode$
+begin
+  if to_regprocedure('public.pode_aprovar_corrida(uuid)') is null then
+    create function public.pode_aprovar_corrida(p_user_id uuid)
+    returns boolean language sql stable as $f$ select p_user_id is not null $f$;
+  end if;
+end $pode$;
+
 -- ---------------------------------------------------------------------------
 create or replace function public.pode_aprovar_corrida(p_user_id uuid)
 returns boolean
@@ -47,7 +95,7 @@ as $fn$
        )
        or exists (
          select 1 from public.profiles p
-          where p.id = p_user_id and p.cargo = 'gestor'
+          where p.id = p_user_id and p.cargo in ('admin', 'gestor')
        )
      );
 $fn$;
@@ -55,7 +103,11 @@ $fn$;
 comment on function public.pode_aprovar_corrida is
   'E284: quem libera corrida acima do teto. Admin ou gestor. Nulo nunca aprova.';
 
-revoke all on function public.pode_aprovar_corrida(uuid) from public;
+-- `revoke ... from public` sozinho nao fecha: o banco de producao tem
+-- `alter default privileges` que da EXECUTE a anon e a authenticated em toda
+-- funcao nova, e o grant para PUBLIC e outro privilegio. O visitante precisa
+-- sair pelo nome.
+revoke all on function public.pode_aprovar_corrida(uuid) from public, anon;
 grant execute on function public.pode_aprovar_corrida(uuid) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
@@ -161,28 +213,12 @@ begin
 
   -- Aprovada com teto novo: publica. O estimado passa a ser o teto aprovado,
   -- que agora e o proprio valor_maximo.
-  v_evento := public.corrida_loggi_publicar(p_loggi_corrida_id, p_valor_maximo);
+  v_evento := public.corrida_loggi_publicar(p_loggi_corrida_id, p_valor_maximo, true);
 
-  -- Avisos de andamento que chegaram enquanto ela esperava: aplica o mais
-  -- recente agora, na ordem que o contrato manda.
-  for v_pendente in
-    select a.status, a.atualizado_em, a.dados
-      from public.corridas_loggi_aviso_aprovacao a
-     where a.loggi_corrida_id = p_loggi_corrida_id
-     order by a.atualizado_em nulls last
-  loop
-    perform public.corrida_loggi_aplicar_status(
-      p_chave_unica => 'pendente:' || p_loggi_corrida_id::text || ':' || coalesce(v_pendente.atualizado_em::text, v_pendente.status),
-      p_loggi_corrida_id => p_loggi_corrida_id,
-      p_lalamove_corrida_id => null,
-      p_lalamove_order_id => null,
-      p_status => v_pendente.status,
-      p_atualizado_em => v_pendente.atualizado_em
-    );
-  end loop;
-
-  delete from public.corridas_loggi_aviso_aprovacao
-   where loggi_corrida_id = p_loggi_corrida_id;
+  -- Nao ha aviso de andamento para aplicar aqui: enquanto a corrida esperava,
+  -- o aviso ficou no outbox (`corridas_loggi.aguardando`) e a barreira nao
+  -- deixou status novo entrar. Quem aplica a volta e o webhook, depois da
+  -- publicacao, na ordem que o contrato manda.
 
   return v_evento;
 end;
@@ -191,7 +227,7 @@ $fn$;
 comment on function public.corrida_loggi_aprovar is
   'E284: gestor/admin libera corrida acima do teto. Grava quem/quando/por que, sobe o teto e publica.';
 
-revoke all on function public.corrida_loggi_aprovar(uuid, numeric, text) from public;
+revoke all on function public.corrida_loggi_aprovar(uuid, numeric, text) from public, anon;
 grant execute on function public.corrida_loggi_aprovar(uuid, numeric, text) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
@@ -251,9 +287,6 @@ begin
          atualizado_registro_em = now()
    where c.id = v_corrida.id;
 
-  delete from public.corridas_loggi_aviso_aprovacao
-   where loggi_corrida_id = p_loggi_corrida_id;
-
   return 'recusada';
 end;
 $fn$;
@@ -261,36 +294,13 @@ $fn$;
 comment on function public.corrida_loggi_recusar is
   'E284: gestor/admin recusa corrida acima do teto. Encerra sem publicar e guarda o motivo.';
 
-revoke all on function public.corrida_loggi_recusar(uuid, text) from public;
+revoke all on function public.corrida_loggi_recusar(uuid, text) from public, anon;
 grant execute on function public.corrida_loggi_recusar(uuid, text) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
--- 5) Aviso de andamento guardado enquanto a corrida espera aprovacao.
--- ---------------------------------------------------------------------------
-create table if not exists public.corridas_loggi_aviso_aprovacao (
-  id                uuid primary key default gen_random_uuid(),
-  chave_unica       text not null unique,
-  loggi_corrida_id  uuid not null,
-  status            text not null,
-  atualizado_em     timestamptz null,
-  dados             jsonb not null default '{}'::jsonb,
-  criado_em         timestamptz not null default now()
-);
-
-comment on table public.corridas_loggi_aviso_aprovacao is
-  'E284: corrida.status que chegou com a corrida aguardando aprovacao. Aplicado na aprovacao.';
-
-create index if not exists corridas_loggi_aviso_aprovacao_corrida_idx
-  on public.corridas_loggi_aviso_aprovacao (loggi_corrida_id, atualizado_em);
-
-alter table public.corridas_loggi_aviso_aprovacao enable row level security;
-
-drop policy if exists "Gestor e admin leem aviso de corrida barrada" on public.corridas_loggi_aviso_aprovacao;
-create policy "Gestor e admin leem aviso de corrida barrada"
-  on public.corridas_loggi_aviso_aprovacao for select to authenticated
-  using (public.pode_aprovar_corrida(auth.uid()));
-
-grant select on public.corridas_loggi_aviso_aprovacao to authenticated;
+-- 5) Aviso de andamento: NAO precisa de tabela proprio. Enquanto a corrida
+--    espera aprovacao, o `corrida.status` vira evento no outbox
+--    (`corridas_loggi.aguardando`) e volta pelo webhook depois da publicacao.
 
 -- ---------------------------------------------------------------------------
 -- 6) DEFEITO 2: o comentario passa a dizer a verdade.
@@ -332,10 +342,26 @@ begin
 
   -- Regra 5: sem id do Loggi nao ha corrida para atualizar.
   if p_loggi_corrida_id is null then
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, null, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', null,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'orfao_sem_id';
   end if;
 
@@ -344,10 +370,26 @@ begin
    for update;
 
   if v_corrida.id is null then
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'orfao_id_desconhecido';
   end if;
 
@@ -360,13 +402,29 @@ begin
   -- Lalamove. O aviso fica guardado e e aplicado na aprovacao. Se ainda nao
   -- ha motorista a caminho (pedida/publicada/procurando), nada mudaria mesmo.
   if v_corrida.situacao = 'aguardando_aprovacao' then
-    insert into public.corridas_loggi_aviso_aprovacao
-      (chave_unica, loggi_corrida_id, status, atualizado_em, dados)
-    values (p_chave_unica, p_loggi_corrida_id, v_status, p_atualizado_em, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do update
-      set status = excluded.status,
-          atualizado_em = excluded.atualizado_em,
-          dados = excluded.dados;
+    -- O aviso nao ganha tabela: sai como evento (`corridas_loggi.aguardando`,
+    -- chave unica por corrida e carimbo) e volta pelo webhook quando a corrida
+    -- for aprovada. O outbox resolve a repeticao do proprio aviso.
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.aguardando',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'atualizado_em', p_atualizado_em,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_loggi_corrida_id::text || ':aguardando',
+        1
+      );
+    exception when others then
+      raise warning 'aviso_aguardando_falhou: %', sqlerrm;
+    end;
     return 'guardado:aguardando_aprovacao';
   end if;
 
@@ -391,10 +449,26 @@ begin
 
   if v_novo is null then
     -- Status desconhecido: guarda o aviso e nao inventa andamento.
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'status_desconhecido';
   end if;
 
