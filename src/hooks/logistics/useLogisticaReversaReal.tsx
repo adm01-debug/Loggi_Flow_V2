@@ -91,8 +91,8 @@ export const useLogisticaReversaReal = () => {
       queryClient.invalidateQueries({ queryKey: ["logistica-reversa"] });
       toast.success("Solicitação de logística reversa criada com sucesso!");
     },
-    onError: () => {
-      toast.error("Erro ao criar solicitação.");
+    onError: (error: Error) => {
+      toast.error(textoDeFalha("criar a solicitação", error));
     },
   });
 
