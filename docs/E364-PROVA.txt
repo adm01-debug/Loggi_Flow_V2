@@ -85,3 +85,38 @@ E364 le o teto aprovado que ela cria. A conferencia da #1504 continua so com a E
   banco de ensaio, que e o mesmo codigo.
 - Rateio de frete (dividir por peso x por valor) ficou so como politica
   guardada: o calculo do rateio mora no Champions, nao aqui.
+## CASO 9 - laudo do Comex na #1506 (30/12/2026)
+
+O laudo: "corrida de 500 barrada pelo teto sai publicada se publicar(id) for
+chamada sem o valor; a barreira tem de ler o valor GRAVADO na corrida".
+
+A correcao ja estava no codigo da branch (`6795a2b1e`): a barreira passou a usar
+`greatest(teto efetivo, valor_declarado, parametro)`. O que faltava era **prova**:
+nenhum dos 13 casos chamava `publicar(id)` sem valor.
+
+### Medido em base descartavel, mesmo teste nos dois lados
+
+Corrida com `valor_declarado = 500`, `valor_maximo = 150`, chamada
+`select corrida_loggi_publicar('<id>')` (sem valor).
+
+    barreira ORIGINAL (2f1d90491)  -> publicada            <- o furo
+    barreira CORRIGIDA             -> aguardando_aprovacao <- barrada
+
+Comando da prova inversa:
+`git show 2f1d90491:supabase/migrations/20261229220000_politica_frete_corrida.sql`
+
+### Caso 9 acrescentado a docs/E364-casos.sql (3 assercoes novas)
+
+    caso9_sem_valor_500_gravado_barra      t   publicar(id) sem valor, 500 gravado: barra
+    caso9_sem_valor_620_gravado_barra      t   idem com teto 150 e 620 declarado: barra
+    caso9_parametro_menor_nao_libera       t   publicar(id, 100) nao rebaixa os 500 gravados
+
+### Ensaio completo: 17 assercoes, todas `t`
+
+caso1..caso7 (13 anteriores) + caso9 (3 novas) + o id de evento do caso 6.
+`pg-descartavel psql <docs/E364-casos.sql>` -> 17 linhas `t`, zero `f`.
+
+Nota de ensaio: `auth.uid()` e do schema `auth` (dono `supabase_admin`, nao
+alcancavel pela conta de ensaio). A prova usa copia das migrations com
+`auth.uid()` -> `public.ensaio_jwt_sub()` (mesma logica). Nada disso vai para
+o repositorio: a migration publicada continua chamando `auth.uid()`.
