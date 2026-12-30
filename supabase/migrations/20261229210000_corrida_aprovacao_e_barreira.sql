@@ -33,6 +33,19 @@
 -- Rollback: supabase/rollbacks/20261229210000_corrida_aprovacao_e_barreira.sql
 
 -- ---------------------------------------------------------------------------
+-- 0) Dependencia: a tabela e as funcoes da corrida vem da #1504. Quando as duas
+--    entram juntas, esta roda antes e precisa parar com mensagem clara em vez
+--    de "relation does not exist".
+-- ---------------------------------------------------------------------------
+do $dependencia$
+begin
+  if to_regclass('public.corridas_loggi') is null then
+    raise exception 'dependencia_1504: aplique 20261229160000_corridas_loggi_lalamove antes desta'
+      using errcode = '42P01';
+  end if;
+end $dependencia$;
+
+-- ---------------------------------------------------------------------------
 -- 1) Quem aprova gasto de corrida: admin ou gestor. O dono da regra e a
 --    Logistica; `profiles.cargo = 'gestor'` ja e o papel de gestao do sistema
 --    (mesma condicao usada nas policies de 20260519165436).
