@@ -1346,6 +1346,7 @@ export type Database = {
       }
       coletas: {
         Row: {
+          motivo_cancelamento: string | null
           codigo_rastreamento: string | null
           comprovante_coleta_url: string | null
           contato_coleta: string | null
@@ -1389,6 +1390,7 @@ export type Database = {
           version: number | null
         }
         Insert: {
+          motivo_cancelamento?: string | null
           codigo_rastreamento?: string | null
           comprovante_coleta_url?: string | null
           contato_coleta?: string | null
@@ -1432,6 +1434,7 @@ export type Database = {
           version?: number | null
         }
         Update: {
+          motivo_cancelamento?: string | null
           codigo_rastreamento?: string | null
           comprovante_coleta_url?: string | null
           contato_coleta?: string | null
@@ -8929,6 +8932,7 @@ export type Database = {
         | "conferencia_ok"
         | "divergencia"
         | "finalizada"
+        | "cancelada"
       coleta_tipo: "lalamove" | "transportadora"
       cotacao_origem: "manual" | "automatica" | "multicanal" | "cron"
       cotacao_status:
@@ -8948,6 +8952,7 @@ export type Database = {
         | "entregue"
         | "ocorrencia"
         | "finalizado"
+        | "cancelada"
       fatura_status:
         | "recebida"
         | "em_conferencia"

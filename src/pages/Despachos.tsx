@@ -19,6 +19,7 @@ import {
   MapPin,
   Tag,
   Send,
+  XCircle,
 } from "lucide-react";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { FilterBar } from "@/components/common/FilterBar";
@@ -120,6 +121,11 @@ const statusConfig: Record<
     label: "Despacho",
     color: "bg-primary/10 text-primary border-primary/20",
     icon: Truck,
+  },
+  cancelada: {
+    label: "Cancelada",
+    color: "bg-destructive/10 text-destructive border-destructive/20",
+    icon: XCircle,
   },
 };
 
