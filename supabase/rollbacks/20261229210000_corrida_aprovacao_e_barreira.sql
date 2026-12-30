@@ -11,7 +11,9 @@ drop table if exists public.corridas_loggi_aviso_aprovacao;
 
 -- 2) Funcoes novas. `pode_aprovar_corrida` tambem nasce na #1504 (guarda
 --    minima), que continua valendo quando esta entrega sai: derrubar a funcao
---    aqui quebrava a corrida em producao. Só cai se ninguém mais depender dela.
+--    aqui quebrava a corrida em producao. Só cai se ninguém mais depender dela
+--    -- e a policy de leitura da corrida (#1504) sempre depende, então na
+--    prática ela fica.
 drop function if exists public.corrida_loggi_recusar(uuid, text);
 drop function if exists public.corrida_loggi_aprovar(uuid, numeric, text);
 do $pode$
@@ -24,6 +26,11 @@ begin
        where d.refclassid = 'pg_proc'::regclass
          and d.refobjid = to_regprocedure('public.pode_aprovar_corrida(uuid)')
          and c.relname in ('corridas_loggi')
+     )
+     and not exists (
+       select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'corridas_loggi'
+          and coalesce(qual, '') like '%pode_aprovar_corrida%'
      ) then
     execute 'drop function public.pode_aprovar_corrida(uuid)';
   end if;
