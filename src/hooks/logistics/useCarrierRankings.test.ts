@@ -70,7 +70,7 @@ vi.mock("@/integrations/supabase/client", () => {
             ],
             error: null,
           };
-        } else if (tabela === "transportadoras") {
+        } else if (tabela === "transportadoras_publicas") {
           resultado = {
             data: [{ id: "t-1", nome_fantasia: "Rodonaves" }],
             error: null,
