@@ -59,6 +59,8 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
+DECLARE
+  v_linhas integer;
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'Apenas administradores podem arquivar registros.'
@@ -73,13 +75,15 @@ BEGIN
     RAISE EXCEPTION 'Tabela % nao aceita arquivamento.', p_tabela USING ERRCODE = '22023';
   END IF;
 
-  EXECUTE format(
-    'UPDATE public.%I SET deleted_at = now(), deleted_by = auth.uid(), delete_reason = btrim($1)
-     WHERE id = $2 AND deleted_at IS NULL',
-    p_tabela
-  ) USING p_motivo, p_id;
+  -- $1/$2 sao parametros do EXECUTE, nao do format(): a string e montada em duas partes
+  -- para que o UPDATE mantenha os placeholders intactos.
+  EXECUTE 'UPDATE public.' || quote_ident(p_tabela)
+       || ' SET deleted_at = now(), deleted_by = auth.uid(), delete_reason = btrim($1)'
+       || ' WHERE id = $2 AND deleted_at IS NULL'
+    USING p_motivo, p_id;
 
-  IF NOT FOUND THEN
+  GET DIAGNOSTICS v_linhas = ROW_COUNT;
+  IF v_linhas = 0 THEN
     RAISE EXCEPTION 'Registro % nao encontrado ou ja arquivado.', p_id USING ERRCODE = 'P0002';
   END IF;
 END;
