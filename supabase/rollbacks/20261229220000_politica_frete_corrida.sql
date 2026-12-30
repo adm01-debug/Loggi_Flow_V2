@@ -1,13 +1,15 @@
 -- Volta da 20261229220000 (politica de frete de corrida).
 -- Deixa a barreira comparando com `valor_maximo` da corrida, como na
--- 20261229160000, e remove a politica e as RPCs da tela.
+-- 20261229160000 (com a barreira que le o valor gravado), e remove a politica
+-- e as RPCs da tela. Mantem a assinatura da publicacao, que a #1504 declara.
 
 begin;
 
 -- 1) Corpo antigo da publicacao (comparava com valor_maximo cru).
 create or replace function public.corrida_loggi_publicar(
   p_loggi_corrida_id uuid,
-  p_valor_estimado numeric default null
+  p_valor_estimado numeric default null,
+  p_liberar_por_aprovacao boolean default false
 )
 returns uuid
 language plpgsql
@@ -19,6 +21,7 @@ declare
   v_evento uuid;
   v_ids jsonb;
   v_dados jsonb;
+  v_teto numeric;
 begin
   select * into v_corrida from public.corridas_loggi c
    where c.loggi_corrida_id = p_loggi_corrida_id
@@ -42,14 +45,23 @@ begin
       using errcode = '22023';
   end if;
 
-  -- Barreira do dinheiro. Acima do teto a corrida espera aprovacao.
-  -- A marca e gravada em AUTONOMOUS transaction de verdade: PL/pgSQL nao tem
-  -- isso, entao a marca saiu daqui para uma funcao propria chamada por
-  -- servico (nao por este bloco). Sem isso o `raise` desfaria o UPDATE e a
-  -- corrida voltaria a parecer pronta para sair.
-  if p_valor_estimado is not null and p_valor_estimado > v_corrida.valor_maximo then
-    perform public.corrida_loggi_marcar_aguardando(p_loggi_corrida_id);
-    return null;   -- sem excecao: o chamador ve null e a tela explica o motivo
+  -- Barreira do dinheiro (corpo da 20261229160000: teto = valor_maximo).
+  v_teto := greatest(
+    coalesce(v_corrida.valor_maximo, 0),
+    coalesce(v_corrida.valor_declarado, 0),
+    coalesce(p_valor_estimado, 0)
+  );
+  if v_teto <= 0 then
+    raise exception 'valor_obrigatorio: corrida sem valor para conferir o teto'
+      using errcode = '22023';
+  end if;
+  if v_teto > v_corrida.valor_maximo and not p_liberar_por_aprovacao then
+    update public.corridas_loggi c
+       set situacao = 'aguardando_aprovacao',
+           atualizado_registro_em = now()
+     where c.id = v_corrida.id
+       and c.situacao not in ('entregue', 'devolvida');
+    return null;   -- o chamador ve null: a corrida entrou na fila de aprovacao
   end if;
 
   v_ids := jsonb_strip_nulls(jsonb_build_object(
@@ -96,8 +108,8 @@ begin
 end;
 $fn$;
 
-comment on function public.corrida_loggi_publicar is
-  'E284: publica corrida.solicitada. Barra acima do teto (R$ 150 sem aprovacao) e nao republica.';
+comment on function public.corrida_loggi_publicar(uuid, numeric, boolean) is
+  'E284: publica corrida.solicitada. Acima do teto vai para aguardando_aprovacao e devolve null. Nao republica.';
 
 -- ---------------------------------------------------------------------------
 -- 7) Aplicar a volta `corrida.status`. Uma funcao so, porque as regras 1 a 5 do
@@ -105,7 +117,7 @@ comment on function public.corrida_loggi_publicar is
 --      1. aviso repetido nao muda nada;
 --      2. fora de ordem: usa atualizado_em; final nao volta atras;
 
-comment on function public.corrida_loggi_publicar is
+comment on function public.corrida_loggi_publicar(uuid, numeric, boolean) is
   'E284: publica corrida.solicitada. Barra acima do teto: grava aguardando_aprovacao dentro deste bloco e devolve null. PL/pgSQL nao tem transacao autonoma, entao a marca so sobrevive porque o chamador faz commit — se o chamador der rollback, a corrida volta ao estado anterior. Nao republica corrida ja publicada.';
 
 -- 2) Funcoes da politica.
