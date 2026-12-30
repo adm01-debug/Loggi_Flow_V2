@@ -122,9 +122,15 @@ grant all on public.corridas_loggi to service_role;
 grant all on public.corridas_loggi_aviso_orfao to service_role;
 
 -- O banco de producao tem `alter default privileges ... grant all to anon`: a
--- tabela nova nasceria aberta ao visitante. Nao use `revoke ... from anon` aqui:
--- revoke de tabela exige ser dono dela, e isso derruba a migration quando quem
--- aplica nao e o dono. Fecha no RLS (sem policy para anon nao passa) e no ACL.
+-- tabela nova nasceria aberta ao visitante. Revogar e obrigatorio: o RLS sozinho
+-- nao basta porque `service_role` e o `anon` tambem estao no ACL padrao, e um
+-- dia alguem abre uma policy sem lembrar disso. Quem aplica e o dono da tabela
+-- (o mesmo papel que a criou nesta migration); aplicar como outro papel falha
+-- com "must be owner", e ai o certo e aplicar como dono, nao tirar o revoke.
+revoke all on public.corridas_loggi from anon;
+revoke all on public.corridas_loggi_aviso_orfao from anon, authenticated;
+grant select on public.corridas_loggi to authenticated;
+grant select on public.corridas_loggi_aviso_orfao to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 4) GRUPO DE ROLES: as policies acima dependem de user_roles ter esses nomes.
