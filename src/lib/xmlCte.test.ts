@@ -147,4 +147,18 @@ describe("lerXmlCte", () => {
     if (!r.ok) throw new Error("XML deveria ser lido");
     expect(divergenciasCte(r.dados, { valor_frete: null, peso_kg: null })).toEqual([]);
   });
+
+  it("valor com milhar brasileiro nao vira centavos (E590)", () => {
+    const comMilhar = montar().replace("<vTPrest>187.45</vTPrest>", "<vTPrest>1.500,00</vTPrest>");
+    const r = lerXmlCte(comMilhar);
+    if (!r.ok) throw new Error("XML deveria ser lido");
+    expect(r.dados.valor_frete).toBe(1500);
+    expect(r.dados.valor_carga).toBe(2450);
+  });
+
+  it("ponto decimal do proprio XML continua decimal, nao milhar", () => {
+    const r = lerXmlCte(montar());
+    if (!r.ok) throw new Error("XML deveria ser lido");
+    expect(r.dados.valor_frete).toBe(187.45);
+  });
 });

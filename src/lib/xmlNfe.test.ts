@@ -73,4 +73,12 @@ describe("lerXmlNfe", () => {
     expect(r.dados.volumes).toBeNull();
     expect(r.dados.destinatario.nome).toBeNull();
   });
+
+  it("valor da NF-e com milhar brasileiro nao vira centavos (E590)", () => {
+    const comMilhar = xml.replace("<vNF>1500.00</vNF>", "<vNF>1.500,00</vNF>");
+    const r = lerXmlNfe(comMilhar);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dados.valor_total).toBe(1500);
+  });
 });
