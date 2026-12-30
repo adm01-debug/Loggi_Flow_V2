@@ -198,7 +198,10 @@ describe("useLogisticaReversaReal", () => {
         .catch(() => undefined);
     });
 
-    expect(mocks.toastErro).toHaveBeenCalledWith("Erro ao criar solicitação.");
+    // E106: a mensagem agora traduz o erro do banco (textoDeFalha) para o
+    // usuario; o que importa aqui e o aviso de falha sair e trazer o motivo.
+    expect(mocks.toastErro).toHaveBeenCalledTimes(1);
+    expect(mocks.toastErro.mock.calls[0][0]).toContain("violacao");
     expect(mocks.toastOk).not.toHaveBeenCalled();
   });
 
