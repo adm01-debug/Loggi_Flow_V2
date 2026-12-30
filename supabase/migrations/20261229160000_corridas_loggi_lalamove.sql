@@ -224,9 +224,12 @@ begin
   -- da politica: senao quem grava poderia zerar a barreira ("teto 1, valor 1").
   -- A conferencia de verdade fica em `corrida_loggi_publicar`, o unico caminho
   -- para a rua.
-  -- A politica de frete (#1506) pode nao estar aplicada: o coalesce evita que
-  -- a gravacao dependa dela.
-  p_valor_maximo := greatest(p_valor_maximo, coalesce(public.corrida_teto_automatico(), 0));
+  -- A politica de frete (#1506) pode nao estar aplicada: a checagem e em tempo
+  -- de execucao, entao a gravacao nao depende dela.
+  if to_regprocedure('public.corrida_loggi_limite_frete(uuid)') is not null then
+    execute 'select greatest($1, coalesce(public.corrida_loggi_limite_frete($2), 0))'
+      into p_valor_maximo using p_valor_maximo, p_loggi_corrida_id;
+  end if;
   v_situacao := 'pedida';
 
   insert into public.corridas_loggi (
