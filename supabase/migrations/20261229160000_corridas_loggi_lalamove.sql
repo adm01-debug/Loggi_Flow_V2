@@ -150,8 +150,15 @@ end $stub$;
 
 -- Na PR #1504 o pode_aprovar_corrida ainda nao existe quando a corrida e
 -- gravada; a guarda dele entra junto com a definicao (bloco 8c).
-create or replace function public.pode_aprovar_corrida(p_user uuid)
-returns boolean language sql stable as $f$ select p_user is not null $f$;
+-- `create ... if not exists` e nao `create or replace`: quando a funcao ja veio
+-- de outra entrega (banco de ensaio, #1506 aplicada antes), replace exige ser
+-- dono dela e derruba quem aplica esta migration.
+do $pode$ begin
+  if to_regprocedure('public.pode_aprovar_corrida(uuid)') is null then
+    create function public.pode_aprovar_corrida(p_user uuid)
+    returns boolean language sql stable as $f$ select p_user is not null $f$;
+  end if;
+end $pode$;
 
 -- ---------------------------------------------------------------------------
 
