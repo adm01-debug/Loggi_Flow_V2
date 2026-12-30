@@ -60,7 +60,11 @@ $fn$;
 comment on function public.pode_aprovar_corrida is
   'E284: quem libera corrida acima do teto. Admin ou gestor. Nulo nunca aprova.';
 
-revoke all on function public.pode_aprovar_corrida(uuid) from public;
+-- `revoke ... from public` sozinho nao fecha: o banco de producao tem
+-- `alter default privileges` que da EXECUTE a anon e a authenticated em toda
+-- funcao nova, e o grant para PUBLIC e outro privilegio. O visitante precisa
+-- sair pelo nome.
+revoke all on function public.pode_aprovar_corrida(uuid) from public, anon;
 grant execute on function public.pode_aprovar_corrida(uuid) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
@@ -166,7 +170,7 @@ begin
 
   -- Aprovada com teto novo: publica. O estimado passa a ser o teto aprovado,
   -- que agora e o proprio valor_maximo.
-  v_evento := public.corrida_loggi_publicar(p_loggi_corrida_id, p_valor_maximo);
+  v_evento := public.corrida_loggi_publicar(p_loggi_corrida_id, p_valor_maximo, true);
 
   -- Avisos de andamento que chegaram enquanto ela esperava: aplica o mais
   -- recente agora, na ordem que o contrato manda.
@@ -196,7 +200,7 @@ $fn$;
 comment on function public.corrida_loggi_aprovar is
   'E284: gestor/admin libera corrida acima do teto. Grava quem/quando/por que, sobe o teto e publica.';
 
-revoke all on function public.corrida_loggi_aprovar(uuid, numeric, text) from public;
+revoke all on function public.corrida_loggi_aprovar(uuid, numeric, text) from public, anon;
 grant execute on function public.corrida_loggi_aprovar(uuid, numeric, text) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
@@ -266,7 +270,7 @@ $fn$;
 comment on function public.corrida_loggi_recusar is
   'E284: gestor/admin recusa corrida acima do teto. Encerra sem publicar e guarda o motivo.';
 
-revoke all on function public.corrida_loggi_recusar(uuid, text) from public;
+revoke all on function public.corrida_loggi_recusar(uuid, text) from public, anon;
 grant execute on function public.corrida_loggi_recusar(uuid, text) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------

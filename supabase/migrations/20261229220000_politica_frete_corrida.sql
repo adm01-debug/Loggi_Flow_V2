@@ -206,7 +206,8 @@ grant execute on function public.corrida_loggi_limite_frete(uuid) to authenticat
 -- ---------------------------------------------------------------------------
 create or replace function public.corrida_loggi_publicar(
   p_loggi_corrida_id uuid,
-  p_valor_estimado numeric default null
+  p_valor_estimado numeric default null,
+  p_liberar_por_aprovacao boolean default false
 )
 returns uuid
 language plpgsql
@@ -218,6 +219,7 @@ declare
   v_evento uuid;
   v_ids jsonb;
   v_dados jsonb;
+  v_valor numeric;
 begin
   select * into v_corrida from public.corridas_loggi c
    where c.loggi_corrida_id = p_loggi_corrida_id
@@ -242,14 +244,24 @@ begin
   end if;
 
   -- Barreira do dinheiro. Acima do teto a corrida espera aprovacao.
-  -- A marca e gravada em AUTONOMOUS transaction de verdade: PL/pgSQL nao tem
-  -- isso, entao a marca saiu daqui para uma funcao propria chamada por
-  -- servico (nao por este bloco). Sem isso o `raise` desfaria o UPDATE e a
-  -- corrida voltaria a parecer pronta para sair.
-  if p_valor_estimado is not null and p_valor_estimado > public.corrida_loggi_limite_frete(v_corrida.id) then
+  -- O numero comparado e SEMPRE o gravado na corrida (teto vigente ou valor
+  -- declarado, o maior). O parametro pode AUMENTAR o valor, nunca diminuir:
+  -- antes, publicar(id) sem o valor saia a corrida mesmo acima do teto.
+  v_valor := greatest(
+    coalesce(p_valor_estimado, 0),
+    coalesce(public.corrida_loggi_limite_frete(v_corrida.id), 0),
+    coalesce(v_corrida.valor_declarado, 0)
+  );
+  if v_valor <= 0 then
+    raise exception 'valor_obrigatorio: corrida sem valor para conferir o teto'
+      using errcode = '22023';
+  end if;
+  if v_valor > public.corrida_loggi_limite_frete(v_corrida.id) and not p_liberar_por_aprovacao then
     perform public.corrida_loggi_marcar_aguardando(p_loggi_corrida_id);
     return null;   -- sem excecao: o chamador ve null e a tela explica o motivo
   end if;
+  -- p_liberar_por_aprovacao = true so vem de corrida_loggi_aprovar, que antes
+  -- confere pode_aprovar_corrida e sobe valor_maximo para o valor aprovado.
 
   v_ids := jsonb_strip_nulls(jsonb_build_object(
     'loggi_corrida_id', v_corrida.loggi_corrida_id,
@@ -295,7 +307,7 @@ begin
 end;
 $fn$;
 
-comment on function public.corrida_loggi_publicar(uuid, numeric) is
+comment on function public.corrida_loggi_publicar(uuid, numeric, boolean) is
   'E364/E284: publica corrida.solicitada. Acima do limite (politica de frete corrida.politica_frete ou valor_maximo aprovado da corrida) grava aguardando_aprovacao dentro deste bloco e devolve null. PL/pgSQL nao tem transacao autonoma: a marca so sobrevive porque o chamador faz commit. Nao republica corrida ja publicada.';
 
 commit;
