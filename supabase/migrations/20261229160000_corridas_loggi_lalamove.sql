@@ -108,6 +108,7 @@ alter table public.corridas_loggi_aviso_orfao enable row level security;
 -- `user_roles` direto na policy dispara a RLS da propria user_roles e todo
 -- mundo ve zero. O enum `app_role` deste banco so tem 'admin' e 'user' —
 -- inventar papel novo aqui nao casaria com nenhum usuario.
+drop policy if exists corridas_loggi_leitura_equipe on public.corridas_loggi;
 create policy corridas_loggi_leitura_equipe on public.corridas_loggi
   for select to authenticated
   using (auth.uid() is not null and public.has_role(auth.uid(), 'admin'::public.app_role));
