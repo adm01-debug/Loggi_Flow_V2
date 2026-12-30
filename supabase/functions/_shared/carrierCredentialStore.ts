@@ -12,19 +12,18 @@
  */
 import { isSecretConfigured } from "./secretConfig.ts";
 
-type Consulta = {
-  select: (colunas: string) => Consulta;
-  eq: (coluna: string, valor: unknown) => Consulta;
-  is: (coluna: string, valor: unknown) => Consulta;
-  maybeSingle: () => PromiseLike<{ data: unknown; error: unknown }>;
-};
-
+// `Cliente` descreve o que este modulo usa do cliente Supabase, e nao o
+// cliente inteiro: assim o `createClient` das edges (tipado por versao) passa
+// sem conversao, e os testes de mesa passam um objeto de mentira.
 type Cliente = {
   rpc: (
     nome: string,
     args: Record<string, unknown>,
   ) => PromiseLike<{ data: unknown; error: unknown }>;
-  from: (tabela: string) => Consulta;
+  // O builder do postgrest muda de tipo a cada passo; aqui so interessa que a
+  // cadeia termine num `maybeSingle`.
+  // deno-lint-ignore no-explicit-any
+  from: (tabela: string) => any;
 };
 
 export interface OrigemDaCredencial {
