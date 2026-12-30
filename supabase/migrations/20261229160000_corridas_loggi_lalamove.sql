@@ -151,10 +151,18 @@ alter table public.corridas_loggi_aviso_orfao enable row level security;
 -- `user_roles` direto na policy dispara a RLS da propria user_roles e todo
 -- mundo ve zero. O enum `app_role` deste banco so tem 'admin' e 'user' —
 -- inventar papel novo aqui nao casaria com nenhum usuario.
+-- Quem aprova a corrida tem de enxergar a corrida: so `has_role` deixava o
+-- gestor aprovar as cegas (a linha nao aparecia para ele).
 drop policy if exists corridas_loggi_leitura_equipe on public.corridas_loggi;
 create policy corridas_loggi_leitura_equipe on public.corridas_loggi
   for select to authenticated
-  using (auth.uid() is not null and public.has_role(auth.uid(), 'admin'::public.app_role));
+  using (
+    auth.uid() is not null
+    and (
+      public.has_role(auth.uid(), 'admin'::public.app_role)
+      or public.pode_aprovar_corrida(auth.uid())
+    )
+  );
 
 -- Escrita so pelas funcoes security definer abaixo: gravar corrida na mao pela
 -- API pularia a barreira dos R$ 150.

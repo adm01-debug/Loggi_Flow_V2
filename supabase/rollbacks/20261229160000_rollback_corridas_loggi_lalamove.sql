@@ -35,15 +35,35 @@ delete from public.evento_destinos where nome = 'lalamove.inbox';
 -- As funcoes de ensaio (stub) so saem se foram criadas aqui: a #1506 tambem
 -- cria `pode_aprovar_corrida` e a volta desta entrega nao pode derrubar a
 -- que ficou valendo por ela.
+-- `has_role` e a base de tudo (gravar, publicar, aplicar status): quem nao e
+-- desta entrega, ela derruba a escrita da corrida que a #1506 mantem de pe.
 do $stub$
 begin
   if to_regprocedure('public.pode_aprovar_corrida(uuid)') is not null
      and not exists (
        select 1 from pg_proc p
         where p.oid = to_regprocedure('public.pode_aprovar_corrida(uuid)')
-          and p.prosrc like '%cargo = ''gestor''%'
+          and p.prosrc like '%cargo in%'
+     )
+     and not exists (
+       select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'corridas_loggi'
+          and coalesce(qual, '') like '%pode_aprovar_corrida%'
      ) then
     execute 'drop function public.pode_aprovar_corrida(uuid)';
+  end if;
+  if to_regprocedure('public.has_role(uuid, public.app_role)') is not null
+     and exists (
+       select 1 from pg_proc p
+        where p.oid = to_regprocedure('public.has_role(uuid, public.app_role)')
+          and p.prosrc like '%p_user is not null%'
+     )
+     and not exists (
+       select 1 from pg_policies
+        where schemaname = 'public'
+          and coalesce(qual, '') like '%has_role%'
+     ) then
+    execute 'drop function public.has_role(uuid, public.app_role)';
   end if;
 end $stub$;
 
