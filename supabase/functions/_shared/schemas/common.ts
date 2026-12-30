@@ -28,6 +28,7 @@ export const ENTREGA_STATUS = [
   "entregue",
   "ocorrencia",
   "finalizado",
+  "cancelada",
 ] as const;
 
 /** `public.coleta_status` do banco oficial, na ordem do enum. */
@@ -39,6 +40,7 @@ export const COLETA_STATUS = [
   "conferencia_ok",
   "divergencia",
   "finalizada",
+  "cancelada",
 ] as const;
 
 /** CEP com ou sem hífen — mesmo formato aceito por `src/lib/validations.ts`. */
