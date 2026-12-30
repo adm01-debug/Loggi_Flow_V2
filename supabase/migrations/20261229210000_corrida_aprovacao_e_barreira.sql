@@ -37,9 +37,14 @@
 --    entram juntas, esta roda antes e precisa parar com mensagem clara em vez
 --    de "relation does not exist".
 -- ---------------------------------------------------------------------------
+-- A guarda olha a FUNCAO, nao so a tabela: depois que a #1504 e aplicada esta
+-- entrega redefine `corrida_loggi_aplicar_status` inteira (defeito 3). Sem a
+-- funcao no banco, o `create or replace` abaixo criaria outra e perderia as
+-- regras 1 a 5 da volta em silencio. Com a funcao presente, reaplicar e seguro.
 do $dependencia$
 begin
-  if to_regclass('public.corridas_loggi') is null then
+  if to_regclass('public.corridas_loggi') is null
+     or to_regprocedure('public.corrida_loggi_aplicar_status(text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb)') is null then
     raise exception 'dependencia_1504: aplique 20261229160000_corridas_loggi_lalamove antes desta'
       using errcode = '42P01';
   end if;
@@ -337,10 +342,26 @@ begin
 
   -- Regra 5: sem id do Loggi nao ha corrida para atualizar.
   if p_loggi_corrida_id is null then
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, null, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', null,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'orfao_sem_id';
   end if;
 
@@ -349,10 +370,26 @@ begin
    for update;
 
   if v_corrida.id is null then
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'orfao_id_desconhecido';
   end if;
 
@@ -412,10 +449,26 @@ begin
 
   if v_novo is null then
     -- Status desconhecido: guarda o aviso e nao inventa andamento.
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'status_desconhecido';
   end if;
 
