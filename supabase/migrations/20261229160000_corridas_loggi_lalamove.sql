@@ -85,17 +85,10 @@ create table if not exists public.corridas_loggi (
 
 -- 2) Avisos da volta que chegaram sem corrida conhecida. Regra 5 do contrato:
 --    `corrida.status` sem `loggi_corrida_id` e corrida criada a mao no Lalamove;
---    guarda o aviso e NAO cria corrida. Id desconhecido entra aqui para alguem ver.
-create table if not exists public.corridas_loggi_aviso_orfao (
-  id              uuid primary key default gen_random_uuid(),
-  chave_unica     text not null unique,
-  loggi_corrida_id uuid null,
-  lalamove_corrida_id uuid null,
-  status          text null,
-  dados           jsonb not null default '{}'::jsonb,
-  recebido_em     timestamptz not null default now()
-);
-
+--    NAO cria corrida. O aviso NAO ganha tabela: ele sai como evento
+--    (`corridas_loggi.orfao`, destino `lalamove.inbox`) e volta pelo webhook
+--    quando a corrida existir. Tabela proprio de aviso ficaria sem leitor e
+--    guardaria chave/status de corrida fora do outbox.
 
 -- ---------------------------------------------------------------------------
 -- 2b) Papel: has_role e pode_aprovar_corrida vem de outra migration; aqui so
@@ -178,7 +171,6 @@ end $aprovacao$;
 --    `comment` e `drop policy` pedem ser dono da tabela: a copia de conferencia
 --    aplica como outro papel, entao o arquivo nao depende disso.
 alter table public.corridas_loggi enable row level security;
-alter table public.corridas_loggi_aviso_orfao enable row level security;
 
 -- A leitura passa por `has_role`, que e security definer: consultar
 -- `user_roles` direto na policy dispara a RLS da propria user_roles e todo
@@ -204,7 +196,6 @@ create policy corridas_loggi_leitura_equipe on public.corridas_loggi
 -- e liberaria update/delete para qualquer admin, inclusive pela API direta.)
 
 grant all on public.corridas_loggi to service_role;
-grant all on public.corridas_loggi_aviso_orfao to service_role;
 
 -- O banco de producao tem `alter default privileges ... grant all to anon`: a
 -- tabela nova nasceria aberta ao visitante. Revogar e obrigatorio: o RLS sozinho
@@ -213,7 +204,6 @@ grant all on public.corridas_loggi_aviso_orfao to service_role;
 -- (o mesmo papel que a criou nesta migration); aplicar como outro papel falha
 -- com "must be owner", e ai o certo e aplicar como dono, nao tirar o revoke.
 revoke all on public.corridas_loggi from anon;
-revoke all on public.corridas_loggi_aviso_orfao from anon, authenticated;
 grant select on public.corridas_loggi to authenticated;
 -- O aviso de corrida barrada carrega o status e os dados da corrida: quem le
 -- e a funcao security definer, nao o cliente. (O `revoke all` acima ja tirou.)
@@ -519,10 +509,26 @@ begin
 
   -- Regra 5: sem id do Loggi nao ha corrida para atualizar.
   if p_loggi_corrida_id is null then
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, null, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'orfao_sem_id';
   end if;
 
@@ -531,10 +537,26 @@ begin
    for update;
 
   if v_corrida.id is null then
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'orfao_id_desconhecido';
   end if;
 
@@ -564,10 +586,26 @@ begin
 
   if v_novo is null then
     -- Status desconhecido: guarda o aviso e nao inventa andamento.
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'status_desconhecido';
   end if;
 

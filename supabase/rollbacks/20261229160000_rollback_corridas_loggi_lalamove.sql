@@ -11,18 +11,10 @@
 -- condicao. Por isso a tabela ausente e testada antes, numa linha so.
 do $guarda$
 declare
-  v_aviso bigint;
   v_corrida bigint;
 begin
-  if to_regclass('public.corridas_loggi_aviso_orfao') is not null then
-    select count(*) into v_aviso from public.corridas_loggi_aviso_orfao;
-  end if;
   if to_regclass('public.corridas_loggi') is not null then
     select count(*) into v_corrida from public.corridas_loggi;
-  end if;
-  if coalesce(v_aviso, 0) > 0 then
-    raise exception 'corridas_loggi_aviso_orfao_com_dados: % linhas; guarde antes de desfazer',
-      v_aviso using errcode = '55000';
   end if;
   if coalesce(v_corrida, 0) > 0 then
     raise exception 'corridas_loggi_com_dados: % linhas; a volta nao apaga corrida em uso',
@@ -40,11 +32,11 @@ drop function if exists public.corrida_loggi_marcar_aguardando(uuid);
 drop function if exists public.corrida_loggi_gravar(uuid, text, timestamptz, jsonb, numeric, text, integer, numeric, numeric, timestamptz, timestamptz, uuid, uuid, text, text, text);
 delete from public.evento_destinos where nome = 'lalamove.inbox';
 
--- As funcoes de ensaio (stub) so saem se foram criadas aqui. A #1506 tambem
--- cria `pode_aprovar_corrida` e o `has_role` e a base de tudo (gravar,
--- publicar, aplicar status): derrubar a que nao e desta entrega quebra a
--- escrita que continua de pe pela outra. Duas guardas para cada uma: o corpo
--- tem de ser o do stub, e nenhuma policy pode estar usando a funcao.
+-- O `pode_aprovar_corrida` de ensaio so sai se o corpo for o de ensaio: a
+-- #1506 cria a de verdade e derrubar aquela quebraria a aprovacao que ficou de
+-- pe. `has_role` nao entra: ele nasce com a entrega de papeis, a #1504 so
+-- aproveita a que existe (ou cria um stub que nunca e dela), e e a policy de
+-- leitura que depende dele, caindo junto com a tabela.
 do $stub$
 begin
   if to_regprocedure('public.pode_aprovar_corrida(uuid)') is not null
@@ -52,25 +44,11 @@ begin
        select 1 from pg_proc p
         where p.oid = to_regprocedure('public.pode_aprovar_corrida(uuid)')
           and p.prosrc like '%cargo in%'
-     )
-     and not exists (
-       select 1 from pg_policies
-        where schemaname = 'public' and tablename = 'corridas_loggi'
-          and coalesce(qual, '') like '%pode_aprovar_corrida%'
      ) then
     execute 'drop function public.pode_aprovar_corrida(uuid)';
   end if;
-  -- A policy de leitura cita `has_role` no texto: e a tabela que a usa, e ela
-  -- cai logo abaixo. Por isso aqui a unica pergunta e se o corpo e o do stub.
-  if to_regprocedure('public.has_role(uuid, public.app_role)') is not null
-     and exists (
-       select 1 from pg_proc p
-        where p.oid = to_regprocedure('public.has_role(uuid, public.app_role)')
-          and p.prosrc like '%p_user is not null%'
-     ) then
-    execute 'drop function public.has_role(uuid, public.app_role)';
-  end if;
 end $stub$;
 
-drop table if exists public.corridas_loggi_aviso_orfao;
+-- As tabelas caem depois das funcoes que as citam. A policy de leitura cita
+-- `has_role`, que NAO e derrubado aqui (a #1504 nunca e dona dessa funcao).
 drop table if exists public.corridas_loggi;
