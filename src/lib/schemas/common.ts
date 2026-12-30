@@ -22,6 +22,7 @@ const STATUS_ENTREGA: Record<EntregaStatus, true> = {
   entregue: true,
   ocorrencia: true,
   finalizado: true,
+  cancelada: true,
 };
 
 export const statusEntregaSchema = z.enum(
