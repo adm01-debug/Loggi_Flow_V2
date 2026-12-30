@@ -29,6 +29,14 @@
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
+-- 0. Recusa que LEVANTA. Policy e o que barra o usuario comum; mas policy nao
+--    serve de unica barreira quando a regra depende de outro papel: quando o
+--    gatilho/policy chama has_role e acontece qualquer erro, o Postgres aborta
+--    o gatilho e deixa a escrita passar. Por isso as regras de dinheiro abaixo
+--    checam a alcada em PL/pgSQL com `raise` explicito: erro = recusa.
+-- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
 -- 1. Quem tem alcada. Uma funcao, um lugar.
 --    'dev' nao entra: dev cuida de credencial (E107), nao de dinheiro.
 -- ---------------------------------------------------------------------------
@@ -103,18 +111,18 @@ create policy "Alcada le autorizacoes de gasto"
   to authenticated
   using (public.eu_tenho_alcada_financeira());
 
+-- Escrita so pela RPC registrar_autorizacao_gasto (security definer). Por isso
+-- nao ha policy de insert: sem GRANT de insert, nenhum INSERT de cliente chega
+-- a ser avaliado.
 drop policy if exists "Alcada grava autorizacoes de gasto" on public.autorizacoes_gasto;
-create policy "Alcada grava autorizacoes de gasto"
-  on public.autorizacoes_gasto for insert
-  to authenticated
-  with check (
-    public.eu_tenho_alcada_financeira()
-    and autorizado_por = (select auth.uid())
-  );
 
 -- Ninguem edita nem apaga autorizacao: e prova. Nem admin.
 revoke update, delete on public.autorizacoes_gasto from authenticated, anon;
-grant select, insert on public.autorizacoes_gasto to authenticated;
+-- Insert direto do navegador nao existe: quem grava e a RPC abaixo (que exige
+-- alcada e assina com auth.uid()). Sem GRANT, a recusa vem da alcada, nao de
+-- um erro de permissao confuso na tela.
+grant select on public.autorizacoes_gasto to authenticated;
+revoke insert on public.autorizacoes_gasto from authenticated, anon;
 grant all on public.autorizacoes_gasto to service_role;
 
 -- ---------------------------------------------------------------------------
@@ -143,16 +151,19 @@ create policy "Abertura de logistica reversa sem dinheiro"
     and status = 'pendente'
   );
 
-drop policy if exists "Aprovacao de logistica reversa exige alcada" on public.logistica_reversa;
-create policy "Aprovacao de logistica reversa exige alcada"
+-- UPDATE continua aberto na policy porque cancelar o pedido e do usuario; a
+-- recusa de valor e de aprovacao e levantada pelo gatilho, que e o unico ponto
+-- que consegue RECUSAR de verdade. Policy aqui so limitaria a visibilidade.
+drop policy if exists "Atualizacao de logistica reversa" on public.logistica_reversa;
+create policy "Atualizacao de logistica reversa"
   on public.logistica_reversa for update
   to authenticated
-  using (public.eu_tenho_alcada_financeira())
-  with check (public.eu_tenho_alcada_financeira());
+  using (true)
+  with check (true);
 
--- A policy de UPDATE ja barra o usuario comum. O trigger fecha o buraco
--- classico: quem APROVOU deixa rastro, e status 'aprovado' sem valor tambem
--- nao passa (estorno vazio e estorno inventado).
+-- O gatilho abaixo (BEFORE INSERT OR UPDATE) e a barreira real: dinheiro e
+-- status aprovado exigem alcada, e aprovacao sem valor tambem nao passa
+-- (estorno vazio e estorno inventado).
 create or replace function public.logistica_reversa_exige_alcada()
 returns trigger
 language plpgsql
@@ -163,14 +174,31 @@ declare
   v_usuario uuid := auth.uid();
 begin
   -- service_role (servidor) nao tem auth.uid(): passa, e o registro carrega
-  -- created_by/aprovado_por de quem originou a chamada.
+  -- created_by de quem originou a chamada.
   if v_usuario is null then
     return new;
   end if;
 
   if not public.tem_alcada_financeira(v_usuario) then
-    -- Sem alcada, o unico update permitido e o de status operacional que nao
-    -- mexe em dinheiro: cancelar o proprio pedido de devolucao.
+    -- Sem alcada, so duas coisas passam: abrir o proprio pedido sem dinheiro
+    -- e cancelar o proprio pedido. Aprovacao e valor sao recusa aqui, nao na
+    -- tela. `raise` de proposito: policy nao consegue segurar isto sozinha.
+    if tg_op = 'INSERT' then
+      if new.created_by is distinct from v_usuario then
+        raise exception 'sem_alcada: devolucao so pode ser aberta em nome de quem abriu'
+          using errcode = '42501';
+      end if;
+      if coalesce(new.valor_estorno, 0) <> 0 then
+        raise exception 'sem_alcada: abrir devolucao com valor de estorno exige alcada financeira'
+          using errcode = '42501';
+      end if;
+      if new.status is distinct from 'pendente' then
+        raise exception 'sem_alcada: devolucao nasce pendente'
+          using errcode = '42501';
+      end if;
+      return new;
+    end if;
+
     if new.valor_estorno is distinct from old.valor_estorno then
       raise exception 'sem_alcada: alterar valor de estorno exige alcada financeira'
         using errcode = '42501';
@@ -198,7 +226,7 @@ comment on function public.logistica_reversa_exige_alcada() is
 
 drop trigger if exists trg_logistica_reversa_alcada on public.logistica_reversa;
 create trigger trg_logistica_reversa_alcada
-  before update on public.logistica_reversa
+  before insert or update on public.logistica_reversa
   for each row
   execute function public.logistica_reversa_exige_alcada();
 
@@ -222,9 +250,13 @@ create policy "Alcada grava webhooks de frete"
   using (public.eu_tenho_alcada_financeira())
   with check (public.eu_tenho_alcada_financeira());
 
--- O segredo do endpoint so sai na view, so para quem tem alcada.
+-- O segredo do endpoint nao sai na view, mas a view PRECISA funcionar para o
+-- operador sem alcada: quem configura webhook de transportadora e o operador,
+-- e esconder a lista nao protege nada alem de atrapalhar. `security_invoker =
+-- false` (padrao) faz a view ler com o privilegio do dono; a coluna secreta
+-- simplesmente nao e projetada. A tabela continua sem leitura para comum.
 create or replace view public.freight_webhooks_sem_segredo
-with (security_invoker = true) as
+with (security_invoker = false) as
   select id, transportadora_id, endpoint_url, event_type, is_active,
          last_called_at, created_at, updated_at
     from public.freight_webhooks;
@@ -277,7 +309,7 @@ begin
   insert into public.autorizacoes_gasto
     (tipo, referencia_id, valor, motivo, autorizado_por, detalhe)
   values
-    (p_tipo, p_referencia_id, p_valor, btrim(p_motivo), coalesce(v_usuario, auth.uid()), coalesce(p_detalhe, '{}'::jsonb))
+    (p_tipo, p_referencia_id, p_valor, btrim(p_motivo), v_usuario, coalesce(p_detalhe, '{}'::jsonb))
   returning id into v_id;
 
   return v_id;

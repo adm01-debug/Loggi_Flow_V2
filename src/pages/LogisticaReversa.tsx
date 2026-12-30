@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaReal";
+import { useAuth } from "@/hooks/auth/useAuth";
 import {
   baseDaTaxaDevolucao,
   rotuloDaTaxaDevolucao,
@@ -54,6 +55,10 @@ import { toast } from "sonner";
 
 export default function LogisticaReversa() {
   const { list, create, update, updateStatus } = useLogisticaReversaReal();
+  // E106: aprovar devolucao e liberar estorno exige alcada financeira. A
+  // policy do banco recusa de qualquer jeito; aqui o botao nem aparece para
+  // quem so levaria erro.
+  const { isAdmin } = useAuth();
   const taxaDevolucao = useTaxaDevolucao();
   const listError = list.isError;
   const listErrorMessage = list.error?.message;
@@ -131,14 +136,17 @@ export default function LogisticaReversa() {
   };
 
   const handleSubmitForm = (payload: PayloadReversa) => {
+    // E106: a abertura de devolucao nasce sem dinheiro. Quem nao tem alcada nao
+    // grava estorno — a policy do banco recusaria o INSERT inteiro.
+    const dados = isAdmin ? payload : { ...payload, valor_estorno: null };
     if (editItem) {
       update.mutate(
-        { id: editItem.id, dados: payload },
+        { id: editItem.id, dados },
         { onSuccess: closeForm },
       );
       return;
     }
-    create.mutate(payload, { onSuccess: closeForm });
+    create.mutate(dados, { onSuccess: closeForm });
   };
 
   const handleExport = () => {
@@ -447,17 +455,19 @@ export default function LogisticaReversa() {
                         <Pencil className="w-4 h-4" /> Editar
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="gap-2 text-blue-600"
-                        onClick={() =>
-                          updateStatus.mutate({
-                            id: item.id,
-                            status: "aprovado",
-                          })
-                        }
-                      >
-                        <CheckCircle2 className="w-4 h-4" /> Aprovar
-                      </DropdownMenuItem>
+                      {isAdmin && (
+                        <DropdownMenuItem
+                          className="gap-2 text-blue-600"
+                          onClick={() =>
+                            updateStatus.mutate({
+                              id: item.id,
+                              status: "aprovado",
+                            })
+                          }
+                        >
+                          <CheckCircle2 className="w-4 h-4" /> Aprovar
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem
                         className="gap-2 text-purple-500"
                         onClick={() =>
