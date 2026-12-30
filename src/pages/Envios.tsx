@@ -52,6 +52,7 @@ import {
   QrCode,
   Copy,
   Printer,
+  XCircle,
 } from "lucide-react";
 import {
   MaterialLabelPrinter,
@@ -146,7 +147,8 @@ type EntregaStatus =
   | "saiu_entrega"
   | "entregue"
   | "ocorrencia"
-  | "finalizado";
+  | "finalizado"
+  | "cancelada";
 type FreteType = "cif" | "fob" | "cortesia";
 type EntregasInsert = Database["public"]["Tables"]["entregas"]["Insert"];
 
@@ -227,6 +229,11 @@ const statusConfig: Record<
     label: "Finalizado",
     color: "bg-success/20 text-success",
     icon: CheckCircle2,
+  },
+  cancelada: {
+    label: "Cancelada",
+    color: "bg-destructive/10 text-destructive",
+    icon: XCircle,
   },
 };
 

@@ -5,7 +5,8 @@ export type ColetaStatus =
   | "chegou_expedicao"
   | "conferencia_ok"
   | "divergencia"
-  | "finalizada";
+  | "finalizada"
+  | "cancelada";
 export type ColetaTipo = "lalamove" | "transportadora";
 
 export interface Coleta {

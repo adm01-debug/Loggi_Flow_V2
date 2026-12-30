@@ -32,6 +32,7 @@ import {
   BarChart3,
   Pencil,
   Trash2,
+  XCircle,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -112,6 +113,11 @@ const statusConfig: Record<
     label: "Finalizada",
     color: "bg-success/20 text-success",
     icon: CheckCircle2,
+  },
+  cancelada: {
+    label: "Cancelada",
+    color: "bg-destructive/10 text-destructive",
+    icon: XCircle,
   },
 };
 
