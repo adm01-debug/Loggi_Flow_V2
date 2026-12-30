@@ -170,7 +170,7 @@ begin
 
   -- Aprovada com teto novo: publica. O estimado passa a ser o teto aprovado,
   -- que agora e o proprio valor_maximo.
-  v_evento := public.corrida_loggi_publicar(p_loggi_corrida_id, p_valor_maximo);
+  v_evento := public.corrida_loggi_publicar(p_loggi_corrida_id, p_valor_maximo, true);
 
   -- Avisos de andamento que chegaram enquanto ela esperava: aplica o mais
   -- recente agora, na ordem que o contrato manda.
