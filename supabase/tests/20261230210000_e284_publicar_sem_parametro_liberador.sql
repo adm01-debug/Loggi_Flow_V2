@@ -118,4 +118,80 @@ begin
   raise notice 'OK 5: gestor aprova, teto sobe e a corrida publica';
 end $$;
 
+-- ---------------------------------------------------------------------------
+-- 6) O furo do barateamento (conferencia de 311230, laudo do coordenador):
+--    o operador publica com R$ 1.000 (vai para a fila), e depois publica a
+--    MESMA corrida dizendo R$ 1. Antes, como R$ 1 cabe no teto, ela SAIA.
+-- ---------------------------------------------------------------------------
+insert into public.corridas_loggi
+  (loggi_corrida_id, tipo, situacao, valor_maximo, valor_declarado, solicitada_em, paradas)
+values
+  ('d0000000-0000-0000-0000-000000000002', 'entrega', 'pedida', 150, null, now(),
+   '[{"ordem":1},{"ordem":2}]'::jsonb)
+on conflict (loggi_corrida_id) do nothing;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+select set_config('request.jwt.claim.role', 'authenticated', false);
+
+do $$
+begin
+  -- passo 1: publica dizendo R$ 1.000 -> vai para a fila de aprovacao
+  if public.corrida_loggi_publicar('d0000000-0000-0000-0000-000000000002', 1000) is not null then
+    raise exception 'FALHOU: corrida de R$ 1.000 publicou sem aprovacao';
+  end if;
+  if (select situacao from public.corridas_loggi
+       where loggi_corrida_id = 'd0000000-0000-0000-0000-000000000002') <> 'aguardando_aprovacao' then
+    raise exception 'FALHOU: corrida de R$ 1.000 nao entrou na fila de aprovacao';
+  end if;
+  raise notice 'OK 6a: R$ 1.000 vai para a fila de aprovacao';
+end $$;
+
+do $$
+begin
+  -- passo 2: publica a MESMA corrida dizendo R$ 1 -> antes ela SAIA
+  begin
+    perform public.corrida_loggi_publicar('d0000000-0000-0000-0000-000000000002', 1);
+    raise exception 'FALHOU: o barateamento publicou a corrida';
+  exception
+    when insufficient_privilege then
+      raise notice 'OK 6b: baratear para R$ 1 nao publica (so a aprovacao libera)';
+  end;
+  if (select situacao from public.corridas_loggi
+       where loggi_corrida_id = 'd0000000-0000-0000-0000-000000000002') <> 'aguardando_aprovacao' then
+    raise exception 'FALHOU: a corrida saiu da fila de aprovacao pelo barateamento';
+  end if;
+  if (select publicada_em from public.corridas_loggi
+       where loggi_corrida_id = 'd0000000-0000-0000-0000-000000000002') is not null then
+    raise exception 'FALHOU: a corrida barateada ficou publicada';
+  end if;
+end $$;
+
+reset role;
+
+-- 7) O gestor aprova em R$ 1.000: a conta usa o MAIOR valor ja informado.
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+
+do $$
+begin
+  perform public.corrida_loggi_aprovar('d0000000-0000-0000-0000-000000000002', 1000, 'frete emergencial aprovado');
+end $$;
+
+reset role;
+
+do $$
+declare v public.corridas_loggi;
+begin
+  select * into v from public.corridas_loggi
+   where loggi_corrida_id = 'd0000000-0000-0000-0000-000000000002';
+  if v.valor_maximo <> 1000 then
+    raise exception 'FALHOU: o valor aprovado ficou % em vez de 1000', v.valor_maximo;
+  end if;
+  if v.situacao not in ('publicada', 'sem_destino') then
+    raise exception 'FALHOU: corrida aprovada em R$ 1.000 nao publicou (situacao %)', v.situacao;
+  end if;
+  raise notice 'OK 7: aprovada em R$ 1.000, a corrida publica pelo maior valor';
+end $$;
+
 rollback;
