@@ -8766,6 +8766,7 @@ export const Constants = {
         "conferencia_ok",
         "divergencia",
         "finalizada",
+        "cancelada",
       ],
       coleta_tipo: ["lalamove", "transportadora"],
       cotacao_origem: ["manual", "automatica", "multicanal", "cron"],
@@ -8787,6 +8788,7 @@ export const Constants = {
         "entregue",
         "ocorrencia",
         "finalizado",
+        "cancelada",
       ],
       fatura_status: [
         "recebida",
