@@ -1,7 +1,14 @@
 -- Volta da 20261229200000 (E107) — devolve o sistema ao estado de 29/12 20h,
--- antes desta migration. Ordem importa: o enum volta primeiro (o DROP leva
--- junto user_roles.role, has_role e as RPCs), depois has_role, depois as RPCs.
+-- antes desta migration. Desfaz o que ESTA migration criou: a policy nova, as
+-- duas funcoes novas e o corpo antigo de chaves/gravar. O tipo app_role e
+-- has_role nao sao tocados (ver o comentario abaixo do DROP FUNCTION).
 BEGIN;
+
+-- Devolve o acesso de antes por coluna (a 20261215190000 fecha so `credentials`;
+-- a #1505 fechou `credentials_cifradas` tambem, porque a tela usava select *).
+GRANT SELECT (credentials_cifradas) ON public.transportadoras TO anon, authenticated;
+GRANT SELECT (credentials) ON public.transportadoras TO anon, authenticated;
+REVOKE SELECT (credentials) ON public.transportadoras FROM anon, authenticated;
 
 DROP POLICY IF EXISTS "Dev e admin leem trilha de credenciais" ON public.transportadora_credenciais_trilha;
 
@@ -9,42 +16,13 @@ DROP POLICY IF EXISTS "Dev e admin leem trilha de credenciais" ON public.transpo
 DROP FUNCTION IF EXISTS public.transportadora_credencial_para_servidor(uuid, text);
 DROP FUNCTION IF EXISTS public.pode_gerenciar_credenciais(uuid);
 
--- Enum sem DROP VALUE: o tipo vai e volta. Recusa se alguem ja tem o papel dev,
--- para nao apagar o papel de ninguem.
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM public.user_roles WHERE role = 'dev') THEN
-    RAISE EXCEPTION 'ha usuario com o papel dev: remova o papel antes de voltar a migration';
-  END IF;
-END;
-$$;
-
-DROP TYPE public.app_role CASCADE;
-CREATE TYPE public.app_role AS ENUM ('admin', 'user');
--- O CASCADE do DROP levou a coluna junto: ela volta apontando para o tipo novo.
-ALTER TABLE public.user_roles
-  ADD COLUMN role public.app_role NOT NULL DEFAULT 'user';
-
-CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role public.app_role)
-RETURNS boolean
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role
-  )
-$$;
-GRANT EXECUTE ON FUNCTION public.has_role(uuid, app_role) TO authenticated, service_role;
-
--- A policy de leitura da trilha volta agora, depois do tipo novo: criada antes,
--- o DROP TYPE CASCADE a levaria junto.
-DROP POLICY IF EXISTS "Admin le trilha de credenciais" ON public.transportadora_credenciais_trilha;
-CREATE POLICY "Admin le trilha de credenciais" ON public.transportadora_credenciais_trilha
-  FOR SELECT TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
-
+-- O tipo public.app_role NAO e desfeito aqui. `DROP TYPE ... CASCADE` leva junto
+-- a coluna user_roles.role, has_role, as RPCs e as regras que dependem dela: o
+-- conferente contou 176 regras derrubadas e, na volta, has_role renascia aberta
+-- ao visitante. Em Postgres nao existe remover valor de enum, e deixar 'dev' no
+-- tipo nao da acesso a ninguem: quem da e o papel gravado em user_roles e a
+-- funcao que o consulta. Para tirar o papel de alguem:
+--   delete from public.user_roles where role = 'dev';
 -- ---------------------------------------------------------------------------
 -- As funcoes da credencial voltam identicas as da 20261215190000.
 -- ---------------------------------------------------------------------------
@@ -178,6 +156,15 @@ REVOKE ALL ON FUNCTION public.transportadora_credenciais_gravar(uuid, text, text
 REVOKE ALL ON FUNCTION public.transportadora_credenciais_chaves(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.transportadora_credenciais_gravar(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.transportadora_credenciais_chaves(uuid) TO authenticated;
+
+-- A policy de leitura da trilha volta a ser a que a 20261215190000 deixou (so
+-- admin). A "Dev e admin leem" ja caiu no topo deste arquivo; aqui nasce a de
+-- antes, com `has_role` de admin — nao com pode_gerenciar_credenciais, que e
+-- justamente a funcao que esta volta apaga.
+DROP POLICY IF EXISTS "Admin le trilha de credenciais" ON public.transportadora_credenciais_trilha;
+CREATE POLICY "Admin le trilha de credenciais" ON public.transportadora_credenciais_trilha
+  FOR SELECT TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 -- ---------------------------------------------------------------------------
 
