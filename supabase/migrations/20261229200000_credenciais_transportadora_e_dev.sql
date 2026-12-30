@@ -210,3 +210,14 @@ CREATE POLICY "Dev e admin leem trilha de credenciais"
   ON public.transportadora_credenciais_trilha
   FOR SELECT TO authenticated
   USING (public.pode_gerenciar_credenciais(auth.uid()));
+
+-- ---------------------------------------------------------------------------
+-- 6. A credencial nunca volta pela API. `transportadoras` tem GRANT de tabela
+--    para authenticated, e GRANT de tabela cobre toda coluna: bastava um
+--    `select('*')` na tela (era o caso de /transportadoras) para a credencial
+--    cifrada e o JSON em claro antigo chegarem a qualquer usuario logado. O
+--    revoke por coluna vence o grant de tabela; dev e admin continuam lendo a
+--    LISTA de chaves pela RPC transportadora_credenciais_chaves (security
+--    definer), que nunca devolve valor.
+-- ---------------------------------------------------------------------------
+REVOKE SELECT (credentials_cifradas, credentials) ON public.transportadoras FROM anon, authenticated;
