@@ -32,5 +32,20 @@ drop function if exists public.corrida_loggi_marcar_aguardando(uuid);
 drop function if exists public.corrida_loggi_gravar(uuid, text, timestamptz, jsonb, numeric, text, integer, numeric, numeric, timestamptz, timestamptz, uuid, uuid, text, text, text);
 delete from public.evento_destinos where nome = 'lalamove.inbox';
 
+-- As funcoes de ensaio (stub) so saem se foram criadas aqui: a #1506 tambem
+-- cria `pode_aprovar_corrida` e a volta desta entrega nao pode derrubar a
+-- que ficou valendo por ela.
+do $stub$
+begin
+  if to_regprocedure('public.pode_aprovar_corrida(uuid)') is not null
+     and not exists (
+       select 1 from pg_proc p
+        where p.oid = to_regprocedure('public.pode_aprovar_corrida(uuid)')
+          and p.prosrc like '%cargo = ''gestor''%'
+     ) then
+    execute 'drop function public.pode_aprovar_corrida(uuid)';
+  end if;
+end $stub$;
+
 drop table if exists public.corridas_loggi_aviso_orfao;
 drop table if exists public.corridas_loggi;
