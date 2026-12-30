@@ -248,20 +248,10 @@ describe("clienteSchema e fornecedorSchema", () => {
   });
 
   it("recusam CNPJ com digito verificador errado ou tamanho curto", () => {
-    expect(erros(clienteSchema, { ...base, cnpj: "11111111111111" })).toEqual({
-      cnpj: "CNPJ inválido - dígitos verificadores incorretos",
-    });
+    expect(erros(clienteSchema, { ...base, cnpj: "11111111111111" })).toEqual({ cnpj: "CNPJ inválido - dígitos verificadores incorretos" });
     expect(erros(fornecedorSchema, { ...base, cnpj: "123" })).not.toBeNull();
-  });
-
-  it("cnpjSchema (usado na importacao em massa) recusa digito errado", () => {
-    // E168: a importacao em massa tinha copia propria do campo CNPJ como texto
-    // livre, entao passava "11111111111111" que o cadastro recusa. Agora ela
-    // consome este schema exportado — o mesmo do formulario.
-    expect(cnpjSchema.safeParse(CNPJ_MASCARA).success).toBe(true);
-    expect(cnpjSchema.safeParse("11222333000181").success).toBe(true);
-    expect(cnpjSchema.safeParse("11111111111111").success).toBe(false);
-    expect(cnpjSchema.safeParse("123").success).toBe(false);
+    // E168: a importacao em massa aceitava o que o cadastro recusa.
+    expect([CNPJ_MASCARA, "11222333000181", "11111111111111", "123"].map((cnpj) => cnpjSchema.safeParse(cnpj).success)).toEqual([true, true, false, false]);
   });
 
   it("aceitam CEP com e sem hifen e recusam CEP incompleto", () => {
@@ -402,9 +392,7 @@ describe("ocorrenciaSchema e freteInternoSchema", () => {
   });
 });
 
-// Resto 0 ou 1 na divisao por 11 => digito verificador 0 (e nao 11 - resto).
-// Sem este caso o ramo nunca roda e um CNPJ legitimo terminado em 0 poderia
-// passar a ser recusado sem ninguem notar. CNPJ sintetico, feito pela regra.
+// Resto 0/1 na divisao por 11 => digito 0 (e nao 11 - resto). CNPJ sintetico.
 it("validateCNPJDigits aceita segundo digito zero (resto < 2)", () => {
   expect(validateCNPJDigits("10000000000650")).toBe(true);
   expect(validateCNPJDigits("10000000000651")).toBe(false);
