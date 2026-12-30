@@ -195,3 +195,57 @@ select case when public.corrida_teto_automatico() = 150 then 't' else 'f' end
 -- CASO 8: rollback devolve o comportamento antigo e some com a politica.
 --         (roda o arquivo de rollback e confere)
 -- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
+-- CASO 9: chamada SEM valor nao pode furar o teto (laudo do Comex na #1506).
+--         Antes, o teto so era conferido quando quem chamava passava o valor
+--         (default NULL): `publicar(id)` publicava corrida de 500 barrada.
+--         A barreira tem de ler o valor GRAVADO na corrida.
+-- ---------------------------------------------------------------------------
+-- 9a) valor_declarado gravado acima do teto: publicar(id) SEM valor vai para
+--     aprovacao e nao publica.
+insert into public.corridas_loggi (
+  loggi_corrida_id, tipo, solicitada_em, paradas, valor_maximo, valor_declarado, situacao
+) values
+  ('55555555-5555-5555-5555-555555555555', 'coleta', now(),
+   '[{"ordem":1},{"ordem":2}]'::jsonb, 150, 500, 'pedida')
+on conflict (loggi_corrida_id) do nothing;
+
+select public.corrida_loggi_publicar('55555555-5555-5555-5555-555555555555');
+
+select case when (select situacao from public.corridas_loggi
+                   where loggi_corrida_id = '55555555-5555-5555-5555-555555555555')
+              = 'aguardando_aprovacao'
+            then 't' else 'f' end as "caso9_sem_valor_500_gravado_barra";
+
+-- 9b) corrida com valor declarado gravado ACIMA do teto aprovado dela
+--     (valor_maximo): publicar(id) SEM valor tem de barrar. Antes publicava.
+insert into public.corridas_loggi (
+  loggi_corrida_id, tipo, solicitada_em, paradas, valor_maximo, valor_declarado, situacao
+) values
+  ('66666666-6666-6666-6666-666666666666', 'coleta', now(),
+   '[{"ordem":1},{"ordem":2}]'::jsonb, 150, 620, 'pedida')
+on conflict (loggi_corrida_id) do nothing;
+
+select public.corrida_loggi_publicar('66666666-6666-6666-6666-666666666666');
+
+select case when (select situacao from public.corridas_loggi
+                   where loggi_corrida_id = '66666666-6666-6666-6666-666666666666')
+              = 'aguardando_aprovacao'
+            then 't' else 'f' end as "caso9_sem_valor_620_gravado_barra";
+
+-- 9c) parametro NAO diminui o valor gravado: corrida de 500 com publicar(id, 100)
+--     continua acima do teto.
+insert into public.corridas_loggi (
+  loggi_corrida_id, tipo, solicitada_em, paradas, valor_maximo, valor_declarado, situacao
+) values
+  ('77777777-7777-7777-7777-777777777777', 'coleta', now(),
+   '[{"ordem":1},{"ordem":2}]'::jsonb, 150, 500, 'pedida')
+on conflict (loggi_corrida_id) do nothing;
+
+select public.corrida_loggi_publicar('77777777-7777-7777-7777-777777777777', 100);
+
+select case when (select situacao from public.corridas_loggi
+                   where loggi_corrida_id = '77777777-7777-7777-7777-777777777777')
+              = 'aguardando_aprovacao'
+            then 't' else 'f' end as "caso9_parametro_menor_nao_libera";
