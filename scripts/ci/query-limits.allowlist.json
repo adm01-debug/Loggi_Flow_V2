@@ -2,6 +2,7 @@
   "_comentario": "Allowlist do guard de teto de listagem (scripts/ci/validate-query-limits.mjs). 'tabelas' = dominio pequeno, sem teto de proposito. 'baseline' = divida congelada por arquivo:tabela; a catraca falha quando a contagem sobe.",
   "tabelas": {
     "transportadoras": "catalogo de transportadoras homologadas; dezenas de linhas, cresce por cadastro manual",
+    "transportadoras_publicas": "a mesma tabela transportadoras, lida pela visao sem credencial (E107); mesmo teto dispensado",
     "clientes": "carteira de clientes da operacao; cresce por cadastro, nao por pedido",
     "fornecedores": "cadastro de fornecedores; mesma natureza do catalogo de clientes",
     "permissions": "catalogo fixo de permissoes do produto (seed, muda com deploy)",
