@@ -57,7 +57,7 @@ const ROUTE_PREFETCH_MAP: Record<
     queryKey: ["transportadoras"],
     queryFn: async () => {
       const { data } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, nome_fantasia, cnpj, homologada")
         .is("deleted_at", null)
         .order("nome_fantasia")

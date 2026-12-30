@@ -67,7 +67,7 @@ export function RTEUnidadesPanel() {
     queryKey: ["rte-unidades-endereco"],
     queryFn: async (): Promise<Unidade[]> => {
       const { data: transportadora, error: erroTransportadora } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id")
         .eq("codigo_integracao", "rodonaves")
         .maybeSingle();

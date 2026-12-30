@@ -76,7 +76,7 @@ export const useCostAlerts = () => {
     queryKey: ["transportadoras-alertas"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, nome_fantasia")
         .is("deleted_at", null)
         .eq("homologada", true)
