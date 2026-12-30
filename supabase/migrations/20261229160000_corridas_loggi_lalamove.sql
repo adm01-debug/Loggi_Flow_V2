@@ -191,6 +191,7 @@ as $fn$
 declare
   v_linha public.corridas_loggi;
   v_situacao text;
+  v_teto_politica numeric;
 begin
   -- Cada funcao confere o papel de auth.uid(): security definer sem guarda
   -- deixa qualquer sessao gravar corrida.
@@ -223,8 +224,18 @@ begin
   -- acima precisa de teto aprovado. O teto gravado nunca fica abaixo do teto
   -- da politica: senao quem grava poderia zerar a barreira ("teto 1, valor 1").
   -- A conferencia de verdade fica em `corrida_loggi_publicar`, o unico caminho
-  -- para a rua.
-  p_valor_maximo := greatest(p_valor_maximo, public.corrida_teto_automatico());
+  -- para a rua. A politica de frete e da #1506, entao a leitura aqui e por SQL
+  -- proprio e so quando existe: a gravacao nao depende daquela migration.
+  select coalesce(
+           (select nullif(btrim(c.valor), '')::jsonb ->> 'teto_automatico'
+              from public.app_config c
+             where c.chave = 'corrida.politica_frete')::numeric,
+           150)
+    into v_teto_politica;
+  p_valor_maximo := greatest(coalesce(p_valor_maximo, 0), v_teto_politica);
+  if p_valor_maximo <= 0 then
+    raise exception 'valor_maximo_obrigatorio' using errcode = '22023';
+  end if;
   v_situacao := 'pedida';
 
   insert into public.corridas_loggi (
@@ -337,10 +348,11 @@ begin
   -- declarado, o maior). O parametro pode AUMENTAR o valor, nunca diminuir:
   -- antes, publicar(id) sem o valor saia a corrida mesmo acima do teto.
   v_valor := greatest(
-    coalesce(p_valor_estimado, 0),
     coalesce(v_corrida.valor_maximo, 0),
     coalesce(v_corrida.valor_declarado, 0)
   );
+  -- O que chega na chamada pode apenas AUMENTAR o valor conferido.
+  v_valor := greatest(v_valor, coalesce(p_valor_estimado, 0));
   if v_valor <= 0 then
     raise exception 'valor_obrigatorio: corrida sem valor para conferir o teto'
       using errcode = '22023';
