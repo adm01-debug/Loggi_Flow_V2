@@ -4,10 +4,18 @@
 
 begin;
 
--- 1) Tabela de aviso guardado.
-drop policy if exists "Gestor e admin leem aviso de corrida barrada"
-  on public.corridas_loggi_aviso_aprovacao;
-drop table if exists public.corridas_loggi_aviso_aprovacao;
+-- 1) Tabela de aviso guardado. Nao existe mais: o aviso desta entrega sai como
+--    evento no outbox (corridas_loggi.aguardando). O `drop` fica so para banco
+--    antigo que ainda tenha a tabela -- e `to_regclass` primeiro porque, sem a
+--    tabela, o `drop policy ... on` falha no preparo do plpgsql.
+do $sem_aviso$
+begin
+  if to_regclass('public.corridas_loggi_aviso_aprovacao') is not null then
+    execute $q$drop policy if exists "Gestor e admin leem aviso de corrida barrada"
+      on public.corridas_loggi_aviso_aprovacao$q$;
+    execute 'drop table public.corridas_loggi_aviso_aprovacao';
+  end if;
+end $sem_aviso$;
 
 -- 2) Funcoes novas. `pode_aprovar_corrida` tambem nasce na #1504 (guarda
 --    minima), que continua valendo quando esta entrega sai: derrubar a funcao
