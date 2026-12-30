@@ -224,7 +224,9 @@ begin
   -- da politica: senao quem grava poderia zerar a barreira ("teto 1, valor 1").
   -- A conferencia de verdade fica em `corrida_loggi_publicar`, o unico caminho
   -- para a rua.
-  p_valor_maximo := greatest(p_valor_maximo, public.corrida_teto_automatico());
+  -- A politica de frete (#1506) pode nao estar aplicada: o coalesce evita que
+  -- a gravacao dependa dela.
+  p_valor_maximo := greatest(p_valor_maximo, coalesce(public.corrida_teto_automatico(), 0));
   v_situacao := 'pedida';
 
   insert into public.corridas_loggi (
@@ -337,10 +339,11 @@ begin
   -- declarado, o maior). O parametro pode AUMENTAR o valor, nunca diminuir:
   -- antes, publicar(id) sem o valor saia a corrida mesmo acima do teto.
   v_valor := greatest(
-    coalesce(p_valor_estimado, 0),
     coalesce(v_corrida.valor_maximo, 0),
     coalesce(v_corrida.valor_declarado, 0)
   );
+  -- O que chega na chamada pode apenas AUMENTAR o valor conferido.
+  v_valor := greatest(v_valor, coalesce(p_valor_estimado, 0));
   if v_valor <= 0 then
     raise exception 'valor_obrigatorio: corrida sem valor para conferir o teto'
       using errcode = '22023';
