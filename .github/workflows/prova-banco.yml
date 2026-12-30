@@ -1,0 +1,22 @@
+# Prova de leitura no banco oficial: confere a linha da Braspress (20261229235000) e
+# quais policies existem em producao para reward_purchases. Somente consulta.
+name: Prova Banco
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provar:
+    runs-on: ubuntu-latest
+    environment: banco-leitura
+    env:
+      DESTINO_URL: ${{ secrets.DESTINO_URL }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Instalar cliente PostgreSQL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+      - name: Conferir
+        run: psql "$DESTINO_URL" -X -v ON_ERROR_STOP=1 -f scripts/ci/prova/consulta.sql
