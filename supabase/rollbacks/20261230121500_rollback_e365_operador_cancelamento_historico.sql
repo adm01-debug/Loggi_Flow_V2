@@ -1,4 +1,15 @@
--- Rollback E365: devolve as policies abertas que existiam antes e remove o historico.
+-- Rollback E365: devolve as policies que existiam antes e remove o historico.
+--
+-- Corrigido na conferencia da #1516: a versao anterior devolvia
+-- "Authenticated users can {insert,update,delete}" com USING (true) em entregas e
+-- coletas. Isso NAO era o estado de antes: 20260314203713_95f85fe5 ja tinha trocado
+-- esses DELETE por "Admins can delete ...", e nao havia insert/update aberto para
+-- authenticated. O desfazer reabria escrita que ninguem tinha. Agora devolve as
+-- policies originais, com o conteudo real de antes desta migration.
+--
+-- Tambem devolve a policy de insert de fretes_internos (a versao anterior a esquecia,
+-- e o banco ficava sem insert nenhum nessa tabela).
+
 DROP TRIGGER IF EXISTS tr_coletas_status_audit ON public.coletas;
 DROP TRIGGER IF EXISTS tr_entregas_status_audit ON public.entregas;
 DROP FUNCTION IF EXISTS public.registrar_mudanca_status();
@@ -6,24 +17,35 @@ DROP FUNCTION IF EXISTS public.registrar_mudanca_status();
 ALTER TABLE public.entregas DROP COLUMN IF EXISTS motivo_cancelamento;
 ALTER TABLE public.coletas DROP COLUMN IF EXISTS motivo_cancelamento;
 
+-- entregas: volta so o que existia
 DROP POLICY IF EXISTS "Operadores criam entregas" ON public.entregas;
 DROP POLICY IF EXISTS "Operadores atualizam entregas" ON public.entregas;
 DROP POLICY IF EXISTS "Somente admin exclui entregas" ON public.entregas;
-CREATE POLICY "Authenticated users can insert entregas" ON public.entregas FOR INSERT TO authenticated WITH CHECK (true);
-CREATE POLICY "Authenticated users can update entregas" ON public.entregas FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Authenticated users can delete entregas" ON public.entregas FOR DELETE TO authenticated USING (true);
+CREATE POLICY "Admins can delete entregas" ON public.entregas FOR DELETE TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
+-- coletas: volta so o que existia
 DROP POLICY IF EXISTS "Operadores criam coletas" ON public.coletas;
 DROP POLICY IF EXISTS "Operadores atualizam coletas" ON public.coletas;
 DROP POLICY IF EXISTS "Somente admin exclui coletas" ON public.coletas;
-CREATE POLICY "Authenticated users can insert coletas" ON public.coletas FOR INSERT TO authenticated WITH CHECK (true);
-CREATE POLICY "Authenticated users can update coletas" ON public.coletas FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Authenticated users can delete coletas" ON public.coletas FOR DELETE TO authenticated USING (true);
+CREATE POLICY "Admins can delete coletas" ON public.coletas FOR DELETE TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
+-- fretes_internos: volta o insert original (20260831120200_policy_parity_with_origin.sql:20-21)
 DROP POLICY IF EXISTS "Somente admin cria fretes internos" ON public.fretes_internos;
 DROP POLICY IF EXISTS "Somente admin atualiza fretes internos" ON public.fretes_internos;
+CREATE POLICY "Authenticated users can insert fretes_internos" ON public.fretes_internos
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() IS NOT NULL);
+
+-- ocorrencias: volta o que existia
 DROP POLICY IF EXISTS "Somente admin cria ocorrencias" ON public.ocorrencias;
 DROP POLICY IF EXISTS "Somente admin atualiza ocorrencias" ON public.ocorrencias;
 DROP POLICY IF EXISTS "Somente admin exclui ocorrencias" ON public.ocorrencias;
+CREATE POLICY "Authenticated users can insert ocorrencias" ON public.ocorrencias
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() IS NOT NULL);
+CREATE POLICY "Authenticated users can update ocorrencias" ON public.ocorrencias
+  FOR UPDATE TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
+CREATE POLICY "Admins can delete ocorrencias" ON public.ocorrencias FOR DELETE TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 DROP FUNCTION IF EXISTS public.pode_operar_logistica(uuid);

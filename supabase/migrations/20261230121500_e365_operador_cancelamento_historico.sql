@@ -42,15 +42,18 @@ DROP POLICY IF EXISTS "Authenticated users can insert entregas" ON public.entreg
 DROP POLICY IF EXISTS "Authenticated users can update entregas" ON public.entregas;
 DROP POLICY IF EXISTS "Authenticated users can delete entregas" ON public.entregas;
 
+DROP POLICY IF EXISTS "Operadores criam entregas" ON public.entregas;
 CREATE POLICY "Operadores criam entregas"
   ON public.entregas FOR INSERT TO authenticated
   WITH CHECK (public.pode_operar_logistica(auth.uid()));
 
+DROP POLICY IF EXISTS "Operadores atualizam entregas" ON public.entregas;
 CREATE POLICY "Operadores atualizam entregas"
   ON public.entregas FOR UPDATE TO authenticated
   USING (public.pode_operar_logistica(auth.uid()))
   WITH CHECK (public.pode_operar_logistica(auth.uid()));
 
+DROP POLICY IF EXISTS "Somente admin exclui entregas" ON public.entregas;
 CREATE POLICY "Somente admin exclui entregas"
   ON public.entregas FOR DELETE TO authenticated
   USING (public.has_role(auth.uid(), 'admin'::public.app_role));
@@ -59,15 +62,18 @@ DROP POLICY IF EXISTS "Authenticated users can insert coletas" ON public.coletas
 DROP POLICY IF EXISTS "Authenticated users can update coletas" ON public.coletas;
 DROP POLICY IF EXISTS "Authenticated users can delete coletas" ON public.coletas;
 
+DROP POLICY IF EXISTS "Operadores criam coletas" ON public.coletas;
 CREATE POLICY "Operadores criam coletas"
   ON public.coletas FOR INSERT TO authenticated
   WITH CHECK (public.pode_operar_logistica(auth.uid()));
 
+DROP POLICY IF EXISTS "Operadores atualizam coletas" ON public.coletas;
 CREATE POLICY "Operadores atualizam coletas"
   ON public.coletas FOR UPDATE TO authenticated
   USING (public.pode_operar_logistica(auth.uid()))
   WITH CHECK (public.pode_operar_logistica(auth.uid()));
 
+DROP POLICY IF EXISTS "Somente admin exclui coletas" ON public.coletas;
 CREATE POLICY "Somente admin exclui coletas"
   ON public.coletas FOR DELETE TO authenticated
   USING (public.has_role(auth.uid(), 'admin'::public.app_role));
@@ -119,12 +125,14 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  INSERT INTO public.audit_logs (user_id, action, entity_type, entity_id, old_data, new_data)
+  -- audit_logs nao tem entity_type/entity_id: as colunas reais sao table_name e
+  -- record_id (uuid). A versao anterior estourava 42703 ao rodar.
+  INSERT INTO public.audit_logs (user_id, action, table_name, record_id, old_data, new_data)
   VALUES (
     auth.uid(),
     'status_alterado',
     TG_TABLE_NAME,
-    to_jsonb(NEW) ->> 'id',
+    (to_jsonb(NEW) ->> 'id')::uuid,
     jsonb_build_object('status', _de),
     jsonb_build_object('status', _para)
   );
@@ -136,7 +144,9 @@ $$;
 COMMENT ON FUNCTION public.registrar_mudanca_status() IS
   'E365: grava em audit_logs quem mudou o status, de qual para qual. Roda com privilegio do dono para nao depender de policy de escrita em audit_logs.';
 
+-- Funcao de gatilho: quem executa e o dono da tabela, nunca anon.
 REVOKE ALL ON FUNCTION public.registrar_mudanca_status() FROM PUBLIC;
+ALTER FUNCTION public.registrar_mudanca_status() OWNER TO postgres;
 
 DROP TRIGGER IF EXISTS tr_entregas_status_audit ON public.entregas;
 CREATE TRIGGER tr_entregas_status_audit
