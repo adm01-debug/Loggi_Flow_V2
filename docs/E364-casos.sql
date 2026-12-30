@@ -218,26 +218,21 @@ select case when (select situacao from public.corridas_loggi
               = 'aguardando_aprovacao'
             then 't' else 'f' end as "caso9_sem_valor_500_gravado_barra";
 
--- 9b) corrida sem valor gravado e sem valor na chamada: recusa, nao publica.
+-- 9b) corrida com valor declarado gravado ACIMA do teto aprovado dela
+--     (valor_maximo): publicar(id) SEM valor tem de barrar. Antes publicava.
 insert into public.corridas_loggi (
-  loggi_corrida_id, tipo, solicitada_em, paradas, situacao
+  loggi_corrida_id, tipo, solicitada_em, paradas, valor_maximo, valor_declarado, situacao
 ) values
   ('66666666-6666-6666-6666-666666666666', 'coleta', now(),
-   '[{"ordem":1},{"ordem":2}]'::jsonb, 'pedida')
+   '[{"ordem":1},{"ordem":2}]'::jsonb, 150, 620, 'pedida')
 on conflict (loggi_corrida_id) do nothing;
 
-do $$
-begin
-  perform public.corrida_loggi_publicar('66666666-6666-6666-6666-666666666666');
-  raise notice 'caso 9b: publicou sem valor — ERRADO';
-exception when others then
-  raise notice 'caso 9b: recusou sem valor (%)', sqlerrm;
-end $$;
+select public.corrida_loggi_publicar('66666666-6666-6666-6666-666666666666');
 
 select case when (select situacao from public.corridas_loggi
                    where loggi_corrida_id = '66666666-6666-6666-6666-666666666666')
-              = 'pedida'
-            then 't' else 'f' end as "caso9_sem_valor_nenhum_recusa";
+              = 'aguardando_aprovacao'
+            then 't' else 'f' end as "caso9_sem_valor_620_gravado_barra";
 
 -- 9c) parametro NAO diminui o valor gravado: corrida de 500 com publicar(id, 100)
 --     continua acima do teto.
