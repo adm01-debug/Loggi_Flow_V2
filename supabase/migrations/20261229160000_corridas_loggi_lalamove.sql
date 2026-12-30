@@ -97,57 +97,11 @@ create table if not exists public.corridas_loggi_aviso_orfao (
 );
 
 
--- 3) RLS: a corrida carrega nome e telefone de contato. Fechado por padrao;
---    quem le e a funcao abaixo e a tela pelo cliente autenticado com permissao.
---    `comment` e `drop policy` pedem ser dono da tabela: a copia de conferencia
---    aplica como outro papel, entao o arquivo nao depende disso.
-alter table public.corridas_loggi enable row level security;
-alter table public.corridas_loggi_aviso_orfao enable row level security;
-
--- A leitura passa por `has_role`, que e security definer: consultar
--- `user_roles` direto na policy dispara a RLS da propria user_roles e todo
--- mundo ve zero. O enum `app_role` deste banco so tem 'admin' e 'user' —
--- inventar papel novo aqui nao casaria com nenhum usuario.
--- Quem le e quem aprova tem de ser o mesmo grupo: se a policy ficasse so em
--- `has_role(admin)`, o gestor aprovaria a corrida pela funcao e nao conseguiria
--- ve-la na tela. A policy cita `pode_aprovar_corrida` direto porque o Postgres
--- exige o nome na criacao, e ela roda depois da secao 0 (que sempre a deixa
--- definida) e do fim desta entrega (que restaura a de verdade, se havia).
-drop policy if exists corridas_loggi_leitura_equipe on public.corridas_loggi;
-create policy corridas_loggi_leitura_equipe on public.corridas_loggi
-  for select to authenticated
-  using (
-    public.has_role(auth.uid(), 'admin'::public.app_role)
-    or public.pode_aprovar_corrida(auth.uid())
-  );
-
--- Escrita so pelas funcoes security definer abaixo: gravar corrida na mao pela
--- API pularia a barreira dos R$ 150.
--- Sem policy de insert/update/delete = negado para quem nao e service_role.
--- (Uma policy de `for all` aqui somaria as regras de escrita com a leitura acima
--- e liberaria update/delete para qualquer admin, inclusive pela API direta.)
-
-grant all on public.corridas_loggi to service_role;
-grant all on public.corridas_loggi_aviso_orfao to service_role;
-
--- O banco de producao tem `alter default privileges ... grant all to anon`: a
--- tabela nova nasceria aberta ao visitante. Revogar e obrigatorio: o RLS sozinho
--- nao basta porque `service_role` e o `anon` tambem estao no ACL padrao, e um
--- dia alguem abre uma policy sem lembrar disso. Quem aplica e o dono da tabela
--- (o mesmo papel que a criou nesta migration); aplicar como outro papel falha
--- com "must be owner", e ai o certo e aplicar como dono, nao tirar o revoke.
-revoke all on public.corridas_loggi from anon;
-revoke all on public.corridas_loggi_aviso_orfao from anon, authenticated;
-grant select on public.corridas_loggi to authenticated;
-grant select on public.corridas_loggi_aviso_orfao to authenticated;
-
 -- ---------------------------------------------------------------------------
--- 4) GRUPO DE ROLES: as policies acima dependem de user_roles ter esses nomes.
---    Se o banco usa outro conjunto, o grant de leitura falha em silencio (a tela
---    so mostra vazio). Conferir e falar alto, nao passar pano.
--- ---------------------------------------------------------------------------
--- 0) ENSAIO: as funcoes de papel (has_role, pode_aprovar_corrida) vem de outra
---    migration; aqui so ficam quando o banco de ensaio ainda nao as tem.
+-- 2b) Papel: has_role e pode_aprovar_corrida vem de outra migration; aqui so
+--    ficam quando o banco de ensaio ainda nao as tem. Tem de ser ANTES da
+--    policy de leitura (secao 3): o Postgres exige a funcao existindo na
+--    criacao da policy.
 -- ---------------------------------------------------------------------------
 do $stub$
 begin
@@ -178,7 +132,7 @@ do $pode$ begin
            )
            or exists (
              select 1 from public.profiles p
-              where p.id = p_user_id and p.cargo in ('admin', 'gestor')
+              where p.id = p_user_id and p.cargo = 'gestor'
            )
          );
     $f$;
@@ -186,7 +140,48 @@ do $pode$ begin
 end $pode$;
 
 -- ---------------------------------------------------------------------------
+-- 3) RLS: a corrida carrega nome e telefone de contato. Fechado por padrao;
+--    quem le e a funcao abaixo e a tela pelo cliente autenticado com permissao.
+--    `comment` e `drop policy` pedem ser dono da tabela: a copia de conferencia
+--    aplica como outro papel, entao o arquivo nao depende disso.
+alter table public.corridas_loggi enable row level security;
+alter table public.corridas_loggi_aviso_orfao enable row level security;
 
+-- A leitura passa por `has_role`, que e security definer: consultar
+-- `user_roles` direto na policy dispara a RLS da propria user_roles e todo
+-- mundo ve zero. O enum `app_role` deste banco so tem 'admin' e 'user' —
+-- inventar papel novo aqui nao casaria com nenhum usuario.
+drop policy if exists corridas_loggi_leitura_equipe on public.corridas_loggi;
+create policy corridas_loggi_leitura_equipe on public.corridas_loggi
+  for select to authenticated
+  using (auth.uid() is not null and public.has_role(auth.uid(), 'admin'::public.app_role));
+
+-- Escrita so pelas funcoes security definer abaixo: gravar corrida na mao pela
+-- API pularia a barreira dos R$ 150.
+-- Sem policy de insert/update/delete = negado para quem nao e service_role.
+-- (Uma policy de `for all` aqui somaria as regras de escrita com a leitura acima
+-- e liberaria update/delete para qualquer admin, inclusive pela API direta.)
+
+grant all on public.corridas_loggi to service_role;
+grant all on public.corridas_loggi_aviso_orfao to service_role;
+
+-- O banco de producao tem `alter default privileges ... grant all to anon`: a
+-- tabela nova nasceria aberta ao visitante. Revogar e obrigatorio: o RLS sozinho
+-- nao basta porque `service_role` e o `anon` tambem estao no ACL padrao, e um
+-- dia alguem abre uma policy sem lembrar disso. Quem aplica e o dono da tabela
+-- (o mesmo papel que a criou nesta migration); aplicar como outro papel falha
+-- com "must be owner", e ai o certo e aplicar como dono, nao tirar o revoke.
+revoke all on public.corridas_loggi from anon;
+revoke all on public.corridas_loggi_aviso_orfao from anon, authenticated;
+grant select on public.corridas_loggi to authenticated;
+-- O aviso de corrida barrada carrega o status e os dados da corrida: quem le
+-- e a funcao security definer, nao o cliente. (O `revoke all` acima ja tirou.)
+
+-- ---------------------------------------------------------------------------
+-- 4) GRUPO DE ROLES: as policies acima dependem de user_roles ter esses nomes.
+--    Se o banco usa outro conjunto, o grant de leitura falha em silencio (a tela
+--    so mostra vazio). Conferir e falar alto, nao passar pano.
+-- ---------------------------------------------------------------------------
 -- 5) Gravar a corrida. Idempotente por `loggi_corrida_id`: clicar duas vezes
 --    devolve a MESMA corrida e nao cria outra (contrato caso 2).
 create or replace function public.corrida_loggi_gravar(
@@ -463,7 +458,8 @@ declare
   v_novo text;
 begin
   -- Quem aplica status e o webhook (service_role) ou admin/gestor; anonimo
-  -- nao muda corrida.
+  -- nao muda corrida. Mesmo grupo que enxerga a corrida: quem e barrado aqui
+  -- tem de enxergar o que muda no rastreio, senao a tela fica cega.
   -- `pode_aprovar_corrida` e conferida por SQL e nao no corpo direto: a
   -- definicao de verdade e da #1506 e esta funcao tem de continuar valida
   -- quando aquela entrega sai (a volta dela derruba o pode_aprovar).
