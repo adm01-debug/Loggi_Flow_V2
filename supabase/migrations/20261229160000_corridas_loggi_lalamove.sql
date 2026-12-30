@@ -151,13 +151,29 @@ end $stub$;
 
 -- Na PR #1504 o pode_aprovar_corrida ainda nao existe quando a corrida e
 -- gravada; a guarda dele entra junto com a definicao (bloco 8c).
--- `create ... if not exists` e nao `create or replace`: quando a funcao ja veio
--- de outra entrega (banco de ensaio, #1506 aplicada antes), replace exige ser
--- dono dela e derruba quem aplica esta migration.
+-- `create or replace`: quando a funcao ja veio de outra entrega (#1506 aplicada
+-- antes), o create puro derrubava quem aplica esta migration com
+-- "function already exists". Quando ninguem a criou (so esta entrega), a
+-- definicao final e a da #1506 — admin ou gestor —, nunca a guarda minima.
 do $pode$ begin
   if to_regprocedure('public.pode_aprovar_corrida(uuid)') is null then
     create function public.pode_aprovar_corrida(p_user_id uuid)
-    returns boolean language sql stable as $f$ select p_user_id is not null $f$;
+    returns boolean language sql stable
+    security definer
+    set search_path to ''
+    as $f$
+      select p_user_id is not null
+         and (
+           exists (
+             select 1 from public.user_roles r
+              where r.user_id = p_user_id and r.role = 'admin'
+           )
+           or exists (
+             select 1 from public.profiles p
+              where p.id = p_user_id and p.cargo = 'gestor'
+           )
+         );
+    $f$;
   end if;
 end $pode$;
 
@@ -215,11 +231,6 @@ begin
     raise exception 'paradas_insuficientes: a corrida precisa de 2 ou mais paradas'
       using errcode = '22023';
   end if;
-  -- Sem teto o Lalamove nao chama sozinho e a corrida nunca sai.
-  if p_valor_maximo is null or p_valor_maximo <= 0 then
-    raise exception 'valor_maximo_obrigatorio' using errcode = '22023';
-  end if;
-
   -- Regra do dono: ate o teto da politica (R$ 150) contrata sem aprovacao;
   -- acima precisa de teto aprovado. O teto gravado nunca fica abaixo do teto
   -- da politica: senao quem grava poderia zerar a barreira ("teto 1, valor 1").
