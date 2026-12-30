@@ -135,7 +135,7 @@ describe("useGlobalSearch - consultas ao banco", () => {
       "coletas",
       "clientes",
       "fornecedores",
-      "transportadoras",
+      "transportadoras_publicas",
     ]) {
       expect(callsFor(t, "is")[0].args).toEqual(["deleted_at", null]);
       expect(callsFor(t, "limit")[0].args).toEqual([5]);
@@ -195,7 +195,7 @@ describe("useGlobalSearch - consultas ao banco", () => {
           estado: null,
         },
       ],
-      transportadoras: [
+      transportadoras_publicas: [
         { id: "t1", razao_social: "Transp LTDA", nome_fantasia: "Transp" },
       ],
     };
@@ -256,7 +256,7 @@ describe("useGlobalSearch - consultas ao banco", () => {
       ],
       clientes: [{ id: "cl1", razao_social: "R", nome_fantasia: "F" }],
       fornecedores: [{ id: "f1", razao_social: "R", nome_fantasia: "F" }],
-      transportadoras: [{ id: "t1", razao_social: "R", nome_fantasia: "F" }],
+      transportadoras_publicas: [{ id: "t1", razao_social: "R", nome_fantasia: "F" }],
     };
     const { result } = renderHookWithQuery(() => useGlobalSearch());
     act(() => result.current.setQuery("envios"));
