@@ -103,7 +103,11 @@ do $stub$
 begin
   if to_regprocedure('public.has_role(uuid, public.app_role)') is null then
     execute $f$create function public.has_role(p_user uuid, p_role public.app_role)
-      returns boolean language sql stable as $b$ select p_user is not null $b$$f$;
+      returns boolean language sql stable as $b$
+        -- Stub de ensaio: nega tudo. Um select p_user is not null aqui
+        -- abria toda a equipe como admin em qualquer banco que nao tivesse
+        -- a funcao real, e a guarda por papel virava enfeite.
+        select false $b$$f$;
   end if;
 end $stub$;
 
