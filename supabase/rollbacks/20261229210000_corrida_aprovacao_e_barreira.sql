@@ -9,10 +9,25 @@ drop policy if exists "Gestor e admin leem aviso de corrida barrada"
   on public.corridas_loggi_aviso_aprovacao;
 drop table if exists public.corridas_loggi_aviso_aprovacao;
 
--- 2) Funcoes novas.
+-- 2) Funcoes novas. `pode_aprovar_corrida` tambem nasce na #1504 (guarda
+--    minima), que continua valendo quando esta entrega sai: derrubar a funcao
+--    aqui quebrava a corrida em producao. Só cai se ninguém mais depender dela.
 drop function if exists public.corrida_loggi_recusar(uuid, text);
 drop function if exists public.corrida_loggi_aprovar(uuid, numeric, text);
-drop function if exists public.pode_aprovar_corrida(uuid);
+do $pode$
+begin
+  if to_regprocedure('public.pode_aprovar_corrida(uuid)') is not null
+     and not exists (
+       select 1 from pg_depend d
+        join pg_rewrite r on r.oid = d.objid
+        join pg_class c on c.oid = r.ev_class
+       where d.refclassid = 'pg_proc'::regclass
+         and d.refobjid = to_regprocedure('public.pode_aprovar_corrida(uuid)')
+         and c.relname in ('corridas_loggi')
+     ) then
+    execute 'drop function public.pode_aprovar_corrida(uuid)';
+  end if;
+end $pode$;
 
 -- 3) Colunas da decisao.
 alter table public.corridas_loggi drop constraint if exists corridas_loggi_decisao_exclusiva;
