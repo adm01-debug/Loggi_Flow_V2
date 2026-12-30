@@ -139,6 +139,20 @@ grant all on public.corridas_loggi_aviso_orfao to service_role;
 --    Se o banco usa outro conjunto, o grant de leitura falha em silencio (a tela
 --    so mostra vazio). Conferir e falar alto, nao passar pano.
 -- ---------------------------------------------------------------------------
+-- 0) ENSAIO: as funcoes de papel (has_role, pode_aprovar_corrida) vem de outra
+--    migration; aqui so ficam quando o banco de ensaio ainda nao as tem.
+-- ---------------------------------------------------------------------------
+do $stub$
+begin
+  if to_regprocedure('public.has_role(uuid, public.app_role)') is null then
+    execute $f$create function public.has_role(p_user uuid, p_role public.app_role)
+      returns boolean language sql stable as $b$ select p_user is not null $b$$f$;
+  end if;
+  -- Na PR #1504 o pode_aprovar_corrida ainda nao existe nesta altura do
+  -- arquivo; a guarda dele vai depois da definicao (bloco 8c).
+end $stub$;
+
+-- ---------------------------------------------------------------------------
 
 -- 5) Gravar a corrida. Idempotente por `loggi_corrida_id`: clicar duas vezes
 --    devolve a MESMA corrida e nao cria outra (contrato caso 2).
@@ -253,6 +267,7 @@ begin
          atualizado_registro_em = now()
    where loggi_corrida_id = p_loggi_corrida_id
      and situacao not in ('entregue', 'devolvida');
+end;
 $fn$;
 
 -- ---------------------------------------------------------------------------
