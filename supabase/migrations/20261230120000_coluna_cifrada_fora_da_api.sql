@@ -16,7 +16,7 @@
 -- O front de lista passa a nomear as colunas (mesma PR).
 --
 -- Quem precisa do segredo continua pela RPC `transportadora_credenciais_*`
--- (SECURITY DEFINER, exige admin). `service_role` nao e afetado: as edges seguem
+-- (roda com privilegio do dono, exige admin). `service_role` nao e afetado: as edges seguem
 -- lendo a tabela inteira.
 
 DO $$
