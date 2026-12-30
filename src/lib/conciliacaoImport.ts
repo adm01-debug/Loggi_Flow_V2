@@ -1,4 +1,5 @@
 import { parseLocaleNumber } from "@/lib/formatters";
+import { assertSpreadsheetFile } from "@/lib/fileSignature";
 
 export interface ConciliacaoImportItem {
   conciliacao_id: string;
@@ -15,6 +16,9 @@ export interface ConciliacaoImportItem {
 // Reads the first sheet of a spreadsheet file into row objects. Dates are kept
 // as Date objects (cellDates) so they can be normalized downstream.
 export async function readSheetRows(file: File): Promise<Record<string, unknown>[]> {
+  // E168: a extensão .xlsx não prova nada — um PDF ou .docx renomeado abria o
+  // leitor e virava lixo na conciliação. Igual ao que o excelImporter já faz.
+  await assertSpreadsheetFile(file);
   const XLSX = await import("xlsx");
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

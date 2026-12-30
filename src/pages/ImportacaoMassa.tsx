@@ -32,6 +32,7 @@ import {
 } from "@/lib/importacaoMassa";
 import { toast } from "sonner";
 import { z } from "zod";
+import { cnpjSchema } from "@/lib/validations";
 import { log } from "@/utils/logSeguro";
 
 const entregaSchema = z.object({
@@ -83,7 +84,9 @@ const numeroVazioParaNulo = (
 const fornecedorSchema = z.object({
   razao_social: z.string().min(1, "Razão social obrigatória"),
   endereco_completo: z.string().min(1, "Endereço obrigatório"),
-  cnpj: z.string().optional(),
+  // E168: a importação aceitava CNPJ com dígito errado, que o formulário já
+  // recusa. Passa a usar o mesmo validador de `validations.ts`.
+  cnpj: cnpjSchema.optional().or(z.literal("")),
   nome_fantasia: z.string().optional(),
   contato_nome: z.string().optional(),
   contato_email: z.string().email().optional().or(z.literal("")),
@@ -96,7 +99,7 @@ const fornecedorSchema = z.object({
 const clienteSchema = z.object({
   razao_social: z.string().min(1, "Razão social obrigatória"),
   endereco_completo: z.string().min(1, "Endereço obrigatório"),
-  cnpj: z.string().optional(),
+  cnpj: cnpjSchema.optional().or(z.literal("")),
   nome_fantasia: z.string().optional(),
   contato_nome: z.string().optional(),
   contato_email: z.string().email().optional().or(z.literal("")),

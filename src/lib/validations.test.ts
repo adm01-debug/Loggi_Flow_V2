@@ -9,6 +9,7 @@ import {
 } from "./formatters";
 import {
   clienteSchema,
+  cnpjSchema,
   coletaSchema,
   entregaSchema,
   fornecedorSchema,
@@ -251,6 +252,16 @@ describe("clienteSchema e fornecedorSchema", () => {
       cnpj: "CNPJ inválido - dígitos verificadores incorretos",
     });
     expect(erros(fornecedorSchema, { ...base, cnpj: "123" })).not.toBeNull();
+  });
+
+  it("cnpjSchema (usado na importacao em massa) recusa digito errado", () => {
+    // E168: a importacao em massa tinha copia propria do campo CNPJ como texto
+    // livre, entao passava "11111111111111" que o cadastro recusa. Agora ela
+    // consome este schema exportado — o mesmo do formulario.
+    expect(cnpjSchema.safeParse(CNPJ_MASCARA).success).toBe(true);
+    expect(cnpjSchema.safeParse("11222333000181").success).toBe(true);
+    expect(cnpjSchema.safeParse("11111111111111").success).toBe(false);
+    expect(cnpjSchema.safeParse("123").success).toBe(false);
   });
 
   it("aceitam CEP com e sem hifen e recusam CEP incompleto", () => {
