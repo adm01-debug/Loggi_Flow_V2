@@ -50,6 +50,31 @@ end $dependencia$;
 --    Logistica; `profiles.cargo = 'gestor'` ja e o papel de gestao do sistema
 --    (mesma condicao usada nas policies de 20260519165436).
 -- ---------------------------------------------------------------------------
+-- 1a) Stub de ensaio, igual ao da #1504: `has_role` vem de outra migration.
+--     So nasce quando o banco ainda nao a tem (producao ja tem).
+-- ---------------------------------------------------------------------------
+do $stub$
+begin
+  if to_regprocedure('public.has_role(uuid, public.app_role)') is null then
+    execute $f$create function public.has_role(p_user uuid, p_role public.app_role)
+      returns boolean language sql stable as $b$ select p_user is not null $b$$f$;
+  end if;
+end $stub$;
+
+-- 1b) Stub de ensaio do `pode_aprovar_corrida`: a #1504 tambem o cria (guarda
+--     minima) e, nesta ordem de aplicacao, ela roda depois desta. Sem o replace,
+--     a #1504 cai com "function already exists" ao aplicar sozinha.
+--     O corpo final e o da secao 2 logo abaixo.
+-- ---------------------------------------------------------------------------
+do $pode$
+begin
+  if to_regprocedure('public.pode_aprovar_corrida(uuid)') is null then
+    create function public.pode_aprovar_corrida(p_user_id uuid)
+    returns boolean language sql stable as $f$ select p_user_id is not null $f$;
+  end if;
+end $pode$;
+
+-- ---------------------------------------------------------------------------
 create or replace function public.pode_aprovar_corrida(p_user_id uuid)
 returns boolean
 language sql
