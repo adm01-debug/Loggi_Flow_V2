@@ -11,6 +11,7 @@ export interface EntregaParaCusto {
   valor_nf?: number | null;
   peso_kg?: number | null;
   peso_cubado_kg?: number | null;
+  dimensoes?: MedidasEmbalagem | null;
   cotacoes_frete?: Array<{ distancia_km?: number | null }> | null;
   cliente?: {
     id?: string | null;
@@ -52,6 +53,52 @@ export interface MargemGeral {
   margem: number;
   margem_pct: number | null;
   total_deliveries: number;
+}
+
+/**
+ * Dimensoes da embalagem em cm, no formato que `entregas.dimensoes` guarda
+ * (etapa 013): `{"comprimento":n,"largura":n,"altura":n}`. Lido como
+ * `unknown` porque o jsonb volta sem tipo do banco.
+ */
+/** Medida em cm como o jsonb devolve do banco: numero ou string numerica. */
+export type MedidaEmCm = number | string | null | undefined;
+
+export interface MedidasEmbalagem {
+  comprimento?: MedidaEmCm;
+  largura?: MedidaEmCm;
+  altura?: MedidaEmCm;
+}
+
+/** Fator de cubagem rodoviario do setor, em kg/m3 (etapa 015/046). */
+export const FATOR_CUBAGEM_RODOVIARIO = 300;
+
+const medidaEmCm = (valor: MedidaEmCm): number => {
+  const n = Number(valor);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
+/**
+ * Peso cubado a partir das dimensoes da embalagem (etapa 046).
+ *
+ * Devolve `null` quando nao ha como calcular: sem as tres medidas, sem volumes
+ * ou com embalagem de volume zero. `null` e a resposta certa porque
+ * `pesoCobrado()` precisa cair no peso real, nao em zero.
+ */
+export function pesoCubadoDaEmbalagem(
+  dimensoes: MedidasEmbalagem | null | undefined,
+  volumes: number | null | undefined,
+  fatorCubagem: number = FATOR_CUBAGEM_RODOVIARIO,
+): number | null {
+  if (!dimensoes) return null;
+  const comprimento = medidaEmCm(dimensoes.comprimento);
+  const largura = medidaEmCm(dimensoes.largura);
+  const altura = medidaEmCm(dimensoes.altura);
+  if (!comprimento || !largura || !altura) return null;
+  const qtd = Math.max(1, Math.trunc(Number(volumes) || 0));
+  const fator = Number(fatorCubagem);
+  if (!Number.isFinite(fator) || fator <= 0) return null;
+  const metrosCubicos = (comprimento * largura * altura * qtd) / 1_000_000;
+  return Math.round(metrosCubicos * fator * 100) / 100;
 }
 
 export const pesoCobrado = (entrega: EntregaParaCusto): number =>

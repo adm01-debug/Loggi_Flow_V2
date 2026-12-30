@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   agruparCustoPorCliente,
   distanciaDaEntrega,
+  FATOR_CUBAGEM_RODOVIARIO,
   indicadoresUnitarios,
   margemGeral,
   margemPorCliente,
   pesoCobrado,
+  pesoCubadoDaEmbalagem,
 } from "./custosFrete";
 
 describe("custosFrete", () => {
@@ -13,6 +15,39 @@ describe("custosFrete", () => {
     expect(pesoCobrado({ peso_kg: 10, peso_cubado_kg: 14 })).toBe(14);
     expect(pesoCobrado({ peso_kg: 10, peso_cubado_kg: null })).toBe(10);
     expect(pesoCobrado({})).toBe(0);
+  });
+
+  it("calcula o peso cubado das dimensoes pelo fator rodoviario", () => {
+    // 40x30x20 cm = 0,024 m3; x300 = 7,2 kg
+    expect(
+      pesoCubadoDaEmbalagem({ comprimento: 40, largura: 30, altura: 20 }, 1),
+    ).toBe(7.2);
+    // dois volumes dobram o cubado
+    expect(
+      pesoCubadoDaEmbalagem({ comprimento: 40, largura: 30, altura: 20 }, 2),
+    ).toBe(14.4);
+    // aceita string, como o jsonb volta do banco
+    expect(
+      pesoCubadoDaEmbalagem({ comprimento: "40", largura: "30", altura: "20" }, 1),
+    ).toBe(7.2);
+    expect(FATOR_CUBAGEM_RODOVIARIO).toBe(300);
+  });
+
+  it("devolve null quando nao da para cubar, para cair no peso real", () => {
+    expect(pesoCubadoDaEmbalagem(null, 1)).toBeNull();
+    expect(pesoCubadoDaEmbalagem({ comprimento: 40, largura: 30 }, 1)).toBeNull();
+    expect(
+      pesoCubadoDaEmbalagem({ comprimento: 40, largura: 30, altura: 0 }, 1),
+    ).toBeNull();
+    expect(
+      pesoCubadoDaEmbalagem({ comprimento: 40, largura: 30, altura: 20 }, 1, 0),
+    ).toBeNull();
+  });
+
+  it("trata volumes ausente como uma caixa", () => {
+    expect(
+      pesoCubadoDaEmbalagem({ comprimento: 40, largura: 30, altura: 20 }, null),
+    ).toBe(7.2);
   });
 
   it("pega a primeira distancia valida da cotacao", () => {
