@@ -100,6 +100,7 @@ export const telas = {
   RastreamentoMotorista: lazy(() => import("../pages/RastreamentoMotorista")),
   // E284: fila de corridas acima do teto; aprovar libera o gasto.
   CorridasAprovacao: lazy(() => import("../pages/CorridasAprovacao")),
+  PedirCorrida: lazy(() => import("../pages/PedirCorrida")),
   RastreamentoPublico: lazy(() => import("../pages/RastreamentoPublico")),
   RastreamentoRealTime: lazy(() => import("../pages/RastreamentoRealTime")),
   RateLimitDashboard: lazy(() => import("../pages/RateLimitDashboard")),
@@ -151,6 +152,11 @@ export const rotasComElemento: ElementoDaRota[] = [
     path: "/corridas-aprovacao",
     tipo: "privada",
     alvo: "CorridasAprovacao",
+  },
+  {
+    path: "/pedir-corrida",
+    tipo: "privada",
+    alvo: "PedirCorrida",
   },
   { path: "/notificacoes", tipo: "privada", alvo: "Notificacoes" },
   { path: "/pendencias", tipo: "privada", alvo: "Pendencias" },
