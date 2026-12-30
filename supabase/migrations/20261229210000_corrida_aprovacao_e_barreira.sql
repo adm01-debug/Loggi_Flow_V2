@@ -62,7 +62,11 @@ do $stub$
 begin
   if to_regprocedure('public.has_role(uuid, public.app_role)') is null then
     execute $f$create function public.has_role(p_user uuid, p_role public.app_role)
-      returns boolean language sql stable as $b$ select p_user is not null $b$$f$;
+      returns boolean language sql stable as $b$
+        -- Stub de ensaio: nega tudo. Um select p_user is not null aqui
+        -- abria toda a equipe como admin em qualquer banco que nao tivesse
+        -- a funcao real, e a guarda por papel virava enfeite.
+        select false $b$$f$;
   end if;
 end $stub$;
 
@@ -336,6 +340,16 @@ declare
   v_novo text;
 
 begin
+  -- Quem aplica status e o webhook (service_role) ou admin/gestor; anonimo nao
+  -- muda corrida. Esta funcao e reescrita inteira aqui (secao 7): sem a guarda
+  -- neste corpo, quem substitui a versao da #1504 reabre a escrita para
+  -- qualquer usuario logado, mesmo com o GRANT antigo revogado.
+  if auth.uid() is not null
+     and not public.has_role(auth.uid(), 'admin'::public.app_role)
+     and not public.pode_aprovar_corrida(auth.uid()) then
+    raise exception 'sem_permissao: so admin, gestor, ou o webhook aplica status'
+      using errcode = '42501';
+  end if;
   if btrim(coalesce(p_chave_unica, '')) = '' then
     raise exception 'chave_negocio_obrigatoria: corrida.status' using errcode = '22023';
   end if;
