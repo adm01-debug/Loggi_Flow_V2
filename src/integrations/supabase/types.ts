@@ -8673,6 +8673,26 @@ export type Database = {
           xid_age: number
         }[]
       }
+      corrida_loggi_limite_frete: {
+        Args: { p_corrida_id: string }
+        Returns: number
+      }
+      corrida_politica_frete: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      corrida_politica_frete_definir: {
+        Args: {
+          p_teto_automatico: number
+          p_permite_rateio_por_valor?: boolean
+          p_rateio_por_valor_apenas_percentual?: boolean
+        }
+        Returns: Json
+      }
+      corrida_teto_automatico: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       grant_user_achievement: {
         Args: { p_achievement_id: string }
         Returns: boolean
