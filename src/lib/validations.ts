@@ -48,7 +48,7 @@ export function validateCNPJDigits(cnpj: string): boolean {
 }
 
 // Custom CNPJ validation with digit verification
-const cnpjSchema = z.string().refine(
+export const cnpjSchema = z.string().refine(
   (val) => {
     if (!val || val === "") return true; // Allow empty
     const formatted = val.replace(/\D/g, "");

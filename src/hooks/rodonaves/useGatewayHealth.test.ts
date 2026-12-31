@@ -115,3 +115,25 @@ describe("aggregateUptime", () => {
     }
   });
 });
+
+describe("E168: ultimoErro alimenta o aviso de transportadora sem cadastro", () => {
+  it("devolve o motivo da ultima verificacao do gateway", () => {
+    const motivo =
+      "sem cadastro: faltam RODONAVES_USERNAME e/ou RODONAVES_PASSWORD nos secrets";
+    const [linha] = aggregateUptime([
+      row({ gateway: "config", online: false, error_message: motivo }),
+      row({
+        gateway: "config",
+        online: false,
+        error_message: motivo,
+        checked_at: new Date(Date.now() - 60_000).toISOString(),
+      }),
+    ]);
+    expect(linha.ultimoErro).toBe(motivo);
+  });
+
+  it("sem erro registrado, ultimoErro e' nulo e a tela nao mostra o aviso", () => {
+    const [linha] = aggregateUptime([row({ gateway: "config" })]);
+    expect(linha.ultimoErro).toBeNull();
+  });
+});

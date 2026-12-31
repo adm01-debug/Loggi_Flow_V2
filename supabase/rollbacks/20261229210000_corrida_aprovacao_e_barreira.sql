@@ -4,15 +4,45 @@
 
 begin;
 
--- 1) Tabela de aviso guardado.
-drop policy if exists "Gestor e admin leem aviso de corrida barrada"
-  on public.corridas_loggi_aviso_aprovacao;
-drop table if exists public.corridas_loggi_aviso_aprovacao;
+-- 1) Tabela de aviso guardado. Nao existe mais: o aviso desta entrega sai como
+--    evento no outbox (corridas_loggi.aguardando). O `drop` fica so para banco
+--    antigo que ainda tenha a tabela -- e `to_regclass` primeiro porque, sem a
+--    tabela, o `drop policy ... on` falha no preparo do plpgsql.
+do $sem_aviso$
+begin
+  if to_regclass('public.corridas_loggi_aviso_aprovacao') is not null then
+    execute $q$drop policy if exists "Gestor e admin leem aviso de corrida barrada"
+      on public.corridas_loggi_aviso_aprovacao$q$;
+    execute 'drop table public.corridas_loggi_aviso_aprovacao';
+  end if;
+end $sem_aviso$;
 
--- 2) Funcoes novas.
+-- 2) Funcoes novas. `pode_aprovar_corrida` tambem nasce na #1504 (guarda
+--    minima), que continua valendo quando esta entrega sai: derrubar a funcao
+--    aqui quebrava a corrida em producao. Só cai se ninguém mais depender dela
+--    -- e a policy de leitura da corrida (#1504) sempre depende, então na
+--    prática ela fica.
 drop function if exists public.corrida_loggi_recusar(uuid, text);
 drop function if exists public.corrida_loggi_aprovar(uuid, numeric, text);
-drop function if exists public.pode_aprovar_corrida(uuid);
+do $pode$
+begin
+  if to_regprocedure('public.pode_aprovar_corrida(uuid)') is not null
+     and not exists (
+       select 1 from pg_depend d
+        join pg_rewrite r on r.oid = d.objid
+        join pg_class c on c.oid = r.ev_class
+       where d.refclassid = 'pg_proc'::regclass
+         and d.refobjid = to_regprocedure('public.pode_aprovar_corrida(uuid)')
+         and c.relname in ('corridas_loggi')
+     )
+     and not exists (
+       select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'corridas_loggi'
+          and coalesce(qual, '') like '%pode_aprovar_corrida%'
+     ) then
+    execute 'drop function public.pode_aprovar_corrida(uuid)';
+  end if;
+end $pode$;
 
 -- 3) Colunas da decisao.
 alter table public.corridas_loggi drop constraint if exists corridas_loggi_decisao_exclusiva;

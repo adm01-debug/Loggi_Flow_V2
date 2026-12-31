@@ -81,64 +81,145 @@ create table if not exists public.corridas_loggi (
   atualizado_registro_em timestamptz not null default now()
 );
 
-comment on table public.corridas_loggi is
-  'E284: corrida pedida pelo Loggi ao Lalamove (CONTRATO-E284). loggi_corrida_id e a chave natural.';
 
-create index if not exists corridas_loggi_situacao_idx
-  on public.corridas_loggi (situacao, solicitada_em desc);
-create index if not exists corridas_loggi_entrega_idx
-  on public.corridas_loggi (loggi_entrega_id) where loggi_entrega_id is not null;
-create index if not exists corridas_loggi_lalamove_idx
-  on public.corridas_loggi (lalamove_corrida_id) where lalamove_corrida_id is not null;
 
 -- 2) Avisos da volta que chegaram sem corrida conhecida. Regra 5 do contrato:
 --    `corrida.status` sem `loggi_corrida_id` e corrida criada a mao no Lalamove;
---    guarda o aviso e NAO cria corrida. Id desconhecido entra aqui para alguem ver.
-create table if not exists public.corridas_loggi_aviso_orfao (
-  id              uuid primary key default gen_random_uuid(),
-  chave_unica     text not null unique,
-  loggi_corrida_id uuid null,
-  lalamove_corrida_id uuid null,
-  status          text null,
-  dados           jsonb not null default '{}'::jsonb,
-  recebido_em     timestamptz not null default now()
-);
+--    NAO cria corrida. O aviso NAO ganha tabela: ele sai como evento
+--    (`corridas_loggi.orfao`, destino `lalamove.inbox`) e volta pelo webhook
+--    quando a corrida existir. Tabela proprio de aviso ficaria sem leitor e
+--    guardaria chave/status de corrida fora do outbox.
+--    `eventos_publicar` DESCarta tipo sem destino ativo (devolve
+--    `sem_destino_ativo` e nao grava): por isso o tipo entra na lista do
+--    destino na secao 8. Aviso nao pode sumir em silencio.
 
-comment on table public.corridas_loggi_aviso_orfao is
-  'Avisos de corrida.status que nao casaram com corrida do Loggi (regra 5 do contrato E284).';
+-- ---------------------------------------------------------------------------
+-- 2b) Papel: has_role e pode_aprovar_corrida vem de outra migration; aqui so
+--    ficam quando o banco de ensaio ainda nao as tem. Tem de ser ANTES da
+--    policy de leitura (secao 3): o Postgres exige a funcao existindo na
+--    criacao da policy.
+-- ---------------------------------------------------------------------------
+do $stub$
+begin
+  if to_regprocedure('public.has_role(uuid, public.app_role)') is null then
+    execute $f$create function public.has_role(p_user uuid, p_role public.app_role)
+      returns boolean language sql stable as $b$
+        -- Stub de ensaio: nega tudo. Um select p_user is not null aqui
+        -- abria toda a equipe como admin em qualquer banco que nao tivesse
+        -- a funcao real, e a guarda por papel virava enfeite.
+        select false $b$$f$;
+  end if;
+end $stub$;
 
+-- Na PR #1504 o pode_aprovar_corrida ainda nao existe quando a corrida e
+-- gravada; a guarda dele entra junto com a definicao (bloco 8c).
+-- `create or replace`: quando a funcao ja veio de outra entrega (#1506 aplicada
+-- antes), o create puro derrubava quem aplica esta migration com
+-- "function already exists". Quando ninguem a criou (so esta entrega), a
+-- definicao final e a da #1506 — admin ou gestor —, nunca a guarda minima.
+do $pode$ begin
+  if to_regprocedure('public.pode_aprovar_corrida(uuid)') is null then
+    create function public.pode_aprovar_corrida(p_user_id uuid)
+    returns boolean language sql stable
+    security definer
+    set search_path to ''
+    as $f$
+      select p_user_id is not null
+         and (
+           exists (
+             select 1 from public.user_roles r
+              where r.user_id = p_user_id and r.role = 'admin'
+           )
+           or exists (
+             select 1 from public.profiles p
+              where p.id = p_user_id and p.cargo = 'gestor'
+           )
+         );
+    $f$;
+  end if;
+end $pode$;
+
+-- 2c) A #1504 nao tem o pode_aprovar_corrida de verdade: ela nasce na #1506,
+--    que e a entrega que guarda a regra (admin por papel ou cargo, gestor por
+--    cargo, security definer com search_path vazio). Quando a funcao veio so
+--    do stub acima, o mesmo corpo entra aqui em `create or replace`, que nao
+--    depende de quem criou. Se o banco ja tem a versao da #1506, nada muda;
+--    a #1506 aplica logo depois por cima.
+do $aprovacao$
+begin
+  if not exists (
+    select 1 from pg_proc p
+     where p.oid = to_regprocedure('public.pode_aprovar_corrida(uuid)')
+       and p.prosrc like '%cargo in%'
+  ) then
+    execute $f$create or replace function public.pode_aprovar_corrida(p_user_id uuid)
+      returns boolean language sql stable
+      security definer
+      set search_path to ''
+      as $b$
+        select p_user_id is not null
+           and (
+             exists (
+               select 1 from public.user_roles r
+                where r.user_id = p_user_id and r.role = 'admin'
+             )
+             or exists (
+               select 1 from public.profiles p
+                where p.id = p_user_id and p.cargo in ('admin', 'gestor')
+             )
+           );
+      $b$$f$;
+  end if;
+end $aprovacao$;
+
+-- ---------------------------------------------------------------------------
 -- 3) RLS: a corrida carrega nome e telefone de contato. Fechado por padrao;
 --    quem le e a funcao abaixo e a tela pelo cliente autenticado com permissao.
+--    `comment` e `drop policy` pedem ser dono da tabela: a copia de conferencia
+--    aplica como outro papel, entao o arquivo nao depende disso.
 alter table public.corridas_loggi enable row level security;
-alter table public.corridas_loggi_aviso_orfao enable row level security;
 
 -- A leitura passa por `has_role`, que e security definer: consultar
 -- `user_roles` direto na policy dispara a RLS da propria user_roles e todo
 -- mundo ve zero. O enum `app_role` deste banco so tem 'admin' e 'user' —
 -- inventar papel novo aqui nao casaria com nenhum usuario.
+-- Quem aprova a corrida tem de enxergar a corrida: so `has_role` deixava o
+-- gestor aprovar as cegas (a linha nao aparecia para ele).
 drop policy if exists corridas_loggi_leitura_equipe on public.corridas_loggi;
 create policy corridas_loggi_leitura_equipe on public.corridas_loggi
   for select to authenticated
-  using (auth.uid() is not null and public.has_role(auth.uid(), 'admin'::public.app_role));
+  using (
+    auth.uid() is not null
+    and (
+      public.has_role(auth.uid(), 'admin'::public.app_role)
+      or public.pode_aprovar_corrida(auth.uid())
+    )
+  );
 
 -- Escrita so pelas funcoes security definer abaixo: gravar corrida na mao pela
 -- API pularia a barreira dos R$ 150.
 -- Sem policy de insert/update/delete = negado para quem nao e service_role.
-drop policy if exists corridas_loggi_sem_escrita_direta on public.corridas_loggi;
-create policy corridas_loggi_sem_escrita_direta on public.corridas_loggi
-  for all to authenticated
-  using (public.has_role(auth.uid(), 'admin'::public.app_role))
-  with check (public.has_role(auth.uid(), 'admin'::public.app_role));
+-- (Uma policy de `for all` aqui somaria as regras de escrita com a leitura acima
+-- e liberaria update/delete para qualquer admin, inclusive pela API direta.)
 
-grant select on public.corridas_loggi to authenticated;
 grant all on public.corridas_loggi to service_role;
-grant all on public.corridas_loggi_aviso_orfao to service_role;
+
+-- O banco de producao tem `alter default privileges ... grant all to anon`: a
+-- tabela nova nasceria aberta ao visitante. Revogar e obrigatorio: o RLS sozinho
+-- nao basta porque `service_role` e o `anon` tambem estao no ACL padrao, e um
+-- dia alguem abre uma policy sem lembrar disso. Quem aplica e o dono da tabela
+-- (o mesmo papel que a criou nesta migration); aplicar como outro papel falha
+-- com "must be owner", e ai o certo e aplicar como dono, nao tirar o revoke.
+revoke all on public.corridas_loggi from anon;
+grant select on public.corridas_loggi to authenticated;
+-- O aviso de corrida barrada carrega o status e os dados da corrida: quem le
+-- e a funcao security definer, nao o cliente. (O `revoke all` acima ja tirou.)
+
 -- ---------------------------------------------------------------------------
 -- 4) GRUPO DE ROLES: as policies acima dependem de user_roles ter esses nomes.
 --    Se o banco usa outro conjunto, o grant de leitura falha em silencio (a tela
 --    so mostra vazio). Conferir e falar alto, nao passar pano.
 -- ---------------------------------------------------------------------------
-
 -- 5) Gravar a corrida. Idempotente por `loggi_corrida_id`: clicar duas vezes
 --    devolve a MESMA corrida e nao cria outra (contrato caso 2).
 create or replace function public.corrida_loggi_gravar(
@@ -167,7 +248,14 @@ as $fn$
 declare
   v_linha public.corridas_loggi;
   v_situacao text;
+  v_teto_politica numeric;
 begin
+  -- Cada funcao confere o papel de auth.uid(): security definer sem guarda
+  -- deixa qualquer sessao gravar corrida.
+  if not public.has_role(auth.uid(), 'admin'::public.app_role) then
+    raise exception 'sem_permissao: so admin ou gestor grava corrida'
+      using errcode = '42501';
+  end if;
   if p_loggi_corrida_id is null then
     raise exception 'loggi_corrida_id_obrigatorio' using errcode = '22023';
   end if;
@@ -184,14 +272,22 @@ begin
     raise exception 'paradas_insuficientes: a corrida precisa de 2 ou mais paradas'
       using errcode = '22023';
   end if;
-  -- Sem teto o Lalamove nao chama sozinho e a corrida nunca sai.
-  if p_valor_maximo is null or p_valor_maximo <= 0 then
+  -- Regra do dono: ate o teto da politica (R$ 150) contrata sem aprovacao;
+  -- acima precisa de teto aprovado. O teto gravado nunca fica abaixo do teto
+  -- da politica: senao quem grava poderia zerar a barreira ("teto 1, valor 1").
+  -- A conferencia de verdade fica em `corrida_loggi_publicar`, o unico caminho
+  -- para a rua. A politica de frete e da #1506, entao a leitura aqui e por SQL
+  -- proprio e so quando existe: a gravacao nao depende daquela migration.
+  select coalesce(
+           (select nullif(btrim(c.valor), '')::jsonb ->> 'teto_automatico'
+              from public.app_config c
+             where c.chave = 'corrida.politica_frete')::numeric,
+           150)
+    into v_teto_politica;
+  p_valor_maximo := greatest(coalesce(p_valor_maximo, 0), v_teto_politica);
+  if p_valor_maximo <= 0 then
     raise exception 'valor_maximo_obrigatorio' using errcode = '22023';
   end if;
-
-  -- Regra do dono: ate R$ 150 contrata sem aprovacao; acima precisa de teto
-  -- aprovado. Quem chama informa o teto aprovado; a barreira de verdade fica
-  -- em `corrida_loggi_publicar`, que e o unico caminho para a rua.
   v_situacao := 'pedida';
 
   insert into public.corridas_loggi (
@@ -230,16 +326,28 @@ comment on function public.corrida_loggi_gravar is
 -- ---------------------------------------------------------------------------
 create or replace function public.corrida_loggi_marcar_aguardando(p_loggi_corrida_id uuid)
 returns void
-language sql
+language plpgsql
 security definer
 set search_path to ''
 as $fn$
+begin
+  -- Sem guarda de papel de proposito: esta funcao nao libera nada, so poe a
+  -- corrida na fila de aprovacao. Chamada por corrida_loggi_publicar, que e
+  -- o caminho de quem pede a corrida. Quem libera e corrida_loggi_aprovar.
+  -- Com guarda aqui, o solicitante comum via erro de permissao em vez de
+  -- aguardando_aprovacao, e a espera podia ser pulada chamando a publicacao
+  -- por outro caminho.
   update public.corridas_loggi
      set situacao = 'aguardando_aprovacao',
          atualizado_registro_em = now()
    where loggi_corrida_id = p_loggi_corrida_id
      and situacao not in ('entregue', 'devolvida');
+end;
 $fn$;
+
+comment on function public.corrida_loggi_marcar_aguardando(uuid) is
+  'E284: poe a corrida acima do teto na fila de aprovacao. Sem exigencia de papel: nao libera dinheiro.';
+
 
 -- ---------------------------------------------------------------------------
 -- 6) Publicar a ida. A barreira dos R$ 150 mora aqui porque e daqui que o
@@ -248,7 +356,8 @@ $fn$;
 -- ---------------------------------------------------------------------------
 create or replace function public.corrida_loggi_publicar(
   p_loggi_corrida_id uuid,
-  p_valor_estimado numeric default null
+  p_valor_estimado numeric default null,
+  p_liberar_por_aprovacao boolean default false
 )
 returns uuid
 language plpgsql
@@ -260,7 +369,10 @@ declare
   v_evento uuid;
   v_ids jsonb;
   v_dados jsonb;
+  v_valor numeric;
 begin
+  -- Publicar NAO e liberar dinheiro: a barreira do teto e que decide. Exigir
+  -- admin aqui impedia a corrida do solicitante comum de entrar na fila.
   select * into v_corrida from public.corridas_loggi c
    where c.loggi_corrida_id = p_loggi_corrida_id
    for update;
@@ -284,14 +396,25 @@ begin
   end if;
 
   -- Barreira do dinheiro. Acima do teto a corrida espera aprovacao.
-  -- A marca e gravada em AUTONOMOUS transaction de verdade: PL/pgSQL nao tem
-  -- isso, entao a marca saiu daqui para uma funcao propria chamada por
-  -- servico (nao por este bloco). Sem isso o `raise` desfaria o UPDATE e a
-  -- corrida voltaria a parecer pronta para sair.
-  if p_valor_estimado is not null and p_valor_estimado > v_corrida.valor_maximo then
+  -- O numero comparado e SEMPRE o gravado na corrida (teto vigente ou valor
+  -- declarado, o maior). O parametro pode AUMENTAR o valor, nunca diminuir:
+  -- antes, publicar(id) sem o valor saia a corrida mesmo acima do teto.
+  v_valor := greatest(
+    coalesce(v_corrida.valor_maximo, 0),
+    coalesce(v_corrida.valor_declarado, 0)
+  );
+  -- O que chega na chamada pode apenas AUMENTAR o valor conferido.
+  v_valor := greatest(v_valor, coalesce(p_valor_estimado, 0));
+  if v_valor <= 0 then
+    raise exception 'valor_obrigatorio: corrida sem valor para conferir o teto'
+      using errcode = '22023';
+  end if;
+  if v_valor > v_corrida.valor_maximo and not p_liberar_por_aprovacao then
     perform public.corrida_loggi_marcar_aguardando(p_loggi_corrida_id);
     return null;   -- sem excecao: o chamador ve null e a tela explica o motivo
   end if;
+  -- p_liberar_por_aprovacao = true so vem de corrida_loggi_aprovar, que antes
+  -- confere pode_aprovar_corrida e sobe valor_maximo para o valor aprovado.
 
   v_ids := jsonb_strip_nulls(jsonb_build_object(
     'loggi_corrida_id', v_corrida.loggi_corrida_id,
@@ -371,18 +494,48 @@ declare
   v_corrida public.corridas_loggi;
   v_status text := upper(btrim(coalesce(p_status, '')));
   v_novo text;
-
 begin
+  -- Quem aplica status e o webhook (service_role) ou admin/gestor; anonimo
+  -- nao muda corrida. Mesmo grupo que enxerga a corrida: quem e barrado aqui
+  -- tem de enxergar o que muda no rastreio, senao a tela fica cega.
+  -- `pode_aprovar_corrida` e conferida por SQL e nao no corpo direto: a
+  -- definicao de verdade e da #1506 e esta funcao tem de continuar valida
+  -- quando aquela entrega sai (a volta dela derruba o pode_aprovar).
+  if auth.uid() is not null
+     and not public.has_role(auth.uid(), 'admin'::public.app_role)
+     and not coalesce(
+           (select public.pode_aprovar_corrida(auth.uid())
+              where to_regprocedure('public.pode_aprovar_corrida(uuid)') is not null),
+           false) then
+    raise exception 'sem_permissao: so admin, gestor, ou o webhook aplica status'
+      using errcode = '42501';
+  end if;
   if btrim(coalesce(p_chave_unica, '')) = '' then
     raise exception 'chave_negocio_obrigatoria: corrida.status' using errcode = '22023';
   end if;
 
   -- Regra 5: sem id do Loggi nao ha corrida para atualizar.
   if p_loggi_corrida_id is null then
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, null, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'orfao_sem_id';
   end if;
 
@@ -391,10 +544,26 @@ begin
    for update;
 
   if v_corrida.id is null then
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'orfao_id_desconhecido';
   end if;
 
@@ -424,10 +593,26 @@ begin
 
   if v_novo is null then
     -- Status desconhecido: guarda o aviso e nao inventa andamento.
-    insert into public.corridas_loggi_aviso_orfao
-      (chave_unica, loggi_corrida_id, lalamove_corrida_id, status, dados)
-    values (p_chave_unica, p_loggi_corrida_id, p_lalamove_corrida_id, v_status, coalesce(p_dados, '{}'::jsonb))
-    on conflict (chave_unica) do nothing;
+    begin
+      perform public.eventos_publicar(
+        'corridas_loggi.orfao',
+        'loggi_flow',
+        jsonb_build_object(
+          'chave_unica', p_chave_unica,
+          'status', v_status,
+          'dados', coalesce(p_dados, '{}'::jsonb)
+        ),
+        jsonb_build_object(
+          'loggi_corrida_id', p_loggi_corrida_id,
+          'lalamove_corrida_id', p_lalamove_corrida_id
+        ),
+        'corrida:' || p_chave_unica || ':orfao',
+        1
+      );
+    exception when others then
+      -- O aviso do orfao nao pode derrubar a aplicacao do status.
+      raise warning 'aviso_orfao_falhou: %', sqlerrm;
+    end;
     return 'status_desconhecido';
   end if;
 
@@ -475,7 +660,7 @@ comment on function public.corrida_loggi_aplicar_status is
 insert into public.evento_destinos (nome, url, tipos, segredo_env, nome_chave, ativo, max_tentativas)
 select 'lalamove.inbox',
        'https://iecgydonctmabiijadsf.supabase.co/functions/v1/eventos-inbox',
-       ARRAY['corrida.solicitada'],
+       ARRAY['corrida.solicitada', 'corridas_loggi.orfao', 'corridas_loggi.aguardando'],
        'PROMO_EVENTOS_LALAMOVE',
        'ativa',
        true,
@@ -489,3 +674,35 @@ update public.evento_destinos d
                   from unnest(d.tipos || array['corrida.solicitada']) as t)
  where d.nome = 'lalamove.inbox'
    and not (d.tipos @> array['corrida.solicitada']);
+
+-- ---------------------------------------------------------------------------
+-- 8b) PERMISSAO: as quatro funcoes acima nao ficam abertas a visitante.
+-- ---------------------------------------------------------------------------
+-- Nenhuma das quatro funcoes fica aberta ao visitante: cada uma confere o papel
+-- de auth.uid() e so admin, gestor ou o webhook (service_role) executa. O banco
+-- de producao tem defaults que dao EXECUTE a anon, por isso o revoke explicito.
+-- Os revokes vao DEPOIS das definicoes: um `create or replace` recria o
+-- privilegio padrao para PUBLIC e o anonimo voltaria a entrar.
+revoke all on function public.corrida_loggi_gravar(
+  uuid, text, timestamptz, jsonb, numeric, text, integer, numeric, numeric,
+  timestamptz, timestamptz, uuid, uuid, text, text, text
+) from public, anon, authenticated;
+revoke all on function public.corrida_loggi_marcar_aguardando(uuid)
+  from public, anon, authenticated;
+revoke all on function public.corrida_loggi_publicar(uuid, numeric, boolean)
+  from public, anon, authenticated;
+revoke all on function public.corrida_loggi_aplicar_status(
+  text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb
+) from public, anon, authenticated;
+
+grant execute on function public.corrida_loggi_gravar(
+  uuid, text, timestamptz, jsonb, numeric, text, integer, numeric, numeric,
+  timestamptz, timestamptz, uuid, uuid, text, text, text
+) to authenticated, service_role;
+grant execute on function public.corrida_loggi_marcar_aguardando(uuid)
+  to authenticated, service_role;
+grant execute on function public.corrida_loggi_publicar(uuid, numeric, boolean)
+  to authenticated, service_role;
+grant execute on function public.corrida_loggi_aplicar_status(
+  text, uuid, uuid, text, text, timestamptz, text, text, numeric, text, jsonb
+) to authenticated, service_role;

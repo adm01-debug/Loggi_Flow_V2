@@ -45,9 +45,31 @@ const texto = (raiz: Document | Element | undefined, tag: string): string | null
   return valor ? valor : null;
 };
 
+/** Peso e tarifa: sempre decimal no XML nacional, nunca agrupamento de milhar. */
 const numero = (valor: string | null): number | null => {
   if (valor === null) return null;
   const n = Number(valor.replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+};
+
+/**
+ * Dinheiro do XML pode vir com milhar ("1.500,00"): trocar so a virgula por
+ * ponto fazia o Number ler 1.500 como um e meio e o frete virava centavos (E590).
+ */
+const valorEmReais = (valor: string | null): number | null => {
+  if (valor === null) return null;
+  let s = valor.trim().replace(/[^\d.,-]/g, "");
+  if (!s) return null;
+  const virgula = s.lastIndexOf(",");
+  const ponto = s.lastIndexOf(".");
+  if (virgula > -1 && ponto > -1) {
+    s = virgula > ponto ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+  } else if (virgula > -1) {
+    s = s.replace(".", "").replace(",", ".");
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+    s = s.replace(/\./g, "");
+  }
+  const n = Number(s);
   return Number.isFinite(n) ? n : null;
 };
 
@@ -155,8 +177,8 @@ export function lerXmlCte(xml: string | null | undefined): ResultadoLeituraCte {
       protocolo: texto(prot, "nProt"),
       emitente: { nome: texto(emit, "xNome"), documento: documentoDe(emit) },
       tomador: lerTomador(doc, ide),
-      valor_frete: numero(texto(doc.getElementsByTagName("vPrest")[0], "vTPrest")),
-      valor_carga: numero(texto(doc.getElementsByTagName("infCarga")[0], "vCarga")),
+      valor_frete: valorEmReais(texto(doc.getElementsByTagName("vPrest")[0], "vTPrest")),
+      valor_carga: valorEmReais(texto(doc.getElementsByTagName("infCarga")[0], "vCarga")),
       peso_kg: lerPeso(doc),
       cep_origem: soDigitos(texto(enderReme, "CEP")),
       cidade_origem: texto(enderReme, "xMun"),

@@ -38,10 +38,32 @@ const texto = (raiz: Document | Element, tag: string): string | null => {
   return valor ? valor : null;
 };
 
+/** Peso e volumes: sempre decimal no XML nacional, nunca agrupamento de milhar. */
 const numero = (valor: string | null): number | null => {
   if (valor === null) return null;
   const limpo = valor.replace(",", ".");
   const n = Number(limpo);
+  return Number.isFinite(n) ? n : null;
+};
+
+/**
+ * Dinheiro da NF-e pode vir com milhar ("1.500,00"): trocar so a virgula por
+ * ponto fazia o Number ler 1.500 como um e meio e o total virava centavos (E590).
+ */
+const valorEmReais = (valor: string | null): number | null => {
+  if (valor === null) return null;
+  let s = valor.trim().replace(/[^\d.,-]/g, "");
+  if (!s) return null;
+  const virgula = s.lastIndexOf(",");
+  const ponto = s.lastIndexOf(".");
+  if (virgula > -1 && ponto > -1) {
+    s = virgula > ponto ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+  } else if (virgula > -1) {
+    s = s.replace(".", "").replace(",", ".");
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+    s = s.replace(/\./g, "");
+  }
+  const n = Number(s);
   return Number.isFinite(n) ? n : null;
 };
 
@@ -78,7 +100,7 @@ export function lerXmlNfe(xml: string | null | undefined): ResultadoLeituraNfe {
       chave,
       numero: ide ? texto(ide, "nNF") : null,
       serie: ide ? texto(ide, "serie") : null,
-      valor_total: total ? numero(texto(total, "vNF")) : null,
+      valor_total: total ? valorEmReais(texto(total, "vNF")) : null,
       peso_bruto_kg: vol ? numero(texto(vol, "pesoB")) : null,
       volumes: vol ? numero(texto(vol, "qVol")) : null,
       destinatario: lerDestinatario(doc),

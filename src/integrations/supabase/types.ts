@@ -6972,7 +6972,7 @@ export type Database = {
       transportadoras: {
         Row: {
           api_disponivel: boolean | null
-          cnpj: string
+          cnpj: string | null
           codigo_integracao: string | null
           contato_comercial: string
           coverage_details: Json | null
@@ -7007,7 +7007,7 @@ export type Database = {
         }
         Insert: {
           api_disponivel?: boolean | null
-          cnpj: string
+          cnpj?: string | null
           codigo_integracao?: string | null
           contato_comercial: string
           coverage_details?: Json | null
@@ -7042,7 +7042,7 @@ export type Database = {
         }
         Update: {
           api_disponivel?: boolean | null
-          cnpj?: string
+          cnpj?: string | null
           codigo_integracao?: string | null
           contato_comercial?: string
           coverage_details?: Json | null
