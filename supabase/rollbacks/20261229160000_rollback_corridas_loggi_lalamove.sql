@@ -9,6 +9,12 @@
 -- O plano do plpgsql e montado inteiro antes de rodar: `not exists (select 1
 -- from tabela_que_nao_existe)` falha no preparo, antes de avaliar a primeira
 -- condicao. Por isso a tabela ausente e testada antes, numa linha so.
+-- GUARDA: este arquivo abre transacao propria. O `raise` de recusa so desfaz
+-- tudo se houver transacao -- sem ela o psql segue e executa os `drop`
+-- abaixo da recusa. Rode com: psql -v ON_ERROR_STOP=1 --single-transaction
+
+
+BEGIN;
 do $guarda$
 declare
   v_corrida bigint;
@@ -59,3 +65,5 @@ end $stub$;
 -- As tabelas caem depois das funcoes que as citam. A policy de leitura cita
 -- `has_role`, que NAO e derrubado aqui (a #1504 nunca e dona dessa funcao).
 drop table if exists public.corridas_loggi;
+
+COMMIT;

@@ -3,6 +3,12 @@
 -- Recusa apagar a chave se a porta ja estiver em uso: chave usada ao menos
 -- uma vez e prova de que o Promo 360 ja le este sistema. Apagar a tabela
 -- apagaria essa prova e a porta voltaria a nascer sem dono.
+-- GUARDA: este arquivo abre transacao propria. O `raise` de recusa so desfaz
+-- tudo se houver transacao -- sem ela o psql segue e executa os `drop`
+-- abaixo da recusa. Rode com: psql -v ON_ERROR_STOP=1 --single-transaction
+
+
+BEGIN;
 DO $guarda$
 DECLARE
   v_usadas int;
@@ -26,3 +32,5 @@ DROP FUNCTION IF EXISTS public.indicadores_360_chave_revogar(uuid);
 DROP FUNCTION IF EXISTS public.indicadores_360_chave_emitir(text);
 DROP VIEW     IF EXISTS public.indicadores_360_chaves_publicas;
 DROP TABLE    IF EXISTS public.indicadores_360_chaves;
+
+COMMIT;
