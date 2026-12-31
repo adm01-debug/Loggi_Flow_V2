@@ -4,7 +4,7 @@ Objetivo: excluir só branch remota provadamente incorporada à `main` ou obsole
 
 - Inventário inicial: 31/12/2026, 11:42 UTC, `main` em `952c0d06` (árvore `e4d8dd32`), 31 branches além da `main`.
 - Reconferência: 31/12/2026, 12:26 UTC, `main` em `31a61df0` (árvore `7c10dad2`). As pontas das tabelas são dessa hora.
-- Última conferência: 31/12/2026, 13:12 UTC, `main` em `8e1bf7d9`. Nenhuma ponta mudou, fora a `contexto` (automática), e entraram duas branches novas.
+- Última conferência: 31/12/2026, 13:36 UTC, `main` em `7888878e`. Nenhuma ponta mudou, fora a `contexto` (automática), e entraram duas branches novas.
 - Protegida: só a `main`.
 - Resultado: **5 branches alheias excluídas**, 2 de bot mantidas, 26 ativas não tocadas. Mais 3 branches criadas por esta sessão.
 
@@ -102,7 +102,7 @@ CONFLITO = rc=1, resíduo não classificado porque a branch está ATIVA; rc=128 
 | `claude/fix-1514-subs-311230-1900` | `7a8f2ff492a07f736ad76e38baace74adeeb2c55` | 2026-12-30 16:25 -03 | +3/-24 | CONFLITO | sem PR |
 | `claude/fix-1516-e365-audit-logs-colunas-311230-1820` | `ece54f6d9a42e8bb920fcf179884240c429e6f96` | 2026-12-30 16:11 -03 | +3/-31 | CONFLITO | sem PR |
 | `claude/fix-1516-subs-311230-1900` | `5d8f05d08cff6c7332e00c69a459e6541715352f` | 2026-12-30 16:25 -03 | +3/-24 | CONFLITO | sem PR |
-| `claude/fix-cifra-credenciais-sem-apagar-310112-0905` | `811ebd5cc0ae42b6ae608de62d1da088dd49bf27` | 2026-12-31 09:08 -03 | +2/-2 | resíduo de 2 arquivo(s) | 1555 aberta |
+| `claude/fix-cifra-credenciais-sem-apagar-310112-0905` | `811ebd5cc0ae42b6ae608de62d1da088dd49bf27` | 2026-12-31 09:08 -03 | +2/-4 | INCORPORADA | 1555 mergeada |
 | `claude/fix-corrida-valor-nao-cai-311230-2100` | `0903fd9e84eacca3c8c3738fa805a211b73e1553` | 2026-12-30 17:14 -03 | +27/-24 | CONFLITO | sem PR |
 | `claude/fix-desfazer-com-transacao-320101-0000` | `e23b0b860836347fc710807282d628ba12079e9f` | 2026-12-31 07:06 -03 | +1/-5 | INCORPORADA | 1551 mergeada |
 | `claude/fix-e107-colunas-sem-segredo-311230-0210` | `6e6a414bc72f729bfbd2b68103134938ec0c9057` | 2026-12-31 04:16 -03 | +2/-8 | INCORPORADA | 1548 mergeada |
@@ -128,5 +128,5 @@ As branches `fix-cifra-credenciais-sem-apagar`, `fix-rollback-alcada-nao-abre-ta
 
 - **Token do Melhor Envio salvo na tela:** nenhuma transportadora tem credencial cifrada em produção, então hoje vale o token do ambiente. Cotação real com token salvo pela tela: NÃO VERIFICADO.
 - **Melhor Envio fora da seleção inteligente:** `supabase/functions/smart-carrier-selection/index.ts:299` usa o código do banco (`melhor_envio`), mas as credenciais e o gateway usam `melhor-envio` (`_shared/carrierCredentials.ts`, `_shared/carrierRegistry.ts:146`). Ela nunca é cotada ao vivo ali, só pela tabela. NÃO VERIFICADO com cotação real.
-- **Migrations na `main` e fora do banco:** conferidas por registro e por objeto em 31/12/2026, 13:00 UTC: `20261229120000` (só registro), `20261229180000`, `20261230090000`, `20261230100000`, `20261230121500`, `20261231010000`, `20261231070000`, `20261231150000`, `20270101010000` e `20270101020000`. Aplicar é decisão do dono.
+- **Migrations na `main` e fora do banco:** às 13:35 UTC de 31/12/2026 não constavam em `schema_migrations`: `20261229120000`, `20261230090000`, `20261230100000`, `20261230121500`, `20261231070000`, `20261231150000`, `20270101010000`, `20270101020000` e `20270101030000`. Estão sendo aplicadas fora desta sessão, em ordem, pelo workflow `aplicar-migration.yml` (`20261229180000` e `20261231010000` entraram durante a auditoria). Esta sessão não aplicou nenhuma.
 - **Site publicado parado em 07/12/2026:** a Vercel recusa os deploys (`Deployment was blocked`), então nenhuma tela mergeada depois disso chegou ao usuário.
