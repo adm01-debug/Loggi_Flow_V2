@@ -53,10 +53,8 @@ CREATE POLICY "Operadores atualizam entregas"
   USING (public.pode_operar_logistica(auth.uid()))
   WITH CHECK (public.pode_operar_logistica(auth.uid()));
 
-DROP POLICY IF EXISTS "Somente admin exclui entregas" ON public.entregas;
-CREATE POLICY "Somente admin exclui entregas"
-  ON public.entregas FOR DELETE TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
+-- (a policy de DELETE de entregas saiu de vez: entrega nao se apaga, cancela.
+--  Ver o bloco "Ninguem exclui entrega, coleta nem ocorrencia" abaixo.)
 
 DROP POLICY IF EXISTS "Authenticated users can insert coletas" ON public.coletas;
 DROP POLICY IF EXISTS "Authenticated users can update coletas" ON public.coletas;
@@ -73,12 +71,9 @@ CREATE POLICY "Operadores atualizam coletas"
   USING (public.pode_operar_logistica(auth.uid()))
   WITH CHECK (public.pode_operar_logistica(auth.uid()));
 
-DROP POLICY IF EXISTS "Somente admin exclui coletas" ON public.coletas;
-CREATE POLICY "Somente admin exclui coletas"
-  ON public.coletas FOR DELETE TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role));
+-- (a policy de DELETE de coletas saiu de vez: coleta nao se apaga, cancela.)
 
--- Fretes (internos) e ocorrencias: escrita so de admin.
+-- Fretes (internos): escrita so de admin.
 DO $$
 BEGIN
   IF to_regclass('public.fretes_internos') IS NOT NULL THEN
@@ -90,19 +85,65 @@ BEGIN
 END;
 $$;
 
+-- Ocorrencia e trabalho do OPERADOR: quem ve a falha e anota a falha.
+--
+-- Repetir falha: sem DROP POLICY IF EXISTS antes de cada CREATE dentro do
+-- EXECUTE, o mesmo bloco rodado duas vezes (re-aplicacao, ambiente ja tocado)
+-- aborta em "policy already exists" e leva junto o resto da migration.
 DO $$
 BEGIN
   IF to_regclass('public.ocorrencias') IS NOT NULL THEN
     EXECUTE 'DROP POLICY IF EXISTS "Authenticated users can insert ocorrencias" ON public.ocorrencias';
     EXECUTE 'DROP POLICY IF EXISTS "Authenticated users can update ocorrencias" ON public.ocorrencias';
     EXECUTE 'DROP POLICY IF EXISTS "Authenticated users can delete ocorrencias" ON public.ocorrencias';
-    EXECUTE 'CREATE POLICY "Somente admin cria ocorrencias" ON public.ocorrencias FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), ''admin''::public.app_role))';
-    EXECUTE 'CREATE POLICY "Somente admin atualiza ocorrencias" ON public.ocorrencias FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), ''admin''::public.app_role)) WITH CHECK (public.has_role(auth.uid(), ''admin''::public.app_role))';
-    EXECUTE 'CREATE POLICY "Somente admin exclui ocorrencias" ON public.ocorrencias FOR DELETE TO authenticated USING (public.has_role(auth.uid(), ''admin''::public.app_role))';
+    EXECUTE 'DROP POLICY IF EXISTS "Somente admin cria ocorrencias" ON public.ocorrencias';
+    EXECUTE 'DROP POLICY IF EXISTS "Somente admin atualiza ocorrencias" ON public.ocorrencias';
+    EXECUTE 'DROP POLICY IF EXISTS "Somente admin exclui ocorrencias" ON public.ocorrencias';
+    EXECUTE 'DROP POLICY IF EXISTS "Operadores criam ocorrencias" ON public.ocorrencias';
+    EXECUTE 'DROP POLICY IF EXISTS "Operadores atualizam ocorrencias" ON public.ocorrencias';
+    EXECUTE 'CREATE POLICY "Operadores criam ocorrencias" ON public.ocorrencias FOR INSERT TO authenticated WITH CHECK (public.pode_operar_logistica(auth.uid()))';
+    EXECUTE 'CREATE POLICY "Operadores atualizam ocorrencias" ON public.ocorrencias FOR UPDATE TO authenticated USING (public.pode_operar_logistica(auth.uid())) WITH CHECK (public.pode_operar_logistica(auth.uid()))';
   END IF;
 END;
 $$;
 
+-- Ninguem exclui entrega, coleta nem ocorrencia, nem admin (regra do dono):
+-- cancela com motivo e fica no historico. As policies de DELETE saem todas,
+-- inclusive as que ja existiam antes desta migration ("Admins can delete
+-- entregas", "Authenticated users can delete ..."), porque a RLS e permissiva
+-- por OR: enquanto uma de DELETE estiver de pe, o admin continua apagando.
+DROP POLICY IF EXISTS "Admins can delete entregas" ON public.entregas;
+DROP POLICY IF EXISTS "Somente admin exclui entregas" ON public.entregas;
+DROP POLICY IF EXISTS "Operadores excluem entregas" ON public.entregas;
+DROP POLICY IF EXISTS "Admins can delete coletas" ON public.coletas;
+DROP POLICY IF EXISTS "Somente admin exclui coletas" ON public.coletas;
+DROP POLICY IF EXISTS "Operadores excluem coletas" ON public.coletas;
+
+DO $$
+BEGIN
+  IF to_regclass('public.ocorrencias') IS NOT NULL THEN
+    EXECUTE 'DROP POLICY IF EXISTS "Admins can delete ocorrencias" ON public.ocorrencias';
+    EXECUTE 'DROP POLICY IF EXISTS "Somente admin exclui ocorrencias" ON public.ocorrencias';
+    EXECUTE 'DROP POLICY IF EXISTS "Operadores excluem ocorrencias" ON public.ocorrencias';
+  END IF;
+END;
+$$;
+
+REVOKE DELETE, TRUNCATE ON public.entregas FROM anon, authenticated;
+REVOKE DELETE, TRUNCATE ON public.coletas FROM anon, authenticated;
+DO $$
+BEGIN
+  IF to_regclass('public.ocorrencias') IS NOT NULL THEN
+    EXECUTE 'REVOKE DELETE, TRUNCATE ON public.ocorrencias FROM anon, authenticated';
+  END IF;
+END;
+$$;
+
+-- Desfazer nao pode devolver a ninguem o poder de apagar: as funcoes desta
+-- migration e o historico sao de operador logado, nunca de visitante.
+REVOKE ALL ON FUNCTION public.pode_operar_logistica(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.registrar_mudanca_status() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.pode_operar_logistica(uuid) TO authenticated, service_role;
 -- ---------------------------------------------------------------------------
 -- Historico de quem mudou o status
 -- ---------------------------------------------------------------------------
