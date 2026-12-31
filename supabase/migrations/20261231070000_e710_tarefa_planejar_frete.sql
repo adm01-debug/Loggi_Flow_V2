@@ -179,7 +179,7 @@ begin
           left join public.clientes c on c.id = d.cliente_id
          where d.deleted_at is null
            and d.champions_pedido_id is not null
-           and d.status in ('aguardando_nf', 'nf_emitida')
+           and d.status in ('pronto_despacho', 'cotacao_frete', 'nf_emitida')
       ) x
      order by x.champions_pedido_id
      limit greatest(coalesce(p_limite, 200), 0)
