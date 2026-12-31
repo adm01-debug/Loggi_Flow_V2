@@ -11,6 +11,7 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireUser } from "../_shared/auth.ts";
+import { MENSAGEM_SEM_ALCADA, temAlcadaFinanceira } from "../_shared/alcadaFinanceira.ts";
 import { log } from "../_shared/logger.ts";
 import { v1 as contratoDeEntrada } from "./contract.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
@@ -53,6 +54,17 @@ export const handler = async (req: Request): Promise<Response> => {
   const auth = await requireUser(req);
   if (!auth.ok) {
     return json({ success: false, error: "UNAUTHORIZED" }, 401, req);
+  }
+
+  // E106: disparar webhook de frete e acao paga (o endpoint recebe dado de
+  // cliente e o sistema manda dinheiro). Pessoa logada sem alcada financeira
+  // recebe 403; chamada interna do servico (service_role) segue.
+  if (!(await temAlcadaFinanceira(auth.claims))) {
+    return json(
+      { success: false, error: "SEM_ALCADA", message: MENSAGEM_SEM_ALCADA },
+      403,
+      req,
+    );
   }
 
   let corpo: CorpoPedido;

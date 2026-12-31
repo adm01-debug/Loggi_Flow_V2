@@ -176,6 +176,26 @@ describe("compra no carrinho confere o saldo", () => {
     expect(acoes("comprarFretes")).toHaveLength(0);
   });
 
+  it("sem alçada financeira (user) não aparece Comprar nem Reversa", async () => {
+    mocks.isAdmin = false;
+    renderizar(<MECarrinhoPanel />);
+    await screen.findByLabelText("Selecionar todos os fretes deste carrinho");
+
+    expect(screen.queryByRole("button", { name: /Comprar/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Logística Reversa/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("sem alçada financeira (user) o diálogo não oferece Inserir no Carrinho", async () => {
+    abrirDialogo(false);
+    preencherDestinatario();
+    await screen.findByRole("option", { name: /Agência Centro/ });
+    expect(
+      screen.queryByRole("button", { name: /Inserir no Carrinho/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("sem conseguir ler o saldo, a compra não é enviada", async () => {
     mocks.saldo = { error: "falhou" };
     renderizar(<MECarrinhoPanel />);
@@ -213,7 +233,13 @@ const FRETE = {
   price: "20.00",
 };
 
-function Dialogo({ onAddToCart }: { onAddToCart: () => void }) {
+function Dialogo({
+  onAddToCart,
+  podeComprar = true,
+}: {
+  onAddToCart: () => void;
+  podeComprar?: boolean;
+}) {
   const [remetente, setRemetente] = useState(REMETENTE);
   return (
     <MECartDialog
@@ -228,13 +254,14 @@ function Dialogo({ onAddToCart }: { onAddToCart: () => void }) {
       ownHand={false}
       onAddToCart={onAddToCart}
       isInserting={false}
+      podeComprar={podeComprar}
     />
   );
 }
 
-function abrirDialogo() {
+function abrirDialogo(podeComprar = true) {
   const onAddToCart = vi.fn();
-  renderizar(<Dialogo onAddToCart={onAddToCart} />);
+  renderizar(<Dialogo onAddToCart={onAddToCart} podeComprar={podeComprar} />);
   return onAddToCart;
 }
 

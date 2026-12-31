@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { Calculator, Loader2, Plus, Trash2 } from "lucide-react";
 
 import { MECepAutoFill } from "./MECepAutoFill";
@@ -50,6 +51,7 @@ const SENDER_INITIAL = {
 };
 
 export function MECotacaoPanel() {
+  const { isAdmin } = useAuth();
   const { calcularFrete, inserirCarrinho } = useMelhorEnvio();
   const [cepOrigem, setCepOrigem] = useState("");
   const [cepDestino, setCepDestino] = useState("");
@@ -379,6 +381,7 @@ export function MECotacaoPanel() {
           )
         }
         isInserting={inserirCarrinho.isPending}
+        podeComprar={isAdmin}
       />
     </div>
   );

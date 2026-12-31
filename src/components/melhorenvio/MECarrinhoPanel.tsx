@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
+import { useAuth } from "@/hooks/auth/useAuth";
 import {
   ShoppingCart,
   Trash2,
@@ -49,6 +50,7 @@ export function MECarrinhoPanel() {
     exibirItemCarrinho,
     saldoUsuario,
   } = useMelhorEnvio();
+  const { isAdmin } = useAuth();
   const [conferindoSaldo, setConferindoSaldo] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showReverse, setShowReverse] = useState(false);
@@ -280,13 +282,15 @@ export function MECarrinhoPanel() {
             )}
           </CardTitle>
           <div className="flex gap-2 flex-wrap">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowReverse(true)}
-            >
-              <RotateCcw className="w-4 h-4 mr-1" /> Logística Reversa
-            </Button>
+            {isAdmin && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowReverse(true)}
+              >
+                <RotateCcw className="w-4 h-4 mr-1" /> Logística Reversa
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -297,7 +301,7 @@ export function MECarrinhoPanel() {
             >
               <RefreshCw className="w-4 h-4 mr-1" /> Atualizar
             </Button>
-            {selectedIds.length > 0 && (
+            {isAdmin && selectedIds.length > 0 && (
               <Button
                 size="sm"
                 onClick={handleCheckout}

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { User, Wallet, MapPin, PlusCircle, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { CardSkeleton } from '@/components/ui/skeletons';
@@ -14,6 +15,7 @@ import type { MEUserInfo, MEBalance, MEAddress } from './types';
 import { formatCurrency } from "@/lib/formatters";
 
 export function MEUsuarioPanel() {
+  const { isAdmin } = useAuth();
   const { infoUsuario, enderecosUsuario, saldoUsuario, inserirSaldo } = useMelhorEnvio();
   const [showAddBalance, setShowAddBalance] = useState(false);
   const [balanceAmount, setBalanceAmount] = useState('');
@@ -105,9 +107,11 @@ export function MEUsuarioPanel() {
             <Wallet className="w-5 h-5 text-primary" />
             Saldo na Carteira
           </CardTitle>
-          <Button size="sm" variant="outline" onClick={() => setShowAddBalance(true)}>
-            <PlusCircle className="w-4 h-4 mr-1" /> Adicionar Crédito
-          </Button>
+          {isAdmin && (
+            <Button size="sm" variant="outline" onClick={() => setShowAddBalance(true)}>
+              <PlusCircle className="w-4 h-4 mr-1" /> Adicionar Crédito
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           {saldo ? (

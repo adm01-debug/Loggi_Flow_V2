@@ -58,6 +58,8 @@ interface MECartDialogProps {
     options: Record<string, boolean | number | { key: string }>;
   }) => void;
   isInserting: boolean;
+  /** E106: inserir no carrinho e compra; quem nao tem alcada nao ve o botao. */
+  podeComprar?: boolean;
 }
 
 function formatCEPValue(cep: string) {
@@ -94,6 +96,7 @@ export function MECartDialog({
   ownHand,
   onAddToCart,
   isInserting,
+  podeComprar = true,
 }: MECartDialogProps) {
   // Cada abertura do dialogo recebe um rascunho novo do destinatario. O
   // formulario guarda a "chave" (dialogo + CEP) da abertura atual: quando muda,
@@ -281,6 +284,7 @@ export function MECartDialog({
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
+          {podeComprar && (
           <Button
             onClick={handleAddToCart}
             disabled={isInserting || padraoIndefinido}
@@ -292,6 +296,7 @@ export function MECartDialog({
             )}
             Inserir no Carrinho
           </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

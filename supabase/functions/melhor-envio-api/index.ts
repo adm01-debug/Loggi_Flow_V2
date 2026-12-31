@@ -6,6 +6,7 @@ import { getCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { getRedisClient } from "../_shared/redis.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
 import { requireRole } from "../_shared/auth.ts";
+import { MENSAGEM_SEM_ALCADA, temAlcadaFinanceira } from "../_shared/alcadaFinanceira.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import {
   ValidationError,
@@ -162,6 +163,26 @@ export const handler = async (req: Request): Promise<Response> => {
     // banco (`teto_automatico`), que e a mesma que a corrida usa: ate o teto a compra
     // sai; acima disso so com aprovacao explicita de aprovacao que ainda nao existe na
     // interface, entao a chamada e recusada com 403 em vez de debitar a carteira.
+
+    // E106: dinheiro/estorno/reversa no Melhor Envio exige alcada financeira
+    // conferida no servidor, pelo mesmo `temAlcadaFinanceira` da corrida. Quem
+    // tem o papel `user` sem alcada continua cotando, consultando e lendo;
+    // comprar acima do teto ja cai no gate do valor abaixo. `gerarEtiquetas`
+    // nao entra: a etiqueta ja foi paga na compra e sem gera-la o pedido nao
+    // sai — recusa-la travaria a operacao de quem so despacha.
+    const ACOES_COM_ALCADA = new Set([
+      "comprarFretes",
+      "cancelarEtiquetas",
+      "inserirSaldo",
+      "inserirCarrinho",
+      "inserirLogisticaReversa",
+    ]);
+    if (ACOES_COM_ALCADA.has(action) && !(await temAlcadaFinanceira(auth.claims))) {
+      return new Response(
+        JSON.stringify({ error: "SEM_ALCADA", message: MENSAGEM_SEM_ALCADA }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     if (action === "comprarFretes") {
       const recusa = await conferirValorDaCompra(params, auth.claims.sub);
