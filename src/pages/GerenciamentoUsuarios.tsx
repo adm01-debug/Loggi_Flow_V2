@@ -68,6 +68,12 @@ interface UserWithRole {
   roles: AppRole[];
 }
 
+const DESCRICAO_DO_PAPEL: Record<string, string> = {
+  admin: "Administradores têm acesso total ao sistema",
+  dev: "Acesso de usuário, mais as credenciais das transportadoras",
+  user: "Usuários têm acesso limitado às funcionalidades",
+};
+
 export default function GerenciamentoUsuarios() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedUser, setSelectedUser] = useState<UserWithRole | null>(null);
@@ -652,11 +658,7 @@ export default function GerenciamentoUsuarios() {
                 </SelectContent>
               </Select>
               <p className="text-sm text-muted-foreground">
-                {selectedRole === "admin"
-                  ? "Administradores têm acesso total ao sistema"
-                  : selectedRole === "dev"
-                    ? "Acesso de usuário, mais as credenciais das transportadoras"
-                    : "Usuários têm acesso limitado às funcionalidades"}
+                {DESCRICAO_DO_PAPEL[selectedRole]}
               </p>
             </div>
           </div>

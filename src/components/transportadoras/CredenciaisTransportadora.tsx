@@ -111,6 +111,7 @@ export function CredenciaisTransportadora({
         const definida = chaves.includes(chave);
         const semUso =
           esperadas.length > 0 && !esperadas.some((e) => e.chave === chave);
+        const situacao = definida ? "definida" : "não cadastrada";
         const idCampo = `credenciais-transportadora-${chave}`;
         return (
         <div key={chave} className="flex items-end gap-2">
@@ -119,7 +120,7 @@ export function CredenciaisTransportadora({
               <Key className="h-3.5 w-3.5" />
               {rotulo}
               <Badge variant="secondary" className="text-xs uppercase">
-                {semUso ? "sem uso" : definida ? "definida" : "não cadastrada"}
+                {semUso ? "sem uso" : situacao}
               </Badge>
             </Label>
             <Input id={idCampo}
