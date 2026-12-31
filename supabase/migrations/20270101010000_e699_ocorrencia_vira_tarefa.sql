@@ -111,6 +111,7 @@ DECLARE
   v_uid uuid := auth.uid();
   v_oc public.ocorrencias;
   v_resp uuid;
+  v_linhas integer := 0;
 BEGIN
   IF NOT public.pode_operar_ocorrencia(v_uid) THEN
     RAISE EXCEPTION 'sem_permissao: ocorrencia e do time de logistica' USING ERRCODE = '42501';
@@ -133,7 +134,9 @@ BEGIN
      AND o.encerrada_em IS NULL
   RETURNING * INTO v_oc;
 
-  IF v_oc.id IS NULL THEN
+  -- Mesma regra do encerrar: 0 linha gravada nao e sucesso.
+  GET DIAGNOSTICS v_linhas = ROW_COUNT;
+  IF v_linhas <> 1 OR v_oc.id IS NULL THEN
     RAISE EXCEPTION 'ocorrencia_nao_aberta: % (nao existe, esta arquivada ou ja foi encerrada)',
       p_ocorrencia_id USING ERRCODE = '55000';
   END IF;
@@ -160,6 +163,7 @@ AS $$
 DECLARE
   v_uid uuid := auth.uid();
   v_oc public.ocorrencias;
+  v_linhas integer := 0;
 BEGIN
   IF NOT public.pode_operar_ocorrencia(v_uid) THEN
     RAISE EXCEPTION 'sem_permissao: ocorrencia e do time de logistica' USING ERRCODE = '42501';
@@ -181,7 +185,11 @@ BEGIN
      AND o.encerrada_em IS NULL
   RETURNING * INTO v_oc;
 
-  IF v_oc.id IS NULL THEN
+  -- ROW_COUNT explicito: quem perde a permissao no meio da request passa pelo
+  -- pode_operar_ocorrencia e o UPDATE nao pega linha nenhuma. Sem esta checagem
+  -- a resposta seria "encerrada" sem nada gravado.
+  GET DIAGNOSTICS v_linhas = ROW_COUNT;
+  IF v_linhas <> 1 OR v_oc.id IS NULL THEN
     RAISE EXCEPTION 'ocorrencia_nao_aberta: % (nao existe, esta arquivada ou ja foi encerrada)',
       p_ocorrencia_id USING ERRCODE = '55000';
   END IF;
