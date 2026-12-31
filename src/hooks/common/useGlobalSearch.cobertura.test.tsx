@@ -135,7 +135,7 @@ describe("useGlobalSearch - consultas ao banco", () => {
       "coletas",
       "clientes",
       "fornecedores",
-      "transportadoras",
+      "transportadoras_publicas",
     ]) {
       expect(callsFor(t, "is")[0].args).toEqual(["deleted_at", null]);
       expect(callsFor(t, "limit")[0].args).toEqual([5]);
