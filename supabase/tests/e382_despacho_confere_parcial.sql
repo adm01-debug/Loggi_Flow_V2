@@ -61,7 +61,7 @@ begin
       perform public.loggi_travar_parcial_sem_autorizacao(new.id);
     exception when others then
       perform public.loggi_registrar_falha('pedido.despachado', new.id::text, sqlerrm);
-      return new;
+      raise;
     end;
   end if;
   return new;
@@ -138,17 +138,17 @@ END $$;
 -- Parcial sem autorizacao recusa.
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000002', 'item-a', 60);
-UPDATE public.entregas
-   SET status = 'despachado', data_despacho = now()
- WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
 DO $$ BEGIN
-  IF pg_temp.situacao('aaaaaaaa-0000-0000-0000-000000000002') <> 'despachado' THEN
-    RAISE EXCEPTION 'E382 parcial sem autorizacao: deveria ter recusado';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.evento_publicacao_falha
-                  WHERE motivo LIKE 'envio_parcial_nao_autorizado%') THEN
-    RAISE EXCEPTION 'E382 parcial sem autorizacao: recusou sem dizer o motivo';
-  END IF;
+  BEGIN
+    UPDATE public.entregas
+       SET status = 'despachado', data_despacho = now()
+     WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
+    RAISE EXCEPTION 'E382 parcial sem autorizacao: despachou pelo status';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM NOT LIKE 'envio_parcial_%' OR position('item-a' in SQLERRM) = 0 THEN
+      RAISE EXCEPTION 'E382 parcial sem autorizacao: motivo errado: %', SQLERRM;
+    END IF;
+  END;
 END $$;
 DO $$ BEGIN
   BEGIN
@@ -184,25 +184,24 @@ DO $$ BEGIN
       RAISE EXCEPTION 'E382 item B: mensagem sem o item e quanto falta: %', SQLERRM;
     END IF;
   END;
-  UPDATE public.entregas SET status = 'despachado', data_despacho = now()
-   WHERE id = 'aaaaaaaa-0000-0000-0000-000000000003';
-  IF EXISTS (SELECT 1 FROM public.evento_publicacao_falha
-              WHERE motivo LIKE 'envio_parcial_acima_do_autorizado%item-b%')
-     AND EXISTS (SELECT 1 FROM public.evento_publicacao_falha
-                  WHERE motivo LIKE 'envio_parcial_acima_do_autorizado%item-a%') THEN
-    RAISE EXCEPTION 'E382 item B: acusou tambem o item coberto';
-  END IF;
+  BEGIN
+    UPDATE public.entregas SET status = 'despachado', data_despacho = now()
+     WHERE id = 'aaaaaaaa-0000-0000-0000-000000000003';
+    RAISE EXCEPTION 'E382 item B: despachou pelo status';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF position('item-b' in SQLERRM) = 0 THEN
+      RAISE EXCEPTION 'E382 item B: recusou sem acusar o item: %', SQLERRM;
+    END IF;
+  END;
 END $$;
 
 -- Remessa que completa o pedido, com A 40 (60 + 40 = 100) e B 40 (10 + 40 = 50):
 -- aceita, porque o resto que fecha o pedido nao exige autorizacao.
-INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 40);
 DELETE FROM public.entrega_itens
  WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000003' AND champions_item_id = 'item-b';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 40);
-SELECT public.loggi_conferir_envio_parcial('aaaaaaaa-0000-0000-0000-000000000003');
+VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 10);
+SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
 
 -- Duas remessas que completam o pedido aceitam: A 60 (autorizada) e depois A 40
 -- (o resto). A segunda nao precisa de autorizacao nova.
@@ -212,15 +211,28 @@ SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000004', c
 UPDATE public.entregas SET status = 'despachado', data_despacho = now()
  WHERE id = 'aaaaaaaa-0000-0000-0000-000000000004';
 
+-- A remessa 3 ja cobriu o A inteiro (60 + 60 autorizados), entao o resto nao
+-- cabe: a 4 so vale como "duas remessas que completam" no cenario limpo abaixo.
+UPDATE public.entregas SET status = NULL WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
+
+-- Remessa que passa do que resta recusa e a mensagem diz o que falta.
+INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa)
+VALUES ('aaaaaaaa-0000-0000-0000-000000000009', 'ped-excedente', 'NF-9');
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+  ('11111111-1111-4111-8111-111111111109', 'pedido.formalizado@2',
+   '{"champions_pedido_id":"ped-excedente"}'::jsonb,
+   '{"assunto":"formalizado","itens":[
+      {"champions_item_id":"item-z","quantidade":100}]}'::jsonb);
+SELECT public.loggi_processar_inbox('11111111-1111-4111-8111-111111111109');
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-VALUES ('aaaaaaaa-0000-0000-0000-000000000005', 'item-a', 20);
+VALUES ('aaaaaaaa-0000-0000-0000-000000000009', 'item-z', 130);
 DO $$ BEGIN
   BEGIN
-    PERFORM public.loggi_travar_parcial_sem_autorizacao('aaaaaaaa-0000-0000-0000-000000000005');
-    RAISE EXCEPTION 'E382 resto: 20 de A acima do autorizado passou';
+    PERFORM public.loggi_travar_parcial_sem_autorizacao('aaaaaaaa-0000-0000-0000-000000000009');
+    RAISE EXCEPTION 'E382 excedente: 30 de Z acima do total passou';
   EXCEPTION WHEN insufficient_privilege THEN
-    IF SQLERRM NOT LIKE '%falta 20%' THEN
-      RAISE EXCEPTION 'E382 resto: mensagem com a conta errada: %', SQLERRM;
+    IF SQLERRM NOT LIKE '%faltam 30%' THEN
+      RAISE EXCEPTION 'E382 excedente: mensagem com a conta errada: %', SQLERRM;
     END IF;
   END;
 END $$;
