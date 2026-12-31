@@ -175,7 +175,8 @@ describe("useConciliacao leitura", () => {
       m: "lte",
       args: ["created_at", "2026-01-31"],
     });
-    expect(entregasOps).toContainEqual({ m: "limit", args: [2000] });
+    expect(entregasOps).toContainEqual({ m: "range", args: [0, 999] });
+    expect(entregasOps).not.toContainEqual({ m: "limit", args: [2000] });
 
     expect(result.current.entregasSistema).toEqual([
       {
@@ -194,6 +195,42 @@ describe("useConciliacao leitura", () => {
         transportadora: "N/A",
         descricao: "Entrega ENT-2",
       },
+    ]);
+  });
+
+  it("periodo com mais de uma pagina carrega todas as entregas", async () => {
+    const total = 2501;
+    const todas = Array.from({ length: total }, (_, i) => ({
+      id: `e${i}`,
+      numero_entrega: `ENT-${i}`,
+      created_at: "2026-01-10",
+      valor_frete: 10,
+      transportadora: null,
+    }));
+    const anterior = mocks.handler;
+    mocks.handler = (table, ops) => {
+      if (table !== "entregas") return anterior?.(table, ops) ?? {};
+      const faixa = ops.find((o) => o.m === "range");
+      if (!faixa) return { data: null, error: { message: "sem range" } };
+      const [ini, fim] = faixa.args as [number, number];
+      return { data: todas.slice(ini, fim + 1) };
+    };
+
+    const { result } = renderHookWithQuery(() => useConciliacao());
+    act(() => result.current.setSelectedConciliacao(conciliacao));
+
+    await waitFor(
+      () => expect(result.current.entregasSistema).toHaveLength(total),
+      { timeout: 5000 },
+    );
+
+    const faixas = achar("entregas", "select").map(
+      (ops) => (ops.find((o) => o.m === "range")?.args ?? []) as number[],
+    );
+    expect(faixas).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [2000, 2999],
     ]);
   });
 

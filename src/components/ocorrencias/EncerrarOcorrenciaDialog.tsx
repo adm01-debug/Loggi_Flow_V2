@@ -70,7 +70,6 @@ export function EncerrarOcorrenciaDialog({
               onChange={(e) => setSolucao(e.target.value)}
               placeholder="Ex.: reenvio feito no pedido 123, cliente avisado por telefone."
               rows={4}
-              autoFocus
             />
             {erro && (
               <p role="alert" className="text-sm text-destructive">

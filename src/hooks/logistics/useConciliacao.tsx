@@ -157,12 +157,23 @@ export function useConciliacao() {
         query = query.lte("created_at", selectedConciliacao.periodo_fim);
       }
 
-      const { data, error } = await query
-        .order("created_at", { ascending: false })
-        .limit(2000);
-      if (error) throw error;
+      // O PostgREST devolve no maximo 1000 linhas por chamada. Sem paginar, um
+      // periodo com mais de 2000 entregas escondia as restantes e a conciliacao
+      // ficava sem elas para casar.
+      const PAGINA = 1000;
+      const todas: EntregaRaw[] = [];
+      for (let inicio = 0; ; inicio += PAGINA) {
+        const { data, error } = await query
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(inicio, inicio + PAGINA - 1);
+        if (error) throw error;
+        const lote = (data || []) as unknown as EntregaRaw[];
+        todas.push(...lote);
+        if (lote.length < PAGINA) break;
+      }
 
-      return (data || []).map((e: EntregaRaw) => ({
+      return todas.map((e: EntregaRaw) => ({
         id: e.id,
         numero: e.numero_entrega,
         data: e.created_at,

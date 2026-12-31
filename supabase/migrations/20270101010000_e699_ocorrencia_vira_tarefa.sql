@@ -91,7 +91,7 @@ AS $$
        OR public.has_role(p_user_id, 'user'::public.app_role));
 $$;
 
-REVOKE ALL ON FUNCTION public.pode_operar_ocorrencia(uuid) FROM public, anon;
+REVOKE ALL ON FUNCTION public.pode_operar_ocorrencia(uuid) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.pode_operar_ocorrencia(uuid) TO authenticated, service_role;
 
 -- -----------------------------------------------------------------------------
@@ -142,7 +142,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.ocorrencia_abrir_tarefa(uuid, uuid, integer) FROM public, anon;
+REVOKE ALL ON FUNCTION public.ocorrencia_abrir_tarefa(uuid, uuid, integer) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ocorrencia_abrir_tarefa(uuid, uuid, integer) TO authenticated, service_role;
 
 -- -----------------------------------------------------------------------------
@@ -190,7 +190,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.ocorrencia_encerrar(uuid, text) FROM public, anon;
+REVOKE ALL ON FUNCTION public.ocorrencia_encerrar(uuid, text) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ocorrencia_encerrar(uuid, text) TO authenticated, service_role;
 
 -- -----------------------------------------------------------------------------
@@ -225,7 +225,7 @@ AS $$
    ORDER BY o.prazo_em;
 $$;
 
-REVOKE ALL ON FUNCTION public.ocorrencias_prazo_vencido() FROM public, anon;
+REVOKE ALL ON FUNCTION public.ocorrencias_prazo_vencido() FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ocorrencias_prazo_vencido() TO authenticated, service_role;
 
 -- -----------------------------------------------------------------------------
@@ -239,10 +239,16 @@ SET search_path = ''
 AS $$
 DECLARE
   v_avisadas integer := 0;
+  v_sem_alvo integer := 0;
   r record;
 BEGIN
   FOR r IN
-    SELECT o.id
+    SELECT o.id,
+           o.tipo_ocorrencia,
+           o.responsavel_id,
+           o.entrega_id,
+           o.coleta_id,
+           o.prazo_em
       FROM public.ocorrencias o
      WHERE o.deleted_at IS NULL
        AND o.encerrada_em IS NULL
@@ -253,6 +259,32 @@ BEGIN
      ORDER BY o.prazo_em
      LIMIT GREATEST(COALESCE(p_limite, 200), 0)
   LOOP
+    -- O aviso tem de SAIR. Se nao ha a quem avisar, nao se grava 'avisado':
+    -- antes esta funcao so marcava notificado_em e o sistema dizia que avisou
+    -- sem ter avisado ninguem.
+    IF r.responsavel_id IS NULL THEN
+      v_sem_alvo := v_sem_alvo + 1;
+      CONTINUE;
+    END IF;
+
+    INSERT INTO public.notifications (user_id, title, message, type, action_url, metadata)
+    VALUES (
+      r.responsavel_id,
+      'Ocorrencia com prazo estourado',
+      format('A ocorrencia %s (%s) passou do prazo em %s. Abra e encerre com a solucao.',
+             left(r.id::text, 8),
+             coalesce(r.tipo_ocorrencia, 'sem tipo'),
+             to_char(now() - r.prazo_em, 'DD "d" HH24 "h"')),
+      'warning'::public.notification_type,
+      '/ocorrencias/' || r.id::text,
+      jsonb_build_object('ocorrencia_id', r.id,
+                         'entrega_id', r.entrega_id,
+                         'coleta_id', r.coleta_id,
+                         'prazo_em', r.prazo_em,
+                         'origem', 'e699')
+    );
+
+    -- So agora, com o aviso entregue na caixa da pessoa, marca que avisou.
     UPDATE public.ocorrencias o
        SET notificado_em = now(),
            avisos = o.avisos + 1
@@ -260,11 +292,14 @@ BEGIN
     v_avisadas := v_avisadas + 1;
   END LOOP;
 
-  RETURN jsonb_build_object('avisadas', v_avisadas, 'quando', now());
+  RETURN jsonb_build_object('avisadas', v_avisadas,
+                            'sem_responsavel', v_sem_alvo,
+                            'quando', now());
 END;
 $$;
-
-REVOKE ALL ON FUNCTION public.ocorrencia_cobrar_prazo(integer) FROM public, anon;
+-- Cobranca e do cron, nao do app: nem logado executa. No Supabase o PUBLIC
+-- concede execute por padrao, entao revogar so de anon nao basta.
+REVOKE ALL ON FUNCTION public.ocorrencia_cobrar_prazo(integer) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ocorrencia_cobrar_prazo(integer) TO service_role;
 
 -- -----------------------------------------------------------------------------
