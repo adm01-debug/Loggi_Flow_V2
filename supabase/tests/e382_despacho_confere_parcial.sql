@@ -18,6 +18,10 @@ DO $$ BEGIN CREATE ROLE authenticated; EXCEPTION WHEN duplicate_object THEN NULL
 DO $$ BEGIN CREATE ROLE service_role; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- Colunas e ajuda que a producao tem e a estrutura minima nao precisou.
+-- Precisam existir ANTES das migrations: a 0107 cria o gatilho
+-- tr_eventos_loggi_entrega sobre status, champions_pedido_id e
+-- data_entrega_efetiva, e a funcao do ar le data_despacho, nf_remessa,
+-- codigo_rastreamento, comprovante_entrega_url, recebedor e finance_nf_id.
 CREATE TABLE IF NOT EXISTS public.user_roles (user_id uuid, role text);
 CREATE TABLE IF NOT EXISTS public.profiles (id uuid PRIMARY KEY, cargo text);
 ALTER TABLE public.entregas
@@ -35,44 +39,25 @@ ALTER TABLE public.entregas
   ADD COLUMN IF NOT EXISTS despacho_limite_confirmado_em timestamptz,
   ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
 CREATE TABLE IF NOT EXISTS public.transportadoras (id uuid PRIMARY KEY, nome_fantasia text);
-CREATE TABLE IF NOT EXISTS public.outbox (tipo text, chave_unica text);
 CREATE TABLE IF NOT EXISTS public.evento_publicacao_falha (
   id bigserial PRIMARY KEY, tipo text, chave text, motivo text, criado_em timestamptz DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS public.outbox (tipo text, chave_unica text);
+CREATE OR REPLACE FUNCTION public.loggi_entrega_total(p_entrega uuid, p_pedido text) RETURNS jsonb
+LANGUAGE sql AS $$ SELECT jsonb_build_object('total', 0) $$;
+
 CREATE OR REPLACE FUNCTION public.eventos_publicar(
   p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave text, p_versao int
-) RETURNS void LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
-CREATE TABLE IF NOT EXISTS public.eventos_publicacao_falha (tipo text, chave text, motivo text);
+) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  -- registra o fato na outbox (como a publicacao real faz) para o teste contar
+  INSERT INTO public.outbox (tipo, chave_unica) VALUES (p_tipo, p_chave);
+END $$;
 
--- O gatilho de publicacao de pedido.despachado, na forma que vale hoje: e por
--- ele que passam os despachos que nao usam a RPC do operador.
-CREATE OR REPLACE FUNCTION public.eventos_loggi_entrega()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
-declare
-  v_itens jsonb;
-begin
-  if new.status = 'despachado' then
-    select jsonb_agg(jsonb_build_object('champions_item_id', i.champions_item_id, 'quantidade', i.quantidade))
-      into v_itens from public.entrega_itens i where i.entrega_id = new.id;
-    if new.champions_pedido_id is null or v_itens is null then
-      return new;
-    end if;
-    begin
-      perform public.loggi_travar_parcial_sem_autorizacao(new.id);
-    exception when others then
-      perform public.loggi_registrar_falha('pedido.despachado', new.id::text, sqlerrm);
-      raise;
-    end;
-  end if;
-  return new;
-end;
-$function$;
-
-DROP TRIGGER IF EXISTS tr_eventos_loggi_entrega ON public.entregas;
-CREATE TRIGGER tr_eventos_loggi_entrega
-  AFTER INSERT OR UPDATE OF status, champions_pedido_id ON public.entregas
-  FOR EACH ROW EXECUTE FUNCTION public.eventos_loggi_entrega();
-
+-- A partir daqui o teste NAO define eventos_loggi_entrega: e a funcao REAL
+-- instalada por 20270101070000 que roda nos gatilhos (corpo do ar + trava).
+-- O stub de eventos_publicar acima grava cada publicacao na outbox, para o
+-- teste contar pedido.despachado / pedido.entregue.
 -- ---------------------------------------------------------------------------
 -- Cenario: pedido ped-1 com item A = 100 e item B = 50.
 -- ---------------------------------------------------------------------------
@@ -130,7 +115,7 @@ UPDATE public.entregas
    SET status = 'despachado', data_despacho = now()
  WHERE id = 'aaaaaaaa-0000-0000-0000-000000000001';
 DO $$ BEGIN
-  IF pg_temp.situacao('aaaaaaaa-0000-0000-0000-000000000001') <> 'despachado' THEN
+  IF (SELECT s.status FROM public.entregas s WHERE s.id = 'aaaaaaaa-0000-0000-0000-000000000001') <> 'despachado' THEN
     RAISE EXCEPTION 'E382 completo: pedido completo nao despachou pelo status';
   END IF;
 END $$;
@@ -140,6 +125,8 @@ INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000002', 'item-a', 60);
 DO $$ BEGIN
   BEGIN
+    -- dentro do DO: a leitura de entregas nao pode passar por pg_temp, que
+    -- nao existe no escopo da subconsulta do gatilho
     UPDATE public.entregas
        SET status = 'despachado', data_despacho = now()
      WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
@@ -317,6 +304,87 @@ DO $$ BEGIN
   IF has_table_privilege('anon', 'public.pedido_itens', 'select')
      OR has_table_privilege('authenticated', 'public.pedido_itens', 'insert') THEN
     RAISE EXCEPTION 'E382: pedido_itens exposta ao app';
+  END IF;
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- Publicacao (recado 10797): a funcao reescrita nao pode perder o fato.
+-- Entrega despachada publica 1 pedido.despachado; entregue publica 1
+-- pedido.entregue; repetir nao duplica; parcial sem autorizacao recusa.
+-- ---------------------------------------------------------------------------
+INSERT INTO public.transportadoras (id, nome_fantasia)
+VALUES ('bbbbbbbb-0000-0000-0000-000000000001', 'Transportadora Teste')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa, transportadora_id, codigo_rastreamento)
+VALUES ('eeeeeeee-0000-0000-0000-000000000001', 'ped-pub', 'NF-PUB', 'bbbbbbbb-0000-0000-0000-000000000001', 'RST-PUB');
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+  ('11111111-1111-4111-8111-111111111105', 'pedido.formalizado@2',
+   '{"champions_pedido_id":"ped-pub"}'::jsonb,
+   '{"assunto":"formalizado","itens":[{"champions_item_id":"item-p","quantidade":10}]}'::jsonb);
+SELECT public.loggi_processar_inbox('11111111-1111-4111-8111-111111111105');
+
+INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
+VALUES ('eeeeeeee-0000-0000-0000-000000000001', 'item-p', 10);
+UPDATE public.entregas
+   SET status = 'despachado', data_despacho = now()
+ WHERE id = 'eeeeeeee-0000-0000-0000-000000000001';
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.outbox WHERE tipo = 'pedido.despachado'
+        AND chave_unica LIKE 'pedido:ped-pub:remessa:%') <> 1 THEN
+    RAISE EXCEPTION 'E382 publicacao: despacho nao publicou 1 pedido.despachado';
+  END IF;
+END $$;
+-- repetir o despacho (mesmo status) nao duplica
+UPDATE public.entregas
+   SET status = 'despachado', data_despacho = now()
+ WHERE id = 'eeeeeeee-0000-0000-0000-000000000001';
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.outbox WHERE tipo = 'pedido.despachado'
+        AND chave_unica LIKE 'pedido:ped-pub:remessa:%') <> 1 THEN
+    RAISE EXCEPTION 'E382 publicacao: repetir o despacho duplicou pedido.despachado';
+  END IF;
+END $$;
+
+-- entregue com data real publica 1 pedido.entregue, e repetir nao duplica
+UPDATE public.entregas
+   SET status = 'entregue', data_entrega_efetiva = now()
+ WHERE id = 'eeeeeeee-0000-0000-0000-000000000001';
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.outbox WHERE tipo = 'pedido.entregue'
+        AND chave_unica LIKE 'pedido:ped-pub:remessa:%') <> 1 THEN
+    RAISE EXCEPTION 'E382 publicacao: entrega nao publicou 1 pedido.entregue';
+  END IF;
+END $$;
+UPDATE public.entregas
+   SET status = 'entregue', data_entrega_efetiva = now()
+ WHERE id = 'eeeeeeee-0000-0000-0000-000000000001';
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.outbox WHERE tipo = 'pedido.entregue'
+        AND chave_unica LIKE 'pedido:ped-pub:remessa:%') <> 1 THEN
+    RAISE EXCEPTION 'E382 publicacao: repetir a entrega duplicou pedido.entregue';
+  END IF;
+END $$;
+
+-- parcial sem autorizacao recusa e NAO publica nada
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+  ('11111111-1111-4111-8111-111111111106', 'pedido.formalizado@2',
+   '{"champions_pedido_id":"ped-pub2"}'::jsonb,
+   '{"assunto":"formalizado","itens":[{"champions_item_id":"item-q","quantidade":10}]}'::jsonb);
+SELECT public.loggi_processar_inbox('11111111-1111-4111-8111-111111111106');
+INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa)
+VALUES ('eeeeeeee-0000-0000-0000-000000000002', 'ped-pub2', 'NF-PUB2');
+INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
+VALUES ('eeeeeeee-0000-0000-0000-000000000002', 'item-q', 4);
+DO $$ BEGIN
+  BEGIN
+    UPDATE public.entregas SET status = 'despachado', data_despacho = now()
+     WHERE id = 'eeeeeeee-0000-0000-0000-000000000002';
+    RAISE EXCEPTION 'E382 publicacao: parcial sem autorizacao despachou';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  IF EXISTS (SELECT 1 FROM public.outbox WHERE chave_unica LIKE 'pedido:ped-pub2:remessa:%') THEN
+    RAISE EXCEPTION 'E382 publicacao: parcial recusado ainda assim publicou fato';
   END IF;
 END $$;
 
