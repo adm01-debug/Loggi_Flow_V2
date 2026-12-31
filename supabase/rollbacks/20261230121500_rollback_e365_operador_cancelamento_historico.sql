@@ -48,4 +48,23 @@ CREATE POLICY "Authenticated users can update ocorrencias" ON public.ocorrencias
 CREATE POLICY "Admins can delete ocorrencias" ON public.ocorrencias FOR DELETE TO authenticated
   USING (public.has_role(auth.uid(), 'admin'::public.app_role));
 
+-- A funcao sai DEPOIS das policies que a usam: "cannot drop function because
+-- other objects depend on it" fazia o desfazer parar no meio e deixar a
+-- migration de pe pela metade.
+DROP POLICY IF EXISTS "Operadores criam ocorrencias" ON public.ocorrencias;
+DROP POLICY IF EXISTS "Operadores atualizam ocorrencias" ON public.ocorrencias;
+DROP POLICY IF EXISTS "Operadores criam fretes internos" ON public.fretes_internos;
+DROP POLICY IF EXISTS "Operadores atualizam fretes internos" ON public.fretes_internos;
 DROP FUNCTION IF EXISTS public.pode_operar_logistica(uuid);
+
+-- Devolve o privilegio de tabela que a migration tirou, senao o desfazer fica
+-- com as policies de DELETE de volta mas sem GRANT (DELETE sempre negado).
+GRANT DELETE, TRUNCATE ON public.entregas TO anon, authenticated;
+GRANT DELETE, TRUNCATE ON public.coletas TO anon, authenticated;
+DO $$
+BEGIN
+  IF to_regclass('public.ocorrencias') IS NOT NULL THEN
+    EXECUTE 'GRANT DELETE, TRUNCATE ON public.ocorrencias TO anon, authenticated';
+  END IF;
+END;
+$$;
