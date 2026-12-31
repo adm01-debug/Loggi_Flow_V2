@@ -213,7 +213,13 @@ const FRETE = {
   price: "20.00",
 };
 
-function Dialogo({ onAddToCart }: { onAddToCart: () => void }) {
+function Dialogo({
+  onAddToCart,
+  podeComprar = true,
+}: {
+  onAddToCart: () => void;
+  podeComprar?: boolean;
+}) {
   const [remetente, setRemetente] = useState(REMETENTE);
   return (
     <MECartDialog
@@ -228,13 +234,14 @@ function Dialogo({ onAddToCart }: { onAddToCart: () => void }) {
       ownHand={false}
       onAddToCart={onAddToCart}
       isInserting={false}
+      podeComprar={podeComprar}
     />
   );
 }
 
-function abrirDialogo() {
+function abrirDialogo(podeComprar = true) {
   const onAddToCart = vi.fn();
-  renderizar(<Dialogo onAddToCart={onAddToCart} />);
+  renderizar(<Dialogo onAddToCart={onAddToCart} podeComprar={podeComprar} />);
   return onAddToCart;
 }
 

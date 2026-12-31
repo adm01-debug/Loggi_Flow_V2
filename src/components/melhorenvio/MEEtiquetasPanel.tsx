@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
+import { useAuth } from "@/hooks/auth/useAuth";
 import {
   Tag,
   Printer,
@@ -43,6 +44,7 @@ const STATUS_OPTIONS = [
 ];
 
 export function MEEtiquetasPanel() {
+  const { isAdmin } = useAuth();
   const {
     listarEtiquetas,
     gerarEtiquetas,
@@ -298,6 +300,7 @@ export function MEEtiquetasPanel() {
                 )}
                 Verificar Cancelamento
               </Button>
+              {isAdmin && (
               <Button
                 size="sm"
                 variant="destructive"
@@ -311,6 +314,7 @@ export function MEEtiquetasPanel() {
                 )}
                 Cancelar
               </Button>
+              )}
             </div>
           )}
 
