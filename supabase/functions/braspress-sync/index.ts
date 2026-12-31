@@ -19,6 +19,7 @@ import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { log } from "../_shared/logger.ts";
 import { braspressAdapter } from "../_shared/carrierRegistry.ts";
+import { credenciaisDaTela } from "../_shared/carrierCredentialStore.ts";
 import { normalizarTimelineBraspress } from "../_shared/braspressTracking.ts";
 import type { EventoBraspressNormalizado } from "../_shared/braspressTracking.ts";
 import type { FaseCanonica } from "../_shared/carrierStatusCanonico.ts";
@@ -512,6 +513,9 @@ export const handler = async (req: Request): Promise<Response> => {
       falhas: [] as Array<{ envioId: string; erro: string }>,
     };
 
+    // E107: usuario e senha salvos na tela vencem os do ambiente.
+    const credenciais = ensaio ? {} : await credenciaisDaTela(supabase, SLUG);
+
     for (const decisao of lote.consultar) {
       const envio = envios.find((item) => item.id === decisao.envioId);
       if (!envio) continue;
@@ -532,6 +536,7 @@ export const handler = async (req: Request): Promise<Response> => {
       const inicio = Date.now();
       const envelope = await braspressAdapter.execute(OPERACAO, payload, {
         requestId,
+        credenciais,
       });
       const latencia = Date.now() - inicio;
 

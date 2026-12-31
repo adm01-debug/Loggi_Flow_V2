@@ -48,6 +48,14 @@ export function chavesDeSegredo(slug: string): string[] {
   return chaves ? [...chaves] : [];
 }
 
+/**
+ * Chaves que valem quando salvas na tela. A URL base fica de fora de proposito:
+ * quem trocasse o endereco receberia a senha que esta no ambiente.
+ */
+export function chavesDaTela(slug: string): string[] {
+  return chavesDeSegredo(slug).filter((chave) => !chave.endsWith("_BASE_URL"));
+}
+
 export function credenciaisConfiguradas(
   slug: string,
   env: Record<string, string | undefined>,

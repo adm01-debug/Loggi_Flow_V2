@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { enfileirar } from "@/lib/filaPendencias";
 
 /**
  * E699: a ocorrencia e trabalho de alguem.
@@ -50,6 +51,16 @@ export function useEncerrarOcorrencia(options?: {
   return useMutation({
     networkMode: "always",
     mutationFn: async ({ id, solucao }: { id: string; solucao: string }) => {
+      // Resolver na rua sem internet: a fila guarda a alteracao, com a solucao, por id.
+      if (!navigator.onLine) {
+        enfileirar("update", "ocorrencias", {
+          id,
+          resolvida: true,
+          data_resolucao: new Date().toISOString(),
+          acao_tomada: solucao,
+        });
+        return { offline: true };
+      }
       const { error } = await supabase.rpc(
         "ocorrencia_encerrar" as never,
         {
@@ -58,11 +69,16 @@ export function useEncerrarOcorrencia(options?: {
         } as never,
       );
       if (error) throw error;
+      return { offline: false };
     },
-    onSuccess: (_r, v) => {
+    onSuccess: (res, v) => {
       queryClient.invalidateQueries({ queryKey: ["ocorrencias"] });
       queryClient.invalidateQueries({ queryKey: ["ocorrencias-prazo"] });
-      toast.success("Ocorrência encerrada!");
+      toast.success(
+        res.offline
+          ? "Resolução salva no aparelho. Ela vai ao servidor quando a internet voltar."
+          : "Ocorrência encerrada!",
+      );
       options?.onEncerrou?.(v.id);
     },
     onError: (e: Error) => toast.error("Erro ao encerrar: " + e.message),

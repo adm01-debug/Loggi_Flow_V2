@@ -1,5 +1,8 @@
 import { safeFetch } from "../_shared/safeFetch.ts";
-import { credencialDoSlug } from "../_shared/carrierCredentialStore.ts";
+import {
+  credenciaisDaTela,
+  credencialDoSlug,
+} from "../_shared/carrierCredentialStore.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 /** Cliente sem schema gerado: as tabelas novas (etapa 014/015) não estão em types.ts aqui. */
@@ -1216,10 +1219,20 @@ type SemCadastro = {
 export const MOTIVO_SEM_CADASTRO =
   "sem cadastro: faltam RODONAVES_USERNAME e/ou RODONAVES_PASSWORD nos secrets";
 
-export function credencialDaRteConfigurada(): boolean {
-  return (
-    isSecretConfigured(Deno.env.get("RODONAVES_USERNAME")) &&
-    isSecretConfigured(Deno.env.get("RODONAVES_PASSWORD"))
+/** E107: vale a credencial salva na tela ou a do ambiente, como no `pedeToken`. */
+export async function credencialDaRteConfigurada(): Promise<boolean> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const daTela = supabaseUrl && serviceKey
+    ? await credenciaisDaTela(
+      createClient(supabaseUrl, serviceKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      }),
+      "rodonaves",
+    )
+    : {};
+  return ["RODONAVES_USERNAME", "RODONAVES_PASSWORD"].every((chave) =>
+    isSecretConfigured(daTela[chave] ?? Deno.env.get(chave))
   );
 }
 
@@ -3441,7 +3454,7 @@ export const handler = async (req: Request): Promise<Response> => {
     // tests/contracts recortam o `case "sync-tracking"` ate o primeiro
     // `break;` para analisar o sync, e um `break;` aqui dentro cortaria o
     // recorte no meio.
-    if (action === "sync-tracking" && !credencialDaRteConfigurada()) {
+    if (action === "sync-tracking" && !(await credencialDaRteConfigurada())) {
       return new Response(
         JSON.stringify({
           success: true,

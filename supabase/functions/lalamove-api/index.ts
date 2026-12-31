@@ -10,9 +10,9 @@ import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
 import { fail } from "../_shared/contracts/respond.ts";
 import { requestIdDe } from "../_shared/requestId.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { credencialDoSlug } from "../_shared/carrierCredentialStore.ts";
 
-const LALAMOVE_API_KEY = Deno.env.get("LALAMOVE_API_KEY") || "";
-const LALAMOVE_API_SECRET = Deno.env.get("LALAMOVE_API_SECRET") || "";
 const LALAMOVE_BASE_URL =
   Deno.env.get("LALAMOVE_BASE_URL") || "https://rest.lalamove.com";
 
@@ -23,6 +23,7 @@ const lalamoveBreaker = getCircuitBreaker("lalamove", {
 
 // Gerar assinatura HMAC para Lalamove
 async function generateSignature(
+  secret: string,
   method: string,
   path: string,
   timestamp: string,
@@ -33,7 +34,7 @@ async function generateSignature(
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(LALAMOVE_API_SECRET),
+    encoder.encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
@@ -47,18 +48,36 @@ async function generateSignature(
   return btoa(String.fromCharCode(...new Uint8Array(signature)));
 }
 
+/** E107: a credencial salva na tela vence o `Deno.env`, como no lalamove-tracking. */
+async function valorLalamove(chave: string): Promise<string> {
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  return (await credencialDoSlug(supabase, "lalamove", chave)).valor ?? "";
+}
+
 // Fazer requisição para API Lalamove
 async function lalamoveRequest(method: string, path: string, body?: object) {
+  const apiKey = await valorLalamove("LALAMOVE_API_KEY");
+  const apiSecret = await valorLalamove("LALAMOVE_API_SECRET");
   return await lalamoveBreaker.execute(async () => {
     const timestamp = Date.now().toString();
     const bodyStr = body ? JSON.stringify(body) : "";
-    const signature = await generateSignature(method, path, timestamp, bodyStr);
+    const signature = await generateSignature(
+      apiSecret,
+      method,
+      path,
+      timestamp,
+      bodyStr,
+    );
 
     const response = await safeFetch(`${LALAMOVE_BASE_URL}${path}`, {
       method,
       headers: {
         "Content-Type": "application/json",
-        Authorization: `hmac ${LALAMOVE_API_KEY}:${timestamp}:${signature}`,
+        Authorization: `hmac ${apiKey}:${timestamp}:${signature}`,
         "X-LLM-Country": "BR",
         "X-LLM-Market": "BR_SAO",
       },

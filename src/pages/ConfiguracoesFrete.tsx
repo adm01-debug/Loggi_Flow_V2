@@ -75,6 +75,7 @@ import { CredenciaisTransportadora } from "@/components/transportadoras";
 interface CarrierConfig {
   id: string;
   nome_fantasia: string;
+  codigo_integracao?: string | null;
   /** So as CHAVES cadastradas (o valor fica cifrado no servidor). */
   credentials_chaves?: string[];
   prazo_medio_dias?: number | null;
@@ -225,7 +226,7 @@ export default function FreightConfig() {
       const { data, error } = await supabase
         .from("transportadoras_publicas")
         .select(
-          "id, nome_fantasia, regioes_atendidas, non_api_config, coverage_details",
+          "id, nome_fantasia, codigo_integracao, prazo_medio_dias, regioes_atendidas, non_api_config, coverage_details",
         )
         .is("deleted_at", null)
         .order("nome_fantasia")
@@ -562,6 +563,7 @@ export default function FreightConfig() {
                         <CredenciaisTransportadora
                           transportadoraId={selectedCarrier.id}
                           transportadoraNome={selectedCarrier.nome_fantasia}
+                          codigoIntegracao={selectedCarrier.codigo_integracao}
                         />
                       </TabsContent>
 

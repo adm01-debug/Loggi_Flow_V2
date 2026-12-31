@@ -33,7 +33,11 @@ RODONAVES_USERNAME|usuario do portal RTE (alternativa: salvar em Configuracoes d
 RODONAVES_PASSWORD|senha do portal RTE (alternativa: salvar em Configuracoes de Frete, que vence o env)
 RODONAVES_CNPJ_REMETENTE|CNPJ sem mascara
 RODONAVES_WEBHOOK_SECRET|HMAC do rodonaves-webhook (sem ele o webhook recusa tudo)
+BRASPRESS_BASE_URL|https://api.braspress.com
+BRASPRESS_USER|usuario da API (alternativa: salvar em Configuracoes de Frete, que vence o env)
+BRASPRESS_PASS|senha da API (alternativa: salvar em Configuracoes de Frete, que vence o env)
 BRASPRESS_CNPJ_TOMADOR|opcional; CNPJ sem mascara do tomador Braspress (sem ele a consulta segue com o padrao do codigo)
+MELHOR_ENVIO_TOKEN|token Melhor Envio (alternativa: salvar em Configuracoes de Frete, que vence o env)
 MELHOR_ENVIO_SANDBOX|opcional; true liga o sandbox fora do projeto de producao
 MELHOR_ENVIO_CONTACT_EMAIL|opcional; e-mail de contato no User-Agent das chamadas (sem ele, o padrao do codigo)
 LALAMOVE_API_KEY|

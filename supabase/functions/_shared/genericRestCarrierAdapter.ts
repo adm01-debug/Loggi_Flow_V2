@@ -195,6 +195,11 @@ export function createRestCarrierAdapter(
     if (!opConfig) continue;
 
     handlers[operation] = async (input, context) => {
+      // Um `Proxy` porque `config.env` tambem pode ser um (leitura na chamada).
+      const daTela = context.credenciais ?? {};
+      const env = new Proxy(config.env, {
+        get: (alvo, chave: string) => daTela[chave] ?? alvo[chave],
+      });
       const chaveUrl = typeof config.baseUrlEnv === "function"
         ? config.baseUrlEnv(config.env)
         : config.baseUrlEnv;
@@ -204,7 +209,7 @@ export function createRestCarrierAdapter(
       const authConfig = typeof config.auth === "function"
         ? config.auth(config.env)
         : config.auth;
-      const authHeaders = montarAuthHeaders(authConfig, config.env);
+      const authHeaders = montarAuthHeaders(authConfig, env);
       const url = new URL(opConfig.path(input), baseUrl);
       if (opConfig.query) {
         for (const [chave, valor] of Object.entries(opConfig.query(input))) {
