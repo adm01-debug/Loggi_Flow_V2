@@ -1,6 +1,7 @@
 -- Rollback de 20261231010000_alcada_financeira_no_servidor.sql (E106 unificado).
 -- Devolve as policies exatamente como estavam antes (medido no repo):
---   logistica_reversa / freight_webhooks = policy ampla para authenticated.
+--   logistica_reversa = remove as policies que a migracao criou (as originais
+--   de 20260512191343 nunca sairam) e nao recria nada aberto.
 --
 -- Recusa desfazer quando ja existe PROVA de uso: autorizacao de gasto gravada
 -- ou o gatilho da devolucao ja disparou. Desfazer com prova apagaria quem
@@ -49,17 +50,20 @@ create policy "Admins manage freight_webhooks"
   using (public.has_role(auth.uid(), 'admin'))
   with check (public.has_role(auth.uid(), 'admin'));
 
--- logistica_reversa volta as policies amplas de 20260512191343.
+-- logistica_reversa: a migracao NAO removeu as policies originais de
+-- 20260512191343 — ela so acrescentou as suas ("Leitura de...", "Abertura de...
+-- sem dinheiro", "Atualizacao de...", "Servidor le e grava..."). Logo o
+-- desfazer nao recria nada: basta remover o que a migracao criou. Recriar as
+-- originais colidiria com as que ja existem.
+--
+-- As regras "Allow authenticated ..." com true NAO sao recriadas: elas nao
+-- existem na producao e abririam a tabela inteira a qualquer usuario logado,
+-- que e o oposto do desfazer. Sem o gatilho e sem as regras novas, o acesso
+-- volta a ser o das tres originais (auth.uid() IS NOT NULL), que nunca sairam.
 drop policy if exists "Leitura de logistica reversa" on public.logistica_reversa;
 drop policy if exists "Abertura de logistica reversa sem dinheiro" on public.logistica_reversa;
 drop policy if exists "Atualizacao de logistica reversa" on public.logistica_reversa;
 drop policy if exists "Servidor le e grava logistica reversa" on public.logistica_reversa;
-create policy "Allow authenticated read logistica_reversa"
-  on public.logistica_reversa for select to authenticated using (true);
-create policy "Allow authenticated insert logistica_reversa"
-  on public.logistica_reversa for insert to authenticated with check (true);
-create policy "Allow authenticated update logistica_reversa"
-  on public.logistica_reversa for update to authenticated using (true) with check (true);
 
 drop table if exists public.autorizacoes_gasto;
 
