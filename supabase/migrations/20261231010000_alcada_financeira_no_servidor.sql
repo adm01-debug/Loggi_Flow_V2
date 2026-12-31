@@ -124,7 +124,34 @@ revoke update, delete on public.autorizacoes_gasto from authenticated, anon;
 -- um erro de permissao confuso na tela.
 grant select on public.autorizacoes_gasto to authenticated;
 revoke insert on public.autorizacoes_gasto from authenticated, anon;
-grant all on public.autorizacoes_gasto to service_role;
+-- A trilha nao se apaga nem por service_role: uma edge function comprometida
+-- ou um script de manutencao sumiria com a prova de quem autorizou o dinheiro.
+grant select, insert, update on public.autorizacoes_gasto to service_role;
+revoke delete, truncate on public.autorizacoes_gasto from service_role, authenticated, anon;
+
+-- Cinto e suspensorio: REVOKE nao vence o dono da tabela (o role que criou), e
+-- `truncate` nao passa por RLS. O gatilho recusa para qualquer role, inclusive
+-- o dono, e nao tem clausula de escape.
+create or replace function public.autorizacoes_gasto_nao_se_apaga()
+returns trigger
+language plpgsql
+-- SECURITY DEFINER justificado: o gatilho precisa enxergar current_user do
+-- executor e recusar sem depender de privilegio de quem chamou.
+security definer
+set search_path = pg_catalog, public
+as $fn$
+begin
+  raise exception 'autorizacao de gasto e prova: nao se apaga nem se trunca (quem autorizou o dinheiro fica registrado)'
+    using errcode = '42501';
+end;
+$fn$;
+
+revoke all on function public.autorizacoes_gasto_nao_se_apaga() from public, anon, authenticated;
+
+drop trigger if exists trg_autorizacoes_gasto_nao_se_apaga on public.autorizacoes_gasto;
+create trigger trg_autorizacoes_gasto_nao_se_apaga
+  before delete or truncate on public.autorizacoes_gasto
+  for each statement execute function public.autorizacoes_gasto_nao_se_apaga();
 
 -- ---------------------------------------------------------------------------
 -- 3. Devolucao e estorno (logistica_reversa).

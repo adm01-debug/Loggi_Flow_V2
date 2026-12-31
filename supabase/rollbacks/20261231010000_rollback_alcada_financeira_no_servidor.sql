@@ -14,10 +14,25 @@ begin
     raise exception 'desfazer_recusado: ha autorizacoes_gasto gravadas; o desfazer apagaria a trilha de quem autorizou'
       using errcode = '55000';
   end if;
+  -- Trilha vazia nao prova que nada aconteceu: a devolucao pode ter sido
+  -- aprovada ou paga antes da alcada existir. Desfazer devolveria ao operador
+  -- o poder de aprovar sozinho dinheiro ja em circulacao (laudo do Comex).
+  if to_regclass('public.logistica_reversa') is not null
+     and exists (
+       select 1 from public.logistica_reversa
+        where status in ('aprovado', 'pago', 'em_transito', 'recebido')
+           or coalesce(valor_estorno, 0) > 0
+     ) then
+    raise exception 'desfazer_recusado: ha devolucao aprovada, paga ou com valor lancado; desfazer devolveria ao operador o poder de aprovar dinheiro sozinho'
+      using errcode = '55000';
+  end if;
 end;
 $guarda$;
 
 drop function if exists public.registrar_autorizacao_gasto(text, uuid, numeric, text, jsonb);
+
+drop trigger if exists trg_autorizacoes_gasto_nao_se_apaga on public.autorizacoes_gasto;
+drop function if exists public.autorizacoes_gasto_nao_se_apaga();
 
 drop trigger if exists trg_logistica_reversa_alcada on public.logistica_reversa;
 drop function if exists public.logistica_reversa_exige_alcada();
