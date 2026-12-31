@@ -75,6 +75,18 @@ const tierToRarity = (tier: RankBadge["tier"]): RankBadge["rarity"] => {
   return "common";
 };
 
+/**
+ * E043 / D35: `nexus_score` tem default 0 e nada o recalcula, entao 0 nao quer
+ * dizer "eficiencia zero" - quer dizer "ninguem calculou ainda". Devolve `null`
+ * nesse caso para a tela poder dizer "sem dados" em vez de 0%.
+ */
+function scoreCalculado(bruto: number | null | undefined): number | null {
+  if (bruto === null || bruto === undefined) return null;
+  const n = Number(bruto);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return n;
+}
+
 export const useGamification = (userIdParam?: string) => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -283,9 +295,12 @@ export const useGamification = (userIdParam?: string) => {
         queryKey: ["user_achievements", userId],
       });
     },
-    // `user_levels.nexus_score` nasce em 0 (default da coluna). O `?? 85` que
-    // existia aqui mostrava 85% de eficiencia para conta sem nenhum calculo.
-    nexusScore: Number(profile?.nexus_score ?? 0),
+    // `user_levels.nexus_score` nasce em 0 (default da coluna) e nenhuma rotina
+    // o recalcula. O `?? 85` antigo mostrava 85% sem calculo; trocar por 0 so
+    // mudou o numero inventado (todo mundo passou a ver 0%). D35, sem resposta
+    // do dono, prescreve "mostrar sem dados" - entao o valor e `null` quando a
+    // conta ainda nao tem nota calculada.
+    nexusScore: scoreCalculado(profile?.nexus_score),
     /** `false` quando `gamification_enabled` esta desligada no banco. */
     gamificacaoAtiva,
   };

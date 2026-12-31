@@ -1,0 +1,71 @@
+PROVA E284 - contrato de corrida Loggi<->Lalamove (lado Loggi)
+Data: 2026-12-29
+Banco descartavel pg-descartavel e284 (Postgres 17, 127.0.0.1:32798) - nenhum dado de producao
+
+Cadeia aplicada:
+  base minima (app_role, user_roles, has_role, auth.uid, roles anon/authenticated/service_role)
+  + 20261213200000_promo_eventos.sql
+  + 20261224120000_promo_eventos_02001.sql
+  + 20261226233000_promo_eventos_0230.sql
+  + 20261229160000_corridas_loggi_lalamove.sql (esta entrega)
+
+=== 1. APLICAR
+  funcoes:  4 de 4
+  policies: 2 de 2
+  destino:  1 de 1
+
+=== 2. REPETIR (idempotente)
+  destino:  1 de 1 (nao duplicou)
+
+=== 3. VOLTAR (rollback)
+  tabela:   0 de 0
+  funcoes:  0 de 0
+  destino:  0 de 0
+
+=== 4. APLICAR DE NOVO
+  tabela:   1 de 1
+  funcoes:  4 de 4
+
+=== 5. AS 16 SITUACOES DO CONTRATO (arquivo e284_casos.sql, em transacao com rollback)
+caso1 OK: corrida gravada
+caso2 OK: clique duplo = uma corrida
+caso4 OK: acima de R$150 nao publica, fica aguardando_aprovacao
+caso1 OK: aviso corrida.solicitada na outbox
+caso2b OK: um aviso so
+ valor_maximo_no_aviso |             id_no_aviso              |                       chave_unica                       
+ aplicado:a_caminho
+ aplicado:coletada
+ coletada | Motorista               | AAA0A00
+ aplicado:entregue
+ entregue | 48.90
+ ignorado_estado_final
+ ignorado_estado_final
+ c15_gravou 
+        c15         
+ aplicado:devolvida
+ devolvida | recusada_na_conferencia
+ c15b_gravou 
+        c15b        
+ aplicado:devolvida
+ orfao_id_desconhecido
+ orfao_sem_id
+                3
+ ignorado_estado_final
+
+=== 6. QUEM PODE / QUEM NAO PODE
+  admin enxerga: 1 corridas. OK
+  usuario sem papel: 0 corridas. OK
+  usuario sem papel: insert direto negado. OK
+  anonimo: leitura negada. OK
+
+=== 7. DESTINO CRIADO
+-[ RECORD 1 ]--+--------------------------------------------------------------------
+nome           | lalamove.inbox
+url            | https://iecgydonctmabiijadsf.supabase.co/functions/v1/eventos-inbox
+tipos          | {corrida.solicitada}
+segredo_env    | PROMO_EVENTOS_LALAMOVE
+nome_chave     | ativa
+ativo          | t
+max_tentativas | 8
+
+VOLTA: psql -f supabase/rollbacks/20261229160000_rollback_corridas_loggi_lalamove.sql

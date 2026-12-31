@@ -14,27 +14,21 @@ import {
   validateLoginIP,
   logLoginAttempt,
   loginSchema,
-  signupSchema,
 } from "./auth/authUtils";
 
 export default function Auth() {
   const [isLoading, setIsLoading] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
-  const [signupEmail, setSignupEmail] = useState("");
-  const [signupPassword, setSignupPassword] = useState("");
-  const [signupFullName, setSignupFullName] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [ipBlocked, setIpBlocked] = useState<string | null>(null);
   const [lockoutEndsAt, setLockoutEndsAt] = useState<Date | null>(null);
   const [lockoutRemaining, setLockoutRemaining] = useState<number>(0);
-  const [isPasswordPwned, setIsPasswordPwned] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
-  const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
 
-  const { signIn, signUp, user, isLoading: authLoading } = useAuth();
+  const { signIn, user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const destinoPosLogin = useDestinoPosLogin();
   const { toast } = useToast();
@@ -137,55 +131,6 @@ export default function Auth() {
     setTimeout(() => navigate(destinoPosLogin(), { replace: true }), 0);
   };
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrors({});
-    if (isPasswordPwned) {
-      toast({
-        title: "Senha comprometida",
-        description: "Esta senha foi encontrada em vazamentos.",
-        variant: "destructive",
-      });
-      return;
-    }
-    const validation = signupSchema.safeParse({
-      email: signupEmail,
-      password: signupPassword,
-      fullName: signupFullName,
-    });
-    if (!validation.success) {
-      const fieldErrors: Record<string, string> = {};
-      validation.error.issues.forEach((err) => {
-        if (err.path[0])
-          fieldErrors[`signup_${String(err.path[0])}`] = err.message;
-      });
-      setErrors(fieldErrors);
-      return;
-    }
-    setIsLoading(true);
-    const { error } = await signUp(signupEmail, signupPassword, signupFullName);
-    setIsLoading(false);
-    if (error) {
-      toast({
-        title: error.message.includes("User already registered")
-          ? "Usuário já cadastrado"
-          : "Erro ao criar conta",
-        description: error.message,
-        variant: "destructive",
-      });
-    } else {
-      toast({ title: "Conta criada com sucesso!" });
-      navigate("/", { replace: true });
-    }
-  };
-
-  const handlePasswordStrengthChange = (
-    _isStrong: boolean,
-    isPwned: boolean,
-  ) => {
-    setIsPasswordPwned(isPwned);
-  };
-
   if (authLoading) {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-background">
@@ -222,22 +167,12 @@ export default function Auth() {
         setLoginPassword={setLoginPassword}
         showLoginPassword={showLoginPassword}
         setShowLoginPassword={setShowLoginPassword}
-        signupEmail={signupEmail}
-        setSignupEmail={setSignupEmail}
-        signupPassword={signupPassword}
-        setSignupPassword={setSignupPassword}
-        signupFullName={signupFullName}
-        setSignupFullName={setSignupFullName}
-        showSignupPassword={showSignupPassword}
-        setShowSignupPassword={setShowSignupPassword}
         isLoading={isLoading}
         errors={errors}
         ipBlocked={ipBlocked}
         lockoutRemaining={lockoutRemaining}
         handleLogin={handleLogin}
-        handleSignup={handleSignup}
         onForgotPassword={() => setShowForgotPassword(true)}
-        onPasswordStrengthChange={handlePasswordStrengthChange}
       />
     </div>
   );

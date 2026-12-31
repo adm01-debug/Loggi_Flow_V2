@@ -470,11 +470,18 @@ export default function InteligenciaFrete() {
                     </Badge>
                   </div>
                   <div className="text-right">
-                    <p className="text-success font-bold">
-                      Economia est.: {formatCurrency(opp.potentialSavings)}
-                    </p>
+                    {opp.potentialSavings === null ? (
+                      <p className="text-muted-foreground font-bold">
+                        Economia: sem base de cálculo
+                      </p>
+                    ) : (
+                      <p className="text-success font-bold">
+                        Economia est.: {formatCurrency(opp.potentialSavings)}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">
-                      ~30% com consolidação
+                      {formatCurrency(opp.totalCost)} em {opp.entregas.length}{" "}
+                      entregas
                     </p>
                   </div>
                 </div>

@@ -273,8 +273,9 @@ describe("AuthProvider - ações", () => {
     expect(result.current.isLoading).toBe(false);
   });
 
-  it("signUp envia nome e redirect para a origem do app", async () => {
-    h.signUp.mockResolvedValue({ error: null });
+  it("signUp recusa o cadastro aberto e nao chama o servico", async () => {
+    // E123: conta so nasce por convite do admin (`gerenciar-usuarios`). Se este
+    // teste voltar a passar chamando `auth.signUp`, o cadastro publico reabriu.
     const { result } = renderHook(() => useAuth(), { wrapper });
 
     let out: { error: Error | null } | undefined;
@@ -282,15 +283,9 @@ describe("AuthProvider - ações", () => {
       out = await result.current.signUp("a@b.com", "senha", "Ana Silva");
     });
 
-    expect(h.signUp).toHaveBeenCalledWith({
-      email: "a@b.com",
-      password: "senha",
-      options: {
-        emailRedirectTo: `${window.location.origin}/`,
-        data: { full_name: "Ana Silva" },
-      },
-    });
-    expect(out?.error).toBeNull();
+    expect(h.signUp).not.toHaveBeenCalled();
+    expect(out?.error).toBeInstanceOf(Error);
+    expect(out?.error?.message).toMatch(/convite/i);
   });
 
   it("signOut chama o serviço e zera o estado local", async () => {

@@ -10,6 +10,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { z } from 'zod';
 import Papa from 'papaparse';
 import { toast } from 'sonner';
+import { assertSpreadsheetFile } from '@/lib/fileSignature';
 
 // ============================================
 // TIPOS
@@ -77,6 +78,9 @@ export function useImportData<T>(options: UseImportDataOptions<T>) {
 
   // Parsear Excel
   const parseExcel = useCallback(async (file: File): Promise<unknown[]> => {
+    // E168: extensão não é prova de conteúdo. Arquivo renomeado para .xlsx
+    // virava lixo silencioso nesta rota de importação.
+    await assertSpreadsheetFile(file);
     const XLSX = await import('xlsx');
     return new Promise((resolve, reject) => {
       const reader = new FileReader();

@@ -9,7 +9,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | #4 | Cancelar coleta RTE com confirmação (ficha… | parcial | E106 |
 | #10 | Melhor Envio com medidas reais | aberto | E101 |
 | #11 | Widget de IA sem números inventados (doc… | aberto | E034 |
-| #12 | Painel sem dado não inventa | parcial | E036 |
+| #12 | Painel sem dado não inventa | resolvido (E035/E036) | E036 |
 | #14 | Conciliação não aprova duplicado | parcial | E086 |
 | #15 | Operador comum muda status de… | aberto | E078 |
 | #25 | Taxa de rollback real | aberto | E058 |
@@ -41,7 +41,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | #78 | Prontidão para produção | aberto | E193 |
 | #79 | Webhooks de transportadora disparam | parcial | E065 |
 | O-01 | Push dispara (05-06 RESOLVIDO) | parcial | E067 |
-| O-06 | "Economia Garantida" sem IA/Bitrix falsos… | parcial | E044 |
+| O-06 | "Economia Garantida" sem IA/Bitrix falsos… | resolvido (E044) | E044 |
 | O-08 | 2FA no servidor (07-01 RESOLVIDO) | bloqueado | E017 |
 | O-10 | Alerta de rollback (10-04 RESOLVIDO) | parcial | E058 |
 | O-12 | SLO sem cron fantasma (01-21) | aberto | E194 |
@@ -111,16 +111,16 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | _regras-de-negocio | Regras extraídas | aberto | E192 |
 | _ordem | Ordem/placar do backlog | aberto | E192 |
 | UI-Index-02 | Recomendações de IA reais | aberto | E034 |
-| UI-Index-03 | Nexus Score real | parcial | E043 |
-| UI-Index-04 | Otimizar rotas no mapa do painel | aberto | E041 |
+| UI-Index-03 | Nexus Score real | resolvido (E043) | E043 |
+| UI-Index-04 | Otimizar rotas no mapa do painel | resolvido (E041) | E041 |
 | UI-Index-05 | Gráfico de volume por hora | aberto | E039 |
-| UI-Index-06 | Ação "REBOOT_OBD_GATEWAY" na anomalia | aberto | E041 |
+| UI-Index-06 | Ação "REBOOT_OBD_GATEWAY" na anomalia | resolvido (E041) | E041 |
 | UI-Index-08 | Status do sinal e do GPS no HUD | parcial | E040 |
 | UI-MapaRotas-03 | Telemetria BIOSYNC | aberto | E042 |
 | UI-MapaRotas-04 | Entrega sem endereço não vira pino | parcial | E051 |
 | UI-RastreamentoRealTime-03 | Dados do veículo reais | parcial | E040 |
-| UI-RastreamentoPublico-01 | Erro distinto de "não achado" | aberto | E050 |
-| UI-CotacaoFrete-02 | Texto da aba "IA Recomendação" | parcial | E044 |
+| UI-RastreamentoPublico-01 | Erro distinto de "não achado" | resolvido (E050) | E050 |
+| UI-CotacaoFrete-02 | Texto da aba "IA Recomendação" | resolvido (E044) | E044 |
 | UI-CotacaoFrete-03 | Modelos, favoritos e histórico de cotação | parcial | E139 |
 | UI-RotasTransportadoras-01 | Selecionar a transportadora da rota | parcial | E167 |
 | UI-AlertasCusto-01 | Criar alerta de custo como configurado | aberto | E069 |
@@ -136,9 +136,9 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | UI-GestaoRodonaves-02 | Atualizar a tela após a ação | aberto | E106 |
 | UI-AutomacaoRegras-01 | Regras automáticas no servidor | parcial | E063 |
 | UI-ConfiguracoesFrete-01 | Fluxo RPA (retentativa e captura de PDF) | aberto | E053 |
-| UI-InteligenciaFrete-01 | Economia potencial por consolidação | aberto | E035 |
+| UI-InteligenciaFrete-01 | Economia potencial por consolidação | resolvido (E035/E036) | E035 |
 | UI-DashboardExecutivo-01 | Metas configuráveis | aberto | E037 |
-| UI-AuditTrail-01 | Mostrar erro de carga | aberto | E050 |
+| UI-AuditTrail-01 | Mostrar erro de carga | resolvido (E050) | E050 |
 | UI-Despachos-01 | Histórico do Kanban gravado | aberto | E049 |
 | UI-LojaRecompensas-01 | XP e moedas só pelo servidor | parcial | E015 |
 | UI-Morto-04 | Schemas Zod compartilhados | parcial | E168 |
@@ -420,7 +420,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | PER-5 | "Dashboards <5 ms" | nv | E188 |
 | REL-1 | "Dashboard 100% real-time, sem mocks" | parcial | E034 |
 | REL-3 | "Lighthouse 10/10" | nv | E188 |
-| REL-4 | "Integridade 10/10 real-time total" | parcial | E036 |
+| REL-4 | "Integridade 10/10 real-time total" | resolvido (E035/E036) | E036 |
 | INV-1 | Coletas "Status Real-time" | parcial | E072 |
 | INV-2 | PWA offline | parcial | E166 |
 | INV-3 | IA "Gemini 2.0 Flash" | aberto | E196 |
@@ -504,7 +504,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H1-081 | Cotações salvas | parcial | E090 |
 | H1-082 | Simulador de cenários | parcial | E140 |
 | H1-083 | Cotar Rodonaves na aba própria | bloqueado | E060, E061 |
-| H1-084 | Texto "Economia garantida / IA / histórico… | parcial | E044 |
+| H1-084 | Texto "Economia garantida / IA / histórico… | resolvido (E044) | E044 |
 | H1-089 | Cotar Rodonaves no multicanal | bloqueado | E060, E061 |
 | H1-091 | Cotar Melhor Envio com medidas reais | aberto | E101 |
 | H1-092 | Canal "API" só para quem tem API | aberto | E045 |
@@ -580,11 +580,11 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H1-176 | Mapa de rotas com entrega no lugar certo | parcial | E051 |
 | H1-178 | Trânsito e clima no mapa | parcial | E062 |
 | H1-179 | Zonas de risco por clima | bloqueado | E062 |
-| H1-182 | Roteirização / otimizar rotas | bloqueado | E041, E162 |
+| H1-182 | Roteirização / otimizar rotas | parcial (E041 resolvido) | E041, E162 |
 | H1-183 | Página do motorista com GPS | aberto | E161 |
 | H1-185 | Telemetria BIOSYNC do motorista | bloqueado | E042 |
-| H1-186 | Protocolo "REBOOT_OBD_GATEWAY" no veículo | aberto | E041 |
-| H1-187 | Cliente consulta por código, NF ou número… | parcial | E050 |
+| H1-186 | Protocolo "REBOOT_OBD_GATEWAY" no veículo | resolvido (E041) | E041 |
+| H1-187 | Cliente consulta por código, NF ou número… | resolvido (E050) | E050 |
 | H1-190 | WhatsApp ao cliente na mudança de status | bloqueado | E076 |
 | H1-191 | Aviso de atraso ao cliente | bloqueado | E076 |
 | H1-192 | Webhook de status para o sistema do cliente | parcial | E066 |
@@ -595,7 +595,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H1-198 | Excluir conciliação sem perder registro | aberto | E087, E088 |
 | H1-199 | Conciliação automática | aberto | E085 |
 | H1-201 | Painel de custos por transportadora | parcial | E147 |
-| H1-202 | Economia potencial por consolidação | parcial | E035 |
+| H1-202 | Economia potencial por consolidação | resolvido (E035/E036) | E035 |
 | H1-203 | Contestar cobrança e exportar ao financeiro | parcial | E143 |
 | H1-205 | Conta em decimal exato (sem erro de centavos) | parcial | E089 |
 | H1-208 | Criar alerta (valor máximo/mínimo/variação,… | aberto | E069 |
@@ -618,7 +618,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H1-243 | Tela, menu, cartão de configuração e botão… | parcial | E195 |
 | H2-003 | AUT-03 Criar conta só para pessoa autorizada… | aberto | E010 |
 | H2-004 | AUT-04 Entrar com Google | aberto | E010 |
-| H2-007 | AUT-07 Tela de login sem promessa falsa | parcial | E044 |
+| H2-007 | AUT-07 Tela de login sem promessa falsa | resolvido (E044) | E044 |
 | H2-010 | MFA-02 Pedir o código 2FA no login | bloqueado | E017 |
 | H2-011 | MFA-03 2FA obrigatório para administrador | aberto | E016 |
 | H2-012 | MFA-04 Entrar com passkey (biometria do… | parcial | E173 |
@@ -636,7 +636,7 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H2-031 | SEG-01 Bloquear login após muitas tentativas | parcial | E018 |
 | H2-032 | SEG-02 Bloquear acesso por país ou IP | parcial | E018 |
 | H2-033 | SEG-03 Ver histórico de tentativas de login | parcial | E014 |
-| H2-037 | SEG-07 Trilha de auditoria (quem mudou o quê) | parcial | E050 |
+| H2-037 | SEG-07 Trilha de auditoria (quem mudou o quê) | resolvido (E050) | E050 |
 | H2-038 | SEG-08 Registrar quem leu dado pessoal | parcial | E176 |
 | H2-039 | SEG-09 Credenciais das transportadoras… | aberto | E007, E008 |
 | H2-040 | SEG-10 Funções do servidor só para quem pode… | parcial | E024 |
@@ -650,12 +650,12 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H2-051 | LGP-01 Atender pedido de exclusão do titular | parcial | E175 |
 | H2-052 | LGP-02 Encarregado de dados (DPO) real | bloqueado | E176 |
 | H2-054 | LGP-04 Prazo de guarda e expurgo do que foi… | bloqueado | E177 |
-| H2-055 | DSH-01 Números reais no painel inicial | parcial | E036 |
+| H2-055 | DSH-01 Números reais no painel inicial | resolvido (E035/E036) | E036 |
 | H2-057 | DSH-03 Painel OTIF por transportadora | parcial | E038 |
 | H2-060 | DSH-06 Metas do painel executivo… | aberto | E037 |
 | H2-062 | DSH-08 Criar alerta de custo | aberto | E069 |
 | H2-063 | DSH-09 Disparar alerta de custo quando o… | aberto | E070 |
-| H2-065 | DSH-11 Economia por consolidação de frete | parcial | E035 |
+| H2-065 | DSH-11 Economia por consolidação de frete | resolvido (E035/E036) | E035 |
 | H2-072 | DSH-18 Prazo da Rodonaves no calendário | bloqueado | E096 |
 | H2-073 | DSH-19 Painéis atualizam sozinhos (tempo… | parcial | E072 |
 | H2-075 | DSH-21 Gráfico de volume por hora | aberto | E039 |
@@ -670,13 +670,13 @@ Todo ID aberto aparece com as etapas que o tratam. A última etapa listada é a 
 | H2-089 | ANA-13 Zonas de risco por clima | bloqueado | E062 |
 | H2-090 | ANA-14 Auto-cura de dados (Nexus) | parcial | E047 |
 | H2-091 | ANA-15 Log tático do Nexus | parcial | E073 |
-| H2-092 | ANA-16 Executar protocolo Nexus no veículo | aberto | E041 |
-| H2-093 | ANA-17 Nexus Score do usuário | parcial | E043 |
+| H2-092 | ANA-16 Executar protocolo Nexus no veículo | resolvido (E041) | E041 |
+| H2-093 | ANA-17 Nexus Score do usuário | resolvido (E043) | E043 |
 | H2-095 | ANA-19 Telemetria biométrica do motorista… | bloqueado | E042 |
 | H2-097 | MAP-02 Pino no endereço certo (sem pino… | parcial | E051 |
 | H2-098 | MAP-03 Transformar endereço em coordenada | parcial | E155 |
 | H2-101 | MAP-06 Camada de clima no mapa | parcial | E062 |
-| H2-103 | MAP-08 Otimizar e roteirizar rotas | bloqueado | E041, E162 |
+| H2-103 | MAP-08 Otimizar e roteirizar rotas | parcial (E041 resolvido) | E041, E162 |
 | H2-104 | MAP-09 Trocar provedor de mapa… | bloqueado | E162 |
 | H2-105 | MAP-10 Cadastrar pontos de origem (centros… | parcial | E137 |
 | H2-106 | MAP-11 Coordenadas em clientes, fornecedores… | aberto | E154 |

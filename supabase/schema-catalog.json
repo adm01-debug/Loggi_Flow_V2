@@ -1906,7 +1906,7 @@
         "transportadora_rotas.updated_at:timestamp with time zone:not-null",
         "transportadoras.id:uuid:not-null",
         "transportadoras.razao_social:text:not-null",
-        "transportadoras.cnpj:text:not-null",
+        "transportadoras.cnpj:text:nullable",
         "transportadoras.nome_fantasia:text:not-null",
         "transportadoras.contato_comercial:text:not-null",
         "transportadoras.email_comercial:text:not-null",
@@ -2232,7 +2232,7 @@
         "transportadora_credenciais_migrar_claro",
         "update_user_streak"
     ],
-    "generated_at": "2026-12-29",
+    "generated_at": "2026-12-30",
     "format_version": 2,
     "check_constraints": [
         "achievements.achievements_rarity_check:CHECK ((rarity = ANY (ARRAY['common'::text, 'rare'::text, 'epic'::text, 'legendary'::text])))",

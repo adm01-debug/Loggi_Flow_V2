@@ -131,14 +131,20 @@ describe("readSheetRows", () => {
     expect(linhas).toEqual([]);
   });
 
-  it("arquivo que nao e planilha nao devolve nenhuma linha", async () => {
-    // Estado atual medido: o XLSX engole o conteudo e resolve vazio, em vez de
-    // rejeitar. O importante aqui e que NADA seja importado (ver relatorio).
-    const linhas = await readSheetRows(
-      new File(["isto nao e uma planilha"], "nota.txt"),
-    );
+  it("arquivo que nao e planilha e recusado com mensagem, nao importado vazio", async () => {
+    // E168: a extensao nao prova o conteudo. Um .txt (ou PDF renomeado para
+    // .xlsx) tem de parar aqui com orientacao ao operador — antes o XLSX
+    // engolia o conteudo e a conciliacao subia com zero linhas.
+    const nota = new File(["isto nao e uma planilha"], "nota.txt");
 
-    expect(linhas).toEqual([]);
+    await expect(readSheetRows(nota)).rejects.toThrow(/planilha \.xlsx\/\.xls/);
+  });
+
+  it("PDF renomeado para .xlsx e recusado", async () => {
+    // Caso real: boleto/relatorio do portal salvo com o nome .xlsx.
+    const pdf = new File(["%PDF-1.7\n..."], "fatura.xlsx");
+
+    await expect(readSheetRows(pdf)).rejects.toThrow(/PDF, não uma planilha/);
   });
 
   it("xlsx corrompido/protegido rejeita em vez de importar vazio", async () => {
@@ -159,6 +165,11 @@ describe("readSheetRows", () => {
       onload: ((evento: ProgressEvent) => void) | null = null;
       onerror: (() => void) | null = null;
       readAsBinaryString() {
+        setTimeout(() => this.onerror?.(), 0);
+      }
+      // E168: `readSheetRows` agora confere o cabeçalho antes de abrir a
+      // planilha, e essa conferência lê por `readAsArrayBuffer`.
+      readAsArrayBuffer() {
         setTimeout(() => this.onerror?.(), 0);
       }
     }

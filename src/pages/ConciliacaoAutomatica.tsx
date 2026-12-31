@@ -26,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/formatters";
+import { entregasJaUsadas, itensPendentes } from "@/lib/conciliacaoSemDuplicar";
 
 interface FaturaItem {
   id: string;
@@ -123,9 +124,15 @@ export default function ConciliacaoAutomatica() {
   } = useQuery({
     queryKey: ["conciliacao-itens"],
     queryFn: async () => {
+      // E590: so item pendente entra no cruzamento. Sem isto, rodar a
+      // conciliacao de novo reprocessava itens ja conciliados e podia apontar
+      // uma segunda fatura para a mesma entrega - pagamento duplicado. O
+      // `autoMatch` de `useConciliacao` ja filtra por "pendente"; esta tela
+      // era a unica que nao filtrava.
       const { data, error } = await supabase
         .from("conciliacao_itens_importados")
         .select("*")
+        .eq("status", "pendente")
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) throw error;
@@ -134,8 +141,36 @@ export default function ConciliacaoAutomatica() {
     enabled: !!user?.id,
   });
 
+  // Entregas que ja pertencem a um item conciliado/em divergencia de rodada
+  // anterior: mesmo que o item nao esteja nesta leva, a entrega nao pode voltar
+  // a casar. E isto que impede a mesma fatura de ser paga duas vezes.
+  const entregasJaConciliadas = useQuery({
+    queryKey: ["conciliacao-entregas-ja-usadas"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("conciliacao_itens_importados")
+        .select("item_sistema_id, status")
+        .not("item_sistema_id", "is", null)
+        .in("status", ["conciliado", "divergencia"])
+        .limit(5000);
+      if (error) throw error;
+      return entregasJaUsadas(
+        (data ?? []) as { item_sistema_id: string | null; status: string }[],
+      );
+    },
+    enabled: !!user?.id,
+  });
+
   const runAutoMatch = async () => {
     if (!entregas || !itensImportados) return;
+    // Sem a lista de entregas ja usadas nao ha como garantir que a rodada nao
+    // repita uma entrega: recusa em vez de arriscar pagar duas vezes.
+    if (!entregasJaConciliadas.isSuccess) {
+      toast.error(
+        "Não foi possível conferir quais entregas já foram conciliadas. Tente de novo em instantes. Nada foi gravado.",
+      );
+      return;
+    }
     setIsProcessing(true);
 
     // Declarado fora do try: se a gravacao falhar, o cruzamento ja feito ainda
@@ -144,9 +179,9 @@ export default function ConciliacaoAutomatica() {
     try {
       // Uma entrega do sistema casa com um item só: reaproveitar a mesma
       // entrega em dois lançamentos concilia fatura errada (mesma regra do #1101).
-      const entregasUsadas = new Set<string>();
+      const entregasUsadas = new Set<string>(entregasJaConciliadas.data);
 
-      for (const item of itensImportados) {
+      for (const item of itensPendentes(itensImportados)) {
         const fatura: FaturaItem = {
           id: item.id,
           transportadora_nome: item.transportadora_nome || "",

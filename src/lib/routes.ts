@@ -80,6 +80,9 @@ export const rotas: RotaDoApp[] = [
   { path: "/mapa-rotas", label: "Mapa de Rotas", section: "Rede Logística" },
   { path: "/central-rastreamento", label: "Central de Rastreamento", section: "Rede Logística" },
   { path: "/rastreamento-motorista", label: "Rastreamento de Motorista", section: "Rede Logística" },
+  // E284: pedido de corrida (grava e publica a ida) e aprovacao acima do teto (gestor/admin).
+  { path: "/pedir-corrida", label: "Pedir Corrida", section: "Rede Logística" },
+  { path: "/corridas-aprovacao", label: "Corridas a Aprovar", section: "Rede Logística" },
   { path: "/integracoes-transportadoras", label: "Integrações de Transportadoras", section: "Rede Logística", requiresAdmin: true },
   { path: "/matriz-capacidades", label: "Matriz de Capacidades", section: "Rede Logística", requiresAdmin: true },
   { path: "/gestao-rodonaves", label: "Rodonaves RTE", section: "Rede Logística" },

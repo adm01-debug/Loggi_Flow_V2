@@ -29,7 +29,9 @@ export const EDGE_FUNCTIONS = 56;
  */
 // Etapa 190: `warning-budget-ratchet.yml` entrou no repositorio junto do commit
 // que sobe o teto de avisos sozinho em push na main.
-export const PIPELINES_CI_CD = 20;
+// Etapa Braspress: `prova-banco.yml` (prova de leitura no banco oficial) e
+// `prova-braspress.yml` entram junto das duas entregas de prova.
+export const PIPELINES_CI_CD = 22;
 
 /**
  * Telas com rota própria, derivado do registro de rotas (`src/lib/routes.ts`).
