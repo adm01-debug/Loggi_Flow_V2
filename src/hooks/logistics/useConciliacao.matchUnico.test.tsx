@@ -118,9 +118,10 @@ describe("useConciliacao.autoMatch — entrega unica por item", () => {
       retorno = await result.current.autoMatch.mutateAsync("c1");
     });
 
-    expect(retorno).toEqual({ matched: 1, divergencias: 0 });
-    const [upsertOps] = upserts();
-    const atualizacoes = upsertOps[0].args[0] as Array<Record<string, unknown>>;
+    expect(retorno).toEqual({ matched: 1, divergencias: 0, puladas: 0 });
+    const atualizacoes = upserts().map(
+      (ops) => ops[0].args[0] as Record<string, unknown>,
+    );
     expect(atualizacoes).toHaveLength(1);
     expect(atualizacoes[0]).toMatchObject({ id: "i1", item_sistema_id: "e1" });
   });
@@ -138,7 +139,7 @@ describe("useConciliacao.autoMatch — entrega unica por item", () => {
       retorno = await result.current.autoMatch.mutateAsync("c1");
     });
 
-    expect(retorno).toEqual({ matched: 0, divergencias: 0 });
+    expect(retorno).toEqual({ matched: 0, divergencias: 0, puladas: 0 });
     expect(upserts()).toHaveLength(0);
   });
 
@@ -150,8 +151,9 @@ describe("useConciliacao.autoMatch — entrega unica por item", () => {
       await result.current.autoMatch.mutateAsync("c1");
     });
 
-    const [upsertOps] = upserts();
-    const atualizacoes = upsertOps[0].args[0] as Array<Record<string, unknown>>;
+    const atualizacoes = upserts().map(
+      (ops) => ops[0].args[0] as Record<string, unknown>,
+    );
     expect(atualizacoes).toHaveLength(1);
     expect(atualizacoes[0]).toMatchObject({
       id: "i1",
