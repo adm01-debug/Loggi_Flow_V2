@@ -38,6 +38,7 @@ import {
   Navigation,
   Pencil,
   UserCheck,
+  XCircle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -144,7 +145,7 @@ export function PickupDetailsDialog({
 
   if (!pickup) return null;
 
-  const updateStatus = async (newStatus: ColetaStatus) => {
+  const updateStatus = async (newStatus: ColetaStatus, motivo?: string) => {
     if (!pickup) return;
 
     // Manda so o que muda: regravar `data_efetiva_coleta` com o valor que esta
@@ -152,11 +153,15 @@ export function PickupDetailsDialog({
     const patch: {
       status: Database["public"]["Enums"]["coleta_status"];
       data_efetiva_coleta?: string;
+      motivo_cancelamento?: string;
     } = {
       status: newStatus as Database["public"]["Enums"]["coleta_status"],
     };
     if (newStatus === "em_transito") {
       patch.data_efetiva_coleta = new Date().toISOString();
+    }
+    if (newStatus === "cancelada" && motivo) {
+      patch.motivo_cancelamento = motivo;
     }
 
     // Travamento otimista (ficha 01-05), mesmo padrao de PickupDialog: este e o
@@ -196,6 +201,18 @@ export function PickupDetailsDialog({
     // antes dela deixaria o snapshot uma versão atrás e a escrita seguinte
     // desta mesma ficha acusaria conflito sem ninguém ter mexido junto.
     await onStatusUpdate();
+  };
+
+  // E365: cancelar exige motivo. Sem ele o historico diz que cancelou, nao por que.
+  const cancelarColeta = async () => {
+    const motivo = window.prompt("Motivo do cancelamento desta coleta:");
+    if (motivo === null) return;
+    const limpo = motivo.trim();
+    if (!limpo) {
+      toast.error("Informe o motivo do cancelamento.");
+      return;
+    }
+    await updateStatus("cancelada", limpo);
   };
 
   /**
@@ -750,6 +767,17 @@ export function PickupDetailsDialog({
                         Conferência Blindada
                       </Button>
                     )}
+                    {pickup.status !== "finalizada" &&
+                      pickup.status !== "cancelada" && (
+                        <Button
+                          onClick={cancelarColeta}
+                          variant="outline"
+                          className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-xs border-2 border-destructive/30 text-destructive hover:bg-destructive/5"
+                        >
+                          <XCircle className="w-4.5 h-4.5 mr-2" /> Cancelar
+                          Coleta
+                        </Button>
+                      )}
                   </div>
                 </div>
               </TabsContent>
