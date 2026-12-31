@@ -57,6 +57,54 @@ export interface ItemSistema {
   descricao: string;
 }
 
+interface MatchAutomatico {
+  id: string;
+  status: "conciliado" | "divergencia";
+  item_sistema_id: string;
+  diferenca_valor: number;
+  conciliado_em: string;
+  conciliado_por: string | undefined;
+}
+
+// Paginado: o PostgREST devolve no maximo 1000 linhas por chamada, e uma entrega
+// presa que ficasse de fora voltaria a ser candidata.
+async function buscarEntregasPresas(): Promise<Set<string>> {
+  const PAGINA = 1000;
+  const presas = new Set<string>();
+  for (let inicio = 0; ; inicio += PAGINA) {
+    const { data, error } = await supabase
+      .from("conciliacao_itens_importados")
+      .select("item_sistema_id")
+      .in("status", ["conciliado", "divergencia"])
+      .not("item_sistema_id", "is", null)
+      .order("id", { ascending: true })
+      .range(inicio, inicio + PAGINA - 1);
+    if (error) throw error;
+    const lote = data || [];
+    for (const linha of lote) {
+      if (linha.item_sistema_id) presas.add(linha.item_sistema_id);
+    }
+    if (lote.length < PAGINA) return presas;
+  }
+}
+
+// Item a item: o índice único pode recusar uma entrega que outra pessoa
+// conciliou enquanto esta rodada corria. Nesse caso o item fica pendente e
+// a rodada segue; parar tudo por causa de um item perderia o resto.
+async function gravarMatches(
+  updates: MatchAutomatico[],
+): Promise<MatchAutomatico[]> {
+  const gravados: MatchAutomatico[] = [];
+  for (const update of updates) {
+    const { error } = await supabase
+      .from("conciliacao_itens_importados")
+      .upsert(update as never);
+    if (!error) gravados.push(update);
+    else if (error.code !== "23505") throw error;
+  }
+  return gravados;
+}
+
 export function useConciliacao() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -306,34 +354,16 @@ export function useConciliacao() {
         throw new Error("Nenhum item pendente para conciliar");
       }
 
-      let matched = 0;
-      let divergencias = 0;
       const now = new Date().toISOString();
 
-      // Compute all matches in memory first, then batch-upsert — avoids N sequential DB calls
-      const updates: {
-        id: string;
-        status: string;
-        item_sistema_id: string;
-        diferenca_valor: number;
-        conciliado_em: string;
-        conciliado_por: string | undefined;
-      }[] = [];
+      // Compute all matches in memory first; writes happen afterwards, one per item.
+      const updates: MatchAutomatico[] = [];
 
       // Uma entrega do sistema casa com um item só: reaproveitar a mesma entrega
       // em dois lançamentos concilia fatura errada e fecha o mês com valor errado.
       // A rodada antes só olhava para si mesma: entrega já presa em outra
       // conciliação era escolhida de novo e o banco recusava no meio.
-      const entregasUsadas = new Set<string>();
-      const { data: jaPresas, error: presasError } = await supabase
-        .from("conciliacao_itens_importados")
-        .select("item_sistema_id")
-        .in("status", ["conciliado", "divergencia"])
-        .not("item_sistema_id", "is", null);
-      if (presasError) throw presasError;
-      for (const linha of jaPresas || []) {
-        if (linha.item_sistema_id) entregasUsadas.add(linha.item_sistema_id);
-      }
+      const entregasUsadas = await buscarEntregasPresas();
       // Valor só decide quando aponta para uma entrega única: dois lançamentos de
       // mesmo valor não dizem qual entrega é qual, então o item fica pendente.
       const casarEntrega = (item: {
@@ -369,28 +399,13 @@ export function useConciliacao() {
             conciliado_em: now,
             conciliado_por: user?.id,
           });
-          if (status === "conciliado") matched++;
-          else divergencias++;
         }
       }
 
-      // Item a item: o índice único pode recusar uma entrega que outra pessoa
-      // conciliou enquanto esta rodada corria. Nesse caso o item fica pendente e
-      // a rodada segue; parar tudo por causa de um item perderia o resto.
-      let puladas = 0;
-      for (const update of updates) {
-        const { error: gravacaoError } = await supabase
-          .from("conciliacao_itens_importados")
-          .upsert(update as never);
-        if (!gravacaoError) continue;
-        if (gravacaoError.code === "23505") {
-          puladas++;
-          if (update.status === "conciliado") matched--;
-          else divergencias--;
-          continue;
-        }
-        throw gravacaoError;
-      }
+      const gravados = await gravarMatches(updates);
+      const matched = gravados.filter((g) => g.status === "conciliado").length;
+      const divergencias = gravados.length - matched;
+      const puladas = updates.length - gravados.length;
 
       // Update conciliacao totals
       const { data: updatedItems } = await supabase

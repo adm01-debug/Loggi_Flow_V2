@@ -32,8 +32,7 @@ vi.mock("@/integrations/supabase/client", () => ({
               );
               const procuraPresas = colunas === "item_sistema_id";
               const alvo = ops.find((o) => o.m === "upsert")?.args[0] as
-                | { item_sistema_id?: string }
-                | undefined;
+                { item_sistema_id?: string } | undefined;
               if (
                 alvo?.item_sistema_id &&
                 mocks.recusa23505.includes(alvo.item_sistema_id)
@@ -47,9 +46,18 @@ vi.mock("@/integrations/supabase/client", () => ({
               }
               let data: unknown = null;
               if (table === "entregas") data = mocks.entregas;
-              else if (procuraPresas) data = mocks.jaPresas;
-              else if (colunas !== "") data = mocks.pendentes;
-              return (ok: (v: unknown) => unknown, ko: (e: unknown) => unknown) =>
+              else if (procuraPresas) {
+                const faixa = ops.find((o) => o.m === "range");
+                const [ini, fim] = (faixa?.args ?? [0, 999]) as [
+                  number,
+                  number,
+                ];
+                data = mocks.jaPresas.slice(ini, fim + 1);
+              } else if (colunas !== "") data = mocks.pendentes;
+              return (
+                ok: (v: unknown) => unknown,
+                ko: (e: unknown) => unknown,
+              ) =>
                 Promise.resolve({ data, error: null, count: 1 }).then(ok, ko);
             }
             return (...args: unknown[]) => {
@@ -140,6 +148,27 @@ describe("useConciliacao.autoMatch e as entregas que ja estao presas", () => {
       .find((ops) => ops.some((o) => o.m === "in"));
     expect(consultaPresas).toBeDefined();
     expect(consultaPresas?.some((o) => o.m === "not")).toBe(true);
+  });
+
+  it("enxerga entrega presa alem da primeira pagina", async () => {
+    mocks.jaPresas = [
+      ...Array.from({ length: 1000 }, (_, i) => ({ item_sistema_id: `x${i}` })),
+      { item_sistema_id: "e1" },
+    ];
+    mocks.pendentes = [{ id: "i1", valor: 100, referencia_externa: "ENT-100" }];
+
+    const { result } = renderHookWithQuery(() => useConciliacao());
+    act(() => result.current.setSelectedConciliacao(conciliacao));
+    await waitFor(() =>
+      expect(result.current.entregasSistema).toHaveLength(
+        mocks.entregas.length,
+      ),
+    );
+    await act(async () => {
+      await result.current.autoMatch.mutateAsync("c1");
+    });
+
+    expect(upserts()).toHaveLength(0);
   });
 
   it("pula o item que o banco recusa por 23505 e segue com o resto", async () => {
