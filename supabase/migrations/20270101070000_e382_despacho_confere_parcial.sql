@@ -93,10 +93,10 @@ end;
 $function$
 ;
 CREATE OR REPLACE FUNCTION public.loggi_conferir_envio_parcial(_entrega_id uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO ''
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE SECURITY DEFINER
+SET search_path TO ''
 AS $function$
 declare
   v_pedido text;
@@ -104,26 +104,16 @@ declare
   v_total integer;
   v_ja_saiu integer;
   v_autorizado integer;
-  v_falta integer;
-  v_remessa jsonb := '{}'::jsonb;
-  v_parcial boolean := false;
-  v_tem_item boolean := false;
-  v_itens_incompletos jsonb := '[]'::jsonb;
-  v_falta_autorizacao jsonb := '[]'::jsonb;
+  v_falta jsonb := '[]'::jsonb;
   v_sem_total jsonb := '[]'::jsonb;
+  v_tem_item boolean := false;
+  v_parcial boolean := false;
   v_pend record;
-  v_totais_depois jsonb := '[]'::jsonb;
 begin
   select e.champions_pedido_id into v_pedido
     from public.entregas e
    where e.id = _entrega_id;
 
-  if v_pedido is null then
-    return jsonb_build_object('completo', true, 'motivo', 'remessa sem pedido do Champions', 'itens', '[]'::jsonb);
-  end if;
-
-  -- Remessa sem elo ao Champions, ou pedido cujo total ainda nao chegou
-  -- (pedido.formalizado): nao da para dizer que e completo nem que e parcial.
   if v_pedido is null then
     return jsonb_build_object('completo', true, 'motivo', 'remessa sem pedido do Champions', 'itens', '[]'::jsonb);
   end if;
@@ -141,26 +131,44 @@ begin
      where i.entrega_id = _entrega_id
      group by i.champions_item_id
   loop
+    v_tem_item := true;
+
     select coalesce(sum(t.quantidade), 0)::integer into v_total
       from public.pedido_itens t
      where t.pedido_id = v_pedido
        and t.champions_item_id = v_item.champions_item_id
        and t.cancelado_em is null;
+    v_total := coalesce(v_total, 0);
 
-    v_tem_item := true;
     if v_total = 0 then
       v_sem_total := v_sem_total || to_jsonb(v_item.champions_item_id);
       continue;
     end if;
 
-    select coalesce(sum(t.quantidade), 0)::integer into v_ja_saiu
-      from public.entrega_itens t
-      join public.entregas e on e.id = t.entrega_id
-     where e.champions_pedido_id = v_pedido
-       and t.champions_item_id = v_item.champions_item_id
-       and e.id <> _entrega_id
-       and e.deleted_at is null
-       and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue');
+    -- Ja saiu: som de outras remessas PARCIAIS ja despachadas deste pedido.
+    -- Remessa completa nao consome autorizacao e nao entra na conta.
+    with outras as (
+      select e.id,
+             (select count(*) from public.pedido_itens p
+               where p.pedido_id = v_pedido
+                 and p.cancelado_em is null
+                 and not exists (
+                   select 1 from public.entrega_itens x
+                    where x.entrega_id = e.id
+                      and x.champions_item_id = p.champions_item_id
+                      and x.quantidade >= p.quantidade)) as itens_faltando
+        from public.entregas e
+       where e.champions_pedido_id = v_pedido
+         and e.id <> _entrega_id
+         and e.deleted_at is null
+         and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue')
+    )
+    select coalesce(sum(x.quantidade), 0)::integer into v_ja_saiu
+      from public.entrega_itens x
+      join outras o on o.id = x.entrega_id
+     where x.champions_item_id = v_item.champions_item_id
+       and o.itens_faltando > 0;
+    v_ja_saiu := coalesce(v_ja_saiu, 0);
 
     select coalesce(sum(least(
              a.quantidade,
@@ -172,31 +180,31 @@ begin
      where a.champions_pedido_id = v_pedido
        and a.champions_item_id = v_item.champions_item_id
        and a.cancelada_em is null;
+    v_autorizado := coalesce(v_autorizado, 0);
 
-    -- Ja saiu + esta remessa podem passar do total? So o excedente pede
-    -- autorizacao. (Item que so repete o total nao e excedente.)
-    v_falta := greatest(v_ja_saiu + v_item.quantidade - v_total - v_autorizado, 0);
+    -- O autorizado vale o menor entre o autorizado e o total atual
+    -- (pedido.alterado reduz o total: o que passou do total nao vale).
+    v_autorizado := least(v_autorizado, v_total);
 
-    if v_falta > 0 then
-      v_falta_autorizacao := v_falta_autorizacao || jsonb_build_object(
+    if v_ja_saiu + v_item.quantidade > v_total then
+      -- Passou do total: e sempre parcial (o total do pedido nao permite).
+      -- A autorizacao cobre no maximo o total; o excedente precisa de
+      -- autorizacao alem dele, que nunca existe.
+      v_parcial := true;
+      v_falta := v_falta || jsonb_build_object(
         'champions_item_id', v_item.champions_item_id,
-        'falta_autorizar', v_falta::text);
-    end if;
-
-    -- Parte 2 da regra: se esta remessa nao fecha o item, ele tem de caber no
-    -- autorizado (ja saiu + esta remessa <= autorizado). Anota para decidir
-    -- depois do laco: so e parcial se, no fim, algum item do pedido ficar
-    -- incompleto (o resto que fecha o pedido nunca e parcial).
-    if v_ja_saiu + v_item.quantidade < v_total
-       and v_ja_saiu + v_item.quantidade > v_autorizado then
-      v_itens_incompletos := v_itens_incompletos || jsonb_build_object(
-        'champions_item_id', v_item.champions_item_id,
-        'excede', (v_ja_saiu + v_item.quantidade - v_autorizado)::text);
+        'falta_autorizar', (v_ja_saiu + v_item.quantidade - v_total)::text);
+    elsif v_ja_saiu + v_item.quantidade < v_total then
+      v_parcial := true;
+      if v_ja_saiu + v_item.quantidade > v_autorizado then
+        v_falta := v_falta || jsonb_build_object(
+          'champions_item_id', v_item.champions_item_id,
+          'falta_autorizar', (v_ja_saiu + v_item.quantidade - v_autorizado)::text);
+      end if;
     end if;
   end loop;
 
   if not v_tem_item then
-    -- Remessa sem item: nao da para dizer que e completa nem que e parcial.
     return jsonb_build_object(
       'completo', false,
       'motivo', 'remessa sem itens',
@@ -204,20 +212,8 @@ begin
       'itens', '[]'::jsonb);
   end if;
 
-  -- Soma das quantidades desta remessa, por item do pedido (nunca soma no
-  -- laco item a item: no laco de registro de plpgsql isso da erro).
-  select coalesce(jsonb_object_agg(s.item_id, s.soma), '{}'::jsonb)
-    into v_remessa
-    from (select i.champions_item_id as item_id, sum(i.quantidade)::integer as soma
-            from public.entrega_itens i
-           where i.entrega_id = _entrega_id
-           group by i.champions_item_id) s;
-
-  -- Regra 1: se, com esta remessa, todos os itens do pedido chegam ao total,
-  -- e o pedido completo, ou o resto dele: despacha sem autorizacao.
-  -- Regra 2: senao e parcial: cada item da remessa tem de caber no
-  -- autorizado; nao coube, e o item entra em 'itens' (falta autorizar).
-  v_parcial := false;
+  -- Itens do pedido que esta remessa deixa incompletos (mesmo sem entrar na
+  -- remessa). Nao havendo item faltante, a remessa e o resto: completo.
   if jsonb_array_length(v_sem_total) = 0 then
     for v_pend in
       select t.champions_item_id,
@@ -229,17 +225,16 @@ begin
                           and x.champions_item_id = t.champions_item_id
                           and e.deleted_at is null
                           and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue')
-                          and e.id <> _entrega_id), 0) as ja_saiu
+                          and e.id <> _entrega_id), 0) as ja_todos
         from public.pedido_itens t
        where t.pedido_id = v_pedido
          and t.cancelado_em is null
     loop
-      v_parcial := (v_pend.ja_saiu + coalesce((v_remessa->>v_pend.champions_item_id)::integer, 0)) < v_pend.total;
-      if v_parcial then
-        exit;
-      end if;
-          v_parcial := (v_pend.ja_saiu + coalesce((v_remessa->>v_pend.champions_item_id)::integer, 0)) < v_pend.total;
-      if v_parcial then
+      if coalesce(v_pend.ja_todos, 0) + coalesce((select sum(i.quantidade)::integer
+                                                    from public.entrega_itens i
+                                                   where i.entrega_id = _entrega_id
+                                                     and i.champions_item_id = v_pend.champions_item_id), 0) < v_pend.total then
+        v_parcial := true;
         exit;
       end if;
     end loop;
@@ -247,72 +242,15 @@ begin
     v_parcial := true;
   end if;
 
-  if v_parcial then
-    for v_pend in
-      select value as x from jsonb_array_elements(v_itens_incompletos)
-    loop
-      v_falta_autorizacao := v_falta_autorizacao || jsonb_build_object(
-        'champions_item_id', v_pend.x->>'champions_item_id',
-        'falta_autorizar', v_pend.x->>'excede');
-    end loop;
-    -- Parcial sem nenhum item marcado (os que ja sairam sobraram ou o total
-    -- mudou depois): o pedido nao fecha com esta remessa, entao nao e completo
-    -- e nao ha como dizer qual item faltou autorizar.
-    if jsonb_array_length(v_falta_autorizacao) = 0 then
-      v_falta_autorizacao := jsonb_build_array(jsonb_build_object(
-        'champions_item_id', coalesce(v_pend.champions_item_id, ''),
-        'falta_autorizar', 'autorizacao de envio parcial'));
-    end if;
-  else
-    -- Completo (ou resto): nunca exige autorizacao. O excedente sobre o total
-    -- continua recusado a parte (loggi_travar_parcial_sem_autorizacao).
-    if jsonb_array_length(v_itens_incompletos) = 0 then
-      v_falta_autorizacao := '[]'::jsonb;
-    end if;
-  end if;
-
+  -- 'completo' aqui quer dizer "pode despachar": nao ha falta de autorizacao.
+  -- Remessa parcial autorizada tem falta vazia, entao tambem passa.
   return jsonb_build_object(
-    'completo', jsonb_array_length(v_falta_autorizacao) = 0
-                and jsonb_array_length(v_sem_total) = 0
-                and not v_parcial,
+    'completo', jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
+    'parcial', v_parcial,
     'sem_total', v_sem_total,
-    'itens', v_falta_autorizacao);
+    'itens', v_falta);
 end;
-$function$
-;
-CREATE OR REPLACE FUNCTION public.loggi_confirmar_despacho(p_entrega_id uuid, p_despacho_limite date, p_motivo_codigo text DEFAULT NULL::text)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-declare
-  v_entrega uuid;
-begin
-  if p_despacho_limite is null then
-    raise exception 'despacho_limite_obrigatorio' using errcode = '22023';
-  end if;
-
-  select e.id into v_entrega
-    from public.entregas e
-   where e.id = p_entrega_id and e.deleted_at is null;
-  if v_entrega is null then
-    raise exception 'entrega_inexistente: %', p_entrega_id using errcode = '22023';
-  end if;
-
-  perform public.loggi_travar_parcial_sem_autorizacao(v_entrega);
-
-  update public.entregas
-     set despacho_limite              = p_despacho_limite,
-         despacho_limite_motivo       = nullif(btrim(coalesce(p_motivo_codigo, '')), ''),
-         despacho_limite_confirmado_em = now(),
-         updated_at                   = now()
-   where id = v_entrega;
-
-  return true;
-end;
-$function$
-;
+$function$;
 CREATE OR REPLACE FUNCTION public.loggi_guardar_pedido_formalizado(p_evento_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
