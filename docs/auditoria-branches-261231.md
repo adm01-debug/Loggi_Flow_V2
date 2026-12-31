@@ -5,7 +5,7 @@ Objetivo: excluir só branch remota provadamente incorporada à `main` ou obsole
 - Inventário inicial: 31/12/2026, 11:42 UTC, `main` em `952c0d06` (árvore `e4d8dd32`), 31 branches além da `main`.
 - Reconferência: 31/12/2026, 12:26 UTC, `main` em `31a61df0` (árvore `7c10dad2`). As pontas das tabelas são dessa hora.
 - Protegida: só a `main`.
-- Resultado: **5 branches alheias excluídas**, 2 de bot mantidas, 24 ativas não tocadas. Mais 2 branches criadas e excluídas por esta sessão.
+- Resultado: **5 branches alheias excluídas**, 2 de bot mantidas, 24 ativas não tocadas. Mais 3 branches criadas por esta sessão.
 
 ## Como foi provado
 
@@ -39,11 +39,30 @@ Nenhuma das cinco tinha PR aberta. A ponta foi reconferida logo antes de cada ex
 
 Os demais arquivos da branch já eram iguais ou estavam absorvidos na `main`.
 
+## Reauditoria das excluídas
+
+Feita depois das exclusões, commit por commit, incluindo os intermediários: cada linha adicionada foi procurada na `main`.
+
+| Branch | Linhas que faltam na `main` | Conclusão |
+|---|---|---|
+| `chore-prova-braspress` | 0 (só um `# vazio` temporário) | nada perdido |
+| `chore-prova-braspress2` | 0 (`consulta.sql` foi movido dentro da própria branch) | nada perdido |
+| `docs-adr-mapas` | 0 | nada perdido |
+| `fix-conciliacao-nao-paga-duas-vezes` | 0 | nada perdido |
+| `fix-e107-volta-e-cifra` | só as versões substituídas da tabela acima | nada perdido, mas a etapa E107 estava pela metade |
+
+Também foram cruzadas as 42 PRs mergeadas desde a base dessas branches, em busca de linhas de uma apagadas por outra. A única perda involuntária foi a do Melhor Envio (PR 1542 sobre a 1536), já devolvida.
+
+O que faltava na E107 foi terminado na [PR 1561](https://github.com/adm01-debug/Loggi_Flow_V2/pull/1561): a tela gravava a credencial com nomes que nenhuma função lia, parte das funções ignorava a tela e o papel `dev` não podia ser concedido.
+
+As cinco pontas continuam recuperáveis: quatro em `refs/pull/{1509,1510,1496,1503}/head` e a `e107` na tag `arquivo/2026-12-31/e107-volta-e-cifra`.
+
 ## Criadas nesta sessão
 
 | Branch | SHA da ponta | Veredito | Prova | PR |
 |---|---|---|---|---|
 | `claude/fix-melhor-envio-credencial-tela-261231-0843` | `872cee3d14b686356fd63403a66d94647a9ad4c5` | EXCLUÍDA | squash `31a61df0` | [1556](https://github.com/adm01-debug/Loggi_Flow_V2/pull/1556) mergeada |
+| `claude/fix-credencial-tela-ponta-a-ponta-261231-1257` | ponta da PR 1561 | EXCLUÍDA após o merge | squash na `main` | [1561](https://github.com/adm01-debug/Loggi_Flow_V2/pull/1561) |
 | `claude/docs-auditoria-branches-261231-1227` | ponta da PR deste relatório | EXCLUÍDA após o merge | este arquivo na `main` | a PR que trouxe este arquivo |
 
 ## MANTIDAS (bot)
@@ -98,4 +117,6 @@ As branches `fix-cifra-credenciais-sem-apagar` e `fix-rollback-alcada-nao-abre-t
 ## Achados fora do escopo (não corrigidos)
 
 - **Token do Melhor Envio salvo na tela:** nenhuma transportadora tem credencial cifrada em produção, então hoje vale o token do ambiente. Cotação real com token salvo pela tela: NÃO VERIFICADO.
-- **Regras do Melhor Envio e da Total Express ignoradas na cotação:** `supabase/functions/carrier-gateway/index.ts:106` busca a transportadora pelo slug com hífen (`melhor-envio` em `_shared/carrierRegistry.ts:146`, `total-express` na linha 489), mas o banco guarda `melhor_envio` e `total_express`. A busca não acha a linha, então modal, tipo de frete e limite de peso cadastrados não chegam à cotação. Conferido no código e no banco; NÃO VERIFICADO com cotação real.
+- **Melhor Envio fora da seleção inteligente:** `supabase/functions/smart-carrier-selection/index.ts:299` usa o código do banco (`melhor_envio`), mas as credenciais e o gateway usam `melhor-envio` (`_shared/carrierCredentials.ts`, `_shared/carrierRegistry.ts:146`). Ela nunca é cotada ao vivo ali, só pela tabela. NÃO VERIFICADO com cotação real.
+- **Migrations na `main` e fora do banco:** conferidas por registro e por objeto em 31/12/2026, 13:00 UTC: `20261229120000` (só registro), `20261229180000`, `20261230090000`, `20261230100000`, `20261230121500`, `20261231010000`, `20261231070000`, `20261231150000`, `20270101010000` e `20270101020000`. Aplicar é decisão do dono.
+- **Site publicado parado em 07/12/2026:** a Vercel recusa os deploys (`Deployment was blocked`), então nenhuma tela mergeada depois disso chegou ao usuário.
