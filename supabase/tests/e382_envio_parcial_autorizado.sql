@@ -39,29 +39,44 @@ INSERT INTO public.entregas (id, champions_pedido_id) VALUES
   ('bbbbbbbb-0000-0000-0000-000000000001', 'ped-2'),
   ('cccccccc-0000-0000-0000-000000000001', NULL);
 
+-- A partir da 20270101070000 a conferencia e no despacho, nao ao gravar o item:
+-- gravar item nunca falha, e o despacho que recusa.
+CREATE FUNCTION pg_temp.despacha(p_entrega uuid, p_itens jsonb)
+RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_item jsonb; v_status text;
+BEGIN
+  FOR v_item IN SELECT * FROM jsonb_array_elements(p_itens) LOOP
+    INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
+    VALUES (p_entrega, v_item->>'champions_item_id', (v_item->>'quantidade')::numeric)
+    ON CONFLICT (entrega_id, champions_item_id) DO UPDATE SET quantidade = excluded.quantidade;
+  END LOOP;
+  BEGIN
+    PERFORM public.loggi_confirmar_despacho(p_entrega, current_date);
+    v_status := 'passou';
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_status := SQLERRM;
+  END;
+  RETURN v_status;
+END $$;
+
 CREATE FUNCTION pg_temp.espera_recusa(p_entrega uuid, p_itens jsonb, p_caso text)
 RETURNS void LANGUAGE plpgsql AS $$
-DECLARE v_item jsonb;
+DECLARE v_r text;
 BEGIN
-  BEGIN
-    FOR v_item IN SELECT * FROM jsonb_array_elements(p_itens) LOOP
-      INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-      VALUES (p_entrega, v_item->>'champions_item_id', (v_item->>'quantidade')::numeric);
-    END LOOP;
-  EXCEPTION WHEN insufficient_privilege THEN
-    RETURN;
-  END;
-  RAISE EXCEPTION 'E382 %: deveria ter recusado', p_caso;
+  v_r := pg_temp.despacha(p_entrega, p_itens);
+  IF v_r = 'passou' THEN
+    RAISE EXCEPTION 'E382 %: deveria ter recusado', p_caso;
+  END IF;
 END $$;
 
 CREATE FUNCTION pg_temp.espera_passar(p_entrega uuid, p_itens jsonb, p_caso text)
 RETURNS void LANGUAGE plpgsql AS $$
-DECLARE v_item jsonb;
+DECLARE v_r text;
 BEGIN
-  FOR v_item IN SELECT * FROM jsonb_array_elements(p_itens) LOOP
-    INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-    VALUES (p_entrega, v_item->>'champions_item_id', (v_item->>'quantidade')::numeric);
-  END LOOP;
+  v_r := pg_temp.despacha(p_entrega, p_itens);
+  IF v_r <> 'passou' THEN
+    RAISE EXCEPTION 'E382 %: deveria ter passado, recusou com %', p_caso, v_r;
+  END IF;
 END $$;
 
 -- Caso 1: remessa A 60, sem autorizacao: recusa.
