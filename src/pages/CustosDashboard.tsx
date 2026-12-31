@@ -165,12 +165,10 @@ export default function CustosDashboard() {
     isLoading,
     isError,
     entregas,
+    refetch,
   } = useLogisticsCosts(startDate, endDate);
 
-  const handleRefetch = useCallback(
-    () => setDateRange({ from: startDate, to: endDate }),
-    [startDate, endDate, setDateRange],
-  );
+  const handleRefetch = useCallback(() => void refetch(), [refetch]);
   // handleRefetch era funcao recriada a cada render — mesmo efeito de arrow inline
   // (contrato em src/hooks/data/useRealtime.tsx).
   useRealtime({ table: "entregas", onUpdate: handleRefetch });
