@@ -4148,19 +4148,22 @@ export const handler = async (req: Request): Promise<Response> => {
       // ===== SYNC =====
       case "sync-tracking": {
         // E168: sem credencial nao ha o que sincronizar. Pular aqui evita a
-        // chamada que morria em 503 RTE_NOT_CONFIGURED a cada meia hora; o
-        // motivo fica registrado uma vez e a tela o mostra.
+        // chamada que morria em 503 RTE_NOT_CONFIGURED a cada meia hora.
+        // Nao usa `break` curto: os contratos de tests/contracts recortam este
+        // `case` ate o primeiro `break;` para analisar o sync inteiro.
         if (!credencialDaRteConfigurada()) {
-          const registrou = await registraSemCadastro();
           result = {
             synced: 0,
             consultadas: 0,
             pulado: true,
             motivo: MOTIVO_SEM_CADASTRO,
-            registrou,
+            registrou: await registraSemCadastro(),
             modo: params.modo === "ocorrencia" ? "ocorrencia" : "completo",
           };
-          break;
+          return json(result, 200, req, {
+            version: "v1",
+            requestId: requestIdDe(req),
+          });
         }
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
         const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
