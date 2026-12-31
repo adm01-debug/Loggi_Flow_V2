@@ -23,7 +23,7 @@ vi.mock("@/integrations/supabase/client", async () => {
   return {
     supabase: criarSupabaseEscrita(
       {
-        transportadoras: [
+        transportadoras_publicas: [
           {
             id: "t-1",
             nome_fantasia: "Rodo Teste",

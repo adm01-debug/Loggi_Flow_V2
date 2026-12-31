@@ -1,7 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { startOfMonth, endOfMonth, format, parseISO } from "date-fns";
+import {
+  startOfDay,
+  endOfDay,
+  startOfMonth,
+  endOfMonth,
+  format,
+  parseISO,
+} from "date-fns";
 import {
   agruparCustoPorCliente,
   indicadoresUnitarios,
@@ -51,12 +58,13 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
     data: entregas,
     isLoading,
     isError,
+    refetch,
   } = useQuery({
     queryKey: [
       "logistics-costs",
       user?.id,
       // Etapa 024: chave em dia, nao em milissegundo (toISOString variava a
-      // cada render e reiniciava a consulta); o filtro abaixo segue completo.
+      // cada render e reiniciava a consulta); o filtro abaixo cobre o dia inteiro.
       format(startDate, "yyyy-MM-dd"),
       format(endDate, "yyyy-MM-dd"),
     ],
@@ -83,8 +91,8 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
         `,
         )
         .is("deleted_at", null)
-        .gte("created_at", startDate.toISOString())
-        .lte("created_at", endDate.toISOString())
+        .gte("created_at", startOfDay(startDate).toISOString())
+        .lte("created_at", endOfDay(endDate).toISOString())
         .not("valor_frete", "is", null)
         .limit(2000);
 
@@ -243,5 +251,6 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
     summary,
     isLoading,
     isError,
+    refetch,
   };
 };

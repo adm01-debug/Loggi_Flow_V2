@@ -35,6 +35,7 @@ import {
   transportadoraCadastroSchema,
   validateForm,
 } from "@/lib/validations";
+
 import {
   Dialog,
   DialogContent,
@@ -120,6 +121,17 @@ interface Transportadora {
   version?: number | null;
 }
 
+// A lista traz so as colunas que a tela mostra. `select *` levava
+// `credentials` e `credentials_cifradas` (a credencial cifrada) para qualquer
+// usuario logado; a lista de chaves vem da RPC transportadora_credenciais_chaves.
+const TRANSPORTADORA_LISTA_COLUNAS =
+  "id, razao_social, cnpj, nome_fantasia, contato_comercial, email_comercial, " +
+  "whatsapp_operacional, regioes_atendidas, prazo_medio_dias, api_disponivel, " +
+  "url_rastreamento, homologada, data_homologacao, score_performance, observacoes, " +
+  "created_at, updated_at, deleted_at, codigo_integracao, rank, filial, version, " +
+  "fator_cubagem, modal_padrao, tipo_frete_padrao, non_api_config, homologacao_origem, " +
+  "homologacao_validade, homologacao_singu_id, coverage_details";
+
 const UFS = [
   "AC",
   "AL",
@@ -203,9 +215,12 @@ export default function Transportadoras() {
     queryFn: async () => {
       // Parallel fetch for transportadoras and their performance stats
       const [tRes, statsRes] = await Promise.all([
+        // `select *` trazia `credentials_cifradas` para qualquer usuario logado
+        // (coluna bytea com a credencial cifrada). A tela nao usa essa coluna:
+        // a lista de chaves vem da RPC transportadora_credenciais_chaves.
         supabase
-          .from("transportadoras")
-          .select("*")
+          .from("transportadoras_publicas")
+          .select(TRANSPORTADORA_LISTA_COLUNAS)
           .is("deleted_at", null)
           .order("nome_fantasia")
           .limit(500),
@@ -214,7 +229,12 @@ export default function Transportadoras() {
 
       if (tRes.error) throw tRes.error;
 
-      const transportadoras = tRes.data || [];
+      // O select por colunas deixa o tipo generico (`GenericStringError`):
+      // a forma real e conferida no cast final para `Transportadora[]`.
+      const transportadoras = (tRes.data || []) as unknown as Array<{
+        id: string;
+        [k: string]: unknown;
+      }>;
       const stats = statsRes.data || [];
 
       // Enriched data with stats from RPC

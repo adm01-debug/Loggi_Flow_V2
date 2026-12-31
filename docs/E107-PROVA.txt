@@ -1,0 +1,101 @@
+E107 - CREDENCIAL DE TRANSPORTADORA: A TELA MANDAVA, O RASTREIO NAO RECEBIA
+==========================================================================
+
+O BURACO
+--------
+A tela Configuracoes > Frete > Credenciais da transportadora (componente
+src/components/transportadoras/CredenciaisTransportadora.tsx) ja gravava a
+credencial cifrada no banco desde 20261215190000. Mas as funcoes de servidor
+que falam com a transportadora liam o segredo SO de Deno.env:
+
+  lalamove-tracking/index.ts  ~82   Deno.env.get("LALAMOVE_API_SECRET")
+  rodonaves-api/index.ts     ~539  Deno.env.get("RODONAVES_PASSWORD")
+  melhor-envio-api/index.ts  ~109  Deno.env.get("MELHOR_ENVIO_TOKEN")
+
+Consequencia para o negocio: o dono trocava a chave na tela, o sistema dizia
+"salvo", e o rastreio continuava usando a chave antiga do ambiente - ou falhava,
+se a antiga tivesse expirado. Trocar chave exigia mexer em secret do painel.
+
+Prova de fechamento de 27/12 (provas-fechamento/pendentes-bloco2-2026-12-27.md:28):
+"as funcoes do servidor leem segredo de ambiente... Trilha: 0 gravacoes".
+
+O QUE FOI FEITO
+---------------
+1. supabase/functions/_shared/carrierCredentialStore.ts (novo)
+   credencialDaTransportadora / idDaTransportadoraPorSlug / credencialDoSlug /
+   valorDaCredencial. Ordem: BANCO primeiro, Deno.env como reserva (para quem
+   ainda nao cadastrou na tela). Nunca escreve o valor em log.
+   O vinculo e transportadoras.codigo_integracao (unico, 20261213140000).
+
+2. supabase/functions/{lalamove-tracking,rodonaves-api,melhor-envio-api}
+   passam a pedir o segredo pelo helper.
+
+3. Migration 20261229200000_credenciais_transportadora_e_dev.sql
+   - papel novo 'dev' em app_role (equipe tecnica: cuida de credencial sem
+     ganhar as demais permissoes de admin);
+   - pode_gerenciar_credenciais(uuid) = admin OU dev;
+   - transportadora_credencial_para_servidor(uuid,text): leitura do valor em
+     claro para o servidor, com guarda service_role OU quem gerencia; REVOKE
+     de anon/authenticated; GRANT so service_role;
+   - _chaves e _gravar recriadas sobre pode_gerenciar_credenciais;
+   - policy da trilha: dev e admin leem.
+
+4. Rollback 20261229200000 (supabase/rollbacks): desfaz tudo na ordem que o
+   CASCADE exige.
+
+5. Front: useAuth passa a expor podeGerenciarCredenciais (admin ou dev) e a
+   ficha usa isso em vez de isAdmin - senao o dev teria permissao no banco e
+   nao veria a tela.
+
+CICLO ENSAIADO (pg-descartavel e107, postgres:17)
+-------------------------------------------------
+aplicar           -> enum {admin,user,dev}, 2 funcoes novas, policy nova
+reaplicar         -> sem erro, nao duplica
+voltar (rollback) -> enum {admin,user}, 0 funcoes novas, 3 RPCs originais,
+                     policy do admin de volta
+reaplicar         -> credencial gravada sobrevive ao ciclo
+voltar com alguem em 'dev' -> RECUSA (nao perde papel em uso)
+
+13 CASOS DE PAPEL (docs/E107-casos.sql, todos verdes)
+-----------------------------------------------------
+ 1 admin grava credencial
+ 2 admin le e recebe o valor
+ 3 dev grava credencial
+ 4 dev le e recebe o valor
+ 5 user comum: recusado em _gravar (42501)
+ 6 user comum: recusado em _chaves (42501)
+ 7 user comum: recusado na leitura para servidor (42501)
+ 8 anonimo: permission denied nas tres
+ 9 servidor (service_role) le o valor em claro
+10 chave ausente: servidor recebe NULL, sem erro
+11 trilha registra quem, quando e qual campo - nunca o valor
+12 valor antigo em claro na coluna credentials foi apagado
+13 a leitura para servidor nao vaza para authenticated
+
+COMPLEMENTO DE 31/12
+--------------------
+- A tela passou a oferecer as chaves com o nome que o servidor le
+  (src/lib/credenciaisTransportadora.ts); antes sugeria "usuario, senha, token",
+  nomes que nenhuma funcao procura.
+- lalamove-api, Braspress (cotacao e rastreio), a selecao inteligente, o painel de
+  integracoes e a trava "sem cadastro" da Rodonaves passaram a considerar a tela.
+- A URL base da Braspress continua so no ambiente.
+- O papel dev pode ser concedido em Gerenciamento de Usuarios ("Equipe tecnica").
+
+NAO COBERTO
+-----------
+- Total Express e Correios nao tem integracao neste repositorio: a chave salva
+  na tela nao e lida por ninguem.
+- A troca de chave em producao so vale depois de deployar as 3 funcoes.
+
+ARQUIVOS
+--------
+supabase/migrations/20261229200000_credenciais_transportadora_e_dev.sql
+supabase/rollbacks/20261229200000_credenciais_transportadora_e_dev.sql
+supabase/functions/_shared/carrierCredentialStore.ts
+supabase/functions/lalamove-tracking/index.ts
+supabase/functions/rodonaves-api/index.ts
+supabase/functions/melhor-envio-api/index.ts
+src/hooks/auth/useAuth.tsx
+src/components/transportadoras/CredenciaisTransportadora.tsx
+docs/E107-casos.sql

@@ -95,6 +95,11 @@ describe('catálogo de nomes', () => {
       }
     };
     varrer(FUNCTIONS);
+    // Credencial de transportadora e' lida pelo nome guardado em carrierCredentials.ts
+    // (tela primeiro, ambiente depois), sem `Deno.env.get("NOME")` literal.
+    const credenciais = path.join(FUNCTIONS, '_shared/carrierCredentials.ts');
+    const mapa = fs.readFileSync(credenciais, 'utf8').split('SEGREDOS_POR_TRANSPORTADORA')[1].split('};')[0];
+    for (const [, nome] of mapa.matchAll(/"([A-Z][A-Z0-9_]+)"/g)) lidos.set(nome, path.relative(RAIZ, credenciais));
     const noScript = nomesDoScript();
     const faltando = [...lidos.keys()].filter((n) => !noScript.includes(n)).map((n) => `${n} (lido em ${lidos.get(n)})`);
     const sobrando = noScript.filter((n) => !lidos.has(n));
@@ -157,9 +162,9 @@ for (const shell of SHELLS) {
     });
 
     test('--apply: uma chamada só, com o token no ambiente, --project-ref certo e só o que tem valor', () => {
-      const r = rodar(shell, ['--apply'], { arquivo: 'RESEND_API_KEY=re_abc\nMELHOR_ENVIO_TOKEN=tok\n', env: { SUPABASE_ACCESS_TOKEN: TOKEN } });
+      const r = rodar(shell, ['--apply'], { arquivo: 'RESEND_API_KEY=re_abc\nMELHOR_ENVIO_SANDBOX=tok\n', env: { SUPABASE_ACCESS_TOKEN: TOKEN } });
       assert.equal(r.status, 0, r.saida);
-      assert.deepEqual(enviados(r), { MELHOR_ENVIO_TOKEN: 'tok', RESEND_API_KEY: 're_abc' });
+      assert.deepEqual(enviados(r), { MELHOR_ENVIO_SANDBOX: 'tok', RESEND_API_KEY: 're_abc' });
       assert.ok(r.comToken);
       assert.match(r.stdout, /Done: 2 secret\(s\) enviados/);
       assert.ok(!/re_abc/.test(r.saida));
@@ -211,7 +216,7 @@ for (const shell of SHELLS) {
     });
 
     test('placeholder vindo do ambiente também fica de fora', () => {
-      const r = rodar(shell, ['--apply'], { env: { SUPABASE_ACCESS_TOKEN: TOKEN, MELHOR_ENVIO_TOKEN: '<token_melhor_envio>', RESEND_API_KEY: 're_ok' } });
+      const r = rodar(shell, ['--apply'], { env: { SUPABASE_ACCESS_TOKEN: TOKEN, MELHOR_ENVIO_SANDBOX: '<token_melhor_envio>', RESEND_API_KEY: 're_ok' } });
       assert.equal(r.status, 0, r.saida);
       assert.deepEqual(enviados(r), { RESEND_API_KEY: 're_ok' });
     });
@@ -240,10 +245,10 @@ for (const shell of SHELLS) {
     });
 
     test('arquivo: comentário, linha vazia, export, aspas simples/duplas, espaços, CRLF e última linha sem \\n', () => {
-      const arquivo = '# comentario\r\n\r\n  # outro\r\nexport RESEND_API_KEY="re com espaço"\r\nOPENAI_API_KEY=\'sk-$nao-expande\'\r\n  MELHOR_ENVIO_TOKEN =  tok-sem-aspas  \r\nGOOGLE_API_KEY=a#b c';
+      const arquivo = '# comentario\r\n\r\n  # outro\r\nexport RESEND_API_KEY="re com espaço"\r\nOPENAI_API_KEY=\'sk-$nao-expande\'\r\n  MELHOR_ENVIO_SANDBOX =  tok-sem-aspas  \r\nGOOGLE_API_KEY=a#b c';
       const r = rodar(shell, ['--apply'], { arquivo, env: { SUPABASE_ACCESS_TOKEN: TOKEN } });
       assert.equal(r.status, 0, r.saida);
-      assert.deepEqual(enviados(r), { RESEND_API_KEY: 're com espaço', OPENAI_API_KEY: 'sk-$nao-expande', MELHOR_ENVIO_TOKEN: 'tok-sem-aspas', GOOGLE_API_KEY: 'a#b c' });
+      assert.deepEqual(enviados(r), { RESEND_API_KEY: 're com espaço', OPENAI_API_KEY: 'sk-$nao-expande', MELHOR_ENVIO_SANDBOX: 'tok-sem-aspas', GOOGLE_API_KEY: 'a#b c' });
     });
 
     test('nome que não é secret esperado (erro de digitação): recusa tudo, cita a linha e não o valor', () => {

@@ -19,6 +19,7 @@ import {
   routeCarrierRequest,
   type GatewayResult,
 } from "../_shared/carrierGateway.ts";
+import { credenciaisDaTela } from "../_shared/carrierCredentialStore.ts";
 import { DEFAULT_CARRIER_ADAPTERS } from "../_shared/carrierRegistry.ts";
 import { claimIdempotencyKey } from "../_shared/idempotency.ts";
 import { registrarChamadaDeTransportadora } from "../_shared/carrierApiCalls.ts";
@@ -126,6 +127,27 @@ async function carregarConfigTransportadora(
   }
 }
 
+/** E107: credenciais salvas na tela. Sem banco volta vazio e vale o ambiente. */
+async function carregarCredenciaisDaTela(
+  slugs: readonly string[],
+): Promise<Record<string, string>> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return {};
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const achadas = await Promise.all(
+      slugs.map((slug) => credenciaisDaTela(supabase, slug)),
+    );
+    return Object.assign({}, ...achadas);
+  } catch (erro) {
+    log.warn("[carrier-gateway] Credenciais da tela indisponíveis", {
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    return {};
+  }
+}
+
 /** Papel do usuário só é consultado quando alguma flag exige `admin`. */
 async function ehAdmin(sub: string | undefined): Promise<boolean> {
   if (!sub) return false;
@@ -181,7 +203,12 @@ export async function handler(req: Request): Promise<Response> {
     return new Response(
       JSON.stringify({
         ok: true,
-        carriers: gatewayCatalog(DEFAULT_CARRIER_ADAPTERS, Deno.env.toObject()),
+        carriers: gatewayCatalog(DEFAULT_CARRIER_ADAPTERS, {
+          ...Deno.env.toObject(),
+          ...(await carregarCredenciaisDaTela(
+            DEFAULT_CARRIER_ADAPTERS.map((adapter) => adapter.slug),
+          )),
+        }),
       }),
       {
         status: 200,
@@ -342,6 +369,10 @@ export async function handler(req: Request): Promise<Response> {
       requestId,
       userId: auth.claims.sub,
       carrierConfig: configDaTransportadora,
+      // As demais passam pela edge propria, que ja busca a credencial da tela.
+      ...(transportadoraPedida === "braspress"
+        ? { credenciais: await carregarCredenciaisDaTela(["braspress"]) }
+        : {}),
     },
     flags,
     ...(isAdmin !== undefined ? { isAdmin } : {}),

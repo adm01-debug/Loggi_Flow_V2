@@ -23,8 +23,12 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
+// E107: a ficha pede dev E admin; o componente le `podeGerenciarCredenciais`.
 vi.mock("@/hooks/auth/useAuth", () => ({
-  useAuth: () => ({ isAdmin: estado.admin }),
+  useAuth: () => ({
+    isAdmin: estado.admin,
+    podeGerenciarCredenciais: estado.admin,
+  }),
 }));
 
 vi.mock("sonner", () => ({
@@ -33,12 +37,13 @@ vi.mock("sonner", () => ({
 
 import { CredenciaisTransportadora } from "./CredenciaisTransportadora";
 
-function renderizar() {
+function renderizar(codigoIntegracao?: string) {
   return render(
     <QueryClientProvider client={makeQueryClient()}>
       <CredenciaisTransportadora
         transportadoraId="t-1"
         transportadoraNome="Rodo Teste"
+        codigoIntegracao={codigoIntegracao}
       />
     </QueryClientProvider>,
   );
@@ -96,5 +101,34 @@ describe("CredenciaisTransportadora", () => {
       screen.getByText(/Somente administradores veem e alteram/i),
     ).toBeInTheDocument();
     expect(rpcChaves).not.toHaveBeenCalled();
+  });
+
+  it("com integração conhecida, grava com o nome que o servidor lê", async () => {
+    rpcChaves.mockResolvedValue({
+      data: ["RODONAVES_USERNAME", "senha"],
+      error: null,
+    });
+    renderizar("rodonaves");
+
+    const senha = await screen.findByLabelText(/^Senha/);
+    expect(screen.getByText("não cadastrada")).toBeInTheDocument();
+    // "senha" foi gravada com um nome que ninguém lê: a tela avisa.
+    expect(screen.getByText("sem uso")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nova chave")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remover credencial Senha" }),
+    ).toBeDisabled();
+
+    fireEvent.change(senha, { target: { value: "segredo-novo" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Salvar credencial Senha" }),
+    );
+    await waitFor(() =>
+      expect(rpcGravar).toHaveBeenCalledWith({
+        p_transportadora_id: "t-1",
+        p_chave: "RODONAVES_PASSWORD",
+        p_valor: "segredo-novo",
+      }),
+    );
   });
 });

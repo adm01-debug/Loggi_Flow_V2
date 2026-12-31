@@ -70,7 +70,7 @@ async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
 
 async function carregarCadastros(): Promise<CadastroTransportadora[]> {
   const { data, error } = await supabase
-    .from("transportadoras")
+    .from("transportadoras_publicas")
     .select(CAMPOS_CADASTRO)
     .is("deleted_at", null)
     .order("nome_fantasia");

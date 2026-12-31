@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Key, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { CREDENCIAIS_POR_INTEGRACAO } from "@/lib/credenciaisTransportadora";
 
 /**
  * Credenciais de uma transportadora (usuario, senha, token, api_secret...).
@@ -23,11 +24,15 @@ import { textoDeFalha } from "@/lib/mensagensErro";
 export function CredenciaisTransportadora({
   transportadoraId,
   transportadoraNome,
+  codigoIntegracao,
 }: {
   transportadoraId: string;
   transportadoraNome: string;
+  /** `transportadoras.codigo_integracao`: define quais credenciais a integração lê. */
+  codigoIntegracao?: string | null;
 }) {
-  const { isAdmin } = useAuth();
+  // E107: a ficha pede dev e admin; o banco recusa os demais.
+  const { podeGerenciarCredenciais } = useAuth();
   const queryClient = useQueryClient();
   const [novaChave, setNovaChave] = useState("");
   const [novoValor, setNovoValor] = useState("");
@@ -35,7 +40,7 @@ export function CredenciaisTransportadora({
 
   const { data: chaves = [], isLoading } = useQuery({
     queryKey: ["credenciais-transportadora", transportadoraId],
-    enabled: isAdmin && !!transportadoraId,
+    enabled: podeGerenciarCredenciais && !!transportadoraId,
     queryFn: async (): Promise<string[]> => {
       const { data, error } = await supabase.rpc("transportadora_credenciais_chaves", {
         p_transportadora_id: transportadoraId,
@@ -71,7 +76,7 @@ export function CredenciaisTransportadora({
       toast.error(textoDeFalha("gravar a credencial", e)),
   });
 
-  if (!isAdmin) {
+  if (!podeGerenciarCredenciais) {
     return (
       <p className="text-sm text-muted-foreground">
         Somente administradores veem e alteram as credenciais de {transportadoraNome}.
@@ -83,6 +88,14 @@ export function CredenciaisTransportadora({
     return <p className="text-sm text-muted-foreground">Carregando credenciais…</p>;
   }
 
+  const esperadas = CREDENCIAIS_POR_INTEGRACAO[codigoIntegracao ?? ""] ?? [];
+  const linhas = [
+    ...esperadas,
+    ...chaves
+      .filter((chave) => !esperadas.some((e) => e.chave === chave))
+      .map((chave) => ({ chave, rotulo: chave })),
+  ];
+
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
@@ -90,23 +103,33 @@ export function CredenciaisTransportadora({
         o novo valor e salve; para apagar, use a lixeira.
       </p>
 
-      {chaves.length === 0 && (
+      {linhas.length === 0 && (
         <p className="text-sm text-muted-foreground">Nenhuma credencial cadastrada.</p>
       )}
 
-      {chaves.map((chave) => (
+      {linhas.map(({ chave, rotulo }) => {
+        const definida = chaves.includes(chave);
+        const semUso =
+          esperadas.length > 0 && !esperadas.some((e) => e.chave === chave);
+        const situacao = definida ? "definida" : "não cadastrada";
+        const idCampo = `credenciais-transportadora-${chave}`;
+        return (
         <div key={chave} className="flex items-end gap-2">
           <div className="flex-1 space-y-2">
-            <Label htmlFor="credenciais-transportadora-definida">
+            <Label htmlFor={idCampo}>
               <Key className="h-3.5 w-3.5" />
-              {chave}
+              {rotulo}
               <Badge variant="secondary" className="text-xs uppercase">
-                definida
+                {semUso ? "sem uso" : situacao}
               </Badge>
             </Label>
-            <Input id="credenciais-transportadora-definida"
+            <Input id={idCampo}
               type="password"
-              placeholder="•••••• (deixe em branco para manter)"
+              placeholder={
+                definida
+                  ? "•••••• (deixe em branco para manter)"
+                  : "Digite o valor e salve"
+              }
               value={edicao[chave] ?? ""}
               onChange={(e) =>
                 setEdicao((atual) => ({ ...atual, [chave]: e.target.value }))
@@ -118,22 +141,24 @@ export function CredenciaisTransportadora({
             variant="outline"
             disabled={!edicao[chave] || gravar.isPending}
             onClick={() => gravar.mutate({ chave, valor: edicao[chave] })}
-            aria-label={`Salvar credencial ${chave}`}
+            aria-label={`Salvar credencial ${rotulo}`}
           >
             <Save className="h-3.5 w-3.5" />
           </Button>
           <Button
             size="sm"
             variant="outline"
-            disabled={gravar.isPending}
+            disabled={!definida || gravar.isPending}
             onClick={() => gravar.mutate({ chave, valor: "" })}
-            aria-label={`Remover credencial ${chave}`}
+            aria-label={`Remover credencial ${rotulo}`}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
-      ))}
+        );
+      })}
 
+      {esperadas.length === 0 && (
       <div className="flex items-end gap-2 border-t pt-4">
         <div className="flex-1 space-y-2">
           <Label htmlFor="credenciais-transportadora-nova-chave">Nova chave</Label>
@@ -170,6 +195,7 @@ export function CredenciaisTransportadora({
           <Plus className="h-3.5 w-3.5" />
         </Button>
       </div>
+      )}
     </div>
   );
 }

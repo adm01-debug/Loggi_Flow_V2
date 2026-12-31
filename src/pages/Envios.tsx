@@ -52,6 +52,7 @@ import {
   QrCode,
   Copy,
   Printer,
+  XCircle,
 } from "lucide-react";
 import {
   MaterialLabelPrinter,
@@ -146,7 +147,8 @@ type EntregaStatus =
   | "saiu_entrega"
   | "entregue"
   | "ocorrencia"
-  | "finalizado";
+  | "finalizado"
+  | "cancelada";
 type FreteType = "cif" | "fob" | "cortesia";
 type EntregasInsert = Database["public"]["Tables"]["entregas"]["Insert"];
 
@@ -227,6 +229,11 @@ const statusConfig: Record<
     label: "Finalizado",
     color: "bg-success/20 text-success",
     icon: CheckCircle2,
+  },
+  cancelada: {
+    label: "Cancelada",
+    color: "bg-destructive/10 text-destructive",
+    icon: XCircle,
   },
 };
 
@@ -586,7 +593,7 @@ export default function Envios() {
     queryKey: ["transportadoras-select"],
     queryFn: async () => {
       const { data } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, nome_fantasia")
         .is("deleted_at", null)
         .order("nome_fantasia")
@@ -776,11 +783,14 @@ export default function Envios() {
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("entregas")
         .update({ deleted_at: new Date().toISOString() })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id")
+        .limit(1);
       if (error) throw error;
+      assertGravou(count, "Excluir o envio");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["entregas"] });

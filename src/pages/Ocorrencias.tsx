@@ -102,6 +102,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { usePerfisResponsaveis } from "@/hooks/logistics/useResponsavelOcorrencia";
 import { ResponsavelDialog } from "@/components/ocorrencias/ResponsavelDialog";
+import { EncerrarOcorrenciaDialog } from "@/components/ocorrencias/EncerrarOcorrenciaDialog";
 import {
   rotuloDoResponsavel,
   temColunaResponsavel,
@@ -256,6 +257,7 @@ export default function Ocorrencias() {
   const [alvoResponsavel, setAlvoResponsavel] = useState<Ocorrencia | null>(
     null,
   );
+  const [alvoEncerrar, setAlvoEncerrar] = useState<Ocorrencia | null>(null);
 
   // Link direto para /ocorrencias/:id: a ficha abre direto.
   useEffect(() => {
@@ -439,35 +441,8 @@ export default function Ocorrencias() {
     onError: (e) => toast.error("Erro: " + e.message),
   });
 
-  const resolveMut = useMutation({
-    mutationFn: async (id: string) => {
-      const alteracao = {
-        resolvida: true,
-        data_resolucao: new Date().toISOString(),
-      };
-      // Resolver na rua sem internet: a fila guarda a alteracao por id.
-      if (!navigator.onLine) {
-        enfileirar("update", "ocorrencias", { id, ...alteracao });
-        return { offline: true };
-      }
-      const { error, count } = await supabase
-        .from("ocorrencias")
-        .update(alteracao, { count: "exact" })
-        .eq("id", id);
-      if (error) throw error;
-      assertGravou(count, "Resolver a ocorrência");
-      return { offline: false };
-    },
-    onSuccess: (res) => {
-      qc.invalidateQueries({ queryKey: ["ocorrencias"] });
-      toast.success(
-        res?.offline
-          ? "Resolução salva no aparelho. Ela vai ao servidor quando a internet voltar."
-          : "Resolvida!",
-      );
-    },
-    onError: (e) => toast.error("Erro: " + e.message),
-  });
+  // Resolucao avulsa sai pelo EncerrarOcorrenciaDialog (E699: sem solucao nao
+  // encerra). Aqui fica so a resolucao em massa da selecao.
   const bulkResolveMut = useMutation({
     mutationFn: async (ids: string[]) => {
       const alteracao = {
@@ -976,10 +951,10 @@ export default function Ocorrencias() {
                           <>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
-                              onClick={() => resolveMut.mutate(o.id)}
+                              onClick={() => setAlvoEncerrar(o)}
                             >
                               <CheckCircle2 className="w-4 h-4 mr-2" />
-                              Resolver
+                              Resolver com solução
                             </DropdownMenuItem>
                           </>
                         )}
@@ -1497,6 +1472,15 @@ export default function Ocorrencias() {
               s?.id === id ? { ...s, responsavel_id: responsavelId } : s,
             )
           }
+        />
+      )}
+
+      {alvoEncerrar && (
+        <EncerrarOcorrenciaDialog
+          key={alvoEncerrar.id}
+          ocorrencia={alvoEncerrar}
+          onClose={() => setAlvoEncerrar(null)}
+          onEncerrada={() => refetch()}
         />
       )}
     </div>

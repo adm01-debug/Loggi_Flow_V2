@@ -82,7 +82,7 @@ export const useFreightQuotation = () => {
     queryKey: ["transportadoras-cotacao"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, nome_fantasia, score_performance, homologada")
         .is("deleted_at", null)
         .eq("homologada", true)

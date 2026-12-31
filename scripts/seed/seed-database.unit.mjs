@@ -339,7 +339,7 @@ describe('servidor de teste recusa o que o banco recusaria', { concurrency: true
 
   test('types.ts tem as 18 tabelas que o seed usa', () => {
     for (const t of Object.keys(ESPERADO)) assert.ok(SCHEMA.tabelas[t], `tabela ${t} não está em types.ts`);
-    assert.deepEqual(SCHEMA.enums.app_role, ['admin', 'user']);
+    assert.deepEqual(SCHEMA.enums.app_role, ['admin', 'user', 'dev']);
   });
   test('coluna inexistente, obrigatória ausente, enum inválido, CHECK, ON CONFLICT sem UNIQUE, FK', () => comFake({}, async (fake) => {
     assert.equal((await post(fake, 'ip_access_rules', { ip_pattern: '1.1.1.1', rule_type: 'blacklist', descricao: 'x' })).json.code, 'PGRST204');

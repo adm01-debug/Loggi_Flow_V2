@@ -1346,6 +1346,7 @@ export type Database = {
       }
       coletas: {
         Row: {
+          motivo_cancelamento: string | null
           codigo_rastreamento: string | null
           comprovante_coleta_url: string | null
           contato_coleta: string | null
@@ -1389,6 +1390,7 @@ export type Database = {
           version: number | null
         }
         Insert: {
+          motivo_cancelamento?: string | null
           codigo_rastreamento?: string | null
           comprovante_coleta_url?: string | null
           contato_coleta?: string | null
@@ -1432,6 +1434,7 @@ export type Database = {
           version?: number | null
         }
         Update: {
+          motivo_cancelamento?: string | null
           codigo_rastreamento?: string | null
           comprovante_coleta_url?: string | null
           contato_coleta?: string | null
@@ -7077,6 +7080,109 @@ export type Database = {
         }
         Relationships: []
       }
+
+      transportadoras_publicas: {
+        Row: {
+          api_disponivel: boolean | null
+          cnpj: string
+          codigo_integracao: string | null
+          contato_comercial: string
+          coverage_details: Json | null
+          created_at: string
+          data_homologacao: string | null
+          deleted_at: string | null
+          email_comercial: string
+          fator_cubagem: number | null
+          filial: string | null
+          homologacao_origem: string | null
+          homologacao_singu_id: string | null
+          homologacao_validade: string | null
+          homologada: boolean
+          id: string
+          limite_peso_modal: Json
+          modal_padrao: string | null
+          nome_fantasia: string
+          non_api_config: Json | null
+          observacoes: string | null
+          prazo_medio_dias: number | null
+          rank: string | null
+          razao_social: string
+          regioes_atendidas: string[] | null
+          score_performance: number | null
+          tipo_frete_padrao: number | null
+          updated_at: string
+          url_rastreamento: string | null
+          version: number | null
+          whatsapp_operacional: string | null
+        }
+        Insert: {
+          api_disponivel?: boolean | null
+          cnpj: string
+          codigo_integracao?: string | null
+          contato_comercial: string
+          coverage_details?: Json | null
+          created_at?: string
+          data_homologacao?: string | null
+          deleted_at?: string | null
+          email_comercial: string
+          fator_cubagem?: number | null
+          filial?: string | null
+          homologacao_origem?: string | null
+          homologacao_singu_id?: string | null
+          homologacao_validade?: string | null
+          homologada?: boolean
+          id?: string
+          limite_peso_modal?: Json
+          modal_padrao?: string | null
+          nome_fantasia: string
+          non_api_config?: Json | null
+          observacoes?: string | null
+          prazo_medio_dias?: number | null
+          rank?: string | null
+          razao_social: string
+          regioes_atendidas?: string[] | null
+          score_performance?: number | null
+          tipo_frete_padrao?: number | null
+          updated_at?: string
+          url_rastreamento?: string | null
+          version?: number | null
+          whatsapp_operacional?: string | null
+        }
+        Update: {
+          api_disponivel?: boolean | null
+          cnpj?: string
+          codigo_integracao?: string | null
+          contato_comercial?: string
+          coverage_details?: Json | null
+          created_at?: string
+          data_homologacao?: string | null
+          deleted_at?: string | null
+          email_comercial?: string
+          fator_cubagem?: number | null
+          filial?: string | null
+          homologacao_origem?: string | null
+          homologacao_singu_id?: string | null
+          homologacao_validade?: string | null
+          homologada?: boolean
+          id?: string
+          limite_peso_modal?: Json
+          modal_padrao?: string | null
+          nome_fantasia?: string
+          non_api_config?: Json | null
+          observacoes?: string | null
+          prazo_medio_dias?: number | null
+          rank?: string | null
+          razao_social?: string
+          regioes_atendidas?: string[] | null
+          score_performance?: number | null
+          tipo_frete_padrao?: number | null
+          updated_at?: string
+          url_rastreamento?: string | null
+          version?: number | null
+          whatsapp_operacional?: string | null
+        }
+        Relationships: []
+      }
       unidades_transportadora: {
         Row: {
           ativa: boolean
@@ -8570,6 +8676,26 @@ export type Database = {
           xid_age: number
         }[]
       }
+      corrida_loggi_limite_frete: {
+        Args: { p_corrida_id: string }
+        Returns: number
+      }
+      corrida_politica_frete: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      corrida_politica_frete_definir: {
+        Args: {
+          p_teto_automatico: number
+          p_permite_rateio_por_valor?: boolean
+          p_rateio_por_valor_apenas_percentual?: boolean
+        }
+        Returns: Json
+      }
+      corrida_teto_automatico: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       grant_user_achievement: {
         Args: { p_achievement_id: string }
         Returns: boolean
@@ -8797,7 +8923,7 @@ export type Database = {
         | { Args: { p_user_id: string }; Returns: undefined }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "dev"
       coleta_status:
         | "aguardando_liberacao"
         | "solicitada"
@@ -8806,6 +8932,7 @@ export type Database = {
         | "conferencia_ok"
         | "divergencia"
         | "finalizada"
+        | "cancelada"
       coleta_tipo: "lalamove" | "transportadora"
       cotacao_origem: "manual" | "automatica" | "multicanal" | "cron"
       cotacao_status:
@@ -8825,6 +8952,7 @@ export type Database = {
         | "entregue"
         | "ocorrencia"
         | "finalizado"
+        | "cancelada"
       fatura_status:
         | "recebida"
         | "em_conferencia"
@@ -8980,7 +9108,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "dev"],
       coleta_status: [
         "aguardando_liberacao",
         "solicitada",
@@ -8989,6 +9117,7 @@ export const Constants = {
         "conferencia_ok",
         "divergencia",
         "finalizada",
+        "cancelada",
       ],
       coleta_tipo: ["lalamove", "transportadora"],
       cotacao_origem: ["manual", "automatica", "multicanal", "cron"],
@@ -9010,6 +9139,7 @@ export const Constants = {
         "entregue",
         "ocorrencia",
         "finalizado",
+        "cancelada",
       ],
       fatura_status: [
         "recebida",

@@ -26,12 +26,18 @@ PROJ=jvfhclubfpxrtrrazrgr
 catalogo() {
   cat <<'EOF'
 # ── Transportadoras ──
-RODONAVES_USERNAME|usuario do portal Rodonaves
-RODONAVES_PASSWORD|senha do portal Rodonaves
+# Sem estas duas o rodonaves-api responde 503 RTE_NOT_CONFIGURED a cada rodada
+# (E168): a rotina de rastreio precisa pular em vez de chamar a transportadora
+# sem cadastro.
+RODONAVES_USERNAME|usuario do portal RTE (alternativa: salvar em Configuracoes de Frete, que vence o env)
+RODONAVES_PASSWORD|senha do portal RTE (alternativa: salvar em Configuracoes de Frete, que vence o env)
 RODONAVES_CNPJ_REMETENTE|CNPJ sem mascara
 RODONAVES_WEBHOOK_SECRET|HMAC do rodonaves-webhook (sem ele o webhook recusa tudo)
+BRASPRESS_BASE_URL|https://api.braspress.com
+BRASPRESS_USER|usuario da API (alternativa: salvar em Configuracoes de Frete, que vence o env)
+BRASPRESS_PASS|senha da API (alternativa: salvar em Configuracoes de Frete, que vence o env)
 BRASPRESS_CNPJ_TOMADOR|opcional; CNPJ sem mascara do tomador Braspress (sem ele a consulta segue com o padrao do codigo)
-MELHOR_ENVIO_TOKEN|token Melhor Envio
+MELHOR_ENVIO_TOKEN|token Melhor Envio (alternativa: salvar em Configuracoes de Frete, que vence o env)
 MELHOR_ENVIO_SANDBOX|opcional; true liga o sandbox fora do projeto de producao
 MELHOR_ENVIO_CONTACT_EMAIL|opcional; e-mail de contato no User-Agent das chamadas (sem ele, o padrao do codigo)
 LALAMOVE_API_KEY|
@@ -78,6 +84,7 @@ PROMO_EVENTOS_WEBHOOK_SECRETS|HMAC do eventos-inbox; varias chaves separadas por
 PROMO_EVENTOS_CONTRATO|opcional; off (padrao) | avisar | exigir contra os contratos registrados
 PROMO_EVENTOS_ENVELOPE|opcional; v1 (padrao) | v2 passa a cobrar correlacao_id
 PROMO_EVENTOS_ASSINATURA|opcional; estrito (padrao) | transicao aceita emissor que assina so o corpo
+PROMO_EVENTOS_REMETENTE|opcional; transicao (padrao) | exigir so aceita remetente identificado
 # ── Plataforma ──
 INTERNAL_FN_SECRET|header x-internal-secret dos crons; o MESMO valor do vault (ver scripts/ops/pos_deploy_functions.sql)
 ALLOWED_ORIGINS|opcional; origens CORS separadas por virgula (padrao *)

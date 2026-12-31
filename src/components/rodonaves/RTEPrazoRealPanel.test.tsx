@@ -27,7 +27,7 @@ const limitComEntregas = () => ({ limit: entregasLimit });
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (tabela: string) => {
-      if (tabela === "transportadoras") {
+      if (tabela === "transportadoras_publicas") {
         return {
           select: () => ({
             eq: () => ({

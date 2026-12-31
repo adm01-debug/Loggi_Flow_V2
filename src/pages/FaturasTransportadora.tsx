@@ -337,7 +337,7 @@ export default function FaturasTransportadora() {
     queryKey: ["faturas-transportadoras-lista"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id, nome_fantasia, razao_social")
         .is("deleted_at", null)
         .order("nome_fantasia", { ascending: true });

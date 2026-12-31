@@ -158,7 +158,7 @@ describe("PickupDialog — listas de apoio e selects", () => {
       args: [["id, nome_fantasia, razao_social"], ["deleted_at", null], 500],
     });
     expect(mocks.consultasApoio).toContainEqual({
-      tabela: "transportadoras",
+      tabela: "transportadoras_publicas",
       args: [["id, nome_fantasia"], ["deleted_at", null], 200],
     });
   });

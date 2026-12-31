@@ -32,7 +32,7 @@ export function RTEPrazoRealPanel() {
     queryKey: ["rte-prazo-real"],
     queryFn: async () => {
       const { data: transportadora, error: falhaTransportadora } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select("id")
         .eq("codigo_integracao", "rodonaves")
         .maybeSingle();

@@ -23,6 +23,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PoliticaFreteCorrida } from "@/components/frete/PoliticaFreteCorrida";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { Badge } from "@/components/ui/badge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -73,6 +75,7 @@ import { CredenciaisTransportadora } from "@/components/transportadoras";
 interface CarrierConfig {
   id: string;
   nome_fantasia: string;
+  codigo_integracao?: string | null;
   /** So as CHAVES cadastradas (o valor fica cifrado no servidor). */
   credentials_chaves?: string[];
   prazo_medio_dias?: number | null;
@@ -108,6 +111,8 @@ interface FreightMapping {
 }
 
 export default function FreightConfig() {
+  const { isAdmin, roles } = useAuth();
+  const podeVerPolitica = isAdmin || roles.includes("gestor");
   const { confirmDelete } = useConfirm();
   const queryClient = useQueryClient();
   const [selectedCarrierId, setSelectedCarrierId] = useState<string>("");
@@ -219,9 +224,9 @@ export default function FreightConfig() {
     queryKey: ["carriers-config"],
     queryFn: async (): Promise<CarrierConfig[]> => {
       const { data, error } = await supabase
-        .from("transportadoras")
+        .from("transportadoras_publicas")
         .select(
-          "id, nome_fantasia, regioes_atendidas, non_api_config, coverage_details",
+          "id, nome_fantasia, codigo_integracao, prazo_medio_dias, regioes_atendidas, non_api_config, coverage_details",
         )
         .is("deleted_at", null)
         .order("nome_fantasia")
@@ -414,7 +419,7 @@ export default function FreightConfig() {
       </div>
 
       <Tabs defaultValue="transportadoras" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
           <TabsTrigger
             value="transportadoras"
             className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
@@ -558,6 +563,7 @@ export default function FreightConfig() {
                         <CredenciaisTransportadora
                           transportadoraId={selectedCarrier.id}
                           transportadoraNome={selectedCarrier.nome_fantasia}
+                          codigoIntegracao={selectedCarrier.codigo_integracao}
                         />
                       </TabsContent>
 
@@ -1227,6 +1233,10 @@ export default function FreightConfig() {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+
+        <TabsContent value="politica-corrida" className="space-y-6">
+          <PoliticaFreteCorrida podeVer={podeVerPolitica} />
         </TabsContent>
 
         <TabsContent value="automacao">

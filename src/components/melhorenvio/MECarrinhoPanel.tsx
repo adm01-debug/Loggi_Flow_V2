@@ -153,12 +153,9 @@ export function MECarrinhoPanel() {
       } else if (totalSelecionado > atual) {
         toast.error("Saldo insuficiente. A compra não foi enviada.");
       } else {
-        comprarFretes.mutate(
-          { orders: selectedIds, valor: totalSelecionado },
-          {
-            onSuccess: () => saldoUsuario.refetch(),
-          },
-        );
+        comprarFretes.mutate(selectedIds, {
+          onSuccess: () => saldoUsuario.refetch(),
+        });
       }
     } finally {
       setConferindoSaldo(false);
