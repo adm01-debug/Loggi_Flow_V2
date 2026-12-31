@@ -64,7 +64,18 @@ function enviados(r) {
   assert.equal(argv[2], '--yes', 'precisa de --yes para rodar em CI sem TTY');
   return Object.fromEntries(argv.slice(3, -2).map((p) => [p.slice(0, p.indexOf('=')), p.slice(p.indexOf('=') + 1)]));
 }
-const nomesDoScript = () => spawnSync('sh', [SCRIPT, '--list'], { encoding: 'utf8' }).stdout.trim().split('\n');
+/**
+ * Lista de nomes do script. Cada nome sai como `NOME|observacao`; o catalogo pode
+ * ter cabecalho de secao (`# ?? Transportadoras ??) e comentario, que nao sao nomes
+ * ? ler a linha crua fazia `RODONAVES_USERNAME|...` nunca casar com `RODONAVES_USERNAME`
+ * e o teste acusava a variavel como faltando.
+ */
+const nomesDoScript = () =>
+  spawnSync('sh', [SCRIPT, '--list'], { encoding: 'utf8' })
+    .stdout.split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
+    .map((l) => l.slice(0, l.indexOf('|') === -1 ? l.length : l.indexOf('|')));
 
 describe('catálogo de nomes', () => {
   test('é exatamente o que supabase/functions lê (Deno.env.get + verifyWebhookHmac)', () => {
@@ -146,9 +157,9 @@ for (const shell of SHELLS) {
     });
 
     test('--apply: uma chamada só, com o token no ambiente, --project-ref certo e só o que tem valor', () => {
-      const r = rodar(shell, ['--apply'], { arquivo: 'RESEND_API_KEY=re_abc\nUPSTASH_REDIS_REST_URL=tok\n', env: { SUPABASE_ACCESS_TOKEN: TOKEN } });
+      const r = rodar(shell, ['--apply'], { arquivo: 'RESEND_API_KEY=re_abc\nMELHOR_ENVIO_SANDBOX=tok\n', env: { SUPABASE_ACCESS_TOKEN: TOKEN } });
       assert.equal(r.status, 0, r.saida);
-      assert.deepEqual(enviados(r), { UPSTASH_REDIS_REST_URL: 'tok', RESEND_API_KEY: 're_abc' });
+      assert.deepEqual(enviados(r), { MELHOR_ENVIO_SANDBOX: 'tok', RESEND_API_KEY: 're_abc' });
       assert.ok(r.comToken);
       assert.match(r.stdout, /Done: 2 secret\(s\) enviados/);
       assert.ok(!/re_abc/.test(r.saida));
@@ -156,10 +167,10 @@ for (const shell of SHELLS) {
 
     test('valor com espaço, aspas, $, =, crase, $( ), *, \\, # e acento chega intacto', () => {
       const valores = {
-        UPSTASH_REDIS_REST_TOKEN: 'se nha com espaço',
+        RODONAVES_PASSWORD: 'se nha com espaço',
         LALAMOVE_API_SECRET: 'a"b\'c',
         OPENAI_API_KEY: 'sk-$HOME-${PATH}-$(id)-`id`',
-        UPSTASH_REDIS_REST_URL: 'https://x.supabase.co/rest/1/abc=def==/?a=1&b=2',
+        EXTERNAL_SUPABASE_URL: 'https://x.supabase.co/rest/1/abc=def==/?a=1&b=2',
         RESEND_API_KEY: '* ? [a] ~ ! ; | > < \\n \\\\ #nao-e-comentario',
         EVOLUTION_API_KEY: '--parece-flag',
         CARRIER_WEBHOOK_SECRET: 'çãõ-ünïcödé',
@@ -173,7 +184,7 @@ for (const shell of SHELLS) {
     });
 
     test('mesmos valores vindos do ambiente (sem --env-file), inclusive com quebra de linha', () => {
-      const valores = { UPSTASH_REDIS_REST_TOKEN: 'duas\nlinhas', OPENAI_API_KEY: 'sk-$HOME "x" \'y\' =z', FIELD_ENCRYPTION_KEY: 'k'.repeat(64) };
+      const valores = { RODONAVES_PASSWORD: 'duas\nlinhas', OPENAI_API_KEY: 'sk-$HOME "x" \'y\' =z', FIELD_ENCRYPTION_KEY: 'k'.repeat(64) };
       const r = rodar(shell, ['--apply'], { env: { SUPABASE_ACCESS_TOKEN: TOKEN, NAO_E_SECRET: 'fica de fora', ...valores } });
       assert.equal(r.status, 0, r.saida);
       assert.deepEqual(enviados(r), valores);
@@ -200,7 +211,7 @@ for (const shell of SHELLS) {
     });
 
     test('placeholder vindo do ambiente também fica de fora', () => {
-      const r = rodar(shell, ['--apply'], { env: { SUPABASE_ACCESS_TOKEN: TOKEN, UPSTASH_REDIS_REST_URL: '<token_melhor_envio>', RESEND_API_KEY: 're_ok' } });
+      const r = rodar(shell, ['--apply'], { env: { SUPABASE_ACCESS_TOKEN: TOKEN, MELHOR_ENVIO_SANDBOX: '<token_melhor_envio>', RESEND_API_KEY: 're_ok' } });
       assert.equal(r.status, 0, r.saida);
       assert.deepEqual(enviados(r), { RESEND_API_KEY: 're_ok' });
     });
@@ -229,10 +240,10 @@ for (const shell of SHELLS) {
     });
 
     test('arquivo: comentário, linha vazia, export, aspas simples/duplas, espaços, CRLF e última linha sem \\n', () => {
-      const arquivo = '# comentario\r\n\r\n  # outro\r\nexport RESEND_API_KEY="re com espaço"\r\nOPENAI_API_KEY=\'sk-$nao-expande\'\r\n  UPSTASH_REDIS_REST_URL =  tok-sem-aspas  \r\nGOOGLE_API_KEY=a#b c';
+      const arquivo = '# comentario\r\n\r\n  # outro\r\nexport RESEND_API_KEY="re com espaço"\r\nOPENAI_API_KEY=\'sk-$nao-expande\'\r\n  MELHOR_ENVIO_SANDBOX =  tok-sem-aspas  \r\nGOOGLE_API_KEY=a#b c';
       const r = rodar(shell, ['--apply'], { arquivo, env: { SUPABASE_ACCESS_TOKEN: TOKEN } });
       assert.equal(r.status, 0, r.saida);
-      assert.deepEqual(enviados(r), { RESEND_API_KEY: 're com espaço', OPENAI_API_KEY: 'sk-$nao-expande', UPSTASH_REDIS_REST_URL: 'tok-sem-aspas', GOOGLE_API_KEY: 'a#b c' });
+      assert.deepEqual(enviados(r), { RESEND_API_KEY: 're com espaço', OPENAI_API_KEY: 'sk-$nao-expande', MELHOR_ENVIO_SANDBOX: 'tok-sem-aspas', GOOGLE_API_KEY: 'a#b c' });
     });
 
     test('nome que não é secret esperado (erro de digitação): recusa tudo, cita a linha e não o valor', () => {

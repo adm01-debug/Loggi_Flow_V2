@@ -26,6 +26,11 @@ PROJ=jvfhclubfpxrtrrazrgr
 catalogo() {
   cat <<'EOF'
 # ── Transportadoras ──
+# Sem estas duas o rodonaves-api responde 503 RTE_NOT_CONFIGURED a cada rodada
+# (E168): a rotina de rastreio precisa pular em vez de chamar a transportadora
+# sem cadastro.
+RODONAVES_USERNAME|usuario do portal RTE (alternativa: salvar em Configuracoes de Frete, que vence o env)
+RODONAVES_PASSWORD|senha do portal RTE (alternativa: salvar em Configuracoes de Frete, que vence o env)
 RODONAVES_CNPJ_REMETENTE|CNPJ sem mascara
 RODONAVES_WEBHOOK_SECRET|HMAC do rodonaves-webhook (sem ele o webhook recusa tudo)
 BRASPRESS_CNPJ_TOMADOR|opcional; CNPJ sem mascara do tomador Braspress (sem ele a consulta segue com o padrao do codigo)
