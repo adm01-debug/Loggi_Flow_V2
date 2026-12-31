@@ -71,6 +71,30 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    // E106: disparo de mensagem em nome da empresa so para admin, ate existir um papel
+    // proprio de comunicacao. Consultar as conexoes e o estado delas (list_instances /
+    // check_status) continua aberto a qualquer colaborador: nao envia nada.
+    const ACOES_QUE_ENVIAM = ["send_text", "send_cotacao"];
+    const acaoPedida = ((await req.clone().json().catch(() => null)) as { action?: string } | null)
+      ?.action;
+    if (typeof acaoPedida === "string" && ACOES_QUE_ENVIAM.includes(acaoPedida)) {
+      log.info("evolution: disparo exige admin", { acao: acaoPedida, quem: auth.claims.sub });
+      const admin = await requireRole(req, ["admin"]);
+      if (!admin.ok) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "Forbidden",
+            message: "Disparo de mensagem exige o papel de administrador.",
+          }),
+          {
+            status: 403,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+      }
+    }
+
     const EVOLUTION_API_URL = Deno.env.get("EVOLUTION_API_URL");
     const EVOLUTION_API_KEY = Deno.env.get("EVOLUTION_API_KEY");
 
