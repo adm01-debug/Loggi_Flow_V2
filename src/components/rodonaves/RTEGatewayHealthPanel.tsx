@@ -21,7 +21,12 @@ const GATEWAY_LABEL: Record<string, string> = {
   unittocity: "Malha de atendimento",
   payments: "Financeiro",
   dne: "Endereçamento (DNE)",
+  // E168: não é gateway da RTE; registra que falta cadastrar a credencial.
+  config: "Cadastro da integração",
 };
+
+/** Marca da linha que o sync grava quando a RTE ainda não está cadastrada. */
+export const MARCA_SEM_CADASTRO = "sem cadastro";
 
 function uptimeTone(pct: number): { label: string; className: string } {
   if (pct >= 99) return { label: "Estável", className: "bg-primary/10 text-primary border-primary/20" };
@@ -107,6 +112,16 @@ export function RTEGatewayHealthPanel({ hours = 24, className }: RTEGatewayHealt
     runCheck,
   } = useGatewayHealth(hours);
 
+  // E168: a linha de `config` que o sync grava quando a RTE nao esta cadastrada.
+  // Ela vem em `knownOffline` (o gateway nao e' da RTE); o texto diz o que falta.
+  const semCadastro = useMemo(() => {
+    const linha = uptime.find((item) => item.gateway === "config");
+    if (!linha || linha.lastOnline) return null;
+    const motivo = linha.ultimoErro ?? "";
+    // Qualquer outra falha de `config` (rede, timeout) nao e' "sem cadastro".
+    return motivo.startsWith(MARCA_SEM_CADASTRO) ? motivo : null;
+  }, [uptime]);
+
   const summary = useMemo(() => {
     if (uptime.length === 0) return { online: 0, total: 0, avgUptime: 0 };
     const online = uptime.filter((u) => u.lastOnline).length;
@@ -158,6 +173,24 @@ export function RTEGatewayHealthPanel({ hours = 24, className }: RTEGatewayHealt
             Não foi possível verificar quedas sustentadas:{" "}
             {downtimeError.message}
           </p>
+        )}
+
+        {semCadastro && (
+          <div
+            role="alert"
+            className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm"
+          >
+            <p className="font-medium text-foreground">
+              A Rodonaves ainda não está cadastrada
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{semCadastro}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Enquanto a credencial não for cadastrada, a rotina de rastreio
+              pula sozinha a cada rodada em vez de falhar. Nenhum envio fica
+              parado por isso — eles voltam a sincronizar no primeiro ciclo
+              depois do cadastro.
+            </p>
+          </div>
         )}
 
         {downtime.length > 0 && (
