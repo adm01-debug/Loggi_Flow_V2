@@ -57,6 +57,43 @@ ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS encerrada_em;
 ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS aberta_por;
 ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS prazo_em;
 
+-- O passo 0 da migration trouxe o que a producao ainda nao tinha (responsavel_id e
+-- as colunas de arquivar da E170). Sem devolver, o desfazer deixava 8 sobras: a
+-- estrutura nunca mais voltava a ser a original. Recusa se houver dado gravado nelas.
+DO $volta$
+DECLARE
+  v_sobra integer;
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'ocorrencias'
+                AND column_name = 'responsavel_id') THEN
+    EXECUTE 'SELECT count(*) FROM public.ocorrencias WHERE responsavel_id IS NOT NULL' INTO v_sobra;
+    IF v_sobra > 0 THEN
+      RAISE EXCEPTION 'desfazer_recusado: % ocorrencia(s) com responsavel definido; nada foi desfeito', v_sobra
+        USING ERRCODE = '55000',
+              HINT = 'Exporte ou limpe o responsavel antes de desfazer.';
+    END IF;
+    DROP POLICY IF EXISTS "Responsavel no insert so por admin" ON public.ocorrencias;
+    DROP INDEX IF EXISTS public.idx_ocorrencias_responsavel_id;
+    ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS responsavel_id;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'ocorrencias'
+                AND column_name = 'deleted_at') THEN
+    EXECUTE 'SELECT count(*) FROM public.ocorrencias WHERE deleted_at IS NOT NULL' INTO v_sobra;
+    IF v_sobra > 0 THEN
+      RAISE EXCEPTION 'desfazer_recusado: % ocorrencia(s) arquivada(s); nada foi desfeito', v_sobra
+        USING ERRCODE = '55000',
+              HINT = 'Desarquive antes de desfazer.';
+    END IF;
+    ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS delete_reason;
+    ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS deleted_by;
+    ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS deleted_at;
+  END IF;
+END;
+$volta$;
+
 DO $cron$
 BEGIN
   IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'e699-ocorrencia-cobra-prazo') THEN
