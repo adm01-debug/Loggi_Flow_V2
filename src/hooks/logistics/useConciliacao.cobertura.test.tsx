@@ -175,7 +175,8 @@ describe("useConciliacao leitura", () => {
       m: "lte",
       args: ["created_at", "2026-01-31"],
     });
-    expect(entregasOps).toContainEqual({ m: "limit", args: [2000] });
+    expect(entregasOps).toContainEqual({ m: "range", args: [0, 999] });
+    expect(entregasOps).not.toContainEqual({ m: "limit", args: [2000] });
 
     expect(result.current.entregasSistema).toEqual([
       {
