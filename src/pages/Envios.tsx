@@ -776,11 +776,14 @@ export default function Envios() {
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("entregas")
         .update({ deleted_at: new Date().toISOString() })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id")
+        .limit(1);
       if (error) throw error;
+      assertGravou(count, "Excluir o envio");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["entregas"] });
