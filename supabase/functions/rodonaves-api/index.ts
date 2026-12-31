@@ -1,4 +1,5 @@
 import { safeFetch } from "../_shared/safeFetch.ts";
+import { credencialDoSlug } from "../_shared/carrierCredentialStore.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 /** Cliente sem schema gerado: as tabelas novas (etapa 014/015) não estão em types.ts aqui. */
@@ -536,8 +537,18 @@ async function esqueceToken(gateway: string): Promise<void> {
 
 /** Login na RTE. Cada gateway emite o proprio token OAuth. */
 async function pedeToken(gateway: string): Promise<string> {
-  const username = Deno.env.get("RODONAVES_USERNAME");
-  const password = Deno.env.get("RODONAVES_PASSWORD");
+  // E107: o que foi salvo na Configuracoes de Frete vence o `Deno.env`.
+  const credenciais = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  const username = (
+    await credencialDoSlug(credenciais, "rodonaves", "RODONAVES_USERNAME")
+  ).valor;
+  const password = (
+    await credencialDoSlug(credenciais, "rodonaves", "RODONAVES_PASSWORD")
+  ).valor;
   // Sem credencial e' configuracao pendente, nao falha interna: o cron e o
   // painel recebem 503 com codigo estavel em vez de um 500 generico.
   if (!isSecretConfigured(username) || !isSecretConfigured(password))

@@ -224,7 +224,7 @@ export function PickupDialog({
       .is("deleted_at", null)
       .limit(500);
     const { data: trans } = await supabase
-      .from("transportadoras")
+      .from("transportadoras_publicas")
       .select("id, nome_fantasia")
       .is("deleted_at", null)
       .limit(200);

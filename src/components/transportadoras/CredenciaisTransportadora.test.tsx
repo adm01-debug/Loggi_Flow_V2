@@ -23,8 +23,12 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
+// E107: a ficha pede dev E admin; o componente le `podeGerenciarCredenciais`.
 vi.mock("@/hooks/auth/useAuth", () => ({
-  useAuth: () => ({ isAdmin: estado.admin }),
+  useAuth: () => ({
+    isAdmin: estado.admin,
+    podeGerenciarCredenciais: estado.admin,
+  }),
 }));
 
 vi.mock("sonner", () => ({
