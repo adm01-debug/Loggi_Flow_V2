@@ -78,9 +78,11 @@ export const useLogisticaReversaReal = () => {
 
   const create = useMutation({
     mutationFn: async (newItem: Omit<Partial<LogisticaReversa>, 'entregas' | 'clientes'> & { motivo: string }) => {
+      const { data: autenticacao } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from("logistica_reversa")
-        .insert([newItem])
+        // A alcada no banco exige created_by = auth.uid() para quem nao e admin.
+        .insert([{ ...newItem, created_by: autenticacao?.user?.id ?? null }])
         .select()
         .single();
 
