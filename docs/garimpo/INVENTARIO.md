@@ -25,7 +25,7 @@ Varredura feita em 30/12/2026 sobre `origin/main` com o clone **completo**
 | F3 Apagado | 98 commits, 433 arquivos | 12 grupos | 0 | 10 | 0 | 0 | 2 | 0 |
 | F4 Desligado | 179 páginas, 57 functions, 17 TODO, 9 skip | 4 grupos | 0 | 4 | 0 | 0 | 0 | 0 |
 | F5 Banco | 43 cron, 7 funções de limpeza | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| F6 Planejado | fila E590/E364/E107/E106/E123/E365/E168/E170/E324/E699/E710/E450/E451/E499 | pendente | | | | | | |
+| F6 Planejado | 14 etapas da fila, medidas contra a `main` | 2 prontas (E107, E170), 1 s? esperando prazo (E168), 4 em branco, 5 n?o medidas | | | | |
 
 ---
 
