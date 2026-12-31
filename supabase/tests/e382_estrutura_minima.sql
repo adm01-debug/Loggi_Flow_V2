@@ -1,0 +1,42 @@
+-- E382: estrutura minima do teste, montada a mao (o banco descartavel nao tem Supabase).
+\set ON_ERROR_STOP on
+BEGIN;
+DO $$ BEGIN CREATE ROLE anon; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE ROLE authenticated; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE ROLE service_role; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+CREATE TABLE IF NOT EXISTS public.evento_inbox (
+  evento_id uuid PRIMARY KEY, tipo text NOT NULL, origem text, ocorrido_em timestamptz,
+  ids jsonb NOT NULL DEFAULT '{}'::jsonb, dados jsonb NOT NULL DEFAULT '{}'::jsonb,
+  recebido_em timestamptz NOT NULL DEFAULT now(), processado_em timestamptz, motivo text
+);
+CREATE TABLE IF NOT EXISTS public.evento_inbox_erros (
+  id bigserial PRIMARY KEY, evento_id uuid, resolvido_em timestamptz
+);
+CREATE TABLE IF NOT EXISTS public.entregas (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  champions_pedido_id text,
+  deleted_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS public.entrega_itens (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  entrega_id uuid NOT NULL REFERENCES public.entregas(id),
+  champions_item_id text NOT NULL,
+  quantidade numeric NOT NULL CHECK (quantidade > 0),
+  peso_kg numeric,
+  UNIQUE (entrega_id, champions_item_id)
+);
+CREATE OR REPLACE FUNCTION public.loggi_registrar_falha(p_tipo text, p_chave text, p_motivo text)
+RETURNS void LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
+CREATE OR REPLACE FUNCTION public.loggi_vincular_nf_autorizada(uuid) RETURNS boolean
+LANGUAGE sql AS $$ SELECT true $$;
+CREATE OR REPLACE FUNCTION public.loggi_vincular_romaneio(uuid) RETURNS boolean
+LANGUAGE sql AS $$ SELECT true $$;
+CREATE OR REPLACE FUNCTION public.loggi_aplicar_prazo_iniciado(uuid) RETURNS boolean
+LANGUAGE sql AS $$ SELECT true $$;
+CREATE OR REPLACE FUNCTION public.loggi_criar_entrega_do_pedido(uuid) RETURNS boolean
+LANGUAGE sql AS $$ SELECT true $$;
+CREATE OR REPLACE FUNCTION public.loggi_criar_coleta_da_compra(uuid) RETURNS boolean
+LANGUAGE sql AS $$ SELECT true $$;
+CREATE OR REPLACE FUNCTION public.loggi_planejar_coleta_autorizada(uuid) RETURNS boolean
+LANGUAGE sql AS $$ SELECT true $$;
+COMMIT;
