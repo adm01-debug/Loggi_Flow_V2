@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -22,6 +23,7 @@ import {
   useDefinirResponsavel,
   usePerfisResponsaveis,
 } from "@/hooks/logistics/useResponsavelOcorrencia";
+import { useAbrirTarefaOcorrencia } from "@/hooks/logistics/useTarefaOcorrencia";
 
 interface ResponsavelDialogProps {
   ocorrencia: { id: string; responsavel_id?: string | null };
@@ -39,9 +41,18 @@ export function ResponsavelDialog({
   const [escolhido, setEscolhido] = useState(atual);
   const { confirm } = useConfirm();
   const { pessoas, isLoading, isError, refetch } = usePerfisResponsaveis(true);
+  const [prazoHoras, setPrazoHoras] = useState("48");
+
   const definir = useDefinirResponsavel({
     onDefinido: (id, responsavelId) => {
       onDefinido(id, responsavelId);
+      onClose();
+    },
+  });
+
+  const abrirTarefa = useAbrirTarefaOcorrencia({
+    onAbriu: (id) => {
+      onDefinido(id, escolhido || null);
       onClose();
     },
   });
@@ -51,6 +62,21 @@ export function ResponsavelDialog({
     if (!escolhido || escolhido === atual) return;
     definir.mutate({ id: ocorrencia.id, responsavelId: escolhido });
   };
+
+  const horas = Number(prazoHoras);
+  const prazoValido = Number.isInteger(horas) && horas >= 1 && horas <= 720;
+
+  const abrirComPrazo = (evento: FormEvent) => {
+    evento.preventDefault();
+    if (!prazoValido) return;
+    abrirTarefa.mutate({
+      id: ocorrencia.id,
+      responsavelId: escolhido || null,
+      prazoHoras: horas,
+    });
+  };
+
+  const ocupado = definir.isPending || abrirTarefa.isPending;
 
   const remover = () =>
     confirm({
@@ -72,8 +98,8 @@ export function ResponsavelDialog({
         <DialogHeader>
           <DialogTitle>Responsável pela ocorrência</DialogTitle>
           <DialogDescription>
-            Atribuir não muda as permissões: só administradores editam ou
-            resolvem a ocorrência.
+            Atribuir não muda as permissões. Abrir tarefa com prazo assume a
+            ocorrência e faz o sistema avisar quando o prazo estourar.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={salvar} className="space-y-4">
@@ -119,13 +145,30 @@ export function ResponsavelDialog({
               </Select>
             </div>
           )}
-          <DialogFooter>
+          <div className="grid gap-2">
+            <Label htmlFor="ocorrencia-prazo">Prazo para resolver (horas)</Label>
+            <Input
+              id="ocorrencia-prazo"
+              type="number"
+              min={1}
+              max={720}
+              value={prazoHoras}
+              onChange={(e) => setPrazoHoras(e.target.value)}
+              aria-describedby="ocorrencia-prazo-ajuda"
+            />
+            <p id="ocorrencia-prazo-ajuda" className="text-xs text-muted-foreground">
+              {prazoValido
+                ? "O sistema avisa o responsável quando o prazo estourar."
+                : "Informe entre 1 e 720 horas."}
+            </p>
+          </div>
+          <DialogFooter className="gap-2">
             {atual && (
               <Button
                 type="button"
                 variant="ghost"
                 className="text-destructive sm:mr-auto"
-                disabled={definir.isPending}
+                disabled={ocupado}
                 onClick={remover}
               >
                 Remover responsável
@@ -136,12 +179,20 @@ export function ResponsavelDialog({
             </Button>
             <Button
               type="submit"
-              disabled={!escolhido || escolhido === atual || definir.isPending}
+              variant="outline"
+              disabled={!escolhido || escolhido === atual || ocupado}
             >
-              {definir.isPending && (
+              Só atribuir
+            </Button>
+            <Button
+              type="button"
+              onClick={(e) => abrirComPrazo(e as unknown as FormEvent)}
+              disabled={!prazoValido || ocupado}
+            >
+              {abrirTarefa.isPending ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              )}
-              Salvar
+              ) : null}
+              Abrir tarefa com prazo
             </Button>
           </DialogFooter>
         </form>

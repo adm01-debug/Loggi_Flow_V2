@@ -322,7 +322,18 @@ export function useConciliacao() {
 
       // Uma entrega do sistema casa com um item só: reaproveitar a mesma entrega
       // em dois lançamentos concilia fatura errada e fecha o mês com valor errado.
+      // A rodada antes só olhava para si mesma: entrega já presa em outra
+      // conciliação era escolhida de novo e o banco recusava no meio.
       const entregasUsadas = new Set<string>();
+      const { data: jaPresas, error: presasError } = await supabase
+        .from("conciliacao_itens_importados")
+        .select("item_sistema_id")
+        .in("status", ["conciliado", "divergencia"])
+        .not("item_sistema_id", "is", null);
+      if (presasError) throw presasError;
+      for (const linha of jaPresas || []) {
+        if (linha.item_sistema_id) entregasUsadas.add(linha.item_sistema_id);
+      }
       // Valor só decide quando aponta para uma entrega única: dois lançamentos de
       // mesmo valor não dizem qual entrega é qual, então o item fica pendente.
       const casarEntrega = (item: {
@@ -363,11 +374,22 @@ export function useConciliacao() {
         }
       }
 
-      if (updates.length > 0) {
-        const { error: upsertError } = await supabase
+      // Item a item: o índice único pode recusar uma entrega que outra pessoa
+      // conciliou enquanto esta rodada corria. Nesse caso o item fica pendente e
+      // a rodada segue; parar tudo por causa de um item perderia o resto.
+      let puladas = 0;
+      for (const update of updates) {
+        const { error: gravacaoError } = await supabase
           .from("conciliacao_itens_importados")
-          .upsert(updates as never[]);
-        if (upsertError) throw upsertError;
+          .upsert(update as never);
+        if (!gravacaoError) continue;
+        if (gravacaoError.code === "23505") {
+          puladas++;
+          if (update.status === "conciliado") matched--;
+          else divergencias--;
+          continue;
+        }
+        throw gravacaoError;
       }
 
       // Update conciliacao totals
@@ -409,13 +431,16 @@ export function useConciliacao() {
       if (totaisError) throw totaisError;
       assertGravou(totaisCount, "Atualizar os totais da conciliação");
 
-      return { matched, divergencias };
+      return { matched, divergencias, puladas };
     },
-    onSuccess: ({ matched, divergencias }) => {
+    onSuccess: ({ matched, divergencias, puladas }) => {
       queryClient.invalidateQueries({ queryKey: ["conciliacoes"] });
       queryClient.invalidateQueries({ queryKey: ["conciliacao_itens"] });
       toast.success(
-        `Matching: ${matched} conciliados, ${divergencias} divergências`,
+        `Matching: ${matched} conciliados, ${divergencias} divergências` +
+          (puladas > 0
+            ? ` — ${puladas} pularam por já estar em outra conciliação`
+            : ""),
       );
     },
     onError: (e: Error) => toast.error("Erro: " + e.message),
@@ -460,6 +485,13 @@ export function useConciliacao() {
         .update(updates, { count: "exact" })
         .eq("id", itemId);
 
+      if (error?.code === "23505") {
+        // idx_conciliacao_itens_entrega_unica: a entrega ja pertence a um item
+        // com resultado. Concluir aqui seria pagar a mesma entrega duas vezes.
+        throw new Error(
+          "Esta entrega ja foi conciliada em outro item. Recarregue a lista para ver qual.",
+        );
+      }
       if (error) throw error;
       assertGravou(count, "Conciliar o item");
 
