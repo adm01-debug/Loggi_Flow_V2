@@ -46,9 +46,9 @@ GRANT SELECT (
   modal_padrao, tipo_frete_padrao, fator_cubagem, limite_peso_modal
 ) ON public.transportadoras TO authenticated;
 
--- Escrever continua como estava (o app escreve pela tabela, com as policies de
+-- Escrever continua como estava, MENOS o DELETE, que o laudo do coordenador pediu fora:
 -- admin; nenhuma coluna de credencial entra em insert/update do app).
-GRANT INSERT, UPDATE, DELETE ON public.transportadoras TO authenticated;
+GRANT INSERT, UPDATE ON public.transportadoras TO authenticated;  -- sem DELETE: ninguem apaga transportadora, arquiva (deleted_at)
 
 COMMENT ON TABLE public.transportadoras IS
   'E107: authenticated le todas as colunas MENOS credentials e credentials_cifradas. O valor da credencial so sai para as edges por transportadora_credencial_para_servidor (service_role).';
