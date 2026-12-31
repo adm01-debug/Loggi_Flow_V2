@@ -53,6 +53,8 @@ grant all on public.envio_parcial_autorizacoes to service_role;
 -- -----------------------------------------------------------------------------
 -- 2. O tratador do aviso (chamado por loggi_processar_inbox).
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014): le e grava envio_parcial_autorizacoes (tabela fechada
+-- para anon/authenticated) e only service_role chama; sem definer o tratador nao roda como dono.
 create or replace function public.loggi_guardar_envio_parcial(p_evento_id uuid)
 returns boolean
 language plpgsql
@@ -126,6 +128,8 @@ revoke all on function public.loggi_guardar_envio_parcial(uuid) from public, ano
 grant execute on function public.loggi_guardar_envio_parcial(uuid) to service_role;
 
 -- Pedido cancelado derruba as autorizacoes daquele pedido.
+-- SECURITY DEFINER justificado (ADR 0014): atualiza envio_parcial_autorizacoes, tabela sem grant de
+-- escrita para anon/authenticated; so service_role chama.
 create or replace function public.loggi_cancelar_envio_parcial(p_evento_id uuid)
 returns boolean
 language plpgsql
@@ -161,6 +165,8 @@ grant execute on function public.loggi_cancelar_envio_parcial(uuid) to service_r
 -- -----------------------------------------------------------------------------
 -- 3. A regra: quanto ainda pode sair daquele item.
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014): soma envio_parcial_autorizacoes para authenticated sem dar
+-- leitura direta da tabela; e a regra unica de quanto ja foi autorizado.
 create or replace function public.loggi_autorizado_envio_parcial(
   p_pedido text,
   p_item text
@@ -183,6 +189,8 @@ comment on function public.loggi_autorizado_envio_parcial(text, text) is
 revoke all on function public.loggi_autorizado_envio_parcial(text, text) from public, anon;
 grant execute on function public.loggi_autorizado_envio_parcial(text, text) to authenticated, service_role;
 
+-- SECURITY DEFINER justificado (ADR 0014): le entregas/pedido_itens/envio_parcial_autorizacoes por
+-- tras da RLS para qualquer usuario autenticado saber se pode despachar; so le, nao altera dado.
 create or replace function public.loggi_conferir_envio_parcial(p_entrega_id uuid)
 returns boolean
 language plpgsql
@@ -267,6 +275,8 @@ grant execute on function public.loggi_conferir_envio_parcial(uuid) to authentic
 -- -----------------------------------------------------------------------------
 -- 4. A trava: vale para qualquer caminho de escrita nos itens da remessa.
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014): gatilho em entrega_itens precisa conferir a remessa mesmo
+-- quando quem escreve e um usuario sem leitura das tabelas do pedido; so chama a conferencia.
 create or replace function public.trg_entrega_itens_conferir_parcial()
 returns trigger
 language plpgsql
@@ -287,6 +297,8 @@ create trigger tr_entrega_itens_conferir_parcial
 -- -----------------------------------------------------------------------------
 -- 5. O tratador passa a conhecer o aviso e o cancelamento.
 -- -----------------------------------------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014): despacha evento_inbox para os tratadores do pedido,
+-- tabelas fechadas para anon/authenticated; so service_role chama.
 create or replace function public.loggi_processar_inbox(p_evento_id uuid)
 returns boolean
 language plpgsql

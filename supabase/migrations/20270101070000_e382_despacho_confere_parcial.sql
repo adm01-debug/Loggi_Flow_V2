@@ -66,6 +66,8 @@ revoke all on table public.pedido_itens from public, anon;
 grant select on table public.pedido_itens to authenticated;
 grant all on table public.pedido_itens to service_role;
 
+-- SECURITY DEFINER justificado (ADR 0014): gatilho em entregas chama loggi_travar_parcial_sem_autorizacao
+-- no despacho; o papel de quem escreve pode nao ter leitura das tabelas do pedido.
 CREATE OR REPLACE FUNCTION public.eventos_loggi_entrega()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -92,6 +94,8 @@ begin
 end;
 $function$
 ;
+-- SECURITY DEFINER justificado (ADR 0014): le entregas/pedido_itens/envio_parcial_autorizacoes por tras
+-- da RLS para dizer o que falta autorizar; so le, nao altera dado.
 CREATE OR REPLACE FUNCTION public.loggi_conferir_envio_parcial(_entrega_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -248,6 +252,8 @@ begin
     'itens', v_falta);
 end;
 $function$;
+-- SECURITY DEFINER justificado (ADR 0014): grava pedido_itens (total do pedido) a partir do evento da
+-- inbox; a tabela nao tem escrita para anon/authenticated e so service_role chama.
 CREATE OR REPLACE FUNCTION public.loggi_guardar_pedido_formalizado(p_evento_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -300,6 +306,8 @@ begin
 end;
 $function$
 ;
+-- SECURITY DEFINER justificado (ADR 0014): despacha evento_inbox para os tratadores do pedido,
+-- tabelas fechadas para anon/authenticated; so service_role chama.
 CREATE OR REPLACE FUNCTION public.loggi_processar_inbox(p_evento_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -364,6 +372,8 @@ begin
 end;
 $function$
 ;
+-- SECURITY DEFINER justificado (ADR 0014): chamada pelo gatilho de entregas para recusar despacho
+-- parcial sem autorizacao, mesmo sem leitura do pedido pelo papel que escreve.
 CREATE OR REPLACE FUNCTION public.loggi_travar_parcial_sem_autorizacao(_entrega_id uuid)
  RETURNS void
  LANGUAGE plpgsql
