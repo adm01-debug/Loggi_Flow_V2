@@ -87,7 +87,7 @@ describe("pré-condição", () => {
 /**
  * Requisição que ficou sem resposta (conexão pendurada no runner) ganha uma segunda
  * tentativa. Resposta, qualquer que seja, vale de primeira: o gate não afrouxa.
- * Duas de 4 s cabem no `testTimeout` de 10 s.
+ * Duas de 8 s cabem no `testTimeout` de 45 s desta suite.
  */
 async function pedir(url: string, init: RequestInit): Promise<Response> {
   const tentar = () => fetch(url, { ...init, signal: AbortSignal.timeout(4000) });
@@ -100,7 +100,7 @@ async function pedir(url: string, init: RequestInit): Promise<Response> {
 
 async function readTable(table: string) {
   // Sem o sinal, uma conexão que fica pendurada no runner estoura o
-  // `testTimeout` de 10 s em vez de reprovar com a causa real.
+  // `testTimeout` de 45 s em vez de reprovar com a causa real.
   let r: Response;
   try {
     r = await pedir(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, {
