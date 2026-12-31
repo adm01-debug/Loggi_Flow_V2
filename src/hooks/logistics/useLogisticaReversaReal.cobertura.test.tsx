@@ -18,11 +18,16 @@ const mocks = vi.hoisted(() => ({
   chamadas: [] as { metodo: string; args: unknown[] }[],
   toastOk: vi.fn(),
   toastErro: vi.fn(),
+  toastAviso: vi.fn(),
   usuario: { id: "u-logado" } as { id: string } | null,
 }));
 
 vi.mock("sonner", () => ({
-  toast: { success: mocks.toastOk, error: mocks.toastErro },
+  toast: {
+    success: mocks.toastOk,
+    error: mocks.toastErro,
+    warning: mocks.toastAviso,
+  },
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -224,9 +229,38 @@ describe("useLogisticaReversaReal", () => {
         .catch(() => undefined);
     });
 
-    expect(mocks.toastErro).toHaveBeenCalledWith("Erro ao criar solicitação.");
+    expect(mocks.toastErro).toHaveBeenCalledTimes(1);
+    expect(mocks.toastErro.mock.calls[0][0]).toContain("criar a solicitação");
     expect(mocks.toastOk).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { nome: "gravado", count: 1, avisos: 0 },
+    { nome: "recusado", count: 0, avisos: 1 },
+  ])(
+    "create com estorno abre sem dinheiro e grava o valor depois ($nome)",
+    async ({ count, avisos }) => {
+      const { result } = renderHookWithQuery(() => useLogisticaReversaReal());
+      await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
+      mocks.resultado = { data: { id: "novo" }, error: null, count };
+
+      await act(async () => {
+        await result.current.create.mutateAsync({
+          motivo: "Avaria",
+          valor_estorno: 150,
+        });
+      });
+
+      expect(chamadasDe("insert")).toEqual([
+        [[{ motivo: "Avaria", created_by: "u-logado" }]],
+      ]);
+      expect(chamadasDe("update")).toEqual([
+        [{ valor_estorno: 150 }, { count: "exact" }],
+      ]);
+      expect(chamadasDe("eq")).toContainEqual(["id", "novo"]);
+      expect(mocks.toastAviso).toHaveBeenCalledTimes(avisos);
+    },
+  );
 
   it("update com erro mostra a mensagem do banco", async () => {
     const { result } = renderHookWithQuery(() => useLogisticaReversaReal());
