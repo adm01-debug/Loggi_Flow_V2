@@ -7,7 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
  * Abrir = assumir com prazo; encerrar = fechar dizendo o que foi feito (sem
  * solucao o banco recusa). Quem pode operar e o banco quem decide.
  */
-export function useAbrirTarefaOcorrencia(options?: { onAbriu?: (id: string) => void }) {
+export function useAbrirTarefaOcorrencia(options?: {
+  onAbriu?: (id: string) => void;
+}) {
   const queryClient = useQueryClient();
   return useMutation({
     networkMode: "always",
@@ -21,11 +23,14 @@ export function useAbrirTarefaOcorrencia(options?: { onAbriu?: (id: string) => v
       prazoHoras: number;
     }) => {
       // As RPCs entram em types.ts (gerado do banco) depois da migration.
-      const { error } = await supabase.rpc("ocorrencia_abrir_tarefa" as never, {
-        p_ocorrencia_id: id,
-        p_responsavel_id: responsavelId,
-        p_prazo_horas: prazoHoras,
-      } as never);
+      const { error } = await supabase.rpc(
+        "ocorrencia_abrir_tarefa" as never,
+        {
+          p_ocorrencia_id: id,
+          p_responsavel_id: responsavelId,
+          p_prazo_horas: prazoHoras,
+        } as never,
+      );
       if (error) throw error;
     },
     onSuccess: (_r, v) => {
@@ -38,15 +43,20 @@ export function useAbrirTarefaOcorrencia(options?: { onAbriu?: (id: string) => v
   });
 }
 
-export function useEncerrarOcorrencia(options?: { onEncerrou?: (id: string) => void }) {
+export function useEncerrarOcorrencia(options?: {
+  onEncerrou?: (id: string) => void;
+}) {
   const queryClient = useQueryClient();
   return useMutation({
     networkMode: "always",
     mutationFn: async ({ id, solucao }: { id: string; solucao: string }) => {
-      const { error } = await supabase.rpc("ocorrencia_encerrar" as never, {
-        p_ocorrencia_id: id,
-        p_solucao: solucao,
-      } as never);
+      const { error } = await supabase.rpc(
+        "ocorrencia_encerrar" as never,
+        {
+          p_ocorrencia_id: id,
+          p_solucao: solucao,
+        } as never,
+      );
       if (error) throw error;
     },
     onSuccess: (_r, v) => {
@@ -68,7 +78,10 @@ export function usePrazosVencidos() {
         "ocorrencias_prazo_vencido" as never,
       );
       if (error) throw error;
-      return (data ?? []) as Array<{ ocorrencia_id: string; atraso_horas: number }>;
+      return (data ?? []) as Array<{
+        ocorrencia_id: string;
+        atraso_horas: number;
+      }>;
     },
     staleTime: 60_000,
   });

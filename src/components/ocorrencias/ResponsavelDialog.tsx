@@ -146,7 +146,9 @@ export function ResponsavelDialog({
             </div>
           )}
           <div className="grid gap-2">
-            <Label htmlFor="ocorrencia-prazo">Prazo para resolver (horas)</Label>
+            <Label htmlFor="ocorrencia-prazo">
+              Prazo para resolver (horas)
+            </Label>
             <Input
               id="ocorrencia-prazo"
               type="number"
@@ -156,7 +158,10 @@ export function ResponsavelDialog({
               onChange={(e) => setPrazoHoras(e.target.value)}
               aria-describedby="ocorrencia-prazo-ajuda"
             />
-            <p id="ocorrencia-prazo-ajuda" className="text-xs text-muted-foreground">
+            <p
+              id="ocorrencia-prazo-ajuda"
+              className="text-xs text-muted-foreground"
+            >
               {prazoValido
                 ? "O sistema avisa o responsável quando o prazo estourar."
                 : "Informe entre 1 e 720 horas."}

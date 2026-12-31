@@ -9,21 +9,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 // linha responde sucesso com zero linhas e a tela avisava "Resolvida!" / "Ocorrência
 // atualizada!" sem ter gravado nada.
 
-const {
-  historico,
-  updateMock,
-  insertMock,
-  rpcMock,
-  toastSuccess,
-  toastError,
-} = vi.hoisted(() => ({
-  historico: { history: [], isLoading: false },
-  updateMock: vi.fn(),
-  insertMock: vi.fn(),
-  rpcMock: vi.fn(),
-  toastSuccess: vi.fn(),
-  toastError: vi.fn(),
-}));
+const { historico, updateMock, insertMock, rpcMock, toastSuccess, toastError } =
+  vi.hoisted(() => ({
+    historico: { history: [], isLoading: false },
+    updateMock: vi.fn(),
+    insertMock: vi.fn(),
+    rpcMock: vi.fn(),
+    toastSuccess: vi.fn(),
+    toastError: vi.fn(),
+  }));
 
 const OCORRENCIA = {
   id: "o-1",
@@ -144,9 +138,7 @@ describe("Ocorrencias — escrita sem efeito", () => {
     fireEvent.click(screen.getByRole("button", { name: /^encerrar$/i }));
 
     await waitFor(() =>
-      expect(toastSuccess).toHaveBeenCalledWith(
-        "Ocorrência encerrada!",
-      ),
+      expect(toastSuccess).toHaveBeenCalledWith("Ocorrência encerrada!"),
     );
     expect(rpcMock).toHaveBeenCalledWith(
       "ocorrencia_encerrar",
