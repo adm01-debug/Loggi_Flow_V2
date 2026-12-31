@@ -90,6 +90,7 @@ declare
   v_abertas    int := 0;
   v_reavisadas int := 0;
   v_atualizadas int := 0;
+  v_novas      int := 0;
   e            record;
   v_id         uuid;
   v_remessa    text;
@@ -149,7 +150,10 @@ begin
       v_titulo, v_descricao, 8, 1
     )
     on conflict (chave) do nothing;
-    v_abertas := v_abertas + 1;
+    -- so conta quando a linha nasceu de verdade; o laco ja filtra chave existente,
+    -- mas quem chamar em paralelo com o mesmo pedido nao pode contar em dobro.
+    get diagnostics v_novas = row_count;
+    v_abertas := v_abertas + v_novas;
   end loop;
 
   -- (2) O pedido ficou pronto para expedir: avisa a Logistica de novo. Aqui a tarefa
@@ -179,7 +183,7 @@ begin
           left join public.clientes c on c.id = d.cliente_id
          where d.deleted_at is null
            and d.champions_pedido_id is not null
-           and d.status in ('aguardando_nf', 'nf_emitida')
+           and d.status in ('pronto_despacho', 'cotacao_frete', 'nf_emitida')
       ) x
      order by x.champions_pedido_id
      limit greatest(coalesce(p_limite, 200), 0)
@@ -207,7 +211,29 @@ begin
         v_titulo, v_descricao, 4, 1
       )
       on conflict (chave) do nothing;
-      v_abertas := v_abertas + 1;
+      -- se a tarefa existe, atualiza em vez de abrir a segunda: um pedido em
+      -- pronto_despacho tinha aberto a do planejamento e a do aviso de uma vez.
+      get diagnostics v_novas = row_count;
+      if v_novas > 0 then
+        v_abertas := v_abertas + v_novas;
+      else
+        v_id := null;
+        select t.id into v_id from public.tarefas_logistica t where t.chave = v_chave;
+        update public.tarefas_logistica
+           set descricao       = v_descricao,
+               entrega_id      = coalesce(entrega_id, e.entrega_id),
+               avisos          = avisos + case when avisos < 2 then 1 else 0 end,
+               ultimo_aviso_em = now(),
+               prazo_horas_uteis = case when status = 'aberta' then least(prazo_horas_uteis, 4) else prazo_horas_uteis end,
+               prazo_em        = case when status = 'aberta' then now() + interval '4 hours' else prazo_em end
+         where id = v_id
+           and status = 'aberta'
+           and (avisos < 2 or ultimo_aviso_em < now() - interval '1 day');
+        if found then
+          v_reavisadas := v_reavisadas + 1;
+        end if;
+      end if;
+      v_id := null;
     else
       update public.tarefas_logistica
          set descricao       = v_descricao,
