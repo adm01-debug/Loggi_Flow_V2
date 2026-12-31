@@ -169,9 +169,10 @@ describe("useConciliacao.autoMatch", () => {
       retorno = await result.current.autoMatch.mutateAsync("c1");
     });
 
-    expect(retorno).toEqual({ matched: 1, divergencias: 1 });
-    const [upsertOps] = achar("conciliacao_itens_importados", "upsert");
-    const atualizacoes = upsertOps[0].args[0] as Array<Record<string, unknown>>;
+    expect(retorno).toEqual({ matched: 1, divergencias: 1, puladas: 0 });
+    const atualizacoes = achar("conciliacao_itens_importados", "upsert").map(
+      (ops) => ops[0].args[0] as Record<string, unknown>,
+    );
     expect(atualizacoes).toHaveLength(2);
     expect(atualizacoes[0]).toMatchObject({
       id: "i1",
