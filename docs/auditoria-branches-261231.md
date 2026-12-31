@@ -4,8 +4,9 @@ Objetivo: excluir só branch remota provadamente incorporada à `main` ou obsole
 
 - Inventário inicial: 31/12/2026, 11:42 UTC, `main` em `952c0d06` (árvore `e4d8dd32`), 31 branches além da `main`.
 - Reconferência: 31/12/2026, 12:26 UTC, `main` em `31a61df0` (árvore `7c10dad2`). As pontas das tabelas são dessa hora.
+- Última conferência: 31/12/2026, 13:12 UTC, `main` em `8e1bf7d9`. Nenhuma ponta mudou, fora a `contexto` (automática), e entraram duas branches novas.
 - Protegida: só a `main`.
-- Resultado: **5 branches alheias excluídas**, 2 de bot mantidas, 24 ativas não tocadas. Mais 3 branches criadas por esta sessão.
+- Resultado: **5 branches alheias excluídas**, 2 de bot mantidas, 26 ativas não tocadas. Mais 3 branches criadas por esta sessão.
 
 ## Como foi provado
 
@@ -51,7 +52,14 @@ Feita depois das exclusões, commit por commit, incluindo os intermediários: ca
 | `fix-conciliacao-nao-paga-duas-vezes` | 0 | nada perdido |
 | `fix-e107-volta-e-cifra` | só as versões substituídas da tabela acima | nada perdido, mas a etapa E107 estava pela metade |
 
-Também foram cruzadas as 42 PRs mergeadas desde a base dessas branches, em busca de linhas de uma apagadas por outra. A única perda involuntária foi a do Melhor Envio (PR 1542 sobre a 1536), já devolvida.
+Também foram cruzadas as 42 PRs mergeadas desde a base dessas branches, em busca de linhas de uma apagadas por outra. Também foi lido o que essas PRs removeram de código anterior a elas. Perdas involuntárias encontradas:
+
+| O que se perdeu | Onde | Situação |
+|---|---|---|
+| token do Melhor Envio salvo na tela | PR 1542 apagou o que a 1536 fez | devolvido na PR 1556 |
+| prazo médio em Configurações de Frete aparecia vazio | `b5945ca5` tirou a coluna da consulta | devolvido na PR 1561 |
+| resolver ocorrência sem internet | PR 1553 trocou o botão e deixou a fila do aparelho de fora | devolvido na PR 1561 |
+| `MELHOR_ENVIO_TOKEN` no catálogo de secrets | PR 1536 | devolvido na PR 1561 |
 
 O que faltava na E107 foi terminado na [PR 1561](https://github.com/adm01-debug/Loggi_Flow_V2/pull/1561): a tela gravava a credencial com nomes que nenhuma função lia, parte das funções ignorava a tela e o papel `dev` não podia ser concedido.
 
@@ -85,6 +93,8 @@ CONFLITO = rc=1, resíduo não classificado porque a branch está ATIVA; rc=128 
 | `claude/feat-e284-pedir-corrida-311230-2300` | `1403685ae32125d83e03deb2e2200d6ade6f5459` | 2026-12-30 20:58 -03 | +3/-20 | INCORPORADA | 1533 mergeada |
 | `claude/feat-e365-operador-cancelamento-301230-1215` | `5d8f05d08cff6c7332e00c69a459e6541715352f` | 2026-12-30 16:25 -03 | +3/-24 | CONFLITO | 1516 fechada |
 | `claude/feat-e699-ocorrencia-vira-tarefa-311231-0430` | `193bd82093b8602ac85d66d2c6f6e359a90c63f7` | 2026-12-31 11:07 +00 | +9/-6 | CONFLITO | 1549 fechada |
+| `claude/feat-fecha-leitura-tabelas-sensiveis-311231-0939` | `e43b63d64381f5d8f2814531f68dff33a5d54579` | 2026-12-31 09:51 -03 | +1/-1 | resíduo de 2 arquivo(s) | 1559 aberta |
+| `claude/feat-retira-regras-originais-logistica-reversa-311231-0955` | `258e37e6e411b6684bf6e00e91e314f5e8e4c0a2` | 2026-12-31 10:06 -03 | +1/-0 | resíduo de 2 arquivo(s) | 1560 aberta |
 | `claude/feat-kit-0234-banco-261229-1306` | `3675bc6a4319b72b0c7b2a7a2ec034e50cc71607` | 2026-12-30 21:26 -03 | +4/-18 | INCORPORADA | 1528 mergeada |
 | `claude/fix-1504-publicar-sem-parametro-liberador-311230-1840` | `9f3821439803fc2d0f80e1f5bdb6a5a07b322420` | 2026-12-30 16:08 -03 | +26/-38 | CONFLITO | sem PR |
 | `claude/fix-1505-globalsearch-view-311231-0900` | `ea10dbfd3a7234b0bdf2581b33d3e75b9ea5daef` | 2026-12-30 23:26 -03 | +10/-35 | CONFLITO | 1536 mergeada |
@@ -101,11 +111,11 @@ CONFLITO = rc=1, resíduo não classificado porque a branch está ATIVA; rc=128 
 | `claude/fix-e364-prova-valor-gravado-301230-1400` | `f4347a561cd54b36efa066ee6fbf52bb32645de6` | 2026-12-30 13:42 -03 | +10/-34 | CONFLITO | 1523 mergeada |
 | `claude/fix-e365-desfazer-9227-311230-0230` | `6a7fb589628840853ba08bc3cf1c4a824c060172` | 2026-12-31 04:00 -03 | +5/-8 | CONFLITO | sem PR |
 | `claude/fix-e590-milhar-vira-centavos-311230-1930` | `19354b1b768e3f04e97a961eb46752beae715402` | 2026-12-30 16:38 -03 | +3/-38 | INCORPORADA | 1530 mergeada |
-| `claude/fix-rollback-alcada-nao-abre-tabela-310112-0920` | `5b73b3a0b5432560f55ea3f311f5bd08e9a4f9d0` | 2026-12-31 09:18 -03 | +1/-1 | resíduo de 1 arquivo(s) | 1557 aberta |
+| `claude/fix-rollback-alcada-nao-abre-tabela-310112-0920` | `5b73b3a0b5432560f55ea3f311f5bd08e9a4f9d0` | 2026-12-31 09:18 -03 | +1/-2 | INCORPORADA | 1557 mergeada |
 | `contexto` | `ce97563775d8e74edfba61afee807d52c797aa01` | 2026-12-31 12:05 +00 | +1/-5516 | rc=128 | sem PR |
 
 `contexto` é regerada por automação a cada poucos minutos, então o SHA muda sozinho.
-As branches `fix-cifra-credenciais-sem-apagar` e `fix-rollback-alcada-nao-abre-tabela` surgiram durante a auditoria.
+As branches `fix-cifra-credenciais-sem-apagar`, `fix-rollback-alcada-nao-abre-tabela`, `feat-fecha-leitura-tabelas-sensiveis` e `feat-retira-regras-originais-logistica-reversa` surgiram durante a auditoria.
 
 ## Excluídas por outra sessão durante a auditoria
 
