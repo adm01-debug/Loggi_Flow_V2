@@ -5,6 +5,10 @@ import { getRedisClient } from "../_shared/redis.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
 import { parseLalamoveRoute } from "./parse.ts";
 import { requireUser } from "../_shared/auth.ts";
+import {
+  MENSAGEM_SEM_ALCADA,
+  temAlcadaFinanceira,
+} from "../_shared/alcadaFinanceira.ts";
 import { v1 as contratoDeEntrada } from "./contract.ts";
 import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { validarCom } from "../_shared/contracts/parseBody.ts";
@@ -213,6 +217,21 @@ export const handler = async (req: Request): Promise<Response> => {
           "X-Cache": "MISS",
         },
       });
+    }
+
+    // E106: cotar e consultar é de qualquer pessoa logada; criar e cancelar
+    // pedido mexe em dinheiro.
+    if (
+      (route === "create_order" || route === "cancel_order") &&
+      !(await temAlcadaFinanceira(auth.claims))
+    ) {
+      return new Response(
+        JSON.stringify({ error: "SEM_ALCADA", message: MENSAGEM_SEM_ALCADA }),
+        {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
     }
 
     // POST /orders - Criar pedido

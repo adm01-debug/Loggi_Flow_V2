@@ -62,6 +62,9 @@ export function getSnapshot() {
   return meDisponivel;
 }
 
+/** E106: a edge recusa compra sem `valor`; o teto é conferido lá, não na tela. */
+export type CompraDeFrete = { orders: string[]; valor: number };
+
 /**
  * Chama a edge `melhor-envio-api`. O ambiente (produção/teste) é decisão do
  * servidor (etapa 008), nunca do corpo da request.

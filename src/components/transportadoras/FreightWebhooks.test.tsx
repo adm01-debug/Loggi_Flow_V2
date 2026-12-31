@@ -66,6 +66,7 @@ describe("FreightWebhooksTab — escrita sem efeito", () => {
     renderizar();
 
     fireEvent.click(await screen.findByRole("switch"));
+    expect(fromMock).toHaveBeenCalledWith("freight_webhooks_sem_segredo");
 
     await waitFor(() => expect(update).toHaveBeenCalled());
     expect(update).toHaveBeenCalledWith(

@@ -142,6 +142,11 @@ describe("compra no carrinho confere o saldo", () => {
     fireEvent.click(await selecionar());
 
     await waitFor(() => expect(acoes("comprarFretes")).toHaveLength(1));
+    // Sem o valor a edge responde 403 `valor_nao_informado`.
+    expect(acoes("comprarFretes")[0][1].body.params).toEqual({
+      orders: ["f1"],
+      valor: 80.5,
+    });
   });
 
   it("saldo menor que o frete bloqueia o botão e diz quanto falta", async () => {

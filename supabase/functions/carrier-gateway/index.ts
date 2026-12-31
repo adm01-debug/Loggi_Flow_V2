@@ -10,6 +10,7 @@
 // garante o critério do plano: derrubar uma não afeta as outras.
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { MENSAGEM_SEM_ALCADA, temAlcadaFinanceira } from "../_shared/alcadaFinanceira.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { log } from "../_shared/logger.ts";
@@ -348,6 +349,20 @@ export async function handler(req: Request): Promise<Response> {
         ? erroDeContrato
         : new ContractFailure("VALIDATION_FAILED", erroDeContrato.message);
     return fail(falha, req, { version: "v1", requestId });
+  }
+
+  // E106: a `lalamove-api` recebe este repasse como chamada interna, então a
+  // alçada de quem pediu a corrida paga precisa ser conferida aqui.
+  const operacaoPedida = String(pedido.operation ?? "").trim().toLowerCase();
+  if (
+    transportadoraPedida.trim().toLowerCase() === "lalamove" &&
+    (operacaoPedida === "book" || operacaoPedida === "cancel") &&
+    !(await temAlcadaFinanceira(auth.claims))
+  ) {
+    return jsonResponse(req, {
+      status: 403,
+      body: { ok: false, code: "SEM_ALCADA", message: MENSAGEM_SEM_ALCADA },
+    });
   }
 
   const flags = await carregarFlagsCarrier();

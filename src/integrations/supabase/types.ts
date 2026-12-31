@@ -7803,6 +7803,19 @@ export type Database = {
         }
         Relationships: []
       }
+      freight_webhooks_sem_segredo: {
+        Row: {
+          created_at: string | null
+          endpoint_url: string | null
+          event_type: string | null
+          id: string | null
+          is_active: boolean | null
+          last_called_at: string | null
+          transportadora_id: string | null
+          updated_at: string | null
+        }
+        Relationships: []
+      }
       v_prediction_accuracy: {
         Row: {
           acuracia_percentual: number | null
