@@ -9,14 +9,21 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 // linha responde sucesso com zero linhas e a tela avisava "Resolvida!" / "Ocorrência
 // atualizada!" sem ter gravado nada.
 
-const { historico, updateMock, insertMock, toastSuccess, toastError } =
-  vi.hoisted(() => ({
-    historico: { history: [], isLoading: false },
-    updateMock: vi.fn(),
-    insertMock: vi.fn(),
-    toastSuccess: vi.fn(),
-    toastError: vi.fn(),
-  }));
+const {
+  historico,
+  updateMock,
+  insertMock,
+  rpcMock,
+  toastSuccess,
+  toastError,
+} = vi.hoisted(() => ({
+  historico: { history: [], isLoading: false },
+  updateMock: vi.fn(),
+  insertMock: vi.fn(),
+  rpcMock: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+}));
 
 const OCORRENCIA = {
   id: "o-1",
@@ -46,7 +53,7 @@ vi.mock("@/integrations/supabase/client", () => {
     leitura.maybeSingle = () => Promise.resolve({ data: null, error: null });
     return { ...leitura, update: updateMock, insert: insertMock };
   };
-  return { supabase: { from } };
+  return { supabase: { from, rpc: rpcMock } };
 });
 
 vi.mock("sonner", () => ({
@@ -91,6 +98,12 @@ function montarUpdate(resultado: { error?: unknown; count?: number | null }) {
   return { eq, emLote };
 }
 
+/** rpc() resolve com o resultado dado. */
+function montarRpc(resultado: { data?: unknown; error?: unknown }) {
+  rpcMock.mockImplementation(() => Promise.resolve(resultado));
+  return { rpcMock };
+}
+
 function renderPagina(entrada = "/ocorrencias") {
   return render(
     <QueryClientProvider client={makeQueryClient()}>
@@ -117,36 +130,47 @@ describe("Ocorrencias — escrita sem efeito", () => {
     vi.clearAllMocks();
   });
 
-  it("Resolver com count 1 pede count exact e avisa sucesso", async () => {
-    const { eq } = montarUpdate({ error: null, count: 1 });
+  // E699: "Resolver" abre o diálogo que exige a solução. Quem grava é a RPC
+  // ocorrencia_encerrar, e o banco recusa quando o UPDATE não pega linha.
+  it("Resolver com solução encerra pela RPC e avisa sucesso", async () => {
+    const { rpcMock } = montarRpc({ data: { id: "o-1" }, error: null });
     renderPagina();
 
     await abrirMenuDaLinha();
     fireEvent.click(await screen.findByRole("menuitem", { name: /resolver/i }));
+    fireEvent.change(screen.getByLabelText(/solução aplicada/i), {
+      target: { value: "Reenvio feito no pedido 123, cliente avisado." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^encerrar$/i }));
 
     await waitFor(() =>
-      expect(toastSuccess).toHaveBeenCalledWith("Resolvida!"),
+      expect(toastSuccess).toHaveBeenCalledWith(
+        "Ocorrência encerrada!",
+      ),
     );
-    expect(updateMock).toHaveBeenCalledWith(
-      expect.objectContaining({ resolvida: true }),
-      { count: "exact" },
+    expect(rpcMock).toHaveBeenCalledWith(
+      "ocorrencia_encerrar",
+      expect.objectContaining({ p_ocorrencia_id: "o-1" }),
     );
-    expect(eq).toHaveBeenCalledWith("id", "o-1");
     expect(toastError).not.toHaveBeenCalled();
   });
 
-  it("Resolver com count 0 avisa falha e não avisa sucesso", async () => {
-    montarUpdate({ error: null, count: 0 });
+  it("Resolver com zero linha gravada avisa falha e não avisa sucesso", async () => {
+    const { rpcMock } = montarRpc({
+      data: null,
+      error: { code: "55000", message: "ocorrencia_nao_aberta" },
+    });
     renderPagina();
 
     await abrirMenuDaLinha();
     fireEvent.click(await screen.findByRole("menuitem", { name: /resolver/i }));
+    fireEvent.change(screen.getByLabelText(/solução aplicada/i), {
+      target: { value: "Reenvio feito no pedido 123, cliente avisado." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^encerrar$/i }));
 
-    await waitFor(() =>
-      expect(toastError).toHaveBeenCalledWith(
-        expect.stringContaining("Resolver a ocorrência"),
-      ),
-    );
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    expect(rpcMock).toHaveBeenCalled();
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
