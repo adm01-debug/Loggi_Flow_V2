@@ -32,8 +32,7 @@ vi.mock("@/integrations/supabase/client", () => ({
               );
               const procuraPresas = colunas === "item_sistema_id";
               const alvo = ops.find((o) => o.m === "upsert")?.args[0] as
-                | { item_sistema_id?: string }
-                | undefined;
+                { item_sistema_id?: string } | undefined;
               if (
                 alvo?.item_sistema_id &&
                 mocks.recusa23505.includes(alvo.item_sistema_id)
@@ -47,9 +46,17 @@ vi.mock("@/integrations/supabase/client", () => ({
               }
               let data: unknown = null;
               if (table === "entregas") data = mocks.entregas;
-              else if (procuraPresas) data = mocks.jaPresas;
-              else if (colunas !== "") data = mocks.pendentes;
-              return (ok: (v: unknown) => unknown, ko: (e: unknown) => unknown) =>
+              else if (procuraPresas) {
+                const range = ops.find((o) => o.m === "range")?.args as
+                  [number, number] | undefined;
+                data = range
+                  ? mocks.jaPresas.slice(range[0], range[1] + 1)
+                  : mocks.jaPresas.slice(0, 1000);
+              } else if (colunas !== "") data = mocks.pendentes;
+              return (
+                ok: (v: unknown) => unknown,
+                ko: (e: unknown) => unknown,
+              ) =>
                 Promise.resolve({ data, error: null, count: 1 }).then(ok, ko);
             }
             return (...args: unknown[]) => {
@@ -163,5 +170,39 @@ describe("useConciliacao.autoMatch e as entregas que ja estao presas", () => {
 
     expect(retorno?.matched).toBe(1);
     expect(retorno?.puladas).toBe(1);
+  });
+
+  it("consulta todas as páginas antes de escolher uma entrega", async () => {
+    mocks.jaPresas = [
+      ...Array.from({ length: 1000 }, (_, i) => ({
+        item_sistema_id: `presa-${i}`,
+      })),
+      { item_sistema_id: "e1" },
+    ];
+    mocks.pendentes = [{ id: "i1", valor: 100, referencia_externa: "ENT-100" }];
+
+    const { result } = renderHookWithQuery(() => useConciliacao());
+    act(() => result.current.setSelectedConciliacao(conciliacao));
+    await waitFor(() => expect(result.current.entregasSistema).toHaveLength(2));
+    await act(async () => {
+      await result.current.autoMatch.mutateAsync("c1");
+    });
+
+    expect(upserts()).toHaveLength(0);
+    const consultas = mocks.chamadas.filter((c) =>
+      c.ops.some((o) => o.m === "select" && o.args[0] === "item_sistema_id"),
+    );
+    expect(
+      consultas.map((c) => c.ops.find((o) => o.m === "range")?.args),
+    ).toEqual([
+      [0, 999],
+      [1000, 1999],
+    ]);
+    for (const consulta of consultas) {
+      expect(consulta.ops).toContainEqual({
+        m: "order",
+        args: ["id", { ascending: true }],
+      });
+    }
   });
 });

@@ -57,6 +57,71 @@ export interface ItemSistema {
   descricao: string;
 }
 
+async function buscarEntregasUsadas() {
+  const usadas = new Set<string>();
+  const pagina = 1000;
+  for (let inicio = 0; ; inicio += pagina) {
+    const { data, error } = await supabase
+      .from("conciliacao_itens_importados")
+      .select("item_sistema_id")
+      .in("status", ["conciliado", "divergencia"])
+      .not("item_sistema_id", "is", null)
+      .order("id", { ascending: true })
+      .range(inicio, inicio + pagina - 1);
+    if (error) throw error;
+    const lote = data ?? [];
+    for (const linha of lote) {
+      if (linha.item_sistema_id) usadas.add(linha.item_sistema_id);
+    }
+    if (lote.length < pagina) return usadas;
+  }
+}
+
+function casarEntrega(
+  item: { valor: number; referencia_externa: string | null },
+  entregas: ItemSistema[],
+  usadas: Set<string>,
+) {
+  const referencia = (item.referencia_externa || "").trim().toLowerCase();
+  const livres = entregas.filter((e) => !usadas.has(e.id));
+  const porReferencia = referencia
+    ? livres.filter((e) => e.numero.toLowerCase().includes(referencia))
+    : [];
+  const porValor = livres.filter((e) => Math.abs(e.valor - item.valor) < 0.01);
+  const candidatos = porReferencia.length > 0 ? porReferencia : porValor;
+  if (candidatos.length !== 1) return null;
+  usadas.add(candidatos[0].id);
+  return candidatos[0];
+}
+
+interface MatchUpdate {
+  id: string;
+  status: string;
+  item_sistema_id: string;
+  diferenca_valor: number;
+  conciliado_em: string;
+  conciliado_por: string | undefined;
+}
+
+async function gravarMatches(updates: MatchUpdate[]) {
+  let matched = 0;
+  let divergencias = 0;
+  let puladas = 0;
+  for (const update of updates) {
+    const { error } = await supabase
+      .from("conciliacao_itens_importados")
+      .upsert(update as never);
+    if (error?.code === "23505") {
+      puladas++;
+      continue;
+    }
+    if (error) throw error;
+    if (update.status === "conciliado") matched++;
+    else divergencias++;
+  }
+  return { matched, divergencias, puladas };
+}
+
 export function useConciliacao() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -306,56 +371,24 @@ export function useConciliacao() {
         throw new Error("Nenhum item pendente para conciliar");
       }
 
-      let matched = 0;
-      let divergencias = 0;
       const now = new Date().toISOString();
 
       // Compute all matches in memory first, then batch-upsert — avoids N sequential DB calls
-      const updates: {
-        id: string;
-        status: string;
-        item_sistema_id: string;
-        diferenca_valor: number;
-        conciliado_em: string;
-        conciliado_por: string | undefined;
-      }[] = [];
+      const updates: MatchUpdate[] = [];
 
       // Uma entrega do sistema casa com um item só: reaproveitar a mesma entrega
       // em dois lançamentos concilia fatura errada e fecha o mês com valor errado.
       // A rodada antes só olhava para si mesma: entrega já presa em outra
       // conciliação era escolhida de novo e o banco recusava no meio.
-      const entregasUsadas = new Set<string>();
-      const { data: jaPresas, error: presasError } = await supabase
-        .from("conciliacao_itens_importados")
-        .select("item_sistema_id")
-        .in("status", ["conciliado", "divergencia"])
-        .not("item_sistema_id", "is", null);
-      if (presasError) throw presasError;
-      for (const linha of jaPresas || []) {
-        if (linha.item_sistema_id) entregasUsadas.add(linha.item_sistema_id);
-      }
+      const entregasUsadas = await buscarEntregasUsadas();
       // Valor só decide quando aponta para uma entrega única: dois lançamentos de
       // mesmo valor não dizem qual entrega é qual, então o item fica pendente.
-      const casarEntrega = (item: {
-        valor: number;
-        referencia_externa: string | null;
-      }) => {
-        const referencia = (item.referencia_externa || "").trim().toLowerCase();
-        const livres = entregasSistema.filter((e) => !entregasUsadas.has(e.id));
-        const porReferencia = referencia
-          ? livres.filter((e) => e.numero.toLowerCase().includes(referencia))
-          : [];
-        const porValor = livres.filter(
-          (e) => Math.abs(e.valor - item.valor) < 0.01,
-        );
-        const candidatos = porReferencia.length > 0 ? porReferencia : porValor;
-        if (candidatos.length !== 1) return null;
-        entregasUsadas.add(candidatos[0].id);
-        return candidatos[0];
-      };
-
       for (const item of items) {
-        const matchingEntrega = casarEntrega(item);
+        const matchingEntrega = casarEntrega(
+          item,
+          entregasSistema,
+          entregasUsadas,
+        );
 
         if (matchingEntrega) {
           const diferenca = item.valor - matchingEntrega.valor;
@@ -369,28 +402,13 @@ export function useConciliacao() {
             conciliado_em: now,
             conciliado_por: user?.id,
           });
-          if (status === "conciliado") matched++;
-          else divergencias++;
         }
       }
 
       // Item a item: o índice único pode recusar uma entrega que outra pessoa
       // conciliou enquanto esta rodada corria. Nesse caso o item fica pendente e
       // a rodada segue; parar tudo por causa de um item perderia o resto.
-      let puladas = 0;
-      for (const update of updates) {
-        const { error: gravacaoError } = await supabase
-          .from("conciliacao_itens_importados")
-          .upsert(update as never);
-        if (!gravacaoError) continue;
-        if (gravacaoError.code === "23505") {
-          puladas++;
-          if (update.status === "conciliado") matched--;
-          else divergencias--;
-          continue;
-        }
-        throw gravacaoError;
-      }
+      const { matched, divergencias, puladas } = await gravarMatches(updates);
 
       // Update conciliacao totals
       const { data: updatedItems } = await supabase

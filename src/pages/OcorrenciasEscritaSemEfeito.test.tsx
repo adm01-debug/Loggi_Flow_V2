@@ -9,11 +9,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 // linha responde sucesso com zero linhas e a tela avisava "Resolvida!" / "Ocorrência
 // atualizada!" sem ter gravado nada.
 
-const { historico, updateMock, insertMock, toastSuccess, toastError } =
+const { historico, updateMock, insertMock, rpcMock, toastSuccess, toastError } =
   vi.hoisted(() => ({
     historico: { history: [], isLoading: false },
     updateMock: vi.fn(),
     insertMock: vi.fn(),
+    rpcMock: vi.fn(),
     toastSuccess: vi.fn(),
     toastError: vi.fn(),
   }));
@@ -46,7 +47,7 @@ vi.mock("@/integrations/supabase/client", () => {
     leitura.maybeSingle = () => Promise.resolve({ data: null, error: null });
     return { ...leitura, update: updateMock, insert: insertMock };
   };
-  return { supabase: { from } };
+  return { supabase: { from, rpc: rpcMock } };
 });
 
 vi.mock("sonner", () => ({
@@ -115,40 +116,87 @@ async function abrirMenuDaLinha() {
 describe("Ocorrencias — escrita sem efeito", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    rpcMock.mockResolvedValue({ data: [], error: null });
   });
 
-  it("Resolver com count 1 pede count exact e avisa sucesso", async () => {
-    const { eq } = montarUpdate({ error: null, count: 1 });
+  it("Resolver exige solução e avisa sucesso só após a RPC", async () => {
     renderPagina();
 
     await abrirMenuDaLinha();
     fireEvent.click(await screen.findByRole("menuitem", { name: /resolver/i }));
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(rpcMock).not.toHaveBeenCalledWith(
+      "ocorrencia_encerrar",
+      expect.anything(),
+    );
+    fireEvent.change(screen.getByLabelText("Solução aplicada"), {
+      target: { value: "  Cliente avisado e entrega reagendada.  " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^encerrar$/i }));
 
     await waitFor(() =>
-      expect(toastSuccess).toHaveBeenCalledWith("Resolvida!"),
+      expect(toastSuccess).toHaveBeenCalledWith("Ocorrência encerrada!"),
     );
-    expect(updateMock).toHaveBeenCalledWith(
-      expect.objectContaining({ resolvida: true }),
-      { count: "exact" },
-    );
-    expect(eq).toHaveBeenCalledWith("id", "o-1");
+    expect(rpcMock).toHaveBeenCalledWith("ocorrencia_encerrar", {
+      p_ocorrencia_id: "o-1",
+      p_solucao: "Cliente avisado e entrega reagendada.",
+    });
+    expect(updateMock).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
   });
 
-  it("Resolver com count 0 avisa falha e não avisa sucesso", async () => {
-    montarUpdate({ error: null, count: 0 });
+  it("Resolver sem gravar na RPC avisa falha e não avisa sucesso", async () => {
+    rpcMock.mockImplementation((nome: string) =>
+      Promise.resolve({
+        data: [],
+        error:
+          nome === "ocorrencia_encerrar"
+            ? { message: "ocorrencia_nao_encontrada" }
+            : null,
+      }),
+    );
     renderPagina();
 
     await abrirMenuDaLinha();
     fireEvent.click(await screen.findByRole("menuitem", { name: /resolver/i }));
+    fireEvent.change(screen.getByLabelText("Solução aplicada"), {
+      target: { value: "Cliente avisado e entrega reagendada." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^encerrar$/i }));
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
-        expect.stringContaining("Resolver a ocorrência"),
+        "Erro ao encerrar: ocorrencia_nao_encontrada",
       ),
     );
     expect(toastSuccess).not.toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+
+  it.each(["", "   ", "123456789"])(
+    "Resolver rejeita solução inválida %j sem chamar a RPC",
+    async (solucao) => {
+      renderPagina();
+      await abrirMenuDaLinha();
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: /resolver/i }),
+      );
+      fireEvent.change(screen.getByLabelText("Solução aplicada"), {
+        target: { value: solucao },
+      });
+      fireEvent.click(screen.getByRole("button", { name: /^encerrar$/i }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Descreva a solução com pelo menos 10 letras.",
+      );
+      expect(rpcMock).not.toHaveBeenCalledWith(
+        "ocorrencia_encerrar",
+        expect.anything(),
+      );
+      expect(updateMock).not.toHaveBeenCalled();
+      expect(toastSuccess).not.toHaveBeenCalled();
+    },
+  );
 
   it("Resolver em lote com count 0 avisa falha e não avisa sucesso", async () => {
     const { emLote } = montarUpdate({ error: null, count: 0 });
