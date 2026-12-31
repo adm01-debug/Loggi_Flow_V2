@@ -1,6 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { safeFetch } from "../_shared/safeFetch.ts";
-import { credencialDoSlug } from "../_shared/carrierCredentialStore.ts";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { getCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { getRedisClient } from "../_shared/redis.ts";
@@ -17,6 +15,7 @@ import { fail } from "../_shared/contracts/respond.ts";
 import { ContractFailure } from "../_shared/contracts/errors.ts";
 import { requestIdDe } from "../_shared/requestId.ts";
 import { parseMelhorEnvioQuote } from "./parse.ts";
+import { conferirValorDaCompra } from "./politicaFrete.ts";
 import { resolveMelhorEnvioAmbiente } from "./ambiente.ts";
 import { montarUserAgent } from "./contato.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
@@ -108,19 +107,7 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // E107: a credencial da tela vence o ambiente. Sem nada gravado, o
-    // `Deno.env` continua valendo — nada que hoje funciona quebra.
-    const token = (
-      await credencialDoSlug(
-        createClient(
-          Deno.env.get("SUPABASE_URL")!,
-          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-          { auth: { autoRefreshToken: false, persistSession: false } },
-        ),
-        "melhor-envio",
-        "MELHOR_ENVIO_TOKEN",
-      )
-    ).valor;
+    const token = Deno.env.get("MELHOR_ENVIO_TOKEN");
     if (!isSecretConfigured(token)) {
       return new Response(
         JSON.stringify({ error: "MELHOR_ENVIO_TOKEN not configured" }),
@@ -154,6 +141,22 @@ export const handler = async (req: Request): Promise<Response> => {
     let url: string;
     let method = "GET";
     let fetchBody: string | undefined;
+
+    // E106: `comprarFretes` aceita o papel `user`, entao o valor da compra e conferido
+    // AQUI, no servidor ? nunca no front. O que decide a faixa e a politica de frete do
+    // banco (`teto_automatico`), que e a mesma que a corrida usa: ate o teto a compra
+    // sai; acima disso so com aprovacao explicita de aprovacao que ainda nao existe na
+    // interface, entao a chamada e recusada com 403 em vez de debitar a carteira.
+
+    if (action === "comprarFretes") {
+      const recusa = await conferirValorDaCompra(params, auth.claims.sub);
+      if (recusa) {
+        return new Response(JSON.stringify(recusa), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     switch (action) {
       // === COTAÇÃO ===
