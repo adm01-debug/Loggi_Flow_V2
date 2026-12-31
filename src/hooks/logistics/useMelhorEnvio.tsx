@@ -3,10 +3,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { descreverFalha } from "@/lib/mensagensErro";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
-
 import {
   CHAVE_SAUDE,
   SESSAO_LEGIVEL,
+  type CompraDeFrete,
   getSnapshot,
   meApi,
   setMeAvailable,
@@ -147,7 +147,7 @@ export function useMelhorEnvio() {
   });
 
   const comprarFretes = useMutation({
-    mutationFn: (orders: string[]) => api("comprarFretes", { orders }),
+    mutationFn: (compra: CompraDeFrete) => api("comprarFretes", compra),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["me-carrinho"] });
       queryClient.invalidateQueries({ queryKey: ["me-etiquetas"] });

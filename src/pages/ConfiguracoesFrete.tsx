@@ -439,6 +439,12 @@ export default function FreightConfig() {
             Integrações
           </TabsTrigger>
           <TabsTrigger
+            value="politica-corrida"
+            className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
+          >
+            Política da Corrida
+          </TabsTrigger>
+          <TabsTrigger
             value="automacao"
             className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-xs gap-2 transition-all"
           >

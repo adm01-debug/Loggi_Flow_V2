@@ -173,9 +173,9 @@ const casos: Caso[] = [
   },
   {
     nome: "comprarFretes",
-    entrada: ["o1", "o2"],
+    entrada: { orders: ["o1", "o2"], valor: 80.5 },
     acao: "comprarFretes",
-    params: { orders: ["o1", "o2"] },
+    params: { orders: ["o1", "o2"], valor: 80.5 },
     sucesso: "Fretes comprados com sucesso!",
     erro: "Erro na compra: ",
   },

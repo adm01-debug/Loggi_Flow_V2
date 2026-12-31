@@ -5,13 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { signupSchema } from "./auth/authUtils";
 import { useToast } from "@/hooks/ui/use-toast";
+import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import { Truck, Loader2, Lock, CheckCircle } from "lucide-react";
 import { z } from "zod";
 
 const resetSchema = z.object({
-  password: z.string().min(6, "Senha deve ter no mínimo 6 caracteres"),
-  confirmPassword: z.string().min(6, "Confirme sua senha"),
+  password: signupSchema.shape.password,
+  confirmPassword: z.string().min(1, "Confirme sua senha"),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "As senhas não coincidem",
   path: ["confirmPassword"],
@@ -22,6 +24,7 @@ export default function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [senhaVazada, setSenhaVazada] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isValidSession, setIsValidSession] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -62,6 +65,15 @@ export default function ResetPassword() {
         }
       });
       setErrors(fieldErrors);
+      return;
+    }
+
+    // O cadastro aberto recusava senha vazada; fechado ele (E123), é aqui que o
+    // convidado cria a senha.
+    if (senhaVazada) {
+      setErrors({
+        password: "Esta senha apareceu em vazamentos conhecidos. Escolha outra.",
+      });
       return;
     }
 
@@ -166,11 +178,15 @@ export default function ResetPassword() {
                   leftIcon={<Lock className="h-4 w-4" />}
                   id="password"
                   type="password"
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder="Mínimo 8 caracteres"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
+              <PasswordStrengthIndicator
+                password={password}
+                onStrengthChange={(_forte, vazada) => setSenhaVazada(vazada)}
+              />
               {errors.password && (
                 <p className="text-sm text-destructive">{errors.password}</p>
               )}

@@ -41,6 +41,8 @@ interface Props {
   /** null = nova solicitação; preenchido = edição. */
   item: LogisticaReversa | null;
   isSaving: boolean;
+  /** Só quem tem alçada financeira grava estorno; o banco recusa os demais. */
+  podeInformarEstorno?: boolean;
   onSubmit: (payload: PayloadReversa) => void;
 }
 
@@ -76,6 +78,7 @@ export function LogisticaReversaFormDialog(props: Props) {
           key={props.item?.id ?? "nova"}
           item={props.item}
           isSaving={props.isSaving}
+          podeInformarEstorno={props.podeInformarEstorno}
           onDirtyChange={setSujo}
           onCancel={() => props.onOpenChange(false)}
           onSubmit={props.onSubmit}
@@ -88,10 +91,11 @@ export function LogisticaReversaFormDialog(props: Props) {
 function ConteudoFormulario({
   item,
   isSaving,
+  podeInformarEstorno = true,
   onCancel,
   onSubmit,
   onDirtyChange,
-}: Pick<Props, "item" | "isSaving" | "onSubmit"> & {
+}: Pick<Props, "item" | "isSaving" | "podeInformarEstorno" | "onSubmit"> & {
   onCancel: () => void;
   onDirtyChange: (sujo: boolean) => void;
 }) {
@@ -261,7 +265,13 @@ function ConteudoFormulario({
             onChange={(e) =>
               setForm((p) => ({ ...p, valor_estorno: e.target.value }))
             }
+            disabled={!podeInformarEstorno}
           />
+          {!podeInformarEstorno && (
+            <p className="text-xs text-muted-foreground">
+              O valor é informado por um administrador na aprovação.
+            </p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="lr-descricao">Descrição detalhada</Label>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaReal";
+import { useAuth } from "@/hooks/auth/useAuth";
 import {
   baseDaTaxaDevolucao,
   rotuloDaTaxaDevolucao,
@@ -54,6 +55,8 @@ import { toast } from "sonner";
 
 export default function LogisticaReversa() {
   const { list, create, update, updateStatus } = useLogisticaReversaReal();
+  // E106: valor e andamento da devolução exigem alçada; o banco recusa os demais.
+  const { isAdmin } = useAuth();
   const taxaDevolucao = useTaxaDevolucao();
   const listError = list.isError;
   const listErrorMessage = list.error?.message;
@@ -131,14 +134,17 @@ export default function LogisticaReversa() {
   };
 
   const handleSubmitForm = (payload: PayloadReversa) => {
+    const dados = isAdmin
+      ? payload
+      : { ...payload, valor_estorno: editItem?.valor_estorno ?? null };
     if (editItem) {
       update.mutate(
-        { id: editItem.id, dados: payload },
+        { id: editItem.id, dados },
         { onSuccess: closeForm },
       );
       return;
     }
-    create.mutate(payload, { onSuccess: closeForm });
+    create.mutate(dados, { onSuccess: closeForm });
   };
 
   const handleExport = () => {
@@ -447,40 +453,44 @@ export default function LogisticaReversa() {
                         <Pencil className="w-4 h-4" /> Editar
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="gap-2 text-blue-600"
-                        onClick={() =>
-                          updateStatus.mutate({
-                            id: item.id,
-                            status: "aprovado",
-                          })
-                        }
-                      >
-                        <CheckCircle2 className="w-4 h-4" /> Aprovar
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="gap-2 text-purple-500"
-                        onClick={() =>
-                          updateStatus.mutate({
-                            id: item.id,
-                            status: "em_transito",
-                          })
-                        }
-                      >
-                        <Truck className="w-4 h-4" /> Em Trânsito
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="gap-2 text-green-500"
-                        onClick={() =>
-                          updateStatus.mutate({
-                            id: item.id,
-                            status: "recebido",
-                          })
-                        }
-                      >
-                        <Package className="w-4 h-4" /> Recebido
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
+                      {isAdmin && (
+                        <>
+                          <DropdownMenuItem
+                            className="gap-2 text-blue-600"
+                            onClick={() =>
+                              updateStatus.mutate({
+                                id: item.id,
+                                status: "aprovado",
+                              })
+                            }
+                          >
+                            <CheckCircle2 className="w-4 h-4" /> Aprovar
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="gap-2 text-purple-500"
+                            onClick={() =>
+                              updateStatus.mutate({
+                                id: item.id,
+                                status: "em_transito",
+                              })
+                            }
+                          >
+                            <Truck className="w-4 h-4" /> Em Trânsito
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="gap-2 text-green-500"
+                            onClick={() =>
+                              updateStatus.mutate({
+                                id: item.id,
+                                status: "recebido",
+                              })
+                            }
+                          >
+                            <Package className="w-4 h-4" /> Recebido
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                        </>
+                      )}
                       <DropdownMenuItem
                         className="gap-2 text-red-500"
                         onClick={() => setCancelItem(item)}
@@ -503,6 +513,7 @@ export default function LogisticaReversa() {
         }}
         item={editItem}
         isSaving={create.isPending || update.isPending}
+        podeInformarEstorno={isAdmin}
         onSubmit={handleSubmitForm}
       />
 
