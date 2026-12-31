@@ -3422,6 +3422,33 @@ export const handler = async (req: Request): Promise<Response> => {
         .filter((valor) => valor.length >= 11);
     };
 
+    // E168: a rotina agendada de rastreio (`sync-tracking` pelos crons) nao
+    // pode chamar a RTE sem credencial -- isso morria em 503
+    // RTE_NOT_CONFIGURED a cada meia hora. Sem cadastro, o ciclo pula, o
+    // motivo fica registrado uma vez em `rte_gateway_health` e a tela o
+    // mostra. Fica ANTES do `switch` de proposito: os contratos de
+    // tests/contracts recortam o `case "sync-tracking"` ate o primeiro
+    // `break;` para analisar o sync, e um `break;` aqui dentro cortaria o
+    // recorte no meio.
+    if (action === "sync-tracking" && !credencialDaRteConfigurada()) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: {
+            synced: 0,
+            consultadas: 0,
+            pulado: true,
+            motivo: MOTIVO_SEM_CADASTRO,
+            registrou: await registraSemCadastro(),
+            modo: params.modo === "ocorrencia" ? "ocorrencia" : "completo",
+          },
+        }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+
     switch (action) {
       // ===== TRACKING =====
       case "track": {
@@ -4147,21 +4174,6 @@ export const handler = async (req: Request): Promise<Response> => {
 
       // ===== SYNC =====
       case "sync-tracking": {
-        // E168: sem credencial nao ha o que sincronizar. Pular aqui evita a
-        // chamada que morria em 503 RTE_NOT_CONFIGURED a cada meia hora; o
-        // motivo fica registrado uma vez e a tela o mostra.
-        if (!credencialDaRteConfigurada()) {
-          const registrou = await registraSemCadastro();
-          result = {
-            synced: 0,
-            consultadas: 0,
-            pulado: true,
-            motivo: MOTIVO_SEM_CADASTRO,
-            registrou,
-            modo: params.modo === "ocorrencia" ? "ocorrencia" : "completo",
-          };
-          break;
-        }
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
         const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
         const supabase = createClient(supabaseUrl, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } });
