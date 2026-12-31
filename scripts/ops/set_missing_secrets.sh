@@ -75,6 +75,7 @@ PROMO_EVENTOS_WEBHOOK_SECRETS|HMAC do eventos-inbox; varias chaves separadas por
 PROMO_EVENTOS_CONTRATO|opcional; off (padrao) | avisar | exigir contra os contratos registrados
 PROMO_EVENTOS_ENVELOPE|opcional; v1 (padrao) | v2 passa a cobrar correlacao_id
 PROMO_EVENTOS_ASSINATURA|opcional; estrito (padrao) | transicao aceita emissor que assina so o corpo
+PROMO_EVENTOS_REMETENTE|opcional; transicao (padrao) | exigir so aceita remetente identificado
 # ── Plataforma ──
 INTERNAL_FN_SECRET|header x-internal-secret dos crons; o MESMO valor do vault (ver scripts/ops/pos_deploy_functions.sql)
 ALLOWED_ORIGINS|opcional; origens CORS separadas por virgula (padrao *)

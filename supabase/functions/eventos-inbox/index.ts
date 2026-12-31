@@ -11,6 +11,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { lerModoAssinatura } from '../_shared/promo-tarefas/assinatura.ts';
 import { lerChaves, lerModoEnvelope, todasAsChaves } from '../_shared/promo-tarefas/envelope.ts';
 import { criarCaixaSupabase, criarHandlerRecebedor, lerModoContrato } from '../_shared/promo-tarefas/eventos.ts';
+import { lerModoRemetente, lerRemetentes } from '../_shared/promo-tarefas/remetente.ts';
 import { logErro } from '../_shared/logger.ts';
 
 // Fabrica exportada para o harness (etapas 088/103) poder invocar sem rede.
@@ -22,6 +23,10 @@ export function criarHandler(): (req: Request) => Promise<Response> {
 
   const responder = criarHandlerRecebedor({
     segredos: todasAsChaves(lerChaves(Deno.env.get('PROMO_EVENTOS_WEBHOOK_SECRETS'))),
+    // PROMO_EVENTOS_DE_<SISTEMA>: a chave de cada remetente, que só vale para o que ele publica.
+    remetentes: lerRemetentes(Deno.env.toObject()),
+    // PROMO_EVENTOS_REMETENTE: transicao (padrao, a chave comum continua valendo) | exigir.
+    modoRemetente: lerModoRemetente(Deno.env.get('PROMO_EVENTOS_REMETENTE')),
     caixa: criarCaixaSupabase(supabase),
     // PROMO_EVENTOS_CONTRATO: off (padrao, nada muda) | avisar (log) | exigir (422).
     modoContrato: lerModoContrato(Deno.env.get('PROMO_EVENTOS_CONTRATO')),
