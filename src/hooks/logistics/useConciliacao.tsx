@@ -142,27 +142,42 @@ export function useConciliacao() {
         transportadora: { nome_fantasia: string } | null;
       }
 
-      let query = supabase
-        .from("entregas")
-        .select(
-          "id, numero_entrega, created_at, valor_frete, transportadora:transportadoras(nome_fantasia)",
-        )
-        .is("deleted_at", null)
-        .not("valor_frete", "is", null);
+      // A consulta e montada a cada pagina: um construtor so acumula filtros e o
+      // range anterior cortaria o resultado da pagina seguinte.
+      const consulta = (inicio: number, fim: number) => {
+        let q = supabase
+          .from("entregas")
+          .select(
+            "id, numero_entrega, created_at, valor_frete, transportadora:transportadoras(nome_fantasia)",
+          )
+          .is("deleted_at", null)
+          .not("valor_frete", "is", null);
+        if (selectedConciliacao.periodo_inicio) {
+          q = q.gte("created_at", selectedConciliacao.periodo_inicio);
+        }
+        if (selectedConciliacao.periodo_fim) {
+          q = q.lte("created_at", selectedConciliacao.periodo_fim);
+        }
+        return q
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(inicio, fim);
+      };
 
-      if (selectedConciliacao.periodo_inicio) {
-        query = query.gte("created_at", selectedConciliacao.periodo_inicio);
+      // O PostgREST devolve no maximo 1000 linhas por chamada. Sem paginar, um
+      // periodo com mais de 2000 entregas escondia as restantes e a conciliacao
+      // ficava sem elas para casar.
+      const PAGINA = 1000;
+      const todas: EntregaRaw[] = [];
+      for (let inicio = 0; ; inicio += PAGINA) {
+        const { data, error } = await consulta(inicio, inicio + PAGINA - 1);
+        if (error) throw error;
+        const lote = (data || []) as unknown as EntregaRaw[];
+        todas.push(...lote);
+        if (lote.length < PAGINA) break;
       }
-      if (selectedConciliacao.periodo_fim) {
-        query = query.lte("created_at", selectedConciliacao.periodo_fim);
-      }
 
-      const { data, error } = await query
-        .order("created_at", { ascending: false })
-        .limit(2000);
-      if (error) throw error;
-
-      return (data || []).map((e: EntregaRaw) => ({
+      return todas.map((e: EntregaRaw) => ({
         id: e.id,
         numero: e.numero_entrega,
         data: e.created_at,
