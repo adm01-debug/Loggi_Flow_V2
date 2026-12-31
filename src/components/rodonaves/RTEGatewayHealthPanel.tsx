@@ -115,10 +115,12 @@ export function RTEGatewayHealthPanel({ hours = 24, className }: RTEGatewayHealt
   // E168: a linha de `config` que o sync grava quando a RTE nao esta cadastrada.
   // Ela vem em `knownOffline` (o gateway nao e' da RTE); o texto diz o que falta.
   const semCadastro = useMemo(() => {
-    const linha = knownOffline.find((item) => item.gateway === "config");
+    const linha = uptime.find((item) => item.gateway === "config");
     if (!linha || linha.lastOnline) return null;
-    return linha.ultimoErro ?? null;
-  }, [knownOffline]);
+    const motivo = linha.ultimoErro ?? "";
+    // Qualquer outra falha de `config` (rede, timeout) nao e' "sem cadastro".
+    return motivo.startsWith(MARCA_SEM_CADASTRO) ? motivo : null;
+  }, [uptime]);
 
   const summary = useMemo(() => {
     if (uptime.length === 0) return { online: 0, total: 0, avgUptime: 0 };

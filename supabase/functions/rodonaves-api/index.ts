@@ -1202,10 +1202,10 @@ type SemCadastro = {
   error: string;
 };
 
-const MOTIVO_SEM_CADASTRO =
+export const MOTIVO_SEM_CADASTRO =
   "sem cadastro: faltam RODONAVES_USERNAME e/ou RODONAVES_PASSWORD nos secrets";
 
-function credencialDaRteConfigurada(): boolean {
+export function credencialDaRteConfigurada(): boolean {
   return (
     isSecretConfigured(Deno.env.get("RODONAVES_USERNAME")) &&
     isSecretConfigured(Deno.env.get("RODONAVES_PASSWORD"))
