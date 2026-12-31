@@ -145,29 +145,26 @@ begin
       continue;
     end if;
 
-    -- Ja saiu: som de outras remessas PARCIAIS ja despachadas deste pedido.
-    -- Remessa completa nao consome autorizacao e nao entra na conta.
-    with outras as (
-      select e.id,
-             (select count(*) from public.pedido_itens p
-               where p.pedido_id = v_pedido
-                 and p.cancelado_em is null
-                 and not exists (
-                   select 1 from public.entrega_itens x
-                    where x.entrega_id = e.id
-                      and x.champions_item_id = p.champions_item_id
-                      and x.quantidade >= p.quantidade)) as itens_faltando
-        from public.entregas e
-       where e.champions_pedido_id = v_pedido
-         and e.id <> _entrega_id
-         and e.deleted_at is null
-         and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue')
-    )
+    -- ja saiu = soma das remessas PARCIAIS ja despachadas (contrato secao 4:
+    -- o que consumiu autorizacao). A remessa que fechou o pedido e o resto:
+    -- ela nao consumiu autorizacao e nao tira o espaco de quem vem antes.
     select coalesce(sum(x.quantidade), 0)::integer into v_ja_saiu
       from public.entrega_itens x
-      join outras o on o.id = x.entrega_id
-     where x.champions_item_id = v_item.champions_item_id
-       and o.itens_faltando > 0;
+      join public.entregas e on e.id = x.entrega_id
+     where e.champions_pedido_id = v_pedido
+       and x.champions_item_id = v_item.champions_item_id
+       and e.id <> _entrega_id
+       and e.deleted_at is null
+       and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue')
+       and not exists (
+         select 1
+           from public.entrega_itens y
+           join public.pedido_itens pi
+             on pi.pedido_id = v_pedido
+            and pi.champions_item_id = y.champions_item_id
+            and pi.cancelado_em is null
+          where y.entrega_id = e.id
+            and y.quantidade >= pi.quantidade);
     v_ja_saiu := coalesce(v_ja_saiu, 0);
 
     select coalesce(sum(least(
@@ -334,7 +331,14 @@ begin
     elsif v_tipo like 'pedido.cancelado%' then
       v_ok := public.loggi_cancelar_envio_parcial(p_evento_id);
     elsif v_tipo like 'pedido.alterado%' then
-      v_ok := public.loggi_aplicar_pedido_alterado(p_evento_id);
+      -- A funcao que aplica pedido.alterado ainda nao existe (o teste cria um
+      -- stub). Sem a guarda, o plpgsql quebraria a chamada no primeiro aviso.
+      if to_regprocedure('public.loggi_aplicar_pedido_alterado(uuid)') is null then
+        perform public.loggi_registrar_falha(v_tipo, p_evento_id::text,
+          'sem_tratador: loggi_aplicar_pedido_alterado(uuid) nao existe');
+        return false;
+      end if;
+      execute 'select public.loggi_aplicar_pedido_alterado($1)' into v_ok using p_evento_id;
     elsif v_tipo like 'compra.emitida%' then
       v_ok := public.loggi_criar_coleta_da_compra(p_evento_id);
     elsif v_tipo like 'compra.coleta_autorizada%' then
@@ -346,6 +350,10 @@ begin
     perform public.loggi_registrar_falha(v_tipo, p_evento_id::text, 'vinculo_falhou: ' || sqlerrm);
     return false;
   end;
+
+  if v_ok is null then
+    v_ok := false;
+  end if;
 
   if v_ok then
     update public.evento_inbox set processado_em = now(), motivo = null where evento_id = p_evento_id;
@@ -406,8 +414,16 @@ grant execute on function public.loggi_travar_parcial_sem_autorizacao(uuid) to a
 
 comment on function public.loggi_confirmar_despacho(uuid, date, text) is
   'Confirma ou ajusta o despacho-limite da entrega (operador). Grava o motivo-codigo quando o ajuste difere do sugerido; o gatilho publica despacho.data_confirmada. Desde a E382 recusa (42501) remessa parcial sem autorizacao.';
-revoke all on function public.loggi_confirmar_despacho(uuid, date, text) from public, anon;
-grant execute on function public.loggi_confirmar_despacho(uuid, date, text) to authenticated, service_role;
+do $confirma$
+begin
+  -- Em banco que ja tem a funcao (producao) ajusta o acesso; em banco que nao
+  -- tem, nao quebra a migration.
+  if to_regprocedure('public.loggi_confirmar_despacho(uuid,date,text)') is not null then
+    revoke all on function public.loggi_confirmar_despacho(uuid, date, text) from public, anon;
+    grant execute on function public.loggi_confirmar_despacho(uuid, date, text) to authenticated, service_role;
+  end if;
+end
+$confirma$;
 
 comment on function public.loggi_guardar_pedido_formalizado(uuid) is
   'E382: grava o total de cada item do pedido (pedido.formalizado v2). Roda dentro de loggi_processar_inbox.';

@@ -4,6 +4,11 @@ BEGIN;
 DO $$ BEGIN CREATE ROLE anon; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 DO $$ BEGIN CREATE ROLE authenticated; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 DO $$ BEGIN CREATE ROLE service_role; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+-- A policy da 060000 usa auth.uid(): o descartavel nao tem o schema auth.
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT null::uuid $$;
+CREATE OR REPLACE FUNCTION public.pode_ler_dado_sensivel(p_usuario uuid) RETURNS boolean
+LANGUAGE sql STABLE AS $$ SELECT true $$;
 CREATE TABLE IF NOT EXISTS public.evento_inbox (
   evento_id uuid PRIMARY KEY, tipo text NOT NULL, origem text, ocorrido_em timestamptz,
   ids jsonb NOT NULL DEFAULT '{}'::jsonb, dados jsonb NOT NULL DEFAULT '{}'::jsonb,
