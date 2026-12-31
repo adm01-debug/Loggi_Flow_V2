@@ -44,6 +44,8 @@ export interface GatewayUptime {
   p95LatencyMs: number;
   lastOnline: boolean;
   lastCheckedAt: string;
+  /** Motivo da ultima linha quando ela nao esta no ar (E168: "sem cadastro"). */
+  ultimoErro?: string | null;
 }
 
 const HISTORY_KEY = ["rte-gateway-health", "history"] as const;
@@ -88,6 +90,7 @@ export function aggregateUptime(rows: GatewayHealthRow[]): GatewayUptime[] {
         p95LatencyMs: Math.round(percentile(latencies, 95)),
         lastOnline: ordered[0]?.online ?? false,
         lastCheckedAt: ordered[0]?.checked_at ?? "",
+        ultimoErro: ordered[0]?.error_message ?? null,
       };
     })
     .sort((a, b) => a.uptimePct - b.uptimePct);

@@ -119,3 +119,47 @@ describe("RTEGatewayHealthPanel: queda sustentada", () => {
     expect(screen.queryByText(/Nenhuma verificação/)).not.toBeInTheDocument();
   });
 });
+describe("E168: transportadora sem cadastro", () => {
+  // Motivo exato que `registraSemCadastro` grava na edge.
+  const motivo =
+    "sem cadastro: faltam RODONAVES_USERNAME e/ou RODONAVES_PASSWORD nos secrets";
+
+  beforeEach(() => {
+    estado.linhas = [];
+    estado.erro = null;
+  });
+
+  it("avisa que a Rodonaves nao esta cadastrada e mostra o que falta", async () => {
+    estado.linhas = [linha("config", false, 5, motivo)];
+    montar();
+
+    expect(
+      await screen.findByText(/Rodonaves ainda n\S* est\S* cadastrada/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(motivo)).toBeInTheDocument();
+  });
+
+  it("offline sem a marca de sem cadastro nao vira aviso de cadastro", async () => {
+    estado.linhas = [linha("config", false, 5, "timeout de rede")];
+    montar();
+
+    expect(await screen.findByText(/Cadastro da integra/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Rodonaves ainda n\S* est\S* cadastrada/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it("credencial cadastrada (verificacao online): o aviso some", async () => {
+    // A ultima linha manda: online depois de qualquer falha antiga.
+    estado.linhas = [
+      linha("config", false, 90, motivo),
+      linha("config", true, 5),
+    ];
+    montar();
+
+    expect(await screen.findByText(/Cadastro da integra/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Rodonaves ainda n\S* est\S* cadastrada/i),
+    ).not.toBeInTheDocument();
+  });
+});
