@@ -2,8 +2,6 @@
 // passar pela politica de frete no SERVIDOR. O teto mora no banco
 // (`public.corrida_teto_automatico()`, politica de frete do dono), nunca no corpo
 // da request. FAIL-CLOSED: sem teto legivel, a compra nao sai.
-import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-
 /** Teto do dono quando o banco nao responde e `corrida_teto_automatico` some do ar. */
 export const TETO_PADRAO = 150;
 
@@ -24,24 +22,33 @@ function numero(valor: unknown): number | null {
 }
 
 /**
- * Le o teto efetivo da politica de frete. O RPC e `SECURITY DEFINER` e so aceita
- * `authenticated`/`service_role`; a chamada vai com a service role porque quem
- * compra pode ser `user`, que nao tem GRANT na tabela da politica.
+ * Le o teto efetivo da politica de frete pelo RPC `corrida_teto_automatico`.
+ * A chamada vai com a service role: quem compra pode ser `user`, que nao tem
+ * GRANT na tabela da politica. Rede fora do ar ou resposta estranha NAO libera
+ * a compra ? cai no teto padrao do dono.
  */
-export async function lerTetoDeFrete(
-  cliente?: SupabaseClient,
-): Promise<{ teto: number; origem: "banco" | "padrao" }> {
-  const supabase =
-    cliente ??
-    createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-      { auth: { autoRefreshToken: false, persistSession: false } },
-    );
-  const { data, error } = await supabase.rpc("corrida_teto_automatico");
-  const teto = numero(data);
-  if (error || teto === null || teto <= 0) return { teto: TETO_PADRAO, origem: "padrao" };
-  return { teto, origem: "banco" };
+export async function lerTetoDeFrete(): Promise<{ teto: number; origem: "banco" | "padrao" }> {
+  const url = Deno.env.get("SUPABASE_URL");
+  const chave = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !chave) return { teto: TETO_PADRAO, origem: "padrao" };
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/corrida_teto_automatico`, {
+      method: "POST",
+      headers: {
+        apikey: chave,
+        Authorization: `Bearer ${chave}`,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) return { teto: TETO_PADRAO, origem: "padrao" };
+    const teto = numero(await res.json());
+    if (teto === null || teto <= 0) return { teto: TETO_PADRAO, origem: "padrao" };
+    return { teto, origem: "banco" };
+  } catch {
+    return { teto: TETO_PADRAO, origem: "padrao" };
+  }
 }
 
 /**

@@ -64,7 +64,18 @@ function enviados(r) {
   assert.equal(argv[2], '--yes', 'precisa de --yes para rodar em CI sem TTY');
   return Object.fromEntries(argv.slice(3, -2).map((p) => [p.slice(0, p.indexOf('=')), p.slice(p.indexOf('=') + 1)]));
 }
-const nomesDoScript = () => spawnSync('sh', [SCRIPT, '--list'], { encoding: 'utf8' }).stdout.trim().split('\n');
+/**
+ * Lista de nomes do script. Cada nome sai como `NOME|observacao`; o catalogo pode
+ * ter cabecalho de secao (`# ?? Transportadoras ??) e comentario, que nao sao nomes
+ * ? ler a linha crua fazia `RODONAVES_USERNAME|...` nunca casar com `RODONAVES_USERNAME`
+ * e o teste acusava a variavel como faltando.
+ */
+const nomesDoScript = () =>
+  spawnSync('sh', [SCRIPT, '--list'], { encoding: 'utf8' })
+    .stdout.split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
+    .map((l) => l.slice(0, l.indexOf('|') === -1 ? l.length : l.indexOf('|')));
 
 describe('catálogo de nomes', () => {
   test('é exatamente o que supabase/functions lê (Deno.env.get + verifyWebhookHmac)', () => {

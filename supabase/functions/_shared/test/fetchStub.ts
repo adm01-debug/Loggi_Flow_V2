@@ -4,7 +4,7 @@ export type Chamada = { url: string; body?: unknown };
 export async function comFetchFalso<T>(
   resposta: (url: string) => unknown,
   corpo: () => Promise<T>,
-): Promise<T & { chamadas: Chamada[] }> {
+): Promise<{ valor: T; chamadas: Chamada[] }> {
   const original = globalThis.fetch;
   const chamadas: Chamada[] = [];
   globalThis.fetch = ((entrada: Request | string | URL, init?: RequestInit) => {
@@ -21,8 +21,7 @@ export async function comFetchFalso<T>(
     );
   }) as typeof fetch;
   try {
-    const valor = await corpo();
-    return Object.assign(valor as object, { chamadas }) as T & { chamadas: Chamada[] };
+    return { valor: await corpo(), chamadas };
   } finally {
     globalThis.fetch = original;
   }
