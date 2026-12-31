@@ -59,12 +59,18 @@ DROP FUNCTION IF EXISTS public.pode_operar_logistica(uuid);
 
 -- Devolve o privilegio de tabela que a migration tirou, senao o desfazer fica
 -- com as policies de DELETE de volta mas sem GRANT (DELETE sempre negado).
-GRANT DELETE, TRUNCATE ON public.entregas TO anon, authenticated;
-GRANT DELETE, TRUNCATE ON public.coletas TO anon, authenticated;
+-- E9227: o desfazer nunca reabre brecha -- so o usuario LOGADO recupera o DELETE;
+-- o visitante (anon) nao, e TRUNCATE nao volta para ninguem (truncate nao passa
+-- por RLS nem por policy: devolve-lo seria pior do que o estado original).
+GRANT DELETE ON public.entregas TO authenticated;
+GRANT DELETE ON public.coletas TO authenticated;
+REVOKE DELETE, TRUNCATE ON public.entregas FROM anon;
+REVOKE DELETE, TRUNCATE ON public.coletas FROM anon;
 DO $$
 BEGIN
   IF to_regclass('public.ocorrencias') IS NOT NULL THEN
-    EXECUTE 'GRANT DELETE, TRUNCATE ON public.ocorrencias TO anon, authenticated';
+    EXECUTE 'GRANT DELETE ON public.ocorrencias TO authenticated';
+    EXECUTE 'REVOKE DELETE, TRUNCATE ON public.ocorrencias FROM anon';
   END IF;
 END;
 $$;
