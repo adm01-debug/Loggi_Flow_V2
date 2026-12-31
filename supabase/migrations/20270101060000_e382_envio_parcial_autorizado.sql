@@ -43,7 +43,7 @@ drop policy if exists "Leitura de autorizacoes de envio parcial" on public.envio
 create policy "Leitura de autorizacoes de envio parcial"
   on public.envio_parcial_autorizacoes for select
   to authenticated
-  using (true);
+  using (public.pode_ler_dado_sensivel(auth.uid()));
 
 -- Só o sistema (service_role) grava: o aviso chega pela inbox, nao pela tela.
 revoke all on public.envio_parcial_autorizacoes from anon, authenticated;

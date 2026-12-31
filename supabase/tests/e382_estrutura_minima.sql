@@ -15,7 +15,12 @@ CREATE TABLE IF NOT EXISTS public.evento_inbox_erros (
 CREATE TABLE IF NOT EXISTS public.entregas (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   champions_pedido_id text,
-  deleted_at timestamptz
+  deleted_at timestamptz,
+  status text,
+  despacho_limite date,
+  despacho_limite_motivo text,
+  despacho_limite_confirmado_em timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS public.entrega_itens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

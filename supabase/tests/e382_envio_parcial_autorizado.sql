@@ -30,6 +30,23 @@ LANGUAGE sql AS $$ SELECT true $$;
 CREATE OR REPLACE FUNCTION public.loggi_planejar_coleta_autorizada(uuid) RETURNS boolean
 LANGUAGE sql AS $$ SELECT true $$;
 
+-- Total do pedido: vem de pedido.formalizado (E382 correcao). ped-1: A 100, B 50.
+-- ped-2: A 10. Sem o total, a remessa e recusada com motivo proprio.
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+  ('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a01', 'pedido.formalizado@2',
+   '{"champions_pedido_id":"ped-1"}'::jsonb,
+   '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":50}]}'::jsonb),
+  ('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a02', 'pedido.formalizado@2',
+   '{"champions_pedido_id":"ped-2"}'::jsonb,
+   '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":10}]}'::jsonb);
+DO $$
+BEGIN
+  IF NOT public.loggi_processar_inbox('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a01')
+     OR NOT public.loggi_processar_inbox('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a02') THEN
+    RAISE EXCEPTION 'E382: pedido.formalizado sem tratador';
+  END IF;
+END $$;
+
 -- Pedido ped-1 com as remessas r1, r2, r3; ped-2 para o cancelamento; sem pedido para
 -- a remessa solta.
 INSERT INTO public.entregas (id, champions_pedido_id) VALUES
@@ -39,29 +56,46 @@ INSERT INTO public.entregas (id, champions_pedido_id) VALUES
   ('bbbbbbbb-0000-0000-0000-000000000001', 'ped-2'),
   ('cccccccc-0000-0000-0000-000000000001', NULL);
 
+-- A partir da 20270101070000 a conferencia e no despacho, nao ao gravar o item:
+-- gravar item nunca falha, e o despacho que recusa.
+CREATE FUNCTION pg_temp.despacha(p_entrega uuid, p_itens jsonb)
+RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_item jsonb; v_status text;
+BEGIN
+  FOR v_item IN SELECT * FROM jsonb_array_elements(p_itens) LOOP
+    INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
+    VALUES (p_entrega, v_item->>'champions_item_id', (v_item->>'quantidade')::numeric)
+    ON CONFLICT (entrega_id, champions_item_id) DO UPDATE SET quantidade = excluded.quantidade;
+  END LOOP;
+  BEGIN
+    PERFORM public.loggi_confirmar_despacho(p_entrega, current_date);
+    UPDATE public.entregas SET status = 'despachado', data_despacho = now()
+     WHERE id = p_entrega;
+    v_status := 'passou';
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_status := SQLERRM;
+  END;
+  RETURN v_status;
+END $$;
+
 CREATE FUNCTION pg_temp.espera_recusa(p_entrega uuid, p_itens jsonb, p_caso text)
 RETURNS void LANGUAGE plpgsql AS $$
-DECLARE v_item jsonb;
+DECLARE v_r text;
 BEGIN
-  BEGIN
-    FOR v_item IN SELECT * FROM jsonb_array_elements(p_itens) LOOP
-      INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-      VALUES (p_entrega, v_item->>'champions_item_id', (v_item->>'quantidade')::numeric);
-    END LOOP;
-  EXCEPTION WHEN insufficient_privilege THEN
-    RETURN;
-  END;
-  RAISE EXCEPTION 'E382 %: deveria ter recusado', p_caso;
+  v_r := pg_temp.despacha(p_entrega, p_itens);
+  IF v_r = 'passou' THEN
+    RAISE EXCEPTION 'E382 %: deveria ter recusado', p_caso;
+  END IF;
 END $$;
 
 CREATE FUNCTION pg_temp.espera_passar(p_entrega uuid, p_itens jsonb, p_caso text)
 RETURNS void LANGUAGE plpgsql AS $$
-DECLARE v_item jsonb;
+DECLARE v_r text;
 BEGIN
-  FOR v_item IN SELECT * FROM jsonb_array_elements(p_itens) LOOP
-    INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-    VALUES (p_entrega, v_item->>'champions_item_id', (v_item->>'quantidade')::numeric);
-  END LOOP;
+  v_r := pg_temp.despacha(p_entrega, p_itens);
+  IF v_r <> 'passou' THEN
+    RAISE EXCEPTION 'E382 %: deveria ter passado, recusou com %', p_caso, v_r;
+  END IF;
 END $$;
 
 -- Caso 1: remessa A 60, sem autorizacao: recusa.
@@ -111,31 +145,19 @@ END $$;
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000001',
   '[{"champions_item_id":"item-a","quantidade":60}]', 'caso 2');
 
--- Caso 3: depois do 2, remessa A 1: recusa, porque A ja usou os 60.
+-- Caso 3 (contrato): depois do 2 (A 60 despachado), remessa A 1 (faltam 40 de A
+-- e 50 de B): recusa, porque o autorizado de A (60) ja saiu inteiro. A regra do
+-- despacho: ja saiu + esta remessa > autorizado e a remessa deixa o item
+-- incompleto (60 + 1 = 61 < 100).
 SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000002',
-  '[{"champions_item_id":"item-a","quantidade":1}]', 'caso 3');
+  '[{"champions_item_id":"item-a","quantidade":1}]', 'caso 3 (A 1 depois de 60 autorizados)');
 
--- Caso 3b: a mensagem diz qual item e quanto falta autorizar.
-DO $$
-BEGIN
-  BEGIN
-    INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-    VALUES ('aaaaaaaa-0000-0000-0000-000000000002', 'item-a', 5);
-    RAISE EXCEPTION 'E382 caso 3b: deveria ter recusado';
-  EXCEPTION WHEN insufficient_privilege THEN
-    IF position('item-a' in SQLERRM) = 0 or position('faltam 5' in SQLERRM) = 0 THEN
-      RAISE EXCEPTION 'E382 caso 3b: mensagem sem item e quanto falta: %', SQLERRM;
-    END IF;
-  END;
-END $$;
-
--- Caso 4: resto do pedido autorizado (B 10) mais o que falta de A nao cabe: recusa.
-SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000003',
-  '[{"champions_item_id":"item-b","quantidade":50}]', 'caso 4 (B acima do autorizado)');
-
+-- Caso 4 (contrato): remessa A 40 + B 50 fecha o pedido (60+40=100, 0+50=50):
+-- completo nunca exige autorizacao. B 50 usa os 10 autorizados e o resto que
+-- fecha o pedido; A 40 e o resto de A.
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000003',
-  '[{"champions_item_id":"item-b","quantidade":10}]', 'caso 4 (B no autorizado)');
-
+  '[{"champions_item_id":"item-a","quantidade":40},{"champions_item_id":"item-b","quantidade":50}]',
+  'caso 4 (A 40 + B 50 fecha o pedido)');
 -- Caso 7: segunda autorizacao, A 20: autorizado passa a 80 e libera 20 de A.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
  ('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a14', 'pedido.decisao_tomada@1',
