@@ -1181,6 +1181,88 @@ const HEALTH_TARGETS: Array<{ name: string; base: string; path: string }> = [
  * Persiste o resultado do health-check. Falhas de persistência jamais devem
  * derrubar o health-check em si — são apenas logadas.
  */
+/**
+ * Etapa E168: transportadora SEM cadastro nao deve ser chamada.
+ *
+ * O cron de rastreio (rte-sync-tracking-*, de meia em meia hora) chamava a RTE
+ * mesmo sem `RODONAVES_USERNAME` / `RODONAVES_PASSWORD`, e o `pedeToken` devolvia
+ * 503 `RTE_NOT_CONFIGURED` a cada rodada -- 48 erros por dia no painel, sem que
+ * nada estivesse quebrado: a integracao simplesmente nao foi cadastrada.
+ *
+ * Aqui o sync pula ANTES de qualquer chamada, registra UMA linha `sem_cadastro`
+ * em `rte_gateway_health` (o painel ja le essa tabela) e a rotina para limpa:
+ * nunca sai 503 por falta de credencial, e o operador ve na tela que falta
+ * cadastrar, em vez de um erro repetido que parece defeito.
+ */
+type SemCadastro = {
+  gateway: "config";
+  online: false;
+  httpStatus: 0;
+  latencyMs: 0;
+  error: string;
+};
+
+const MOTIVO_SEM_CADASTRO =
+  "sem cadastro: faltam RODONAVES_USERNAME e/ou RODONAVES_PASSWORD nos secrets";
+
+function credencialDaRteConfigurada(): boolean {
+  return (
+    isSecretConfigured(Deno.env.get("RODONAVES_USERNAME")) &&
+    isSecretConfigured(Deno.env.get("RODONAVES_PASSWORD"))
+  );
+}
+
+/**
+ * Grava o motivo UMA vez: se a ultima linha do gateway `config` ja diz
+ * `sem cadastro`, nao insere outra. Sem isso o cron de meia em meia hora
+ * enchia a tabela de linhas identicas -- o mesmo sintoma, so que em disco.
+ */
+async function registraSemCadastro(): Promise<boolean> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return false;
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data: ultima, error: erroLeitura } = await supabase
+      .from("rte_gateway_health")
+      .select("error_message")
+      .eq("gateway", "config")
+      .order("checked_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (erroLeitura) {
+      log.error("[rodonaves-api] leitura do estado sem cadastro falhou", {
+        error: erroLeitura.message,
+      });
+      return false;
+    }
+    if (ultima?.error_message === MOTIVO_SEM_CADASTRO) return false; // ja registrado
+
+    const { error } = await supabase.from("rte_gateway_health").insert({
+      gateway: "config",
+      online: false,
+      http_status: 0,
+      latency_ms: 0,
+      error_message: MOTIVO_SEM_CADASTRO,
+      checked_at: new Date().toISOString(),
+    });
+    if (error) {
+      log.error("[rodonaves-api] registro sem cadastro falhou", {
+        error: error.message,
+      });
+      return false;
+    }
+    return true;
+  } catch (error) {
+    log.error("[rodonaves-api] registro sem cadastro exception", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return false;
+  }
+}
+
 async function persistHealth(
   checks: Array<{
     gateway: string;
@@ -4065,6 +4147,21 @@ export const handler = async (req: Request): Promise<Response> => {
 
       // ===== SYNC =====
       case "sync-tracking": {
+        // E168: sem credencial nao ha o que sincronizar. Pular aqui evita a
+        // chamada que morria em 503 RTE_NOT_CONFIGURED a cada meia hora; o
+        // motivo fica registrado uma vez e a tela o mostra.
+        if (!credencialDaRteConfigurada()) {
+          const registrou = await registraSemCadastro();
+          result = {
+            synced: 0,
+            consultadas: 0,
+            pulado: true,
+            motivo: MOTIVO_SEM_CADASTRO,
+            registrou,
+            modo: params.modo === "ocorrencia" ? "ocorrencia" : "completo",
+          };
+          break;
+        }
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
         const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
         const supabase = createClient(supabaseUrl, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } });
