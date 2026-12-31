@@ -27,6 +27,29 @@
 BEGIN;
 
 -- -----------------------------------------------------------------------------
+-- 0. O que a producao ainda nao tem (medido na copia de 31/12 05:30)
+-- -----------------------------------------------------------------------------
+-- A main tem duas entregas que mexem em ocorrencias e a producao NAO recebeu:
+--   20261227160200_responsavel_por_ocorrencia -> responsavel_id (10 colunas na
+--      producao, contra 52 em entregas e 41 em coletas: so ocorrencias ficou para tras)
+--   20261230090000_e170_arquivar_nao_apagar  -> deleted_at, deleted_by, delete_reason
+-- Sem isto a E699 nao aplica ("column o.responsavel_id does not exist"). Repetir o
+-- que ja existe e IF NOT EXISTS, entao onde ja foi aplicado nao muda nada.
+ALTER TABLE public.ocorrencias ADD COLUMN IF NOT EXISTS responsavel_id uuid REFERENCES public.profiles (id) ON DELETE SET NULL;
+ALTER TABLE public.ocorrencias ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+ALTER TABLE public.ocorrencias ADD COLUMN IF NOT EXISTS deleted_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public.ocorrencias ADD COLUMN IF NOT EXISTS delete_reason text;
+
+CREATE INDEX IF NOT EXISTS idx_ocorrencias_responsavel_id
+  ON public.ocorrencias (responsavel_id)
+  WHERE responsavel_id IS NOT NULL;
+
+DROP POLICY IF EXISTS "Responsavel no insert so por admin" ON public.ocorrencias;
+CREATE POLICY "Responsavel no insert so por admin" ON public.ocorrencias
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (responsavel_id IS NULL OR public.has_role(auth.uid(), 'admin'::public.app_role));
+
+-- -----------------------------------------------------------------------------
 -- 1. O ciclo de trabalho na propria ocorrencia
 -- -----------------------------------------------------------------------------
 ALTER TABLE public.ocorrencias ADD COLUMN IF NOT EXISTS prazo_em timestamptz;
