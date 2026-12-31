@@ -71,13 +71,14 @@ export function FreightWebhooksTab({
     enabled: Boolean(transportadoraId),
     queryFn: async (): Promise<WebhookRow[]> => {
       const { data, error } = await supabase
-        .from("freight_webhooks")
+        // E106: a tabela guarda o segredo e só admin a lê; a view não o expõe.
+        .from("freight_webhooks_sem_segredo")
         .select("id, endpoint_url, event_type, is_active, last_called_at")
         .eq("transportadora_id", transportadoraId!)
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []) as WebhookRow[];
     },
   });
 

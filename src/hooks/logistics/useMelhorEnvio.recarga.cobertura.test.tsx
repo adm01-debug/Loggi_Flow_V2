@@ -61,7 +61,7 @@ describe("useMelhorEnvio recarga e erro de transporte", () => {
     expect(chamadasDe("listarEtiquetas")).toHaveLength(1);
 
     await act(async () => {
-      await result.current.comprarFretes.mutateAsync(["o1"]);
+      await result.current.comprarFretes.mutateAsync({ orders: ["o1"], valor: 10 });
     });
 
     await waitFor(() => expect(chamadasDe("listarCarrinho")).toHaveLength(2));
