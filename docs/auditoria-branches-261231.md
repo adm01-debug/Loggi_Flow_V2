@@ -4,7 +4,7 @@ Objetivo: excluir só branch remota provadamente incorporada à `main` ou obsole
 
 - Inventário inicial: 31/12/2026, 11:42 UTC, `main` em `952c0d06` (árvore `e4d8dd32`), 31 branches além da `main`.
 - Reconferência: 31/12/2026, 12:26 UTC, `main` em `31a61df0` (árvore `7c10dad2`). As pontas das tabelas são dessa hora.
-- Última conferência: 31/12/2026, 13:36 UTC, `main` em `7888878e`. Nenhuma ponta mudou, fora a `contexto` (automática), e entraram duas branches novas.
+- Última conferência: 31/12/2026, 13:36 UTC, `main` em `7888878e`. Entraram duas branches novas. Branches ATIVAS seguem recebendo commits, então a ponta delas pode ter avançado depois disso.
 - Protegida: só a `main`.
 - Resultado: **5 branches alheias excluídas**, 2 de bot mantidas, 26 ativas não tocadas. Mais 3 branches criadas por esta sessão.
 
@@ -94,7 +94,7 @@ CONFLITO = rc=1, resíduo não classificado porque a branch está ATIVA; rc=128 
 | `claude/feat-e365-operador-cancelamento-301230-1215` | `5d8f05d08cff6c7332e00c69a459e6541715352f` | 2026-12-30 16:25 -03 | +3/-24 | CONFLITO | 1516 fechada |
 | `claude/feat-e699-ocorrencia-vira-tarefa-311231-0430` | `193bd82093b8602ac85d66d2c6f6e359a90c63f7` | 2026-12-31 11:07 +00 | +9/-6 | CONFLITO | 1549 fechada |
 | `claude/feat-fecha-leitura-tabelas-sensiveis-311231-0939` | `e43b63d64381f5d8f2814531f68dff33a5d54579` | 2026-12-31 09:51 -03 | +1/-1 | resíduo de 2 arquivo(s) | 1559 aberta |
-| `claude/feat-retira-regras-originais-logistica-reversa-311231-0955` | `258e37e6e411b6684bf6e00e91e314f5e8e4c0a2` | 2026-12-31 10:06 -03 | +1/-0 | resíduo de 2 arquivo(s) | 1560 aberta |
+| `claude/feat-retira-regras-originais-logistica-reversa-311231-0955` | `36c3dfcb7e6dd095fd1a7e8104bac96d797f44ee` | 2026-12-31 10:30 -03 | +1/-0 | resíduo de 2 arquivo(s) | 1560 aberta |
 | `claude/feat-kit-0234-banco-261229-1306` | `3675bc6a4319b72b0c7b2a7a2ec034e50cc71607` | 2026-12-30 21:26 -03 | +4/-18 | INCORPORADA | 1528 mergeada |
 | `claude/fix-1504-publicar-sem-parametro-liberador-311230-1840` | `9f3821439803fc2d0f80e1f5bdb6a5a07b322420` | 2026-12-30 16:08 -03 | +26/-38 | CONFLITO | sem PR |
 | `claude/fix-1505-globalsearch-view-311231-0900` | `ea10dbfd3a7234b0bdf2581b33d3e75b9ea5daef` | 2026-12-30 23:26 -03 | +10/-35 | CONFLITO | 1536 mergeada |
