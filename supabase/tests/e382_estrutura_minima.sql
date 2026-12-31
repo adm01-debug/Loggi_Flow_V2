@@ -4,6 +4,23 @@ BEGIN;
 DO $$ BEGIN CREATE ROLE anon; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 DO $$ BEGIN CREATE ROLE authenticated; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 DO $$ BEGIN CREATE ROLE service_role; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+-- A policy da 060000 usa auth.uid(): o descartavel nao tem o schema auth.
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT null::uuid $$;
+CREATE OR REPLACE FUNCTION public.pode_ler_dado_sensivel(p_usuario uuid) RETURNS boolean
+LANGUAGE sql STABLE AS $$ SELECT true $$;
+-- Despacho do operador (20261215160000). Desde a E382 ela confere o parcial antes
+-- de gravar; a chamada a trava fica para quando a migration tiver criado a funcao.
+CREATE OR REPLACE FUNCTION public.loggi_confirmar_despacho(
+  p_entrega_id uuid, p_despacho_limite date, p_motivo_codigo text default null
+) RETURNS boolean LANGUAGE plpgsql AS $$
+BEGIN
+  IF to_regprocedure('public.loggi_travar_parcial_sem_autorizacao(uuid)') IS NOT NULL THEN
+    PERFORM public.loggi_travar_parcial_sem_autorizacao(p_entrega_id);
+  END IF;
+  RETURN true;
+END $$;
+
 CREATE TABLE IF NOT EXISTS public.evento_inbox (
   evento_id uuid PRIMARY KEY, tipo text NOT NULL, origem text, ocorrido_em timestamptz,
   ids jsonb NOT NULL DEFAULT '{}'::jsonb, dados jsonb NOT NULL DEFAULT '{}'::jsonb,

@@ -331,7 +331,14 @@ begin
     elsif v_tipo like 'pedido.cancelado%' then
       v_ok := public.loggi_cancelar_envio_parcial(p_evento_id);
     elsif v_tipo like 'pedido.alterado%' then
-      v_ok := public.loggi_aplicar_pedido_alterado(p_evento_id);
+      -- A funcao que aplica pedido.alterado ainda nao existe (o teste cria um
+      -- stub). Sem a guarda, o plpgsql quebraria a chamada no primeiro aviso.
+      if to_regprocedure('public.loggi_aplicar_pedido_alterado(uuid)') is null then
+        perform public.loggi_registrar_falha(v_tipo, p_evento_id::text,
+          'sem_tratador: loggi_aplicar_pedido_alterado(uuid) nao existe');
+        return false;
+      end if;
+      execute 'select public.loggi_aplicar_pedido_alterado($1)' into v_ok using p_evento_id;
     elsif v_tipo like 'compra.emitida%' then
       v_ok := public.loggi_criar_coleta_da_compra(p_evento_id);
     elsif v_tipo like 'compra.coleta_autorizada%' then
@@ -343,6 +350,10 @@ begin
     perform public.loggi_registrar_falha(v_tipo, p_evento_id::text, 'vinculo_falhou: ' || sqlerrm);
     return false;
   end;
+
+  if v_ok is null then
+    v_ok := false;
+  end if;
 
   if v_ok then
     update public.evento_inbox set processado_em = now(), motivo = null where evento_id = p_evento_id;
@@ -401,10 +412,17 @@ comment on function public.loggi_travar_parcial_sem_autorizacao(uuid) is
 revoke all on function public.loggi_travar_parcial_sem_autorizacao(uuid) from public, anon;
 grant execute on function public.loggi_travar_parcial_sem_autorizacao(uuid) to authenticated, service_role;
 
-comment on function public.loggi_confirmar_despacho(uuid, date, text) is
-  'Confirma ou ajusta o despacho-limite da entrega (operador). Grava o motivo-codigo quando o ajuste difere do sugerido; o gatilho publica despacho.data_confirmada. Desde a E382 recusa (42501) remessa parcial sem autorizacao.';
-revoke all on function public.loggi_confirmar_despacho(uuid, date, text) from public, anon;
-grant execute on function public.loggi_confirmar_despacho(uuid, date, text) to authenticated, service_role;
+do $confirma$
+begin
+  -- Em banco que ja tem a funcao (producao) ajusta o acesso; em banco que nao
+  -- tem, nao quebra a migration.
+  if to_regprocedure('public.loggi_confirmar_despacho(uuid,date,text)') is not null then
+    execute $c$comment on function public.loggi_confirmar_despacho(uuid, date, text) is 'Confirma ou ajusta o despacho-limite da entrega (operador). Grava o motivo-codigo quando o ajuste difere do sugerido; o gatilho publica despacho.data_confirmada. Desde a E382 recusa (42501) remessa parcial sem autorizacao.'$c$;
+    revoke all on function public.loggi_confirmar_despacho(uuid, date, text) from public, anon;
+    grant execute on function public.loggi_confirmar_despacho(uuid, date, text) to authenticated, service_role;
+  end if;
+end
+$confirma$;
 
 comment on function public.loggi_guardar_pedido_formalizado(uuid) is
   'E382: grava o total de cada item do pedido (pedido.formalizado v2). Roda dentro de loggi_processar_inbox.';
