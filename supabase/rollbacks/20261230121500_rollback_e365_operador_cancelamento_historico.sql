@@ -10,6 +10,35 @@
 -- Tambem devolve a policy de insert de fretes_internos (a versao anterior a esquecia,
 -- e o banco ficava sem insert nenhum nessa tabela).
 
+-- E9225: transacao unica. Sem ela um RAISE a meio caminho derrubava so o bloco e os
+-- DROP seguintes seguiam.
+BEGIN;
+
+-- Nao derruba coluna com dado (regra do dono): se alguem ja cancelou com motivo, a
+-- coluna e a prova do porque.
+do $guarda$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'entregas'
+                and column_name = 'motivo_cancelamento')
+     and exists (select 1 from public.entregas
+                  where nullif(btrim(motivo_cancelamento), '') is not null) then
+    raise exception 'desfazer_recusado: ha entrega cancelada com motivo gravado'
+      using errcode = '55000',
+            hint = 'O motivo e a prova do cancelamento; apagar aqui apaga o historico.';
+  end if;
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'coletas'
+                and column_name = 'motivo_cancelamento')
+     and exists (select 1 from public.coletas
+                  where nullif(btrim(motivo_cancelamento), '') is not null) then
+    raise exception 'desfazer_recusado: ha coleta cancelada com motivo gravado'
+      using errcode = '55000',
+            hint = 'O motivo e a prova do cancelamento; apagar aqui apaga o historico.';
+  end if;
+end;
+$guarda$;
+
 DROP TRIGGER IF EXISTS tr_coletas_status_audit ON public.coletas;
 DROP TRIGGER IF EXISTS tr_entregas_status_audit ON public.entregas;
 DROP FUNCTION IF EXISTS public.registrar_mudanca_status();
@@ -74,3 +103,5 @@ BEGIN
   END IF;
 END;
 $$;
+
+COMMIT;

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 // Regressão do E2E de jornadas: com o portão ainda avaliando, o
 // `ProtectedRoute` devolvia spinner de tela cheia e a página esperada nunca
@@ -9,7 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 const mocks = vi.hoisted(() => ({
   gate: { decisao: "carregando", fatorId: null as string | null },
   auth: {
-    user: { id: "u-1" },
+    user: { id: "u-1" } as { id: string } | null,
     isLoading: false,
     isAdmin: false,
     rolesPendentes: false,
@@ -83,5 +83,33 @@ describe("ProtectedRoute com o portão de 2FA", () => {
     mocks.gate = { decisao: "exigir_segundo_fator", fatorId: "f-1" };
     renderizar();
     expect(screen.getByText("desafio de dois fatores")).toBeInTheDocument();
+  });
+
+  // Lição 9339: teste de tela com login que nao confere a rota mede a tela de
+  // login e passa. Aqui o Router tem a rota "/auth" de verdade: se o guarda
+  // parar de redirecionar (ou redirecionar para outro lugar), este teste falha.
+  it("sem sessao sai da rota protegida e cai em /auth", () => {
+    mocks.auth.user = null;
+    function OndeEstou() {
+      const { pathname } = useLocation();
+      return <div>rota atual: {pathname}</div>;
+    }
+    render(
+      <MemoryRouter initialEntries={["/entregas"]}>
+        <Routes>
+          <Route
+            path="/entregas"
+            element={
+              <ProtectedRoute>
+                <Conteudo />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/auth" element={<OndeEstou />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText("conteudo protegido")).not.toBeInTheDocument();
+    expect(screen.getByText("rota atual: /auth")).toBeInTheDocument();
   });
 });
