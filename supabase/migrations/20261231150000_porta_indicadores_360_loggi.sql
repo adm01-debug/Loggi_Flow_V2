@@ -69,6 +69,8 @@ GRANT SELECT ON TABLE public.indicadores_360_chaves_publicas TO authenticated, s
 -- ---------------------------------------------------------------------------
 -- 2. Emitir e revogar (admin).
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: le e grava indicadores_360_chaves, que tem RLS e nenhum
+-- GRANT para authenticated; sem definer o emissor nao consegue gravar a chave.
 CREATE OR REPLACE FUNCTION public.indicadores_360_chave_emitir(p_nome text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -104,6 +106,8 @@ REVOKE ALL ON FUNCTION public.indicadores_360_chave_emitir(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.indicadores_360_chave_emitir(text) FROM anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.indicadores_360_chave_emitir(text) TO authenticated, service_role;
 
+-- SECURITY DEFINER justificado: mesma tabela com RLS; o revogador precisa gravar onde o
+-- usuario comum nao tem GRANT.
 CREATE OR REPLACE FUNCTION public.indicadores_360_chave_revogar(p_id uuid)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -131,6 +135,8 @@ GRANT EXECUTE ON FUNCTION public.indicadores_360_chave_revogar(uuid) TO authenti
 -- ---------------------------------------------------------------------------
 -- 3. O calculo. So agregado, lido das tabelas que ja existem.
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: le cron.job_run_details e carrier_api_calls, que nao tem
+-- GRANT de leitura para authenticated; a porta expoe so o agregado.
 CREATE OR REPLACE FUNCTION public.indicadores_360_loggi_calcular(desde timestamptz DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -290,6 +296,8 @@ GRANT EXECUTE ON FUNCTION public.indicadores_360_loggi_calcular(timestamptz) TO 
 -- ---------------------------------------------------------------------------
 -- 4. A porta. Unica funcao que o Promo 360 alcanca.
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: a porta roda para anon/authenticated e precisa ler a tabela
+-- de chaves (RLS) para validar o hash; expoe apenas o envelope do calculo.
 CREATE OR REPLACE FUNCTION public.indicadores_360_loggi(desde timestamptz DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
