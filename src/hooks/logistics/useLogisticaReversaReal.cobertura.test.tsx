@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   chamadas: [] as { metodo: string; args: unknown[] }[],
   toastOk: vi.fn(),
   toastErro: vi.fn(),
+  usuario: { id: "u-logado" } as { id: string } | null,
 }));
 
 vi.mock("sonner", () => ({
@@ -51,6 +52,9 @@ vi.mock("@/integrations/supabase/client", () => {
   };
   return {
     supabase: {
+      auth: {
+        getUser: async () => ({ data: { user: mocks.usuario } }),
+      },
       from: (tabela: string) => {
         mocks.from(tabela);
         return criarChain();
@@ -181,10 +185,32 @@ describe("useLogisticaReversaReal", () => {
     });
 
     expect(retorno).toEqual({ id: "novo" });
-    expect(chamadasDe("insert")).toEqual([[[{ motivo: "Avaria" }]]]);
+    // O gatilho da alcada exige created_by = auth.uid() para quem nao e admin.
+    expect(chamadasDe("insert")).toEqual([
+      [[{ motivo: "Avaria", created_by: "u-logado" }]],
+    ]);
     expect(mocks.toastOk).toHaveBeenCalledWith(
       "Solicitação de logística reversa criada com sucesso!",
     );
+  });
+
+  it("sem sessao, create grava created_by nulo (o banco recusa pela alcada)", async () => {
+    mocks.usuario = null;
+    const { result } = renderHookWithQuery(() => useLogisticaReversaReal());
+    await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
+    mocks.resultado = { data: null, error: { message: "sem_alcada" } };
+
+    await act(async () => {
+      await result.current.create
+        .mutateAsync({ motivo: "Avaria" })
+        .catch(() => undefined);
+    });
+
+    expect(chamadasDe("insert")).toEqual([
+      [[{ motivo: "Avaria", created_by: null }]],
+    ]);
+    expect(mocks.toastOk).not.toHaveBeenCalled();
+    mocks.usuario = { id: "u-logado" };
   });
 
   it("create com erro avisa falha e nao mostra sucesso", async () => {
