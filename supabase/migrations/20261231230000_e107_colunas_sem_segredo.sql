@@ -46,6 +46,10 @@ GRANT SELECT (
   modal_padrao, tipo_frete_padrao, fator_cubagem, limite_peso_modal
 ) ON public.transportadoras TO authenticated;
 
+-- leitura restrita intencional: transportadoras.cnpj contato comercial da empresa
+-- leitura restrita intencional: transportadoras.email_comercial contato comercial da empresa
+-- leitura restrita intencional: transportadoras.whatsapp_operacional contato comercial da empresa
+
 -- Escrever continua como estava, MENOS o DELETE, que o laudo do coordenador
 -- pediu fora: ninguem apaga transportadora, arquiva (a tela ja faz update
 -- deleted_at). Nenhuma coluna de credencial entra em insert/update do app.
