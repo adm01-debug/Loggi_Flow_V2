@@ -105,4 +105,18 @@ describe("Conciliação Financeira: os quatro estados (etapa 130)", () => {
     renderizar();
     expect(await screen.findByText("Fechamento janeiro")).toBeInTheDocument();
   });
+
+  // A policy de INSERT de `conciliacoes` e so de admin: o botao para operador
+  // so levava a um erro de RLS. Ele ve o motivo, nao o botao.
+  it("operador nao recebe o botao de criar conciliacao", async () => {
+    Object.assign(estado.respostas, {
+      conciliacoes: { data: [UMA_CONCILIACAO], error: null },
+    });
+    renderizar();
+    await screen.findByText("Fechamento janeiro");
+    expect(
+      screen.queryByRole("button", { name: /Nova Concilia/i }),
+    ).toBeNull();
+    expect(screen.getByText(/restrito a administradores/i)).toBeInTheDocument();
+  });
 });
