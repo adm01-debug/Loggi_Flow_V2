@@ -8,8 +8,8 @@
 --
 --   URL=$(pg-descartavel subir --horas 1 | grep -oE 'postgres(ql)?://[^ ]+')
 --   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/tests/e382_estrutura_minima.sql
---   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101060000_e382_envio_parcial_autorizado.sql
---   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101070000_e382_despacho_confere_parcial.sql
+--   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101070000_e382_envio_parcial_autorizado.sql
+--   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101080000_e382_despacho_confere_parcial.sql
 --   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/tests/e382_despacho_confere_parcial.sql
 \set ON_ERROR_STOP on
 
@@ -55,7 +55,7 @@ BEGIN
 END $$;
 
 -- A partir daqui o teste NAO define eventos_loggi_entrega: e a funcao REAL
--- instalada por 20270101070000 que roda nos gatilhos (corpo do ar + trava).
+-- instalada por 20270101080000 que roda nos gatilhos (corpo do ar + trava).
 -- O stub de eventos_publicar acima grava cada publicacao na outbox, para o
 -- teste contar pedido.despachado / pedido.entregue.
 -- ---------------------------------------------------------------------------

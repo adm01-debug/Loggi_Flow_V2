@@ -4,7 +4,7 @@
 -- entregas, entrega_itens e o tratador do Loggi). NAO roda em producao.
 --   URL=$(pg-descartavel subir --horas 1 | grep -oE 'postgres(ql)?://[^ ]+')
 --   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/tests/e382_estrutura_minima.sql
---   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101060000_e382_envio_parcial_autorizado.sql
+--   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101070000_e382_envio_parcial_autorizado.sql
 --   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/tests/e382_envio_parcial_autorizado.sql
 -- O teste termina em ROLLBACK: nao deixa dado para tras.
 \set ON_ERROR_STOP on
@@ -56,7 +56,7 @@ INSERT INTO public.entregas (id, champions_pedido_id) VALUES
   ('bbbbbbbb-0000-0000-0000-000000000001', 'ped-2'),
   ('cccccccc-0000-0000-0000-000000000001', NULL);
 
--- A partir da 20270101070000 a conferencia e no despacho, nao ao gravar o item:
+-- A partir da 20270101060000 a conferencia e no despacho, nao ao gravar o item:
 -- gravar item nunca falha, e o despacho que recusa.
 CREATE FUNCTION pg_temp.despacha(p_entrega uuid, p_itens jsonb)
 RETURNS text LANGUAGE plpgsql AS $$

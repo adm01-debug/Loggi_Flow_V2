@@ -1,7 +1,7 @@
 -- E382 (correcao): a conferencia do envio parcial muda de lugar.
 --
--- O ensaio em banco descartavel reprovou a versao primeira
--- (20270101060000): ela conferia ao gravar o item, disparava em todo item e
+-- O ensaio em banco descartavel reprovou a versao primeira (20270101060000):
+-- ela conferia ao gravar o item, disparava em todo item e
 -- recusava ate o pedido completo ("ainda nao tem envio parcial autorizado"),
 -- e deixava passar item sem autorizacao quando outro item do mesmo pedido
 -- estava autorizado. Aqui a regra passa para os dois momentos de despacho:
@@ -19,12 +19,12 @@
 --      trata como parcial (mensagem propria). O total vem em
 --      pedido.formalizado, que o Loggi passa a tratar aqui.
 --
--- Depende de 20270101060000 (autorizacoes e o tratador de pedido.decisao_tomada).
+-- Depende de 20270101070000 (autorizacoes e o tratador de pedido.decisao_tomada).
 begin;
 
 -- 1. O gatilho que conferia ao gravar item sai: ele recusava tambem o pedido
 -- completo, porque ainda nao compara com o total. O cascade leva o gatilho
--- de 20270101060000 junto.
+-- de 20270101070000 junto.
 drop trigger if exists tr_entrega_itens_conferir_parcial on public.entrega_itens;
 drop function if exists public.trg_entrega_itens_conferir_parcial();
 drop function if exists public.loggi_conferir_envio_parcial(uuid) cascade;
