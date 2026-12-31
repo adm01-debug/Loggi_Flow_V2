@@ -2,6 +2,12 @@
 -- Volta a aceitar qualquer p_user_id de um usuario autenticado (comportamento
 -- de antes da ficha 02-13) -- so usar se a checagem nova quebrar algum caller
 -- legitimo ainda nao migrado.
+-- GUARDA: este arquivo abre transacao propria. O `raise` de recusa so desfaz
+-- tudo se houver transacao -- sem ela o psql segue e executa os `drop`
+-- abaixo da recusa. Rode com: psql -v ON_ERROR_STOP=1 --single-transaction
+
+
+BEGIN;
 CREATE OR REPLACE FUNCTION public.add_user_xp(
   p_user_id uuid,
   p_xp_amount integer,
@@ -27,3 +33,5 @@ BEGIN
   WHERE user_id = p_user_id;
 END;
 $function$;
+
+COMMIT;

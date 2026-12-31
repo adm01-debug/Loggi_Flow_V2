@@ -6,6 +6,12 @@
 -- GUARDA: se ja existe registro arquivado, este rollback APAGA a prova de quem arquivou,
 -- quando e por que. Recusa e manda fazer o desarquivamento antes, em vez de destruir dado.
 
+-- GUARDA: este arquivo abre transacao propria. O `raise` de recusa so desfaz
+-- tudo se houver transacao -- sem ela o psql segue e executa os `drop`
+-- abaixo da recusa. Rode com: psql -v ON_ERROR_STOP=1 --single-transaction
+
+
+BEGIN;
 DO $guarda$
 DECLARE
   v_total bigint := 0;
@@ -50,3 +56,5 @@ ALTER TABLE public.transportadoras DROP COLUMN IF EXISTS delete_reason;
 ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS deleted_by;
 ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS delete_reason;
 ALTER TABLE public.ocorrencias DROP COLUMN IF EXISTS deleted_at;
+
+COMMIT;
