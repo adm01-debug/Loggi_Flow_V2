@@ -38,6 +38,7 @@ import {
   FileText,
 } from "lucide-react";
 import { useConciliacao } from "@/hooks/logistics/useConciliacao";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { type Conciliacao, type ItemImportado } from "@/hooks";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -74,6 +75,9 @@ function SeloRetomada({ status, stats }: SeloRetomadaProps) {
 }
 
 export default function ConciliacaoFinanceira() {
+  // A policy de INSERT de `conciliacoes` e so de admin (has_role). Oferecer o
+  // botao a operador levava a um erro de RLS sem explicacao util.
+  const { isAdmin } = useAuth();
   const {
     conciliacoes,
     isLoadingConciliacoes,
@@ -225,13 +229,20 @@ export default function ConciliacaoFinanceira() {
           description="Compare e reconcilie dados financeiros"
           icon={FileSpreadsheet}
           actions={
-            <Button
-              onClick={() => setDlgNova(true)}
-              disabled={!conciliacaoAtiva}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Nova Conciliação
-            </Button>
+            isAdmin ? (
+              <Button
+                onClick={() => setDlgNova(true)}
+                disabled={!conciliacaoAtiva}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Nova Conciliação
+              </Button>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Criar conciliação é restrito a administradores. Peça a um
+                administrador para abrir a conciliação do período.
+              </p>
+            )
           }
         />
 
