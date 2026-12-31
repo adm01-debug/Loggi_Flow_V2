@@ -69,6 +69,8 @@ GRANT SELECT ON TABLE public.indicadores_360_chaves_publicas TO authenticated, s
 -- ---------------------------------------------------------------------------
 -- 2. Emitir e revogar (admin).
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: le e grava indicadores_360_chaves, que tem RLS e nenhum
+-- GRANT para authenticated; sem definer o emissor nao consegue gravar a chave.
 CREATE OR REPLACE FUNCTION public.indicadores_360_chave_emitir(p_nome text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -104,6 +106,8 @@ REVOKE ALL ON FUNCTION public.indicadores_360_chave_emitir(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.indicadores_360_chave_emitir(text) FROM anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.indicadores_360_chave_emitir(text) TO authenticated, service_role;
 
+-- SECURITY DEFINER justificado: mesma tabela com RLS; o revogador precisa gravar onde o
+-- usuario comum nao tem GRANT.
 CREATE OR REPLACE FUNCTION public.indicadores_360_chave_revogar(p_id uuid)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -131,6 +135,8 @@ GRANT EXECUTE ON FUNCTION public.indicadores_360_chave_revogar(uuid) TO authenti
 -- ---------------------------------------------------------------------------
 -- 3. O calculo. So agregado, lido das tabelas que ja existem.
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: le cron.job_run_details e carrier_api_calls, que nao tem
+-- GRANT de leitura para authenticated; a porta expoe so o agregado.
 CREATE OR REPLACE FUNCTION public.indicadores_360_loggi_calcular(desde timestamptz DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -218,12 +224,20 @@ BEGIN
   END IF;
 
   -- P13.F2.I03 - idade do dado mais antigo que ainda nao chegou ao destino.
-  -- A fila de eventos e a unica outbox de saida do Loggi; se ela nao existir
-  -- neste banco, o indicador simplesmente nao sai.
-  IF to_regclass('public.evento_saida_fila') IS NOT NULL THEN
-    EXECUTE 'SELECT count(*), coalesce(max(extract(epoch FROM (now() - criado_em)) / 60), 0)::int
-               FROM public.evento_saida_fila WHERE entregue_em IS NULL'
-      INTO v_nao_entregues, v_idade_min;
+  -- Estrutura REAL, medida nas migrations (nao suposta):
+  --   public.outbox           (evento_id, ocorrido_em, ...)   <- 20261213200000:65
+  --   public.outbox_entregas  (evento_id, destino, entregue_em) <- 20261213200000:100
+  -- `evento_saida_fila` NAO existe: era o erro do laudo 9059 e o meu stub escondia.
+  IF to_regclass('public.outbox') IS NOT NULL
+     AND to_regclass('public.outbox_entregas') IS NOT NULL THEN
+    EXECUTE $q$
+      SELECT count(*),
+             coalesce(max(extract(epoch FROM (now() - o.ocorrido_em)) / 60), 0)::int
+        FROM public.outbox o
+        JOIN public.outbox_entregas oe ON oe.evento_id = o.evento_id
+       WHERE oe.entregue_em IS NULL
+         AND oe.status IN ('pendente', 'enviando', 'erro')
+    $q$ INTO v_nao_entregues, v_idade_min;
 
     IF v_nao_entregues > 0 THEN
       v_itens := v_itens || jsonb_build_array(jsonb_build_object(
@@ -243,9 +257,9 @@ BEGIN
     EXECUTE $q$
       SELECT count(*) FROM public.entregas e
        WHERE e.deleted_at IS NULL
-         AND e.prazo_entrega IS NOT NULL
-         AND e.prazo_entrega < current_date
-         AND coalesce(e.status, '') NOT IN ('entregue', 'cancelada')
+         AND e.previsao_entrega IS NOT NULL
+         AND e.previsao_entrega::date < current_date
+         AND e.status::text NOT IN ('entregue', 'finalizado')
     $q$ INTO v_risco;
 
     IF v_risco > 0 THEN
@@ -282,6 +296,8 @@ GRANT EXECUTE ON FUNCTION public.indicadores_360_loggi_calcular(timestamptz) TO 
 -- ---------------------------------------------------------------------------
 -- 4. A porta. Unica funcao que o Promo 360 alcanca.
 -- ---------------------------------------------------------------------------
+-- SECURITY DEFINER justificado: a porta roda para anon/authenticated e precisa ler a tabela
+-- de chaves (RLS) para validar o hash; expoe apenas o envelope do calculo.
 CREATE OR REPLACE FUNCTION public.indicadores_360_loggi(desde timestamptz DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
