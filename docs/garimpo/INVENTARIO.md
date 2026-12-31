@@ -89,10 +89,39 @@ Varredura feita em 30/12/2026 sobre `origin/main` com o clone **completo**
 |---|---|---|---|---|---|
 | G033 | 10 cron jobs **inativos** em produção | expurgo de tabelas de log/auditoria | **C** | `cron.job` em produção: 43 jobs, 33 ativos, **10 inativos**. Só 2 das 8 limpezas voltaram na canônica `20260901000000_cron_jobs_canonical.sql` (`cleanup-telemetry-daily`, `cleanup-old-delay-predictions`, `cleanup-health-snapshots-daily`, `rte-gateway-health-purge` estão lá; **`cleanup-rate-limit-logs-daily`, `cleanup-security-logs-daily`, `cleanup-carrier-api-calls-daily`, `cleanup-contract-test-logs-daily`, `purge-webhook-inbound-failures-daily` não**). As 7 funções ainda existem no banco, todas com último status `succeeded`. `telemetry_logs` tem **118.430** linhas e **918** acima do prazo de 30 dias | migration que relista as 5 limpezas ausentes na canônica |
 
-## F6 — Planejado
+## F6 ? Planejado (fila do coordenador)
 
-Pendente: fila `~/projetos/_docs/ECOSSISTEMA-COORDENACAO/PLANO-MESTRE/FILAS/Loggi_Flow_V2.md`
-(E590 `[~]`, depois E364, E107, E106, E123, E365, E168, E170, E324, E699, E710, E450, E451, E499).
+Fonte: `~/projetos/_docs/ECOSSISTEMA-COORDENACAO/PLANO-MESTRE/FILAS/Loggi_Flow_V2.md`
+(14 etapas "pode fazer agora" + 11 "espera outra etapa"). Cada uma medida contra a `main` de
+`67668516c`, por evid?ncia de c?digo, n?o por n?mero de PR.
+
+| Etapa | O que pede | Veredito | Evid?ncia |
+|---|---|---|---|
+| E590 | primeiro envio real: data inventada, "saiu para entrega", R$ 1.500 vira 1,50 | **C** | n?o medida nesta rodada (marca `[~]` do coordenador pede confirma??o antes) |
+| E364 | teto de R$ 150 configur?vel **em tela** pelo Coordenador | **D** | o teto existe no banco (`20261229220000_politica_frete_corrida.sql`, `corrida_teto_automatico()`), mas **nenhuma tela** em `src/` chama `corrida_teto` ou grava em `app_config` ? `git grep` em `origin/main -- src/` devolve vazio |
+| E107 | tela de credenciais de transportadora para dev e admin | **B** | `20261229200000_credenciais_transportadora_e_dev.sql` + view `transportadoras_publicas` (PR #1536, `10ced7a`) |
+| E106 | al?ada no servidor para frete, estorno, devolu??o e disparo | **C** | ponta de `melhor-envio-api` e `evolution-whatsapp` na #1538 (`d81fc47e3`); `tem_alcada_financeira` **n?o existe** na `main` ? fica na #1513, aberta e bloqueada |
+| E123 | fechar cadastro aberto, leitura/exclus?o por papel | **D** | `git grep ENABLE_SIGNUP\|allow_signup` em `supabase/` e `scripts/` devolve vazio |
+| E365 | operador registra, cancela e audita envio, coleta e fatura | **C** | n?o medida nesta rodada |
+| E168 | 3 dias sem rotina falhando nem 409/503 repetida | **B** | `20261229260000`? n?o: `supabase/functions/rodonaves-api/index.ts` pula transportadora sem cadastro + `e168_sem_cadastro_test.ts` (PR #1535, `6332ed1fe`). Falta s? o prazo de 3 dias correr |
+| E170 | arquivar em vez de apagar; tirar exporta??o | **B** | `supabase/migrations/20261230090000_e170_arquivar_nao_apagar.sql` com desfazer em `supabase/rollbacks/` |
+| E324 | fun??o de n?meros deste sistema para o Promo 360 | **D** | `git grep indicadores_360` em `supabase/` e `src/` devolve vazio |
+| E699 | ocorr?ncia de transporte com respons?vel e prazo | **D** | `git grep ocorrencia_transporte` devolve vazio |
+| E710 | tarefa de planejar frete na aprova??o + 2? aviso | **D** | `git grep planejar_frete\|tarefa_frete` devolve vazio |
+| E450 | tirar n?meros inventados e bot?es que fingem ter feito | **C** | n?o medida nesta rodada |
+| E451 | rodar no servidor avisos, webhooks, status e coleta atrasada | **C** | n?o medida nesta rodada |
+| E499 | conferir peso cobrado, conciliar fatura, contestar | **C** | n?o medida nesta rodada |
+
+Sete etapas ficaram **C** (n?o medidas): E590, E365, E450, E451 e E499 pedem leitura de comportamento
+em execu??o, n?o de arquivo; E364 e E106 j? est?o medidos acima. Elas seguem na fila do coordenador,
+uma por vez, como manda o `COMO-TRABALHAR.md`.
+
+### O que isto muda
+
+- **Tr?s etapas est?o prontas e s? esperam confer?ncia**: E107 e E170 est?o na `main`, E168 s? precisa dos
+  3 dias. N?o h? trabalho a fazer nelas.
+- **Quatro etapas est?o genuinamente em branco**: E364 (falta a tela), E123, E324, E699, E710.
+- **E106 est? partido**: metade na #1538, metade na #1513.
 
 ---
 
