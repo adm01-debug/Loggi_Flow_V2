@@ -6,6 +6,9 @@
 -- passo: se a cifra sair errada, não sobra de onde recuperar. Esta versão mantém
 -- credentials intacta, para que a conferência seja feita antes de qualquer limpeza.
 
+-- SECURITY DEFINER justificado: chamada só pelo servidor (revogada de PUBLIC, anon e
+-- authenticated). Precisa ler app_config e extensions.pgp_sym_encrypt, que usuário
+-- logado não acessa.
 CREATE OR REPLACE FUNCTION public.transportadora_credenciais_cifrar_preservando_claro()
 RETURNS integer
 LANGUAGE plpgsql
