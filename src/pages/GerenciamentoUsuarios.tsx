@@ -138,18 +138,22 @@ export default function GerenciamentoUsuarios() {
       // user_roles tem UNIQUE (user_id, role) e nenhum unique em user_id sozinho:
       // upsert com onConflict: "user_id" falha (42P10) e a troca nunca acontecia.
       // Insere o novo papel primeiro (falhou, nada mudou) e remove os antigos depois.
-      const { error: insertError } = await supabase
-        .from("user_roles")
-        .insert({ user_id: userId, role: newRole });
+      // `dev` só acrescenta as credenciais (E107): a pessoa continua `user`.
+      const papeis: AppRole[] = newRole === "dev" ? ["user", "dev"] : [newRole];
+      for (const role of papeis) {
+        const { error: insertError } = await supabase
+          .from("user_roles")
+          .insert({ user_id: userId, role });
 
-      // 23505 = usuário já tinha esse papel; só falta limpar os outros
-      if (insertError && insertError.code !== "23505") throw insertError;
+        // 23505 = usuário já tinha esse papel; só falta limpar os outros
+        if (insertError && insertError.code !== "23505") throw insertError;
+      }
 
       const { error: deleteError } = await supabase
         .from("user_roles")
         .delete()
         .eq("user_id", userId)
-        .neq("role", newRole);
+        .not("role", "in", `(${papeis.join(",")})`);
 
       if (deleteError) throw deleteError;
 
@@ -178,7 +182,9 @@ export default function GerenciamentoUsuarios() {
 
   const handleEditRole = (user: UserWithRole) => {
     setSelectedUser(user);
-    setSelectedRole(user.roles[0] || "user");
+    setSelectedRole(
+      (["admin", "dev"] as const).find((r) => user.roles.includes(r)) ?? "user",
+    );
     setIsDialogOpen(true);
   };
 
@@ -264,6 +270,13 @@ export default function GerenciamentoUsuarios() {
           <Badge variant="secondary">
             <Shield className="w-3 h-3 mr-1" />
             Usuário
+          </Badge>
+        );
+      case "dev":
+        return (
+          <Badge variant="outline">
+            <Shield className="w-3 h-3 mr-1" />
+            Equipe técnica
           </Badge>
         );
       default:
@@ -624,6 +637,12 @@ export default function GerenciamentoUsuarios() {
                       Usuário
                     </div>
                   </SelectItem>
+                  <SelectItem value="dev">
+                    <div className="flex items-center">
+                      <Shield className="w-4 h-4 mr-2" />
+                      Equipe técnica
+                    </div>
+                  </SelectItem>
                   <SelectItem value="admin">
                     <div className="flex items-center">
                       <ShieldCheck className="w-4 h-4 mr-2" />
@@ -635,7 +654,9 @@ export default function GerenciamentoUsuarios() {
               <p className="text-sm text-muted-foreground">
                 {selectedRole === "admin"
                   ? "Administradores têm acesso total ao sistema"
-                  : "Usuários têm acesso limitado às funcionalidades"}
+                  : selectedRole === "dev"
+                    ? "Acesso de usuário, mais as credenciais das transportadoras"
+                    : "Usuários têm acesso limitado às funcionalidades"}
               </p>
             </div>
           </div>

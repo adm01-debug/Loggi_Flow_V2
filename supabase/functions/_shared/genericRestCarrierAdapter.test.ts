@@ -163,3 +163,38 @@ Deno.test("createRestCarrierAdapter so declara as operacoes configuradas", () =>
   assertEquals(adapter.supports("quote"), false);
   assertEquals(adapter.supports("track"), true);
 });
+
+Deno.test("credencial da tela vence o ambiente, mas nunca troca a URL base", async () => {
+  const { restaurar, ultimaRequisicao } = comFetchFixo(() =>
+    new Response("{}", { status: 200 })
+  );
+
+  try {
+    const adapter = createRestCarrierAdapter({
+      slug: "rodonaves",
+      label: "Exemplo",
+      baseUrlEnv: "EXEMPLO_BASE_URL",
+      auth: { type: "basic", userEnv: "EXEMPLO_USER", passEnv: "EXEMPLO_PASS" },
+      env: {
+        EXEMPLO_BASE_URL: "https://api.exemplo.com",
+        EXEMPLO_USER: "user",
+        EXEMPLO_PASS: "pass",
+      },
+      operations: { track: { method: "GET", path: () => "/v1/track" } },
+    });
+
+    await adapter.execute("track", {}, {
+      credenciais: {
+        EXEMPLO_BASE_URL: "https://outro.exemplo.org",
+        EXEMPLO_USER: "tela",
+        EXEMPLO_PASS: "nova",
+      },
+    });
+
+    const req = ultimaRequisicao();
+    assertEquals(req?.headers.get("Authorization"), `Basic ${btoa("tela:nova")}`);
+    assertStringIncludes(req!.url, "https://api.exemplo.com/");
+  } finally {
+    restaurar();
+  }
+});

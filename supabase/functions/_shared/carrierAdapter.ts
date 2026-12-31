@@ -99,6 +99,11 @@ export interface CarrierContext {
    * significa "sem configuração no banco" — o adaptador cai no ambiente.
    */
   carrierConfig?: ConfigTransportadoraCotacao | null;
+  /**
+   * E107: credenciais salvas na tela, por nome de chave. Vencem o ambiente; so o
+   * adaptador que chama a transportadora direto (Braspress) precisa delas.
+   */
+  credenciais?: Record<string, string>;
 }
 
 export interface CarrierHandlerResult<T> {

@@ -95,6 +95,11 @@ describe('catálogo de nomes', () => {
       }
     };
     varrer(FUNCTIONS);
+    // Credencial de transportadora e' lida pelo nome guardado em carrierCredentials.ts
+    // (tela primeiro, ambiente depois), sem `Deno.env.get("NOME")` literal.
+    const credenciais = path.join(FUNCTIONS, '_shared/carrierCredentials.ts');
+    const mapa = fs.readFileSync(credenciais, 'utf8').split('SEGREDOS_POR_TRANSPORTADORA')[1].split('};')[0];
+    for (const [, nome] of mapa.matchAll(/"([A-Z][A-Z0-9_]+)"/g)) lidos.set(nome, path.relative(RAIZ, credenciais));
     const noScript = nomesDoScript();
     const faltando = [...lidos.keys()].filter((n) => !noScript.includes(n)).map((n) => `${n} (lido em ${lidos.get(n)})`);
     const sobrando = noScript.filter((n) => !lidos.has(n));

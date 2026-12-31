@@ -24,6 +24,7 @@ import {
   type FalhaDeCotacao,
 } from "../_shared/motorMulticanal.ts";
 import { credenciaisConfiguradas } from "../_shared/carrierCredentials.ts";
+import { credenciaisDaTela } from "../_shared/carrierCredentialStore.ts";
 import { aplicarRegrasDePreferencia } from "../_shared/regrasPreferencia.ts";
 
 // A selecao segue mesmo sem auditoria, mas a falha precisa aparecer no log.
@@ -315,7 +316,13 @@ export const handler = async (req: Request): Promise<Response> => {
 
     // Cotacao real em paralelo pelas transportadoras que tem API configurada.
     // Sem credencial nao se tenta: o resultado certo e a tabela, nao um erro.
-    const ambiente = Deno.env.toObject();
+    // E107: a credencial salva na tela conta como configurada, igual ao ambiente.
+    const daTela = await Promise.all(
+      [...new Set(candidatosDeTabela.map((c) => c.carrierSlug))].map((slug) =>
+        slug ? credenciaisDaTela(supabase, String(slug)) : {}
+      ),
+    );
+    const ambiente = Object.assign(Deno.env.toObject(), ...daTela);
     const comApi = candidatosDeTabela.filter((candidato) =>
       candidato.carrierSlug
         ? credenciaisConfiguradas(String(candidato.carrierSlug), ambiente)

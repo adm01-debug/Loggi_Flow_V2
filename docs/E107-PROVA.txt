@@ -72,10 +72,20 @@ voltar com alguem em 'dev' -> RECUSA (nao perde papel em uso)
 12 valor antigo em claro na coluna credentials foi apagado
 13 a leitura para servidor nao vaza para authenticated
 
+COMPLEMENTO DE 31/12
+--------------------
+- A tela passou a oferecer as chaves com o nome que o servidor le
+  (src/lib/credenciaisTransportadora.ts); antes sugeria "usuario, senha, token",
+  nomes que nenhuma funcao procura.
+- lalamove-api, Braspress (cotacao e rastreio), a selecao inteligente, o painel de
+  integracoes e a trava "sem cadastro" da Rodonaves passaram a considerar a tela.
+- A URL base da Braspress continua so no ambiente.
+- O papel dev pode ser concedido em Gerenciamento de Usuarios ("Equipe tecnica").
+
 NAO COBERTO
 -----------
-- Braspress e demais transportadoras do genericRestCarrierAdapter usam outra
-  estrutura de credencial; nao foram ligadas aqui. Fica para a E108.
+- Total Express e Correios nao tem integracao neste repositorio: a chave salva
+  na tela nao e lida por ninguem.
 - A troca de chave em producao so vale depois de deployar as 3 funcoes.
 
 ARQUIVOS

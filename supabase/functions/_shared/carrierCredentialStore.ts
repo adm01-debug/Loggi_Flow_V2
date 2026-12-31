@@ -10,6 +10,7 @@
  * reserva para quem nunca salvou nada pela tela. Assim nada que hoje funciona
  * (segredo de ambiente) quebra, e quem salvar pela tela passa a mandar.
  */
+import { chavesDaTela } from "./carrierCredentials.ts";
 import { isSecretConfigured } from "./secretConfig.ts";
 
 // `Cliente` descreve o que este modulo usa do cliente Supabase, e nao o
@@ -64,14 +65,15 @@ export async function credencialDaTransportadora(
 
 /**
  * Id da transportadora a partir do slug do gateway (`rodonaves`, `lalamove`...).
- * `codigo_integracao` e unico e e o vinculo oficial com o slug. Devolve null
+ * `codigo_integracao` e unico e e o vinculo oficial com o slug. O gateway escreve
+ * `melhor-envio` e o banco guarda `melhor_envio`: o hifen vira sublinhado aqui. Devolve null
  * quando nao ha linha — e ai a credencial vem do `Deno.env`, como antes.
  */
 export async function idDaTransportadoraPorSlug(
   supabase: Cliente,
   slug: string | null | undefined,
 ): Promise<string | null> {
-  const limpo = String(slug ?? "").trim().toLowerCase();
+  const limpo = String(slug ?? "").trim().toLowerCase().replaceAll("-", "_");
   if (!limpo) return null;
   const { data, error } = await supabase
     .from("transportadoras")
@@ -115,4 +117,31 @@ export async function valorDaCredencial(
     chaveDeAmbiente,
   );
   return achado.valor;
+}
+
+/**
+ * So o que foi salvo na tela para esta transportadora, por nome de chave. Quem
+ * decide "configurado" ou monta a chamada sobrepoe isto ao `Deno.env`. Banco
+ * fora do ar devolve vazio e o ambiente continua valendo.
+ */
+export async function credenciaisDaTela(
+  supabase: Cliente,
+  slug: string,
+): Promise<Record<string, string>> {
+  const chaves = chavesDaTela(slug);
+  if (chaves.length === 0) return {};
+  const id = await idDaTransportadoraPorSlug(supabase, slug);
+  if (!id) return {};
+  const pares = await Promise.all(
+    chaves.map(async (chave) => {
+      const { data, error } = await supabase.rpc(
+        "transportadora_credencial_para_servidor",
+        { p_transportadora_id: id, p_chave: chave },
+      );
+      return !error && typeof data === "string" && isSecretConfigured(data)
+        ? [chave, data] as const
+        : null;
+    }),
+  );
+  return Object.fromEntries(pares.filter((par) => par !== null));
 }
