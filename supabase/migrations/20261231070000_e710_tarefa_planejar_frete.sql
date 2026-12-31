@@ -169,7 +169,7 @@ begin
         select d.champions_pedido_id,
                coalesce(nullif(btrim(d.nf_remessa), ''), '1') as remessa_id,
                d.id as entrega_id,
-               coalesce(c.nome, d.cnpj_destinatario, 'cliente sem nome') as cliente,
+               coalesce(nullif(btrim(c.razao_social), ''), nullif(btrim(c.nome_fantasia), ''), d.cnpj_destinatario, 'cliente sem nome') as cliente,
                d.endereco_entrega as endereco,
                d.peso_kg,
                d.volumes,
