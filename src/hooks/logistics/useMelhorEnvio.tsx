@@ -147,7 +147,16 @@ export function useMelhorEnvio() {
   });
 
   const comprarFretes = useMutation({
-    mutationFn: (orders: string[]) => api("comprarFretes", { orders }),
+    // E106: o servidor confere o valor da compra contra a politica de frete (teto
+    // do dono, no banco) e recusa acima dele. O front manda o total que ja mostrou
+    // na tela ? a decisao continua no servidor.
+    mutationFn: (params: string[] | { orders: string[]; valor: number }) =>
+      api(
+        "comprarFretes",
+        Array.isArray(params)
+          ? { orders: params }
+          : { orders: params.orders, valor: params.valor },
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["me-carrinho"] });
       queryClient.invalidateQueries({ queryKey: ["me-etiquetas"] });
