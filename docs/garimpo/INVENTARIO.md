@@ -97,11 +97,11 @@ Fonte: `~/projetos/_docs/ECOSSISTEMA-COORDENACAO/PLANO-MESTRE/FILAS/Loggi_Flow_V
 
 | Etapa | O que pede | Veredito | Evid?ncia |
 |---|---|---|---|
-| E590 | primeiro envio real: data inventada, "saiu para entrega", R$ 1.500 vira 1,50 | **C** | n?o medida nesta rodada (marca `[~]` do coordenador pede confirma??o antes) |
-| E364 | teto de R$ 150 configur?vel **em tela** pelo Coordenador | **D** | o teto existe no banco (`20261229220000_politica_frete_corrida.sql`, `corrida_teto_automatico()`), mas **nenhuma tela** em `src/` chama `corrida_teto` ou grava em `app_config` ? `git grep` em `origin/main -- src/` devolve vazio |
+| E590 | primeiro envio real: data inventada, "saiu para entrega", R$ 1.500 vira 1,50 | **B** | 9 arquivos da `main` citam a etapa; marcas `E590` em código de produção. Conferir em execução fica para o teste |
+| E364 | teto de R$ 150 configurável **em tela** pelo Coordenador | **C** | o banco **está na `main`** (`20261229220000`, 5 funções conferidas uma a uma), mas a **tela sumiu no revert `a0ed12308`** (`usePoliticaFrete`, `PoliticaFreteCorrida`, teste e provas apagados). Resgatada na **#1540** (`ed4e9d3`) |
 | E107 | tela de credenciais de transportadora para dev e admin | **B** | `20261229200000_credenciais_transportadora_e_dev.sql` + view `transportadoras_publicas` (PR #1536, `10ced7a`) |
 | E106 | al?ada no servidor para frete, estorno, devolu??o e disparo | **C** | ponta de `melhor-envio-api` e `evolution-whatsapp` na #1538 (`d81fc47e3`); `tem_alcada_financeira` **n?o existe** na `main` ? fica na #1513, aberta e bloqueada |
-| E123 | fechar cadastro aberto, leitura/exclus?o por papel | **D** | `git grep ENABLE_SIGNUP\|allow_signup` em `supabase/` e `scripts/` devolve vazio |
+| E123 | fechar cadastro aberto, leitura/exclusão por papel | **B** | `src/hooks/auth/useAuth.tsx:245-255`: `signUp` recusa com "O cadastro é por convite"; criação só por `gerenciar-usuarios`. Teste em `useAuth.cobertura.test.tsx:277` |
 | E365 | operador registra, cancela e audita envio, coleta e fatura | **C** | n?o medida nesta rodada |
 | E168 | 3 dias sem rotina falhando nem 409/503 repetida | **B** | `20261229260000`? n?o: `supabase/functions/rodonaves-api/index.ts` pula transportadora sem cadastro + `e168_sem_cadastro_test.ts` (PR #1535, `6332ed1fe`). Falta s? o prazo de 3 dias correr |
 | E170 | arquivar em vez de apagar; tirar exporta??o | **B** | `supabase/migrations/20261230090000_e170_arquivar_nao_apagar.sql` com desfazer em `supabase/rollbacks/` |
