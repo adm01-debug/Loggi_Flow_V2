@@ -26,7 +26,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/formatters";
-import { entregasJaUsadas, itensPendentes } from "@/lib/conciliacaoSemDuplicar";
+import {
+  entregasJaUsadas,
+  entregaJaConciliadaPor,
+  itensPendentes,
+} from "@/lib/conciliacaoSemDuplicar";
 
 interface FaturaItem {
   id: string;
@@ -43,6 +47,8 @@ interface MatchResult {
   valor_sistema: number | null;
   diferenca: number;
   status: "conciliado" | "divergencia" | "sem_match";
+  /** E590: a entrega que casaria já pertence a outra fatura conciliada. */
+  entrega_ja_conciliada?: string | null;
 }
 
 /**
@@ -161,6 +167,26 @@ export default function ConciliacaoAutomatica() {
     enabled: !!user?.id,
   });
 
+  // E590: mapa "entrega -> numero da entrega" das que ja estao presas a uma
+  // fatura conciliada. Serve so para o aviso; sem ele a tela dizia "Sem Match"
+  // e escondia que o caso era fatura duplicada.
+  const entregasOcupadas = useQuery({
+    queryKey: ["conciliacao-entregas-ocupadas"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("conciliacao_itens_importados")
+        .select("item_sistema_id, status")
+        .not("item_sistema_id", "is", null)
+        .in("status", ["conciliado", "divergencia"])
+        .limit(5000);
+      if (error) throw error;
+      return entregaJaConciliadaPor(
+        (data ?? []) as { item_sistema_id: string | null; status: string }[],
+      );
+    },
+    enabled: !!user?.id,
+  });
+
   const runAutoMatch = async () => {
     if (!entregas || !itensImportados) return;
     // Sem a lista de entregas ja usadas nao ha como garantir que a rodada nao
@@ -176,6 +202,10 @@ export default function ConciliacaoAutomatica() {
     // Declarado fora do try: se a gravacao falhar, o cruzamento ja feito ainda
     // vale para o operador ver — so nao foi para o banco.
     const results: MatchResult[] = [];
+    // E590: sem o mapa de entregas ja presas nao ha como nomear a duplicada.
+    // Nao recusa a rodada (a trava continua valendo), so perde o detalhe.
+    const ocupadasVivas =
+      entregasOcupadas.data ?? new Map<string, string | null>();
     try {
       // Uma entrega do sistema casa com um item só: reaproveitar a mesma
       // entrega em dois lançamentos concilia fatura errada (mesma regra do #1101).
@@ -234,6 +264,26 @@ export default function ConciliacaoAutomatica() {
             status: diferenca <= tolerancia ? "conciliado" : "divergencia",
           });
         } else {
+          // E590: se existe entrega no sistema com a mesma NF ou o mesmo valor
+          // + transportadora e ela ja esta presa a outra fatura, o motivo do
+          // "sem match" e duplicidade, nao importacao errada.          const ocupadas = entregasOcupadas.data ?? new Map<string, string | null>();
+          const similar = entregas.find((e) => {
+            if (e.nf_remessa && item.referencia_externa) {
+              if (e.nf_remessa.trim() === item.referencia_externa.trim()) {
+                return ocupadasVivas.has(e.id);
+              }
+            }
+            const nome = (item.transportadora_nome || "").toLowerCase().slice(0, 5);
+            const entregaTransp = e.transportadora as {
+              nome_fantasia: string;
+            } | null;
+            return (
+              ocupadasVivas.has(e.id) &&
+              e.valor_frete &&
+              Math.abs(e.valor_frete - item.valor) < 0.01 &&
+              !!entregaTransp?.nome_fantasia?.toLowerCase().includes(nome)
+            );
+          });
           results.push({
             fatura,
             entrega_id: null,
@@ -241,6 +291,9 @@ export default function ConciliacaoAutomatica() {
             valor_sistema: null,
             diferenca: item.valor,
             status: "sem_match",
+            entrega_ja_conciliada: similar
+              ? (ocupadasVivas.get(similar.id) ?? similar.numero_entrega ?? "outra fatura")
+              : null,
           });
         }
       }
@@ -260,9 +313,19 @@ export default function ConciliacaoAutomatica() {
         (r) => r.status === "divergencia",
       ).length;
       const semMatch = results.filter((r) => r.status === "sem_match").length;
+      const jaConciliadas = results.filter(
+        (r) => r.status === "sem_match" && r.entrega_ja_conciliada,
+      ).length;
 
+      const resumo = `Conciliação concluída: ${conciliados} OK, ${divergencias} divergências, ${semMatch} sem match`;
       toast.success(
-        `Conciliação concluída: ${conciliados} OK, ${divergencias} divergências, ${semMatch} sem match · ${persistidos} itens gravados`,
+        jaConciliadas > 0
+          ? `${resumo} — ${jaConciliadas} ${
+              jaConciliadas === 1
+                ? "já estava conciliada em outra fatura"
+                : "já estavam conciliadas em outra fatura"
+            } · ${persistidos} itens gravados`
+          : `${resumo} · ${persistidos} itens gravados`,
       );
     } catch (erro) {
       // O cruzamento ate pode ter rodado, mas se a gravacao falhou (RLS
@@ -542,6 +605,15 @@ export default function ConciliacaoAutomatica() {
                           <XCircle className="w-3 h-3" />
                           Sem Match
                         </Badge>
+                      )}
+                      {r.status === "sem_match" && r.entrega_ja_conciliada && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Já conciliada em outra fatura (entrega{" "}
+                          <span className="font-mono">
+                            {r.entrega_ja_conciliada}
+                          </span>
+                          ). Não grave de novo.
+                        </p>
                       )}
                     </>
                   ),
