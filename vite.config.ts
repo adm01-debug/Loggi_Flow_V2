@@ -12,10 +12,13 @@ const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
   // dinamicos) — o que faz o entry importar `vendor-pdf` inteiro no primeiro paint.
   ["vendor-preload", ["vite/preload-helper"]],
   ["vendor-router", ["react-router"]],
+  // `vendor-ui` vem antes de `vendor-react`: `@radix-ui/utils/dist/react/*`
+  // casa com "/react/" e, no chunk do React, fecha um ciclo entre os dois
+  // (tela branca: "Cannot access 'Pe' before initialization", so no build).
+  ["vendor-ui", ["@radix-ui"]],
   ["vendor-react", ["react-dom", "/react/"]],
   ["vendor-query", ["@tanstack/react-query"]],
   ["vendor-supabase", ["@supabase"]],
-  ["vendor-ui", ["@radix-ui"]],
   // `clsx` e usado pelo `cn()` do entry e tambem por `recharts`; sem chunk proprio,
   // o Rollup o cola em `vendor-charts` e o entry passa a importar 454 KB de graficos.
   ["vendor-clsx", ["clsx"]],
