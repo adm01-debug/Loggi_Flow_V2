@@ -13,7 +13,7 @@ import {
 } from "./schemas/common.ts";
 import { parseJsonBody, validarCom } from "./parseBody.ts";
 import { ContractFailure } from "./errors.ts";
-import { negociarVersao } from "./version.ts";
+import { definirRelogio, negociarVersao } from "./version.ts";
 import { ok, fail } from "./respond.ts";
 import { withContract } from "./withContract.ts";
 import {
@@ -93,17 +93,24 @@ Deno.test(
 Deno.test(
   "etapa 024: versao depreciada responde Deprecation, Sunset e Link",
   () => {
-    const r = negociarVersao(
-      pedido("{}", { "x-contract-version": "v1" }),
-      ["v1", "v2"],
-      {
-        v1: { sunset: "Wed, 31 Dec 2026 23:59:59 GMT", sucessora: "v2" },
-      },
-    );
-    assertEquals(r.aceita, true);
-    assertEquals(r.headers.Deprecation, "true");
-    assertEquals(r.headers.Sunset, "Wed, 31 Dec 2026 23:59:59 GMT");
-    assertEquals(r.headers.Link, '<v2>; rel="successor-version"');
+    // Relogio fixo antes do sunset: com a data real o teste virou
+    // `aceita=false` a partir de 2027-01-01 e derrubou o CI de todo mundo.
+    try {
+      definirRelogio(() => new Date("2026-12-31T00:00:00Z"));
+      const r = negociarVersao(
+        pedido("{}", { "x-contract-version": "v1" }),
+        ["v1", "v2"],
+        {
+          v1: { sunset: "Wed, 31 Dec 2026 23:59:59 GMT", sucessora: "v2" },
+        },
+      );
+      assertEquals(r.aceita, true);
+      assertEquals(r.headers.Deprecation, "true");
+      assertEquals(r.headers.Sunset, "Wed, 31 Dec 2026 23:59:59 GMT");
+      assertEquals(r.headers.Link, '<v2>; rel="successor-version"');
+    } finally {
+      definirRelogio(() => new Date());
+    }
   },
 );
 
