@@ -78,23 +78,37 @@ export const useLogisticaReversaReal = () => {
 
   const create = useMutation({
     mutationFn: async (newItem: Omit<Partial<LogisticaReversa>, 'entregas' | 'clientes'> & { motivo: string }) => {
+      // A abertura so entra sem dinheiro, ate para admin; o estorno de quem tem
+      // alcada entra em seguida, como alteracao.
+      const { valor_estorno, ...abertura } = newItem;
       const { data: autenticacao } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from("logistica_reversa")
         // A alcada no banco exige created_by = auth.uid() para quem nao e admin.
-        .insert([{ ...newItem, created_by: autenticacao?.user?.id ?? null }])
+        .insert([{ ...abertura, created_by: autenticacao?.user?.id ?? null }])
         .select()
         .single();
 
       if (error) throw error;
+      if (!valor_estorno) return data;
+
+      const { error: erroEstorno, count } = await supabase
+        .from("logistica_reversa")
+        .update({ valor_estorno }, { count: "exact" })
+        .eq("id", data.id);
+      if (erroEstorno || count === 0) {
+        toast.warning(
+          "A solicitação foi aberta, mas o valor de estorno não foi gravado. Edite a solicitação para informar o valor.",
+        );
+      }
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["logistica-reversa"] });
       toast.success("Solicitação de logística reversa criada com sucesso!");
     },
-    onError: () => {
-      toast.error("Erro ao criar solicitação.");
+    onError: (error: Error) => {
+      toast.error(textoDeFalha("criar a solicitação", error));
     },
   });
 
