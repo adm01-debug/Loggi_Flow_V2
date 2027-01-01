@@ -139,6 +139,38 @@ describe("ConciliacaoAutomatica - nao concilia a mesma entrega duas vezes (E590)
     expect(apontandoParaE1).toHaveLength(0);
   });
 
+  it("item que casa com entrega ja conciliada avisa que a fatura e duplicada", async () => {
+    banco.gravados = [];
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <ConciliacaoAutomatica />
+      </QueryClientProvider>,
+    );
+
+    const botao = await screen.findByRole("button", {
+      name: /Executar Concilia/i,
+    });
+    await waitFor(() => expect((botao as HTMLButtonElement).disabled).toBe(false));
+    await userEvent.click(botao);
+
+    // "Sem Match" sozinho fazia o operador procurar erro de importacao quando
+    // o caso e fatura duplicada. A tela tem de nomear a entrega ja conciliada.
+    await screen.findByText(/Já conciliada em outra fatura/i, undefined, {
+      timeout: 4000,
+    });
+    expect(screen.getByText(/Já conciliada em outra fatura/i)).toBeTruthy();
+    expect(toast.success).toHaveBeenCalledWith(
+      expect.stringContaining("já estava conciliada em outra fatura"),
+    );
+    // O aviso e so de leitura: nada e reapontado para a entrega ocupada.
+    expect(banco.gravados.filter((g) => g.item_sistema_id === "e1")).toHaveLength(
+      0,
+    );
+  });
+
   it("se a conferencia de entregas ja conciliadas falha, nada e gravado", async () => {
     banco.gravados = [];
     banco.falharConferencia = true;
