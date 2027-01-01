@@ -25,6 +25,9 @@
 -- ocorrencias_sem_vendedor() e o resumo do cron devolve `sem_vendedor`. Nao se
 -- inventa destinatario.
 --
+-- leitura restrita intencional: entregas.champions_vendedor_email motivo: e a chave do vinculo
+--   automatico (vendedor da entrega). A coluna nasce sem grant a anon/authenticated: so a
+--   funcao SECURITY DEFINER ocorrencia_vinculo_automatico e o service_role a leem.
 -- SECURITY DEFINER justificado (ADR 0014): as funcoes abaixo gravam na caixa de
 -- notificacoes de OUTRO usuario (o vendedor) e em colunas que a RLS de
 -- `ocorrencias`/`notifications` nao deixa o chamador escrever. Todas conferem o
