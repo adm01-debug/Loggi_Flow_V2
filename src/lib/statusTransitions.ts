@@ -21,7 +21,6 @@ export const TRANSICOES_ENTREGA: Record<EntregaStatus, EntregaStatus[]> = {
   em_transito: ["saiu_entrega"],
   saiu_entrega: ["entregue", "ocorrencia"],
   entregue: ["finalizado"],
-  cancelada: [],
   ocorrencia: ["saiu_entrega", "finalizado"],
   finalizado: [],
 };
@@ -38,7 +37,6 @@ export const TRANSICOES_COLETA: Record<ColetaStatus, ColetaStatus[]> = {
   conferencia_ok: ["finalizada"],
   divergencia: ["conferencia_ok", "finalizada"],
   finalizada: [],
-  cancelada: [],
 };
 
 /** Retorna true se a transicao de -> para e valida para entregas. */
@@ -57,8 +55,14 @@ export function podeTransicionarColeta(
   return TRANSICOES_COLETA[de].includes(para);
 }
 
-/** Rotulo de operacao de cada status de entrega, completo em relacao ao enum. */
-export const ROTULOS_ENTREGA: Record<EntregaStatus, string> = {
+/**
+ * Rotulo de operacao de cada status de entrega.
+ *
+ * `cancelada` fica de fora do tipo `Record`: o enum de `entrega_status` em
+ * producao so ganha o valor quando a migration 20261230121500 for aplicada.
+ * Obrigar o valor aqui quebraria o typecheck da main antes disso.
+ */
+export const ROTULOS_ENTREGA: Record<Exclude<EntregaStatus, "cancelada">, string> = {
   aguardando_producao: "Aguardando Produção",
   pronto_despacho: "Pronto para Despacho",
   cotacao_frete: "Cotação de Frete",
@@ -69,11 +73,10 @@ export const ROTULOS_ENTREGA: Record<EntregaStatus, string> = {
   entregue: "Entregue",
   ocorrencia: "Ocorrência",
   finalizado: "Finalizado",
-  cancelada: "Cancelada",
 };
 
-/** Rotulo de operacao de cada status de coleta. */
-export const ROTULOS_COLETA: Record<ColetaStatus, string> = {
+/** Rotulo de operacao de cada status de coleta (mesma regra de `cancelada`). */
+export const ROTULOS_COLETA: Record<Exclude<ColetaStatus, "cancelada">, string> = {
   aguardando_liberacao: "Aguardando Liberação",
   solicitada: "Solicitada",
   em_transito: "Em Trânsito",
@@ -81,7 +84,6 @@ export const ROTULOS_COLETA: Record<ColetaStatus, string> = {
   conferencia_ok: "Conferência OK",
   divergencia: "Divergência",
   finalizada: "Finalizada",
-  cancelada: "Cancelada",
 };
 
 /** SQLSTATE que as etapas 029 e 030 usam ao recusar uma transicao no banco. */
