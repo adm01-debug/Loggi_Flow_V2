@@ -168,6 +168,13 @@ export const menuSections: MenuSection[] = [
         icon: Navigation,
       },
       {
+        // E284: o banco so deixa admin gravar corrida (corrida_loggi_gravar).
+        title: "Pedir Corrida",
+        url: "/pedir-corrida",
+        icon: Truck,
+        adminOnly: true,
+      },
+      {
         // E284: corrida acima do teto espera decisao aqui.
         title: "Corridas a Aprovar",
         url: "/corridas-aprovacao",

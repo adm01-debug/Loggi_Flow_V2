@@ -155,7 +155,7 @@ export const rotasComElemento: ElementoDaRota[] = [
   },
   {
     path: "/pedir-corrida",
-    tipo: "privada",
+    tipo: "admin",
     alvo: "PedirCorrida",
   },
   { path: "/notificacoes", tipo: "privada", alvo: "Notificacoes" },

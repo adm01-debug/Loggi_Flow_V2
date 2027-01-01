@@ -11,6 +11,13 @@ describe("itensVisiveis", () => {
     expect(alertas?.adminOnly).toBe(true);
   });
 
+  it("Pedir Corrida esta no menu, so para admin (E284)", () => {
+    const pedir = menuSections
+      .flatMap((secao) => secao.items)
+      .find((item) => item.url === "/pedir-corrida");
+    expect(pedir?.adminOnly).toBe(true);
+  });
+
   it("esconde itens adminOnly de quem nao e admin", () => {
     const urls = itensVisiveis(financeiro?.items ?? [], false).map(
       (i) => i.url,
