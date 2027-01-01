@@ -274,9 +274,7 @@ AS $fn$
     LEFT JOIN public.entregas e ON e.id = o.entrega_id
    WHERE o.deleted_at IS NULL
      AND o.encerrada_em IS NULL
-     AND o.resolvida IS NOT TRUE
-     AND o.vendedor_id IS NULL
-   ORDER BY o.created_at;
+     AND o.vendedor_id IS NULL;
 $fn$;
 
 REVOKE ALL ON FUNCTION public.ocorrencias_sem_vendedor() FROM public, anon, authenticated;
@@ -303,36 +301,56 @@ SET search_path = ''
 AS $fn$
 DECLARE
   v_vinculadas integer := 0;
+  v_linhas integer := 0;
+  v_vendedor uuid;
   v_sem_perfil integer := 0;
   r record;
 BEGIN
   FOR r IN
-    SELECT o.id, lower(btrim(e.champions_vendedor_email)) AS email
+    SELECT o.id
       FROM public.ocorrencias o
       JOIN public.entregas e ON e.id = o.entrega_id
+      JOIN public.profiles p ON lower(btrim(p.email)) = lower(btrim(e.champions_vendedor_email))
      WHERE o.vendedor_id IS NULL
        AND o.deleted_at IS NULL
        AND o.encerrada_em IS NULL
        AND e.champions_vendedor_email IS NOT NULL
        AND btrim(e.champions_vendedor_email) <> ''
      ORDER BY o.created_at
-     LIMIT GREATEST(COALESCE(p_limite, 200), 0)
   LOOP
+    SELECT p.id INTO v_vendedor
+      FROM public.profiles p, public.entregas e
+     WHERE e.id = (SELECT o.entrega_id FROM public.ocorrencias o WHERE o.id = r.id)
+       AND lower(btrim(p.email)) = lower(btrim(e.champions_vendedor_email))
+     LIMIT 1;
+    IF v_vendedor IS NULL THEN
+      CONTINUE;
+    END IF;
     UPDATE public.ocorrencias o
-       SET vendedor_id = p.id
-      FROM public.profiles p
+       SET vendedor_id = v_vendedor
      WHERE o.id = r.id
-       AND lower(btrim(p.email)) = r.email;
-    IF FOUND THEN
-      v_vinculadas := v_vinculadas + 1;
+       AND o.vendedor_id IS NULL;
+    GET DIAGNOSTICS v_linhas = ROW_COUNT;
+    IF v_linhas > 0 THEN
+      v_vinculadas := v_vinculadas + v_linhas;
       IF EXISTS (SELECT 1 FROM public.ocorrencias o2
                   WHERE o2.id = r.id AND o2.responsavel_id IS NOT NULL) THEN
         PERFORM public.ocorrencia_avisar_vendedor(r.id, 'tarefa_aberta');
       END IF;
-    ELSE
-      v_sem_perfil := v_sem_perfil + 1;
     END IF;
   END LOOP;
+
+  -- Quem o Champions mandou com e-mail e nao tem perfil na Loggi: fica no selo.
+  SELECT count(*) INTO v_sem_perfil
+    FROM public.ocorrencias o
+    JOIN public.entregas e ON e.id = o.entrega_id
+   WHERE o.vendedor_id IS NULL
+     AND o.deleted_at IS NULL
+     AND o.encerrada_em IS NULL
+     AND e.champions_vendedor_email IS NOT NULL
+     AND btrim(e.champions_vendedor_email) <> ''
+     AND NOT EXISTS (SELECT 1 FROM public.profiles p
+                      WHERE lower(btrim(p.email)) = lower(btrim(e.champions_vendedor_email)));
 
   RETURN jsonb_build_object('vinculadas', v_vinculadas,
                             'sem_perfil', v_sem_perfil,

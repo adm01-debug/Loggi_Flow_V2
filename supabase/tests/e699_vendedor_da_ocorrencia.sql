@@ -11,6 +11,12 @@
 \set ON_ERROR_STOP on
 BEGIN;
 
+-- Processo de ligacao de pg_dump/pg_restore: clona os privilegios de EXECUTE das
+-- migrations passadas para o objeto NOVO, para que o REVOKE/GRANT da migration
+-- que vem em seguida faca sentido (no descartavel vazio o REVOKE e no-op).
+-- E o que o Supabase faz nos objetos que nascem no schema public.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon, authenticated, service_role;
+
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 DO $$ BEGIN CREATE ROLE anon; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
@@ -25,6 +31,9 @@ CREATE TABLE IF NOT EXISTS auth.users (
 );
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
   SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+-- No Supabase o schema auth e legivel/executavel pelo usuario logado; no banco
+-- descartavel sem isso auth.uid() da "permission denied for schema auth".
+GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
 
 CREATE TABLE IF NOT EXISTS public.profiles (
   id uuid PRIMARY KEY REFERENCES auth.users(id),
@@ -186,13 +195,16 @@ RESET ROLE;
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
 DO $$
+DECLARE v_erro boolean := false;
 BEGIN
   BEGIN
-    PERFORM public.ocorrencia_vendedor_definir('bbbbbbbb-0000-0000-0000-000000000002',
+    PERFORM public.ocorrencia_vendedor_definir('bbbbbbbb-0000-0000-0000-000000000001',
                                                '44444444-4444-4444-4444-444444444444');
-    RAISE EXCEPTION 'FALHOU: vendedor vinculou sem papel de logistica';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  EXCEPTION WHEN insufficient_privilege THEN v_erro := true;
   END;
+  IF NOT v_erro THEN
+    RAISE EXCEPTION 'FALHOU: vendedor vinculou sem papel de logistica';
+  END IF;
 END $$;
 RESET ROLE;
 
