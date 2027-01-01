@@ -317,7 +317,7 @@ BEGIN
     RAISE EXCEPTION 'E382 freio: autorizacao inteira deveria gravar 2 itens';
   END IF;
   v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000b001',
-    '[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":40}]');
+    '[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":50}]');
   IF v_r <> 'passou' THEN
     RAISE EXCEPTION 'E382 freio: parcial autorizado deveria passar, recusou: %', v_r;
   END IF;
