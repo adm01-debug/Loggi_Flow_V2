@@ -83,7 +83,11 @@ export const useCostAlerts = () => {
         .order("nome_fantasia");
 
       if (error) throw error;
-      return data;
+      return (data ?? []).flatMap((t) =>
+        t.id != null && t.nome_fantasia != null
+          ? [{ id: t.id, nome_fantasia: t.nome_fantasia }]
+          : [],
+      );
     },
     staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,

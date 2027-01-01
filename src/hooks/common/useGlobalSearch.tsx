@@ -214,12 +214,14 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
 
     // Add transportadoras
     transportadoras.forEach((t) => {
+      if (t.id == null) return;
+      // Sem nome fantasia o titulo cai na razao social (nunca null na busca).
+      const nome = t.nome_fantasia || t.razao_social || "Transportadora";
       allResults.push({
         id: t.id,
         type: "transportadora",
-        // Sem nome fantasia o titulo cai na razao social (nunca null na busca).
-        title: t.nome_fantasia || t.razao_social,
-        subtitle: t.razao_social,
+        title: nome,
+        subtitle: t.razao_social ?? nome,
         url: "/transportadoras",
         icon: Truck,
       });

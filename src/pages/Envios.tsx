@@ -533,7 +533,9 @@ export default function Envios() {
         }
       }
       if (statusDaUrl && statusDaUrl !== "all") {
-        consulta = consulta.eq("status", statusDaUrl as Entrega["status"]);
+        const statusValido = statusEntregaSchema.safeParse(statusDaUrl);
+        if (!statusValido.success) throw new Error("Status de entrega inválido");
+        consulta = consulta.eq("status", statusValido.data);
       }
 
       const { data, error } = await consulta
@@ -598,7 +600,11 @@ export default function Envios() {
         .is("deleted_at", null)
         .order("nome_fantasia")
         .limit(200);
-      return data || [];
+      return (data ?? []).flatMap((t) =>
+        t.id != null && t.nome_fantasia != null
+          ? [{ id: t.id, nome_fantasia: t.nome_fantasia }]
+          : [],
+      );
     },
   });
 
@@ -749,11 +755,7 @@ export default function Envios() {
       if (!conferido.success) {
         throw new Error(`Status de entrega inválido: ${String(status)}`);
       }
-      const update: {
-        status: EntregaStatus;
-        data_entrega_efetiva?: string;
-        recebedor?: string;
-      } = {
+      const update: Database["public"]["Tables"]["entregas"]["Update"] = {
         status: conferido.data,
       };
       if (status === "entregue")
