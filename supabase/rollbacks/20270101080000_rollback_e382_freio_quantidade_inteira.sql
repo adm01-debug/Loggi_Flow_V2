@@ -1,37 +1,15 @@
 -- Desfazer de 20270101080000_e382_freio_quantidade_inteira.sql.
 --
--- Devolve, exatamente como estavam em 20270101070000 (e em 20270101060000 para
--- loggi_guardar_envio_parcial e loggi_cancelar_envio_parcial), os corpos que a
--- 080000 trocou, o gatilho tr_eventos_loggi_entrega e os acessos das funcoes.
---
--- A 080000 nao retira tabela, coluna, policy, indice ou funcao: so troca corpos.
--- As tabelas pedido_itens e envio_parcial_autorizacoes, se criadas pela 080000,
--- ficam: sao espelho das que 060000/070000 criam com if not exists, e o que esta
--- gravado nelas nao pode cair.
+-- Devolve, exatamente como estavam em 20270101070000 (e 20270101060000 para
+-- loggi_guardar_envio_parcial), os corpos que a 080000 trocou:
+--   loggi_travar_parcial_sem_autorizacao, loggi_conferir_envio_parcial,
+--   loggi_guardar_envio_parcial, loggi_guardar_pedido_formalizado e
+--   eventos_loggi_entrega.
+-- A 080000 nao criou tabela, coluna, policy, indice ou funcao nova: so
+-- trocou corpos. Nada mais a retirar.
 
 \set ON_ERROR_STOP on
 begin;
-
-do $e382$
-declare
-  v_ok text;
-begin
-  -- Numa base que ainda nao recebeu 060000/070000 as pecas nao existem: recriar
-  -- os corpos abaixo ali quebraria o gasto. So volta se as pecas existem.
-  if to_regclass('public.pedido_itens') is null
-     or to_regclass('public.envio_parcial_autorizacoes') is null
-     or to_regprocedure('public.loggi_conferir_envio_parcial(uuid)') is null then
-    return;
-  end if;
-  if not (select pg_has_role(current_user, p.proowner, 'member') from pg_proc p
-           where p.oid = 'public.loggi_travar_parcial_sem_autorizacao(uuid)'::regprocedure) then
-    return;
-  end if;
-  -- O desfazer roda na conta de migration (supabase_admin), dona das funcoes em
-  -- producao. Dono diferente (banco de ensaio que aplica como postgres) nao pode
-  -- recriar corpo alheio: o desfazer volta como no-op ali.
-  begin
-    execute $corpo$"
 
 CREATE OR REPLACE FUNCTION public.loggi_travar_parcial_sem_autorizacao(_entrega_id uuid)
  RETURNS void
@@ -67,8 +45,9 @@ begin
   end if;
   raise exception 'envio_parcial_nao_autorizado: esta remessa deixa o pedido incompleto e o pedido nao tem envio parcial autorizado'
     using errcode = '42501';
-end;"
-"
+end;
+$function$
+;
 
 CREATE OR REPLACE FUNCTION public.loggi_conferir_envio_parcial(_entrega_id uuid)
 RETURNS jsonb
@@ -224,35 +203,8 @@ begin
     'parcial', v_parcial,
     'sem_total', v_sem_total,
     'itens', v_falta);
-end;"
-"
-
-create or replace function public.loggi_cancelar_envio_parcial(p_evento_id uuid)
-returns boolean
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_pedido text;
-begin
-  select i.ids->>'champions_pedido_id' into v_pedido
-    from public.evento_inbox i where i.evento_id = p_evento_id;
-  if v_pedido is null then
-    return false;
-  end if;
-  v_pedido := nullif(btrim(v_pedido), '');
-  if v_pedido is null then
-    return false;
-  end if;
-
-  update public.envio_parcial_autorizacoes
-     set cancelada_em = coalesce(cancelada_em, now())
-   where champions_pedido_id = v_pedido
-     and cancelada_em is null;
-  return true;
-end;"
-"
+end;
+$function$;
 
 create or replace function public.loggi_guardar_envio_parcial(p_evento_id uuid)
 returns boolean
@@ -318,8 +270,8 @@ begin
   end loop;
 
   return true;
-end;"
-"
+end;
+$$;
 
 CREATE OR REPLACE FUNCTION public.loggi_guardar_pedido_formalizado(p_evento_id uuid)
  RETURNS boolean
@@ -370,8 +322,9 @@ begin
           updated_at = now();
   end loop;
   return true;
-end;"
-"
+end;
+$function$
+;
 
 CREATE OR REPLACE FUNCTION public.eventos_loggi_entrega()
  RETURNS trigger
@@ -482,18 +435,16 @@ begin
     perform public.loggi_registrar_falha(v_tipo, v_chave, 'publicacao_falhou: ' || sqlerrm);
   end;
   return new;
-end;"
-"$corpo$;
-  exception when insufficient_privilege then
-    return;
-  end;
-  drop trigger if exists tr_eventos_loggi_entrega on public.entregas;
-  create trigger tr_eventos_loggi_entrega
-    after insert or update of status, champions_pedido_id, data_entrega_efetiva on public.entregas
-    for each row execute function public.eventos_loggi_entrega();
+end;
+$function$;
 
-
-end
-$e382$;
-
+-- Acessos e comentarios como estavam em 070000.
+revoke all on function public.loggi_conferir_envio_parcial(uuid) from public, anon;
+grant execute on function public.loggi_conferir_envio_parcial(uuid) to authenticated, service_role;
+revoke all on function public.loggi_travar_parcial_sem_autorizacao(uuid) from public, anon;
+grant execute on function public.loggi_travar_parcial_sem_autorizacao(uuid) to authenticated, service_role;
+revoke all on function public.loggi_guardar_envio_parcial(uuid) from public, anon, authenticated;
+grant execute on function public.loggi_guardar_envio_parcial(uuid) to service_role;
+revoke all on function public.loggi_guardar_pedido_formalizado(uuid) from public, anon;
+grant execute on function public.loggi_guardar_pedido_formalizado(uuid) to service_role;
 commit;
