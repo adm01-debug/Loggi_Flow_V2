@@ -10,7 +10,7 @@ const b64 = (v: unknown) =>
   btoa(JSON.stringify(v)).replace(/=+$/, "").replaceAll("+", "-").replaceAll("/", "_");
 const TOKEN = [
   b64({ alg: "HS256", typ: "JWT" }),
-  b64({ sub: USUARIO, role: "authenticated", aal: "aal2", exp: 4102444800 }),
+  b64({ sub: USUARIO, role: "authenticated", aal: "aal2", exp: 4102444800, kid: "chave-de-teste" }),
   "assinatura",
 ].join(".");
 
@@ -31,22 +31,38 @@ async function pedir(acao: string) {
   const papeisPedidos: string[] = [];
   const chamadasParaCadaFetch: string[] = [];
   const original = globalThis.fetch;
-  globalThis.fetch = ((entrada: Request | string | URL, init?: RequestInit) => {
+  globalThis.fetch = (async (entrada: Request | string | URL, init?: RequestInit) => {
     const req = new Request(entrada as Request, init);
     const url = new URL(req.url);
     let corpo: unknown = null;
-    if (url.pathname.endsWith("/auth/v1/user") || url.pathname.endsWith("/auth/v1/claims")) {
-      corpo = url.pathname.endsWith("/user")
-        ? { id: USUARIO, aud: "authenticated", role: "authenticated" }
-        : { claims: { sub: USUARIO, role: "authenticated", aal: "aal2" } };
+    if (url.pathname.endsWith("/auth/v1/user")) {
+      // Formato do _userResponse do auth-js (getClaims com HS256 cai em getUser):
+      // { id, aud, role, ... } no topo OU userResponse { user: {...} }. O stub
+      // devolve os dois juntos para o getUser do supabase-js reconhecer a sessao.
+      const u = {
+        id: USUARIO,
+        aud: "authenticated",
+        role: "authenticated",
+        email: "colaborador@empresa.invalido",
+        app_metadata: {},
+        user_metadata: {},
+        created_at: "2026-01-01T00:00:00Z",
+      };
+      corpo = { user: u };
+    } else if (url.pathname.endsWith("/auth/v1/claims")) {
+      corpo = { claims: { sub: USUARIO, role: "authenticated", aal: "aal2" } };
     } else if (url.pathname.endsWith("/rpc/has_role")) {
       // Usuario tem o papel `user`, NAO tem `admin`.
-      const corpoEnviado = JSON.parse(new TextDecoder().decode(init?.body as Uint8Array));
+      const corpoEnviado = JSON.parse(new TextDecoder().decode(req.body as Uint8Array));
       papeisPedidos.push(corpoEnviado._role);
       corpo = corpoEnviado._role === "user";
+    } else if (url.pathname.includes("/rate_limit_logs")) {
+      corpo = [];
     } else if (url.pathname.includes("/rpc/")) {
       corpo = true;
     }
+    const _txt = init?.body ? String(init.body).slice(0, 300) : "";
+    console.error("DBG_REQ " + req.method + " " + req.url + " body=" + _txt);
     chamadasParaCadaFetch.push(url.pathname);
     chamadas.push({ url: req.url, corpo });
     return Promise.resolve(
