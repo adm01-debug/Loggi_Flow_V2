@@ -326,5 +326,82 @@ BEGIN
   END IF;
 END $$;
 
+-- Caso 9: remessa com pedido e SEM itens nao pode ser despachada.
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000014', 'pedido.formalizado@2',
+  '{"champions_pedido_id":"ped-9"}'::jsonb,
+  '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":100}]}'::jsonb);
+INSERT INTO public.entregas (id, champions_pedido_id) VALUES
+  ('e3820000-0000-0000-0000-00000000f001', 'ped-9');
+DO $$
+DECLARE v_r text;
+BEGIN
+  IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000014') THEN
+    RAISE EXCEPTION 'E382 freio: formalizado do ped-9 deveria passar';
+  END IF;
+  BEGIN
+    UPDATE public.entregas SET status = 'despachado', data_despacho = now()
+     WHERE id = 'e3820000-0000-0000-0000-00000000f001';
+    v_r := 'passou';
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_r := SQLERRM;
+  END;
+  IF v_r = 'passou' THEN
+    RAISE EXCEPTION 'E382 freio: remessa com pedido e sem itens nao pode ser despachada';
+  END IF;
+  IF v_r NOT LIKE '%remessa sem itens%' THEN
+    RAISE EXCEPTION 'E382 freio: motivo errado para remessa sem itens: %', v_r;
+  END IF;
+END $$;
+
+-- Caso 10: vincular pedido a uma remessa JA despachada tambem e conferido.
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000015', 'pedido.formalizado@2',
+  '{"champions_pedido_id":"ped-10"}'::jsonb,
+  '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":100}]}'::jsonb);
+INSERT INTO public.entregas (id, champions_pedido_id) VALUES
+  ('e3820000-0000-0000-0000-0000001a0001', 'ped-10'),
+  ('e3820000-0000-0000-0000-0000001a0002', NULL);
+DO $$
+DECLARE v_r text;
+BEGIN
+  IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000015') THEN
+    RAISE EXCEPTION 'E382 freio: formalizado do ped-10 deveria passar';
+  END IF;
+  -- a remessa 1 leva 40 (parcial autorizada) e fecha o estado despachado
+  INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+   ('e3820000-0000-0000-0000-000000000016', 'pedido.decisao_tomada@1',
+    '{"champions_pedido_id":"ped-10","champions_decisao_id":"dec-10"}'::jsonb,
+    '{"pedido_numero":"PED-10","assunto":"envio_parcial","decisao":"aprovada","tomada_em":"2026-12-30T12:00:00Z",
+      "itens":[{"champions_item_id":"item-a","quantidade":40}]}'::jsonb);
+  IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000016') THEN
+    RAISE EXCEPTION 'E382 freio: autorizacao do ped-10 deveria passar';
+  END IF;
+  v_r := pg_temp.despacha('e3820000-0000-0000-0000-0000001a0001',
+    '[{"champions_item_id":"item-a","quantidade":40}]');
+  IF v_r <> 'passou' THEN
+    RAISE EXCEPTION 'E382 freio: parcial autorizado do ped-10 deveria passar: %', v_r;
+  END IF;
+  -- remessa 2 sai SEM pedido (sem itens vinculados a pedido nenhum) e ja despachada
+  INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
+  VALUES ('e3820000-0000-0000-0000-0000001a0002', 'item-a', 80);
+  UPDATE public.entregas SET status = 'despachado', data_despacho = now()
+   WHERE id = 'e3820000-0000-0000-0000-0000001a0002';
+  -- agora vinculam o pedido a ela: 80 > 40 autorizados -> tem de recusar
+  BEGIN
+    UPDATE public.entregas SET champions_pedido_id = 'ped-10'
+     WHERE id = 'e3820000-0000-0000-0000-0000001a0002';
+    v_r := 'passou';
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_r := SQLERRM;
+  END;
+  IF v_r = 'passou' THEN
+    RAISE EXCEPTION 'E382 freio: vincular pedido depois do despacho acima do autorizado tem de recusar';
+  END IF;
+  IF v_r NOT LIKE 'envio_parcial%' THEN
+    RAISE EXCEPTION 'E382 freio: motivo errado ao vincular pedido: %', v_r;
+  END IF;
+END $$;
+
 DO $$ BEGIN RAISE NOTICE 'E382 freio: todos os casos passaram'; END $$;
 ROLLBACK;
