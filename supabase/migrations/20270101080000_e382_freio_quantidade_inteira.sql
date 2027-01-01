@@ -95,6 +95,75 @@ $function$
 ;
 
 -- -----------------------------------------------------------------------------
+-- O despacho do inbox passa a ter os tratadores do pedido (antes so nf e
+-- romaneio): sem isso o pedido.formalizado nunca chegava ao guardar e o
+-- total do pedido nao existia para conferir o parcial.
+CREATE OR REPLACE FUNCTION public.loggi_processar_inbox(p_evento_id uuid)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_tipo    text;
+  v_ok      boolean := false;
+begin
+  select i.tipo into v_tipo from public.evento_inbox i where i.evento_id = p_evento_id;
+  if v_tipo is null then
+    return false;
+  end if;
+
+  begin
+    if v_tipo like 'nf.autorizada%' then
+      v_ok := public.loggi_vincular_nf_autorizada(p_evento_id);
+    elsif v_tipo like 'romaneio.pronto%' then
+      v_ok := public.loggi_vincular_romaneio(p_evento_id);
+    elsif v_tipo like 'pedido.prazo_iniciado%' then
+      v_ok := public.loggi_aplicar_prazo_iniciado(p_evento_id);
+    elsif v_tipo like 'pedido.aprovado%' then
+      v_ok := public.loggi_criar_entrega_do_pedido(p_evento_id);
+    elsif v_tipo like 'pedido.formalizado%' then
+      v_ok := public.loggi_guardar_pedido_formalizado(p_evento_id);
+    elsif v_tipo like 'pedido.decisao_tomada%' then
+      v_ok := public.loggi_guardar_envio_parcial(p_evento_id);
+    elsif v_tipo like 'pedido.cancelado%' then
+      v_ok := public.loggi_cancelar_envio_parcial(p_evento_id);
+    elsif v_tipo like 'pedido.alterado%' then
+      -- A funcao que aplica pedido.alterado ainda nao existe (o teste cria um
+      -- stub). Sem a guarda, o plpgsql quebraria a chamada no primeiro aviso.
+      if to_regprocedure('public.loggi_aplicar_pedido_alterado(uuid)') is null then
+        perform public.loggi_registrar_falha(v_tipo, p_evento_id::text,
+          'sem_tratador: loggi_aplicar_pedido_alterado(uuid) nao existe');
+        return false;
+      end if;
+      execute 'select public.loggi_aplicar_pedido_alterado($1)' into v_ok using p_evento_id;
+    elsif v_tipo like 'compra.emitida%' then
+      v_ok := public.loggi_criar_coleta_da_compra(p_evento_id);
+    elsif v_tipo like 'compra.coleta_autorizada%' then
+      v_ok := public.loggi_planejar_coleta_autorizada(p_evento_id);
+    else
+      return false;
+    end if;
+  exception when others then
+    perform public.loggi_registrar_falha(v_tipo, p_evento_id::text, 'vinculo_falhou: ' || sqlerrm);
+    return false;
+  end;
+
+  if v_ok is null then
+    v_ok := false;
+  end if;
+
+  if v_ok then
+    update public.evento_inbox set processado_em = now(), motivo = null where evento_id = p_evento_id;
+    update public.evento_inbox_erros set resolvido_em = now()
+     where evento_id = p_evento_id and resolvido_em is null;
+  end if;
+  return v_ok;
+end;
+$function$
+;
+
+
 -- 2. Conferencia sem arredondar (numeric) e recusa de fracao.
 --    Corpo final; as contas sao numeric e a remessa fracionada e recusada.
 -- -----------------------------------------------------------------------------
@@ -477,8 +546,9 @@ declare
   v_ids   jsonb;
   v_dados jsonb;
   v_pedido text;
-  v_item  jsonb;
   v_quantidade numeric;
+  x jsonb;
+  x jsonb;
   v_motivo text;
 begin
   select i.ids, i.dados into v_ids, v_dados
@@ -502,16 +572,16 @@ begin
 
   -- Primeiro confere TODOS os itens: um item invalido no meio nao pode deixar
   -- gravada a parte valida do total. So depois de validar tudo e que grava.
-  for v_item in select * from jsonb_array_elements(v_dados->'itens') loop
+  for x in select * from jsonb_array_elements(v_dados->'itens') loop
     v_quantidade := null;
     begin
-      if nullif(btrim(coalesce(v_item->>'quantidade', '')), '') is not null then
-        v_quantidade := (v_item->>'quantidade')::numeric;
+      if nullif(btrim(coalesce(x->>'quantidade', '')), '') is not null then
+        v_quantidade := (x->>'quantidade')::numeric;
       end if;
     exception when others then
       v_quantidade := null;
     end;
-    if nullif(btrim(coalesce(v_item->>'champions_item_id', '')), '') is null then
+    if nullif(btrim(coalesce(x->>'champions_item_id', '')), '') is null then
       v_motivo := 'pedido_formalizado_item_sem_id: pedido ' || v_pedido
         || ' veio com item sem champions_item_id; total do pedido nao gravado';
       perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
@@ -520,33 +590,33 @@ begin
     end if;
     if v_quantidade is null or v_quantidade <= 0 then
       v_motivo := 'pedido_formalizado_quantidade_invalida: pedido ' || v_pedido || ' item '
-        || v_item->>'champions_item_id' || ' com quantidade '
-        || coalesce(v_item->>'quantidade', 'ausente') || '; total do pedido nao gravado';
+        || (x->>'champions_item_id') || ' com quantidade '
+        || coalesce(x->>'quantidade', 'ausente') || '; total do pedido nao gravado';
       perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
       update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
       return false;
     end if;
     if v_quantidade <> trunc(v_quantidade) then
       v_motivo := 'pedido_formalizado_quantidade_fracionada: pedido ' || v_pedido || ' item '
-        || v_item->>'champions_item_id' || ' com quantidade '
-        || (v_item->>'quantidade') || '; total do pedido nao gravado';
+        || (x->>'champions_item_id') || ' com quantidade '
+        || (x->>'quantidade') || '; total do pedido nao gravado';
       perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
       update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
       return false;
     end if;
   end loop;
 
-  for v_item in select * from jsonb_array_elements(v_dados->'itens') loop
+  for x in select * from jsonb_array_elements(v_dados->'itens') loop
     v_quantidade := null;
     begin
-      if nullif(btrim(coalesce(v_item->>'quantidade', '')), '') is not null then
-        v_quantidade := (v_item->>'quantidade')::numeric;
+      if nullif(btrim(coalesce(x->>'quantidade', '')), '') is not null then
+        v_quantidade := (x->>'quantidade')::numeric;
       end if;
     exception when others then
       v_quantidade := null;
     end;
 
-    if nullif(btrim(coalesce(v_item->>'champions_item_id', '')), '') is null then
+    if nullif(btrim(coalesce(x->>'champions_item_id', '')), '') is null then
       v_motivo := 'pedido_formalizado_item_sem_id: aviso pedido.formalizado com item sem champions_item_id; total do pedido nao gravado';
       perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
       update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
@@ -554,16 +624,16 @@ begin
     end if;
     if v_quantidade is null or v_quantidade <= 0 then
       v_motivo := 'pedido_formalizado_quantidade_invalida: pedido ' || v_pedido || ' item '
-        || (v_item->>'champions_item_id') || ' com quantidade '
-        || coalesce(v_item->>'quantidade', 'ausente') || '; total do pedido nao gravado';
+        || (x->>'champions_item_id') || ' com quantidade '
+        || coalesce(x->>'quantidade', 'ausente') || '; total do pedido nao gravado';
       perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
       update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
       return false;
     end if;
     if v_quantidade <> trunc(v_quantidade) then
       v_motivo := 'pedido_formalizado_quantidade_fracionada: pedido ' || v_pedido || ' item '
-        || (v_item->>'champions_item_id') || ' com quantidade '
-        || (v_item->>'quantidade') || '; total do pedido nao gravado';
+        || (x->>'champions_item_id') || ' com quantidade '
+        || (x->>'quantidade') || '; total do pedido nao gravado';
       perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
       update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
       return false;
@@ -572,7 +642,7 @@ begin
     insert into public.pedido_itens (pedido_id, champions_item_id, quantidade, formalizado_em)
     values (
       v_pedido,
-      v_item->>'champions_item_id',
+      x->>'champions_item_id',
       v_quantidade::integer,
       coalesce(nullif(v_dados->>'formalizado_em', '')::timestamptz, now())
     )
