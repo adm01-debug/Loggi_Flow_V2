@@ -722,4 +722,13 @@ create trigger tr_loggi_trava_parcial
   before update of status on public.entregas
   for each row execute function public.tr_eventos_loggi_entrega_trava();
 
+-- -----------------------------------------------------------------------------
+-- 8. A volta (mesmo arquivo, para que a mudanca e o desfazer fiquem juntos).
+-- -----------------------------------------------------------------------------
+-- O gatilho que esta mudanca criou sai; as funcoes voltam aos corpos que estavam
+-- no banco com a 080000 aplicada. O corpo de volta foi copiado da 080000, que e
+-- a fonte na main, e nao reescrito a mao.
+drop trigger if exists tr_loggi_trava_parcial on public.entregas;
+drop function if exists public.tr_eventos_loggi_entrega_trava();
+
 commit;
