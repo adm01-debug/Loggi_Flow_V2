@@ -336,12 +336,13 @@ begin
     v_parcial := true;
   end if;
 
-  -- 'fecha' = todos os itens do pedido ficam completos (despachado + remessa):
-  -- nunca exige autorizacao. 'completo' = pode despachar ja: fecha, ou remessa
-  -- parcial com cada item da remessa dentro do autorizado e sem falta.
+  -- 'completo' = pode despachar ja (fecha ou parcial autorizada); 'fecha' =
+  -- todos os itens do pedido ficam completos (despachado + remessa), nunca
+  -- exige autorizacao. O sinal de "parcial" e v_parcial: a remessa deixa item
+  -- do pedido pendente.
   return jsonb_build_object(
     'completo', jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
-    'fecha', not v_parcial and jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
+    'fecha', not v_parcial,
     'parcial', v_parcial,
     'sem_total', v_sem_total,
     'itens', v_falta);
