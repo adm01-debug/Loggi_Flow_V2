@@ -64,8 +64,8 @@ begin
       raise exception 'envio_parcial_sem_total_do_pedido: o sistema ainda nao recebeu o total deste pedido (pedido.formalizado); nao da para dizer se a remessa fecha o pedido'
         using errcode = '42501';
     end if;
-    raise exception 'envio_parcial_nao_autorizado: esta remessa nao fecha o pedido e o pedido nao tem envio parcial autorizado'
-      using errcode = '42501';
+    -- 'remessa sem pedido do Champions': forca o resto do contrato, passa.
+    return;
   end if;
   if jsonb_array_length(coalesce(v_conferencia->'sem_total', '[]'::jsonb)) > 0 then
     raise exception 'envio_parcial_sem_total_do_pedido: o sistema ainda nao recebeu o total deste pedido (pedido.formalizado); nao da para dizer se a remessa fecha o pedido'
@@ -75,6 +75,14 @@ begin
   -- exige autorizacao, passa direto.
   if coalesce((v_conferencia->>'fecha')::boolean, false)
      and jsonb_array_length(coalesce(v_conferencia->'itens', '[]'::jsonb)) = 0 then
+    return;
+  end if;
+  -- Parcial autorizada (itens da remessa dentro do autorizado): a
+  -- conferencia nao lista falta; passa. Remessa sem pedido do Champions
+  -- traz motivo proprio e nunca chega a conferencia de itens.
+  if v_conferencia->>'motivo' is null
+     and jsonb_array_length(coalesce(v_conferencia->'itens', '[]'::jsonb)) = 0
+     and jsonb_array_length(coalesce(v_conferencia->'sem_total', '[]'::jsonb)) = 0 then
     return;
   end if;
   if exists (select 1 from jsonb_array_elements(coalesce(v_conferencia->'itens', '[]'::jsonb)) x
@@ -190,6 +198,8 @@ declare
   v_tem_item boolean := false;
   v_parcial boolean := false;
   v_fecha boolean;
+  v_remessa_toda jsonb := '[]'::jsonb;
+  v_negado jsonb := '[]'::jsonb;
 begin
   select e.champions_pedido_id into v_pedido
     from public.entregas e
@@ -197,6 +207,11 @@ begin
 
   if v_pedido is null then
     return jsonb_build_object('completo', true, 'motivo', 'remessa sem pedido do Champions', 'itens', '[]'::jsonb);
+  end if;
+
+  -- Pedido sem total formalizado: o sistema ainda nao sabe o que fecha.
+  if not exists (select 1 from public.pedido_itens t where t.pedido_id = v_pedido and t.cancelado_em is null) then
+    return jsonb_build_object('completo', false, 'motivo', 'total do pedido nao recebido (pedido.formalizado)', 'itens', '[]'::jsonb);
   end if;
 
   if not exists (select 1 from public.pedido_itens t where t.pedido_id = v_pedido) then
@@ -273,6 +288,7 @@ begin
         v_falta := v_falta || jsonb_build_object(
           'champions_item_id', v_item.champions_item_id,
           'falta_autorizar', (v_ja_saiu + v_item.quantidade - v_autorizado)::text);
+        v_negado := v_negado || to_jsonb(v_item.champions_item_id);
       end if;
     end if;
   end loop;
@@ -314,10 +330,13 @@ begin
     v_parcial := false;
   end if;
 
-  -- Item do pedido que continua aberto depois desta remessa: o que ainda
-  -- falta dele nao esta coberto pelo autorizado (o autorizado de cada item e
-  -- um limite proprio). Aponta o item e quanto falta autorizar.
-  if not v_fecha then
+  -- Pedido que nao fecha e remessa que nao cabe no autorizado (nenhum item
+  -- da remessa ficou coberto): aponta o que falta do pedido, sem repetir o
+  -- item ja apontado nem o que a remessa fechou. Assim o aviso diz qual
+  -- item e quanto falta autorizar.
+  if not v_fecha
+     and exists (select 1 from jsonb_array_elements(v_negado) r)
+     and not exists (select 1 from jsonb_array_elements(v_remessa_toda) r) then
     for v_item in
       select t.champions_item_id,
              t.quantidade::numeric as total,
@@ -333,21 +352,15 @@ begin
        where t.pedido_id = v_pedido
          and t.cancelado_em is null
     loop
-      if v_item.ja_todos < v_item.total then
-        select coalesce(sum(a.quantidade), 0) into v_autorizado
-          from public.envio_parcial_autorizacoes a
-         where a.champions_pedido_id = v_pedido
-           and a.champions_item_id = v_item.champions_item_id
-           and a.cancelada_em is null;
-        v_autorizado := least(coalesce(v_autorizado, 0), v_item.total);
-        if not exists (select 1 from jsonb_array_elements(v_falta) x
-                        where x->>'champions_item_id' = v_item.champions_item_id)
-           and v_item.total - v_item.ja_todos > v_autorizado
-        then
-          v_falta := v_falta || jsonb_build_object(
-            'champions_item_id', v_item.champions_item_id,
-            'falta_autorizar', (v_item.total - v_item.ja_todos - v_autorizado)::text);
-        end if;
+      if v_item.ja_todos < v_item.total
+         and not exists (select 1 from jsonb_array_elements(v_falta) y
+                          where y->>'champions_item_id' = v_item.champions_item_id)
+         and not exists (select 1 from jsonb_array_elements(v_remessa_toda) r
+                          where r = to_jsonb(v_item.champions_item_id))
+      then
+        v_falta := v_falta || jsonb_build_object(
+          'champions_item_id', v_item.champions_item_id,
+          'falta_autorizar', (v_item.total - v_item.ja_todos)::text);
       end if;
     end loop;
   end if;

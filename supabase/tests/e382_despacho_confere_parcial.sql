@@ -201,29 +201,17 @@ DO $$ BEGIN
   END;
 END $$;
 
--- Remessa 3: A 40 (cabe em A 60 autorizado) e B 10 (cabe em B 10
--- autorizado). O que os itens levam cabe no autorizado, mas o pedido nao
--- fecha (falta B 40); o aviso aponta item-b com 40 faltando autorizar.
+-- Remessa 3: A 40 cabe em A 60 autorizado; B 10 cabe em B 10 autorizado.
+-- Os dois itens da remessa cabem no autorizado de cada item, entao passa
+-- (contrato secao 4).
 DELETE FROM public.entrega_itens
  WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000003';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-a', 40),
        ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 10);
-DO $$ BEGIN
-  BEGIN
-    PERFORM public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
-    RAISE EXCEPTION 'E382 remessa 3: A 40 acima do autorizado passou';
-  EXCEPTION WHEN insufficient_privilege THEN
-    -- A 40 ainda cabe em A 60 (0 ja saiu + 40 <= 60). B 10 cabe em B 10,
-    -- mas falta B 50 (total 50, ja saiu 0): o item ausente aponta o que
-    -- falta do outro item; aqui o que falta de B e 50 - 10 = 40 do resto?
-    -- Nesse estado o B nao fechou; o que falta de B e 50 e o autorizado e
-    -- 10, entao o que falta autorizar e 40.
-    IF SQLERRM NOT LIKE '%item-b%faltam 40%' THEN
-      RAISE EXCEPTION 'E382 remessa 3: mensagem sem o item: %', SQLERRM;
-    END IF;
-  END;
-END $$;
+SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
+UPDATE public.entregas SET status = 'despachado', data_despacho = now()
+ WHERE id = 'aaaaaaaa-0000-0000-0000-000000000003';
 
 -- Remessa que passa do que resta recusa e a mensagem diz o que falta.
 INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa)

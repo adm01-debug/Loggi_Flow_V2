@@ -193,7 +193,8 @@ BEGIN
   IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000009') THEN
     RAISE EXCEPTION 'E382 freio: formalizado do ped-6c deveria passar';
   END IF;
-  -- item-a completo, item-b nada: antes saia 'completo: true' e despachava.
+  -- item-a completo, item-b nada: o pedido nao fecha e o item-b (ausente)
+  -- e o que falta autorizar; o aviso aponta item-b.
   v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000d001',
     '[{"champions_item_id":"item-a","quantidade":10}]');
   IF v_r = 'passou' THEN
