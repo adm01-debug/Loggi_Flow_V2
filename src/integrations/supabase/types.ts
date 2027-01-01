@@ -162,13 +162,6 @@ export type Database = {
             referencedRelation: "transportadoras"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "alertas_custo_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
-            referencedColumns: ["id"]
-          },
         ]
       }
       app_config: {
@@ -933,39 +926,6 @@ export type Database = {
         }
         Relationships: []
       }
-      autorizacoes_gasto: {
-        Row: {
-          autorizado_em: string
-          autorizado_por: string
-          detalhe: Json
-          id: string
-          motivo: string
-          referencia_id: string | null
-          tipo: string
-          valor: number | null
-        }
-        Insert: {
-          autorizado_em?: string
-          autorizado_por: string
-          detalhe?: Json
-          id?: string
-          motivo: string
-          referencia_id?: string | null
-          tipo: string
-          valor?: number | null
-        }
-        Update: {
-          autorizado_em?: string
-          autorizado_por?: string
-          detalhe?: Json
-          id?: string
-          motivo?: string
-          referencia_id?: string | null
-          tipo?: string
-          valor?: number | null
-        }
-        Relationships: []
-      }
       bio_sync_alert_rules: {
         Row: {
           bpm_critical_threshold: number | null
@@ -1194,13 +1154,6 @@ export type Database = {
             referencedRelation: "transportadoras"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "carrier_rankings_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
-            referencedColumns: ["id"]
-          },
         ]
       }
       client_webhooks: {
@@ -1393,6 +1346,7 @@ export type Database = {
       }
       coletas: {
         Row: {
+          motivo_cancelamento: string | null
           codigo_rastreamento: string | null
           comprovante_coleta_url: string | null
           contato_coleta: string | null
@@ -1436,6 +1390,7 @@ export type Database = {
           version: number | null
         }
         Insert: {
+          motivo_cancelamento?: string | null
           codigo_rastreamento?: string | null
           comprovante_coleta_url?: string | null
           contato_coleta?: string | null
@@ -1479,6 +1434,7 @@ export type Database = {
           version?: number | null
         }
         Update: {
+          motivo_cancelamento?: string | null
           codigo_rastreamento?: string | null
           comprovante_coleta_url?: string | null
           contato_coleta?: string | null
@@ -1534,13 +1490,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "fk_coletas_transportadora"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
         ]
@@ -1693,6 +1642,177 @@ export type Database = {
           },
         ]
       }
+      corridas_loggi: {
+        Row: {
+          id: string
+          loggi_corrida_id: string
+          loggi_coleta_id: string | null
+          loggi_entrega_id: string | null
+          champions_pedido_id: string | null
+          supply_pedido_compra_id: string | null
+          champions_devolucao_id: string | null
+          tipo: string
+          veiculo: string | null
+          volumes: number | null
+          peso_kg: number | null
+          valor_declarado: number | null
+          retirar_a_partir_de: string | null
+          concluir_ate: string | null
+          valor_maximo: number
+          solicitada_em: string
+          paradas: Json
+          situacao: string
+          lalamove_corrida_id: string | null
+          lalamove_order_id: string | null
+          motorista_primeiro_nome: string | null
+          veiculo_placa: string | null
+          custo: number | null
+          motivo: string | null
+          atualizado_em: string | null
+          publicada_em: string | null
+          aprovado_por: string | null
+          aprovado_em: string | null
+          aprovacao_motivo: string | null
+          recusado_por: string | null
+          recusado_em: string | null
+          recusa_motivo: string | null
+          criado_em: string
+          atualizado_registro_em: string
+        }
+        Insert: {
+          id?: string
+          loggi_corrida_id: string
+          loggi_coleta_id?: string | null
+          loggi_entrega_id?: string | null
+          champions_pedido_id?: string | null
+          supply_pedido_compra_id?: string | null
+          champions_devolucao_id?: string | null
+          tipo: string
+          veiculo?: string | null
+          volumes?: number | null
+          peso_kg?: number | null
+          valor_declarado?: number | null
+          retirar_a_partir_de?: string | null
+          concluir_ate?: string | null
+          valor_maximo: number
+          solicitada_em: string
+          paradas: Json
+          situacao?: string
+          lalamove_corrida_id?: string | null
+          lalamove_order_id?: string | null
+          motorista_primeiro_nome?: string | null
+          veiculo_placa?: string | null
+          custo?: number | null
+          motivo?: string | null
+          atualizado_em?: string | null
+          publicada_em?: string | null
+          aprovado_por?: string | null
+          aprovado_em?: string | null
+          aprovacao_motivo?: string | null
+          recusado_por?: string | null
+          recusado_em?: string | null
+          recusa_motivo?: string | null
+          criado_em?: string
+          atualizado_registro_em?: string
+        }
+        Update: {
+          id?: string
+          loggi_corrida_id?: string
+          loggi_coleta_id?: string | null
+          loggi_entrega_id?: string | null
+          champions_pedido_id?: string | null
+          supply_pedido_compra_id?: string | null
+          champions_devolucao_id?: string | null
+          tipo?: string
+          veiculo?: string | null
+          volumes?: number | null
+          peso_kg?: number | null
+          valor_declarado?: number | null
+          retirar_a_partir_de?: string | null
+          concluir_ate?: string | null
+          valor_maximo?: number
+          solicitada_em?: string
+          paradas?: Json
+          situacao?: string
+          lalamove_corrida_id?: string | null
+          lalamove_order_id?: string | null
+          motorista_primeiro_nome?: string | null
+          veiculo_placa?: string | null
+          custo?: number | null
+          motivo?: string | null
+          atualizado_em?: string | null
+          publicada_em?: string | null
+          aprovado_por?: string | null
+          aprovado_em?: string | null
+          aprovacao_motivo?: string | null
+          recusado_por?: string | null
+          recusado_em?: string | null
+          recusa_motivo?: string | null
+          criado_em?: string
+          atualizado_registro_em?: string
+        }
+        Relationships: []
+      }
+      corridas_loggi_aviso_aprovacao: {
+        Row: {
+          id: string
+          chave_unica: string
+          loggi_corrida_id: string
+          status: string
+          atualizado_em: string | null
+          dados: Json
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          chave_unica: string
+          loggi_corrida_id: string
+          status: string
+          atualizado_em?: string | null
+          dados?: Json
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          chave_unica?: string
+          loggi_corrida_id?: string
+          status?: string
+          atualizado_em?: string | null
+          dados?: Json
+          criado_em?: string
+        }
+        Relationships: []
+      }
+      corridas_loggi_aviso_orfao: {
+        Row: {
+          id: string
+          chave_unica: string
+          loggi_corrida_id: string | null
+          lalamove_corrida_id: string | null
+          status: string
+          dados: Json
+          criado_em: string
+        }
+        Insert: {
+          id?: string
+          chave_unica: string
+          loggi_corrida_id?: string | null
+          lalamove_corrida_id?: string | null
+          status: string
+          dados?: Json
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          chave_unica?: string
+          loggi_corrida_id?: string | null
+          lalamove_corrida_id?: string | null
+          status?: string
+          dados?: Json
+          criado_em?: string
+        }
+        Relationships: []
+      }
       conciliacoes: {
         Row: {
           created_at: string
@@ -1807,117 +1927,6 @@ export type Database = {
         }
         Relationships: []
       }
-      corridas_loggi: {
-        Row: {
-          aprovacao_motivo: string | null
-          aprovado_em: string | null
-          aprovado_por: string | null
-          atualizado_em: string | null
-          atualizado_registro_em: string
-          champions_devolucao_id: string | null
-          champions_pedido_id: string | null
-          concluir_ate: string | null
-          criado_em: string
-          custo: number | null
-          id: string
-          lalamove_corrida_id: string | null
-          lalamove_order_id: string | null
-          loggi_coleta_id: string | null
-          loggi_corrida_id: string
-          loggi_entrega_id: string | null
-          motivo: string | null
-          motorista_primeiro_nome: string | null
-          paradas: Json
-          peso_kg: number | null
-          publicada_em: string | null
-          recusa_motivo: string | null
-          recusado_em: string | null
-          recusado_por: string | null
-          retirar_a_partir_de: string | null
-          situacao: string
-          solicitada_em: string
-          supply_pedido_compra_id: string | null
-          tipo: string
-          valor_declarado: number | null
-          valor_maximo: number
-          veiculo: string | null
-          veiculo_placa: string | null
-          volumes: number | null
-        }
-        Insert: {
-          aprovacao_motivo?: string | null
-          aprovado_em?: string | null
-          aprovado_por?: string | null
-          atualizado_em?: string | null
-          atualizado_registro_em?: string
-          champions_devolucao_id?: string | null
-          champions_pedido_id?: string | null
-          concluir_ate?: string | null
-          criado_em?: string
-          custo?: number | null
-          id?: string
-          lalamove_corrida_id?: string | null
-          lalamove_order_id?: string | null
-          loggi_coleta_id?: string | null
-          loggi_corrida_id: string
-          loggi_entrega_id?: string | null
-          motivo?: string | null
-          motorista_primeiro_nome?: string | null
-          paradas: Json
-          peso_kg?: number | null
-          publicada_em?: string | null
-          recusa_motivo?: string | null
-          recusado_em?: string | null
-          recusado_por?: string | null
-          retirar_a_partir_de?: string | null
-          situacao?: string
-          solicitada_em: string
-          supply_pedido_compra_id?: string | null
-          tipo: string
-          valor_declarado?: number | null
-          valor_maximo: number
-          veiculo?: string | null
-          veiculo_placa?: string | null
-          volumes?: number | null
-        }
-        Update: {
-          aprovacao_motivo?: string | null
-          aprovado_em?: string | null
-          aprovado_por?: string | null
-          atualizado_em?: string | null
-          atualizado_registro_em?: string
-          champions_devolucao_id?: string | null
-          champions_pedido_id?: string | null
-          concluir_ate?: string | null
-          criado_em?: string
-          custo?: number | null
-          id?: string
-          lalamove_corrida_id?: string | null
-          lalamove_order_id?: string | null
-          loggi_coleta_id?: string | null
-          loggi_corrida_id?: string
-          loggi_entrega_id?: string | null
-          motivo?: string | null
-          motorista_primeiro_nome?: string | null
-          paradas?: Json
-          peso_kg?: number | null
-          publicada_em?: string | null
-          recusa_motivo?: string | null
-          recusado_em?: string | null
-          recusado_por?: string | null
-          retirar_a_partir_de?: string | null
-          situacao?: string
-          solicitada_em?: string
-          supply_pedido_compra_id?: string | null
-          tipo?: string
-          valor_declarado?: number | null
-          valor_maximo?: number
-          veiculo?: string | null
-          veiculo_placa?: string | null
-          volumes?: number | null
-        }
-        Relationships: []
-      }
       cotacoes_frete: {
         Row: {
           created_at: string
@@ -2009,13 +2018,6 @@ export type Database = {
             referencedRelation: "transportadoras"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "cotacoes_frete_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
-            referencedColumns: ["id"]
-          },
         ]
       }
       cotacoes_multicanal: {
@@ -2100,13 +2102,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cotacoes_multicanal_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
         ]
@@ -2539,63 +2534,6 @@ export type Database = {
             referencedRelation: "transportadoras"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "entregas_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      envio_parcial_autorizacoes: {
-        Row: {
-          cancelada_em: string | null
-          champions_decisao_id: string
-          champions_item_id: string
-          champions_pedido_id: string
-          criado_em: string
-          evento_id: string
-          id: string
-          pedido_alterado_em: string | null
-          pedido_numero: string | null
-          quantidade: number
-          tomada_em: string | null
-        }
-        Insert: {
-          cancelada_em?: string | null
-          champions_decisao_id: string
-          champions_item_id: string
-          champions_pedido_id: string
-          criado_em?: string
-          evento_id: string
-          id?: string
-          pedido_alterado_em?: string | null
-          pedido_numero?: string | null
-          quantidade: number
-          tomada_em?: string | null
-        }
-        Update: {
-          cancelada_em?: string | null
-          champions_decisao_id?: string
-          champions_item_id?: string
-          champions_pedido_id?: string
-          criado_em?: string
-          evento_id?: string
-          id?: string
-          pedido_alterado_em?: string | null
-          pedido_numero?: string | null
-          quantidade?: number
-          tomada_em?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "envio_parcial_autorizacoes_evento_id_fkey"
-            columns: ["evento_id"]
-            isOneToOne: false
-            referencedRelation: "evento_inbox"
-            referencedColumns: ["evento_id"]
-          },
         ]
       }
       envios_transportadora: {
@@ -2675,13 +2613,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "envios_transportadora_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
         ]
@@ -3559,6 +3490,7 @@ export type Database = {
           id: string
           linha_digitavel: string | null
           numero: string
+          motivo_cancelamento: string | null
           observacoes: string | null
           serie: string | null
           status: Database["public"]["Enums"]["fatura_status"]
@@ -3577,6 +3509,7 @@ export type Database = {
           id?: string
           linha_digitavel?: string | null
           numero: string
+          motivo_cancelamento?: string | null
           observacoes?: string | null
           serie?: string | null
           status?: Database["public"]["Enums"]["fatura_status"]
@@ -3595,6 +3528,7 @@ export type Database = {
           id?: string
           linha_digitavel?: string | null
           numero?: string
+          motivo_cancelamento?: string | null
           observacoes?: string | null
           serie?: string | null
           status?: Database["public"]["Enums"]["fatura_status"]
@@ -3616,13 +3550,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "faturas_transportadora_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
         ]
@@ -3753,13 +3680,6 @@ export type Database = {
             referencedRelation: "transportadoras"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "freight_decisions_selected_carrier_id_fkey"
-            columns: ["selected_carrier_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
-            referencedColumns: ["id"]
-          },
         ]
       }
       freight_integration_mappings: {
@@ -3793,13 +3713,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "freight_integration_mappings_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
         ]
@@ -3886,13 +3799,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "freight_webhooks_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
         ]
@@ -4049,13 +3955,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "fretes_sem_pedido_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
         ]
@@ -4267,36 +4166,6 @@ export type Database = {
           target_columns?: string[] | null
           target_table?: string | null
           updated_at?: string
-        }
-        Relationships: []
-      }
-      indicadores_360_chaves: {
-        Row: {
-          ativo: boolean
-          chave_hash: string
-          criado_em: string
-          id: string
-          nome: string
-          revogado_em: string | null
-          ultimo_acesso_em: string | null
-        }
-        Insert: {
-          ativo?: boolean
-          chave_hash: string
-          criado_em?: string
-          id?: string
-          nome: string
-          revogado_em?: string | null
-          ultimo_acesso_em?: string | null
-        }
-        Update: {
-          ativo?: boolean
-          chave_hash?: string
-          criado_em?: string
-          id?: string
-          nome?: string
-          revogado_em?: string | null
-          ultimo_acesso_em?: string | null
         }
         Relationships: []
       }
@@ -4653,13 +4522,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "malha_cep_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
           {
@@ -5147,39 +5009,6 @@ export type Database = {
           reviewed_by?: string | null
           status?: string
           user_id?: string | null
-        }
-        Relationships: []
-      }
-      pedido_itens: {
-        Row: {
-          alterado_em: string | null
-          cancelado_em: string | null
-          champions_item_id: string
-          created_at: string
-          formalizado_em: string
-          pedido_id: string
-          quantidade: number
-          updated_at: string
-        }
-        Insert: {
-          alterado_em?: string | null
-          cancelado_em?: string | null
-          champions_item_id: string
-          created_at?: string
-          formalizado_em?: string
-          pedido_id: string
-          quantidade: number
-          updated_at?: string
-        }
-        Update: {
-          alterado_em?: string | null
-          cancelado_em?: string | null
-          champions_item_id?: string
-          created_at?: string
-          formalizado_em?: string
-          pedido_id?: string
-          quantidade?: number
-          updated_at?: string
         }
         Relationships: []
       }
@@ -7007,13 +6836,6 @@ export type Database = {
             referencedRelation: "transportadoras"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "tabelas_frete_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
-            referencedColumns: ["id"]
-          },
         ]
       }
       telemetry_logs: {
@@ -7151,13 +6973,6 @@ export type Database = {
             referencedRelation: "transportadoras"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "transportadora_rotas_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
-            referencedColumns: ["id"]
-          },
         ]
       }
       transportadoras: {
@@ -7268,6 +7083,109 @@ export type Database = {
         }
         Relationships: []
       }
+
+      transportadoras_publicas: {
+        Row: {
+          api_disponivel: boolean | null
+          cnpj: string
+          codigo_integracao: string | null
+          contato_comercial: string
+          coverage_details: Json | null
+          created_at: string
+          data_homologacao: string | null
+          deleted_at: string | null
+          email_comercial: string
+          fator_cubagem: number | null
+          filial: string | null
+          homologacao_origem: string | null
+          homologacao_singu_id: string | null
+          homologacao_validade: string | null
+          homologada: boolean
+          id: string
+          limite_peso_modal: Json
+          modal_padrao: string | null
+          nome_fantasia: string
+          non_api_config: Json | null
+          observacoes: string | null
+          prazo_medio_dias: number | null
+          rank: string | null
+          razao_social: string
+          regioes_atendidas: string[] | null
+          score_performance: number | null
+          tipo_frete_padrao: number | null
+          updated_at: string
+          url_rastreamento: string | null
+          version: number | null
+          whatsapp_operacional: string | null
+        }
+        Insert: {
+          api_disponivel?: boolean | null
+          cnpj: string
+          codigo_integracao?: string | null
+          contato_comercial: string
+          coverage_details?: Json | null
+          created_at?: string
+          data_homologacao?: string | null
+          deleted_at?: string | null
+          email_comercial: string
+          fator_cubagem?: number | null
+          filial?: string | null
+          homologacao_origem?: string | null
+          homologacao_singu_id?: string | null
+          homologacao_validade?: string | null
+          homologada?: boolean
+          id?: string
+          limite_peso_modal?: Json
+          modal_padrao?: string | null
+          nome_fantasia: string
+          non_api_config?: Json | null
+          observacoes?: string | null
+          prazo_medio_dias?: number | null
+          rank?: string | null
+          razao_social: string
+          regioes_atendidas?: string[] | null
+          score_performance?: number | null
+          tipo_frete_padrao?: number | null
+          updated_at?: string
+          url_rastreamento?: string | null
+          version?: number | null
+          whatsapp_operacional?: string | null
+        }
+        Update: {
+          api_disponivel?: boolean | null
+          cnpj?: string
+          codigo_integracao?: string | null
+          contato_comercial?: string
+          coverage_details?: Json | null
+          created_at?: string
+          data_homologacao?: string | null
+          deleted_at?: string | null
+          email_comercial?: string
+          fator_cubagem?: number | null
+          filial?: string | null
+          homologacao_origem?: string | null
+          homologacao_singu_id?: string | null
+          homologacao_validade?: string | null
+          homologada?: boolean
+          id?: string
+          limite_peso_modal?: Json
+          modal_padrao?: string | null
+          nome_fantasia?: string
+          non_api_config?: Json | null
+          observacoes?: string | null
+          prazo_medio_dias?: number | null
+          rank?: string | null
+          razao_social?: string
+          regioes_atendidas?: string[] | null
+          score_performance?: number | null
+          tipo_frete_padrao?: number | null
+          updated_at?: string
+          url_rastreamento?: string | null
+          version?: number | null
+          whatsapp_operacional?: string | null
+        }
+        Relationships: []
+      }
       unidades_transportadora: {
         Row: {
           ativa: boolean
@@ -7341,13 +7259,6 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "unidades_transportadora_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
             referencedColumns: ["id"]
           },
         ]
@@ -7906,170 +7817,6 @@ export type Database = {
           transportadora_id: string | null
           updated_at: string | null
         }
-        Insert: {
-          created_at?: string | null
-          endpoint_url?: string | null
-          event_type?: string | null
-          id?: string | null
-          is_active?: boolean | null
-          last_called_at?: string | null
-          transportadora_id?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          endpoint_url?: string | null
-          event_type?: string | null
-          id?: string | null
-          is_active?: boolean | null
-          last_called_at?: string | null
-          transportadora_id?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "freight_webhooks_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "freight_webhooks_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras_publicas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      indicadores_360_chaves_publicas: {
-        Row: {
-          ativo: boolean | null
-          criado_em: string | null
-          id: string | null
-          nome: string | null
-          revogado_em: string | null
-          ultimo_acesso_em: string | null
-        }
-        Insert: {
-          ativo?: boolean | null
-          criado_em?: string | null
-          id?: string | null
-          nome?: string | null
-          revogado_em?: string | null
-          ultimo_acesso_em?: string | null
-        }
-        Update: {
-          ativo?: boolean | null
-          criado_em?: string | null
-          id?: string | null
-          nome?: string | null
-          revogado_em?: string | null
-          ultimo_acesso_em?: string | null
-        }
-        Relationships: []
-      }
-      transportadoras_publicas: {
-        Row: {
-          api_disponivel: boolean | null
-          cnpj: string | null
-          codigo_integracao: string | null
-          contato_comercial: string | null
-          coverage_details: Json | null
-          created_at: string | null
-          data_homologacao: string | null
-          deleted_at: string | null
-          email_comercial: string | null
-          fator_cubagem: number | null
-          filial: string | null
-          homologacao_origem: string | null
-          homologacao_singu_id: string | null
-          homologacao_validade: string | null
-          homologada: boolean | null
-          id: string | null
-          limite_peso_modal: Json | null
-          modal_padrao: string | null
-          nome_fantasia: string | null
-          non_api_config: Json | null
-          observacoes: string | null
-          prazo_medio_dias: number | null
-          rank: string | null
-          razao_social: string | null
-          regioes_atendidas: string[] | null
-          score_performance: number | null
-          tipo_frete_padrao: number | null
-          updated_at: string | null
-          url_rastreamento: string | null
-          version: number | null
-          whatsapp_operacional: string | null
-        }
-        Insert: {
-          api_disponivel?: boolean | null
-          cnpj?: string | null
-          codigo_integracao?: string | null
-          contato_comercial?: string | null
-          coverage_details?: Json | null
-          created_at?: string | null
-          data_homologacao?: string | null
-          deleted_at?: string | null
-          email_comercial?: string | null
-          fator_cubagem?: number | null
-          filial?: string | null
-          homologacao_origem?: string | null
-          homologacao_singu_id?: string | null
-          homologacao_validade?: string | null
-          homologada?: boolean | null
-          id?: string | null
-          limite_peso_modal?: Json | null
-          modal_padrao?: string | null
-          nome_fantasia?: string | null
-          non_api_config?: Json | null
-          observacoes?: string | null
-          prazo_medio_dias?: number | null
-          rank?: string | null
-          razao_social?: string | null
-          regioes_atendidas?: string[] | null
-          score_performance?: number | null
-          tipo_frete_padrao?: number | null
-          updated_at?: string | null
-          url_rastreamento?: string | null
-          version?: number | null
-          whatsapp_operacional?: string | null
-        }
-        Update: {
-          api_disponivel?: boolean | null
-          cnpj?: string | null
-          codigo_integracao?: string | null
-          contato_comercial?: string | null
-          coverage_details?: Json | null
-          created_at?: string | null
-          data_homologacao?: string | null
-          deleted_at?: string | null
-          email_comercial?: string | null
-          fator_cubagem?: number | null
-          filial?: string | null
-          homologacao_origem?: string | null
-          homologacao_singu_id?: string | null
-          homologacao_validade?: string | null
-          homologada?: boolean | null
-          id?: string | null
-          limite_peso_modal?: Json | null
-          modal_padrao?: string | null
-          nome_fantasia?: string | null
-          non_api_config?: Json | null
-          observacoes?: string | null
-          prazo_medio_dias?: number | null
-          rank?: string | null
-          razao_social?: string | null
-          regioes_atendidas?: string[] | null
-          score_performance?: number | null
-          tipo_frete_padrao?: number | null
-          updated_at?: string | null
-          url_rastreamento?: string | null
-          version?: number | null
-          whatsapp_operacional?: string | null
-        }
         Relationships: []
       }
       v_prediction_accuracy: {
@@ -8205,118 +7952,6 @@ export type Database = {
           ultimo_erro: string
         }[]
       }
-      corrida_loggi_aplicar_status: {
-        Args: {
-          p_atualizado_em: string
-          p_chave_unica: string
-          p_custo?: number
-          p_dados?: Json
-          p_lalamove_corrida_id: string
-          p_lalamove_order_id: string
-          p_loggi_corrida_id: string
-          p_motivo?: string
-          p_motorista_primeiro_nome?: string
-          p_status: string
-          p_veiculo_placa?: string
-        }
-        Returns: string
-      }
-      corrida_loggi_aprovar: {
-        Args: {
-          p_loggi_corrida_id: string
-          p_motivo: string
-          p_valor_maximo: number
-        }
-        Returns: string
-      }
-      corrida_loggi_gravar: {
-        Args: {
-          p_champions_devolucao_id?: string
-          p_champions_pedido_id?: string
-          p_concluir_ate?: string
-          p_loggi_coleta_id?: string
-          p_loggi_corrida_id: string
-          p_loggi_entrega_id?: string
-          p_paradas: Json
-          p_peso_kg?: number
-          p_retirar_a_partir_de?: string
-          p_solicitada_em: string
-          p_supply_pedido_compra_id?: string
-          p_tipo: string
-          p_valor_declarado?: number
-          p_valor_maximo?: number
-          p_veiculo?: string
-          p_volumes?: number
-        }
-        Returns: {
-          aprovacao_motivo: string | null
-          aprovado_em: string | null
-          aprovado_por: string | null
-          atualizado_em: string | null
-          atualizado_registro_em: string
-          champions_devolucao_id: string | null
-          champions_pedido_id: string | null
-          concluir_ate: string | null
-          criado_em: string
-          custo: number | null
-          id: string
-          lalamove_corrida_id: string | null
-          lalamove_order_id: string | null
-          loggi_coleta_id: string | null
-          loggi_corrida_id: string
-          loggi_entrega_id: string | null
-          motivo: string | null
-          motorista_primeiro_nome: string | null
-          paradas: Json
-          peso_kg: number | null
-          publicada_em: string | null
-          recusa_motivo: string | null
-          recusado_em: string | null
-          recusado_por: string | null
-          retirar_a_partir_de: string | null
-          situacao: string
-          solicitada_em: string
-          supply_pedido_compra_id: string | null
-          tipo: string
-          valor_declarado: number | null
-          valor_maximo: number
-          veiculo: string | null
-          veiculo_placa: string | null
-          volumes: number | null
-        }
-        SetofOptions: {
-          from: "*"
-          to: "corridas_loggi"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      corrida_loggi_limite_frete: {
-        Args: { p_corrida_id: string }
-        Returns: number
-      }
-      corrida_loggi_marcar_aguardando: {
-        Args: { p_loggi_corrida_id: string }
-        Returns: undefined
-      }
-      corrida_loggi_publicar: {
-        Args: { p_loggi_corrida_id: string; p_valor_estimado?: number }
-        Returns: string
-      }
-      corrida_loggi_recusar: {
-        Args: { p_loggi_corrida_id: string; p_motivo: string }
-        Returns: string
-      }
-      corrida_politica_frete: { Args: never; Returns: Json }
-      corrida_politica_frete_definir: {
-        Args: {
-          p_permite_rateio_por_valor?: boolean
-          p_rateio_por_valor_apenas_percentual?: boolean
-          p_teto_automatico: number
-        }
-        Returns: Json
-      }
-      corrida_teto_automatico: { Args: never; Returns: number }
       count_prediction_breach_days: {
         Args: { _carrier?: string; _target: number }
         Returns: number
@@ -8353,7 +7988,6 @@ export type Database = {
         Args: { p_month: number; p_parent: string; p_year: number }
         Returns: string
       }
-      eu_tenho_alcada_financeira: { Args: never; Returns: boolean }
       evento_inbox_processar: {
         Args: { p_evento_id: string; p_processar?: string }
         Returns: Json
@@ -9058,8 +8692,85 @@ export type Database = {
           xid_age: number
         }[]
       }
+      corrida_loggi_limite_frete: {
+        Args: { p_corrida_id: string }
+        Returns: number
+      }
+      corrida_politica_frete: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      corrida_politica_frete_definir: {
+        Args: {
+          p_teto_automatico: number
+          p_permite_rateio_por_valor?: boolean
+          p_rateio_por_valor_apenas_percentual?: boolean
+        }
+        Returns: Json
+      }
+      corrida_teto_automatico: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       grant_user_achievement: {
         Args: { p_achievement_id: string }
+        Returns: boolean
+      }
+      corrida_loggi_gravar: {
+        Args: {
+          p_loggi_corrida_id: string
+          p_tipo: string
+          p_solicitada_em: string
+          p_paradas: Json
+          p_valor_maximo?: number | null
+          p_veiculo?: string | null
+          p_volumes?: number | null
+          p_peso_kg?: number | null
+          p_valor_declarado?: number | null
+          p_retirar_a_partir_de?: string | null
+          p_concluir_ate?: string | null
+          p_loggi_coleta_id?: string | null
+          p_loggi_entrega_id?: string | null
+          p_champions_pedido_id?: string | null
+          p_supply_pedido_compra_id?: string | null
+          p_champions_devolucao_id?: string | null
+        }
+        Returns: Json
+      }
+      corrida_loggi_aprovar: {
+        Args: {
+          p_loggi_corrida_id: string
+          p_valor_maximo: number
+          p_motivo: string
+        }
+        Returns: string | null
+      }
+      corrida_loggi_recusar: {
+        Args: { p_loggi_corrida_id: string; p_motivo: string }
+        Returns: string | null
+      }
+      corrida_loggi_publicar: {
+        Args: { p_loggi_corrida_id: string; p_valor_estimado?: number | null }
+        Returns: string | null
+      }
+      corrida_loggi_aplicar_status: {
+        Args: {
+          p_chave_unica: string
+          p_loggi_corrida_id: string
+          p_lalamove_corrida_id: string
+          p_lalamove_order_id: string
+          p_status: string
+          p_atualizado_em: string
+          p_motorista_primeiro_nome?: string | null
+          p_veiculo_placa?: string | null
+          p_custo?: number | null
+          p_motivo?: string | null
+          p_dados?: Json
+        }
+        Returns: string | null
+      }
+      pode_aprovar_corrida: {
+        Args: { p_user_id: string }
         Returns: boolean
       }
       has_permission: {
@@ -9073,16 +8784,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      indicadores_360_chave_emitir: { Args: { p_nome: string }; Returns: Json }
-      indicadores_360_chave_revogar: {
-        Args: { p_id: string }
-        Returns: boolean
-      }
-      indicadores_360_loggi: { Args: { desde?: string }; Returns: Json }
-      indicadores_360_loggi_calcular: {
-        Args: { desde?: string }
-        Returns: Json
-      }
       is_public_tracking_enabled: { Args: never; Returns: boolean }
       loggi_aplicar_prazo_iniciado: {
         Args: { p_evento_id: string }
@@ -9094,14 +8795,6 @@ export type Database = {
           p_frete_estimado?: number
           p_frete_real: number
         }
-        Returns: boolean
-      }
-      loggi_autorizado_envio_parcial: {
-        Args: { p_item: string; p_pedido: string }
-        Returns: number
-      }
-      loggi_cancelar_envio_parcial: {
-        Args: { p_evento_id: string }
         Returns: boolean
       }
       loggi_cliente_do_evento: {
@@ -9117,10 +8810,6 @@ export type Database = {
           p_nome: string
         }
         Returns: string
-      }
-      loggi_conferir_envio_parcial: {
-        Args: { _entrega_id: string }
-        Returns: Json
       }
       loggi_confirmar_despacho: {
         Args: {
@@ -9142,7 +8831,6 @@ export type Database = {
         Args: { p_entrega_id: string; p_pedido_id: string }
         Returns: boolean
       }
-      loggi_fator_cubagem_rodoviario: { Args: never; Returns: number }
       loggi_fornecedor_do_evento: {
         Args: {
           p_cep: string
@@ -9157,24 +8845,6 @@ export type Database = {
         }
         Returns: string
       }
-      loggi_guardar_envio_parcial: {
-        Args: { p_evento_id: string }
-        Returns: boolean
-      }
-      loggi_guardar_pedido_formalizado: {
-        Args: { p_evento_id: string }
-        Returns: boolean
-      }
-      loggi_peso_cubado_kg: {
-        Args: {
-          p_altura_cm: number
-          p_comprimento_cm: number
-          p_fator?: number
-          p_largura_cm: number
-          p_volumes: number
-        }
-        Returns: number
-      }
       loggi_planejar_coleta_autorizada: {
         Args: { p_evento_id: string }
         Returns: boolean
@@ -9185,10 +8855,6 @@ export type Database = {
         Returns: undefined
       }
       loggi_reprocessar_inbox: { Args: { p_limite?: number }; Returns: number }
-      loggi_travar_parcial_sem_autorizacao: {
-        Args: { _entrega_id: string }
-        Returns: undefined
-      }
       loggi_vincular_coleta: {
         Args: {
           p_coleta_id: string
@@ -9214,12 +8880,6 @@ export type Database = {
       measure_index_proposal_impact: { Args: { p_id: string }; Returns: Json }
       persist_db_health_snapshot: { Args: never; Returns: string }
       persist_global_health_score: { Args: never; Returns: string }
-      pode_aprovar_corrida: { Args: { p_user_id: string }; Returns: boolean }
-      pode_gerenciar_credenciais: {
-        Args: { _user_id: string }
-        Returns: boolean
-      }
-      pode_ler_dado_sensivel: { Args: { _user_id: string }; Returns: boolean }
       proximo_numero_coleta: { Args: never; Returns: string }
       proximo_numero_entrega: { Args: never; Returns: string }
       purchase_reward:
@@ -9242,16 +8902,6 @@ export type Database = {
       }
       rebuild_sla_alerts: { Args: never; Returns: Json }
       record_heartbeat: { Args: never; Returns: undefined }
-      registrar_autorizacao_gasto: {
-        Args: {
-          p_detalhe?: Json
-          p_motivo: string
-          p_referencia_id: string
-          p_tipo: string
-          p_valor: number
-        }
-        Returns: string
-      }
       registrar_crash_ui: {
         Args: {
           p_message: string
@@ -9275,7 +8925,6 @@ export type Database = {
         }[]
       }
       rte_rollup_slo_daily: { Args: { target_day?: string }; Returns: number }
-      tem_alcada_financeira: { Args: { _user_id: string }; Returns: boolean }
       transportadora_credenciais_chaves: {
         Args: { p_transportadora_id: string }
         Returns: string[]
@@ -9285,10 +8934,6 @@ export type Database = {
         Returns: boolean
       }
       transportadora_credenciais_migrar_claro: { Args: never; Returns: number }
-      transportadora_credencial_para_servidor: {
-        Args: { p_chave: string; p_transportadora_id: string }
-        Returns: string
-      }
       update_user_streak:
         | { Args: never; Returns: undefined }
         | { Args: { p_user_id: string }; Returns: undefined }
@@ -9303,6 +8948,7 @@ export type Database = {
         | "conferencia_ok"
         | "divergencia"
         | "finalizada"
+        | "cancelada"
       coleta_tipo: "lalamove" | "transportadora"
       cotacao_origem: "manual" | "automatica" | "multicanal" | "cron"
       cotacao_status:
@@ -9322,6 +8968,7 @@ export type Database = {
         | "entregue"
         | "ocorrencia"
         | "finalizado"
+        | "cancelada"
       fatura_status:
         | "recebida"
         | "em_conferencia"
@@ -9486,6 +9133,7 @@ export const Constants = {
         "conferencia_ok",
         "divergencia",
         "finalizada",
+        "cancelada",
       ],
       coleta_tipo: ["lalamove", "transportadora"],
       cotacao_origem: ["manual", "automatica", "multicanal", "cron"],
@@ -9507,6 +9155,7 @@ export const Constants = {
         "entregue",
         "ocorrencia",
         "finalizado",
+        "cancelada",
       ],
       fatura_status: [
         "recebida",

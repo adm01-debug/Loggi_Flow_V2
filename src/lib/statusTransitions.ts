@@ -12,7 +12,10 @@ export type ColetaStatus =
  * despachado -> saiu_entrega|ocorrencia, saiu_entrega -> em_transito e
  * ocorrencia -> em_transito|entregue. O banco e sempre mais permissivo que este mapa.
  */
-export const TRANSICOES_ENTREGA: Record<EntregaStatus, EntregaStatus[]> = {
+export const TRANSICOES_ENTREGA: Record<
+  Exclude<EntregaStatus, "cancelada">,
+  EntregaStatus[]
+> = {
   aguardando_producao: ["pronto_despacho"],
   pronto_despacho: ["cotacao_frete"],
   cotacao_frete: ["nf_emitida"],
@@ -29,7 +32,10 @@ export const TRANSICOES_ENTREGA: Record<EntregaStatus, EntregaStatus[]> = {
  * Mapa completo de transicoes validas de coleta.
  * Espelha o que a funcao fn_valida_transicao_coleta do banco aplica (etapa 030).
  */
-export const TRANSICOES_COLETA: Record<ColetaStatus, ColetaStatus[]> = {
+export const TRANSICOES_COLETA: Record<
+  Exclude<ColetaStatus, "cancelada">,
+  ColetaStatus[]
+> = {
   aguardando_liberacao: ["solicitada"],
   solicitada: ["em_transito"],
   em_transito: ["chegou_expedicao"],
