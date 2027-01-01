@@ -135,12 +135,18 @@ ON CONFLICT DO NOTHING;
 \ir ../migrations/20270101010000_e699_ocorrencia_vira_tarefa.sql
 \ir ../migrations/20270101190000_e699_vendedor_da_ocorrencia.sql
 
--- 0) A ocorrencia nasce sem vendedor e aparece no selo de quem ficou sem vendedor.
+-- 0) A ocorrencia nasce sem vendedor. O selo e so da Logistica: usuario de outro
+--    time recebe lista vazia (a funcao nao passa por cima da RLS para qualquer um).
 DO $$
 DECLARE v integer;
 BEGIN
+  SET LOCAL request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
   SELECT count(*) INTO v FROM public.ocorrencias_sem_vendedor();
-  IF v <> 2 THEN RAISE EXCEPTION 'FALHOU: selo sem vendedor deveria listar 2, listou %', v; END IF;
+  IF v <> 0 THEN RAISE EXCEPTION 'FALHOU: sem papel de logistica o selo deveria vir vazio, listou %', v; END IF;
+  SET LOCAL request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+  SELECT count(*) INTO v FROM public.ocorrencias_sem_vendedor();
+  IF v <> 2 THEN RAISE EXCEPTION 'FALHOU: selo sem vendedor deveria listar 2 para a logistica, listou %', v; END IF;
+  RESET request.jwt.claim.sub;
 END $$;
 
 -- 1) A Logistica abre a tarefa sem vendedor vinculado: responsavel e prazo gravados,

@@ -283,7 +283,8 @@ AS $fn$
     LEFT JOIN public.entregas e ON e.id = o.entrega_id
    WHERE o.deleted_at IS NULL
      AND o.encerrada_em IS NULL
-     AND o.vendedor_id IS NULL;
+     AND o.vendedor_id IS NULL
+     AND public.pode_operar_ocorrencia(auth.uid());
 $fn$;
 
 REVOKE ALL ON FUNCTION public.ocorrencias_sem_vendedor() FROM public, anon, authenticated;
@@ -439,7 +440,7 @@ BEGIN
   RETURN jsonb_build_object('avisadas', v_avisadas,
                             'sem_responsavel', v_sem_alvo,
                             'vendedores', v_vendedores,
-                            'sem_vendedor', (SELECT count(*) FROM public.ocorrencias_sem_vendedor()),
+                            'sem_vendedor', (SELECT count(*) FROM public.ocorrencias o WHERE o.deleted_at IS NULL AND o.encerrada_em IS NULL AND o.vendedor_id IS NULL),
                             'quando', now());
 END;
 $fn$;
