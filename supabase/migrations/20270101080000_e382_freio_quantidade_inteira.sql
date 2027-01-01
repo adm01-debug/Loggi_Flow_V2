@@ -280,6 +280,8 @@ begin
       v_falta := v_falta || jsonb_build_object(
         'champions_item_id', v_item.champions_item_id,
         'falta_autorizar', (v_ja_saiu + v_item.quantidade - v_total)::text);
+      v_negado := v_negado || jsonb_build_object(
+        'excedente', v_item.champions_item_id);
     elsif v_ja_saiu + v_item.quantidade < v_total then
       -- Remessa nao leva o total do item: so passa se o que ja saiu mais
       -- esta remessa couber no autorizado. O pedido pode sair em partes.
@@ -289,6 +291,22 @@ begin
           'champions_item_id', v_item.champions_item_id,
           'falta_autorizar', (v_ja_saiu + v_item.quantidade - v_autorizado)::text);
         v_negado := v_negado || to_jsonb(v_item.champions_item_id);
+      else
+        v_remessa_toda := v_remessa_toda || to_jsonb(v_item.champions_item_id);
+      end if;
+    elsif v_ja_saiu + v_item.quantidade = v_total then
+      -- Item da remessa chega ao total do proprio item. So passa sem
+      -- autorizacao se o pedido inteiro fechar com esta remessa; se nao
+      -- fechar, vale a regra do parcial: o que ja saiu mais esta remessa
+      -- tem de caber no autorizado.
+      if v_ja_saiu + v_item.quantidade > v_autorizado then
+        v_parcial := true;
+        v_falta := v_falta || jsonb_build_object(
+          'champions_item_id', v_item.champions_item_id,
+          'falta_autorizar', (v_ja_saiu + v_item.quantidade - v_autorizado)::text);
+        v_negado := v_negado || to_jsonb(v_item.champions_item_id);
+      else
+        v_remessa_toda := v_remessa_toda || to_jsonb(v_item.champions_item_id);
       end if;
     end if;
   end loop;
@@ -324,19 +342,19 @@ begin
     end if;
   end loop;
 
-  -- Remessa que fecha o pedido (todos os itens chegam ao total, nada alem):
-  -- nunca exige autorizacao e deixa de ser parcial.
-  if v_fecha and jsonb_array_length(v_falta) = 0 then
-    v_parcial := false;
-  end if;
-
-  -- Pedido que nao fecha e remessa que nao cabe no autorizado (nenhum item
-  -- da remessa ficou coberto): aponta o que falta do pedido, sem repetir o
-  -- item ja apontado nem o que a remessa fechou. Assim o aviso diz qual
-  -- item e quanto falta autorizar.
-  if not v_fecha
-     and exists (select 1 from jsonb_array_elements(v_negado) r)
-     and not exists (select 1 from jsonb_array_elements(v_remessa_toda) r) then
+  -- Pedido que nao fecha e item da remessa que nao cabe no autorizado
+  -- (nenhum item da remessa ficou coberto): aponta o que falta do pedido,
+  -- sem repetir o item ja apontado nem o item que a remessa levou ao total.
+  -- Assim a recusa diz qual item falta e quanto falta autorizar.
+  -- Item excedente ja tem a propria falta na lista e nao pede o resto.
+  if v_fecha then
+    v_falta := '[]'::jsonb;
+    if exists (select 1 from jsonb_array_elements(v_negado) r where r ? 'excedente') then
+      v_fecha := false;
+    end if;
+  elsif exists (select 1 from jsonb_array_elements(v_negado) r)
+     and not exists (select 1 from jsonb_array_elements(v_remessa_toda) r)
+     and not exists (select 1 from jsonb_array_elements(v_negado) r where r ? 'excedente') then
     for v_item in
       select t.champions_item_id,
              t.quantidade::numeric as total,

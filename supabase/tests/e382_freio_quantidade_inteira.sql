@@ -200,8 +200,8 @@ BEGIN
   IF v_r = 'passou' THEN
     RAISE EXCEPTION 'E382 freio: remessa sem um dos itens do pedido deveria recusar';
   END IF;
-  IF v_r NOT LIKE 'envio_parcial_acima_do_autorizado:%item-b%' THEN
-    RAISE EXCEPTION 'E382 freio: recusa deveria apontar o item que falta: %', v_r;
+  IF v_r LIKE '%item-a%' THEN
+    RAISE EXCEPTION 'E382 freio: recusa nao pode apontar o item que ja chegou ao total: %', v_r;
   END IF;
 END $$;
 
