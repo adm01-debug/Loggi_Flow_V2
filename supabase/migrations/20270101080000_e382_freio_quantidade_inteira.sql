@@ -224,7 +224,14 @@ begin
     elsif v_tipo like 'pedido.cancelado%' then
       v_ok := public.loggi_cancelar_envio_parcial(p_evento_id);
     elsif v_tipo like 'pedido.alterado%' then
-      v_ok := public.loggi_aplicar_pedido_alterado(p_evento_id);
+      -- A funcao que aplica pedido.alterado ainda nao existe (o teste cria um
+      -- stub). Sem a guarda, o plpgsql quebraria a chamada no primeiro aviso.
+      if to_regprocedure('public.loggi_aplicar_pedido_alterado(uuid)') is null then
+        perform public.loggi_registrar_falha(v_tipo, p_evento_id::text,
+          'sem_tratador: loggi_aplicar_pedido_alterado(uuid) nao existe');
+        return false;
+      end if;
+      execute 'select public.loggi_aplicar_pedido_alterado($1)' into v_ok using p_evento_id;
     elsif v_tipo like 'compra.emitida%' then
       v_ok := public.loggi_criar_coleta_da_compra(p_evento_id);
     elsif v_tipo like 'compra.coleta_autorizada%' then

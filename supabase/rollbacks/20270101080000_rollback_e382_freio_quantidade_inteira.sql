@@ -4,9 +4,10 @@
 -- loggi_guardar_envio_parcial), os corpos que a 080000 trocou:
 --   loggi_travar_parcial_sem_autorizacao, loggi_conferir_envio_parcial,
 --   loggi_guardar_envio_parcial, loggi_guardar_pedido_formalizado e
---   eventos_loggi_entrega.
+--   eventos_loggi_entrega, alem da configuracao search_path e dos acessos
+--   dessas funcoes.
 -- A 080000 nao criou tabela, coluna, policy, indice ou funcao nova: so
--- trocou corpos. Nada mais a retirar.
+-- trocou corpos e acessos. Nada mais a retirar.
 
 \set ON_ERROR_STOP on
 begin;
@@ -447,6 +448,9 @@ begin
   return true;
 end;
 $c$ language plpgsql$sql$;
+  -- processar_inbox nao e trocada pela 080000 e a conta que roda o desfazer
+  -- pode nao ter privilegio na proxima que ela chama; o binario do servidor
+  -- apenas a analisa (sem executar) e falha se a funcao citada nao existir.
   execute $sql$create or replace function public.loggi_processar_inbox(p_evento_id uuid) RETURNS boolean SECURITY DEFINER SET search_path TO '''' as $c$
 declare
   v_tipo    text;

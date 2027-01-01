@@ -403,5 +403,75 @@ BEGIN
   END IF;
 END $$;
 
+-- Caso 11: aviso de pedido alterado sem tratador registra sem_tratador, nao da
+-- erro, e o proximo aviso da fila continua sendo processado.
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000017', 'pedido.alterado@1',
+  '{"champions_pedido_id":"ped-11"}'::jsonb, '{}'::jsonb),
+ ('e3820000-0000-0000-0000-000000000018', 'nf.autorizada@1',
+  '{"champions_pedido_id":"ped-11"}'::jsonb, '{}'::jsonb);
+DO $$
+DECLARE v_ok boolean; v_falha integer; v_prox boolean;
+BEGIN
+  IF to_regprocedure('public.loggi_aplicar_pedido_alterado(uuid)') IS NOT NULL THEN
+    IF current_setting('e382.teste_tratador', true) IS DISTINCT FROM 'on' THEN
+      RAISE EXCEPTION 'E382 freio: o ambiente do caso 11 ja tem loggi_aplicar_pedido_alterado(uuid)';
+    END IF;
+  END IF;
+  v_ok := public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000017');
+  IF v_ok IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'E382 freio: pedido.alterado sem tratador nao pode retornar true';
+  END IF;
+  SELECT count(*) INTO v_falha FROM public.evento_publicacao_falha f
+   WHERE f.chave_negocio = 'e3820000-0000-0000-0000-000000000017'
+     AND f.motivo = 'sem_tratador: loggi_aplicar_pedido_alterado(uuid) nao existe';
+  IF v_falha <> 1 THEN
+    RAISE EXCEPTION 'E382 freio: pedido.alterado sem tratador deveria registrar sem_tratador (achou %)', v_falha;
+  END IF;
+  SELECT count(*) INTO v_falha FROM public.evento_publicacao_falha f
+   WHERE f.chave_negocio = 'e3820000-0000-0000-0000-000000000017'
+     AND f.motivo LIKE 'vinculo_falhou%';
+  IF v_falha <> 0 THEN
+    RAISE EXCEPTION 'E382 freio: pedido.alterado sem tratador nao pode cair no erro de vinculo';
+  END IF;
+  v_prox := public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000018');
+  IF v_prox IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'E382 freio: o aviso seguinte da fila deveria ser processado';
+  END IF;
+  IF (SELECT processado_em FROM public.evento_inbox WHERE evento_id = 'e3820000-0000-0000-0000-000000000018') IS NULL THEN
+    RAISE EXCEPTION 'E382 freio: o aviso seguinte deveria ficar marcado como processado';
+  END IF;
+END $$;
+
+-- Caso 12: existindo o tratador, ele e chamado uma vez pelo pedido alterado.
+-- O tratador de mentira so existe no teste (e so quando o caso 11 ja passou sem ele).
+CREATE OR REPLACE FUNCTION public.e382_stub_pedido_alterado(p_evento_id uuid) RETURNS boolean
+LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO pg_temp.e382_tratador_chamadas(evento_id) VALUES (p_evento_id);
+  RETURN true;
+END $$;
+CREATE TEMP TABLE IF NOT EXISTS e382_tratador_chamadas (evento_id uuid);
+CREATE OR REPLACE FUNCTION public.loggi_aplicar_pedido_alterado(p_evento_id uuid) RETURNS boolean
+LANGUAGE plpgsql AS $$ BEGIN RETURN public.e382_stub_pedido_alterado(p_evento_id); END $$;
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000019', 'pedido.alterado@1',
+  '{"champions_pedido_id":"ped-12"}'::jsonb, '{}'::jsonb);
+DO $$
+DECLARE v_ok boolean; v_n integer;
+BEGIN
+  v_ok := public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000019');
+  IF v_ok IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'E382 freio: pedido.alterado com tratador deveria retornar true';
+  END IF;
+  SELECT count(*) INTO v_n FROM pg_temp.e382_tratador_chamadas;
+  IF v_n <> 1 THEN
+    RAISE EXCEPTION 'E382 freio: tratador de mentira deveria ser chamado uma vez (foi %)', v_n;
+  END IF;
+  IF (SELECT processado_em FROM public.evento_inbox WHERE evento_id = 'e3820000-0000-0000-0000-000000000019') IS NULL THEN
+    RAISE EXCEPTION 'E382 freio: pedido.alterado com tratador deveria ficar processado';
+  END IF;
+END $$;
+
 DO $$ BEGIN RAISE NOTICE 'E382 freio: todos os casos passaram'; END $$;
 ROLLBACK;
