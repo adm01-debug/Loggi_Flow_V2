@@ -150,18 +150,17 @@ export function PickupDetailsDialog({
 
     // Manda so o que muda: regravar `data_efetiva_coleta` com o valor que esta
     // tela leu desfazia em silencio a correcao feita em outra sessao.
-    const patch: {
-      status: Database["public"]["Enums"]["coleta_status"];
-      data_efetiva_coleta?: string;
-      motivo_cancelamento?: string;
-    } = {
+    const patch: Database["public"]["Tables"]["coletas"]["Update"] = {
       status: newStatus as Database["public"]["Enums"]["coleta_status"],
     };
     if (newStatus === "em_transito") {
       patch.data_efetiva_coleta = new Date().toISOString();
     }
     if (newStatus === "cancelada" && motivo) {
-      patch.motivo_cancelamento = motivo;
+      // motivo_cancelamento existe na main (e na migration 20261230121500);
+      // o types candidato do banco ainda nao o traz ate o apply. O objeto e
+      // montado no tipo do patch da tela, que segue o `Update` real.
+      (patch as { motivo_cancelamento?: string }).motivo_cancelamento = motivo;
     }
 
     // Travamento otimista (ficha 01-05), mesmo padrao de PickupDialog: este e o

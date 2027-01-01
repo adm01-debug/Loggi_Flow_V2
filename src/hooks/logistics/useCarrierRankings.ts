@@ -48,7 +48,7 @@ export function useCarrierRankings(period = "all_time") {
         .in("id", ids);
       const nomePorId = new Map<string, string>();
       for (const t of transportadoras ?? []) {
-        if (t.nome_fantasia) nomePorId.set(t.id, t.nome_fantasia);
+        if (t.id && t.nome_fantasia) nomePorId.set(t.id, t.nome_fantasia);
       }
 
       return data.map((r) => ({

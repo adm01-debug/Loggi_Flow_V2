@@ -38,7 +38,7 @@ export function useSLAMetrics() {
           .select("id, nome_fantasia")
           .in("id", carrierIds);
         for (const t of transportadoras ?? []) {
-          if (t.nome_fantasia) nomePorId.set(t.id, t.nome_fantasia);
+          if (t.id && t.nome_fantasia) nomePorId.set(t.id, t.nome_fantasia);
         }
       }
 

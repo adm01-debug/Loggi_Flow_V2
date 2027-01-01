@@ -152,10 +152,19 @@ export function useExecutiveMetrics() {
       const entregasList = entregas.data || [];
 
       return carriers
-        .map((c) => {
-          const carrierEntregas = entregasList.filter(
-            (e) => e.transportadora_id === c.id,
-          );
+        .flatMap((c) => {
+          if (c.id == null) return [];
+          const id: string = c.id;
+          const nome = c.nome_fantasia ?? "Sem nome";
+          return [{
+            carrierEntregas: entregasList.filter(
+              (e) => e.transportadora_id === id,
+            ),
+            id,
+            nome,
+          }];
+        })
+        .map(({ carrierEntregas, id, nome }) => {
           const delivered = carrierEntregas.filter(
             (e) => e.status === "entregue" || e.status === "finalizado",
           );
@@ -171,8 +180,8 @@ export function useExecutiveMetrics() {
           );
 
           return {
-            id: c.id,
-            name: c.nome_fantasia || "Sem nome",
+            id,
+            name: nome,
             total: carrierEntregas.length,
             onTime: onTime.length,
             otifRate:

@@ -72,7 +72,7 @@ export function RTEUnidadesPanel() {
         .eq("codigo_integracao", "rodonaves")
         .maybeSingle();
       if (erroTransportadora) throw erroTransportadora;
-      if (!transportadora) return [];
+      if (!transportadora?.id) return [];
       const { data, error } = await supabase
         .from("unidades_transportadora")
         .select(
