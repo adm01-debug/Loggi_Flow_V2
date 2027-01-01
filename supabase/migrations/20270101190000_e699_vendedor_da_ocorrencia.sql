@@ -25,6 +25,15 @@
 -- ocorrencias_sem_vendedor() e o resumo do cron devolve `sem_vendedor`. Nao se
 -- inventa destinatario.
 --
+-- leitura restrita intencional: entregas.champions_vendedor_email motivo: e a chave do vinculo
+--   automatico (vendedor da entrega). A coluna nasce sem grant a anon/authenticated: so a
+--   funcao SECURITY DEFINER ocorrencia_vinculo_automatico e o service_role a leem.
+-- SECURITY DEFINER justificado (ADR 0014): as funcoes abaixo gravam na caixa de
+-- notificacoes de OUTRO usuario (o vendedor) e em colunas que a RLS de
+-- `ocorrencias`/`notifications` nao deixa o chamador escrever. Todas conferem o
+-- papel antes (`pode_operar_ocorrencia`) ou sao chamaveis so por service_role
+-- (vinculo automatico e cron), e fixam `search_path = ''`.
+--
 -- Desfazer: supabase/rollbacks/20270101190000_rollback_e699_vendedor_da_ocorrencia.sql
 
 BEGIN;
@@ -103,7 +112,7 @@ END;
 $fn$;
 
 REVOKE ALL ON FUNCTION public.ocorrencia_avisar_vendedor(uuid, text) FROM public, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.ocorrencia_avisar_vendedor(uuid, text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.ocorrencia_avisar_vendedor(uuid, text) TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- 3. Abrir a tarefa, agora avisando o vendedor
@@ -274,7 +283,8 @@ AS $fn$
     LEFT JOIN public.entregas e ON e.id = o.entrega_id
    WHERE o.deleted_at IS NULL
      AND o.encerrada_em IS NULL
-     AND o.vendedor_id IS NULL;
+     AND o.vendedor_id IS NULL
+     AND public.pode_operar_ocorrencia(auth.uid());
 $fn$;
 
 REVOKE ALL ON FUNCTION public.ocorrencias_sem_vendedor() FROM public, anon, authenticated;
@@ -306,39 +316,38 @@ DECLARE
   v_sem_perfil integer := 0;
   r record;
 BEGIN
-  FOR r IN
-    SELECT o.id
-      FROM public.ocorrencias o
-      JOIN public.entregas e ON e.id = o.entrega_id
-      JOIN public.profiles p ON lower(btrim(p.email)) = lower(btrim(e.champions_vendedor_email))
-     WHERE o.vendedor_id IS NULL
-       AND o.deleted_at IS NULL
-       AND o.encerrada_em IS NULL
-       AND e.champions_vendedor_email IS NOT NULL
-       AND btrim(e.champions_vendedor_email) <> ''
-     ORDER BY o.created_at
-  LOOP
-    SELECT p.id INTO v_vendedor
-      FROM public.profiles p, public.entregas e
-     WHERE e.id = (SELECT o.entrega_id FROM public.ocorrencias o WHERE o.id = r.id)
-       AND lower(btrim(p.email)) = lower(btrim(e.champions_vendedor_email))
-     LIMIT 1;
-    IF v_vendedor IS NULL THEN
-      CONTINUE;
-    END IF;
-    UPDATE public.ocorrencias o
-       SET vendedor_id = v_vendedor
-     WHERE o.id = r.id
-       AND o.vendedor_id IS NULL;
-    GET DIAGNOSTICS v_linhas = ROW_COUNT;
-    IF v_linhas > 0 THEN
-      v_vinculadas := v_vinculadas + v_linhas;
-      IF EXISTS (SELECT 1 FROM public.ocorrencias o2
-                  WHERE o2.id = r.id AND o2.responsavel_id IS NOT NULL) THEN
-        PERFORM public.ocorrencia_avisar_vendedor(r.id, 'tarefa_aberta');
-      END IF;
-    END IF;
-  END LOOP;
+  UPDATE public.ocorrencias o
+     SET vendedor_id = (
+           SELECT p.id
+             FROM public.entregas e
+             JOIN public.profiles p ON lower(btrim(p.email)) = lower(btrim(e.champions_vendedor_email))
+            WHERE e.id = o.entrega_id
+            LIMIT 1)
+   WHERE o.vendedor_id IS NULL
+     AND o.deleted_at IS NULL
+     AND o.encerrada_em IS NULL
+     AND EXISTS (
+           SELECT 1
+             FROM public.entregas e
+             JOIN public.profiles p ON lower(btrim(p.email)) = lower(btrim(e.champions_vendedor_email))
+            WHERE e.id = o.entrega_id);
+  GET DIAGNOSTICS v_vinculadas = ROW_COUNT;
+
+  IF v_vinculadas > 0 THEN
+    PERFORM public.ocorrencia_avisar_vendedor(o2.id, 'tarefa_aberta')
+      FROM (SELECT DISTINCT o2.id
+              FROM public.ocorrencias o2
+             WHERE o2.vendedor_id IS NOT NULL
+               AND o2.responsavel_id IS NOT NULL
+               AND o2.deleted_at IS NULL
+               AND o2.encerrada_em IS NULL
+               AND o2.created_at <= now()
+               AND o2.vendedor_id IN (
+                     SELECT p.id FROM public.profiles p, public.entregas e
+                      WHERE lower(btrim(p.email)) = lower(btrim(e.champions_vendedor_email)))) x
+      CROSS JOIN LATERAL (SELECT x.id) o2;
+
+  END IF;
 
   -- Quem o Champions mandou com e-mail e nao tem perfil na Loggi: fica no selo.
   SELECT count(*) INTO v_sem_perfil
@@ -431,7 +440,7 @@ BEGIN
   RETURN jsonb_build_object('avisadas', v_avisadas,
                             'sem_responsavel', v_sem_alvo,
                             'vendedores', v_vendedores,
-                            'sem_vendedor', (SELECT count(*) FROM public.ocorrencias_sem_vendedor()),
+                            'sem_vendedor', (SELECT count(*) FROM public.ocorrencias o WHERE o.deleted_at IS NULL AND o.encerrada_em IS NULL AND o.vendedor_id IS NULL),
                             'quando', now());
 END;
 $fn$;

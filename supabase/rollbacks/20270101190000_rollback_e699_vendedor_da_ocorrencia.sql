@@ -21,6 +21,16 @@ BEGIN
               HINT = 'O vinculo e a prova de quem foi avisado; limpe antes de desfazer.';
     END IF;
   END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'entregas'
+                AND column_name = 'champions_vendedor_email') THEN
+    EXECUTE 'SELECT count(*) FROM public.entregas WHERE champions_vendedor_email IS NOT NULL' INTO v_com_dado;
+    IF v_com_dado > 0 THEN
+      RAISE EXCEPTION 'desfazer_recusado: % entrega(s) com e-mail de vendedor gravado', v_com_dado
+        USING ERRCODE = '55000',
+              HINT = 'O e-mail gravado e dado do time; limpe antes de desfazer.';
+    END IF;
+  END IF;
 END;
 $guarda$;
 

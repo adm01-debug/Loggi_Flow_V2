@@ -5,9 +5,10 @@
 -- notifications sao os do Supabase. NAO roda em producao.
 --
 --   pg-descartavel subir --horas 2
---   psql "$URL" -v ON_ERROR_STOP=1 --single-transaction -f supabase/migrations/20270101010000_e699_ocorrencia_vira_tarefa.sql
---   psql "$URL" -v ON_ERROR_STOP=1 --single-transaction -f supabase/migrations/20270101190000_e699_vendedor_da_ocorrencia.sql
---   psql "$URL" -v ON_ERROR_STOP=1 --single-transaction -f supabase/tests/e699_vendedor_da_ocorrencia.sql
+--   psql "$URL" -v ON_ERROR_STOP=1 -f supabase/tests/e699_vendedor_da_ocorrencia.sql
+--
+-- O proprio teste carrega as duas migrations (\ir) dentro da mesma transacao e
+-- termina com ROLLBACK: um banco limpo basta e nada fica gravado.
 \set ON_ERROR_STOP on
 BEGIN;
 
@@ -50,7 +51,7 @@ RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT EXISTS (SELECT 1 FROM (VALUES
     ('11111111-1111-1111-1111-111111111111'::uuid, 'admin'::public.app_role),
     ('22222222-2222-2222-2222-222222222222'::uuid, 'user'::public.app_role),
-    ('44444444-4444-4444-4444-444444444444'::uuid, 'user'::public.app_role)) v(uid, papel)
+    ('44444444-4444-4444-4444-444444444444'::uuid, 'visitante'::public.app_role)) v(uid, papel)
    WHERE v.uid = u AND v.papel = r);
 $$;
 
@@ -156,6 +157,9 @@ END $$;
 RESET ROLE;
 
 -- 2) Vinculo manual: a Logistica diz quem e o vendedor (perfil 4444).
+--    ALogistica vincula na ocorrencia 1; a ocorrencia 2 nasce sem vendedor para
+--    provar que abrir com `p_vendedor_id` ja avisa e que o vinculo automatico
+--    ainda tem o que resolver depois.
 SET ROLE authenticated;
 SET request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 SELECT public.ocorrencia_vendedor_definir('bbbbbbbb-0000-0000-0000-000000000001',
@@ -237,15 +241,23 @@ BEGIN
   END IF;
 END $$;
 
--- 7) Vinculo automatico pelo e-mail que o Champions publica.
+-- 7) Vinculo automatico: a ocorrencia 2 (aberta sem vendedor) ganha o vendedor pelo
+--    e-mail que o Champions publica; a 1 ja tem vendedor e fica como esta.
 UPDATE public.entregas SET champions_vendedor_email = 'vendedor@promo.test'
- WHERE id = 'aaaaaaaa-0000-0000-0000-000000000001';
+ WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
+UPDATE public.ocorrencias SET vendedor_id = NULL
+ WHERE id = 'bbbbbbbb-0000-0000-0000-000000000002';
 DO $$
 DECLARE v jsonb;
 BEGIN
   v := public.ocorrencia_vinculo_automatico(200);
   IF (v->>'vinculadas')::int <> 1 THEN
     RAISE EXCEPTION 'FALHOU: vinculo automatico deveria pegar 1, pegou %', v;
+  END IF;
+  IF (SELECT vendedor_id FROM public.ocorrencias
+       WHERE id = 'bbbbbbbb-0000-0000-0000-000000000002')
+     IS DISTINCT FROM '44444444-4444-4444-4444-444444444444'::uuid THEN
+    RAISE EXCEPTION 'FALHOU: vinculo automatico nao gravou o vendedor na ocorrencia 2';
   END IF;
 END $$;
 
@@ -275,8 +287,9 @@ SET ROLE authenticated;
 SET request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 SELECT (public.ocorrencia_encerrar('bbbbbbbb-0000-0000-0000-000000000001',
         'Ressarcido o cliente e reenviado o pedido')).acao_tomada;
+RESET ROLE;
 DO $$
-DECLARE v public.ocorrencias;
+DECLARE v public.ocorrencias; v_erro boolean := false;
 BEGIN
   SELECT * INTO v FROM public.ocorrencias WHERE id = 'bbbbbbbb-0000-0000-0000-000000000001';
   IF v.resolvida IS NOT TRUE OR v.encerrada_em IS NULL
@@ -286,12 +299,13 @@ BEGIN
   BEGIN
     PERFORM public.ocorrencia_encerrar('bbbbbbbb-0000-0000-0000-000000000001', 'de novo');
     RAISE EXCEPTION 'FALHOU: encerrou duas vezes';
-  EXCEPTION WHEN object_not_in_prerequisite_state THEN NULL;
+  EXCEPTION WHEN object_not_in_prerequisite_state THEN v_erro := true;
   END;
+  IF NOT v_erro THEN RAISE EXCEPTION 'FALHOU: encerrou duas vezes'; END IF;
 END $$;
 RESET ROLE;
 
--- 10) Desfazer funciona e recusa quando ha vendedor com dado? (sem vendedor: passa)
+-- 10) Depois de vincular e encerrar, o selo de "sem vendedor" zera.
 DO $$
 BEGIN
   IF (SELECT count(*) FROM public.ocorrencias_sem_vendedor()) <> 0 THEN
