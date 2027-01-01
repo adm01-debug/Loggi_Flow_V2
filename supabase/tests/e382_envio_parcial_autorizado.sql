@@ -158,22 +158,54 @@ SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000002',
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000003',
   '[{"champions_item_id":"item-a","quantidade":40},{"champions_item_id":"item-b","quantidade":50}]',
   'caso 4 (A 40 + B 50 fecha o pedido)');
--- Caso 7: segunda autorizacao, A 20: autorizado passa a 80 e libera 20 de A.
+-- Caso 7 (segunda autorizacao libera mais): pedido proprio ped-7 (A 100, B 50).
+-- ped-1 ja fechou no caso 4 (A 60+40 = 100), entao nao tem saldo para isso.
+-- Autorizado A 20 (dec-7a) -> remessa 0004 com A 20 despacha (20 <= 20).
+-- Segunda autorizacao A 40 (dec-7b) -> autorizado passa a 60 e libera 40 de A
+-- na remessa 0005: 20 ja saiu + 40 = 60 < 100, parcial, 60 <= 60 -> despacha.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
- ('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a14', 'pedido.decisao_tomada@1',
-  '{"champions_pedido_id":"ped-1","champions_decisao_id":"dec-2"}'::jsonb,
-  '{"pedido_numero":"PED-1","assunto":"envio_parcial","decisao":"aprovada",
+ ('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a20', 'pedido.formalizado@2',
+  '{"champions_pedido_id":"ped-7"}'::jsonb,
+  '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":50}]}'::jsonb),
+ ('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a21', 'pedido.decisao_tomada@1',
+  '{"champions_pedido_id":"ped-7","champions_decisao_id":"dec-7a"}'::jsonb,
+  '{"pedido_numero":"PED-7","assunto":"envio_parcial","decisao":"aprovada",
     "itens":[{"champions_item_id":"item-a","quantidade":20}]}'::jsonb);
+INSERT INTO public.entregas (id, champions_pedido_id) VALUES
+  ('aaaaaaaa-0000-0000-0000-000000000004', 'ped-7'),
+  ('aaaaaaaa-0000-0000-0000-000000000005', 'ped-7');
 DO $$
 BEGIN
-  PERFORM public.loggi_processar_inbox('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a14');
-  IF public.loggi_autorizado_envio_parcial('ped-1', 'item-a') <> 80 THEN
-    RAISE EXCEPTION 'E382 caso 7: autorizado deveria ser 80, veio %',
-      public.loggi_autorizado_envio_parcial('ped-1', 'item-a');
+  IF NOT public.loggi_processar_inbox('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a20') THEN
+    RAISE EXCEPTION 'E382 caso 7: pedido.formalizado do ped-7 sem tratador';
+  END IF;
+  IF NOT public.loggi_processar_inbox('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a21') THEN
+    RAISE EXCEPTION 'E382 caso 7: decisao dec-7a sem tratador';
+  END IF;
+  IF public.loggi_autorizado_envio_parcial('ped-7', 'item-a') <> 20 THEN
+    RAISE EXCEPTION 'E382 caso 7: autorizado deveria ser 20, veio %',
+      public.loggi_autorizado_envio_parcial('ped-7', 'item-a');
   END IF;
 END $$;
-SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000002',
+SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000004',
   '[{"champions_item_id":"item-a","quantidade":20}]', 'caso 7 (20 de A liberados)');
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a22', 'pedido.decisao_tomada@1',
+  '{"champions_pedido_id":"ped-7","champions_decisao_id":"dec-7b"}'::jsonb,
+  '{"pedido_numero":"PED-7","assunto":"envio_parcial","decisao":"aprovada",
+    "itens":[{"champions_item_id":"item-a","quantidade":40}]}'::jsonb);
+DO $$
+BEGIN
+  IF NOT public.loggi_processar_inbox('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a22') THEN
+    RAISE EXCEPTION 'E382 caso 7: decisao dec-7b sem tratador';
+  END IF;
+  IF public.loggi_autorizado_envio_parcial('ped-7', 'item-a') <> 60 THEN
+    RAISE EXCEPTION 'E382 caso 7: autorizado deveria ser 60, veio %',
+      public.loggi_autorizado_envio_parcial('ped-7', 'item-a');
+  END IF;
+END $$;
+SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000005',
+  '[{"champions_item_id":"item-a","quantidade":40}]', 'caso 7 (segunda autorizacao libera 40 de A)');
 
 -- Recusa/desistencia nao autoriza.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES

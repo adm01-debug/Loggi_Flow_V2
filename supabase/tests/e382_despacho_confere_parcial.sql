@@ -44,8 +44,8 @@ CREATE TABLE IF NOT EXISTS public.evento_publicacao_falha (
   id bigserial PRIMARY KEY, tipo text, chave text, motivo text, criado_em timestamptz DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS public.outbox (tipo text, chave_unica text);
-CREATE OR REPLACE FUNCTION public.loggi_entrega_total(p_entrega uuid, p_pedido text) RETURNS jsonb
-LANGUAGE sql AS $$ SELECT jsonb_build_object('total', 0) $$;
+-- loggi_entrega_total: corpo real (boolean) mora em e382_estrutura_minima.sql; o stub
+-- jsonb obsoleto saiu (assinatura nunca existiu no ar).
 
 CREATE OR REPLACE FUNCTION public.eventos_publicar(
   p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave text, p_versao int
@@ -201,25 +201,26 @@ DO $$ BEGIN
   END;
 END $$;
 
--- Remessa que completa o pedido, com A 40 (60 + 40 = 100) e B 40 (10 + 40 = 50):
+-- Remessa que completa o pedido, com A 40 (60 + 40 = 100) e B 10 (o resto):
 -- aceita, porque o resto que fecha o pedido nao exige autorizacao.
 DELETE FROM public.entrega_itens
  WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000003' AND champions_item_id = 'item-b';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 10);
 SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
+UPDATE public.entregas SET status = 'despachado', data_despacho = now()
+ WHERE id = 'aaaaaaaa-0000-0000-0000-000000000003';
 
--- Duas remessas que completam o pedido aceitam: A 60 (autorizada) e depois A 40
--- (o resto). A segunda nao precisa de autorizacao nova.
+-- A remessa 3 fechou A (60+40=100) e B (10+40?=50): o B da 3 e 10, nao 40.
+-- Entao o pedido ainda tem A=0 e B=40 em aberto; a remessa 4 leva B 40, que
+-- e o resto. Nao exige autorizacao nova: 0+40 < 50 mas ja_saiu(10)+40 = 50.
+DELETE FROM public.entrega_itens
+ WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000004';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-VALUES ('aaaaaaaa-0000-0000-0000-000000000004', 'item-a', 60);
+VALUES ('aaaaaaaa-0000-0000-0000-000000000004', 'item-b', 40);
 SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000004', current_date);
 UPDATE public.entregas SET status = 'despachado', data_despacho = now()
  WHERE id = 'aaaaaaaa-0000-0000-0000-000000000004';
-
--- A remessa 3 ja cobriu o A inteiro (60 + 60 autorizados), entao o resto nao
--- cabe: a 4 so vale como "duas remessas que completam" no cenario limpo abaixo.
-UPDATE public.entregas SET status = NULL WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
 
 -- Remessa que passa do que resta recusa e a mensagem diz o que falta.
 INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa)
