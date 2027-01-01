@@ -231,9 +231,10 @@ export function PickupDialog({
     if (forn) setFornecedores(forn);
     if (trans) {
       setTransportadoras(
-        trans.filter(
-          (t): t is { id: string; nome_fantasia: string } =>
-            t.id != null && t.nome_fantasia != null,
+        trans.flatMap((t) =>
+          t.id != null && t.nome_fantasia != null
+            ? [{ id: t.id, nome_fantasia: t.nome_fantasia }]
+            : [],
         ),
       );
     }

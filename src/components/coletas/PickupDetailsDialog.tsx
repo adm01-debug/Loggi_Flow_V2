@@ -157,7 +157,10 @@ export function PickupDetailsDialog({
       patch.data_efetiva_coleta = new Date().toISOString();
     }
     if (newStatus === "cancelada" && motivo) {
-      patch.motivo_cancelamento = motivo;
+      // motivo_cancelamento existe na main (e na migration 20261230121500);
+      // o types candidato do banco ainda nao o traz ate o apply. O objeto e
+      // montado no tipo do patch da tela, que segue o `Update` real.
+      (patch as { motivo_cancelamento?: string }).motivo_cancelamento = motivo;
     }
 
     // Travamento otimista (ficha 01-05), mesmo padrao de PickupDialog: este e o

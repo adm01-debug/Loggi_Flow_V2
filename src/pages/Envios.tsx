@@ -533,7 +533,9 @@ export default function Envios() {
         }
       }
       if (statusDaUrl && statusDaUrl !== "all") {
-        consulta = consulta.eq("status", statusDaUrl as Entrega["status"]);
+        const statusValido = statusEntregaSchema.safeParse(statusDaUrl);
+        if (!statusValido.success) throw new Error("Status de entrega inválido");
+        consulta = consulta.eq("status", statusValido.data);
       }
 
       const { data, error } = await consulta
@@ -598,9 +600,10 @@ export default function Envios() {
         .is("deleted_at", null)
         .order("nome_fantasia")
         .limit(200);
-      return (data ?? []).filter(
-        (t): t is { id: string; nome_fantasia: string } =>
-          t.id != null && t.nome_fantasia != null,
+      return (data ?? []).flatMap((t) =>
+        t.id != null && t.nome_fantasia != null
+          ? [{ id: t.id, nome_fantasia: t.nome_fantasia }]
+          : [],
       );
     },
   });
