@@ -685,13 +685,14 @@ begin
 end;
 $function$;
 
--- O gatilho e recriado igual ao do ar (20261228210000:116-119): em base que nasce
--- do zero ele nao existe, e sem ele nem a publicacao nem a trava rodam. Em
--- producao e idempotente (drop + create).
+-- O gatilho e recriado igual ao do ar (20261228210000:116-119): em base que
+-- nasce do zero ele nao existe, e sem ele nem a publicacao nem a trava rodam.
+-- A definicao vem do pg_get_triggerdef do ar: mesmo AFTER, mesmas colunas e a
+-- mesma chamada, sem depender da ordem em que o DDL lista a funcao.
 drop trigger if exists tr_eventos_loggi_entrega on public.entregas;
 create trigger tr_eventos_loggi_entrega
   after insert or update of status, champions_pedido_id, data_entrega_efetiva on public.entregas
-  for each row execute function public.eventos_loggi_entrega();
+  for each row execute procedure public.eventos_loggi_entrega();
 
 -- A trava do envio parcial roda so na TRANSICAO para 'despachado'. Antes ela
 -- ficava dentro do gatilho de publicacao e disparava em qualquer update que
@@ -723,12 +724,9 @@ create trigger tr_loggi_trava_parcial
   for each row execute function public.tr_eventos_loggi_entrega_trava();
 
 -- -----------------------------------------------------------------------------
--- 8. A volta (mesmo arquivo, para que a mudanca e o desfazer fiquem juntos).
+-- 8. (sem volta dentro da mudanca: o desfazer mora em supabase/rollbacks/)
 -- -----------------------------------------------------------------------------
--- O gatilho que esta mudanca criou sai; as funcoes voltam aos corpos que estavam
--- no banco com a 080000 aplicada. O corpo de volta foi copiado da 080000, que e
--- a fonte na main, e nao reescrito a mao.
-drop trigger if exists tr_loggi_trava_parcial on public.entregas;
-drop function if exists public.tr_eventos_loggi_entrega_trava();
+-- O gatilho que esta mudanca cria fica; a volta e o arquivo de desfazer.
+
 
 commit;
