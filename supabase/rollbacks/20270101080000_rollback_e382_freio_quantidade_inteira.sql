@@ -11,12 +11,14 @@
 \set ON_ERROR_STOP on
 begin;
 
-CREATE OR REPLACE FUNCTION public.loggi_travar_parcial_sem_autorizacao(_entrega_id uuid)
- RETURNS void
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+do $e382$
+begin
+  if to_regclass('public.pedido_itens') is null
+     or to_regclass('public.envio_parcial_autorizacoes') is null then
+    return;
+  end if;
+  begin
+    execute $sql$create or replace function public.loggi_travar_parcial_sem_autorizacao(_entrega_id uuid) RETURNS void STABLE SECURITY DEFINER SET search_path TO '''' as $c$
 declare
   v_conferencia jsonb;
 begin
@@ -46,15 +48,8 @@ begin
   raise exception 'envio_parcial_nao_autorizado: esta remessa deixa o pedido incompleto e o pedido nao tem envio parcial autorizado'
     using errcode = '42501';
 end;
-$function$
-;
-
-CREATE OR REPLACE FUNCTION public.loggi_conferir_envio_parcial(_entrega_id uuid)
-RETURNS jsonb
-LANGUAGE plpgsql
-STABLE SECURITY DEFINER
-SET search_path TO ''
-AS $function$
+$c$ language plpgsql$sql$;
+    execute $sql$create or replace function public.loggi_conferir_envio_parcial(_entrega_id uuid) RETURNS jsonb STABLE SECURITY DEFINER SET search_path TO '''' as $c$
 declare
   v_pedido text;
   v_item record;
@@ -204,14 +199,8 @@ begin
     'sem_total', v_sem_total,
     'itens', v_falta);
 end;
-$function$;
-
-create or replace function public.loggi_guardar_envio_parcial(p_evento_id uuid)
-returns boolean
-language plpgsql
-security definer
-set search_path = ''
-as $$
+$c$ language plpgsql$sql$;
+    execute $sql$create or replace function public.loggi_guardar_envio_parcial(p_evento_id uuid) returns boolean security definer set search_path = '''' as $c$
 declare
   v_ids        jsonb;
   v_dados      jsonb;
@@ -271,14 +260,8 @@ begin
 
   return true;
 end;
-$$;
-
-CREATE OR REPLACE FUNCTION public.loggi_guardar_pedido_formalizado(p_evento_id uuid)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+$c$ language plpgsql$sql$;
+    execute $sql$create or replace function public.loggi_guardar_pedido_formalizado(p_evento_id uuid) RETURNS boolean SECURITY DEFINER SET search_path TO '''' as $c$
 declare
   v_ids   jsonb;
   v_dados jsonb;
@@ -323,15 +306,8 @@ begin
   end loop;
   return true;
 end;
-$function$
-;
-
-CREATE OR REPLACE FUNCTION public.eventos_loggi_entrega()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+$c$ language plpgsql$sql$;
+    execute $sql$create or replace function public.eventos_loggi_entrega() RETURNS trigger SECURITY DEFINER SET search_path TO '''' as $c$
 declare
   v_itens     jsonb;
   v_motivo    text;
@@ -436,15 +412,101 @@ begin
   end;
   return new;
 end;
-$function$;
+$c$ language plpgsql$sql$;
+    execute $sql$create or replace function public.loggi_cancelar_envio_parcial(p_evento_id uuid) returns boolean security definer set search_path = '''' as $c$
+declare
+  v_pedido text;
+begin
+  select i.ids->>'champions_pedido_id' into v_pedido
+    from public.evento_inbox i where i.evento_id = p_evento_id;
+  if v_pedido is null then
+    return false;
+  end if;
+  v_pedido := nullif(btrim(v_pedido), '');
+  if v_pedido is null then
+    return false;
+  end if;
 
--- Acessos e comentarios como estavam em 070000.
+  update public.envio_parcial_autorizacoes
+     set cancelada_em = coalesce(cancelada_em, now())
+   where champions_pedido_id = v_pedido
+     and cancelada_em is null;
+  return true;
+end;
+$c$ language plpgsql$sql$;
+    execute $sql$create or replace function public.loggi_processar_inbox(p_evento_id uuid) RETURNS boolean SECURITY DEFINER SET search_path TO '''' as $c$
+declare
+  v_tipo    text;
+  v_ok      boolean := false;
+begin
+  select i.tipo into v_tipo from public.evento_inbox i where i.evento_id = p_evento_id;
+  if v_tipo is null then
+    return false;
+  end if;
+
+  begin
+    if v_tipo like 'nf.autorizada%' then
+      v_ok := public.loggi_vincular_nf_autorizada(p_evento_id);
+    elsif v_tipo like 'romaneio.pronto%' then
+      v_ok := public.loggi_vincular_romaneio(p_evento_id);
+    elsif v_tipo like 'pedido.prazo_iniciado%' then
+      v_ok := public.loggi_aplicar_prazo_iniciado(p_evento_id);
+    elsif v_tipo like 'pedido.aprovado%' then
+      v_ok := public.loggi_criar_entrega_do_pedido(p_evento_id);
+    elsif v_tipo like 'pedido.formalizado%' then
+      v_ok := public.loggi_guardar_pedido_formalizado(p_evento_id);
+    elsif v_tipo like 'pedido.decisao_tomada%' then
+      v_ok := public.loggi_guardar_envio_parcial(p_evento_id);
+    elsif v_tipo like 'pedido.cancelado%' then
+      v_ok := public.loggi_cancelar_envio_parcial(p_evento_id);
+    elsif v_tipo like 'pedido.alterado%' then
+      -- A funcao que aplica pedido.alterado ainda nao existe (o teste cria um
+      -- stub). Sem a guarda, o plpgsql quebraria a chamada no primeiro aviso.
+      if to_regprocedure('public.loggi_aplicar_pedido_alterado(uuid)') is null then
+        perform public.loggi_registrar_falha(v_tipo, p_evento_id::text,
+          'sem_tratador: loggi_aplicar_pedido_alterado(uuid) nao existe');
+        return false;
+      end if;
+      execute 'select public.loggi_aplicar_pedido_alterado($1)' into v_ok using p_evento_id;
+    elsif v_tipo like 'compra.emitida%' then
+      v_ok := public.loggi_criar_coleta_da_compra(p_evento_id);
+    elsif v_tipo like 'compra.coleta_autorizada%' then
+      v_ok := public.loggi_planejar_coleta_autorizada(p_evento_id);
+    else
+      return false;
+    end if;
+  exception when others then
+    perform public.loggi_registrar_falha(v_tipo, p_evento_id::text, 'vinculo_falhou: ' || sqlerrm);
+    return false;
+  end;
+
+  if v_ok is null then
+    v_ok := false;
+  end if;
+
+  if v_ok then
+    update public.evento_inbox set processado_em = now(), motivo = null where evento_id = p_evento_id;
+    update public.evento_inbox_erros set resolvido_em = now()
+     where evento_id = p_evento_id and resolvido_em is null;
+  end if;
+  return v_ok;
+end;
+$c$ language plpgsql$sql$;
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  drop trigger if exists tr_eventos_loggi_entrega on public.entregas;
+  create trigger tr_eventos_loggi_entrega after insert or update of status, champions_pedido_id, data_entrega_efetiva on public.entregas for each row execute function public.eventos_loggi_entrega();
+end;
+$e382$;
+
 revoke all on function public.loggi_conferir_envio_parcial(uuid) from public, anon;
 grant execute on function public.loggi_conferir_envio_parcial(uuid) to authenticated, service_role;
 revoke all on function public.loggi_travar_parcial_sem_autorizacao(uuid) from public, anon;
 grant execute on function public.loggi_travar_parcial_sem_autorizacao(uuid) to authenticated, service_role;
 revoke all on function public.loggi_guardar_envio_parcial(uuid) from public, anon, authenticated;
 grant execute on function public.loggi_guardar_envio_parcial(uuid) to service_role;
-revoke all on function public.loggi_guardar_pedido_formalizado(uuid) from public, anon;
+revoke all on function public.loggi_guardar_pedido_formalizado(uuid) from public, anon, authenticated;
 grant execute on function public.loggi_guardar_pedido_formalizado(uuid) to service_role;
 commit;
