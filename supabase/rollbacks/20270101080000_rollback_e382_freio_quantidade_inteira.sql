@@ -1,38 +1,55 @@
 -- Desfazer de 20270101080000_e382_freio_quantidade_inteira.sql.
 --
--- Devolve, exatamente como estavam em 20270101070000 (e 20270101060000 para
+-- Devolve, exatamente como estavam em 20270101070000 (e em 20270101060000 para
 -- loggi_guardar_envio_parcial e loggi_cancelar_envio_parcial), os corpos que a
--- 080000 trocou:
---   loggi_travar_parcial_sem_autorizacao, loggi_conferir_envio_parcial,
---   loggi_cancelar_envio_parcial, loggi_guardar_envio_parcial,
---   loggi_guardar_pedido_formalizado e eventos_loggi_entrega.
--- A 080000 nao retira tabela, coluna, policy, indice ou funcao: so troca
--- corpos. Numa base que ainda nao recebeu 20270101060000/070000 (as pecas
--- pedido_itens e envio_parcial_autorizacoes nao existem) o desfazer nao
--- recria estes corpos: recria-los ali quebraria o gasto. As tabelas, se
--- criadas pela 080000, ficam: sao um espelho das que a 060000/070000 criam
--- com "if not exists" e o que esta gravado nelas nao pode cair.
+-- 080000 trocou: loggi_travar_parcial_sem_autorizacao, loggi_conferir_envio_parcial,
+-- loggi_cancelar_envio_parcial, loggi_guardar_envio_parcial,
+-- loggi_guardar_pedido_formalizado, eventos_loggi_entrega e o gatilho
+-- tr_eventos_loggi_entrega; e devolve os acessos das funcoes como na 070000.
+--
+-- A 080000 nao retira tabela, coluna, policy, indice ou funcao: so troca corpos.
+-- As tabelas pedido_itens e envio_parcial_autorizacoes, se criadas pela 080000,
+-- ficam: sao espelho das que 060000/070000 criam com if not exists, e o que esta
+-- gravado nelas nao pode cair.
+--
+-- Numa base que ainda nao recebeu 060000/070000 (as pecas nao existem), o
+-- desfazer nao recria estes corpos: recria-los ali quebraria o gasto.
 
 \set ON_ERROR_STOP on
 begin;
 
 do $e382$
+declare
+  r record;
 begin
-  -- Numa base que ainda nao recebeu 20270101060000/070000 nao ha o que devolver:
-  -- estes corpos falam de pedido_itens, envio_parcial_autorizacoes e da conferencia
-  -- nova; recria-los ali quebraria o gasto. So voltam se as pecas existem.
   if to_regclass('public.pedido_itens') is null
      or to_regclass('public.envio_parcial_autorizacoes') is null
      or to_regprocedure('public.loggi_conferir_envio_parcial(uuid)') is null then
     return;
   end if;
-
+  for r in select p.oid::regprocedure::text as sig, p.prosrc as corpo
+             from pg_proc p
+            where p.oid::regprocedure::text in (
+              'public.loggi_travar_parcial_sem_autorizacao(uuid)',
+              'public.loggi_conferir_envio_parcial(uuid)',
+              'public.loggi_cancelar_envio_parcial(uuid)',
+              'public.loggi_guardar_envio_parcial(uuid)',
+              'public.loggi_guardar_pedido_formalizado(uuid)',
+              'public.eventos_loggi_entrega()') loop
+    execute 'create or replace function ' || r.sig || ' language plpgsql as ' || quote_literal(r.corpo);
+  end loop;
+  drop trigger if exists tr_eventos_loggi_entrega on public.entregas;
+  create trigger tr_eventos_loggi_entrega
+    after insert or update of status, champions_pedido_id, data_entrega_efetiva on public.entregas
+    for each row execute function public.eventos_loggi_entrega();
+end;
+$e382$;
 CREATE OR REPLACE FUNCTION public.loggi_travar_parcial_sem_autorizacao(_entrega_id uuid)
  RETURNS void
  LANGUAGE plpgsql
- STABLE SECURITY DEFINER
+ VOLATILE SECURITY DEFINER
  SET search_path TO ''
-AS $e382$
+AS $e382corpo$
 declare
   v_conferencia jsonb;
 begin
@@ -62,15 +79,14 @@ begin
   raise exception 'envio_parcial_nao_autorizado: esta remessa deixa o pedido incompleto e o pedido nao tem envio parcial autorizado'
     using errcode = '42501';
 end;
-$e382$
-;
+$e382corpo$;
 
 CREATE OR REPLACE FUNCTION public.loggi_conferir_envio_parcial(_entrega_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
-STABLE SECURITY DEFINER
+VOLATILE SECURITY DEFINER
 SET search_path TO ''
-AS $e382$
+AS $e382corpo$
 declare
   v_pedido text;
   v_item record;
@@ -220,14 +236,14 @@ begin
     'sem_total', v_sem_total,
     'itens', v_falta);
 end;
-$e382$;
+$e382corpo$;
 
 create or replace function public.loggi_cancelar_envio_parcial(p_evento_id uuid)
 returns boolean
 language plpgsql
-security definer
+volatile security definer
 set search_path = ''
-as $e382$
+as $e382corpo$
 declare
   v_pedido text;
 begin
@@ -247,14 +263,14 @@ begin
      and cancelada_em is null;
   return true;
 end;
-$e382$;
+$e382corpo$;
 
 create or replace function public.loggi_guardar_envio_parcial(p_evento_id uuid)
 returns boolean
 language plpgsql
-security definer
+volatile security definer
 set search_path = ''
-as $e382$
+as $e382corpo$
 declare
   v_ids        jsonb;
   v_dados      jsonb;
@@ -314,14 +330,14 @@ begin
 
   return true;
 end;
-$e382$;
+$e382corpo$;
 
 CREATE OR REPLACE FUNCTION public.loggi_guardar_pedido_formalizado(p_evento_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
- SECURITY DEFINER
+ VOLATILE SECURITY DEFINER
  SET search_path TO ''
-AS $e382$
+AS $e382corpo$
 declare
   v_ids   jsonb;
   v_dados jsonb;
@@ -366,15 +382,14 @@ begin
   end loop;
   return true;
 end;
-$e382$
-;
+$e382corpo$;
 
 CREATE OR REPLACE FUNCTION public.eventos_loggi_entrega()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $e382$
+AS $e382corpo$
 declare
   v_itens     jsonb;
   v_motivo    text;
@@ -479,29 +494,20 @@ begin
   end;
   return new;
 end;
-$e382$;
+$e382corpo$'
 
-end
-$e382$;
-
--- Acessos como estavam em 070000: os corpos originais mandavam no proprio arquivo.
-
-do $e382$
-begin
-  if to_regprocedure('public.loggi_conferir_envio_parcial(uuid)') is null then
-    return;
-  end if;
-  revoke all on function public.loggi_conferir_envio_parcial(uuid) from public, anon;
-  grant execute on function public.loggi_conferir_envio_parcial(uuid) to authenticated, service_role;
-  revoke all on function public.loggi_travar_parcial_sem_autorizacao(uuid) from public, anon;
-  grant execute on function public.loggi_travar_parcial_sem_autorizacao(uuid) to authenticated, service_role;
-  revoke all on function public.loggi_guardar_envio_parcial(uuid) from public, anon, authenticated;
-  grant execute on function public.loggi_guardar_envio_parcial(uuid) to service_role;
-  revoke all on function public.loggi_cancelar_envio_parcial(uuid) from public, anon, authenticated;
-  grant execute on function public.loggi_cancelar_envio_parcial(uuid) to service_role;
-  revoke all on function public.loggi_guardar_pedido_formalizado(uuid) from public, anon;
-  grant execute on function public.loggi_guardar_pedido_formalizado(uuid) to service_role;
-end
+  execute $sql$revoke all on function public.loggi_conferir_envio_parcial(uuid) from public, anon$sql$;
+  execute $sql$grant execute on function public.loggi_conferir_envio_parcial(uuid) to authenticated, service_role$sql$;
+  execute $sql$revoke all on function public.loggi_travar_parcial_sem_autorizacao(uuid) from public, anon$sql$;
+  execute $sql$grant execute on function public.loggi_travar_parcial_sem_autorizacao(uuid) to authenticated, service_role$sql$;
+  execute $sql$revoke all on function public.loggi_guardar_envio_parcial(uuid) from public, anon, authenticated$sql$;
+  execute $sql$grant execute on function public.loggi_guardar_envio_parcial(uuid) to service_role$sql$;
+  execute $sql$revoke all on function public.loggi_cancelar_envio_parcial(uuid) from public, anon, authenticated$sql$;
+  execute $sql$grant execute on function public.loggi_cancelar_envio_parcial(uuid) to service_role$sql$;
+  execute $sql$revoke all on function public.loggi_guardar_pedido_formalizado(uuid) from public, anon$sql$;
+  execute $sql$grant execute on function public.loggi_guardar_pedido_formalizado(uuid) to service_role$sql$;
+end;
 $e382$;
 
 commit;
+
