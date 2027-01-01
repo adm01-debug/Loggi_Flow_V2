@@ -148,6 +148,7 @@ begin
       v_falta := v_falta || jsonb_build_object(
         'champions_item_id', v_item.champions_item_id,
         'fracionado', to_char(v_item.quantidade, 'FM999999999999999990.99'));
+      v_parcial := true;
       continue;
     end if;
 
@@ -242,16 +243,21 @@ begin
                                                    where i.entrega_id = _entrega_id
                                                      and i.champions_item_id = v_pend.champions_item_id), 0) < v_pend.total then
         -- Item do pedido que fica para tras: a remessa nao fecha o pedido.
-        -- Entra na falta (o que ainda teria de sair para fechar), senao
-        -- 'completo' saia true com o pedido pela metade.
+        -- Entra na falta com o que ainda teria de SAIR para fechar, senao
+        -- 'completo' saia true com o pedido pela metade. O numero e o que falta
+        -- despachar; o autorizado de verdade ja foi conferido item a item
+        -- acima (senao o autorizado seria cobrado duas vezes).
         v_parcial := true;
-        v_falta := v_falta || jsonb_build_object(
-          'champions_item_id', v_pend.champions_item_id,
-          'falta_autorizar', (v_pend.total - coalesce(v_pend.ja_todos, 0)
-            - coalesce((select sum(i.quantidade)
-                          from public.entrega_itens i
-                         where i.entrega_id = _entrega_id
-                           and i.champions_item_id = v_pend.champions_item_id), 0))::text);
+        if not exists (select 1 from jsonb_array_elements(v_falta) f
+                        where f->>'champions_item_id' = v_pend.champions_item_id) then
+          v_falta := v_falta || jsonb_build_object(
+            'champions_item_id', v_pend.champions_item_id,
+            'falta_autorizar', (v_pend.total - coalesce(v_pend.ja_todos, 0)
+              - coalesce((select sum(i.quantidade)
+                            from public.entrega_itens i
+                           where i.entrega_id = _entrega_id
+                             and i.champions_item_id = v_pend.champions_item_id), 0))::text);
+        end if;
       end if;
     end loop;
   else

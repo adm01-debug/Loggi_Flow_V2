@@ -151,6 +151,123 @@ BEGIN
   IF v_r <> 'passou' THEN RAISE EXCEPTION 'E382 freio: remessa completa deveria passar: %', v_r; END IF;
 END $$;
 
+-- Caso 6b (achado na conferencia da #1572): o que ja saiu conta mesmo quando
+-- uma remessa anterior levou o TOTAL daquele item. Antes a remessa do total
+-- ficava de fora da conta e o mesmo total saia de novo (2x10 num pedido de 10).
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000008', 'pedido.formalizado@2',
+  '{"champions_pedido_id":"ped-6b"}'::jsonb,
+  '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":10}]}'::jsonb);
+INSERT INTO public.entregas (id, champions_pedido_id) VALUES
+  ('e3820000-0000-0000-0000-00000000c001', 'ped-6b'),
+  ('e3820000-0000-0000-0000-00000000c002', 'ped-6b');
+DO $$
+DECLARE v_r text;
+BEGIN
+  IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000008') THEN
+    RAISE EXCEPTION 'E382 freio: formalizado do ped-6b deveria passar';
+  END IF;
+  v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000c001',
+    '[{"champions_item_id":"item-a","quantidade":10}]');
+  IF v_r <> 'passou' THEN
+    RAISE EXCEPTION 'E382 freio: remessa que fecha o pedido deveria passar: %', v_r;
+  END IF;
+  v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000c002',
+    '[{"champions_item_id":"item-a","quantidade":10}]');
+  IF v_r = 'passou' THEN
+    RAISE EXCEPTION 'E382 freio: segunda remessa do total deveria recusar (pedido ja fechado)';
+  END IF;
+END $$;
+
+-- Caso 6c (achado na conferencia da #1572): remessa que deixa item do pedido
+-- para tras nao pode sair como completa.
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000009', 'pedido.formalizado@2',
+  '{"champions_pedido_id":"ped-6c"}'::jsonb,
+  '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":10},{"champions_item_id":"item-b","quantidade":5}]}'::jsonb);
+INSERT INTO public.entregas (id, champions_pedido_id) VALUES
+  ('e3820000-0000-0000-0000-00000000d001', 'ped-6c');
+DO $$
+DECLARE v_r text;
+BEGIN
+  IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000009') THEN
+    RAISE EXCEPTION 'E382 freio: formalizado do ped-6c deveria passar';
+  END IF;
+  -- item-a completo, item-b nada: antes saia 'completo: true' e despachava.
+  v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000d001',
+    '[{"champions_item_id":"item-a","quantidade":10}]');
+  IF v_r = 'passou' THEN
+    RAISE EXCEPTION 'E382 freio: remessa sem um dos itens do pedido deveria recusar';
+  END IF;
+  IF v_r NOT LIKE 'envio_parcial_acima_do_autorizado:%item-b%' THEN
+    RAISE EXCEPTION 'E382 freio: recusa deveria apontar o item que falta: %', v_r;
+  END IF;
+END $$;
+
+-- Caso 6d (achado na conferencia da #1572): pedido cancelado marca os itens
+-- (sem apagar) e o item cancelado nao conta mais como falta.
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000010', 'pedido.formalizado@2',
+  '{"champions_pedido_id":"ped-6d"}'::jsonb,
+  '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":10},{"champions_item_id":"item-b","quantidade":5}]}'::jsonb),
+ ('e3820000-0000-0000-0000-000000000011', 'pedido.cancelado@1',
+  '{"champions_pedido_id":"ped-6d"}'::jsonb,
+  '{"assunto":"cancelado"}'::jsonb);
+DO $$
+BEGIN
+  IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000010') THEN
+    RAISE EXCEPTION 'E382 freio: formalizado do ped-6d deveria passar';
+  END IF;
+  IF NOT public.loggi_cancelar_envio_parcial('e3820000-0000-0000-0000-000000000011') THEN
+    RAISE EXCEPTION 'E382 freio: cancelamento do ped-6d deveria passar';
+  END IF;
+  IF (SELECT count(*) FROM public.pedido_itens WHERE pedido_id = 'ped-6d') <> 2 THEN
+    RAISE EXCEPTION 'E382 freio: pedido cancelado nao pode apagar item';
+  END IF;
+  IF (SELECT count(*) FROM public.pedido_itens
+       WHERE pedido_id = 'ped-6d' AND cancelado_em IS NOT NULL) <> 2 THEN
+    RAISE EXCEPTION 'E382 freio: pedido cancelado deveria marcar cancelado_em nos itens';
+  END IF;
+END $$;
+
+-- Caso 6e (achado na conferencia da #1572): a prova da fracao nao pode ser
+-- arredondada ('0.5' saia '1' no to_char).
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000012', 'pedido.formalizado@2',
+  '{"champions_pedido_id":"ped-6e"}'::jsonb,
+  '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":10}]}'::jsonb);
+INSERT INTO public.entregas (id, champions_pedido_id) VALUES
+  ('e3820000-0000-0000-0000-00000000e001', 'ped-6e');
+DO $$
+DECLARE v_conf jsonb;
+BEGIN
+  IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000012') THEN
+    RAISE EXCEPTION 'E382 freio: formalizado do ped-6e deveria passar';
+  END IF;
+  INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
+  VALUES ('e3820000-0000-0000-0000-00000000e001', 'item-a', 0.5);
+  v_conf := public.loggi_conferir_envio_parcial('e3820000-0000-0000-0000-00000000e001');
+  IF (v_conf->'itens'->0->>'fracionado') <> '0.5' THEN
+    RAISE EXCEPTION 'E382 freio: prova da fracao errada: %', v_conf->'itens';
+  END IF;
+END $$;
+
+-- Caso 6f (achado na conferencia da #1572): remessa com item invalido nao
+-- grava NADA do pedido (antes o item anterior ao invalido ficava gravado).
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+ ('e3820000-0000-0000-0000-000000000013', 'pedido.formalizado@2',
+  '{"champions_pedido_id":"ped-6f"}'::jsonb,
+  '{"assunto":"formalizado","itens":[{"champions_item_id":"item-a","quantidade":10},{"champions_item_id":"item-b","quantidade":0}]}'::jsonb);
+DO $$
+BEGIN
+  IF public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000013') THEN
+    RAISE EXCEPTION 'E382 freio: pedido com item invalido deveria falhar';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.pedido_itens WHERE pedido_id = 'ped-6f') THEN
+    RAISE EXCEPTION 'E382 freio: pedido recusado nao pode gravar item nenhum';
+  END IF;
+END $$;
+
 -- Caso 7: autorizacao com fracao (60.5) e recusada pelo tratador, com falha visivel.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
  ('e3820000-0000-0000-0000-000000000005', 'pedido.decisao_tomada@1',
@@ -175,7 +292,7 @@ BEGIN
   END IF;
 END $$;
 
--- Caso 8: autorizacao inteira (item B 40) e gravada e libera remessa parcial.
+-- Caso 8: autorizacao dos dois itens (A 100, B 50) e gravada e libera remessa parcial.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
  ('e3820000-0000-0000-0000-000000000007', 'pedido.formalizado@2',
   '{"champions_pedido_id":"ped-8"}'::jsonb,
@@ -183,7 +300,7 @@ INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
  ('e3820000-0000-0000-0000-000000000006', 'pedido.decisao_tomada@1',
   '{"champions_pedido_id":"ped-8","champions_decisao_id":"dec-int"}'::jsonb,
   '{"pedido_numero":"PED-8","assunto":"envio_parcial","decisao":"aprovada","tomada_em":"2026-12-30T12:00:00Z",
-    "itens":[{"champions_item_id":"item-b","quantidade":40}]}'::jsonb);
+    "itens":[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":50}]}'::jsonb);
 
 INSERT INTO public.entregas (id, champions_pedido_id) VALUES
   ('e3820000-0000-0000-0000-00000000b001', 'ped-8');
@@ -196,12 +313,13 @@ BEGIN
   END IF;
   v_ok := public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000006');
   IF NOT v_ok THEN RAISE EXCEPTION 'E382 freio: autorizacao inteira deveria passar'; END IF;
-  IF (SELECT count(*) FROM public.envio_parcial_autorizacoes WHERE champions_decisao_id = 'dec-int') <> 1 THEN
-    RAISE EXCEPTION 'E382 freio: autorizacao inteira deveria gravar 1 item';
+  IF (SELECT count(*) FROM public.envio_parcial_autorizacoes WHERE champions_decisao_id = 'dec-int') <> 2 THEN
+    RAISE EXCEPTION 'E382 freio: autorizacao inteira deveria gravar 2 itens';
   END IF;
-  -- Remessa B 40: parcial (40 < 50) mas cabe no autorizado (40): passa.
+  -- Remessa A 100 + B 40: B fica parcial (40 < 50), mas 40 e o que foi
+  -- autorizado para B, e A vai completo. Passa.
   v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000b001',
-    '[{"champions_item_id":"item-b","quantidade":40}]');
+    '[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":40}]');
   IF v_r <> 'passou' THEN
     RAISE EXCEPTION 'E382 freio: parcial autorizado deveria passar, recusou: %', v_r;
   END IF;
