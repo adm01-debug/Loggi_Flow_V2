@@ -17,17 +17,16 @@
 --   (4) LEITURA: envio_parcial_autorizacoes e pedido_itens so leem com papel
 --       (pode_ler_dado_sensivel), nunca using (true).
 --
--- Esta migration e a PRIMEIRA das tres da entrega (060000 -> 070000 -> 080000)
--- e ja traz a versao final de cada peca, para que 20261228210000 encontre a
--- funcao da trava e o gatilho ja chame o freio em base que nasce do zero.
--- As duas seguintes repetem os corpos (idempotentes) para o caso de as
--- anteriores ja terem sido aplicadas antes em outra ordem.
+-- Esta e a QUARTA migration da entrega e a UNICA a trazer o delta: vem
+-- DEPOIS de 20270101060000 e 20270101070000, que ficam intocadas. As pecas
+-- abaixo redefinem corpos que ja existem (nas duas anteriores ou no ar) e
+-- acrescentam so o que o freio exige.
 --
--- Nada e reescrito do zero: os corpos abaixo sao os do ar/finais, com so o
--- ponto pedido mudado.
+-- Nada e reescrito do zero: os corpos abaixo sao os do ar, com so o ponto
+-- pedido mudado. Conferido com compara-funcoes.py: "Nada some."
 --
--- Ordem obrigatoria (as tres sobem juntas, nesta ordem):
---   20270101060000 -> 20270101070000 -> 20270101080000.
+-- Ordem obrigatoria (as quatro sobem juntas, nesta ordem):
+--   20261228210000 -> 20270101060000 -> 20270101070000 -> 20270101080000.
 begin;
 
 -- -----------------------------------------------------------------------------
@@ -615,7 +614,7 @@ begin
       when v_tipo = 'pedido.despachado' then jsonb_build_object(
         'despachado_em', coalesce(to_jsonb(new.data_despacho), to_jsonb(now())))
       else jsonb_build_object(
-        'entregue_em', new.data_entrega_efetiva)
+        'entregue_em', coalesce(to_jsonb(new.data_entrega_efetiva), to_jsonb(now())))
     end;
 
   if new.nf_remessa is not null then
