@@ -1,8 +1,8 @@
-/* eslint-disable max-lines */
+﻿/* eslint-disable max-lines */
 /**
  * Fase 8 do plano Braspress (etapas 117 a 125): conferencia das faturas da
  * transportadora. As tabelas `faturas_transportadora` e `itens_fatura` existiam
- * desde a migration `20261207220000` sem nenhuma tela — o valor cobrado nao
+ * desde a migration `20261207220000` sem nenhuma tela â€” o valor cobrado nao
  * tinha onde ser comparado com o frete cotado. Esta tela fecha o ciclo: importa
  * os CT-es, vincula o frete cotado de `entregas.valor_frete`, aponta divergencia
  * de valor e de peso (`entregas.peso_kg`/`peso_cubado_kg`),
@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/table";
 import {
   AlertTriangle,
+  Ban,
   CalendarClock,
   CheckCircle2,
   Download,
@@ -108,6 +109,7 @@ interface Fatura {
   boleto_url: string | null;
   linha_digitavel: string | null;
   status: StatusFatura;
+  motivo_cancelamento: string | null;
   observacoes: string | null;
   transportadoras: {
     nome_fantasia: string | null;
@@ -173,7 +175,7 @@ const nomeDaTransportadora = (fatura: Fatura) =>
 
 const SELECAO_FATURA = `
   id, transportadora_id, numero, serie, emissao, vencimento, valor_total,
-  boleto_url, linha_digitavel, status, observacoes,
+  boleto_url, linha_digitavel, status, observacoes, motivo_cancelamento,
   transportadoras ( nome_fantasia, razao_social ),
   itens_fatura (
     id, numero_cte, chave_cte, chave_nfe, valor_cobrado, valor_cotado,
@@ -394,8 +396,10 @@ export default function FaturasTransportadora() {
       if (error) throw error;
       assertGravou(count, "Remover a fatura");
     },
-    onSuccess: () => {
-      toast.success("Fatura removida");
+    onSuccess: (_, { status }) => {
+      toast.success(
+        status === "cancelada" ? "Fatura cancelada" : "Fatura atualizada",
+      );
       setFaturaAberta(null);
       queryClient.invalidateQueries({ queryKey: ["faturas-transportadora"] });
     },
@@ -407,13 +411,21 @@ export default function FaturasTransportadora() {
     mutationFn: async ({
       id,
       status,
+      motivo,
     }: {
       id: string;
       status: StatusFatura;
+      motivo?: string;
     }) => {
+      // E365: cancelar exige motivo — o banco recusa fatura cancelada sem ele.
       const { error, count } = await supabase
         .from("faturas_transportadora")
-        .update({ status }, { count: "exact" })
+        .update(
+          status === "cancelada"
+            ? { status, motivo_cancelamento: motivo ?? null }
+            : { status },
+          { count: "exact" },
+        )
         .eq("id", id);
       if (error) throw error;
       assertGravou(count, "Mudar o status da fatura");
@@ -424,6 +436,28 @@ export default function FaturasTransportadora() {
     onError: (erro: Error) =>
       toast.error(`Nao foi possivel mudar o status: ${erro.message}`),
   });
+
+  // E365: cancelar exige motivo. Fatura cancelada sem porque não se explica depois.
+  const cancelarFatura = (fatura: Fatura) => {
+    const motivo = window.prompt(
+      `Motivo do cancelamento da fatura ${fatura.numero}:`,
+    );
+    if (motivo === null) return;
+    const limpo = motivo.trim();
+    if (!limpo) {
+      toast.error("Informe o motivo do cancelamento.");
+      return;
+    }
+    alterarStatusFatura.mutate(
+      { id: fatura.id, status: "cancelada", motivo: limpo },
+      {
+        onSuccess: () => {
+          toast.success("Fatura cancelada");
+          setFaturaAberta(null);
+        },
+      },
+    );
+  };
 
   const importarItens = useMutation({
     mutationFn: async ({
@@ -731,7 +765,7 @@ export default function FaturasTransportadora() {
                     )}
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {`${nomeDaTransportadora(fatura)} · vencimento ${dataBr(fatura.vencimento)}`}
+                    {`${nomeDaTransportadora(fatura)} Â· vencimento ${dataBr(fatura.vencimento)}`}
                   </p>
                 </div>
 
@@ -922,7 +956,13 @@ export default function FaturasTransportadora() {
             <DialogDescription>
               Cabecalho da fatura recebida da transportadora.
             </DialogDescription>
-          </DialogHeader>
+                {faturaSelecionada.status === "cancelada" &&
+                  faturaSelecionada.motivo_cancelamento && (
+                    <p className="text-sm text-destructive">
+                      Cancelada: {faturaSelecionada.motivo_cancelamento}
+                    </p>
+                  )}
+                </DialogHeader>
           {formulario && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1 sm:col-span-2">
@@ -1161,9 +1201,9 @@ export default function FaturasTransportadora() {
                   </Badge>
                 </DialogTitle>
                 <DialogDescription>
-                  {nomeDaTransportadora(faturaSelecionada)} · emissao{" "}
-                  {dataBr(faturaSelecionada.emissao)} · vencimento{" "}
-                  {dataBr(faturaSelecionada.vencimento)} ·{" "}
+                  {nomeDaTransportadora(faturaSelecionada)} Â· emissao{" "}
+                  {dataBr(faturaSelecionada.emissao)} Â· vencimento{" "}
+                  {dataBr(faturaSelecionada.vencimento)} Â·{" "}
                   {formatCurrency(faturaSelecionada.valor_total)}
                 </DialogDescription>
               </DialogHeader>
@@ -1284,7 +1324,7 @@ export default function FaturasTransportadora() {
                                     >
                                       {conferido.status}
                                       {conferido.motivo
-                                        ? ` · ${conferido.motivo}`
+                                        ? ` Â· ${conferido.motivo}`
                                         : ""}
                                     </Badge>
                                   </TableCell>
@@ -1383,6 +1423,17 @@ export default function FaturasTransportadora() {
                     }
                   >
                     Marcar paga
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => cancelarFatura(faturaSelecionada)}
+                    disabled={
+                      faturaSelecionada.status === "cancelada" ||
+                      alterarStatusFatura.isPending
+                    }
+                  >
+                    <Ban className="mr-2 h-4 w-4" />
+                    Cancelar fatura
                   </Button>
                   <Button
                     variant="ghost"
