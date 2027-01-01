@@ -130,6 +130,7 @@ begin
   end if;
 
   if to_regclass('public.pedido_itens') is null
+     or to_regclass('public.envio_parcial_autorizacoes') is null
      or to_regprocedure('public.loggi_conferir_envio_parcial(uuid)') is null then
     return;
   end if;
@@ -142,8 +143,12 @@ begin
       raise exception 'envio_parcial_sem_total_do_pedido: o sistema ainda nao recebeu o total deste pedido (pedido.formalizado); nao da para dizer se a remessa fecha o pedido'
         using errcode = '42501';
     end if;
-    -- 'remessa sem pedido do Champions': forca o resto do contrato, passa.
-    return;
+    -- So a remessa sem pedido do Champions passa (forca o resto do contrato).
+    if v_conferencia->>'motivo' = 'remessa sem pedido do Champions' then
+      return;
+    end if;
+    raise exception 'envio_parcial_nao_autorizado: remessa sem itens; nao da para conferir o envio parcial'
+      using errcode = '42501';
   end if;
   if jsonb_array_length(coalesce(v_conferencia->'sem_total', '[]'::jsonb)) > 0 then
     raise exception 'envio_parcial_sem_total_do_pedido: o sistema ainda nao recebeu o total deste pedido (pedido.formalizado); nao da para dizer se a remessa fecha o pedido'
@@ -273,7 +278,10 @@ declare
   v_igual_total jsonb := '[]'::jsonb;
   v_pend record;
 begin
-  if to_regclass('public.pedido_itens') is null then
+  -- Base sem as pecas do despacho (pedido_itens e autorizacoes): nao ha
+  -- total nem autorizacao a conferir; a remessa nao e recusada por aqui.
+  if to_regclass('public.pedido_itens') is null
+     or to_regclass('public.envio_parcial_autorizacoes') is null then
     return jsonb_build_object('completo', true, 'motivo', 'remessa sem pedido do Champions', 'itens', '[]'::jsonb);
   end if;
 
@@ -593,6 +601,11 @@ begin
     return false;
   end if;
 
+  if to_regclass('public.envio_parcial_autorizacoes') is null
+     or to_regclass('public.pedido_itens') is null then
+    return false;
+  end if;
+
   update public.envio_parcial_autorizacoes
      set cancelada_em = coalesce(cancelada_em, now())
    where champions_pedido_id = v_pedido
@@ -847,7 +860,8 @@ begin
   -- E382: despacho confere o envio parcial contra o total do pedido (contrato
   -- secao 4). Recusa (42501) ANTES de publicar; o resto do gatilho e o do ar.
   if v_tipo = 'pedido.despachado'
-     and (tg_op = 'INSERT' or old.status is distinct from 'despachado') then
+     and (tg_op = 'INSERT' or old.status is distinct from 'despachado'
+          or old.champions_pedido_id is distinct from new.champions_pedido_id) then
     perform public.loggi_travar_parcial_sem_autorizacao(new.id);
   end if;
 
