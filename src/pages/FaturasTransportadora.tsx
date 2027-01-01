@@ -1,8 +1,8 @@
-﻿/* eslint-disable max-lines */
+/* eslint-disable max-lines */
 /**
  * Fase 8 do plano Braspress (etapas 117 a 125): conferencia das faturas da
  * transportadora. As tabelas `faturas_transportadora` e `itens_fatura` existiam
- * desde a migration `20261207220000` sem nenhuma tela â€” o valor cobrado nao
+ * desde a migration `20261207220000` sem nenhuma tela — o valor cobrado nao
  * tinha onde ser comparado com o frete cotado. Esta tela fecha o ciclo: importa
  * os CT-es, vincula o frete cotado de `entregas.valor_frete`, aponta divergencia
  * de valor e de peso (`entregas.peso_kg`/`peso_cubado_kg`),
@@ -396,10 +396,8 @@ export default function FaturasTransportadora() {
       if (error) throw error;
       assertGravou(count, "Remover a fatura");
     },
-    onSuccess: (_, { status }) => {
-      toast.success(
-        status === "cancelada" ? "Fatura cancelada" : "Fatura atualizada",
-      );
+    onSuccess: () => {
+      toast.success("Fatura removida");
       setFaturaAberta(null);
       queryClient.invalidateQueries({ queryKey: ["faturas-transportadora"] });
     },
@@ -418,14 +416,13 @@ export default function FaturasTransportadora() {
       motivo?: string;
     }) => {
       // E365: cancelar exige motivo — o banco recusa fatura cancelada sem ele.
+      const alteracao =
+        status === "cancelada"
+          ? { status, motivo_cancelamento: motivo ?? null }
+          : { status };
       const { error, count } = await supabase
         .from("faturas_transportadora")
-        .update(
-          status === "cancelada"
-            ? { status, motivo_cancelamento: motivo ?? null }
-            : { status },
-          { count: "exact" },
-        )
+        .update(alteracao, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
       assertGravou(count, "Mudar o status da fatura");
@@ -437,7 +434,7 @@ export default function FaturasTransportadora() {
       toast.error(`Nao foi possivel mudar o status: ${erro.message}`),
   });
 
-  // E365: cancelar exige motivo. Fatura cancelada sem porque não se explica depois.
+  // E365: cancelar exige motivo. Fatura cancelada sem porquê não se explica depois.
   const cancelarFatura = (fatura: Fatura) => {
     const motivo = window.prompt(
       `Motivo do cancelamento da fatura ${fatura.numero}:`,
@@ -765,7 +762,7 @@ export default function FaturasTransportadora() {
                     )}
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {`${nomeDaTransportadora(fatura)} Â· vencimento ${dataBr(fatura.vencimento)}`}
+                    {`${nomeDaTransportadora(fatura)} · vencimento ${dataBr(fatura.vencimento)}`}
                   </p>
                 </div>
 
@@ -956,13 +953,7 @@ export default function FaturasTransportadora() {
             <DialogDescription>
               Cabecalho da fatura recebida da transportadora.
             </DialogDescription>
-                {faturaSelecionada.status === "cancelada" &&
-                  faturaSelecionada.motivo_cancelamento && (
-                    <p className="text-sm text-destructive">
-                      Cancelada: {faturaSelecionada.motivo_cancelamento}
-                    </p>
-                  )}
-                </DialogHeader>
+          </DialogHeader>
           {formulario && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1 sm:col-span-2">
@@ -1201,11 +1192,17 @@ export default function FaturasTransportadora() {
                   </Badge>
                 </DialogTitle>
                 <DialogDescription>
-                  {nomeDaTransportadora(faturaSelecionada)} Â· emissao{" "}
-                  {dataBr(faturaSelecionada.emissao)} Â· vencimento{" "}
-                  {dataBr(faturaSelecionada.vencimento)} Â·{" "}
+                  {nomeDaTransportadora(faturaSelecionada)} · emissao{" "}
+                  {dataBr(faturaSelecionada.emissao)} · vencimento{" "}
+                  {dataBr(faturaSelecionada.vencimento)} ·{" "}
                   {formatCurrency(faturaSelecionada.valor_total)}
                 </DialogDescription>
+                {faturaSelecionada.status === "cancelada" &&
+                  faturaSelecionada.motivo_cancelamento && (
+                    <p className="text-sm text-destructive">
+                      Cancelada: {faturaSelecionada.motivo_cancelamento}
+                    </p>
+                  )}
               </DialogHeader>
 
               {(() => {
@@ -1324,7 +1321,7 @@ export default function FaturasTransportadora() {
                                     >
                                       {conferido.status}
                                       {conferido.motivo
-                                        ? ` Â· ${conferido.motivo}`
+                                        ? ` · ${conferido.motivo}`
                                         : ""}
                                     </Badge>
                                   </TableCell>
