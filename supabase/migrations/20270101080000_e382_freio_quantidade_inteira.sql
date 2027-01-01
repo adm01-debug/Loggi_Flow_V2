@@ -57,13 +57,8 @@ begin
   end if;
 
   v_conferencia := public.loggi_conferir_envio_parcial(_entrega_id);
-  -- 'completo' = fecha todos os itens do pedido (nunca exige autorizacao);
-  -- 'fecha' = os itens da remessa fecham (sozinha nao basta: a remessa pode
-  -- deixar item do pedido pendente). So o 'completo' passa direto.
-  if coalesce((v_conferencia->>'completo')::boolean, true) then
-    return;
-  end if;
-
+  -- Motivos proprios (total desconhecido, remessa sem itens) vem primeiro:
+  -- sem eles a conferencia nao consegue dizer se a remessa fecha o pedido.
   if v_conferencia ? 'motivo' then
     if v_conferencia->>'motivo' like 'total do pedido%' then
       raise exception 'envio_parcial_sem_total_do_pedido: o sistema ainda nao recebeu o total deste pedido (pedido.formalizado); nao da para dizer se a remessa fecha o pedido'
@@ -75,6 +70,11 @@ begin
   if jsonb_array_length(coalesce(v_conferencia->'sem_total', '[]'::jsonb)) > 0 then
     raise exception 'envio_parcial_sem_total_do_pedido: o sistema ainda nao recebeu o total deste pedido (pedido.formalizado); nao da para dizer se a remessa fecha o pedido'
       using errcode = '42501';
+  end if;
+  -- 'fecha' = todos os itens do pedido completos (despachado + remessa): nunca
+  -- exige autorizacao, passa direto.
+  if coalesce((v_conferencia->>'fecha')::boolean, false) then
+    return;
   end if;
   if exists (select 1 from jsonb_array_elements(coalesce(v_conferencia->'itens', '[]'::jsonb)) x
               where x ? 'fracionado') then
@@ -336,13 +336,12 @@ begin
     v_parcial := true;
   end if;
 
-  -- 'completo' = a remessa fecha todos os itens do pedido: nunca exige
-  -- autorizacao. 'fecha' = fecha os itens da remessa, mas deixa item do pedido
-  -- pendente: so passa pelo ramo de parcial (cada item da remessa dentro do
-  -- autorizado, sem falta apontada).
+  -- 'fecha' = todos os itens do pedido ficam completos (despachado + remessa):
+  -- nunca exige autorizacao. 'completo' = pode despachar ja: fecha, ou remessa
+  -- parcial com cada item da remessa dentro do autorizado e sem falta.
   return jsonb_build_object(
-    'completo', not v_parcial and jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
-    'fecha', jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
+    'completo', jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
+    'fecha', not v_parcial and jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
     'parcial', v_parcial,
     'sem_total', v_sem_total,
     'itens', v_falta);
