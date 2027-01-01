@@ -214,6 +214,11 @@ DO $$ BEGIN
     PERFORM public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
     RAISE EXCEPTION 'E382 remessa 3: A 40 acima do autorizado passou';
   EXCEPTION WHEN insufficient_privilege THEN
+    -- A 40 ainda cabe em A 60 (0 ja saiu + 40 <= 60). B 10 cabe em B 10,
+    -- mas falta B 50 (total 50, ja saiu 0): o item ausente aponta o que
+    -- falta do outro item; aqui o que falta de B e 50 - 10 = 40 do resto?
+    -- Nesse estado o B nao fechou; o que falta de B e 50 e o autorizado e
+    -- 10, entao o que falta autorizar e 40.
     IF SQLERRM NOT LIKE '%item-b%faltam 40%' THEN
       RAISE EXCEPTION 'E382 remessa 3: mensagem sem o item: %', SQLERRM;
     END IF;

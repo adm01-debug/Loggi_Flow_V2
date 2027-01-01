@@ -314,9 +314,9 @@ begin
     v_parcial := false;
   end if;
 
-  -- Item que falta COM esta remessa e ficaria de fora (nao esta na remessa
-  -- ou esta em quantidade que nao fecha o item): a parte que falta precisa
-  -- estar coberta pelo autorizado; senao aponta o item e quanto falta.
+  -- Item do pedido que continua aberto depois desta remessa: o que ainda
+  -- falta dele nao esta coberto pelo autorizado (o autorizado de cada item e
+  -- um limite proprio). Aponta o item e quanto falta autorizar.
   if not v_fecha then
     for v_item in
       select t.champions_item_id,

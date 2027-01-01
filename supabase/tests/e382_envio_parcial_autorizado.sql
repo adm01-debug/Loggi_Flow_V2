@@ -155,8 +155,9 @@ SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000002',
   '[{"champions_item_id":"item-a","quantidade":1}]', 'caso 3 (A 1 depois de 60 autorizados)');
 
 -- Caso 4 (contrato): remessa A 40 + B 50 fecha o pedido (60+40=100, 0+50=50):
--- completo nunca exige autorizacao. B 50 usa os 10 autorizados e o resto que
--- fecha o pedido; A 40 e o resto de A.
+-- completo nunca exige autorizacao. Aqui o B 50 sozinho nao cabe no
+-- autorizado de B (10), mas a remessa fecha o pedido (A 100 e B 50), entao
+-- passa.
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000003',
   '[{"champions_item_id":"item-a","quantidade":40},{"champions_item_id":"item-b","quantidade":50}]',
   'caso 4 (A 40 + B 50 fecha o pedido)');
