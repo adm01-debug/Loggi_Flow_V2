@@ -141,9 +141,11 @@ BEGIN
   END IF;
 END $$;
 
--- Caso 2: remessa A 60: despacha.
+-- Caso 2: remessa A 60: despacha (60 <= autorizado de A 60). O B fica para
+-- outra remessa e nao entra na conta desta: a regra so olha os itens da
+-- remessa (contrato secao 4).
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000001',
-  '[{"champions_item_id":"item-a","quantidade":60}]', 'caso 2');
+  '[{"champions_item_id":"item-a","quantidade":60}]', 'caso 2 (A 60)');
 
 -- Caso 3 (contrato): depois do 2 (A 60 despachado), remessa A 1 (faltam 40 de A
 -- e 50 de B): recusa, porque o autorizado de A (60) ja saiu inteiro. A regra do
@@ -153,8 +155,9 @@ SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000002',
   '[{"champions_item_id":"item-a","quantidade":1}]', 'caso 3 (A 1 depois de 60 autorizados)');
 
 -- Caso 4 (contrato): remessa A 40 + B 50 fecha o pedido (60+40=100, 0+50=50):
--- completo nunca exige autorizacao. B 50 usa os 10 autorizados e o resto que
--- fecha o pedido; A 40 e o resto de A.
+-- completo nunca exige autorizacao. Aqui o B 50 sozinho nao cabe no
+-- autorizado de B (10), mas a remessa fecha o pedido (A 100 e B 50), entao
+-- passa.
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000003',
   '[{"champions_item_id":"item-a","quantidade":40},{"champions_item_id":"item-b","quantidade":50}]',
   'caso 4 (A 40 + B 50 fecha o pedido)');

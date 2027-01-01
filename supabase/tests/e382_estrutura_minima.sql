@@ -18,6 +18,9 @@ BEGIN
   IF to_regprocedure('public.loggi_travar_parcial_sem_autorizacao(uuid)') IS NOT NULL THEN
     PERFORM public.loggi_travar_parcial_sem_autorizacao(p_entrega_id);
   END IF;
+  UPDATE public.entregas
+     SET status = 'despachado', data_despacho = now(), updated_at = now()
+   WHERE id = p_entrega_id;
   RETURN true;
 END $$;
 
