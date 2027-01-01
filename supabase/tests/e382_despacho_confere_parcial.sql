@@ -190,17 +190,27 @@ INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 10);
 SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
 
--- Duas remessas que completam o pedido aceitam: A 60 (autorizada) e depois A 40
--- (o resto). A segunda nao precisa de autorizacao nova.
+-- Duas remessas que completam o pedido aceitam: A 60 (autorizada) desce, e
+-- depois A 40 (o resto) fecha o pedido sem autorizacao nova.
+DELETE FROM public.entrega_itens WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000002';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-VALUES ('aaaaaaaa-0000-0000-0000-000000000004', 'item-a', 60);
+VALUES ('aaaaaaaa-0000-0000-0000-000000000002', 'item-a', 60);
+SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000002', current_date);
+UPDATE public.entregas SET status = 'despachado', data_despacho = now()
+ WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
+
+INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
+VALUES ('aaaaaaaa-0000-0000-0000-000000000004', 'item-a', 40),
+       ('aaaaaaaa-0000-0000-0000-000000000004', 'item-b', 50);
 SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000004', current_date);
 UPDATE public.entregas SET status = 'despachado', data_despacho = now()
  WHERE id = 'aaaaaaaa-0000-0000-0000-000000000004';
-
--- A remessa 3 ja cobriu o A inteiro (60 + 60 autorizados), entao o resto nao
--- cabe: a 4 so vale como "duas remessas que completam" no cenario limpo abaixo.
-UPDATE public.entregas SET status = NULL WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.outbox WHERE tipo = 'pedido.despachado') <> 4 THEN
+    RAISE EXCEPTION 'E382 duas remessas: pedido.despachado saiu % vezes, esperado 4',
+      (SELECT count(*) FROM public.outbox WHERE tipo = 'pedido.despachado');
+  END IF;
+END $$;
 
 -- Remessa que passa do que resta recusa e a mensagem diz o que falta.
 INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa)
