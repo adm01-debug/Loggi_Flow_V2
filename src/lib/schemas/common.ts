@@ -11,7 +11,7 @@ type EntregaStatus = Database['public']['Enums']['entrega_status'];
  * aceitar valor que o banco recusa (ou recusar dado real, como acontecia com
  * `atrasado`/`cancelado`, que nunca existiram em `entrega_status`).
  */
-const STATUS_ENTREGA: Record<EntregaStatus, true> = {
+const STATUS_ENTREGA: Record<Exclude<EntregaStatus, 'cancelada'>, true> = {
   aguardando_producao: true,
   pronto_despacho: true,
   cotacao_frete: true,
@@ -22,7 +22,6 @@ const STATUS_ENTREGA: Record<EntregaStatus, true> = {
   entregue: true,
   ocorrencia: true,
   finalizado: true,
-  cancelada: true,
 };
 
 export const statusEntregaSchema = z.enum(

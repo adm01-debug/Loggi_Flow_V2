@@ -9,6 +9,7 @@
  * alerta vencimento e gera a contestacao para a transportadora.
  */
 import { useMemo, useRef, useState } from "react";
+import type { Database } from "@/integrations/supabase/types";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ErrorState } from "@/components/common/ErrorState";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -344,7 +345,11 @@ export default function FaturasTransportadora() {
         .is("deleted_at", null)
         .order("nome_fantasia", { ascending: true });
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).flatMap((t) =>
+        t.id != null && t.razao_social != null
+          ? [{ id: t.id, nome_fantasia: t.nome_fantasia, razao_social: t.razao_social }]
+          : [],
+      );
     },
   });
 
@@ -416,10 +421,15 @@ export default function FaturasTransportadora() {
       motivo?: string;
     }) => {
       // E365: cancelar exige motivo — o banco recusa fatura cancelada sem ele.
-      const alteracao =
-        status === "cancelada"
-          ? { status, motivo_cancelamento: motivo ?? null }
-          : { status };
+      const alteracao: Database["public"]["Tables"]["faturas_transportadora"]["Update"] = {
+        status: status as Database["public"]["Enums"]["fatura_status"],
+      };
+      if (status === "cancelada") {
+        // motivo_cancelamento vem da migration 20261230121500; o types
+        // candidato do banco so o traz depois do apply.
+        (alteracao as { motivo_cancelamento?: string | null }).motivo_cancelamento =
+          motivo ?? null;
+      }
       const { error, count } = await supabase
         .from("faturas_transportadora")
         .update(alteracao, { count: "exact" })

@@ -117,9 +117,11 @@ export function FreightAudit() {
               <Select value={form.transportadora_id} onValueChange={v => setForm({ ...form, transportadora_id: v })}>
                 <SelectTrigger id="auditoria-transportadora"><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
-                  {transportadoras?.map(t => (
-                    <SelectItem key={t.id} value={t.id}>{t.nome_fantasia}</SelectItem>
-                  ))}
+                  {transportadoras?.flatMap(t =>
+                    t.id != null && t.nome_fantasia != null ? [
+                      <SelectItem key={t.id} value={t.id}>{t.nome_fantasia}</SelectItem>
+                    ] : []
+                  )}
                 </SelectContent>
               </Select>
             </div>

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Package, AlertTriangle, Loader2, Weight, Camera, ShieldCheck, Zap, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
@@ -102,7 +103,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
     setLoading(true);
     try {
       const hasDivergence = checkDivergences();
-      const status = hasDivergence ? "divergencia" : "conferencia_ok";
+      const status = (hasDivergence ? "divergencia" : "conferencia_ok") as ColetaStatus;
 
       const campos = montarCamposDaConferencia(pickup, {
         qtdRecebida: Number(qtdRecebida),
@@ -129,7 +130,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
       // velho. `version` nula (linha anterior a coluna) segue sem filtro.
       const consulta = supabase
         .from("coletas")
-        .update(campos, { count: "exact" })
+        .update(campos as Database["public"]["Tables"]["coletas"]["Update"], { count: "exact" })
         .eq("id", pickup.id);
       const { error, count } =
         pickup.version == null
