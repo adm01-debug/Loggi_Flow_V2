@@ -143,12 +143,10 @@ begin
 
     -- Quantidade e inteira (contrato): fracao na remessa e recusada com
     -- motivo proprio, em vez de arredondar a conta.
-    -- (# nao e digito em to_char: '0.5' saia '1' e sumia a prova da fracao.)
     if v_item.quantidade <> trunc(v_item.quantidade) then
       v_falta := v_falta || jsonb_build_object(
         'champions_item_id', v_item.champions_item_id,
-        'fracionado', to_char(v_item.quantidade, 'FM999999999999999990.99'));
-      v_parcial := true;
+        'fracionado', to_char(v_item.quantidade, 'FM999999999999999990.##########'));
       continue;
     end if;
 
@@ -164,10 +162,9 @@ begin
       continue;
     end if;
 
-    -- ja saiu = soma de TODAS as remessas ja despachadas deste pedido, menos a
-    -- que esta sendo conferida. Antes a remessa que levou o total de um item
-    -- ficava de fora: a soma voltava a zero e o mesmo total saia de novo
-    -- (segunda remessa de 10 num pedido de 10 passava).
+    -- ja saiu = soma das remessas PARCIAIS ja despachadas (contrato secao 4:
+    -- o que consumiu autorizacao). A remessa que fechou o pedido e o resto:
+    -- ela nao consumiu autorizacao e nao tira o espaco de quem vem antes.
     select coalesce(sum(x.quantidade), 0) into v_ja_saiu
       from public.entrega_itens x
       join public.entregas e on e.id = x.entrega_id
@@ -175,7 +172,16 @@ begin
        and x.champions_item_id = v_item.champions_item_id
        and e.id <> _entrega_id
        and e.deleted_at is null
-       and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue');
+       and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue')
+       and not exists (
+         select 1
+           from public.entrega_itens y
+           join public.pedido_itens pi
+             on pi.pedido_id = v_pedido
+            and pi.champions_item_id = y.champions_item_id
+            and pi.cancelado_em is null
+          where y.entrega_id = e.id
+            and y.quantidade >= pi.quantidade);
     v_ja_saiu := coalesce(v_ja_saiu, 0);
 
     select coalesce(sum(least(
@@ -242,22 +248,8 @@ begin
                                                     from public.entrega_itens i
                                                    where i.entrega_id = _entrega_id
                                                      and i.champions_item_id = v_pend.champions_item_id), 0) < v_pend.total then
-        -- Item do pedido que fica para tras: a remessa nao fecha o pedido.
-        -- Entra na falta com o que ainda teria de SAIR para fechar, senao
-        -- 'completo' saia true com o pedido pela metade. O numero e o que falta
-        -- despachar; o autorizado de verdade ja foi conferido item a item
-        -- acima (senao o autorizado seria cobrado duas vezes).
         v_parcial := true;
-        if not exists (select 1 from jsonb_array_elements(v_falta) f
-                        where f->>'champions_item_id' = v_pend.champions_item_id) then
-          v_falta := v_falta || jsonb_build_object(
-            'champions_item_id', v_pend.champions_item_id,
-            'falta_autorizar', (v_pend.total - coalesce(v_pend.ja_todos, 0)
-              - coalesce((select sum(i.quantidade)
-                            from public.entrega_itens i
-                           where i.entrega_id = _entrega_id
-                             and i.champions_item_id = v_pend.champions_item_id), 0))::text);
-        end if;
+        exit;
       end if;
     end loop;
   else
@@ -367,20 +359,11 @@ begin
      set cancelada_em = coalesce(cancelada_em, now())
    where champions_pedido_id = v_pedido
      and cancelada_em is null;
-
-  -- Pedido cancelado nao deixa item pendente no calculo do envio parcial: a
-  -- linha fica (nao apaga dado), so marcada. Sem isto o item cancelado
-  -- continuava contando como "falta" e o pedido nunca fechava.
-  update public.pedido_itens
-     set cancelado_em = coalesce(cancelado_em, now()),
-         updated_at = now()
-   where pedido_id = v_pedido
-     and cancelado_em is null;
   return true;
 end;
 $$;
 comment on function public.loggi_cancelar_envio_parcial(uuid) is
-  'pedido.cancelado: marca cancelada_em nas autorizacoes e nos itens daquele pedido (a linha de pedido_itens fica, so marcada), para que nenhuma remessa parcial nova seja aceita depois do cancelamento.';
+  'pedido.cancelado: marca cancelada_em nas autorizacoes daquele pedido, para que nenhuma remessa parcial nova seja aceita depois do cancelamento.';
 
 revoke all on function public.loggi_cancelar_envio_parcial(uuid) from public, anon, authenticated;
 grant execute on function public.loggi_cancelar_envio_parcial(uuid) to service_role;
@@ -502,10 +485,6 @@ begin
     return false;
   end if;
 
-  -- Dois lacos: o primeiro CONFERE todos os itens; so depois de tudo valido o
-  -- segundo grava. Antes era um laco so: o item A entrava e o B invalido
-  -- devolvia false, deixando o pedido pela metade gravado como se nada
-  -- tivesse sido recusado.
   for v_item in select * from jsonb_array_elements(v_dados->'itens') loop
     v_quantidade := null;
     begin
@@ -538,14 +517,12 @@ begin
       update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
       return false;
     end if;
-  end loop;
 
-  for v_item in select * from jsonb_array_elements(v_dados->'itens') loop
     insert into public.pedido_itens (pedido_id, champions_item_id, quantidade, formalizado_em)
     values (
       v_pedido,
       v_item->>'champions_item_id',
-      (v_item->>'quantidade')::numeric::integer,
+      v_quantidade::integer,
       coalesce(nullif(v_dados->>'formalizado_em', '')::timestamptz, now())
     )
     on conflict (pedido_id, champions_item_id) do update
@@ -558,7 +535,7 @@ end;
 $function$
 ;
 comment on function public.loggi_guardar_pedido_formalizado(uuid) is
-  'E382: grava o total de cada item do pedido (pedido.formalizado v2). Roda dentro de loggi_processar_inbox. Item com quantidade zero/negativa/fracionada/ausente nao grava NADA do pedido: confere todos os itens antes de gravar, registra falha em evento_publicacao_falha e motivo no evento_inbox.';
+  'E382: grava o total de cada item do pedido (pedido.formalizado v2). Roda dentro de loggi_processar_inbox. Item com quantidade zero/negativa/fracionada/ausente nao grava o pedido: registra falha em evento_publicacao_falha e motivo no evento_inbox.';
 revoke all on function public.loggi_guardar_pedido_formalizado(uuid) from public, anon;
 grant execute on function public.loggi_guardar_pedido_formalizado(uuid) to service_role;
 
@@ -589,10 +566,7 @@ begin
 
   -- E382: despacho confere o envio parcial contra o total do pedido (contrato
   -- secao 4). Recusa (42501) ANTES de publicar; o resto do gatilho e o do ar.
-  -- So na ENTRADA em 'despachado': update que repete o mesmo status (ou so
-  -- mexe no vinculo) nao refaz a conferencia de uma remessa ja despachada.
-  if v_tipo = 'pedido.despachado'
-     and (tg_op = 'INSERT' or old.status is distinct from 'despachado') then
+  if v_tipo = 'pedido.despachado' then
     perform public.loggi_travar_parcial_sem_autorizacao(new.id);
   end if;
 
