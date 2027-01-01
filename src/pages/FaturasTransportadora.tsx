@@ -344,7 +344,10 @@ export default function FaturasTransportadora() {
         .is("deleted_at", null)
         .order("nome_fantasia", { ascending: true });
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).filter(
+        (t): t is { id: string; nome_fantasia: string | null; razao_social: string } =>
+          t.id != null && t.razao_social != null,
+      );
     },
   });
 
@@ -416,7 +419,7 @@ export default function FaturasTransportadora() {
       motivo?: string;
     }) => {
       // E365: cancelar exige motivo — o banco recusa fatura cancelada sem ele.
-      const alteracao =
+      const alteracao: Database["public"]["Tables"]["faturas_transportadora"]["Update"] =
         status === "cancelada"
           ? { status, motivo_cancelamento: motivo ?? null }
           : { status };

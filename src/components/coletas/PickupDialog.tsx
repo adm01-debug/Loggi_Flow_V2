@@ -229,7 +229,14 @@ export function PickupDialog({
       .is("deleted_at", null)
       .limit(200);
     if (forn) setFornecedores(forn);
-    if (trans) setTransportadoras(trans);
+    if (trans) {
+      setTransportadoras(
+        trans.filter(
+          (t): t is { id: string; nome_fantasia: string } =>
+            t.id != null && t.nome_fantasia != null,
+        ),
+      );
+    }
   };
 
   const conferirColeta = (values: Partial<Pickup>) => {
@@ -264,7 +271,7 @@ export function PickupDialog({
       // recusar o PATCH com PGRST204) e as colunas de sistema (`id`,
       // `created_at`, `version`). Resultado: a edicao nunca salvava.
       const payload: ColetaUpdate = {
-        status: values.status,
+        status: values.status as ColetaUpdate["status"],
         tipo_coleta: values.tipo_coleta,
         endereco_coleta: values.endereco_coleta,
         qtd_volumes: Number(values.qtd_volumes),

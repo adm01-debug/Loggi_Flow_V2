@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { ColetaStatus, EntregaStatus } from "./statusTransitions";
+import type {
+  ColetaStatus,
+  ColetaStatusAplicado,
+  EntregaStatus,
+  EntregaStatusAplicado,
+} from "./statusTransitions";
 import {
   ERRCODE_TRANSICAO_INVALIDA,
   ROTULOS_COLETA,
@@ -14,7 +19,9 @@ import {
   reconhecerRecusaTransicao,
 } from "./statusTransitions";
 
-const ENTREGA_STATUS_TODOS: EntregaStatus[] = [
+// Valores de `entrega_status` no banco hoje: "cancelada" entra quando a
+// migration 20261230121500 for aplicada (ver `EntregaStatusAplicado`).
+const ENTREGA_STATUS_TODOS: EntregaStatusAplicado[] = [
   "aguardando_producao",
   "pronto_despacho",
   "cotacao_frete",
@@ -27,7 +34,7 @@ const ENTREGA_STATUS_TODOS: EntregaStatus[] = [
   "finalizado",
 ];
 
-const COLETA_STATUS_TODOS: ColetaStatus[] = [
+const COLETA_STATUS_TODOS: ColetaStatusAplicado[] = [
   "aguardando_liberacao",
   "solicitada",
   "em_transito",

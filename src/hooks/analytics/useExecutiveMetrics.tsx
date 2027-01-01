@@ -152,6 +152,7 @@ export function useExecutiveMetrics() {
       const entregasList = entregas.data || [];
 
       return carriers
+        .filter((c): c is { id: string; nome_fantasia: string } => c.id != null)
         .map((c) => {
           const carrierEntregas = entregasList.filter(
             (e) => e.transportadora_id === c.id,

@@ -142,7 +142,9 @@ const CORES_PRAZO: Record<string, string> = {
  * decide e o operador, nao o botao.
  */
 function proximoDestinoUnico(status: string): EntregaStatus | undefined {
-  const destinos = TRANSICOES_ENTREGA[status as EntregaStatus];
+  const destinos = (
+    TRANSICOES_ENTREGA as Partial<Record<EntregaStatus, EntregaStatus[]>>
+  )[status as EntregaStatus];
   if (!destinos || destinos.length !== 1) return undefined;
   return destinos[0];
 }

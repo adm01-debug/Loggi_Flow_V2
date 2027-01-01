@@ -83,7 +83,10 @@ export const useCostAlerts = () => {
         .order("nome_fantasia");
 
       if (error) throw error;
-      return data;
+      return (data ?? []).filter(
+        (t): t is { id: string; nome_fantasia: string } =>
+          t.id != null && t.nome_fantasia != null,
+      );
     },
     staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,

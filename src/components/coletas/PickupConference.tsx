@@ -102,7 +102,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
     setLoading(true);
     try {
       const hasDivergence = checkDivergences();
-      const status = hasDivergence ? "divergencia" : "conferencia_ok";
+      const status = (hasDivergence ? "divergencia" : "conferencia_ok") as ColetaStatus;
 
       const campos = montarCamposDaConferencia(pickup, {
         qtdRecebida: Number(qtdRecebida),

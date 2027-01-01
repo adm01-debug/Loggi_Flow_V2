@@ -214,6 +214,7 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
 
     // Add transportadoras
     transportadoras.forEach((t) => {
+      if (t.id == null) return;
       allResults.push({
         id: t.id,
         type: "transportadora",

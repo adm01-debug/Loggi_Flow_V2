@@ -217,7 +217,9 @@ export default function AlertasCusto() {
                 </DialogHeader>
                 <FormularioAlertaCusto
                   inicial={ALERTA_CUSTO_NOVO}
-                  transportadoras={transportadoras ?? []}
+                  transportadoras={(transportadoras ?? []).filter(
+                    (t): t is { id: string; nome_fantasia: string | null } => t.id != null,
+                  )}
                   salvando={createAlerta.isPending}
                   rotuloSalvar="Criar"
                   onSalvar={(dados) =>
@@ -478,7 +480,9 @@ export default function AlertasCusto() {
 
       <EditarAlertaCustoDialog
         alerta={alertaEditando}
-        transportadoras={transportadoras}
+        transportadoras={(transportadoras ?? []).filter(
+          (t): t is { id: string; nome_fantasia: string | null } => t.id != null,
+        )}
         onOpenChange={(aberto) => {
           if (!aberto) setEditandoId(null);
         }}

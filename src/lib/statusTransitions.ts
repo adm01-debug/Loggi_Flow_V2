@@ -6,16 +6,24 @@ export type ColetaStatus =
   Database["public"]["Enums"]["coleta_status"];
 
 /**
+ * Enum sem o status que ainda nao existe no banco.
+ *
+ * `20261230121500` acrescenta "cancelada" a `entrega_status` e `coleta_status`,
+ * mas o valor so existe no banco depois de aplicada. `types.ts` e o codigo da
+ * E365 ja falam a lingua do depois; os mapas que tem de bater com o enum do
+ * banco (as transicoes validas e os rotulos) usam o enum do antes.
+ */
+export type EntregaStatusAplicado = Exclude<EntregaStatus, "cancelada">;
+export type ColetaStatusAplicado = Exclude<ColetaStatus, "cancelada">;
+
+/**
  * Transicoes de entrega oferecidas pela UI (caminho linear).
  * A funcao fn_valida_transicao_entrega do banco (etapas 028-029) aceita tambem
  * atalhos usados por despacho e rastreio: despachado/em_transito -> entregue,
  * despachado -> saiu_entrega|ocorrencia, saiu_entrega -> em_transito e
  * ocorrencia -> em_transito|entregue. O banco e sempre mais permissivo que este mapa.
  */
-export const TRANSICOES_ENTREGA: Record<
-  Exclude<EntregaStatus, "cancelada">,
-  EntregaStatus[]
-> = {
+export const TRANSICOES_ENTREGA: Record<EntregaStatusAplicado, EntregaStatus[]> = {
   aguardando_producao: ["pronto_despacho"],
   pronto_despacho: ["cotacao_frete"],
   cotacao_frete: ["nf_emitida"],
@@ -32,10 +40,7 @@ export const TRANSICOES_ENTREGA: Record<
  * Mapa completo de transicoes validas de coleta.
  * Espelha o que a funcao fn_valida_transicao_coleta do banco aplica (etapa 030).
  */
-export const TRANSICOES_COLETA: Record<
-  Exclude<ColetaStatus, "cancelada">,
-  ColetaStatus[]
-> = {
+export const TRANSICOES_COLETA: Record<ColetaStatusAplicado, ColetaStatus[]> = {
   aguardando_liberacao: ["solicitada"],
   solicitada: ["em_transito"],
   em_transito: ["chegou_expedicao"],
@@ -50,7 +55,11 @@ export function podeTransicionarEntrega(
   de: EntregaStatus,
   para: EntregaStatus,
 ): boolean {
-  return TRANSICOES_ENTREGA[de].includes(para);
+  // `cancelada` nao esta no mapa do banco: transicao para ela nao e oferecida.
+  const doMapa = TRANSICOES_ENTREGA as Partial<
+    Record<EntregaStatus, EntregaStatus[]>
+  >;
+  return doMapa[de]?.includes(para) ?? false;
 }
 
 /** Retorna true se a transicao de -> para e valida para coletas. */
@@ -58,7 +67,10 @@ export function podeTransicionarColeta(
   de: ColetaStatus,
   para: ColetaStatus,
 ): boolean {
-  return TRANSICOES_COLETA[de].includes(para);
+  const doMapa = TRANSICOES_COLETA as Partial<
+    Record<ColetaStatus, ColetaStatus[]>
+  >;
+  return doMapa[de]?.includes(para) ?? false;
 }
 
 /**
@@ -68,7 +80,7 @@ export function podeTransicionarColeta(
  * producao so ganha o valor quando a migration 20261230121500 for aplicada.
  * Obrigar o valor aqui quebraria o typecheck da main antes disso.
  */
-export const ROTULOS_ENTREGA: Record<Exclude<EntregaStatus, "cancelada">, string> = {
+export const ROTULOS_ENTREGA: Record<EntregaStatusAplicado, string> = {
   aguardando_producao: "Aguardando Produção",
   pronto_despacho: "Pronto para Despacho",
   cotacao_frete: "Cotação de Frete",
@@ -82,7 +94,7 @@ export const ROTULOS_ENTREGA: Record<Exclude<EntregaStatus, "cancelada">, string
 };
 
 /** Rotulo de operacao de cada status de coleta (mesma regra de `cancelada`). */
-export const ROTULOS_COLETA: Record<Exclude<ColetaStatus, "cancelada">, string> = {
+export const ROTULOS_COLETA: Record<ColetaStatusAplicado, string> = {
   aguardando_liberacao: "Aguardando Liberação",
   solicitada: "Solicitada",
   em_transito: "Em Trânsito",

@@ -150,11 +150,7 @@ export function PickupDetailsDialog({
 
     // Manda so o que muda: regravar `data_efetiva_coleta` com o valor que esta
     // tela leu desfazia em silencio a correcao feita em outra sessao.
-    const patch: {
-      status: Database["public"]["Enums"]["coleta_status"];
-      data_efetiva_coleta?: string;
-      motivo_cancelamento?: string;
-    } = {
+    const patch: Database["public"]["Tables"]["coletas"]["Update"] = {
       status: newStatus as Database["public"]["Enums"]["coleta_status"],
     };
     if (newStatus === "em_transito") {

@@ -386,7 +386,10 @@ export function useTransportadoraPerformance() {
 
       if (error) throw error;
 
-      return data || [];
+      return (data ?? []).filter(
+        (t): t is { id: string; nome_fantasia: string; score_performance: number | null; prazo_medio_dias: number | null; homologada: boolean | null } =>
+          t.id != null && t.nome_fantasia != null,
+      );
     },
     staleTime: QUERY_STALE_TIME.STATIC,
     enabled: !!user?.id,

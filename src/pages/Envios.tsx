@@ -598,7 +598,10 @@ export default function Envios() {
         .is("deleted_at", null)
         .order("nome_fantasia")
         .limit(200);
-      return data || [];
+      return (data ?? []).filter(
+        (t): t is { id: string; nome_fantasia: string } =>
+          t.id != null && t.nome_fantasia != null,
+      );
     },
   });
 
@@ -749,11 +752,7 @@ export default function Envios() {
       if (!conferido.success) {
         throw new Error(`Status de entrega inválido: ${String(status)}`);
       }
-      const update: {
-        status: EntregaStatus;
-        data_entrega_efetiva?: string;
-        recebedor?: string;
-      } = {
+      const update: Database["public"]["Tables"]["entregas"]["Update"] = {
         status: conferido.data,
       };
       if (status === "entregue")

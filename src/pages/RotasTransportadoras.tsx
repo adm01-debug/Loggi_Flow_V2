@@ -48,7 +48,10 @@ export default function RotasTransportadoras() {
         .limit(200);
 
       if (error) throw error;
-      return data;
+      return (data ?? []).filter(
+        (t): t is { id: string; nome_fantasia: string } =>
+          t.id != null && t.nome_fantasia != null,
+      );
     },
   });
 
