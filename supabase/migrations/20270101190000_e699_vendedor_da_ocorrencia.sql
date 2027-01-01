@@ -25,6 +25,12 @@
 -- ocorrencias_sem_vendedor() e o resumo do cron devolve `sem_vendedor`. Nao se
 -- inventa destinatario.
 --
+-- SECURITY DEFINER justificado (ADR 0014): as funcoes abaixo gravam na caixa de
+-- notificacoes de OUTRO usuario (o vendedor) e em colunas que a RLS de
+-- `ocorrencias`/`notifications` nao deixa o chamador escrever. Todas conferem o
+-- papel antes (`pode_operar_ocorrencia`) ou sao chamaveis so por service_role
+-- (vinculo automatico e cron), e fixam `search_path = ''`.
+--
 -- Desfazer: supabase/rollbacks/20270101190000_rollback_e699_vendedor_da_ocorrencia.sql
 
 BEGIN;
