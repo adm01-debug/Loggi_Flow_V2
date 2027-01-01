@@ -245,11 +245,7 @@ begin
        and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue');
     v_ja_saiu := coalesce(v_ja_saiu, 0);
 
-    select coalesce(sum(least(
-             a.quantidade,
-             case when a.pedido_alterado_em is null then a.quantidade
-                  else v_total end
-           )), 0)
+    select coalesce(sum(a.quantidade), 0)
       into v_autorizado
       from public.envio_parcial_autorizacoes a
      where a.champions_pedido_id = v_pedido
@@ -299,21 +295,21 @@ begin
                         where e.champions_pedido_id = v_pedido
                           and x.champions_item_id = t.champions_item_id
                           and e.deleted_at is null
-                          and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue')
-                          and e.id <> _entrega_id), 0) as ja_todos
+                          and (e.id = _entrega_id
+                               or e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue'))), 0) as ja_todos
         from public.pedido_itens t
        where t.pedido_id = v_pedido
          and t.cancelado_em is null
     loop
-      if coalesce(v_pend.ja_todos, 0) + coalesce((select sum(i.quantidade)
-                                                    from public.entrega_itens i
-                                                   where i.entrega_id = _entrega_id
-                                                     and i.champions_item_id = v_pend.champions_item_id), 0) < v_pend.total then
+      if coalesce(v_pend.ja_todos, 0) < v_pend.total then
         v_parcial := true;
-        -- Item do pedido que a remessa nao fecha: entra na falta como o que
-        -- ainda falta despachar dele, menos o que foi autorizado.
+        -- -- Item do pedido que a remessa deixa incompleto (total ja despachado
+        -- + esta remessa). So continua se ele NAO esta na remessa: quem esta na
+        -- remessa ja foi conferido no laco de cima; item sem nada despachado
+        -- pode ficar para uma remessa futura, desde que a remessa atual seja
+        -- autorizada pelas partes que leva (o pedido sai em varias remessas).
         if not exists (select 1 from jsonb_array_elements(v_falta) x
-                        where x->>'champions_item_id' = v_pend.champions_item_id) then
+                            where x->>'champions_item_id' = v_pend.champions_item_id) then
           select coalesce(sum(a.quantidade), 0) into v_autorizado
             from public.envio_parcial_autorizacoes a
            where a.champions_pedido_id = v_pedido
@@ -547,7 +543,6 @@ declare
   v_dados jsonb;
   v_pedido text;
   v_quantidade numeric;
-  x jsonb;
   x jsonb;
   v_motivo text;
 begin
