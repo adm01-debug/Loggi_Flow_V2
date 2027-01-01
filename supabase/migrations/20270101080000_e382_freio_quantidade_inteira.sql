@@ -285,60 +285,8 @@ begin
       'itens', '[]'::jsonb);
   end if;
 
-  -- Item ausente da remessa com pendencia: se ele nao fecha o total (esta
-  -- remessa nao o leva), o que falta dele precisa estar autorizado.
-  for v_item in
-    select t.champions_item_id,
-           t.quantidade::numeric as total,
-           coalesce((select sum(x.quantidade)
-                       from public.entrega_itens x
-                       join public.entregas e on e.id = x.entrega_id
-                      where e.champions_pedido_id = v_pedido
-                        and x.champions_item_id = t.champions_item_id
-                        and e.deleted_at is null
-                        and (e.id = _entrega_id
-                             or e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue'))), 0) as ja_todos,
-           coalesce((select sum(x.quantidade)
-                       from public.entrega_itens x
-                       join public.entregas e on e.id = x.entrega_id
-                      where e.champions_pedido_id = v_pedido
-                        and x.champions_item_id = t.champions_item_id
-                        and e.id <> _entrega_id
-                        and e.deleted_at is null
-                        and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue')), 0) as ja_saiu,
-           coalesce((select sum(i.quantidade)
-                       from public.entrega_itens i
-                      where i.entrega_id = _entrega_id
-                        and i.champions_item_id = t.champions_item_id), 0) as esta
-      from public.pedido_itens t
-     where t.pedido_id = v_pedido
-       and t.cancelado_em is null
-  loop
-    if v_item.ja_todos < v_item.total then
-      v_parcial := true;
-    end if;
-    -- So acusa item que NAO esta na remessa (esta = 0) e que tem pendencia
-    -- sem autorizacao cobrindo.
-    if v_item.esta = 0 and v_item.ja_todos < v_item.total then
-      select coalesce(sum(a.quantidade), 0) into v_autorizado
-        from public.envio_parcial_autorizacoes a
-       where a.champions_pedido_id = v_pedido
-         and a.champions_item_id = v_item.champions_item_id
-         and a.cancelada_em is null;
-      v_autorizado := least(coalesce(v_autorizado, 0), v_item.total);
-      if not exists (select 1 from jsonb_array_elements(v_falta) x
-                      where x->>'champions_item_id' = v_item.champions_item_id)
-         and v_item.total - v_item.ja_todos > v_autorizado
-      then
-        v_falta := v_falta || jsonb_build_object(
-          'champions_item_id', v_item.champions_item_id,
-          'falta_autorizar', (v_item.total - v_item.ja_todos - v_autorizado)::text);
-      end if;
-    end if;
-  end loop;
-
   -- 'fecha' = todos os itens do pedido atingem o total com esta remessa.
-  -- Nunca exige autorizacao. Quando fecha, deixa de ser parcial.
+  -- So entao o resto pode sair sem autorizacao (contrato E382, secao 4).
   v_fecha := true;
   for v_item in
     select t.champions_item_id,
@@ -359,8 +307,49 @@ begin
       v_fecha := false;
     end if;
   end loop;
+
+  -- Remessa que fecha o pedido (todos os itens chegam ao total, nada alem):
+  -- nunca exige autorizacao e deixa de ser parcial.
   if v_fecha and jsonb_array_length(v_falta) = 0 then
     v_parcial := false;
+  end if;
+
+  -- Item que falta COM esta remessa e ficaria de fora (nao esta na remessa
+  -- ou esta em quantidade que nao fecha o item): a parte que falta precisa
+  -- estar coberta pelo autorizado; senao aponta o item e quanto falta.
+  if not v_fecha then
+    for v_item in
+      select t.champions_item_id,
+             t.quantidade::numeric as total,
+             coalesce((select sum(x.quantidade)
+                         from public.entrega_itens x
+                         join public.entregas e on e.id = x.entrega_id
+                        where e.champions_pedido_id = v_pedido
+                          and x.champions_item_id = t.champions_item_id
+                          and e.deleted_at is null
+                          and (e.id = _entrega_id
+                               or e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue'))), 0) as ja_todos
+        from public.pedido_itens t
+       where t.pedido_id = v_pedido
+         and t.cancelado_em is null
+    loop
+      if v_item.ja_todos < v_item.total then
+        select coalesce(sum(a.quantidade), 0) into v_autorizado
+          from public.envio_parcial_autorizacoes a
+         where a.champions_pedido_id = v_pedido
+           and a.champions_item_id = v_item.champions_item_id
+           and a.cancelada_em is null;
+        v_autorizado := least(coalesce(v_autorizado, 0), v_item.total);
+        if not exists (select 1 from jsonb_array_elements(v_falta) x
+                        where x->>'champions_item_id' = v_item.champions_item_id)
+           and v_item.total - v_item.ja_todos > v_autorizado
+        then
+          v_falta := v_falta || jsonb_build_object(
+            'champions_item_id', v_item.champions_item_id,
+            'falta_autorizar', (v_item.total - v_item.ja_todos - v_autorizado)::text);
+        end if;
+      end if;
+    end loop;
   end if;
 
   return jsonb_build_object(

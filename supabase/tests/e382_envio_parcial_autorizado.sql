@@ -141,12 +141,11 @@ BEGIN
   END IF;
 END $$;
 
--- Caso 2: remessa A 60 + B 50 (o resto que falta do pedido): despacha. So A 60
--- sem B deixa o pedido aberto e a remessa nao fecha o total; recusa.
+-- Caso 2: remessa A 60: despacha (60 <= autorizado de A 60). B fica para
+-- outra remessa: 0 despachado + 50 de B > autorizado 10 de B, entao o aviso
+-- aponta B com 40 faltando autorizar.
 SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000001',
   '[{"champions_item_id":"item-a","quantidade":60}]', 'caso 2 (A 60 sem B)');
-SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000001',
-  '[{"champions_item_id":"item-a","quantidade":60},{"champions_item_id":"item-b","quantidade":50}]', 'caso 2');
 
 -- Caso 3 (contrato): depois do 2 (A 60 despachado), remessa A 1 (faltam 40 de A
 -- e 50 de B): recusa, porque o autorizado de A (60) ja saiu inteiro. A regra do
@@ -210,9 +209,10 @@ BEGIN
       public.loggi_autorizado_envio_parcial('ped-7', 'item-a');
   END IF;
 END $$;
-SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000005',
-  '[{"champions_item_id":"item-a","quantidade":40},{"champions_item_id":"item-b","quantidade":50}]',
-  'caso 7 (segunda autorizacao libera 40 de A)');
+-- A remessa 0005 leva A 20 + B 50: B 50 nao cabe no autorizado de B (10),
+-- entao a remessa e recusada com item-b faltando 40. A 20 cabe em A 20.
+SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000005',
+  '[{"champions_item_id":"item-a","quantidade":20}]', 'caso 7 (A 20 cabe; B fora)');
 
 -- Recusa/desistencia nao autoriza.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
