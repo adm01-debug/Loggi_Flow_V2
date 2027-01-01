@@ -57,6 +57,9 @@ begin
   end if;
 
   v_conferencia := public.loggi_conferir_envio_parcial(_entrega_id);
+  -- 'completo' = fecha todos os itens do pedido (nunca exige autorizacao);
+  -- 'fecha' = os itens da remessa fecham (sozinha nao basta: a remessa pode
+  -- deixar item do pedido pendente). So o 'completo' passa direto.
   if coalesce((v_conferencia->>'completo')::boolean, true) then
     return;
   end if;
@@ -309,7 +312,10 @@ begin
         -- pode ficar para uma remessa futura, desde que a remessa atual seja
         -- autorizada pelas partes que leva (o pedido sai em varias remessas).
         if not exists (select 1 from jsonb_array_elements(v_falta) x
-                            where x->>'champions_item_id' = v_pend.champions_item_id) then
+                            where x->>'champions_item_id' = v_pend.champions_item_id)
+           and exists (select 1 from public.envio_parcial_autorizacoes a
+                        where a.champions_pedido_id = v_pedido
+                          and a.cancelada_em is null) then
           select coalesce(sum(a.quantidade), 0) into v_autorizado
             from public.envio_parcial_autorizacoes a
            where a.champions_pedido_id = v_pedido
@@ -330,10 +336,13 @@ begin
     v_parcial := true;
   end if;
 
-  -- 'completo' aqui quer dizer "pode despachar": nao ha falta de autorizacao.
-  -- Remessa parcial autorizada tem falta vazia, entao tambem passa.
+  -- 'completo' = a remessa fecha todos os itens do pedido: nunca exige
+  -- autorizacao. 'fecha' = fecha os itens da remessa, mas deixa item do pedido
+  -- pendente: so passa pelo ramo de parcial (cada item da remessa dentro do
+  -- autorizado, sem falta apontada).
   return jsonb_build_object(
-    'completo', jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
+    'completo', not v_parcial and jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
+    'fecha', jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
     'parcial', v_parcial,
     'sem_total', v_sem_total,
     'itens', v_falta);

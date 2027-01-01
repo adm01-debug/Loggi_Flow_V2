@@ -201,28 +201,51 @@ DO $$ BEGIN
   END;
 END $$;
 
--- Remessa 3 que completa o pedido: A 40 (60 + 40 = 100) e B 10 (o resto), o
--- total da remessa e o que o pedido ainda deve. Aceita, porque o resto que
--- fecha o pedido nao exige autorizacao nova.
+-- Remessa 3: A 40 (60 + 40 = 100) e B 10. A fecha o pedido, mas nao ha
+-- autorizacao para a parte de A que leva (0 + 40 contra 60 autorizados); B 10
+-- cabe no autorizado. Recusa e acusa o item.
 DELETE FROM public.entrega_itens
  WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000003';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-a', 40),
        ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 10);
+DO $$ BEGIN
+  BEGIN
+    PERFORM public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
+    RAISE EXCEPTION 'E382 remessa 3: A 40 acima do autorizado passou';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM NOT LIKE '%item-a%' AND SQLERRM NOT LIKE '%item-b%' THEN
+      RAISE EXCEPTION 'E382 remessa 3: mensagem sem o item: %', SQLERRM;
+    END IF;
+  END;
+END $$;
+
+-- Remessa 3 que completa o pedido: A 40 (60 + 40 = 100) e B 50 (o que o pedido
+-- deve de B; o autorizado de B e 10, os outros 40 sao o resto que fecha o
+-- pedido). Aceita, porque o resto que fecha o pedido nao exige autorizacao.
+INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
+VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 50)
+ON CONFLICT (entrega_id, champions_item_id) DO UPDATE SET quantidade = excluded.quantidade;
 SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
 UPDATE public.entregas SET status = 'despachado', data_despacho = now()
  WHERE id = 'aaaaaaaa-0000-0000-0000-000000000003';
 
--- Remessa 4 sem autorizacao nova: so B 40, o resto que o pedido deve depois
--- da 3 (A fechou 100; B fechou 10, ainda faltam 40). Nao exige autorizacao
--- nova: 0+40 < 50 mas ja_saiu(10)+40 = 50.
+-- Remessa 4 so com B 40: o pedido ja fechou na remessa 3 (A 100, B 50), entao
+-- B 40 passa do total e recusa.
 DELETE FROM public.entrega_itens
  WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000004';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000004', 'item-b', 40);
-SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000004', current_date);
-UPDATE public.entregas SET status = 'despachado', data_despacho = now()
- WHERE id = 'aaaaaaaa-0000-0000-0000-000000000004';
+DO $$ BEGIN
+  BEGIN
+    PERFORM public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000004', current_date);
+    RAISE EXCEPTION 'E382 remessa 4: pedido nao fechou e a remessa passou';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM NOT LIKE '%item-b%faltam 40%' THEN
+      RAISE EXCEPTION 'E382 remessa 4: mensagem com a conta errada: %', SQLERRM;
+    END IF;
+  END;
+END $$;
 
 -- Remessa que passa do que resta recusa e a mensagem diz o que falta.
 INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa)

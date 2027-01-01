@@ -141,9 +141,12 @@ BEGIN
   END IF;
 END $$;
 
--- Caso 2: remessa A 60: despacha.
+-- Caso 2: remessa A 60 + B 50 (o resto que falta do pedido): despacha. So A 60
+-- sem B deixa o pedido aberto e a remessa nao fecha o total; recusa.
+SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000001',
+  '[{"champions_item_id":"item-a","quantidade":60}]', 'caso 2 (A 60 sem B)');
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000001',
-  '[{"champions_item_id":"item-a","quantidade":60}]', 'caso 2');
+  '[{"champions_item_id":"item-a","quantidade":60},{"champions_item_id":"item-b","quantidade":50}]', 'caso 2');
 
 -- Caso 3 (contrato): depois do 2 (A 60 despachado), remessa A 1 (faltam 40 de A
 -- e 50 de B): recusa, porque o autorizado de A (60) ja saiu inteiro. A regra do
@@ -187,8 +190,11 @@ BEGIN
       public.loggi_autorizado_envio_parcial('ped-7', 'item-a');
   END IF;
 END $$;
+SELECT pg_temp.espera_recusa('aaaaaaaa-0000-0000-0000-000000000004',
+  '[{"champions_item_id":"item-a","quantidade":20}]', 'caso 7 (A 20 sem B)');
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000004',
-  '[{"champions_item_id":"item-a","quantidade":20}]', 'caso 7 (20 de A liberados)');
+  '[{"champions_item_id":"item-a","quantidade":20},{"champions_item_id":"item-b","quantidade":50}]',
+  'caso 7 (20 de A liberados)');
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
  ('0b8f6c1e-2d47-4a53-9c1a-5f0e7d3b9a22', 'pedido.decisao_tomada@1',
   '{"champions_pedido_id":"ped-7","champions_decisao_id":"dec-7b"}'::jsonb,
@@ -205,7 +211,8 @@ BEGIN
   END IF;
 END $$;
 SELECT pg_temp.espera_passar('aaaaaaaa-0000-0000-0000-000000000005',
-  '[{"champions_item_id":"item-a","quantidade":40}]', 'caso 7 (segunda autorizacao libera 40 de A)');
+  '[{"champions_item_id":"item-a","quantidade":40},{"champions_item_id":"item-b","quantidade":50}]',
+  'caso 7 (segunda autorizacao libera 40 de A)');
 
 -- Recusa/desistencia nao autoriza.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
