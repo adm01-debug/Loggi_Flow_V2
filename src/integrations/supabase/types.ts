@@ -3490,6 +3490,7 @@ export type Database = {
           id: string
           linha_digitavel: string | null
           numero: string
+          motivo_cancelamento: string | null
           observacoes: string | null
           serie: string | null
           status: Database["public"]["Enums"]["fatura_status"]
@@ -3508,6 +3509,7 @@ export type Database = {
           id?: string
           linha_digitavel?: string | null
           numero: string
+          motivo_cancelamento?: string | null
           observacoes?: string | null
           serie?: string | null
           status?: Database["public"]["Enums"]["fatura_status"]
@@ -3526,6 +3528,7 @@ export type Database = {
           id?: string
           linha_digitavel?: string | null
           numero?: string
+          motivo_cancelamento?: string | null
           observacoes?: string | null
           serie?: string | null
           status?: Database["public"]["Enums"]["fatura_status"]
