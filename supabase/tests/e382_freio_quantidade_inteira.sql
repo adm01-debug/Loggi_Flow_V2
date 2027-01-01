@@ -292,7 +292,8 @@ BEGIN
   END IF;
 END $$;
 
--- Caso 8: autorizacao dos dois itens (A 100, B 50) e gravada e libera remessa parcial.
+
+-- Caso 8: autorizacao dos dois itens (A 100, B 50) e remessa parcial autorizada.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
  ('e3820000-0000-0000-0000-000000000007', 'pedido.formalizado@2',
   '{"champions_pedido_id":"ped-8"}'::jsonb,
@@ -301,10 +302,8 @@ INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
   '{"champions_pedido_id":"ped-8","champions_decisao_id":"dec-int"}'::jsonb,
   '{"pedido_numero":"PED-8","assunto":"envio_parcial","decisao":"aprovada","tomada_em":"2026-12-30T12:00:00Z",
     "itens":[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":50}]}'::jsonb);
-
 INSERT INTO public.entregas (id, champions_pedido_id) VALUES
   ('e3820000-0000-0000-0000-00000000b001', 'ped-8');
-
 DO $$
 DECLARE v_ok boolean; v_r text;
 BEGIN
@@ -316,8 +315,6 @@ BEGIN
   IF (SELECT count(*) FROM public.envio_parcial_autorizacoes WHERE champions_decisao_id = 'dec-int') <> 2 THEN
     RAISE EXCEPTION 'E382 freio: autorizacao inteira deveria gravar 2 itens';
   END IF;
-  -- Remessa A 100 + B 40: B fica parcial (40 < 50), mas 40 e o que foi
-  -- autorizado para B, e A vai completo. Passa.
   v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000b001',
     '[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":40}]');
   IF v_r <> 'passou' THEN
