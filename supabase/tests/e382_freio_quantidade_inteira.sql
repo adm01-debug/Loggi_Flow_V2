@@ -193,15 +193,16 @@ BEGIN
   IF NOT public.loggi_processar_inbox('e3820000-0000-0000-0000-000000000009') THEN
     RAISE EXCEPTION 'E382 freio: formalizado do ped-6c deveria passar';
   END IF;
-  -- item-a completo, item-b nada: o pedido nao fecha e o item-b (ausente)
-  -- e o que falta autorizar; o aviso aponta item-b.
+  -- item-a completo, item-b nada: o pedido nao fecha, entao e parcial e
+  -- precisa caber no autorizado (contrato E382, secao 4). Sem autorizacao,
+  -- recusa e diz qual item e quanto falta autorizar (item-a: 10).
   v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000d001',
     '[{"champions_item_id":"item-a","quantidade":10}]');
   IF v_r = 'passou' THEN
     RAISE EXCEPTION 'E382 freio: remessa sem um dos itens do pedido deveria recusar';
   END IF;
-  IF v_r LIKE '%item-a%' THEN
-    RAISE EXCEPTION 'E382 freio: recusa nao pode apontar o item que ja chegou ao total: %', v_r;
+  IF v_r NOT LIKE '%item-a%faltam 10%' THEN
+    RAISE EXCEPTION 'E382 freio: recusa sem o item e quanto falta autorizar: %', v_r;
   END IF;
 END $$;
 
@@ -317,8 +318,9 @@ BEGIN
   IF (SELECT count(*) FROM public.envio_parcial_autorizacoes WHERE champions_decisao_id = 'dec-int') <> 2 THEN
     RAISE EXCEPTION 'E382 freio: autorizacao inteira deveria gravar 2 itens';
   END IF;
+  -- Remessa A 40 (< 100, parcial): cabe no autorizado de A (100).
   v_r := pg_temp.despacha('e3820000-0000-0000-0000-00000000b001',
-    '[{"champions_item_id":"item-a","quantidade":100},{"champions_item_id":"item-b","quantidade":50}]');
+    '[{"champions_item_id":"item-a","quantidade":40}]');
   IF v_r <> 'passou' THEN
     RAISE EXCEPTION 'E382 freio: parcial autorizado deveria passar, recusou: %', v_r;
   END IF;

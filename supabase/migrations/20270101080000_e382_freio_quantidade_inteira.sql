@@ -30,6 +30,79 @@
 begin;
 
 -- -----------------------------------------------------------------------------
+-- 0. O total do pedido e as pecas do despacho que a conferencia le. A
+--    20270101070000 ja as cria; repetir aqui com "if not exists" deixa esta
+--    migration de pe sozinha numa base que ainda nao recebeu as anteriores.
+-- -----------------------------------------------------------------------------
+create table if not exists public.pedido_itens (
+  pedido_id text not null check (length(btrim(pedido_id)) > 0),
+  champions_item_id text not null check (length(btrim(champions_item_id)) > 0),
+  quantidade integer not null check (quantidade > 0),
+  formalizado_em timestamptz not null default now(),
+  alterado_em timestamptz,
+  cancelado_em timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (pedido_id, champions_item_id)
+);
+comment on table public.pedido_itens is
+  'Total de itens do pedido do Champions (pedido.formalizado v2). Fonte de "total" em loggi_conferir_envio_parcial: completo ou resto nao exige autorizacao; parcial exige.';
+comment on column public.pedido_itens.alterado_em is
+  'Ultimo pedido.alterado deste item: vale o menor entre o autorizado e o total atual.';
+comment on column public.pedido_itens.cancelado_em is
+  'pedido.cancelado: item nao conta mais no total nem no despacho.';
+alter table public.pedido_itens enable row level security;
+drop policy if exists "E382 pedido_itens leitura com papel" on public.pedido_itens;
+create policy "E382 pedido_itens leitura com papel" on public.pedido_itens
+  for select to authenticated
+  using (public.pode_ler_dado_sensivel(auth.uid()));
+revoke all on table public.pedido_itens from public, anon;
+grant select on table public.pedido_itens to authenticated;
+grant all on table public.pedido_itens to service_role;
+
+create table if not exists public.envio_parcial_autorizacoes (
+  id                    uuid primary key default gen_random_uuid(),
+  champions_pedido_id   text not null check (length(btrim(champions_pedido_id)) > 0),
+  champions_decisao_id  text not null check (length(btrim(champions_decisao_id)) > 0),
+  champions_item_id     text not null check (length(btrim(champions_item_id)) > 0),
+  quantidade            numeric not null check (quantidade > 0),
+  pedido_numero         text,
+  evento_id             uuid not null references public.evento_inbox(evento_id) on delete restrict,
+  tomada_em             timestamptz,
+  cancelada_em          timestamptz,
+  criado_em             timestamptz not null default now(),
+  pedido_alterado_em    timestamptz,
+  unique (champions_decisao_id, champions_item_id)
+);
+create index if not exists envio_parcial_por_pedido_idx
+  on public.envio_parcial_autorizacoes (champions_pedido_id, champions_item_id);
+alter table public.envio_parcial_autorizacoes enable row level security;
+drop policy if exists "Leitura de autorizacoes de envio parcial" on public.envio_parcial_autorizacoes;
+drop policy if exists "E382 envio_parcial leitura com papel" on public.envio_parcial_autorizacoes;
+create policy "E382 envio_parcial leitura com papel"
+  on public.envio_parcial_autorizacoes for select
+  to authenticated
+  using (public.pode_ler_dado_sensivel(auth.uid()));
+revoke all on public.envio_parcial_autorizacoes from anon, authenticated;
+grant select on public.envio_parcial_autorizacoes to authenticated;
+grant all on public.envio_parcial_autorizacoes to service_role;
+alter table public.envio_parcial_autorizacoes
+  add column if not exists pedido_alterado_em timestamptz;
+do $e382$
+begin
+  if to_regprocedure('public.loggi_conferir_envio_parcial(uuid)') is not null then
+    revoke all on function public.loggi_conferir_envio_parcial(uuid) from public, anon;
+    grant execute on function public.loggi_conferir_envio_parcial(uuid) to authenticated, service_role;
+  end if;
+  if to_regprocedure('public.loggi_travar_parcial_sem_autorizacao(uuid)') is not null then
+    revoke all on function public.loggi_travar_parcial_sem_autorizacao(uuid) from public, anon;
+    grant execute on function public.loggi_travar_parcial_sem_autorizacao(uuid) to authenticated, service_role;
+  end if;
+end
+$e382$;
+
+
+-- -----------------------------------------------------------------------------
 -- 1. Trava por pedido antes de conferir.
 -- -----------------------------------------------------------------------------
 -- SECURITY DEFINER justificado (ADR 0014): chamada pelo gatilho de entregas; o
@@ -54,6 +127,11 @@ begin
   -- serializar (a remessa e completa por definicao).
   if v_pedido is not null then
     perform pg_advisory_xact_lock(hashtext('e382:envio_parcial:' || v_pedido));
+  end if;
+
+  if to_regclass('public.pedido_itens') is null
+     or to_regprocedure('public.loggi_conferir_envio_parcial(uuid)') is null then
+    return;
   end if;
 
   v_conferencia := public.loggi_conferir_envio_parcial(_entrega_id);
@@ -141,14 +219,7 @@ begin
     elsif v_tipo like 'pedido.cancelado%' then
       v_ok := public.loggi_cancelar_envio_parcial(p_evento_id);
     elsif v_tipo like 'pedido.alterado%' then
-      -- A funcao que aplica pedido.alterado ainda nao existe (o teste cria um
-      -- stub). Sem a guarda, o plpgsql quebraria a chamada no primeiro aviso.
-      if to_regprocedure('public.loggi_aplicar_pedido_alterado(uuid)') is null then
-        perform public.loggi_registrar_falha(v_tipo, p_evento_id::text,
-          'sem_tratador: loggi_aplicar_pedido_alterado(uuid) nao existe');
-        return false;
-      end if;
-      execute 'select public.loggi_aplicar_pedido_alterado($1)' into v_ok using p_evento_id;
+      v_ok := public.loggi_aplicar_pedido_alterado(p_evento_id);
     elsif v_tipo like 'compra.emitida%' then
       v_ok := public.loggi_criar_coleta_da_compra(p_evento_id);
     elsif v_tipo like 'compra.coleta_autorizada%' then
@@ -175,7 +246,6 @@ end;
 $function$
 ;
 
-
 -- 2. Conferencia sem arredondar (numeric) e recusa de fracao.
 --    Corpo final; as contas sao numeric e a remessa fracionada e recusada.
 -- -----------------------------------------------------------------------------
@@ -200,7 +270,13 @@ declare
   v_fecha boolean;
   v_remessa_toda jsonb := '[]'::jsonb;
   v_negado jsonb := '[]'::jsonb;
+  v_igual_total jsonb := '[]'::jsonb;
+  v_pend record;
 begin
+  if to_regclass('public.pedido_itens') is null then
+    return jsonb_build_object('completo', true, 'motivo', 'remessa sem pedido do Champions', 'itens', '[]'::jsonb);
+  end if;
+
   select e.champions_pedido_id into v_pedido
     from public.entregas e
    where e.id = _entrega_id;
@@ -212,13 +288,6 @@ begin
   -- Pedido sem total formalizado: o sistema ainda nao sabe o que fecha.
   if not exists (select 1 from public.pedido_itens t where t.pedido_id = v_pedido and t.cancelado_em is null) then
     return jsonb_build_object('completo', false, 'motivo', 'total do pedido nao recebido (pedido.formalizado)', 'itens', '[]'::jsonb);
-  end if;
-
-  if not exists (select 1 from public.pedido_itens t where t.pedido_id = v_pedido) then
-    return jsonb_build_object(
-      'completo', false,
-      'motivo', 'total do pedido nao recebido (pedido.formalizado)',
-      'itens', '[]'::jsonb);
   end if;
 
   for v_item in
@@ -280,8 +349,6 @@ begin
       v_falta := v_falta || jsonb_build_object(
         'champions_item_id', v_item.champions_item_id,
         'falta_autorizar', (v_ja_saiu + v_item.quantidade - v_total)::text);
-      v_negado := v_negado || jsonb_build_object(
-        'excedente', v_item.champions_item_id);
     elsif v_ja_saiu + v_item.quantidade < v_total then
       -- Remessa nao leva o total do item: so passa se o que ja saiu mais
       -- esta remessa couber no autorizado. O pedido pode sair em partes.
@@ -294,20 +361,8 @@ begin
       else
         v_remessa_toda := v_remessa_toda || to_jsonb(v_item.champions_item_id);
       end if;
-    elsif v_ja_saiu + v_item.quantidade = v_total then
-      -- Item da remessa chega ao total do proprio item. So passa sem
-      -- autorizacao se o pedido inteiro fechar com esta remessa; se nao
-      -- fechar, vale a regra do parcial: o que ja saiu mais esta remessa
-      -- tem de caber no autorizado.
-      if v_ja_saiu + v_item.quantidade > v_autorizado then
-        v_parcial := true;
-        v_falta := v_falta || jsonb_build_object(
-          'champions_item_id', v_item.champions_item_id,
-          'falta_autorizar', (v_ja_saiu + v_item.quantidade - v_autorizado)::text);
-        v_negado := v_negado || to_jsonb(v_item.champions_item_id);
-      else
-        v_remessa_toda := v_remessa_toda || to_jsonb(v_item.champions_item_id);
-      end if;
+    else
+      v_igual_total := v_igual_total || to_jsonb(v_item.champions_item_id);
     end if;
   end loop;
 
@@ -318,6 +373,70 @@ begin
       'sem_total', '[]'::jsonb,
       'itens', '[]'::jsonb);
   end if;
+
+  -- Item da remessa que chega exatamente ao total do proprio item: so sai
+  -- sem autorizacao quando TODOS os itens do pedido fecham com esta remessa
+  -- (remessa que fecha o pedido). Se o pedido nao fecha, vale a regra do
+  -- parcial: o que ja saiu mais esta remessa tem de caber no autorizado.
+  v_fecha := true;
+  for v_pend in
+    select t.champions_item_id,
+           t.quantidade::numeric as total,
+           coalesce((select sum(x.quantidade)
+                       from public.entrega_itens x
+                       join public.entregas e on e.id = x.entrega_id
+                      where e.champions_pedido_id = v_pedido
+                        and x.champions_item_id = t.champions_item_id
+                        and e.deleted_at is null
+                        and (e.id = _entrega_id
+                             or e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue'))), 0) as ja_todos
+      from public.pedido_itens t
+     where t.pedido_id = v_pedido
+       and t.cancelado_em is null
+  loop
+    if v_pend.ja_todos < v_pend.total then
+      v_fecha := false;
+    end if;
+  end loop;
+  for v_pend in
+    select (j.value #>> '{}') as item
+      from jsonb_array_elements(v_igual_total) j
+  loop
+    select coalesce(sum(t.quantidade), 0) into v_total
+      from public.pedido_itens t
+     where t.pedido_id = v_pedido
+       and t.champions_item_id = v_pend.item
+       and t.cancelado_em is null;
+    select coalesce(sum(x.quantidade), 0) into v_ja_saiu
+      from public.entrega_itens x
+      join public.entregas e on e.id = x.entrega_id
+     where e.champions_pedido_id = v_pedido
+       and x.champions_item_id = v_pend.item
+       and e.id <> _entrega_id
+       and e.deleted_at is null
+       and e.status in ('despachado', 'em_transito', 'saiu_entrega', 'entregue');
+    select coalesce(sum(a.quantidade), 0) into v_autorizado
+      from public.envio_parcial_autorizacoes a
+     where a.champions_pedido_id = v_pedido
+       and a.champions_item_id = v_pend.item
+       and a.cancelada_em is null;
+    v_autorizado := least(coalesce(v_autorizado, 0), v_total);
+    if not v_fecha and coalesce(v_ja_saiu, 0) + coalesce((select sum(i.quantidade)
+                                            from public.entrega_itens i
+                                           where i.entrega_id = _entrega_id
+                                             and i.champions_item_id = v_pend.item), 0)
+         > v_autorizado then
+      v_parcial := true;
+      v_falta := v_falta || jsonb_build_object(
+        'champions_item_id', v_pend.item,
+        'falta_autorizar', (coalesce(v_ja_saiu, 0)
+                            + coalesce((select sum(i.quantidade)
+                                          from public.entrega_itens i
+                                         where i.entrega_id = _entrega_id
+                                           and i.champions_item_id = v_pend.item), 0)
+                            - v_autorizado)::text);
+    end if;
+  end loop;
 
   -- 'fecha' = todos os itens do pedido atingem o total com esta remessa.
   -- So entao o resto pode sair sem autorizacao (contrato E382, secao 4).
@@ -342,19 +461,31 @@ begin
     end if;
   end loop;
 
+  -- Itens que chegaram exatamente ao total e nao foram para a falta
+  -- contam como cobertos (o autorizado cobriu): o pedido fecha e eles nao
+  -- pedem o resto do pedido.
+  if not v_fecha then
+    for v_pend in
+      select (j.value #>> '{}') as item
+        from jsonb_array_elements(v_igual_total) j
+    loop
+        if not exists (select 1 from jsonb_array_elements(v_falta) y
+                      where y->>'champions_item_id' = v_pend.item)
+         and not exists (select 1 from jsonb_array_elements(v_remessa_toda) r
+                          where r = to_jsonb(v_pend.item))
+      then
+        v_remessa_toda := v_remessa_toda || to_jsonb(v_pend.item);
+      end if;
+    end loop;
+  end if;
+
   -- Pedido que nao fecha e item da remessa que nao cabe no autorizado
   -- (nenhum item da remessa ficou coberto): aponta o que falta do pedido,
   -- sem repetir o item ja apontado nem o item que a remessa levou ao total.
   -- Assim a recusa diz qual item falta e quanto falta autorizar.
-  -- Item excedente ja tem a propria falta na lista e nao pede o resto.
-  if v_fecha then
-    v_falta := '[]'::jsonb;
-    if exists (select 1 from jsonb_array_elements(v_negado) r where r ? 'excedente') then
-      v_fecha := false;
-    end if;
-  elsif exists (select 1 from jsonb_array_elements(v_negado) r)
-     and not exists (select 1 from jsonb_array_elements(v_remessa_toda) r)
-     and not exists (select 1 from jsonb_array_elements(v_negado) r where r ? 'excedente') then
+  if not v_fecha
+     and exists (select 1 from jsonb_array_elements(v_negado) r)
+     and not exists (select 1 from jsonb_array_elements(v_remessa_toda) r) then
     for v_item in
       select t.champions_item_id,
              t.quantidade::numeric as total,
@@ -383,6 +514,9 @@ begin
     end loop;
   end if;
 
+  -- 'fecha' = todos os itens do pedido com o que ja saiu mais esta remessa
+  -- no total. Se ha item da remessa igual ao total e o pedido nao fecha,
+  -- ele so passa se couber no autorizado (ja contabilizado acima).
   return jsonb_build_object(
     'completo', v_fecha and jsonb_array_length(v_falta) = 0 and jsonb_array_length(v_sem_total) = 0,
     'fecha', v_fecha,
@@ -396,38 +530,16 @@ $function$;
 -- -----------------------------------------------------------------------------
 -- Onde a autorizacao fica guardada (igual a 20270101070000, ja com leitura por papel).
 -- -----------------------------------------------------------------------------
-create table if not exists public.envio_parcial_autorizacoes (
-  id                    uuid primary key default gen_random_uuid(),
-  champions_pedido_id   text not null check (length(btrim(champions_pedido_id)) > 0),
-  champions_decisao_id  text not null check (length(btrim(champions_decisao_id)) > 0),
-  champions_item_id     text not null check (length(btrim(champions_item_id)) > 0),
-  quantidade            numeric not null check (quantidade > 0),
-  pedido_numero         text,
-  evento_id             uuid not null references public.evento_inbox(evento_id) on delete restrict,
-  tomada_em             timestamptz,
-  cancelada_em          timestamptz,
-  criado_em             timestamptz not null default now(),
-  -- mesmo aviso reenviado e a mesma decisao republicada nao somam duas vezes
-  unique (champions_decisao_id, champions_item_id)
-);
-
-comment on table public.envio_parcial_autorizacoes is
-  'Quanto o Coordenador Comercial (Champions) autorizou despachar por item de pedido. Fonte: pedido.decisao_tomada@1 assunto=envio_parcial decisao=aprovada. A chave unica (champions_decisao_id, champions_item_id) impede somar o mesmo aviso duas vezes. pedido.cancelado marca cancelada_em.';
-comment on column public.envio_parcial_autorizacoes.quantidade is
-  'O que ESTA autorizacao libera, nao o acumulado. Duas autorizacoes do mesmo pedido sao dois avisos e somam.';
-
-create index if not exists envio_parcial_por_pedido_idx
-  on public.envio_parcial_autorizacoes (champions_pedido_id, champions_item_id);
-
+-- A tabela envio_parcial_autorizacoes ja nasce em 20270101060000 (e o
+-- pedido_alterado_em em 20270101070000). Aqui so o que o freio exige: a
+-- leitura deixa de ser using (true) e passa a exigir papel.
 alter table public.envio_parcial_autorizacoes enable row level security;
-
 drop policy if exists "Leitura de autorizacoes de envio parcial" on public.envio_parcial_autorizacoes;
-create policy "Leitura de autorizacoes de envio parcial"
+drop policy if exists "E382 envio_parcial leitura com papel" on public.envio_parcial_autorizacoes;
+create policy "E382 envio_parcial leitura com papel"
   on public.envio_parcial_autorizacoes for select
   to authenticated
   using (public.pode_ler_dado_sensivel(auth.uid()));
-
--- Só o sistema (service_role) grava: o aviso chega pela inbox, nao pela tela.
 revoke all on public.envio_parcial_autorizacoes from anon, authenticated;
 grant select on public.envio_parcial_autorizacoes to authenticated;
 grant all on public.envio_parcial_autorizacoes to service_role;
