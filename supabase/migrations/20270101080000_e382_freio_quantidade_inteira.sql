@@ -164,9 +164,8 @@ begin
       continue;
     end if;
 
-    -- ja saiu = soma das remessas PARCIAIS ja despachadas (contrato secao 4:
-    -- o que consumiu autorizacao). A remessa que fechou o pedido e o resto:
-    -- ela nao consumiu autorizacao e nao tira o espaco de quem vem antes.
+    -- ja saiu = soma de TODAS as remessas ja despachadas do pedido menos esta
+    -- (inclusive a que levou o total do item): o que ja saiu nao sai de novo.
     select coalesce(sum(x.quantidade), 0) into v_ja_saiu
       from public.entrega_itens x
       join public.entregas e on e.id = x.entrega_id
@@ -512,12 +511,25 @@ begin
     exception when others then
       v_quantidade := null;
     end;
-    if nullif(btrim(coalesce(v_item->>'champions_item_id', '')), '') is null
-       or v_quantidade is null or v_quantidade <= 0
-       or v_quantidade <> trunc(v_quantidade) then
-      v_motivo := 'pedido_formalizado_item_invalido: pedido ' || v_pedido || ' item '
-        || coalesce(v_item->>'champions_item_id', 'ausente') || ' com quantidade '
+    if nullif(btrim(coalesce(v_item->>'champions_item_id', '')), '') is null then
+      v_motivo := 'pedido_formalizado_item_sem_id: pedido ' || v_pedido
+        || ' veio com item sem champions_item_id; total do pedido nao gravado';
+      perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
+      update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
+      return false;
+    end if;
+    if v_quantidade is null or v_quantidade <= 0 then
+      v_motivo := 'pedido_formalizado_quantidade_invalida: pedido ' || v_pedido || ' item '
+        || v_item->>'champions_item_id' || ' com quantidade '
         || coalesce(v_item->>'quantidade', 'ausente') || '; total do pedido nao gravado';
+      perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
+      update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
+      return false;
+    end if;
+    if v_quantidade <> trunc(v_quantidade) then
+      v_motivo := 'pedido_formalizado_quantidade_fracionada: pedido ' || v_pedido || ' item '
+        || v_item->>'champions_item_id' || ' com quantidade '
+        || (v_item->>'quantidade') || '; total do pedido nao gravado';
       perform public.loggi_registrar_falha('pedido.formalizado', v_pedido, v_motivo);
       update public.evento_inbox set motivo = v_motivo where evento_id = p_evento_id;
       return false;

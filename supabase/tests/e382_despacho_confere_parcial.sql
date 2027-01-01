@@ -201,19 +201,21 @@ DO $$ BEGIN
   END;
 END $$;
 
--- Remessa que completa o pedido, com A 40 (60 + 40 = 100) e B 10 (o resto):
--- aceita, porque o resto que fecha o pedido nao exige autorizacao.
+-- Remessa 3 que completa o pedido: A 40 (60 + 40 = 100) e B 10 (o resto), o
+-- total da remessa e o que o pedido ainda deve. Aceita, porque o resto que
+-- fecha o pedido nao exige autorizacao nova.
 DELETE FROM public.entrega_itens
- WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000003' AND champions_item_id = 'item-b';
+ WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000003';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 10);
+VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-a', 40),
+       ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 10);
 SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
 UPDATE public.entregas SET status = 'despachado', data_despacho = now()
  WHERE id = 'aaaaaaaa-0000-0000-0000-000000000003';
 
--- A remessa 3 fechou A (60+40=100) e B (10+40?=50): o B da 3 e 10, nao 40.
--- Entao o pedido ainda tem A=0 e B=40 em aberto; a remessa 4 leva B 40, que
--- e o resto. Nao exige autorizacao nova: 0+40 < 50 mas ja_saiu(10)+40 = 50.
+-- Remessa 4 sem autorizacao nova: so B 40, o resto que o pedido deve depois
+-- da 3 (A fechou 100; B fechou 10, ainda faltam 40). Nao exige autorizacao
+-- nova: 0+40 < 50 mas ja_saiu(10)+40 = 50.
 DELETE FROM public.entrega_itens
  WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000004';
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)

@@ -268,6 +268,7 @@ BEGIN
   END IF;
 END $$;
 
+
 -- Caso 7: autorizacao com fracao (60.5) e recusada pelo tratador, com falha visivel.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
  ('e3820000-0000-0000-0000-000000000005', 'pedido.decisao_tomada@1',
