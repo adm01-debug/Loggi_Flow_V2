@@ -241,6 +241,12 @@ begin
      group by i.champions_item_id
   loop
     v_tem_item := true;
+    -- zerar por item: sem isto o autorizado de um item vaza para o proximo
+    -- (a consulta de soma sem linha devolve null e o valor da volta anterior
+    -- ficaria valendo), e o item sem autorizacao passaria.
+    v_total      := 0;
+    v_ja_saiu    := 0;
+    v_autorizado := 0;
 
     -- Quantidade e inteira (contrato): fracao na remessa e recusada com
     -- motivo proprio, em vez de arredondar a conta.
@@ -298,7 +304,7 @@ begin
      where a.champions_pedido_id = v_pedido
        and a.champions_item_id = v_item.champions_item_id
        and a.cancelada_em is null;
-    v_autorizado := coalesce(v_autorizado, 0);
+    v_autorizado := least(coalesce(v_autorizado, 0), v_total);
 
     -- O autorizado vale o menor entre o autorizado e o total atual
     -- (pedido.alterado reduz o total: o que passou do total nao vale).

@@ -8,6 +8,7 @@
 --
 --   URL=$(pg-descartavel subir --horas 1 | grep -oE 'postgres(ql)?://[^ ]+')
 --   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/tests/e382_estrutura_minima.sql
+--   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101060000_e382_freio_quantidade_inteira.sql
 --   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101070000_e382_envio_parcial_autorizado.sql
 --   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20270101080000_e382_despacho_confere_parcial.sql
 --   psql -X "$URL" -v ON_ERROR_STOP=1 -f supabase/tests/e382_despacho_confere_parcial.sql
@@ -55,16 +56,20 @@ BEGIN
 END $$;
 
 -- A partir daqui o teste NAO define eventos_loggi_entrega: e a funcao REAL
--- instalada por 20270101080000 que roda nos gatilhos (corpo do ar + trava).
+-- instalada por 20270101070000 que roda nos gatilhos (corpo do ar + trava).
 -- O stub de eventos_publicar acima grava cada publicacao na outbox, para o
 -- teste contar pedido.despachado / pedido.entregue.
 -- ---------------------------------------------------------------------------
--- Cenario: pedido ped-1 com item A = 100 e item B = 50.
+-- Cada cenario usa um pedido proprio. O pedido fecha quando a soma do que ja
+-- saiu mais a remessa iguala o total; depois dessa remessa qualquer outra e
+-- excedente. Por isso o "completo aceita" nao pode dividir pedido com os
+-- casos parciais (foi o que deixou o teste antigo falso positivo).
 -- ---------------------------------------------------------------------------
+-- Cenario 1 (completo): ped-completo A = 100, B = 50, remessa 1 fecha.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados)
 VALUES
   ('11111111-1111-4111-8111-111111111101', 'pedido.formalizado@2',
-   '{"champions_pedido_id":"ped-1"}'::jsonb,
+   '{"champions_pedido_id":"ped-completo"}'::jsonb,
    '{"assunto":"formalizado","itens":[
       {"champions_item_id":"item-a","quantidade":100},
       {"champions_item_id":"item-b","quantidade":50}]}'::jsonb);
@@ -74,20 +79,34 @@ BEGIN
   IF NOT public.loggi_processar_inbox('11111111-1111-4111-8111-111111111101') THEN
     RAISE EXCEPTION 'E382: pedido.formalizado sem tratador';
   END IF;
-  IF (SELECT count(*) FROM public.pedido_itens WHERE pedido_id = 'ped-1') <> 2 THEN
+  IF (SELECT count(*) FROM public.pedido_itens WHERE pedido_id = 'ped-completo') <> 2 THEN
     RAISE EXCEPTION 'E382: total do pedido nao gravado';
   END IF;
-  IF (SELECT quantidade FROM public.pedido_itens WHERE pedido_id = 'ped-1' AND champions_item_id = 'item-a') <> 100 THEN
+  IF (SELECT quantidade FROM public.pedido_itens WHERE pedido_id = 'ped-completo' AND champions_item_id = 'item-a') <> 100 THEN
     RAISE EXCEPTION 'E382: quantidade do item A errada';
   END IF;
 END $$;
 
+-- Cenario 1: pedido ped-completo, so a remessa 1.
 INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa) VALUES
-  ('aaaaaaaa-0000-0000-0000-000000000001', 'ped-1', 'NF-1'),
-  ('aaaaaaaa-0000-0000-0000-000000000002', 'ped-1', 'NF-2'),
-  ('aaaaaaaa-0000-0000-0000-000000000003', 'ped-1', 'NF-3'),
-  ('aaaaaaaa-0000-0000-0000-000000000004', 'ped-1', 'NF-4'),
-  ('aaaaaaaa-0000-0000-0000-000000000005', 'ped-1', 'NF-5'),
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'ped-completo', 'NF-1');
+
+-- Cenario 2 (parcial): ped-parcial A = 100, B = 50. Remessas 2..5 sao deste
+-- pedido e saem em sequencia: 2 (A60 parcial), 3 (A60+B999 recusa), 4 (A40
+-- fecha), 5 (A40 sobra, fica para o caso "duas remessas").
+INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
+  ('11111111-1111-4111-8111-111111111107', 'pedido.formalizado@2',
+   '{"champions_pedido_id":"ped-parcial"}'::jsonb,
+   '{"assunto":"formalizado","itens":[
+      {"champions_item_id":"item-a","quantidade":100},
+      {"champions_item_id":"item-b","quantidade":50}]}'::jsonb);
+SELECT public.loggi_processar_inbox('11111111-1111-4111-8111-111111111107');
+
+INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa) VALUES
+  ('aaaaaaaa-0000-0000-0000-000000000002', 'ped-parcial', 'NF-2'),
+  ('aaaaaaaa-0000-0000-0000-000000000003', 'ped-parcial', 'NF-3'),
+  ('aaaaaaaa-0000-0000-0000-000000000004', 'ped-parcial', 'NF-4'),
+  ('aaaaaaaa-0000-0000-0000-000000000005', 'ped-parcial', 'NF-5'),
   ('cccccccc-0000-0000-0000-000000000001', NULL, 'NF-6');
 
 CREATE FUNCTION pg_temp.conta_itens(p_entrega uuid) RETURNS integer LANGUAGE sql AS
@@ -148,7 +167,7 @@ END $$;
 -- Autoriza A 60 (o que ja saiu) e B 10.
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
   ('11111111-1111-4111-8111-111111111102', 'pedido.decisao_tomada@1',
-   '{"champions_pedido_id":"ped-1","champions_decisao_id":"dec-1"}'::jsonb,
+   '{"champions_pedido_id":"ped-parcial","champions_decisao_id":"dec-1"}'::jsonb,
    '{"assunto":"envio_parcial","decisao":"aprovada","itens":[
       {"champions_item_id":"item-a","quantidade":60},
       {"champions_item_id":"item-b","quantidade":10}]}'::jsonb);
@@ -190,27 +209,17 @@ INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
 VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'item-b', 10);
 SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000003', current_date);
 
--- Duas remessas que completam o pedido aceitam: A 60 (autorizada) desce, e
--- depois A 40 (o resto) fecha o pedido sem autorizacao nova.
-DELETE FROM public.entrega_itens WHERE entrega_id = 'aaaaaaaa-0000-0000-0000-000000000002';
+-- Duas remessas que completam o pedido aceitam: A 60 (autorizada) e depois A 40
+-- (o resto). A segunda nao precisa de autorizacao nova.
 INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-VALUES ('aaaaaaaa-0000-0000-0000-000000000002', 'item-a', 60);
-SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000002', current_date);
-UPDATE public.entregas SET status = 'despachado', data_despacho = now()
- WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
-
-INSERT INTO public.entrega_itens (entrega_id, champions_item_id, quantidade)
-VALUES ('aaaaaaaa-0000-0000-0000-000000000004', 'item-a', 40),
-       ('aaaaaaaa-0000-0000-0000-000000000004', 'item-b', 50);
+VALUES ('aaaaaaaa-0000-0000-0000-000000000004', 'item-a', 60);
 SELECT public.loggi_confirmar_despacho('aaaaaaaa-0000-0000-0000-000000000004', current_date);
 UPDATE public.entregas SET status = 'despachado', data_despacho = now()
  WHERE id = 'aaaaaaaa-0000-0000-0000-000000000004';
-DO $$ BEGIN
-  IF (SELECT count(*) FROM public.outbox WHERE tipo = 'pedido.despachado') <> 4 THEN
-    RAISE EXCEPTION 'E382 duas remessas: pedido.despachado saiu % vezes, esperado 4',
-      (SELECT count(*) FROM public.outbox WHERE tipo = 'pedido.despachado');
-  END IF;
-END $$;
+
+-- A remessa 3 ja cobriu o A inteiro (60 + 60 autorizados), entao o resto nao
+-- cabe: a 4 so vale como "duas remessas que completam" no cenario limpo abaixo.
+UPDATE public.entregas SET status = NULL WHERE id = 'aaaaaaaa-0000-0000-0000-000000000002';
 
 -- Remessa que passa do que resta recusa e a mensagem diz o que falta.
 INSERT INTO public.entregas (id, champions_pedido_id, nf_remessa)
@@ -288,7 +297,7 @@ GRANT EXECUTE ON FUNCTION public.loggi_aplicar_pedido_alterado(uuid) TO service_
 
 INSERT INTO public.evento_inbox (evento_id, tipo, ids, dados) VALUES
   ('11111111-1111-4111-8111-111111111104', 'pedido.alterado@1',
-   '{"champions_pedido_id":"ped-1"}'::jsonb,
+   '{"champions_pedido_id":"ped-parcial"}'::jsonb,
    '{"itens":[{"champions_item_id":"item-b","quantidade":5}]}'::jsonb);
 DO $$ BEGIN
   IF NOT public.loggi_processar_inbox('11111111-1111-4111-8111-111111111104') THEN

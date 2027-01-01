@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS public.entregas (
   comprovante_entrega_url text,
   recebedor text,
   finance_nf_id uuid,
+  transportadora_id uuid,
   despacho_limite date,
   despacho_limite_motivo text,
   despacho_limite_confirmado_em timestamptz,
