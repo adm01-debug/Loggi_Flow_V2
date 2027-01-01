@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/table";
 import {
   AlertTriangle,
+  Ban,
   CalendarClock,
   CheckCircle2,
   Download,
@@ -108,6 +109,7 @@ interface Fatura {
   boleto_url: string | null;
   linha_digitavel: string | null;
   status: StatusFatura;
+  motivo_cancelamento: string | null;
   observacoes: string | null;
   transportadoras: {
     nome_fantasia: string | null;
@@ -173,7 +175,7 @@ const nomeDaTransportadora = (fatura: Fatura) =>
 
 const SELECAO_FATURA = `
   id, transportadora_id, numero, serie, emissao, vencimento, valor_total,
-  boleto_url, linha_digitavel, status, observacoes,
+  boleto_url, linha_digitavel, status, observacoes, motivo_cancelamento,
   transportadoras ( nome_fantasia, razao_social ),
   itens_fatura (
     id, numero_cte, chave_cte, chave_nfe, valor_cobrado, valor_cotado,
@@ -407,13 +409,20 @@ export default function FaturasTransportadora() {
     mutationFn: async ({
       id,
       status,
+      motivo,
     }: {
       id: string;
       status: StatusFatura;
+      motivo?: string;
     }) => {
+      // E365: cancelar exige motivo — o banco recusa fatura cancelada sem ele.
+      const alteracao =
+        status === "cancelada"
+          ? { status, motivo_cancelamento: motivo ?? null }
+          : { status };
       const { error, count } = await supabase
         .from("faturas_transportadora")
-        .update({ status }, { count: "exact" })
+        .update(alteracao, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
       assertGravou(count, "Mudar o status da fatura");
@@ -424,6 +433,28 @@ export default function FaturasTransportadora() {
     onError: (erro: Error) =>
       toast.error(`Nao foi possivel mudar o status: ${erro.message}`),
   });
+
+  // E365: cancelar exige motivo. Fatura cancelada sem porquê não se explica depois.
+  const cancelarFatura = (fatura: Fatura) => {
+    const motivo = window.prompt(
+      `Motivo do cancelamento da fatura ${fatura.numero}:`,
+    );
+    if (motivo === null) return;
+    const limpo = motivo.trim();
+    if (!limpo) {
+      toast.error("Informe o motivo do cancelamento.");
+      return;
+    }
+    alterarStatusFatura.mutate(
+      { id: fatura.id, status: "cancelada", motivo: limpo },
+      {
+        onSuccess: () => {
+          toast.success("Fatura cancelada");
+          setFaturaAberta(null);
+        },
+      },
+    );
+  };
 
   const importarItens = useMutation({
     mutationFn: async ({
@@ -1166,6 +1197,12 @@ export default function FaturasTransportadora() {
                   {dataBr(faturaSelecionada.vencimento)} ·{" "}
                   {formatCurrency(faturaSelecionada.valor_total)}
                 </DialogDescription>
+                {faturaSelecionada.status === "cancelada" &&
+                  faturaSelecionada.motivo_cancelamento && (
+                    <p className="text-sm text-destructive">
+                      Cancelada: {faturaSelecionada.motivo_cancelamento}
+                    </p>
+                  )}
               </DialogHeader>
 
               {(() => {
@@ -1383,6 +1420,17 @@ export default function FaturasTransportadora() {
                     }
                   >
                     Marcar paga
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => cancelarFatura(faturaSelecionada)}
+                    disabled={
+                      faturaSelecionada.status === "cancelada" ||
+                      alterarStatusFatura.isPending
+                    }
+                  >
+                    <Ban className="mr-2 h-4 w-4" />
+                    Cancelar fatura
                   </Button>
                   <Button
                     variant="ghost"
