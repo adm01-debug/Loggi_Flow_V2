@@ -1,0 +1,889 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "0b77efd9556be83140e241217388698a7181a79a",
+  "branch": "main",
+  "data_commit": "2027-01-01T11:18:21-03:00",
+  "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
+  "ultimos_commits": [
+   {
+    "sha": "0b77efd",
+    "data": "2027-01-01",
+    "assunto": "fix(types): codigo compila com o types gerado do banco e com o da main (#1576)"
+   },
+   {
+    "sha": "9818a35",
+    "data": "2027-01-01",
+    "assunto": "feat(e365): operador registra, cancela e audita fatura da transportadora (#1575)"
+   },
+   {
+    "sha": "f039c54",
+    "data": "2027-01-01",
+    "assunto": "fix(e382): travar envio parcial por pedido, quantidade inteira e falha a vista (#1572)"
+   },
+   {
+    "sha": "5fb783a",
+    "data": "2026-12-31",
+    "assunto": "fix(test): relogio fixo no teste de sunset de contrato (#1573)"
+   },
+   {
+    "sha": "2558ba0",
+    "data": "2026-12-31",
+    "assunto": "fix(e106): Melhor Envio e webhook de frete exigem alcada financeira no servidor (#1571)"
+   },
+   {
+    "sha": "49f0165",
+    "data": "2026-12-31",
+    "assunto": "feat(logistica): envio parcial so sai com autorizacao do Coordenador Comercial (E382) (#1568)"
+   },
+   {
+    "sha": "9c9d332",
+    "data": "2026-12-31",
+    "assunto": "fix(conciliacao): botao de criar conciliacao so aparece para admin (#1566)"
+   },
+   {
+    "sha": "33c3a38",
+    "data": "2026-12-31",
+    "assunto": "fix(e106): devolve as partes de tela e trava que ficaram fora da entrega única (#1565)"
+   },
+   {
+    "sha": "7d601ce",
+    "data": "2026-12-31",
+    "assunto": "fix(logistica): operador volta a abrir pedido de reversa (created_by) (#1564)"
+   },
+   {
+    "sha": "874cb26",
+    "data": "2026-12-31",
+    "assunto": "fix(build): separa o Radix antes do React e acaba com a tela branca (#1563)"
+   },
+   {
+    "sha": "da8d426",
+    "data": "2026-12-31",
+    "assunto": "fix(custos): botao Atualizar volta a buscar e o periodo cobre o dia inteiro (#1562)"
+   },
+   {
+    "sha": "115473c",
+    "data": "2026-12-31",
+    "assunto": "docs(auditoria): registra a auditoria de branches de 31/12/2026 (#1558)"
+   },
+   {
+    "sha": "0262325",
+    "data": "2026-12-31",
+    "assunto": "fix(e107): credencial salva na tela vale em toda a integração (#1561)"
+   },
+   {
+    "sha": "56d76d0",
+    "data": "2026-12-31",
+    "assunto": "feat(alcada): retira as tres regras originais de logistica_reversa (#1560)"
+   },
+   {
+    "sha": "e93f468",
+    "data": "2026-12-31",
+    "assunto": "feat(seguranca): leitura das tabelas sensiveis exige papel (E123) (#1559)"
+   },
+   {
+    "sha": "7888878",
+    "data": "2026-12-31",
+    "assunto": "fix(e107): cifrar credenciais preservando a coluna em claro (#1555)"
+   },
+   {
+    "sha": "8e1bf7d",
+    "data": "2026-12-31",
+    "assunto": "fix(alcada): desfazer remove as regras que a migracao cria (#1557)"
+   },
+   {
+    "sha": "31a61df",
+    "data": "2026-12-31",
+    "assunto": "fix(melhor-envio): token salvo na tela volta a valer na cotacao (#1556)"
+   },
+   {
+    "sha": "7962117",
+    "data": "2026-12-31",
+    "assunto": "fix(conciliacao): busca todas as entregas, trava o frete em dobro e pula a presa (#1554)"
+   },
+   {
+    "sha": "952c0d0",
+    "data": "2026-12-31",
+    "assunto": "feat(e699): ocorrencia de transporte vira tarefa com responsavel, prazo e solucao (#1553)"
+   },
+   {
+    "sha": "b913b0b",
+    "data": "2026-12-31",
+    "assunto": "fix(desfazer): os quatro desfazer abrem transacao propria (#1551)"
+   },
+   {
+    "sha": "e16a554",
+    "data": "2026-12-31",
+    "assunto": "fix(e107): o papel dev nasce em arquivo proprio antes de ser usado (#1552)"
+   },
+   {
+    "sha": "0e7ea8f",
+    "data": "2026-12-31",
+    "assunto": "feat(e710): a Logistica planeja o frete como tarefa e e reavisada quando o pedido fica pronto (#1547)"
+   },
+   {
+    "sha": "8f5c3e5",
+    "data": "2026-12-31",
+    "assunto": "feat(e365): operador opera coleta e entrega, cancelamento com motivo e historico (refaz a #1516 no ramo correto) (#1546)"
+   },
+   {
+    "sha": "bc0c4b8",
+    "data": "2026-12-31",
+    "assunto": "fix(e107): admin volta a editar transportadora sem a credencial voltar (#1548)"
+   }
+  ],
+  "arquivos_mudados_7d": 933,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "docs/contexto/supabase",
+    "mudancas": 739
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 344
+   },
+   {
+    "pasta": "src/hooks/logistics",
+    "mudancas": 238
+   },
+   {
+    "pasta": "src/components/common",
+    "mudancas": 162
+   },
+   {
+    "pasta": "src/features/db-observability",
+    "mudancas": 141
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 113
+   },
+   {
+    "pasta": "src/hooks/common",
+    "mudancas": 105
+   },
+   {
+    "pasta": "src/components/rodonaves",
+    "mudancas": 102
+   },
+   {
+    "pasta": "src/lib/rodonaves",
+    "mudancas": 88
+   },
+   {
+    "pasta": "src/components/freight",
+    "mudancas": 87
+   },
+   {
+    "pasta": "src/components/security",
+    "mudancas": 87
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 86
+   },
+   {
+    "pasta": "src/components/coletas",
+    "mudancas": 72
+   },
+   {
+    "pasta": "src/components/melhorenvio",
+    "mudancas": 63
+   },
+   {
+    "pasta": "src/components/layout",
+    "mudancas": 60
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
+    "mudancas": 40
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 22
+   },
+   {
+    "arquivo": "src/pages/Envios.tsx",
+    "mudancas": 21
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 19
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 17
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 16
+   },
+   {
+    "arquivo": "src/pages/Ocorrencias.tsx",
+    "mudancas": 16
+   },
+   {
+    "arquivo": "src/pages/Clientes.tsx",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "docs/auditoria-design/PLANO-150.md",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "supabase/functions/rodonaves-api/index.ts",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/components/coletas/PickupDetailsDialog.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": ".github/workflows/ci-nexus.yml",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/components/dashboard/LogisticsMapWidget.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/hooks/logistics/useCostAlerts.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/pages/Coletas.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/pages/Fornecedores.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/pages/Index.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/components/coletas/PickupConference.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/Despachos.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/KanbanEntregas.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/RastreamentoPublico.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "docs/api/openapi.yaml",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/coletas/PickupDialog.tsx",
+    "mudancas": 8
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 279
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 11
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 10
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 4226,
+  "arquivos_codigo": 2333,
+  "linhas_codigo": 396617,
+  "rotas": 1,
+  "rotas_http_backend": 0,
+  "vistas_por_id": 0,
+  "itens_menu": 83,
+  "modulos": 95,
+  "componentes": 486,
+  "hooks": 251,
+  "edge_functions": 56,
+  "tabelas": 186,
+  "migrations": 418,
+  "cron_jobs": 44,
+  "testes": 1045,
+  "workflows": 22,
+  "scripts": 92,
+  "docs_md": 635
+ },
+ "por_pasta": {
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 226
+  },
+  "playwright.config.ts": {
+   "arquivos": 1,
+   "linhas": 60
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 7
+  },
+  "public/push-sw.js": {
+   "arquivos": 1,
+   "linhas": 41
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 1931
+  },
+  "scripts/audit": {
+   "arquivos": 2,
+   "linhas": 887
+  },
+  "scripts/audit-gate.mjs": {
+   "arquivos": 1,
+   "linhas": 126
+  },
+  "scripts/auditoria": {
+   "arquivos": 1,
+   "linhas": 219
+  },
+  "scripts/automation.mjs": {
+   "arquivos": 1,
+   "linhas": 1170
+  },
+  "scripts/automation.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 689
+  },
+  "scripts/check-migrations.mjs": {
+   "arquivos": 1,
+   "linhas": 196
+  },
+  "scripts/check-promo-tarefas.mjs": {
+   "arquivos": 1,
+   "linhas": 177
+  },
+  "scripts/check-quality-report-fresh.mjs": {
+   "arquivos": 1,
+   "linhas": 124
+  },
+  "scripts/check-warning-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 154
+  },
+  "scripts/ci": {
+   "arquivos": 39,
+   "linhas": 9469
+  },
+  "scripts/contracts": {
+   "arquivos": 8,
+   "linhas": 855
+  },
+  "scripts/cycles-gate.mjs": {
+   "arquivos": 1,
+   "linhas": 56
+  },
+  "scripts/db-audit": {
+   "arquivos": 19,
+   "linhas": 3755
+  },
+  "scripts/e2e": {
+   "arquivos": 1,
+   "linhas": 31
+  },
+  "scripts/gates": {
+   "arquivos": 9,
+   "linhas": 1072
+  },
+  "scripts/generate-quality-report.mjs": {
+   "arquivos": 1,
+   "linhas": 143
+  },
+  "scripts/graphify": {
+   "arquivos": 1,
+   "linhas": 234
+  },
+  "scripts/graphify-local.mjs": {
+   "arquivos": 1,
+   "linhas": 1247
+  },
+  "scripts/graphify-local.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 577
+  },
+  "scripts/inventario": {
+   "arquivos": 8,
+   "linhas": 3057
+  },
+  "scripts/lib": {
+   "arquivos": 2,
+   "linhas": 411
+  },
+  "scripts/maintenance": {
+   "arquivos": 4,
+   "linhas": 3044
+  },
+  "scripts/ops": {
+   "arquivos": 3,
+   "linhas": 773
+  },
+  "scripts/promo-tarefas-overlay.mjs": {
+   "arquivos": 1,
+   "linhas": 77
+  },
+  "scripts/ratchet-warning-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 110
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 5,
+   "linhas": 3702
+  },
+  "scripts/seed": {
+   "arquivos": 1,
+   "linhas": 669
+  },
+  "scripts/seed-catalogo.ts": {
+   "arquivos": 1,
+   "linhas": 266
+  },
+  "scripts/seed-database.ts": {
+   "arquivos": 1,
+   "linhas": 263
+  },
+  "scripts/seed-fixtures.ts": {
+   "arquivos": 1,
+   "linhas": 112
+  },
+  "scripts/seed-gameificacao.ts": {
+   "arquivos": 1,
+   "linhas": 177
+  },
+  "scripts/seed-infra.ts": {
+   "arquivos": 1,
+   "linhas": 155
+  },
+  "scripts/seed-operacional.ts": {
+   "arquivos": 1,
+   "linhas": 137
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 3,
+   "linhas": 3525
+  },
+  "scripts/validate-csp.mjs": {
+   "arquivos": 1,
+   "linhas": 220
+  },
+  "scripts/validate-no-console.mjs": {
+   "arquivos": 1,
+   "linhas": 75
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 183
+  },
+  "src/components": {
+   "arquivos": 566,
+   "linhas": 96665
+  },
+  "src/contratos": {
+   "arquivos": 1,
+   "linhas": 56
+  },
+  "src/features": {
+   "arquivos": 121,
+   "linhas": 10803
+  },
+  "src/hooks": {
+   "arquivos": 370,
+   "linhas": 55124
+  },
+  "src/integrations": {
+   "arquivos": 2,
+   "linhas": 9229
+  },
+  "src/lib": {
+   "arquivos": 270,
+   "linhas": 26674
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 102
+  },
+  "src/pages": {
+   "arquivos": 198,
+   "linhas": 60675
+  },
+  "src/services": {
+   "arquivos": 8,
+   "linhas": 929
+  },
+  "src/test": {
+   "arquivos": 10,
+   "linhas": 898
+  },
+  "src/utils": {
+   "arquivos": 6,
+   "linhas": 812
+  },
+  "supabase/functions": {
+   "arquivos": 469,
+   "linhas": 74597
+  },
+  "tailwind.config.ts": {
+   "arquivos": 1,
+   "linhas": 310
+  },
+  "tests/contracts": {
+   "arquivos": 156,
+   "linhas": 16905
+  },
+  "tests/e2e": {
+   "arquivos": 10,
+   "linhas": 1357
+  },
+  "tests/fuzzing": {
+   "arquivos": 1,
+   "linhas": 151
+  },
+  "tests/integration": {
+   "arquivos": 3,
+   "linhas": 219
+  },
+  "tests/load": {
+   "arquivos": 1,
+   "linhas": 76
+  },
+  "tests/security": {
+   "arquivos": 2,
+   "linhas": 419
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 140
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 74
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 9189
+  },
+  {
+   "arquivo": "supabase/functions/rodonaves-api/index.ts",
+   "linhas": 4787
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2253
+  },
+  {
+   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+   "linhas": 2127
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1909
+  },
+  {
+   "arquivo": "src/pages/Envios.tsx",
+   "linhas": 1761
+  },
+  {
+   "arquivo": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+   "linhas": 1593
+  },
+  {
+   "arquivo": "src/pages/FaturasTransportadora.tsx",
+   "linhas": 1527
+  },
+  {
+   "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+   "linhas": 1504
+  },
+  {
+   "arquivo": "src/pages/Ocorrencias.tsx",
+   "linhas": 1489
+  },
+  {
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1247
+  },
+  {
+   "arquivo": "src/pages/Coletas.tsx",
+   "linhas": 1235
+  },
+  {
+   "arquivo": "src/pages/Clientes.tsx",
+   "linhas": 1215
+  },
+  {
+   "arquivo": "src/components/dashboard/LogisticsMapWidget.tsx",
+   "linhas": 1189
+  },
+  {
+   "arquivo": "scripts/automation.mjs",
+   "linhas": 1170
+  },
+  {
+   "arquivo": "src/pages/Transportadoras.tsx",
+   "linhas": 1102
+  },
+  {
+   "arquivo": "src/pages/DashboardExecutivo.tsx",
+   "linhas": 1067
+  },
+  {
+   "arquivo": "supabase/functions/whatsapp-notification/index.ts",
+   "linhas": 1056
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 1024
+  },
+  {
+   "arquivo": "src/components/coletas/PickupDetailsDialog.tsx",
+   "linhas": 1007
+  },
+  {
+   "arquivo": "src/components/rodonaves/RTEAdvancedQuotation.tsx",
+   "linhas": 1001
+  },
+  {
+   "arquivo": "supabase/functions/scheduled-reports/index.ts",
+   "linhas": 943
+  },
+  {
+   "arquivo": "src/pages/Fornecedores.tsx",
+   "linhas": 940
+  },
+  {
+   "arquivo": "scripts/maintenance/lib.mjs",
+   "linhas": 937
+  },
+  {
+   "arquivo": "scripts/maintenance/run.mjs",
+   "linhas": 899
+  }
+ ],
+ "qualidade": {
+  "any": 92,
+  "console_log": 178,
+  "ts_ignore": 0,
+  "eslint_disable": 3,
+  "todos": 4,
+  "arquivos_acima_500_linhas": 77
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/cenarios.mjs",
+   "linha": 154,
+   "tipo": "FIXME",
+   "texto": "rever\\nexport const A = () => <div role=\\\"alert\\\">{supabase.rpc('get_seq_scan_x')}</div>;\"); }, (J)"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.unit.mjs",
+   "linha": 617,
+   "tipo": "TODO",
+   "texto": "trocar a API\\nconst re = /\\\\b(TODO|FIXME)\\\\b/;\\nconst s = 'TODO';\\nexport const A = () => <p>\\n  {/*"
+  },
+  {
+   "arquivo": "supabase/functions/_shared/harnessContrato/casosComuns.test.ts",
+   "linha": 10,
+   "tipo": "TODO",
+   "texto": "handler exportado do projeto. Handler novo que nao"
+  },
+  {
+   "arquivo": "supabase/functions/scheduled-reports/index.ts",
+   "linha": 48,
+   "tipo": "TODO",
+   "texto": "mundo. Por isso aceita `x-internal-secret`"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [
+   "Administração -> admin",
+   "ADR -> /admin/adr",
+   "Alertas de Custo -> /alertas-custo",
+   "Análises -> /analises",
+   "Atrasados -> atrasado",
+   "Auditoria -> /auditoria",
+   "Automação de Regras -> /automacao-regras",
+   "Banco Externo -> /admin/banco-externo",
+   "Barramento de Eventos -> /admin/barramento-eventos",
+   "Buscar -> __busca__",
+   "Calendário -> /calendario",
+   "Central de rastreamento -> /central-rastreamento",
+   "Central de Rastreamento -> /central-rastreamento",
+   "Clientes -> /clientes",
+   "Coletas -> /coletas",
+   "Com exceção -> excecao",
+   "Conciliação -> /conciliacao",
+   "Conciliação Automática -> /conciliacao-automatica",
+   "Configuração de Frete -> /config-frete",
+   "Conquistas -> /conquistas",
+   "Corridas a Aprovar -> /corridas-aprovacao",
+   "Cotação e Despacho -> /despachos",
+   "Cotação Frete -> /cotacao-frete",
+   "Cotação Multicanal -> /cotacao-multicanal",
+   "Custos Logísticos -> /custos",
+   "Dashboard -> /",
+   "Dashboard de Cotações -> /dashboard-cotacoes",
+   "Dashboard Executivo -> /dashboard-executivo",
+   "Dashboard SLA -> /sla-dashboard",
+   "Documentação da API -> /documentacao-api",
+   "Dossiê de Renegociação -> /dossie-renegociacao",
+   "Entregues -> entregue",
+   "Envios -> /envios",
+   "Exportação de Dados -> /exportacao",
+   "Faturas das Transportadoras -> /faturas-transportadora",
+   "Fornecedores -> /fornecedores",
+   "Fretes Internos -> /fretes-internos",
+   "Gestão de BOX -> /gestao-box",
+   "Importação em Massa -> /importacao-massa",
+   "Importar em massa -> /importacao-massa",
+   "Início -> /",
+   "Integrações de Transportadoras -> /integracoes-transportadoras",
+   "Inteligência de Frete -> /inteligencia-frete",
+   "Ir para coletas -> /coletas",
+   "Kanban de Entregas -> /kanban-entregas",
+   "Limite de Requisições -> /limite-requisicoes",
+   "Lixeira -> /lixeira",
+   "Logística Reversa -> /logistica-reversa",
+   "Loja de Recompensas -> /loja",
+   "Mapa de Rotas -> /mapa-rotas",
+   "Mapa do Site -> /mapa",
+   "Marcar Entregue -> entregue",
+   "Matriz de Capacidades -> /matriz-capacidades",
+   "Melhor Envio -> /melhor-envio",
+   "Notificações -> /notificacoes",
+   "Ocorrências -> /ocorrencias",
+   "Organizações -> /admin/organizacoes",
+   "Origens e Caixas -> /admin/cadastros-cotacao",
+   "Painel OTIF -> /painel-otif",
+   "Painel SLA -> /painel-sla",
+   "Parados -> parado",
+   "Parâmetros de Negócio -> /admin/parametros-negocio",
+   "Pendências -> /pendencias",
+   "Portão de Qualidade -> /admin/portao-qualidade",
+   "Ranking -> /ranking",
+   "Rastreamento de Motorista -> /rastreamento-motorista",
+   "Relatório PDF -> /relatorio-pdf",
+   "Relatórios -> /relatorios",
+   "Reset de Senha -> /aprovacao-reset-senha",
+   "Resolver -> resolve",
+   "Rodonaves RTE -> /gestao-rodonaves",
+   "Rotas -> /rotas-transportadoras",
+   "Rotas por transportadora -> /rotas-transportadoras",
+   "Saúde do Banco -> /admin/saude-banco",
+   "Segurança -> /seguranca",
+   "Só com anomalia -> risco",
+   "Telemetria -> /admin/telemetria",
+   "Todos -> todos",
+   "Transportadoras -> /transportadoras",
+   "Usuários -> /gerenciamento-usuarios",
+   "Webhooks -> /webhooks",
+   "Atalhos -> __atalhos__",
+   "Configurações -> /configuracoes"
+  ],
+  "edges_orfas": [
+   "check-rate-limit",
+   "eventos-admin",
+   "execute-protocol",
+   "external-db-bridge",
+   "freight-webhook-dispatch",
+   "frete-final-apurar",
+   "gerenciar-usuarios",
+   "ingest-biosync",
+   "lalamove-tracking",
+   "log-login-attempt",
+   "new-device-alert",
+   "ocr-receipt-processor",
+   "push-send",
+   "send-cotacao-email",
+   "validate-login"
+  ],
+  "edges_chamadas_sem_pasta": [],
+  "tabelas_sem_rls": [],
+  "tabelas_rls_indeterminado": [
+   "audit_logs_y2026m01",
+   "audit_logs_y2026m02",
+   "audit_logs_y2026m03",
+   "audit_logs_y2026m04",
+   "audit_logs_y2026m05",
+   "audit_logs_y2026m06",
+   "audit_logs_y2026m07",
+   "audit_logs_y2026m08",
+   "audit_logs_y2026m09",
+   "audit_logs_y2026m10",
+   "audit_logs_y2026m11",
+   "audit_logs_y2026m12"
+  ],
+  "tabelas_usadas_sem_definicao": [],
+  "tabelas_com_drift_migration_vs_types": [
+   "business_rules_config",
+   "contratos_produzidos",
+   "entregas",
+   "evento_destinos",
+   "evento_inbox",
+   "evento_publicacao_falha",
+   "feature_flags",
+   "freight_integration_mappings",
+   "ocorrencias",
+   "outbox"
+  ],
+  "rpcs_sem_definicao": [
+   "tarefas_api_atualizar",
+   "tarefas_api_listar"
+  ],
+  "componentes_orfaos": [
+   "src/components/common/ExportButton.tsx",
+   "src/components/common/SearchInput.tsx"
+  ],
+  "componentes_com_nome_duplicado": [
+   "ConfirmProvider",
+   "FormFields",
+   "InlineConfirm",
+   "PerformanceChart",
+   "SearchInput",
+   "Skeleton"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "DEV",
+   "MODE",
+   "NODE_ENV"
+  ],
+  "ciclos_de_import": 0,
+  "possiveis_segredos_no_codigo": [
+   "tests/security/integrations-access.spec.ts:12",
+   "tests/security/rls-access.spec.ts:18"
+  ]
+ },
+ "erros_do_gerador": []
+}

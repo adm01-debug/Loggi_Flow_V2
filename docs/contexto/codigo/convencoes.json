@@ -1,0 +1,85 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (1)"
+  ],
+  "componentes": [
+   "src/components (332)",
+   "src/pages (96)",
+   "src/features (48)"
+  ],
+  "hooks": [
+   "src/hooks (197)",
+   "src/features (46)",
+   "src/components (8)"
+  ],
+  "servicos_logica": [
+   "src/lib (144)",
+   "src/services (6)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (760)",
+   "tests/ (173)",
+   "outro (68)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (24)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (46)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (91%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (99%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (90%)"
+ },
+ "barrels_index": 14,
+ "extensao_componentes": [
+  ".tsx (486)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "@contracts/": "supabase/functions/_shared/contracts/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix(types): codigo compila com o types gerado do banco e com o da main (#1576)",
+   "feat(e365): operador registra, cancela e audita fatura da transportadora (#1575)",
+   "fix(e382): travar envio parcial por pedido, quantidade inteira e falha a vista (#1572)",
+   "fix(test): relogio fixo no teste de sunset de contrato (#1573)",
+   "fix(e106): Melhor Envio e webhook de frete exigem alcada financeira no servidor (#1571)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
